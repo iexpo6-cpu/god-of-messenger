@@ -341,6 +341,84 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const arenaH = arena.height;
     const [, setConsumedFortTick] = useState(0);
 
+    const detonateDestructibleObstacle = useCallback(
+        (obs: Bg3Obstacle, triggerUnit?: Bg3Unit) => {
+            const idx = arena.obstacles.findIndex(o => o.id === obs.id);
+            if (idx === -1) return;
+            arena.obstacles.splice(idx, 1);
+            setConsumedFortTick(t => t + 1);
+
+            const radiusM = obs.explosionRadiusMeters || 4.5;
+            const radiusPx = metersToPx(radiusM);
+            const effect = obs.explosionEffect || 'fire';
+            const color = effect === 'fire' ? '#f97316' : effect === 'ice' ? '#38bdf8' : '#a855f7';
+
+            explosionsRef.current.push({
+                id: `dest_${obs.id}_${Date.now()}`,
+                x: obs.x,
+                y: obs.y,
+                maxRadius: radiusPx,
+                color,
+                startTime: performance.now(),
+                duration: 560
+            });
+            spawnParticles(obs.x, obs.y, color, 34, 4.6);
+            triggerShake(11, 300);
+
+            const refMaxHp = triggerUnit?.maxHp || 1200;
+            const nextUnits = unitsRef.current.map(u => {
+                if (u.hp <= 0) return u;
+                if (distPx(u.x, u.y, obs.x, obs.y) > radiusPx) return u;
+                if (effect === 'mana') {
+                    const hpGain = Math.max(40, Math.round(u.maxHp * 0.1));
+                    const mpGain = Math.max(20, Math.round(u.maxMp * 0.2));
+                    addFloatText(u.x, u.y - 30, `⚡ +${formatCompactKorean(hpGain)} HP · +${formatCompactKorean(mpGain)} MP`, '#c084fc', 1.15);
+                    return {
+                        ...u,
+                        hp: Math.min(u.maxHp, u.hp + hpGain),
+                        mp: Math.min(u.maxMp, u.mp + mpGain)
+                    };
+                }
+                const pct = effect === 'fire' ? 0.14 : 0.10;
+                const dmg = Math.max(effect === 'fire' ? 120 : 90, Math.round(Math.max(u.maxHp, refMaxHp) * pct));
+                const nextHp = Math.max(0, u.hp - dmg);
+                const stun = effect === 'ice' && u.team === 'enemy' ? Math.max(1, u.stunnedTurns) : u.stunnedTurns;
+                addFloatText(
+                    u.x,
+                    u.y - 30,
+                    effect === 'ice' && u.team === 'enemy' ? `❄️ -${formatCompactKorean(dmg)} (빙결!)` : `💥 -${formatCompactKorean(dmg)}`,
+                    color,
+                    1.2
+                );
+                return { ...u, hp: nextHp, stunnedTurns: stun };
+            });
+
+            setUnits(nextUnits);
+            setSurfaces(prev => [
+                ...prev.slice(-10),
+                {
+                    id: `surf_dest_${Date.now()}_${Math.random()}`,
+                    x: obs.x,
+                    y: obs.y,
+                    radius: Math.min(115, radiusPx * 0.72),
+                    type: effect === 'fire' ? 'fire' : effect === 'ice' ? 'water' : 'holy',
+                    turns: 3
+                }
+            ]);
+
+            const msg =
+                effect === 'fire'
+                    ? `💥 [${obs.label}] 폭발! 반경 ${radiusM}m 내 모든 유닛에게 화염 피해 및 화염 지대 생성!`
+                    : effect === 'ice'
+                        ? `❄️ [${obs.label}] 파쇄! 반경 ${radiusM}m 내 적군 빙결 기절 및 수면 지대 생성!`
+                        : `⚡ [${obs.label}] 해방! 반경 ${radiusM}m 내 유닛 HP +10% / MP +20% 회복!`;
+            setBannerMsg(msg);
+            pushCombatLog(msg, effect === 'mana' ? 'heal' : 'dmg', roundNum);
+            checkBattleOutcome(nextUnits, roundNum);
+        },
+        [arena.obstacles, roundNum, pushCombatLog, checkBattleOutcome, addFloatText, spawnParticles, triggerShake, setUnits]
+    );
+
     const bgImageUrl = useMemo(() => {
         const info = getCityBackgroundImage({
             region: region || character.currentLocation?.region,
@@ -464,6 +542,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         setCombatLogs(prev => [{ id: `log_${Date.now()}_${Math.random()}`, round: r, text, tone }, ...prev].slice(0, 120));
     }, []);
     const [battleEnded, setBattleEnded] = useState<'victory' | 'defeat' | null>(null);
+    const battleEndedRef = useRef<'victory' | 'defeat' | null>(null);
     const [reactionPrompt, setReactionPrompt] = useState<ReactionPrompt | null>(null);
     const [zoom, setZoom] = useState<number>(isLargeWar ? 1.55 : 1.25);
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
@@ -1072,11 +1151,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // Check victory / defeat
     const checkBattleOutcome = useCallback(
         (nextUnits: Bg3Unit[], curRound: number): boolean => {
+            if (battleEndedRef.current) return true;
             const aliveEnemies = nextUnits.filter(u => u.team === 'enemy' && u.hp > 0);
             const aliveAllies = nextUnits.filter(u => u.team === 'ally' && u.hp > 0);
             const playerUnitCheck = nextUnits.find(u => u.isPlayer);
             const isPlayerKo = Boolean(playerUnitCheck && playerUnitCheck.hp <= 0);
             if (aliveEnemies.length === 0 && !isPlayerKo) {
+                battleEndedRef.current = 'victory';
                 setBattleEnded('victory');
                 setBannerMsg('🏆 모든 적을 격파하고 전장을 완전히 제압했습니다!');
                 const playerUnit = nextUnits.find(u => u.isPlayer);
@@ -1113,6 +1194,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 return true;
             }
             if (aliveAllies.length === 0 || isPlayerKo) {
+                battleEndedRef.current = 'defeat';
                 setBattleEnded('defeat');
                 setBannerMsg(isPlayerKo ? '💀 플레이어가 전투불능이 되어 패배했습니다...' : '💀 아군 부대가 전멸했습니다...');
                 const playerUnit = nextUnits.find(u => u.isPlayer);
@@ -1242,9 +1324,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     isAlly ? '#fde68a' : '#fb7185',
                     1.15
                 );
-                appendLogs([
-                    `🏰 [${cur.name}]이(가) 1회성 [${steppedFort.label}]을(를) 사용하여 HP +${formatCompactKorean(fortHealAmt)} 회복 후 요새가 소멸했습니다.`
-                ]);
+                pushCombatLog(
+                    `🏰 [${cur.name}]이(가) 1회성 [${steppedFort.label}]을(를) 사용하여 HP +${formatCompactKorean(fortHealAmt)} 회복 후 요새가 소멸했습니다.`,
+                    'heal',
+                    roundNum
+                );
             }
             if (isJump) {
                 explosionsRef.current.push({
@@ -2198,7 +2282,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 await waitMs(cb().fastMode ? 180 : 380);
                 if (!mountedRef.current) return;
 
-                const cur = unitsRef.current.find(u => u.id === activeUnitId);
+                let cur = unitsRef.current.find(u => u.id === activeUnitId);
                 if (!cur || cur.hp <= 0 || cur.stunnedTurns > 0) {
                     if (cur && cur.stunnedTurns > 0) {
                         cb().addFloatText(cur.x, cur.y - 26, '⚡ 기절! 행동 불가', '#38bdf8', 1.1);
@@ -2335,6 +2419,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (nearbyFort && isPointWalkable(nearbyFort.o.x, nearbyFort.o.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
                             await cb().animateMove(cur.id, nearbyFort.o.x, nearbyFort.o.y, false);
                             if (!mountedRef.current) return;
+                            const afterFortCur = unitsRef.current.find(u => u.id === cur.id);
+                            if (afterFortCur) cur = afterFortCur;
                         }
                     }
                 }
@@ -2418,9 +2504,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             } finally {
                 if (mountedRef.current) {
                     setBusySafe(false);
-                    await waitMs(aiCallbacksRef.current.fastMode ? 160 : 320);
-                    if (mountedRef.current) {
-                        aiCallbacksRef.current.advanceTurn();
+                    if (!battleEndedRef.current) {
+                        await waitMs(aiCallbacksRef.current.fastMode ? 160 : 320);
+                        if (mountedRef.current && !battleEndedRef.current) {
+                            aiCallbacksRef.current.advanceTurn();
+                        }
                     }
                 }
             }
@@ -2531,15 +2619,39 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             return;
         }
 
-        // Skill or Attack mode (or direct click on enemy in move mode!)
-        if (actionMode === 'attack' || actionMode === 'skill' || (actionMode === 'move' && clickedEnemy && activeUnit.hasAction)) {
+        // Skill or Attack mode (or direct click on enemy or destructible object in move mode!)
+        const clickedDestructible = arena.obstacles.find(
+            o => o.destructible && distPx(pt.x, pt.y, o.x, o.y) <= o.radius + 16
+        );
+        if (actionMode === 'attack' || actionMode === 'skill' || (actionMode === 'move' && (clickedEnemy || clickedDestructible) && activeUnit.hasAction)) {
             if (!activeUnit.hasAction) {
                 setBannerMsg('이번 턴 주행동을 이미 사용했습니다! 이동하거나 보조행동을 사용하세요.');
                 return;
             }
             const useSkill = actionMode === 'skill' ? selectedSkill : null;
             const explicitTgt = clickedDeadAlly || clickedEnemy || clickedAlly || clickedSelf;
+            const objTargetingCheck = getBg3SkillTargeting(activeUnit, useSkill);
+            if (clickedDestructible && !explicitTgt) {
+                const dObjM = pxToMeters(distPx(activeUnit.x, activeUnit.y, clickedDestructible.x, clickedDestructible.y));
+                const objTargeting = getBg3SkillTargeting(activeUnit, useSkill);
+                if (dObjM > objTargeting.rangeMeters + 0.5) {
+                    setBannerMsg(`오브젝트 사거리 밖입니다! (최대 ${objTargeting.rangeMeters.toFixed(1)}m, 현재 ${dObjM.toFixed(1)}m)`);
+                    return;
+                }
+                setUnits(prev =>
+                    prev.map(u => (u.id === activeUnit.id ? { ...u, hasAction: false, remainingMeters: 0 } : u))
+                );
+                detonateDestructibleObstacle(clickedDestructible, activeUnit);
+                setActionMode('move');
+                setSelectedSkill(null);
+                return;
+            }
             await executeCombatAction(activeUnit, pt.x, pt.y, useSkill, explicitTgt);
+            if (objTargetingCheck.shape !== 'single') {
+                const blastPx = metersToPx(objTargetingCheck.aoeRadiusMeters || 3.5);
+                const hitObjs = arena.obstacles.filter(o => o.destructible && distPx(pt.x, pt.y, o.x, o.y) <= blastPx + o.radius);
+                hitObjs.forEach(obj => detonateDestructibleObstacle(obj, activeUnit));
+            }
             return;
         }
 
@@ -3035,8 +3147,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 4. Organic SRPG Obstacles & Tactical Zones
             arena.obstacles.forEach(obs => {
-                // Soft aura ring for tactical zones (fort/altar/forest/camp)
-                if (obs.defBonus || obs.evaBonus || obs.healPct) {
+                // Soft aura ring for tactical zones & destructible objects
+                if (obs.destructible) {
+                    const dColor = obs.explosionEffect === 'fire' ? 'rgba(249, 115, 22, 0.7)' : obs.explosionEffect === 'ice' ? 'rgba(56, 189, 248, 0.7)' : 'rgba(192, 132, 252, 0.7)';
+                    ctx.save();
+                    ctx.strokeStyle = dColor;
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius + 8, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (obs.defBonus || obs.evaBonus || obs.healPct) {
                     ctx.save();
                     ctx.strokeStyle = obs.healPct ? 'rgba(74, 222, 128, 0.35)' : obs.defBonus ? 'rgba(250, 204, 21, 0.35)' : 'rgba(134, 239, 172, 0.3)';
                     ctx.lineWidth = 2;
@@ -3058,8 +3180,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.drawImage(img, obs.x - drawSz / 2, obs.y - drawSz / 2 - 4, drawSz, drawSz);
                 }
 
-                // 전술 오브젝트 효과 안내 라벨 (숲 회피+, 성채 방어+, 제단 회복+ 등)
-                const obsTip = obs.kind === 'fort'
+                // 전술 오브젝트 효과 안내 라벨 (파괴 가능 오브젝트 / 숲 회피+ / 성채 방어+ / 제단 회복+)
+                const obsTip = obs.destructible
+                    ? `${obs.explosionEffect === 'fire' ? '🔥' : obs.explosionEffect === 'ice' ? '❄️' : '⚡'} ${obs.label} (공격 시 폭발)`
+                    : obs.kind === 'fort'
                     ? `🏰 ${obs.label} (1회성: +${obs.healPct || 15}% 회복 후 소멸)`
                     : obs.healPct
                         ? `✨ ${obs.label} (매턴 +${obs.healPct}%)`
@@ -4181,16 +4305,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     >
                         <Bot size={13} /> 자동
                     </button>
-                    {canFlee && onRetreat && (
-                        <button
-                            type="button"
-                            onClick={handleLiveRetreat}
-                            className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-300"
-                            title="전장 후퇴 (일반 사냥 전용)"
-                        >
-                            <X size={15} />
-                        </button>
-                    )}
                 </div>
             </div>
 
@@ -5157,7 +5271,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         ? `도망 구역에 도달했습니다! (AGI 기반 도주 성공률 ${fleeChance}%)`
                                         : '전장 하단의 초록색 [도망 구역] 안으로 이동하면 활성화됩니다.'
                                 }
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1 transition-all ${
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                                     inEscapeZone
                                         ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-300 text-white shadow-lg shadow-emerald-900/50 animate-pulse'
                                         : 'bg-slate-900 border-slate-700 text-slate-500 opacity-50 cursor-not-allowed'

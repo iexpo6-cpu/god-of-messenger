@@ -6266,7 +6266,8 @@ export const getUnlockedSkillSlotsBreakdown = (char: Character): Record<string, 
     const level = char?.level || 1;
     const tierOrder = [ClassTier.NONE, ClassTier.FIRST, ClassTier.SECOND, ClassTier.LAST, ClassTier.FINAL];
     const currentTierIdx = tierOrder.indexOf(char?.classTier || ClassTier.NONE);
-    const potStr = String((char as any)?.potential || '');
+    const isPotLockedCustom = Boolean((char as any)?.isPotentialLocked) && Boolean((char as any)?.isCustom);
+    const potStr = String((char as any)?.liberationPotential || '');
     const potMap: Record<string, number> = {
         [ClassTier.NONE]: 0,
         '노비스': 0,
@@ -6279,8 +6280,8 @@ export const getUnlockedSkillSlotsBreakdown = (char: Character): Record<string, 
         [ClassTier.FINAL]: 4,
         '파이널': 4
     };
-    const maxTierIdx = Math.max(currentTierIdx, potMap[potStr] ?? 0);
-    const hasBonus = (tierIdx: number) => tierIdx <= maxTierIdx && tierIdx < 4;
+    const potTierIdx = potMap[potStr] ?? 0;
+    const hasBonus = (tierIdx: number) => isPotLockedCustom && tierIdx <= potTierIdx && tierIdx < 4;
 
     const noneSlots =
         level < 10 ? 0 : level < 20 ? 1 : 2 + (hasBonus(0) ? Math.floor((level - 20) / 100) : 0);

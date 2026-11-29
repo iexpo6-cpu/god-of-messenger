@@ -34,17 +34,20 @@ export const useCanvasZoom = () => {
         setZoomState(prev => {
             const resolved = clampZoom(typeof next === 'function' ? next(prev) : next);
             zoomRef.current = resolved;
-            try {
-                localStorage.setItem(ZOOM_STORAGE_KEY, String(resolved));
-            } catch {
-                // ignore
-            }
             return resolved;
         });
     }, []);
 
     useEffect(() => {
         zoomRef.current = zoom;
+        const timer = window.setTimeout(() => {
+            try {
+                localStorage.setItem(ZOOM_STORAGE_KEY, String(zoom));
+            } catch {
+                // ignore
+            }
+        }, 150);
+        return () => window.clearTimeout(timer);
     }, [zoom]);
 
     const zoomIn = useCallback(() => setZoom(z => z + 0.1), [setZoom]);

@@ -68,13 +68,16 @@ export interface Bg3Obstacle {
     x: number;
     y: number;
     radius: number; // px
-    kind: 'forest' | 'fort' | 'altar' | 'barricade' | 'pillar' | 'lava' | 'water' | 'ally_camp' | 'enemy_throne' | 'chest';
+    kind: 'forest' | 'fort' | 'altar' | 'barricade' | 'pillar' | 'lava' | 'water' | 'ally_camp' | 'enemy_throne' | 'chest' | 'fire_barrel' | 'ice_crystal' | 'mana_obelisk';
     part: string;   // props/srpg/<part>.png
     blocksMovement: boolean;
     label: string;
     defBonus?: number;
     evaBonus?: number;
     healPct?: number;
+    destructible?: boolean;
+    explosionRadiusMeters?: number;
+    explosionEffect?: 'fire' | 'ice' | 'mana';
 }
 
 export interface Bg3ActiveBuff {
@@ -283,6 +286,10 @@ export const generateBg3Arena = (params: {
         { id: 'obs_pil_3', x: W * 0.35, y: H * 0.22, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '전장 기믹 기둥' },
         { id: 'obs_pil_4', x: W * 0.65, y: H * 0.22, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '전장 기믹 기둥' },
         { id: 'obs_chest', x: W * 0.92, y: H * 0.44, radius: 30, kind: 'chest', part: 'chest', blocksMovement: false, label: '전리품 상자' },
+        // [NEW] 파괴 가능 전술 오브젝트 (공격 또는 범위 스킬 피격 시 즉시 폭발/전장 효과!)
+        { id: 'obs_fire_barrel_1', x: W * 0.30, y: H * 0.40, radius: 26, kind: 'fire_barrel', part: 'barricade', blocksMovement: false, label: '폭발 화염통', destructible: true, explosionRadiusMeters: 4.5, explosionEffect: 'fire' },
+        { id: 'obs_ice_crystal_1', x: W * 0.70, y: H * 0.40, radius: 26, kind: 'ice_crystal', part: 'ice_pillar', blocksMovement: false, label: '빙결 수정', destructible: true, explosionRadiusMeters: 4.5, explosionEffect: 'ice' },
+        { id: 'obs_mana_obelisk_1', x: W * 0.50, y: H * 0.34, radius: 26, kind: 'mana_obelisk', part: 'holy_pillar', blocksMovement: false, label: '마력 오벨리스크', destructible: true, explosionRadiusMeters: 5.0, explosionEffect: 'mana' },
     ];
 
     if (isWar) {

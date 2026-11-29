@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Character, CityTier, DistrictType, SocialAppointment } from '../types';
+import { Character, CityTier, DistrictType, SocialAppointment, SocialNpc } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { AppointmentEncounterModal } from './AppointmentEncounterModal';
+import RandomEncounterModal from './RandomEncounterModal';
+import { getDailyRandomEncounters } from '../services/randomEncounterService';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import {
     buildCityTilemap,
@@ -141,6 +143,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     const [canvasSize, setCanvasSize] = useState({ width: 960, height: 560 });
     const [dialogue, setDialogue] = useState<ActiveDialogue | null>(null);
     const [selectedAppointment, setSelectedAppointment] = useState<SocialAppointment | null>(null);
+    const [selectedRandomNpc, setSelectedRandomNpc] = useState<SocialNpc | null>(null);
     const [typedChars, setTypedChars] = useState(0);
     const [nearbyLabel, setNearbyLabel] = useState<string>('');
     const [showQuickBar, setShowQuickBar] = useState<boolean>(() =>
@@ -304,9 +307,18 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 walkFrame: number;
                 animTimer: number;
                 appointment?: SocialAppointment;
+                randomNpc?: SocialNpc;
             }
         >
     >([]);
+
+    const dailyRandomNpcs = useMemo(() => {
+        try {
+            return getDailyRandomEncounters(character, { region, nation, city } as any) || [];
+        } catch {
+            return [];
+        }
+    }, [character.currentDate, character.socialNetwork, region, nation, city]);
 
     const activeAppointments = useMemo(() => {
         const isWithinOneHour = (time1?: string, time2?: string): boolean => {
@@ -362,30 +374,21 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         setDialogue(null);
     }, [mapData]);
 
-    // 약속 NPC 실시간 동기화 (약속 시간 ±1시간 내 해당 도시에 스폰)
+    // 약속 NPC & 우연한 만남 NPC 실시간 동기화
     useEffect(() => {
-        const baseNpcs = npcsRef.current.filter(n => !n.appointment);
+        const baseNpcs = npcsRef.current.filter(n => !n.appointment && !n.randomNpc);
         const allKnownNpcs = [
             ...(character.socialNetwork || []),
             ...(character.schoolData?.classmates || [])
         ];
-        const apptNpcs = activeAppointments.map((appt, idx) => {
-            const matched = allKnownNpcs.find(n => n.id === appt.targetId || n.name === appt.targetName);
-            const { regionKey, genderKey } = resolveEntityRpgSprite({
-                nation: matched?.nation || nation,
-                race: matched?.race,
-                gender: matched?.gender
-            });
-            // 스폰 지점 근처의 이동 가능한 타일 탐색
+        const findWalkableOffset = (slotIdx: number) => {
             const baseX = mapData.spawnPos.x;
             const baseY = mapData.spawnPos.y;
-            let spawnTx = baseX;
-            let spawnTy = baseY;
             const offsets = [
-                [2, 1], [-2, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 3]
+                [2, 1], [-2, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 3], [3, 2], [-3, 2], [2, 3], [-2, 3]
             ];
             for (let step = 0; step < offsets.length; step++) {
-                const [ox, oy] = offsets[(step + idx) % offsets.length];
+                const [ox, oy] = offsets[(step + slotIdx) % offsets.length];
                 const cx = baseX + ox;
                 const cy = baseY + oy;
                 if (
@@ -395,11 +398,20 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     cx < (mapData.solid[0]?.length || 0) - 1 &&
                     !mapData.solid[cy][cx]
                 ) {
-                    spawnTx = cx;
-                    spawnTy = cy;
-                    break;
+                    return { spawnTx: cx, spawnTy: cy };
                 }
             }
+            return { spawnTx: baseX, spawnTy: baseY };
+        };
+
+        const apptNpcs = activeAppointments.map((appt, idx) => {
+            const matched = allKnownNpcs.find(n => n.id === appt.targetId || n.name === appt.targetName);
+            const { regionKey, genderKey } = resolveEntityRpgSprite({
+                nation: matched?.nation || nation,
+                race: matched?.race,
+                gender: matched?.gender
+            });
+            const { spawnTx, spawnTy } = findWalkableOffset(idx);
             return {
                 id: `appt_${appt.id}`,
                 name: appt.targetName,
@@ -425,8 +437,40 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 appointment: appt
             };
         });
-        npcsRef.current = [...baseNpcs, ...apptNpcs];
-    }, [activeAppointments, mapData, character.socialNetwork, character.schoolData, nation]);
+
+        const randomEncounterNpcs = dailyRandomNpcs.map((rNpc, idx) => {
+            const { regionKey, genderKey } = resolveEntityRpgSprite({
+                nation: rNpc.nation || nation,
+                race: rNpc.race,
+                gender: rNpc.gender
+            });
+            const { spawnTx, spawnTy } = findWalkableOffset(activeAppointments.length + idx);
+            return {
+                id: `rand_${rNpc.id}`,
+                name: rNpc.name,
+                role: '✨ 우연한 만남',
+                regionKey,
+                gender: genderKey,
+                spriteKey: `${regionKey}_${genderKey}`,
+                x: spawnTx,
+                y: spawnTy,
+                homeX: spawnTx,
+                homeY: spawnTy,
+                dir: 'down' as SpriteDirection,
+                dialogues: [`${rNpc.name}: "어머, 이런 곳에서 우연히 마주치다니 반갑군요!"`],
+                px: spawnTx * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
+                py: spawnTy * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
+                targetX: spawnTx,
+                targetY: spawnTy,
+                waitTimer: 3.0 + Math.random() * 2.0,
+                walkFrame: 1,
+                animTimer: 0,
+                randomNpc: rNpc
+            };
+        });
+
+        npcsRef.current = [...baseNpcs, ...apptNpcs, ...randomEncounterNpcs];
+    }, [activeAppointments, dailyRandomNpcs, mapData, character.socialNetwork, character.schoolData, nation]);
 
     // 컨테이너 리사이즈 감지
     useEffect(() => {
@@ -562,6 +606,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 setSelectedAppointment((target.npc as any).appointment);
                 return;
             }
+            if ((target.npc as any).randomNpc) {
+                setSelectedRandomNpc((target.npc as any).randomNpc);
+                return;
+            }
             setDialogue({
                 npcName: target.npc.name,
                 npcRole: target.npc.role,
@@ -692,6 +740,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             if (Math.hypot(ntx - start.x, nty - start.y) <= 1.6) {
                 if ((clickedNpc as any).appointment) {
                     setSelectedAppointment((clickedNpc as any).appointment);
+                    return;
+                }
+                if ((clickedNpc as any).randomNpc) {
+                    setSelectedRandomNpc((clickedNpc as any).randomNpc);
                     return;
                 }
                 setDialogue({
@@ -848,6 +900,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                                 p.pendingNpc = null;
                                 if (npc.appointment) {
                                     setSelectedAppointment(npc.appointment);
+                                } else if (npc.randomNpc) {
+                                    setSelectedRandomNpc(npc.randomNpc);
                                 } else {
                                     setDialogue({
                                         npcName: npc.name,
@@ -1447,13 +1501,25 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                                 ctx.stroke();
                                 ctx.fillStyle = '#fbcfe8';
                                 ctx.fillText(badgeText, npc.px, npc.py - 51);
+                            } else if ((npc as any).randomNpc) {
+                                const badgeText = '✨ 우연한 만남';
+                                const bw = ctx.measureText(badgeText).width + 12;
+                                ctx.fillStyle = 'rgba(88, 28, 135, 0.92)';
+                                ctx.beginPath();
+                                ctx.roundRect(npc.px - bw / 2, npc.py - 62, bw, 15, 4);
+                                ctx.fill();
+                                ctx.strokeStyle = '#c084fc';
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                                ctx.fillStyle = '#f3e8ff';
+                                ctx.fillText(badgeText, npc.px, npc.py - 51);
                             }
-                            ctx.fillStyle = (npc as any).appointment ? 'rgba(49, 16, 46, 0.88)' : 'rgba(15,23,42,0.78)';
+                            ctx.fillStyle = (npc as any).appointment ? 'rgba(49, 16, 46, 0.88)' : (npc as any).randomNpc ? 'rgba(59, 7, 100, 0.88)' : 'rgba(15,23,42,0.78)';
                             const nw = ctx.measureText(npc.name).width + 10;
                             ctx.beginPath();
                             ctx.roundRect(npc.px - nw / 2, npc.py - 44, nw, 15, 4);
                             ctx.fill();
-                            ctx.fillStyle = (npc as any).appointment ? '#fde68a' : '#e2e8f0';
+                            ctx.fillStyle = (npc as any).appointment ? '#fde68a' : (npc as any).randomNpc ? '#e9d5ff' : '#e2e8f0';
                             ctx.fillText(npc.name, npc.px, npc.py - 33);
                         }
                     });
@@ -1698,8 +1764,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 }
                 // 미니맵 NPC & 플레이어 점
                 npcsRef.current.forEach(n => {
-                    ctx.fillStyle = (n as any).appointment ? '#f472b6' : '#4ade80';
-                    const size = (n as any).appointment ? mmScale + 1 : mmScale;
+                    ctx.fillStyle = (n as any).appointment ? '#f472b6' : (n as any).randomNpc ? '#c084fc' : '#4ade80';
+                    const size = (n as any).appointment || (n as any).randomNpc ? mmScale + 1 : mmScale;
                     ctx.fillRect(
                         mmX + Math.floor(n.px / ts) * mmScale,
                         mmY + Math.floor(n.py / ts) * mmScale,
@@ -1894,7 +1960,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         className={showQuickBar ? 'bottom-[78px] left-4' : 'bottom-10 left-4'}
                     />
                     <CanvasZoomControls
-                        zoom={canvasZoom}
+                        zoom={zoom}
                         onZoomIn={zoomIn}
                         onZoomOut={zoomOut}
                         onReset={resetZoom}
@@ -1904,7 +1970,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             )}
 
             {/* 하단 접이식 빠른 이동 퀵바 (걷지 않고 즉시 구역 진입 지원) */}
-            {!dialogue && !selectedAppointment && (
+            {!dialogue && !selectedAppointment && !selectedRandomNpc && (
                 <div className="absolute bottom-2 left-2 right-2 z-20 flex flex-col items-center pointer-events-none">
                     <button
                         type="button"
@@ -1949,6 +2015,24 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     }}
                     onBattle={(enemy, type, source) => {
                         setSelectedAppointment(null);
+                        if (onStartBattle) {
+                            onStartBattle(enemy, type, source, city, nation);
+                        }
+                    }}
+                />
+            )}
+            {selectedRandomNpc && (
+                <RandomEncounterModal
+                    character={character}
+                    npc={selectedRandomNpc}
+                    onClose={() => setSelectedRandomNpc(null)}
+                    onUpdateCharacter={(newChar, logMsg) => {
+                        if (onUpdateCharacter) {
+                            onUpdateCharacter(newChar, logMsg || '도시 우연한 만남');
+                        }
+                    }}
+                    onBattle={(enemy, type, source) => {
+                        setSelectedRandomNpc(null);
                         if (onStartBattle) {
                             onStartBattle(enemy, type, source, city, nation);
                         }

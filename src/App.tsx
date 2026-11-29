@@ -200,7 +200,11 @@ const App: React.FC = () => {
   const combatEndedAtRef = useRef<number>(0);
 
   useEffect(() => {
+    const hadResult = Boolean(combatResultDataRef.current);
     combatResultDataRef.current = combatResultData;
+    if (hadResult && !combatResultData) {
+      combatEndedAtRef.current = Date.now();
+    }
   }, [combatResultData]);
 
   useEffect(() => {
@@ -244,6 +248,7 @@ const App: React.FC = () => {
       setIsInventoryModalOpen(true);
     };
     (window as any).__openGameBase = () => {
+      if (isCombatModalGuardActive()) return;
       setIsMobileMenuOpen(false);
       setIsCityOpen(false);
       if (character?.base) {
@@ -253,14 +258,17 @@ const App: React.FC = () => {
       }
     };
     (window as any).__openGameHunt = () => {
+      if (isCombatModalGuardActive()) return;
       setCityInitialConfig({ openHuntMap: true });
       setIsCityOpen(true);
     };
     (window as any).__openGameSkills = () => {
+      if (isCombatModalGuardActive()) return;
       setSkillBookTarget(null);
       setIsSkillBookOpen(true);
     };
     (window as any).__openGameMap = () => {
+      if (isCombatModalGuardActive()) return;
       setMapMode('travel');
       setIsMobileMenuOpen(false);
       setIsMapOpen(true);
@@ -7719,6 +7727,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         combatState,
                                         defeatedEnemies: defeated,
                                         isVictory: srpgResult.isVictory,
+                                        isRetreat: srpgResult.isRetreat,
                                         expGain,
                                         goldGain,
                                         callbacks: {
@@ -7776,6 +7785,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         accumulatedGold: totalGoldGain,
                                         accumulatedLoot,
                                         isVictory: srpgResult.isVictory,
+                                        isRetreat: srpgResult.isRetreat,
                                         combatType: combatState.type,
                                         dungeonId: (combatState as any).dungeonId || character.dungeonProgress?.dungeonId,
                                         lastEnemies: defeated,

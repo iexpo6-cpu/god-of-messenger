@@ -1238,7 +1238,7 @@ const CharacterSheet: React.FC<Props> = ({
 
               {/* 1. 퍼스트 */}
               {(() => {
-                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.FIRST]);
+                const isTrialCleared = Boolean(character.hasClearedFirstTrial || (character as any).firstTrialCleared);
                 return (
                   <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1278,7 +1278,7 @@ const CharacterSheet: React.FC<Props> = ({
               {/* 2. 세컨드 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.SECOND || character.liberationPotential === ClassTier.LAST || character.liberationPotential === ClassTier.FINAL;
-                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.SECOND]);
+                const isTrialCleared = Boolean(character.hasClearedSecondTrial || (character as any).secondTrialCleared);
                 return (
                   <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1324,7 +1324,7 @@ const CharacterSheet: React.FC<Props> = ({
               {/* 3. 라스트 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.LAST || character.liberationPotential === ClassTier.FINAL;
-                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.LAST]);
+                const isTrialCleared = Boolean(character.hasClearedLastTrial || (character as any).lastTrialCleared);
                 return (
                   <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1370,7 +1370,7 @@ const CharacterSheet: React.FC<Props> = ({
               {/* 4. 파이널 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.FINAL;
-                const isTrialCleared = Boolean(character.hasClearedFinalTrial || character.finalTrialCleared || character.playerTrialsCleared?.[ClassTier.FINAL]);
+                const isTrialCleared = Boolean(character.hasClearedFinalTrial || character.finalTrialCleared);
                 return (
                   <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

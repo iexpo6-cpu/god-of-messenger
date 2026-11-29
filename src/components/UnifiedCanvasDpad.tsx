@@ -55,8 +55,10 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
         return () => {
             window.removeEventListener('shinryoku-canvas-controls-change', sync);
             window.removeEventListener('storage', sync);
+            if (dpadVectorRef) dpadVectorRef.current = { vx: 0, vy: 0 };
+            if (dpadDirRef) dpadDirRef.current = null;
         };
-    }, []);
+    }, [dpadDirRef, dpadVectorRef]);
 
     const applyVector = useCallback(
         (vx: number, vy: number) => {
