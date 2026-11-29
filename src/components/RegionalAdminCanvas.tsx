@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import {
     DIRECTION_ROW_MAP,
     drawFallbackChibiSprite,
@@ -575,6 +576,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 return;
             }
         }
+        if (!isCanvasTouchMoveEnabled()) return;
         playerRef.current.targetX = wx;
         playerRef.current.targetY = wy;
     };

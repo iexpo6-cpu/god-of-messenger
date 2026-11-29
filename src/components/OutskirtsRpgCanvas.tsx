@@ -4,6 +4,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble, getSeasonFromDate } from '../utils/canvasEventVisualizer';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -690,7 +691,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         engageMonster(m);
                         return;
                     }
-                    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+                    if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) return;
                     playerRef.current.targetX = m.px;
                     playerRef.current.targetY = m.py;
                     return;
@@ -704,7 +705,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             }
         }
         setSelectedZone(null);
-        if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+        if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) return;
         playerRef.current.targetX = wx;
         playerRef.current.targetY = wy;
     };

@@ -3,6 +3,7 @@ import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import {
     BASE_TILE_SIZE,
     BaseFacilityNode,
@@ -734,8 +735,8 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
         setSelectedResident(null);
         setSelectedMonster(null);
-        // 모바일(768px 미만)에서는 터치 이동을 제한하고 D-패드로만 이동
-        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        // 설정 비활성화 또는 모바일(768px 미만)에서는 터치/클릭 이동 제한
+        if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) {
             return;
         }
         playerRef.current.targetX = wx;

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { GridDungeonState, GridTile } from '../services/gridDungeonEngine';
 import {
     DIRECTION_ROW_MAP,
@@ -371,6 +372,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
         }
 
         if (!tile.isRevealed || tile.type === 'wall') return;
+        if (!isCanvasTouchMoveEnabled()) return;
 
         const dx = Math.abs(hit.x - gs.playerPos.x);
         const dy = Math.abs(hit.y - gs.playerPos.y);

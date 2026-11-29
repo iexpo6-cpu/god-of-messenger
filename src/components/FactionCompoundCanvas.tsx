@@ -3,6 +3,7 @@ import { Character, JobType, MilitaryRank } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MILITARY_RANK_ORDER } from '../constants';
 import { generateName } from '../utils';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { REGIONAL_MERCENARY_GROUPS, DEFAULT_MERCENARY_GROUPS } from '../worldguild.ts';
 import {
     getCachedCityAssetImage,
@@ -880,7 +881,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             return;
         }
         setSelectedNpc(null);
-        if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+        if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) return;
         playerRef.current.targetX = wx;
         playerRef.current.targetY = wy;
     };

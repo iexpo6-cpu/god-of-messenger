@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, Enemy, JobType, TemplePersonnel } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { TEMPLE_MESSENGER_MAP, MAGYE_LEADERS } from '../constants';
 import { DIVINE_REALM_BOSSES, getBossByLocation } from '../bossMonsters';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
@@ -1178,6 +1179,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     else triggerAction(b.action);
                     return;
                 }
+                if (!isCanvasTouchMoveEnabled()) return;
                 p.targetX = b.doorTx * TILE + TILE / 2;
                 p.targetY = (b.doorTy + 1) * TILE + TILE / 2;
                 return;
@@ -1191,6 +1193,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 return;
             }
         }
+        if (!isCanvasTouchMoveEnabled()) return;
         p.targetX = wx;
         p.targetY = wy;
     };

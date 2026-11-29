@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
 import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -2392,6 +2393,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     style={{ touchAction: 'none' }}
                     className="w-full h-full block cursor-crosshair"
                     onClick={e => {
+                        if (!isCanvasTouchMoveEnabled()) return;
                         const rect = e.currentTarget.getBoundingClientRect();
                         const zoom = zoomRef.current;
                         playerRef.current.targetX = (e.clientX - rect.left + cameraRef.current.x) / zoom;

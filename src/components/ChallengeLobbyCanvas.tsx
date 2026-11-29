@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { BASE_TILE_SIZE } from '../services/baseTilemapEngine';
 import {
     getCachedCityAssetImage,
@@ -610,12 +611,14 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     return;
                 }
                 // Walk near NPC
+                if (!isCanvasTouchMoveEnabled()) return;
                 p.targetX = nx;
                 p.targetY = ny + TILE * 1.1;
                 return;
             }
         }
 
+        if (!isCanvasTouchMoveEnabled()) return;
         p.targetX = wx;
         p.targetY = wy;
     };

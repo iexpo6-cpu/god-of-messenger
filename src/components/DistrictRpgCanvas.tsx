@@ -4,6 +4,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SHOP_INVENTORY, NATION_SPECIFIC_ITEMS, getCityScroll } from '../ItemData';
 import {
     getCachedCityAssetImage,
@@ -1203,7 +1204,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         }
         setSelectedNpc(null);
         setSelectedGrave(null);
-        if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+        if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) return;
         playerRef.current.targetX = wx;
         playerRef.current.targetY = wy;
     };

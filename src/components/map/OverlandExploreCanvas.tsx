@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
+import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
 import {
     getCachedCityAssetImage,
     getInteriorPropSpriteUrl,
@@ -1157,6 +1158,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     height={viewport.h}
                     className="w-full h-full block cursor-crosshair"
                     onClick={e => {
+                        if (!isCanvasTouchMoveEnabled()) return;
                         const rect = e.currentTarget.getBoundingClientRect();
                         const mapW = COLS * CITY_TILE_SIZE;
                         const mapH = ROWS * CITY_TILE_SIZE;

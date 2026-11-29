@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
 import {
     BuildingSpriteKind,
@@ -578,6 +579,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     setActiveTab(b.tab);
                     return;
                 }
+                if (!isCanvasTouchMoveEnabled()) return;
                 p.targetX = b.doorTx * TILE + TILE / 2;
                 p.targetY = (b.doorTy + 1) * TILE + TILE / 2;
                 return;
@@ -589,6 +591,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                 return;
             }
         }
+        if (!isCanvasTouchMoveEnabled()) return;
         p.targetX = wx;
         p.targetY = wy;
     };

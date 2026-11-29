@@ -4,6 +4,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent } from '../utils/canvasEventVisualizer';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { FACILITIES_INFO, FACILITY_CONSTRUCTION_COSTS, FACILITY_UPGRADE_CONFIG } from '../constants';
 import {
     BASE_DECORATION_CATALOG,
@@ -1360,8 +1361,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         setSelectedMonster(null);
         setSelectedFacility(null);
         setFacilityNotice(null);
-        // 모바일(768px 미만)에서는 터치 이동을 제한하고 D-패드로만 이동
-        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        // 설정 비활성화 또는 모바일(768px 미만)에서는 터치/클릭 이동 제한
+        if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) {
             return;
         }
         playerRef.current.targetX = wx;

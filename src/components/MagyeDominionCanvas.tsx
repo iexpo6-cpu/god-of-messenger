@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, DominionData, Enemy, JobType } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
+import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { MAGYE_DOMINION_MAP, MAGYE_LEADERS } from '../constants';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
 import {
@@ -1013,6 +1014,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     else triggerAction(b.action);
                     return;
                 }
+                if (!isCanvasTouchMoveEnabled()) return;
                 p.targetX = b.doorTx * TILE + TILE / 2;
                 p.targetY = (b.doorTy + 1) * TILE + TILE / 2;
                 return;
@@ -1026,6 +1028,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                 return;
             }
         }
+        if (!isCanvasTouchMoveEnabled()) return;
         p.targetX = wx;
         p.targetY = wy;
     };
