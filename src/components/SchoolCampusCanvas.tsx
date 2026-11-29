@@ -2321,8 +2321,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     };
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden rounded-xl border border-slate-800">
-            <div className="px-4 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[76px] sm:pt-[84px]">
+            <div className="px-4 py-2 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0 z-20">
                 <div className="flex items-center gap-2.5">
                     <GraduationCap size={18} className="text-cyan-400" />
                     <div>
@@ -2399,7 +2399,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }}
                 />
 
-                <div className="absolute top-[84px] sm:top-[92px] left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[260px]">
+                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[260px]">
                     <CanvasCharacterHud character={character} />
                     {character.job === JobType.STUDENT && character.schoolData && !character.schoolData.isGraduated && (
                         <div className="px-2 py-1 sm:px-3 sm:py-2 rounded-xl bg-slate-950/88 border border-cyan-500/40 shadow-lg backdrop-blur-sm space-y-0.5 sm:space-y-1">
