@@ -5,7 +5,7 @@ import { useElixirTimer } from './hooks/useElixirTimer';
 import { GameProvider } from './context/GameContext';
 import { Character, Companion, Skill, BondSkill, SkillType, BattleRole, DivineDiplomacyStatus, DiplomaticStatus, ClassTier,SimpleStudent, Item, ItemRarity, Stats, WeaponType, CapturedMonster, Location, Enemy, CombatState, MercenaryRank, Quest, JobType, MilitaryRank, RelationType, InterviewData, CombatStyle, TrainerBranch, BaseDefenseReportData } from './types';
 import { FACILITIES_INFO, ENHANCEMENT_CAPS,START_DATE, SELL_PRICES, BASE_LEVEL_CONFIG, INITIAL_BASE, ENHANCEMENT_CONFIG, MAX_STORAGE_SIZE, MAX_PARTY_SIZE, BASE_RESIDENT_LIMIT, FACILITY_UPGRADE_CONFIG, WORLD_GEOGRAPHY, MERCENARY_RANK_SCORE, TEMPLE_MESSENGER_MAP, BASE_MONSTERS, BASE_UPGRADE_COSTS, FACILITY_CONSTRUCTION_COSTS, BASE_GRID_EXPANSION_COSTS, COMBAT_STYLE_CONFIG } from './constants';
-import { calculateItemPrice, addMasteryExp, addDays, applyConsumableEffect,generateLevelByRank,generateCompanionStats, getCharacterMaxLevel, getMonsterMaxLevel, generateNameWithSurname, calculateFinalStats, getYear,generateName, getTierByLevel, generateEnemyStats, getRegionByNation, calculateInventorySize, generateDefaultVisualUrl, getRaceByNation, calculateTotalStorageCapacity, calculateTotalHousingCapacity, calculateTotalWorkshopCapacity, calculateTotalLabLevel, calculateTotalTrainingLevel, gainProfessionExp, unassignFromTraining, assignRandomCombatStyle, getFacilityTrainingLimit, getTrainerBranchMultiplier, addTrainerExpToAssignedTrainers, generateProceduralEnemy, calculateResearcherBonus, getRequiredExp, calculateItemCPDelta, findAvailableBattlePosition, checkWeaponMasteryEquipRequirement, generateLoot, getWeaponTypeFromItem, calculateRewardBonuses, getWeaponMasteryMultiplier, getSkillMasteryMultiplier } from './utils';
+import { calculateItemPrice, addMasteryExp, addDays, applyConsumableEffect,generateLevelByRank,generateCompanionStats, getCharacterMaxLevel, getMonsterMaxLevel, generateNameWithSurname, calculateFinalStats, getYear,generateName, getTierByLevel, generateEnemyStats, getRegionByNation, calculateInventorySize, generateDefaultVisualUrl, getRaceByNation, calculateTotalStorageCapacity, calculateTotalHousingCapacity, calculateTotalWorkshopCapacity, calculateTotalLabLevel, calculateTotalTrainingLevel, gainProfessionExp, unassignFromTraining, assignRandomCombatStyle, getFacilityTrainingLimit, getTrainerBranchMultiplier, addTrainerExpToAssignedTrainers, generateProceduralEnemy, calculateResearcherBonus, getRequiredExp, getStatPointsPerLevel, calculateItemCPDelta, findAvailableBattlePosition, checkWeaponMasteryEquipRequirement, generateLoot, getWeaponTypeFromItem, calculateRewardBonuses, getWeaponMasteryMultiplier, getSkillMasteryMultiplier } from './utils';
 import { MountCombatService } from './services/mountCombatService';
 import { tickPostCombatStatusEffects } from './services/bg3CombatSyncBridge';
 import { updateBondSkillMastery } from './services/combatUtils';
@@ -7463,14 +7463,9 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                             lvl += 1;
                                             leveledUp = true;
                                             reqExp = getRequiredExp(lvl);
-                                            nextStatPoints += 5; // 정규 레벨업 스탯 포인트 지급!
-                                            nextStats.maxHp = Math.round((nextStats.maxHp || 100) * 1.03 + 25);
-                                            nextStats.maxMp = Math.round((nextStats.maxMp || 50) * 1.02 + 10);
-                                            nextStats.str = (nextStats.str || 10) + 3;
-                                            nextStats.agi = (nextStats.agi || 10) + 3;
-                                            nextStats.int = (nextStats.int || 10) + 3;
-                                            nextStats.wis = (nextStats.wis || 10) + 3;
-                                            nextStats.def = (nextStats.def || 10) + 2;
+                                            nextStatPoints += getStatPointsPerLevel({ ...entity, level: lvl } as any);
+                                            nextStats.maxHp = (nextStats.maxHp || 100) + 20;
+                                            nextStats.maxMp = (nextStats.maxMp || 50) + 20;
                                         }
                                         if (lvl >= effectiveMaxLv) {
                                             curExp = Math.min(curExp, reqExp);

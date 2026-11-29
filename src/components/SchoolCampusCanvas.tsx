@@ -2431,6 +2431,28 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     </strong>
                                 </span>
                             </div>
+                            {(() => {
+                                const curMonthKey = (character.currentDate || '').slice(0, 7);
+                                const isClubDone = character.schoolData.lastClubActivityDate === curMonthKey;
+                                const isTrainingDone = character.schoolData.lastTrainingDate === curMonthKey;
+                                return (
+                                    <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-slate-300 font-semibold flex-wrap">
+                                        <span>
+                                            🎭 동아리{' '}
+                                            <strong className={isClubDone ? 'text-emerald-300' : 'text-amber-300'}>
+                                                {isClubDone ? '완료' : '미참여'}
+                                            </strong>
+                                        </span>
+                                        <span>·</span>
+                                        <span>
+                                            ⚔️ 월간훈련{' '}
+                                            <strong className={isTrainingDone ? 'text-emerald-300' : 'text-amber-300'}>
+                                                {isTrainingDone ? '완료' : '미실시'}
+                                            </strong>
+                                        </span>
+                                    </div>
+                                );
+                            })()}
                             {campusPeriodNotice && (
                                 <div className="pt-0.5">
                                     <span className="inline-block px-2 py-0.5 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 text-[10px] font-black animate-pulse">

@@ -364,7 +364,7 @@ export function processMidnightMilestone(
                             charCopy.pendingChoiceEvent = dateEv;
                             logs.push(`[달콤한 데이트] 연인이 당신과의 소중한 데이트를 제안했습니다!`);
                         }
-                    } else if (Math.random() < 0.20) {
+                    } else if (charCopy.base && Math.random() < 0.03) {
                         const baseEv = checkAndTriggerBaseEvent(charCopy);
                         if (baseEv) {
                             charCopy.pendingChoiceEvent = baseEv;

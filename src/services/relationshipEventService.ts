@@ -334,6 +334,7 @@ export const checkAndTriggerBreakupEvent = (character: Character): ChoiceEvent |
  * 기지(Base/Cohousing)에 머무는 동료들 사이에서 일어나는 이벤트.
  */
 export const checkAndTriggerBaseEvent = (character: Character): ChoiceEvent | null => {
+    if (!character.base) return null;
     const isBusy = (compId: string) => {
         const isBaseDispatched = character.base?.dispatched?.some(m => m.companionId === compId);
         const isGroupDispatched = character.mercenaryData?.groupMissions?.some(m => m.memberIds.includes(compId));
