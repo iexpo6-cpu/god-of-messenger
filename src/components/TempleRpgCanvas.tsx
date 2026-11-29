@@ -405,15 +405,15 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 ['ella_priest_1', '엘라 대사제 아우렐리온', '절대 신전 수석 사제', 70, 39, 'male'],
                 ['ella_priest_2', '엘라의 성녀 세레스티아', '영원의 성녀', 65, 42, 'female'],
                 ['ella_priest_3', '성광의 대천사 가브리엘', '엘라 근위 천사', 75, 42, 'male'],
-                ['ella_guard_1', '절대 신전 수호기사', 66, 95, 'male'],
-                ['ella_guard_2', '절대 신전 수호기사', 74, 95, 'male'],
-                ['ella_guard_3', '성역 수호천사', 66, 52, 'female'],
-                ['ella_guard_4', '성역 수호천사', 74, 52, 'female'],
-                ['ella_pilgrim_1', '찬양의 성녀', 58, 56, 'female'],
-                ['ella_pilgrim_2', '빛의 사제', 82, 56, 'male'],
-                ['ella_pilgrim_3', '신계의 순례자', 62, 72, 'male'],
-                ['ella_pilgrim_4', '신계의 순례자', 78, 72, 'female'],
-                ['ella_pilgrim_5', '찬양대원', 70, 82, 'female']
+                ['ella_guard_1', '절대 신전 수호기사', '신전 근위 기사', 66, 95, 'male'],
+                ['ella_guard_2', '절대 신전 수호기사', '신전 근위 기사', 74, 95, 'male'],
+                ['ella_guard_3', '성역 수호천사', '신전 수호 천사', 66, 52, 'female'],
+                ['ella_guard_4', '성역 수호천사', '신전 수호 천사', 74, 52, 'female'],
+                ['ella_pilgrim_1', '찬양의 성녀', '엘라 찬양 성녀', 58, 56, 'female'],
+                ['ella_pilgrim_2', '빛의 사제', '엘라 신전 사제', 82, 56, 'male'],
+                ['ella_pilgrim_3', '신계의 순례자', '신계 순례자', 62, 72, 'male'],
+                ['ella_pilgrim_4', '신계의 순례자', '신계 순례자', 78, 72, 'female'],
+                ['ella_pilgrim_5', '찬양대원', '성가 찬양대원', 70, 82, 'female']
             ];
             ellaPraiseList.forEach(([id, name, role, tx, ty, g], idx) => {
                 const spr = resolveEntityRpgSprite({ name, gender: g } as any, '신계', nation);

@@ -1157,7 +1157,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
 
     const detonateDestructibleObstacle = useCallback(
-        (obs: Bg3Obstacle, triggerUnit?: Bg3Unit) => {
+        (obs: Bg3Obstacle, triggerUnit?: Bg3Unit, consumeCasterId?: string) => {
             const idx = arena.obstacles.findIndex(o => o.id === obs.id);
             if (idx === -1) return;
             arena.obstacles.splice(idx, 1);
@@ -1182,21 +1182,34 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             const refMaxHp = triggerUnit?.maxHp || 1200;
             const nextUnits = unitsRef.current.map(u => {
-                if (u.hp <= 0) return u;
-                if (distPx(u.x, u.y, obs.x, obs.y) > radiusPx) return u;
+                const actionLock = consumeCasterId && u.id === consumeCasterId ? { hasAction: false, remainingMeters: 0 } : {};
+                if (u.hp <= 0) return consumeCasterId && u.id === consumeCasterId ? { ...u, ...actionLock } : u;
+                if (distPx(u.x, u.y, obs.x, obs.y) > radiusPx) {
+                    return consumeCasterId && u.id === consumeCasterId ? { ...u, ...actionLock } : u;
+                }
                 if (effect === 'mana') {
                     const hpGain = Math.max(40, Math.round(u.maxHp * 0.1));
                     const mpGain = Math.max(20, Math.round(u.maxMp * 0.2));
+                    const nextHp = Math.min(u.maxHp, u.hp + hpGain);
+                    const nextMp = Math.min(u.maxMp, u.mp + mpGain);
+                    if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                        (u.sourceEntity as any).stats.hp = nextHp;
+                        (u.sourceEntity as any).stats.mp = nextMp;
+                    }
                     addFloatText(u.x, u.y - 30, `⚡ +${formatCompactKorean(hpGain)} HP · +${formatCompactKorean(mpGain)} MP`, '#c084fc', 1.15);
                     return {
                         ...u,
-                        hp: Math.min(u.maxHp, u.hp + hpGain),
-                        mp: Math.min(u.maxMp, u.mp + mpGain)
+                        ...actionLock,
+                        hp: nextHp,
+                        mp: nextMp
                     };
                 }
                 const pct = effect === 'fire' ? 0.14 : 0.10;
                 const dmg = Math.max(effect === 'fire' ? 120 : 90, Math.round(Math.max(u.maxHp, refMaxHp) * pct));
                 const nextHp = Math.max(0, u.hp - dmg);
+                if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                    (u.sourceEntity as any).stats.hp = nextHp;
+                }
                 const stun = effect === 'ice' && u.team === 'enemy' ? Math.max(1, u.stunnedTurns) : u.stunnedTurns;
                 addFloatText(
                     u.x,
@@ -1205,9 +1218,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     color,
                     1.2
                 );
-                return { ...u, hp: nextHp, stunnedTurns: stun };
+                return { ...u, ...actionLock, hp: nextHp, stunnedTurns: stun };
             });
 
+            unitsRef.current = nextUnits;
             setUnits(nextUnits);
             setSurfaces(prev => [
                 ...prev.slice(-10),
@@ -2638,10 +2652,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     setBannerMsg(`오브젝트 사거리 밖입니다! (최대 ${objTargeting.rangeMeters.toFixed(1)}m, 현재 ${dObjM.toFixed(1)}m)`);
                     return;
                 }
-                setUnits(prev =>
-                    prev.map(u => (u.id === activeUnit.id ? { ...u, hasAction: false, remainingMeters: 0 } : u))
-                );
-                detonateDestructibleObstacle(clickedDestructible, activeUnit);
+                detonateDestructibleObstacle(clickedDestructible, activeUnit, activeUnit.id);
                 setActionMode('move');
                 setSelectedSkill(null);
                 return;

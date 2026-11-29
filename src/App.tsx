@@ -6987,7 +6987,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
           (character.pendingChoiceEvent.id?.includes('wedding') ||
               character.pendingChoiceEvent.title?.includes('결혼') ||
               character.pendingChoiceEvent.description?.includes('결혼')) &&
-          ((character.birthYear ? (parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000) - character.birthYear : (character.age || 20)) < 20)
+          ((character.birthYear ? (parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000) - character.birthYear : (parseInt(String(character.age || '20').replace(/[^0-9]/g, ''), 10) || 20)) < 20)
       ) && (
           <ChoiceEventModal 
             character={character}

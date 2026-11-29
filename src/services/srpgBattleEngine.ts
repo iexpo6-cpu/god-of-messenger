@@ -310,7 +310,7 @@ export const buildAllySrpgUnits = (
         row: number,
         col: number
     ): SrpgUnit => {
-        const finalStats = calculateFinalStats(entity as any);
+        const { finalStats } = calculateFinalStats(entity as any);
         const maxHp = Math.max(100, Math.floor(finalStats.maxHp || entity.stats?.maxHp || 500));
         const hp = Math.max(1, Math.min(maxHp, Math.floor(entity.stats?.hp || maxHp)));
         const maxMp = Math.max(50, Math.floor(finalStats.maxMp || entity.stats?.maxMp || 200));

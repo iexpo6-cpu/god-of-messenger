@@ -1291,8 +1291,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 const expGain = outcome === 'Great' ? 1200 : 700;
                 const applyReconExp = (list: Companion[] = []) => list.map(c => {
                     if (c.id !== mission.companionId) return c;
-                    const updated = { ...c, exp: (c.exp || 0) + expGain };
-                    return checkAndApplyLevelUp(updated).updated as Companion;
+                    const updated = { ...c, currentExp: (c.currentExp || 0) + expGain };
+                    return checkAndApplyLevelUp(updated).updatedChar as Companion;
                 });
                 newChar.companions = applyReconExp(newChar.companions);
                 newChar.inactiveCompanions = applyReconExp(newChar.inactiveCompanions || []);

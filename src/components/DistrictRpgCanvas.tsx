@@ -1195,7 +1195,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
             const exitMinX = activeBuildingId === 'royal_court' ? 9 * CITY_TILE_SIZE : 7 * CITY_TILE_SIZE;
             const exitMaxX = activeBuildingId === 'royal_court' ? 13 * CITY_TILE_SIZE : 11 * CITY_TILE_SIZE;
-            if (wx >= exitMinX && wx <= exitMaxX && wy >= (rows - 1) * CITY_TILE_SIZE - 12) {
+            const curRows = activeBuildingId === 'royal_court' ? ROYAL_ROWS : INTERIOR_ROWS;
+            if (wx >= exitMinX && wx <= exitMaxX && wy >= (curRows - 1) * CITY_TILE_SIZE - 12) {
                 exitBuildingToStreet();
                 return;
             }

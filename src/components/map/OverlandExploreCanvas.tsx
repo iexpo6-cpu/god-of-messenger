@@ -1104,8 +1104,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 ctx.fillStyle = sColor;
                 const tSec = Date.now() / 1000;
                 for (let si = 0; si < 25; si++) {
-                    const px = ((si * 97 + tSec * (season === 'autumn' ? 22 : 12)) % worldW + worldW) % worldW;
-                    const py = ((si * 67 + tSec * (season === 'summer' ? 8 : 24)) % worldH + worldH) % worldH;
+                    const px = ((si * 97 + tSec * (season === 'autumn' ? 22 : 12)) % mapW + mapW) % mapW;
+                    const py = ((si * 67 + tSec * (season === 'summer' ? 8 : 24)) % mapH + mapH) % mapH;
                     ctx.fillRect(Math.round(px), Math.round(py), 2.5, 2.5);
                 }
 

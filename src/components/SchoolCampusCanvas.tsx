@@ -2697,7 +2697,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         const newComp: Companion = {
                                                             id: src?.id || npcId,
                                                             name: activeDialogue.name,
-                                                            age: parsedAge,
+                                                            age: `${parsedAge}세`,
                                                             birthYear: src?.birthYear || (curYr - parsedAge),
                                                             gender: compGender,
                                                             race: src?.race || character.race || '인간',
@@ -2713,7 +2713,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                             affection: curAff,
                                                             combatStyle: src?.combatStyle || activeDialogue.combatStyle || CombatStyle.SWORDSMAN,
                                                             skills: [],
-                                                            equipment: { weapon: null, armor: null, accessory: null },
+                                                            equipment: { weapon: null, body: null, accessory: null },
                                                         };
                                                         newChar.companions = [...(newChar.companions || []), newComp];
                                                         onUpdateCharacter(newChar, `[동료 영입] ${activeDialogue.name}이(가) 호감도(${curAff})를 바탕으로 당신의 동료로 합류했습니다!`);
