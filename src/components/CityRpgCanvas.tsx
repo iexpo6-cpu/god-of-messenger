@@ -318,7 +318,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         } catch {
             return [];
         }
-    }, [character.currentDate, character.socialNetwork, region, nation, city]);
+    }, [character.currentDate, character.socialNetwork, character.schoolData?.classmates, character.clubData?.clubMembers, (character as any).dismissedRandomEncounters, region, nation, city]);
 
     const activeAppointments = useMemo(() => {
         const isWithinOneHour = (time1?: string, time2?: string): boolean => {

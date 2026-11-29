@@ -19,7 +19,7 @@ const RandomEncounterModal: React.FC<Props> = ({
     onUpdateCharacter,
     onBattle
 }) => {
-    const currentAffection = npc.affection || 0;
+    const [currentAffection, setCurrentAffection] = useState<number>(npc.affection || 0);
     const isBadRelation = currentAffection < 0 || (npc as any).isRival;
 
     const [logText, setLogText] = useState<string>(
@@ -47,6 +47,7 @@ const RandomEncounterModal: React.FC<Props> = ({
         let newChar = updateNpcInCharacter(character, updatedNpc);
 
         setTalkedToday(true);
+        setCurrentAffection(newAffection);
         const dialogues = isBadRelation
             ? [
                 `"${character.name}님... 아직 저에게 할 말이 남았나요? 그다지 좋은 감정은 아니군요."`,
@@ -84,6 +85,7 @@ const RandomEncounterModal: React.FC<Props> = ({
         let newChar = updateNpcInCharacter({ ...character, money: newMoney }, updatedNpc);
 
         setTreatedToday(true);
+        setCurrentAffection(newAffection);
         setLogText(
             isBadRelation
                 ? `정성껏 준비한 고급 다과를 권하자, ${npc.name}님이 경계를 조금 누르고 차를 마십니다. 마음의 벽이 약간 완화되었습니다.`
@@ -198,23 +200,68 @@ const RandomEncounterModal: React.FC<Props> = ({
         onBattle(duelEnemy, 'Duel', `[결투] ${npc.name}과의 결투`);
     };
 
-    // NPC 정보 업데이트 헬퍼
+    // NPC 정보 업데이트 헬퍼 (schoolData / clubData / socialNetwork / inactiveCompanions / templeVisitors 모두 동기화)
     const updateNpcInCharacter = (char: Character, updated: Companion): Character => {
-        let newChar = { ...char };
+        const newChar: Character = { ...char };
 
         if (newChar.inactiveCompanions) {
-            newChar.inactiveCompanions = newChar.inactiveCompanions.map(c => c.id === updated.id ? updated : c);
+            newChar.inactiveCompanions = newChar.inactiveCompanions.map(c =>
+                c.id === updated.id ? { ...c, affection: updated.affection } : c
+            );
+        }
+
+        if (newChar.socialNetwork) {
+            newChar.socialNetwork = newChar.socialNetwork.map(n =>
+                n.id === updated.id ? { ...n, affection: updated.affection } : n
+            );
         }
 
         if (newChar.schoolData?.classmates) {
-            newChar.schoolData.classmates = newChar.schoolData.classmates.map(s => s.id === updated.id ? { ...s, affection: updated.affection } : s);
+            newChar.schoolData = {
+                ...newChar.schoolData,
+                classmates: newChar.schoolData.classmates.map(s =>
+                    s.id === updated.id ? { ...s, affection: updated.affection } : s
+                )
+            };
         }
 
         if (newChar.clubData?.clubMembers) {
-            newChar.clubData.clubMembers = newChar.clubData.clubMembers.map(m => m.id === updated.id ? { ...m, affection: updated.affection } : m);
+            newChar.clubData = {
+                ...newChar.clubData,
+                clubMembers: newChar.clubData.clubMembers.map(m =>
+                    m.id === updated.id ? { ...m, affection: updated.affection } : m
+                )
+            };
+        }
+
+        if (newChar.base?.templeVisitors) {
+            const nextVisitors: Record<string, any> = {};
+            Object.entries(newChar.base.templeVisitors).forEach(([k, vList]) => {
+                nextVisitors[k] = Array.isArray(vList)
+                    ? vList.map((v: any) => (v.id === updated.id ? { ...v, affection: updated.affection } : v))
+                    : vList;
+            });
+            newChar.base = {
+                ...newChar.base,
+                templeVisitors: nextVisitors
+            };
         }
 
         return newChar;
+    };
+
+    const handleFarewell = () => {
+        const today = character.currentDate || '2000-01-01';
+        const prevDismissed = (character as any).dismissedRandomEncounters;
+        const prevIds: string[] = prevDismissed?.date === today && Array.isArray(prevDismissed.ids) ? prevDismissed.ids : [];
+        const nextIds = prevIds.includes(npc.id) ? prevIds : [...prevIds, npc.id];
+        const baseUpdated = updateNpcInCharacter(character, { ...npc, affection: currentAffection });
+        const nextChar: Character = {
+            ...baseUpdated,
+            dismissedRandomEncounters: { date: today, ids: nextIds }
+        } as any;
+        onUpdateCharacter(nextChar, `[우연한 만남] ${npc.name}님에게 작별 인사를 건네고 헤어졌습니다.`);
+        onClose();
     };
 
     return (
@@ -367,8 +414,8 @@ const RandomEncounterModal: React.FC<Props> = ({
                 {/* 하단 작별 인사 */}
                 <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 shrink-0 flex justify-end">
                     <button
-                        onClick={onClose}
-                        className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors"
+                        onClick={handleFarewell}
+                        className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
                     >
                         작별 인사하고 떠나기
                     </button>

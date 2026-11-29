@@ -57,9 +57,15 @@ export function getDailyRandomEncounters(character: Character, currentLoc: Locat
     }
 
     const today = character.currentDate || '2000-01-01';
+    const dismissedForToday = new Set<string>(
+        (character as any).dismissedRandomEncounters?.date === today
+            ? ((character as any).dismissedRandomEncounters?.ids || [])
+            : []
+    );
     const encounters: Companion[] = [];
 
     candidateMap.forEach((person) => {
+        if (dismissedForToday.has(person.id)) return;
         const personLoc = getPersonLocation(person, character);
         // 위치가 현재 국가/도시와 정확히 일치하는지 검증
         if (personLoc && personLoc.nation === currentLoc.nation && personLoc.city === currentLoc.city) {
