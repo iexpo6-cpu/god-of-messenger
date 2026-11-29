@@ -327,7 +327,8 @@ export const getConstructionSpriteUrl = (sizeKind: 'small' | 'medium' | 'large' 
 
 /** 시설 내부 소품 전용 PNG 오버라이드 URL 리졸버 */
 export const getInteriorPropSpriteUrl = (propKind: string): string => {
-    return `${getBaseUrl()}assets/visuals/city_tiles/interior_props/${propKind}.png`;
+    const normalized = propKind === 'desk' ? 'blueprint_desk' : propKind;
+    return `${getBaseUrl()}assets/visuals/city_tiles/interior_props/${normalized}.png`;
 };
 
 export const resolveBuildingPackKey = (cultureKey: CityCultureKey): string => {

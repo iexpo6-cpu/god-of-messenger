@@ -341,84 +341,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const arenaH = arena.height;
     const [, setConsumedFortTick] = useState(0);
 
-    const detonateDestructibleObstacle = useCallback(
-        (obs: Bg3Obstacle, triggerUnit?: Bg3Unit) => {
-            const idx = arena.obstacles.findIndex(o => o.id === obs.id);
-            if (idx === -1) return;
-            arena.obstacles.splice(idx, 1);
-            setConsumedFortTick(t => t + 1);
-
-            const radiusM = obs.explosionRadiusMeters || 4.5;
-            const radiusPx = metersToPx(radiusM);
-            const effect = obs.explosionEffect || 'fire';
-            const color = effect === 'fire' ? '#f97316' : effect === 'ice' ? '#38bdf8' : '#a855f7';
-
-            explosionsRef.current.push({
-                id: `dest_${obs.id}_${Date.now()}`,
-                x: obs.x,
-                y: obs.y,
-                maxRadius: radiusPx,
-                color,
-                startTime: performance.now(),
-                duration: 560
-            });
-            spawnParticles(obs.x, obs.y, color, 34, 4.6);
-            triggerShake(11, 300);
-
-            const refMaxHp = triggerUnit?.maxHp || 1200;
-            const nextUnits = unitsRef.current.map(u => {
-                if (u.hp <= 0) return u;
-                if (distPx(u.x, u.y, obs.x, obs.y) > radiusPx) return u;
-                if (effect === 'mana') {
-                    const hpGain = Math.max(40, Math.round(u.maxHp * 0.1));
-                    const mpGain = Math.max(20, Math.round(u.maxMp * 0.2));
-                    addFloatText(u.x, u.y - 30, `⚡ +${formatCompactKorean(hpGain)} HP · +${formatCompactKorean(mpGain)} MP`, '#c084fc', 1.15);
-                    return {
-                        ...u,
-                        hp: Math.min(u.maxHp, u.hp + hpGain),
-                        mp: Math.min(u.maxMp, u.mp + mpGain)
-                    };
-                }
-                const pct = effect === 'fire' ? 0.14 : 0.10;
-                const dmg = Math.max(effect === 'fire' ? 120 : 90, Math.round(Math.max(u.maxHp, refMaxHp) * pct));
-                const nextHp = Math.max(0, u.hp - dmg);
-                const stun = effect === 'ice' && u.team === 'enemy' ? Math.max(1, u.stunnedTurns) : u.stunnedTurns;
-                addFloatText(
-                    u.x,
-                    u.y - 30,
-                    effect === 'ice' && u.team === 'enemy' ? `❄️ -${formatCompactKorean(dmg)} (빙결!)` : `💥 -${formatCompactKorean(dmg)}`,
-                    color,
-                    1.2
-                );
-                return { ...u, hp: nextHp, stunnedTurns: stun };
-            });
-
-            setUnits(nextUnits);
-            setSurfaces(prev => [
-                ...prev.slice(-10),
-                {
-                    id: `surf_dest_${Date.now()}_${Math.random()}`,
-                    x: obs.x,
-                    y: obs.y,
-                    radius: Math.min(115, radiusPx * 0.72),
-                    type: effect === 'fire' ? 'fire' : effect === 'ice' ? 'water' : 'holy',
-                    turns: 3
-                }
-            ]);
-
-            const msg =
-                effect === 'fire'
-                    ? `💥 [${obs.label}] 폭발! 반경 ${radiusM}m 내 모든 유닛에게 화염 피해 및 화염 지대 생성!`
-                    : effect === 'ice'
-                        ? `❄️ [${obs.label}] 파쇄! 반경 ${radiusM}m 내 적군 빙결 기절 및 수면 지대 생성!`
-                        : `⚡ [${obs.label}] 해방! 반경 ${radiusM}m 내 유닛 HP +10% / MP +20% 회복!`;
-            setBannerMsg(msg);
-            pushCombatLog(msg, effect === 'mana' ? 'heal' : 'dmg', roundNum);
-            checkBattleOutcome(nextUnits, roundNum);
-        },
-        [arena.obstacles, roundNum, pushCombatLog, checkBattleOutcome, addFloatText, spawnParticles, triggerShake, setUnits]
-    );
-
     const bgImageUrl = useMemo(() => {
         const info = getCityBackgroundImage({
             region: region || character.currentLocation?.region,
@@ -1232,6 +1154,84 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             return false;
         },
         [onComplete]
+    );
+
+    const detonateDestructibleObstacle = useCallback(
+        (obs: Bg3Obstacle, triggerUnit?: Bg3Unit) => {
+            const idx = arena.obstacles.findIndex(o => o.id === obs.id);
+            if (idx === -1) return;
+            arena.obstacles.splice(idx, 1);
+            setConsumedFortTick(t => t + 1);
+
+            const radiusM = obs.explosionRadiusMeters || 4.5;
+            const radiusPx = metersToPx(radiusM);
+            const effect = obs.explosionEffect || 'fire';
+            const color = effect === 'fire' ? '#f97316' : effect === 'ice' ? '#38bdf8' : '#a855f7';
+
+            explosionsRef.current.push({
+                id: `dest_${obs.id}_${Date.now()}`,
+                x: obs.x,
+                y: obs.y,
+                maxRadius: radiusPx,
+                color,
+                startTime: performance.now(),
+                duration: 560
+            });
+            spawnParticles(obs.x, obs.y, color, 34, 4.6);
+            triggerShake(11, 300);
+
+            const refMaxHp = triggerUnit?.maxHp || 1200;
+            const nextUnits = unitsRef.current.map(u => {
+                if (u.hp <= 0) return u;
+                if (distPx(u.x, u.y, obs.x, obs.y) > radiusPx) return u;
+                if (effect === 'mana') {
+                    const hpGain = Math.max(40, Math.round(u.maxHp * 0.1));
+                    const mpGain = Math.max(20, Math.round(u.maxMp * 0.2));
+                    addFloatText(u.x, u.y - 30, `⚡ +${formatCompactKorean(hpGain)} HP · +${formatCompactKorean(mpGain)} MP`, '#c084fc', 1.15);
+                    return {
+                        ...u,
+                        hp: Math.min(u.maxHp, u.hp + hpGain),
+                        mp: Math.min(u.maxMp, u.mp + mpGain)
+                    };
+                }
+                const pct = effect === 'fire' ? 0.14 : 0.10;
+                const dmg = Math.max(effect === 'fire' ? 120 : 90, Math.round(Math.max(u.maxHp, refMaxHp) * pct));
+                const nextHp = Math.max(0, u.hp - dmg);
+                const stun = effect === 'ice' && u.team === 'enemy' ? Math.max(1, u.stunnedTurns) : u.stunnedTurns;
+                addFloatText(
+                    u.x,
+                    u.y - 30,
+                    effect === 'ice' && u.team === 'enemy' ? `❄️ -${formatCompactKorean(dmg)} (빙결!)` : `💥 -${formatCompactKorean(dmg)}`,
+                    color,
+                    1.2
+                );
+                return { ...u, hp: nextHp, stunnedTurns: stun };
+            });
+
+            setUnits(nextUnits);
+            setSurfaces(prev => [
+                ...prev.slice(-10),
+                {
+                    id: `surf_dest_${Date.now()}_${Math.random()}`,
+                    x: obs.x,
+                    y: obs.y,
+                    radius: Math.min(115, radiusPx * 0.72),
+                    type: effect === 'fire' ? 'fire' : effect === 'ice' ? 'water' : 'holy',
+                    turns: 3
+                }
+            ]);
+
+            const msg =
+                effect === 'fire'
+                    ? `💥 [${obs.label}] 폭발! 반경 ${radiusM}m 내 모든 유닛에게 화염 피해 및 화염 지대 생성!`
+                    : effect === 'ice'
+                        ? `❄️ [${obs.label}] 파쇄! 반경 ${radiusM}m 내 적군 빙결 기절 및 수면 지대 생성!`
+                        : `⚡ [${obs.label}] 해방! 반경 ${radiusM}m 내 유닛 HP +10% / MP +20% 회복!`;
+            setBannerMsg(msg);
+            pushCombatLog(msg, effect === 'mana' ? 'heal' : 'dmg', roundNum);
+            checkBattleOutcome(nextUnits, roundNum);
+        },
+        [arena.obstacles, roundNum, pushCombatLog, checkBattleOutcome, addFloatText, spawnParticles, triggerShake, setUnits]
     );
 
     const handleLiveRetreat = useCallback(() => {
