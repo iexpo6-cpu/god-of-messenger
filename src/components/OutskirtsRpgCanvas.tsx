@@ -39,6 +39,7 @@ interface OutskirtsRpgCanvasProps {
     onExitToCity: () => void;
     onEnterField: (bandId: string, minLvl: number, maxLvl: number) => void;
     onStartBattle?: (enemies: Enemy[], battleType: string, sourceId?: string) => void;
+    pauseEncounters?: boolean;
 }
 
 interface PlacedHuntZone {
@@ -191,8 +192,17 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     city,
     onExitToCity,
     onEnterField,
-    onStartBattle
+    onStartBattle,
+    pauseEncounters = false
 }) => {
+    const pauseEncountersRef = useRef(pauseEncounters);
+    useEffect(() => {
+        const wasPaused = pauseEncountersRef.current;
+        pauseEncountersRef.current = pauseEncounters;
+        if (wasPaused && !pauseEncounters) {
+            battleGraceRef.current = Date.now() + 1800;
+        }
+    }, [pauseEncounters]);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [viewportSize, setViewportSize] = useState({ w: 960, h: 580 });
@@ -552,7 +562,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     const engageMonster = useCallback(
         (m: FieldMonsterNode) => {
-            if (!activeZone || m.respawnTimer > 0) return;
+            if (pauseEncountersRef.current || !activeZone || m.respawnTimer > 0) return;
             m.respawnTimer = 8.5; // Respawns after 8.5s
             battleGraceRef.current = Date.now() + 1800;
             playerRef.current.targetX = null;
@@ -807,13 +817,13 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     activeMonsters++;
                     const distToPlayer = Math.hypot(m.px - p.x, m.py - p.y);
                     // Contact combat trigger!
-                    if (distToPlayer <= 28 && Date.now() > battleGraceRef.current) {
+                    if (!pauseEncountersRef.current && distToPlayer <= 28 && Date.now() > battleGraceRef.current) {
                         engageMonster(m);
                         break;
                     }
 
                     // Patrol / light aggro chase when player is very close
-                    if (distToPlayer < CITY_TILE_SIZE * 2.8 && Date.now() > battleGraceRef.current) {
+                    if (!pauseEncountersRef.current && distToPlayer < CITY_TILE_SIZE * 2.8 && Date.now() > battleGraceRef.current) {
                         const nx = m.px + ((p.x - m.px) / distToPlayer) * 58 * dt;
                         const ny = m.py + ((p.y - m.py) / distToPlayer) * 58 * dt;
                         if (!isBlocked(nx, ny)) {

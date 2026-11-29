@@ -45,6 +45,7 @@ interface Props {
   onUpdateCharacter?: (character: Character) => void;
   onOpenSocial?: () => void;
   onOpenChronicles?: () => void;
+  onStartClassTrial?: (tier: ClassTier) => void;
   requestedPanel?: { panel: 'stats' | 'equip' | 'inventory' | 'companion'; nonce: number } | null;
 }
 
@@ -640,6 +641,7 @@ const CharacterSheet: React.FC<Props> = ({
   onUpdateCharacter,
   onOpenSocial,
   onOpenChronicles,
+  onStartClassTrial,
   requestedPanel
 }) => {
   // Dedicated Modal State: 'stats' | 'equip' | 'inventory' | 'companion' | null
@@ -1232,29 +1234,53 @@ const CharacterSheet: React.FC<Props> = ({
 
             {/* Potential Tiers List */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-bold text-slate-300 block">단계별 돌파 상태</span>
+              <span className="text-[11px] font-bold text-slate-300 block">단계별 돌파 상태 & 클래스 해방 시련</span>
 
               {/* 1. 퍼스트 */}
-              <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 text-[10px] font-bold flex items-center justify-center border border-amber-500/30">
-                    1
-                  </span>
-                  <div>
-                    <span className="text-xs font-bold text-slate-200">퍼스트 클래스</span>
-                    <span className="text-[10px] text-slate-400 ml-1.5">Lv.30 전직</span>
+              {(() => {
+                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.FIRST]);
+                return (
+                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 text-[10px] font-bold flex items-center justify-center border border-amber-500/30">
+                        1
+                      </span>
+                      <div>
+                        <span className="text-xs font-bold text-slate-200">퍼스트 클래스</span>
+                        <span className="text-[10px] text-slate-400 ml-1.5">Lv.30 전직</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 px-2 py-0.5 rounded border border-emerald-700/40">
+                        기본 부여
+                      </span>
+                      {isTrialCleared ? (
+                        <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded border border-cyan-700/40">
+                          시련 통과
+                        </span>
+                      ) : onStartClassTrial && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowPotentialModal(false);
+                            onStartClassTrial(ClassTier.FIRST);
+                          }}
+                          className="text-[10px] font-bold px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/60 shadow cursor-pointer transition active:scale-95"
+                        >
+                          ⚔️ 해방 시련
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 px-2 py-0.5 rounded border border-emerald-700/40">
-                  기본 부여
-                </span>
-              </div>
+                );
+              })()}
 
               {/* 2. 세컨드 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.SECOND || character.liberationPotential === ClassTier.LAST || character.liberationPotential === ClassTier.FINAL;
+                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.SECOND]);
                 return (
-                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-md bg-blue-500/20 text-blue-400 text-[10px] font-bold flex items-center justify-center border border-blue-500/30">
                         2
@@ -1264,13 +1290,33 @@ const CharacterSheet: React.FC<Props> = ({
                         <span className="text-[10px] text-slate-400 ml-1.5">Lv.100 해방</span>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                      isCleared
-                        ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
-                        : 'text-slate-500 bg-slate-900 border-slate-700'
-                    }`}>
-                      {isCleared ? '돌파 완료' : '돌파 필요'}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        isCleared
+                          ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
+                          : 'text-slate-500 bg-slate-900 border-slate-700'
+                      }`}>
+                        {isCleared ? '돌파 완료' : '돌파 필요'}
+                      </span>
+                      {isCleared && (
+                        isTrialCleared ? (
+                          <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded border border-cyan-700/40">
+                            시련 통과
+                          </span>
+                        ) : onStartClassTrial && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowPotentialModal(false);
+                              onStartClassTrial(ClassTier.SECOND);
+                            }}
+                            className="text-[10px] font-bold px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/60 shadow cursor-pointer transition active:scale-95"
+                          >
+                            ⚔️ 해방 시련
+                          </button>
+                        )
+                      )}
+                    </div>
                   </div>
                 );
               })()}
@@ -1278,8 +1324,9 @@ const CharacterSheet: React.FC<Props> = ({
               {/* 3. 라스트 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.LAST || character.liberationPotential === ClassTier.FINAL;
+                const isTrialCleared = Boolean(character.playerTrialsCleared?.[ClassTier.LAST]);
                 return (
-                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-md bg-purple-500/20 text-purple-400 text-[10px] font-bold flex items-center justify-center border border-purple-500/30">
                         3
@@ -1289,13 +1336,33 @@ const CharacterSheet: React.FC<Props> = ({
                         <span className="text-[10px] text-slate-400 ml-1.5">Lv.300 해방</span>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                      isCleared
-                        ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
-                        : 'text-slate-500 bg-slate-900 border-slate-700'
-                    }`}>
-                      {isCleared ? '돌파 완료' : '돌파 필요'}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        isCleared
+                          ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
+                          : 'text-slate-500 bg-slate-900 border-slate-700'
+                      }`}>
+                        {isCleared ? '돌파 완료' : '돌파 필요'}
+                      </span>
+                      {isCleared && (
+                        isTrialCleared ? (
+                          <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded border border-cyan-700/40">
+                            시련 통과
+                          </span>
+                        ) : onStartClassTrial && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowPotentialModal(false);
+                              onStartClassTrial(ClassTier.LAST);
+                            }}
+                            className="text-[10px] font-bold px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/60 shadow cursor-pointer transition active:scale-95"
+                          >
+                            ⚔️ 해방 시련
+                          </button>
+                        )
+                      )}
+                    </div>
                   </div>
                 );
               })()}
@@ -1303,8 +1370,9 @@ const CharacterSheet: React.FC<Props> = ({
               {/* 4. 파이널 */}
               {(() => {
                 const isCleared = character.liberationPotential === ClassTier.FINAL;
+                const isTrialCleared = Boolean(character.hasClearedFinalTrial || character.finalTrialCleared || character.playerTrialsCleared?.[ClassTier.FINAL]);
                 return (
-                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <div className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-md bg-rose-500/20 text-rose-400 text-[10px] font-bold flex items-center justify-center border border-rose-500/30">
                         4
@@ -1314,13 +1382,33 @@ const CharacterSheet: React.FC<Props> = ({
                         <span className="text-[10px] text-slate-400 ml-1.5">Lv.1000 해방</span>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                      isCleared
-                        ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
-                        : 'text-slate-500 bg-slate-900 border-slate-700'
-                    }`}>
-                      {isCleared ? '돌파 완료' : '돌파 필요'}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        isCleared
+                          ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
+                          : 'text-slate-500 bg-slate-900 border-slate-700'
+                      }`}>
+                        {isCleared ? '돌파 완료' : '돌파 필요'}
+                      </span>
+                      {isCleared && (
+                        isTrialCleared ? (
+                          <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded border border-cyan-700/40">
+                            시련 통과
+                          </span>
+                        ) : onStartClassTrial && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowPotentialModal(false);
+                              onStartClassTrial(ClassTier.FINAL);
+                            }}
+                            className="text-[10px] font-bold px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/60 shadow cursor-pointer transition active:scale-95"
+                          >
+                            ⚔️ 최후의 시련
+                          </button>
+                        )
+                      )}
+                    </div>
                   </div>
                 );
               })()}
@@ -1328,7 +1416,7 @@ const CharacterSheet: React.FC<Props> = ({
 
             {/* Guide Footer */}
             <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-[10px] text-slate-400 text-center leading-relaxed">
-              기지 [잠재력 돌파소]에서 한계를 돌파한 후, 목표 레벨 달성 시 클래스 전직이 가능합니다.
+              잠재력이 돌파된 단계는 이곳에서 즉시 [클래스 해방 시련]에 도전할 수 있으며, 미돌파 단계는 기지 [잠재력 돌파소]에서 돌파할 수 있습니다.
             </div>
 
             <div className="text-center pt-1">

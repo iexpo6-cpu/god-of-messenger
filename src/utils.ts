@@ -6262,6 +6262,54 @@ export const getTranscendenceUnlockCost = (
     return { step, costRatio, gold, manaCrystal, wood, stone, iron, crystalType, crystalLabel, crystalCount, extraRequirements };
 };
 
+export const getUnlockedSkillSlotsBreakdown = (char: Character): Record<string, number> => {
+    const level = char?.level || 1;
+    const tierOrder = [ClassTier.NONE, ClassTier.FIRST, ClassTier.SECOND, ClassTier.LAST, ClassTier.FINAL];
+    const currentTierIdx = tierOrder.indexOf(char?.classTier || ClassTier.NONE);
+    const potStr = String((char as any)?.potential || '');
+    const potMap: Record<string, number> = {
+        [ClassTier.NONE]: 0,
+        '노비스': 0,
+        [ClassTier.FIRST]: 1,
+        '1차': 1,
+        [ClassTier.SECOND]: 2,
+        '2차': 2,
+        [ClassTier.LAST]: 3,
+        '라스트': 3,
+        [ClassTier.FINAL]: 4,
+        '파이널': 4
+    };
+    const maxTierIdx = Math.max(currentTierIdx, potMap[potStr] ?? 0);
+    const hasBonus = (tierIdx: number) => tierIdx <= maxTierIdx && tierIdx < 4;
+
+    const noneSlots =
+        level < 10 ? 0 : level < 20 ? 1 : 2 + (hasBonus(0) ? Math.floor((level - 20) / 100) : 0);
+    const firstSlots =
+        currentTierIdx < 1 && level < 30
+            ? 0
+            : level < 30 ? 0 : level < 50 ? 1 : level < 70 ? 2 : level < 90 ? 3 : 4 + (hasBonus(1) ? Math.floor((level - 90) / 100) : 0);
+    const secondSlots =
+        currentTierIdx < 2 && level < 100
+            ? 0
+            : level < 100 ? 0 : level < 140 ? 1 : level < 180 ? 2 : level < 220 ? 3 : level < 260 ? 4 : 5 + (hasBonus(2) ? Math.floor((level - 260) / 100) : 0);
+    const lastSlots =
+        currentTierIdx < 3 && level < 300
+            ? 0
+            : level < 300 ? 0 : level < 400 ? 1 : level < 500 ? 2 : level < 600 ? 3 : level < 700 ? 4 : level < 800 ? 5 : level < 900 ? 6 : 7 + (hasBonus(3) ? Math.floor((level - 900) / 100) : 0);
+    const finalSlots =
+        level < 1000 && char?.classTier !== ClassTier.FINAL && !char?.finalClassName
+            ? 0
+            : Math.max(1, 1 + Math.floor((Math.max(1000, level) - 1000) / 200));
+
+    return {
+        [ClassTier.NONE]: noneSlots,
+        [ClassTier.FIRST]: firstSlots,
+        [ClassTier.SECOND]: secondSlots,
+        [ClassTier.LAST]: lastSlots,
+        [ClassTier.FINAL]: finalSlots
+    };
+};
+
 export const checkAndApplyLevelUp = (char: Character, options?: { skipInactive?: boolean }): { updatedChar: Character, leveledUp: boolean, oldLevel: number, leveledUpCompanions: { companion: Companion, oldLevel: number }[] } => {
     let updatedChar = { ...char };
     let leveledUp = false;

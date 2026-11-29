@@ -90,6 +90,7 @@ import { validateFacilityLevelUpSpace } from './services/baseTilemapEngine';
 import { advanceGameTime, applyRestHealing, flushBufferedReports, formatDuration } from './services/gameTimeService';
 import { MobileBottomNavigationBar } from './components/common/MobileBottomNavigationBar';
 import { InventoryModal } from './components/InventoryModal';
+import { getTrialMessengerForShinryoku, getTrialEnemyForTier } from './components/PotentialBreakthroughModal';
 import CompanionModal from './components/CompanionModal';
 
 import { auth } from './services/firebase';
@@ -193,6 +194,27 @@ const App: React.FC = () => {
   const [isDevPasswordModalOpen, setIsDevPasswordModalOpen] = useState(false);
   const [isMobileQuickMenuOpen, setIsMobileQuickMenuOpen] = useState(false);
   const [isTopMenuOpen, setIsTopMenuOpen] = useState(false);
+  const combatResultDataRef = useRef<any>(combatResultData);
+  const sceneTypeRef = useRef(sceneType);
+  const prevSceneTypeRef = useRef(sceneType);
+  const combatEndedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    combatResultDataRef.current = combatResultData;
+  }, [combatResultData]);
+
+  useEffect(() => {
+    const prev = prevSceneTypeRef.current;
+    prevSceneTypeRef.current = sceneType;
+    sceneTypeRef.current = sceneType;
+    if (prev === 'combat' && sceneType === 'normal') {
+      combatEndedAtRef.current = Date.now();
+      setIsMobileMenuOpen(false);
+      setRequestedCharPanel(null);
+      setIsInventoryModalOpen(false);
+      setIsSkillBookOpen(false);
+    }
+  }, [sceneType]);
 
   useEffect(() => {
     // 바디 태그에 테마 클래스 및 블러/진동 비활성화 클래스 유기적 이식
@@ -209,8 +231,18 @@ const App: React.FC = () => {
 
   // [모바일 전용 하단 내비게이션 바 전역 브릿지] HTML 인덱스 및 외부 UI 스크립트와 100% 직통 연결
   useEffect(() => {
-    (window as any).__openGameCharacter = () => setIsMobileMenuOpen(true);
-    (window as any).__openGameInventory = () => setIsInventoryModalOpen(true);
+    const isCombatModalGuardActive = () =>
+      sceneTypeRef.current === 'combat' ||
+      Boolean(combatResultDataRef.current) ||
+      Date.now() - combatEndedAtRef.current < 600;
+    (window as any).__openGameCharacter = () => {
+      if (isCombatModalGuardActive()) return;
+      setIsMobileMenuOpen(true);
+    };
+    (window as any).__openGameInventory = () => {
+      if (isCombatModalGuardActive()) return;
+      setIsInventoryModalOpen(true);
+    };
     (window as any).__openGameBase = () => {
       setIsMobileMenuOpen(false);
       setIsCityOpen(false);
@@ -2804,6 +2836,9 @@ useEffect(() => {
   };
 
   const handleBattleTrigger = (enemy: Enemy | Enemy[], combatType: CombatState['type'] = 'normal', defenseSource?: string, targetCity?: string, targetNation?: string, rebelRankIdx?: number) => {
+      if (combatResultDataRef.current || sceneTypeRef.current === 'combat') {
+          return;
+      }
       const enemies = Array.isArray(enemy) ? enemy : [enemy];
        // [BESTIARY FIX] Register encounter on battle start
       setCharacter(prev => {
@@ -6041,6 +6076,16 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
   };
 
   const handleShortcutAction = (id: ShortcutId) => {
+    const blockCharPanels =
+      sceneTypeRef.current === 'combat' ||
+      Boolean(combatResultDataRef.current) ||
+      Date.now() - combatEndedAtRef.current < 600;
+    if (
+      blockCharPanels &&
+      (id === 'character' || id === 'skills' || id === 'stats' || id === 'items' || id === 'equipment' || id === 'companions')
+    ) {
+      return;
+    }
     switch (id) {
       case 'character':
         setRequestedCharPanel(null);
@@ -7020,7 +7065,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                      if (comp) {
                                          handleSelectCompanion(comp.id);
                                      }
-                                  }} inactiveCompanions={character.inactiveCompanions} onRejoinCompanion={(idx) => { const c = character.inactiveCompanions![idx]; const ni = [...character.inactiveCompanions!]; ni.splice(idx, 1); let updatedChar: Character = {...character, companions: [...character.companions, c], inactiveCompanions: ni}; updatedChar = unassignFromTraining(updatedChar, c.id); setCharacter(updatedChar); addToLog(`[시스템] ${c.name} 동료가 재합류했습니다.`); }} onPermanentlyDismissCompanion={(idx) => { const c = character.inactiveCompanions![idx]; const ni = [...character.inactiveCompanions!]; ni.splice(idx, 1); let updatedChar: Character = {...character, inactiveCompanions: ni}; updatedChar = unassignFromTraining(updatedChar, c.id); setCharacter(updatedChar); addToLog(`[시스템] ${c.name} 동료를 영구적으로 삭제했습니다.`); }} onEquipItem={handleEquipItem} onToggleFavoriteCompanion={handleToggleFavoriteCompanion} onDismissCompanion={(idx) => { const comp = character.companions[idx]; if (!comp) return; if (!character.base) { setResultModalData({ type: 'failure', title: '대기명단 이동 불가', message: '기지가 아직 건설되지 않았습니다.\n기지가 없는 상태에서는 동료를 대기명단(숙소)으로 보낼 수 없습니다. 먼저 기지를 건설해야 잠시 이별이 가능합니다.', items: [] }); return; } const newChar = { ...character }; newChar.companions = newChar.companions.filter((_, i) => i !== idx); if (!newChar.inactiveCompanions) newChar.inactiveCompanions = []; newChar.inactiveCompanions = newChar.inactiveCompanions.filter(c => c.id !== comp.id); newChar.inactiveCompanions.push(comp); setCharacter(newChar); addToLog("[시스템] " + comp.name + "와(과) 잠시 이별했습니다. 기지(숙소)에서 다시 만날 수 있습니다."); }} onUpdateCharacter={setCharacter} onOpenSocial={() => setIsSocialOpen(true)} onOpenChronicles={() => setIsChroniclesOpen(true)} requestedPanel={requestedCharPanel} />
+                                  }} inactiveCompanions={character.inactiveCompanions} onRejoinCompanion={(idx) => { const c = character.inactiveCompanions![idx]; const ni = [...character.inactiveCompanions!]; ni.splice(idx, 1); let updatedChar: Character = {...character, companions: [...character.companions, c], inactiveCompanions: ni}; updatedChar = unassignFromTraining(updatedChar, c.id); setCharacter(updatedChar); addToLog(`[시스템] ${c.name} 동료가 재합류했습니다.`); }} onPermanentlyDismissCompanion={(idx) => { const c = character.inactiveCompanions![idx]; const ni = [...character.inactiveCompanions!]; ni.splice(idx, 1); let updatedChar: Character = {...character, inactiveCompanions: ni}; updatedChar = unassignFromTraining(updatedChar, c.id); setCharacter(updatedChar); addToLog(`[시스템] ${c.name} 동료를 영구적으로 삭제했습니다.`); }} onEquipItem={handleEquipItem} onToggleFavoriteCompanion={handleToggleFavoriteCompanion} onDismissCompanion={(idx) => { const comp = character.companions[idx]; if (!comp) return; if (!character.base) { setResultModalData({ type: 'failure', title: '대기명단 이동 불가', message: '기지가 아직 건설되지 않았습니다.\n기지가 없는 상태에서는 동료를 대기명단(숙소)으로 보낼 수 없습니다. 먼저 기지를 건설해야 잠시 이별이 가능합니다.', items: [] }); return; } const newChar = { ...character }; newChar.companions = newChar.companions.filter((_, i) => i !== idx); if (!newChar.inactiveCompanions) newChar.inactiveCompanions = []; newChar.inactiveCompanions = newChar.inactiveCompanions.filter(c => c.id !== comp.id); newChar.inactiveCompanions.push(comp); setCharacter(newChar); addToLog("[시스템] " + comp.name + "와(과) 잠시 이별했습니다. 기지(숙소)에서 다시 만날 수 있습니다."); }} onUpdateCharacter={setCharacter} onOpenSocial={() => setIsSocialOpen(true)} onOpenChronicles={() => setIsChroniclesOpen(true)} onStartClassTrial={(tier) => { const messengerInfo = getTrialMessengerForShinryoku(character.shinryokuType); const trialEnemy = getTrialEnemyForTier(tier, messengerInfo, true, 'player'); setIsMobileMenuOpen(false); handleBattleTrigger(trialEnemy, 'final_trial_battle', 'player'); }} requestedPanel={requestedCharPanel} />
                             </div>
                         </div>
                     </div>
@@ -7514,9 +7559,9 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                             ),
                                             stats: {
                                                 ...character.stats,
-                                                hp: (srpgResult.isVictory || srpgResult.isRetreat)
-                                                    ? Math.max(1, Math.min(playerMaxHpFinal, srpgResult.playerFinalHp))
-                                                    : Math.max(0, Math.min(playerMaxHpFinal, srpgResult.playerFinalHp)),
+                                                hp: (!srpgResult.isVictory && !srpgResult.isRetreat)
+                                                    ? 0
+                                                    : Math.max(1, Math.min(playerMaxHpFinal, srpgResult.playerFinalHp)),
                                                 mp: typeof srpgResult.playerFinalMp === 'number'
                                                     ? Math.max(0, Math.min(playerMaxMpFinal, srpgResult.playerFinalMp))
                                                     : character.stats.mp
@@ -7553,7 +7598,11 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                                 ),
                                                 stats: {
                                                     ...c.stats,
-                                                    hp: typeof finalHp === 'number' ? Math.max(1, Math.min(cMaxHpFinal, finalHp)) : c.stats.hp,
+                                                    hp: typeof finalHp === 'number'
+                                                        ? (srpgResult.isVictory || srpgResult.isRetreat)
+                                                            ? Math.max(finalHp > 0 ? 1 : 0, Math.min(cMaxHpFinal, finalHp))
+                                                            : Math.max(0, Math.min(cMaxHpFinal, finalHp))
+                                                        : c.stats.hp,
                                                     mp: typeof finalMp === 'number' ? Math.max(0, Math.min(cMaxMpFinal, finalMp)) : c.stats.mp
                                                 }
                                             };
@@ -7714,6 +7763,11 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         })),
                                         isEnded: true
                                     }));
+                                    combatEndedAtRef.current = Date.now();
+                                    setIsMobileMenuOpen(false);
+                                    setRequestedCharPanel(null);
+                                    setIsInventoryModalOpen(false);
+                                    setIsSkillBookOpen(false);
                                     setSceneType('normal');
                                     setCombatResultData({
                                         initialStates,
@@ -7767,6 +7821,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                             <CityMapBoard 
                                 character={character}
                                 suspendCanvas={isDungeonOpen || isMapOpen || isCityOpen}
+                                pauseEncounters={Boolean(combatResultData || resultModalData || activeSuddenEvent)}
                                 onAction={handleActionWithTime}
                                 onOpenCharacterSheet={() => setIsMobileMenuOpen(true)}
                                 onEnterCity={(district, openHuntMap) => {

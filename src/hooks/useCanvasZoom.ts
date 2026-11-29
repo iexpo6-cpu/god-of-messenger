@@ -97,32 +97,41 @@ export const CanvasZoomControls: React.FC<{
     onZoomOut: () => void;
     onReset: () => void;
     className?: string;
-}> = ({ zoom, onZoomIn, onZoomOut, onReset, className = 'top-2.5 right-2.5' }) => (
-    <div className={`absolute z-20 flex items-center gap-0.5 px-1.5 py-1 rounded-xl bg-slate-950/85 border border-slate-700/80 backdrop-blur-sm shadow-lg ${className}`}>
-        <button
-            type="button"
-            onClick={onZoomOut}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
-            title="축소"
-        >
-            <Minus size={12} />
-        </button>
-        <button
-            type="button"
-            onClick={onReset}
-            className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-amber-300 hover:bg-slate-800 cursor-pointer flex items-center gap-0.5"
-            title="줌 초기화"
-        >
-            <span>{Math.round(zoom * 100)}%</span>
-            <RotateCcw size={9} className="opacity-70" />
-        </button>
-        <button
-            type="button"
-            onClick={onZoomIn}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
-            title="확대"
-        >
-            <Plus size={12} />
-        </button>
-    </div>
-);
+}> = ({ zoom, onZoomIn, onZoomOut, onReset, className = 'top-2.5 right-2.5' }) =>
+    React.createElement(
+        'div',
+        {
+            className: `absolute z-20 flex items-center gap-0.5 px-1.5 py-1 rounded-xl bg-slate-950/85 border border-slate-700/80 backdrop-blur-sm shadow-lg ${className}`
+        },
+        React.createElement(
+            'button',
+            {
+                type: 'button',
+                onClick: onZoomOut,
+                className: 'p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer',
+                title: '축소'
+            },
+            React.createElement(Minus, { size: 12 })
+        ),
+        React.createElement(
+            'button',
+            {
+                type: 'button',
+                onClick: onReset,
+                className: 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-amber-300 hover:bg-slate-800 cursor-pointer flex items-center gap-0.5',
+                title: '줌 초기화'
+            },
+            React.createElement('span', null, `${Math.round(zoom * 100)}%`),
+            React.createElement(RotateCcw, { size: 9, className: 'opacity-70' })
+        ),
+        React.createElement(
+            'button',
+            {
+                type: 'button',
+                onClick: onZoomIn,
+                className: 'p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer',
+                title: '확대'
+            },
+            React.createElement(Plus, { size: 12 })
+        )
+    );

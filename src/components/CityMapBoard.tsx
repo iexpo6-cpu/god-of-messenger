@@ -50,6 +50,7 @@ interface Props {
     onAction?: (action: string) => void;
     onOpenCharacterSheet?: () => void;
     suspendCanvas?: boolean;
+    pauseEncounters?: boolean;
 }
 
 const CityMapBoard: React.FC<Props> = ({ 
@@ -71,7 +72,8 @@ const CityMapBoard: React.FC<Props> = ({
     onStartBattle,
     onAction,
     onOpenCharacterSheet,
-    suspendCanvas = false
+    suspendCanvas = false,
+    pauseEncounters = false
 }) => {
     const [isQuickTravelOpen, setIsQuickTravelOpen] = useState(false);
     const [isMidnightModalOpen, setIsMidnightModalOpen] = useState(false);
@@ -880,6 +882,7 @@ const CityMapBoard: React.FC<Props> = ({
                                 setIsOutskirtsCanvasOpen(false);
                             }}
                             onStartBattle={onStartBattle}
+                            pauseEncounters={pauseEncounters}
                             onEnterField={(bandId, minLvl, maxLvl) => {
                                 setIsOutskirtsCanvasOpen(false);
                                 const targetLevel = Math.floor(Math.random() * (maxLvl - minLvl + 1)) + minLvl;

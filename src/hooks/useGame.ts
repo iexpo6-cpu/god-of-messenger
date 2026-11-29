@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Character, CombatState, Enemy, DivineDiplomacyStatus, Companion, ClubType, ClassTier, SkillType,Item, ItemRarity, MythicOptionType, MagyeOptionType, Skill, SkillTarget, Stats, GameResponse, ActiveStatus, SimpleStudent, Location, MercenaryRank, JobType, MilitaryRank, DiplomaticStatus, RelationType, MonsterStage, BattleRole, SecondaryBattleRole, BattlePosition, TrainerBranch, WeaponType, DailyReportData, WorldNewsItem, TournamentPostMatchData } from '../types';
 import { INITIAL_CHARACTER, START_DATE, MAGYE_LEADERS, BASE_LEVEL_CONFIG, INITIAL_BASE, FACILITIES_INFO, ENHANCEMENT_CAPS, PRESET_ENEMIES, SHINRYOKU_TYPES_LIST, STATUS_AILMENTS_DATA, STATUS_AILMENTS_LIST, WEAPON_TYPE_KOREAN, SCHOOL_CONFIG, MAX_PARTY_SIZE, MILITARY_RANK_ORDER, WORLD_GEOGRAPHY, TEMPLE_MESSENGER_MAP } from '../constants';
 import { calculateInventorySize, calculateRewardBonuses, getTrainerBranchMultiplier, getDropRateMultiplier, getWeaponMasteryMultiplier, getSkillMasteryMultiplier, getRequiredExp, getStatPointsPerLevel, getCharacterMaxLevel } from '../utils';
-import { calculateFinalStats, calculateTotalStats, calculateItemPrice, getYear, updateSocialNetworkGrowth, calculateBuffSuccessRate, calculateAgeFromYear, addDays, determineTimePassage, migrateCompanion, checkAndApplyLevelUp, formatDate, generateProceduralEnemy, calculateDamage, calculateStatusChance, calculateDerivedStats, getActorDerivedStats, generateLoot, calculateDebuffSuccessRate, getWeaponTypeFromItem, applyConsumableEffect, generateEnemyStats, generateClassmates, generateName, generateTournamentBracket, checkAndApplyDeparture, getSaveSlotKey, optimizeSaveData, extractSurname, generateNameWithSurname, addMasteryExp, gainProfessionExp, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, processCombatStyleKillProgress, getEntityAllCombatSkills, hasCombatStyleSpecialtyEquipped } from '../utils';
+import { calculateFinalStats, calculateTotalStats, calculateItemPrice, getYear, updateSocialNetworkGrowth, calculateBuffSuccessRate, calculateAgeFromYear, addDays, determineTimePassage, migrateCompanion, checkAndApplyLevelUp, getUnlockedSkillSlotsBreakdown, formatDate, generateProceduralEnemy, calculateDamage, calculateStatusChance, calculateDerivedStats, getActorDerivedStats, generateLoot, calculateDebuffSuccessRate, getWeaponTypeFromItem, applyConsumableEffect, generateEnemyStats, generateClassmates, generateName, generateTournamentBracket, checkAndApplyDeparture, getSaveSlotKey, optimizeSaveData, extractSurname, generateNameWithSurname, addMasteryExp, gainProfessionExp, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, processCombatStyleKillProgress, getEntityAllCombatSkills, hasCombatStyleSpecialtyEquipped } from '../utils';
 import { isAttackSkillWithBuff, isAttackSkillWithDebuff, extractAttackSkillBuffEffectsFromFormula } from '../utils/finalClassSkillHelper';
 import { getTierBuffScale } from '../services/skillBuffScaleService';
 import { initializeGameWithCharacter, sendPlayerAction, resumeGame, chatWithCompanion } from '../services/geminiService';
@@ -587,21 +587,47 @@ export const useGame = () => {
           }
 
        
+          const prevSlots = getUnlockedSkillSlotsBreakdown(prev);
           const { updatedChar: leveledChar, leveledUp, oldLevel, leveledUpCompanions } = checkAndApplyLevelUp(next);
-          if (leveledUp || leveledUpCompanions.length > 0) {
+          const nextSlots = getUnlockedSkillSlotsBreakdown(leveledChar);
+          const tierKoreanNames: Record<string, string> = {
+              [ClassTier.NONE]: '노비스',
+              [ClassTier.FIRST]: '1차 클래스',
+              [ClassTier.SECOND]: '2차 클래스',
+              [ClassTier.LAST]: '라스트 클래스',
+              [ClassTier.FINAL]: '파이널 클래스'
+          };
+          const unlockedSlotDetails: string[] = [];
+          if (prev.level > 0) {
+              Object.keys(nextSlots).forEach(tKey => {
+                  const before = prevSlots[tKey] || 0;
+                  const after = nextSlots[tKey] || 0;
+                  if (after > before) {
+                      unlockedSlotDetails.push(`${tierKoreanNames[tKey] || tKey} ${before}➔${after}칸`);
+                  }
+              });
+          }
+          if (unlockedSlotDetails.length > 0) {
+              addToLog(`✨ [스킬 슬롯 해금!] ${unlockedSlotDetails.join(', ')} — 스킬북에서 새로운 스킬을 제작/강화할 수 있습니다!`);
+          }
+          if (leveledUp || leveledUpCompanions.length > 0 || unlockedSlotDetails.length > 0) {
             let message = "";
             if (leveledUp) message += `${leveledChar.name}이(가) 레벨 ${oldLevel} ➔ ${leveledChar.level} 달성! (스탯 포인트 지급 및 능력치 상승)\n`;
+            if (unlockedSlotDetails.length > 0) message += `✨ 신규 스킬 슬롯 해금! (${unlockedSlotDetails.join(', ')})\n`;
             if (leveledUpCompanions.length > 0) message += `${leveledUpCompanions.map(c => `${c.companion.name}(Lv.${c.oldLevel} ➔ Lv.${c.companion.level})`).join(', ')} 동료 레벨업!`;
             setTimeout(() => {
                 setResultModalData({
-                    type: 'levelup',
-                    title: "레벨업 달성!",
+                    type: leveledUp || leveledUpCompanions.length > 0 ? 'levelup' : 'success',
+                    title: leveledUp || leveledUpCompanions.length > 0 ? "레벨업 달성!" : "✨ 신규 스킬 슬롯 해금!",
                     message: message.trim(),
                     items: [
                         ...(leveledUp ? [
                             { label: '플레이어 레벨', after: `Lv.${oldLevel} ➔ Lv.${leveledChar.level}` },
                             { label: '보유 스탯 포인트', after: `${leveledChar.statPoints} P` },
                             { label: '현재 경험치', after: `${leveledChar.currentExp.toLocaleString()} / ${leveledChar.maxExp.toLocaleString()} EXP` }
+                        ] : []),
+                        ...(unlockedSlotDetails.length > 0 ? [
+                            { label: '✨ 신규 스킬 슬롯', after: unlockedSlotDetails.join(' / ') }
                         ] : []),
                         ...leveledUpCompanions.map(c => ({
                             label: `동료 ${c.companion.name}`,

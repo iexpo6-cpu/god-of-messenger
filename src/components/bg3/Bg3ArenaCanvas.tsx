@@ -339,6 +339,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
     const arenaW = arena.width;
     const arenaH = arena.height;
+    const [, setConsumedFortTick] = useState(0);
 
     const bgImageUrl = useMemo(() => {
         const info = getCityBackgroundImage({
@@ -1131,7 +1132,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     onComplete({
                         isVictory: false,
                         turns: curRound,
-                        playerFinalHp: playerUnit ? Math.max(0, playerUnit.hp) : 0,
+                        playerFinalHp: 0,
                         playerFinalMp: playerUnit ? Math.max(0, playerUnit.mp) : Math.max(0, character.stats.mp || 0),
                         companionFinalHps: compHps,
                         companionFinalMps: compMps,
@@ -1204,20 +1205,47 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             };
             await waitMs(dur);
             walkAnimRef.current = null;
-            setUnits(prev =>
-                prev.map(u =>
-                    u.id === unitId
-                        ? {
-                              ...u,
-                              x: tx,
-                              y: ty,
-                              dir,
-                              remainingMeters: isJump ? u.remainingMeters : Math.max(0, +(u.remainingMeters - pxToMeters(d)).toFixed(1)),
-                              hasBonusAction: isJump ? false : u.hasBonusAction
-                          }
-                        : u
-                )
+            const steppedFortIdx = arena.obstacles.findIndex(
+                o => o.kind === 'fort' && distPx(tx, ty, o.x, o.y) <= o.radius + 26
             );
+            const steppedFort = steppedFortIdx !== -1 ? arena.obstacles[steppedFortIdx] : null;
+            let fortHealAmt = 0;
+            if (steppedFort) {
+                fortHealAmt = Math.max(1, Math.round((cur.maxHp * (steppedFort.healPct || 15)) / 100));
+                arena.obstacles.splice(steppedFortIdx, 1);
+                setConsumedFortTick(t => t + 1);
+            }
+            setUnits(prev =>
+                prev.map(u => {
+                    if (u.id !== unitId) return u;
+                    const nextHp = steppedFort ? Math.min(u.maxHp, u.hp + fortHealAmt) : u.hp;
+                    if (steppedFort && u.sourceEntity && (u.sourceEntity as any).stats) {
+                        (u.sourceEntity as any).stats.hp = nextHp;
+                    }
+                    return {
+                        ...u,
+                        x: tx,
+                        y: ty,
+                        dir,
+                        hp: nextHp,
+                        remainingMeters: isJump ? u.remainingMeters : Math.max(0, +(u.remainingMeters - pxToMeters(d)).toFixed(1)),
+                        hasBonusAction: isJump ? false : u.hasBonusAction
+                    };
+                })
+            );
+            if (steppedFort) {
+                const isAlly = cur.team === 'ally';
+                addFloatText(
+                    tx,
+                    ty - 32,
+                    `🏰 ${isAlly ? '전술 요새 사용!' : '적 전술 요새 사용!'} +${formatCompactKorean(fortHealAmt)} HP (소멸)`,
+                    isAlly ? '#fde68a' : '#fb7185',
+                    1.15
+                );
+                appendLogs([
+                    `🏰 [${cur.name}]이(가) 1회성 [${steppedFort.label}]을(를) 사용하여 HP +${formatCompactKorean(fortHealAmt)} 회복 후 요새가 소멸했습니다.`
+                ]);
+            }
             if (isJump) {
                 explosionsRef.current.push({
                     id: `jmp_${Date.now()}`,
@@ -1963,13 +1991,26 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const u = working[idx];
                 if (u.hp <= 0) continue;
 
-                // 1. 지형 회복 / 화염 지면
+                // 1. 지형 회복 / 화염 지면 (전술 요새는 1회성 사용 후 소멸)
                 let terrainHeal = 0;
+                const consumedRoundForts: string[] = [];
                 arena.obstacles.forEach(o => {
                     if (o.healPct && distPx(u.x, u.y, o.x, o.y) <= o.radius + 26) {
                         terrainHeal = Math.max(terrainHeal, Math.round((u.maxHp * o.healPct) / 100));
+                        if (o.kind === 'fort') {
+                            consumedRoundForts.push(o.id);
+                        }
                     }
                 });
+                if (consumedRoundForts.length > 0) {
+                    for (let fi = arena.obstacles.length - 1; fi >= 0; fi--) {
+                        if (consumedRoundForts.includes(arena.obstacles[fi].id)) {
+                            arena.obstacles.splice(fi, 1);
+                        }
+                    }
+                    setConsumedFortTick(t => t + 1);
+                    roundLogs.push(`🏰 [${u.name}]이(가) 전술 요새 효과를 받아 해당 요새가 소멸했습니다.`);
+                }
                 const onFire = surfacesRef.current.find(s => s.type === 'fire' && distPx(u.x, u.y, s.x, s.y) <= s.radius);
                 const burn = onFire ? Math.max(40, Math.round(u.maxHp * 0.06)) : 0;
                 if (terrainHeal > 0) addFloatText(u.x, u.y - 24, `+${formatCompactKorean(terrainHeal)} HP`, '#4ade80', 0.95);
@@ -2237,8 +2278,73 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }
                 }
 
-                // Pick closest opponent
-                targets.sort((a, b) => distPx(cur.x, cur.y, a.x, a.y) - distPx(cur.x, cur.y, b.x, b.y));
+                // 적군 전술 AI (도주 / 아군 치유·버프 / 전술 요새 활용 / 약점 타겟팅)
+                if (cur.team === 'enemy') {
+                    // 1) 빈사 상태 일반 몬스터/졸개 전장 도주 판단
+                    if (!cur.isBoss && !cur.isSummon && cur.hp / Math.max(1, cur.maxHp) < 0.25 && Math.random() < 0.5) {
+                        const fleeDestY = Math.max(52, cur.y - metersToPx(Math.min(cur.remainingMeters, 6)));
+                        if (isPointWalkable(cur.x, fleeDestY, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
+                            await cb().animateMove(cur.id, cur.x, fleeDestY, false);
+                        }
+                        if (!mountedRef.current) return;
+                        cb().addFloatText(cur.x, cur.y - 30, `💨 ${cur.name} 전장 도주!`, '#94a3b8', 1.2);
+                        const fleeLog = `🏃 [적 도주] ${cur.name}이(가) 치명상을 입고 전장에서 도망쳤습니다!`;
+                        setBannerMsg(fleeLog);
+                        pushCombatLog(fleeLog, 'warn', roundNum);
+                        const afterFlee = unitsRef.current.map(u => (u.id === cur.id ? { ...u, hp: 0, hasAction: false, remainingMeters: 0 } : u));
+                        setUnits(afterFlee);
+                        if (cb().checkBattleOutcome(afterFlee, roundNum)) {
+                            setBusySafe(false);
+                            return;
+                        }
+                        setBusySafe(false);
+                        return;
+                    }
+
+                    // 2) 부상당한 아군(또는 자기 자신) 회복 스킬 사용
+                    const injuredComrade = unitsRef.current
+                        .filter(u => u.team === 'enemy' && u.hp > 0 && u.hp / Math.max(1, u.maxHp) < 0.55)
+                        .sort((a, b) => a.hp / Math.max(1, a.maxHp) - b.hp / Math.max(1, b.maxHp))[0];
+                    const enemyHealSkill = injuredComrade
+                        ? cur.skills.find(
+                              s =>
+                                  (s.mpCost || 0) <= cur.mp &&
+                                  (s.type === SkillType.HEAL ||
+                                      (Array.isArray(s.buffEffects) && s.buffEffects.some(ef => ef.type === 'HP_RECOV')))
+                          )
+                        : undefined;
+                    if (injuredComrade && enemyHealSkill) {
+                        await cb().executeCombatAction(cur, injuredComrade.x, injuredComrade.y, enemyHealSkill, injuredComrade, true);
+                        return;
+                    }
+
+                    // 3) 버프 스킬 보유 시 전술적 강화
+                    const enemyBuffSkill = cur.skills.find(s => s.type === SkillType.BUFF && (s.mpCost || 0) <= cur.mp);
+                    if (enemyBuffSkill && Math.random() < 0.3) {
+                        await cb().executeCombatAction(cur, cur.x, cur.y, enemyBuffSkill, cur, true);
+                        return;
+                    }
+
+                    // 4) 체력 68% 미만 시 근처 전술 요새/회복 거점 점령 시도
+                    if (cur.hp / Math.max(1, cur.maxHp) < 0.68 && cur.remainingMeters > 0.8) {
+                        const nearbyFort = arena.obstacles
+                            .filter(o => (o.kind === 'fort' || o.kind === 'altar') && (o.healPct || 0) > 0)
+                            .map(o => ({ o, dM: pxToMeters(distPx(cur.x, cur.y, o.x, o.y)) }))
+                            .filter(item => item.dM > 1.2 && item.dM <= cur.remainingMeters + 1.2)
+                            .sort((a, b) => a.dM - b.dM)[0];
+                        if (nearbyFort && isPointWalkable(nearbyFort.o.x, nearbyFort.o.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
+                            await cb().animateMove(cur.id, nearbyFort.o.x, nearbyFort.o.y, false);
+                            if (!mountedRef.current) return;
+                        }
+                    }
+                }
+
+                // Pick smart target (prefer critically low-HP reachable target or closest opponent)
+                targets.sort((a, b) => {
+                    const aLow = a.hp / Math.max(1, a.maxHp) < 0.4 ? -120 : 0;
+                    const bLow = b.hp / Math.max(1, b.maxHp) < 0.4 ? -120 : 0;
+                    return (distPx(cur.x, cur.y, a.x, a.y) + aLow) - (distPx(cur.x, cur.y, b.x, b.y) + bLow);
+                });
                 const target = targets[0];
 
                 // Pick best usable offensive skill
@@ -2514,7 +2620,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         const nextUnitsAfterItem = unitsRef.current.map(u => {
             let next = { ...u };
             if (u.id === activeUnit.id) {
-                next = { ...next, hasBonusAction: false };
+                next = { ...next, hasAction: false, hasBonusAction: false, remainingMeters: 0 };
             }
             if (u.id === targetAlly.id) {
                 if (isRevive && next.hp <= 0) {
@@ -2588,8 +2694,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         else pushCombatLog(msg, 'heal', roundNum);
         setShowItemModal(false);
 
-        if (capturedEnemyId) {
-            checkBattleOutcome(nextUnitsAfterItem, roundNum);
+        const endedByItem = capturedEnemyId ? checkBattleOutcome(nextUnitsAfterItem, roundNum) : false;
+        if (!endedByItem) {
+            window.setTimeout(() => {
+                if (mountedRef.current) {
+                    advanceTurn();
+                }
+            }, 450);
         }
     };
 
@@ -2948,13 +3059,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
 
                 // 전술 오브젝트 효과 안내 라벨 (숲 회피+, 성채 방어+, 제단 회복+ 등)
-                const obsTip = obs.healPct
-                    ? `✨ ${obs.label} (매턴 +${obs.healPct}%)`
-                    : obs.defBonus
-                        ? `🛡️ ${obs.label} (방어 +${obs.defBonus})`
-                        : obs.evaBonus
-                            ? `🌿 ${obs.label} (회피 +${obs.evaBonus}%)`
-                            : obs.label || '';
+                const obsTip = obs.kind === 'fort'
+                    ? `🏰 ${obs.label} (1회성: +${obs.healPct || 15}% 회복 후 소멸)`
+                    : obs.healPct
+                        ? `✨ ${obs.label} (매턴 +${obs.healPct}%)`
+                        : obs.defBonus
+                            ? `🛡️ ${obs.label} (방어 +${obs.defBonus})`
+                            : obs.evaBonus
+                                ? `🌿 ${obs.label} (회피 +${obs.evaBonus}%)`
+                                : obs.label || '';
                 if (obsTip) {
                     ctx.save();
                     ctx.font = 'bold 9px sans-serif';
@@ -5022,9 +5135,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         return (
                             <button
                                 type="button"
-                                disabled={!isPlayerTurn || isBusy || !inEscapeZone}
+                                disabled={!isPlayerTurn || isBusy || !inEscapeZone || !activeUnit?.hasAction}
                                 onClick={() => {
-                                    if (!activeUnit || !inEscapeZone) return;
+                                    if (!activeUnit || !inEscapeZone || !activeUnit.hasAction) return;
                                     const roll = Math.random() * 100;
                                     if (roll < fleeChance) {
                                         pushCombatLog(`🏃 ${activeUnit.name} 도주 성공! (성공률 ${fleeChance}%)`, 'heal', roundNum);
