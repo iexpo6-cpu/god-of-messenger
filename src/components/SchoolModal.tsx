@@ -3427,7 +3427,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <span>{student.age}</span>
+                                                                            <span>{typeof student.birthYear === 'number' ? `${Math.max(0, currentYear - student.birthYear)}세` : student.age}</span>
                                                                             <span className="text-pink-400 font-bold">호감도: {student.affection} ♥</span>
                                                                         </>
                                                                     )}

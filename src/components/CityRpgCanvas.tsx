@@ -1809,7 +1809,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     return (
         <div
             ref={containerRef}
-            className="relative w-full flex-1 min-h-[320px] sm:min-h-[500px] rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 select-none"
+            className="relative w-full h-full flex-1 overflow-hidden bg-slate-950 select-none"
         >
             <canvas
                 ref={canvasRef}
@@ -1821,20 +1821,9 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 className="relative z-10 block w-full h-full cursor-pointer"
             />
 
-            {/* 좌상단 캐릭터 HUD + 도시 규모 뱃지 */}
-            <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5">
+            {/* 좌상단 캐릭터 HUD */}
+            <div className="pointer-events-none absolute top-[84px] sm:top-[92px] left-2.5 z-20 flex flex-col gap-1.5">
                 <CanvasCharacterHud character={character} />
-                <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700/70 text-[10px] text-slate-300 backdrop-blur-sm w-fit">
-                <Compass size={12} className="text-amber-400" />
-                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">
-                    {tier === 'Capital' ? '수도' : tier === 'City' ? '대도시' : '소도시'}
-                </span>
-                <span><strong className="text-white">WASD / 방향키 / 클릭</strong> 이동</span>
-                <span className="text-slate-600">|</span>
-                <span><strong className="text-white">Shift</strong> 달리기</span>
-                <span className="text-slate-600">|</span>
-                <span><strong className="text-amber-300">Space / E</strong> 상호작용</span>
-            </div>
             </div>
 
             {/* 근접 상호작용 플로팅 프롬프트 (모바일은 상단 중앙 고정으로 하단 패드/퀵바와 겹침 0%) */}

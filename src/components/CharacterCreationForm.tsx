@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { User as UserIcon, Loader2, Sword, School, GraduationCap, Medal, Baby, MapPin, CheckCircle, Shield, Crosshair, Flame, Zap, Target, Eye, Bomb, Sparkles, Cpu } from 'lucide-react';
-import { WORLD_GEOGRAPHY, SCHOOL_CONFIG, COMBAT_STYLE_CONFIG } from '../constants';
+import { WORLD_GEOGRAPHY, SCHOOL_CONFIG, COMBAT_STYLE_CONFIG, START_DATE } from '../constants';
 import { Location, SchoolTier, SchoolData, SimpleStudent, CombatStyle } from '../types';
-import { generateClassmates, optimizeImage } from '../utils';
+import { generateClassmates, optimizeImage, getYear } from '../utils';
 import {
   RPG_SPRITE_CATALOG,
   getRpgSpriteUrlByKey,
@@ -322,7 +322,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
             classNumber: Math.floor(Math.random() * 5) + 1,
             semester: 1,
             examsPassed: 0,
-            classmates: generateClassmates(finalNation, 14, currentOption.tier, grade), 
+            classmates: generateClassmates(finalNation, 14, currentOption.tier, grade, [], 1, undefined, false, getYear(START_DATE)), 
             rank: 15, 
             reputation: 0,
             isGraduated: false,

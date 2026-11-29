@@ -2399,7 +2399,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }}
                 />
 
-                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[260px]">
+                <div className="absolute top-[84px] sm:top-[92px] left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[260px]">
                     <CanvasCharacterHud character={character} />
                     {character.job === JobType.STUDENT && character.schoolData && !character.schoolData.isGraduated && (
                         <div className="px-2 py-1 sm:px-3 sm:py-2 rounded-xl bg-slate-950/88 border border-cyan-500/40 shadow-lg backdrop-blur-sm space-y-0.5 sm:space-y-1">
@@ -2623,8 +2623,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     finalAff = Math.min(100, (ex.affection || 0) + 5);
                                                     ex.affection = finalAff;
                                                     ex.isPastConnection = true;
-                                                    ex.age = expectedAge;
                                                     if (!ex.birthYear) ex.birthYear = expectedBirthYear;
+                                                    ex.age = ex.birthYear ? `${Math.max(0, curYearNum - ex.birthYear)}세` : expectedAge;
                                                     ex.gender = expectedGender;
                                                     ex.classType = expectedClassType;
                                                     ex.visualUrl = expectedVisual;

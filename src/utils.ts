@@ -5982,12 +5982,22 @@ export const migrateCompanion = (comp: any, baseLevel?: number, playerAgeStr?: s
     }
 
     const currentYr = currentYear || 2000;
-    let finalAgeStr = (comp.age && comp.age !== "알 수 없음") ? comp.age : (playerAgeStr ? getPeerAge(playerAgeStr) : `${Math.floor(Math.random() * 10) + 20}세`);
-    const ageNum = parseInt(String(finalAgeStr ?? '').replace(/[^0-9]/g, ''), 10) || 20;
-    
-    // birthYear와 age 간의 연도 불일치 자동 동기화
-    let finalBirthYear = currentYr - ageNum;
-    finalAgeStr = `${ageNum}세`;
+    const hasValidBirthYear = typeof comp.birthYear === 'number' && !Number.isNaN(comp.birthYear);
+    let finalBirthYear: number;
+    let finalAgeStr: string;
+
+    if (hasValidBirthYear) {
+        finalBirthYear = comp.birthYear;
+        finalAgeStr = `${Math.max(0, currentYr - finalBirthYear)}세`;
+    } else {
+        const rawAgeStr = (comp.age && comp.age !== "알 수 없음")
+            ? comp.age
+            : (playerAgeStr ? getPeerAge(playerAgeStr) : `${Math.floor(Math.random() * 10) + 20}세`);
+        const ageMatch = String(rawAgeStr ?? '').match(/\d+/);
+        const ageNum = ageMatch ? parseInt(ageMatch[0], 10) : 20;
+        finalBirthYear = currentYr - ageNum;
+        finalAgeStr = `${ageNum}세`;
+    }
 
     const mercenaryRank = comp.mercenaryRank || MercenaryRank.F;
     const reputationRange = getReputationRangeByRank(mercenaryRank);

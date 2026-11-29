@@ -28,6 +28,7 @@ import { DIVINE_WAR_CONSTANTS } from '../divineWarSystem';
 import { updateVisualUrlByJob, updateCompanionVisualUrlByJob, getVisualUrlByJob } from '../services/visualManager';
 import { isMessengerJob } from '../messengerofgodvisual';
 import { getCompanionCP } from '../services/companionGrowthService';
+import { syncAllCharacterNpcAges } from '../services/ageSyncService';
 import { isRealTimeElixir } from '../services/elixirService';
 import { calculateDotDamage } from '../services/dotDamageService';
 import { elixirRealtimeService } from '../services/elixirRealtimeService';
@@ -1394,6 +1395,9 @@ export const useGame = () => {
                 inactiveCompanions: timeAdvancedChar.inactiveCompanions?.map(c => updateAgeForEntity(c, nYear, prevYear))
             } : {})
         };
+        if (nYear > prevYear) {
+            syncAllCharacterNpcAges(timeAdvancedChar, nYear, prevYear);
+        }
     }
     
     if (daysPassed > 0 && timeAdvancedChar.base?.dispatched && Array.isArray(timeAdvancedChar.base.dispatched)) {

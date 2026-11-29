@@ -19,6 +19,7 @@ import { addDays, generateName, getBaseDailyFoodConsumption, getYear, calculateA
 import { processInterCompanionEvents, processCohousingEvents, cleanInvalidBondSkills, checkCompanionCouplesBreakup } from './relationService';
 import { checkAndTriggerBurnoutEvent, checkAndTriggerJealousyEvent, checkAndTriggerDateEvent, checkAndTriggerBaseEvent, checkAndTriggerBreakupEvent } from './relationshipEventService';
 import { syncAllSiblingRelations } from './siblingService';
+import { syncAllCharacterNpcAges } from './ageSyncService';
 import { processDivineDailyEvents } from './DivineTimeEngine';
 import { processBreederAutoCare } from './monsterGrowth';
 import { advanceChildAcademyTraining } from './childAcademyService';
@@ -189,14 +190,7 @@ export function processMidnightMilestone(
 
     // 1-0-1. 연도 변경 시 나이 및 연간 경제/안보 시뮬레이션
     if (prevYear !== nextYear) {
-        const updateAge = (entity: any) => {
-            if (entity && entity.birthYear !== undefined) {
-                entity.age = calculateAgeFromYear(entity.birthYear, nextYear);
-            }
-        };
-        updateAge(charCopy);
-        (charCopy.companions || []).forEach(updateAge);
-        (charCopy.inactiveCompanions || []).forEach(updateAge);
+        syncAllCharacterNpcAges(charCopy, nextYear, prevYear);
         logs.push(`[시스템] ${nextYear}년 새해가 밝았습니다. 모두가 한 살 더 나이를 먹었습니다.`);
 
         // 속국 이자 계산

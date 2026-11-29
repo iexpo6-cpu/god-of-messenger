@@ -621,8 +621,18 @@ const CityMapBoard: React.FC<Props> = ({
         return activeDistricts.includes(type as DistrictType);
     };
 
+    const isFullCanvasMode = Boolean(
+        !suspendCanvas &&
+            ((activeMapZone === 'base' && character.base) ||
+                mapViewMode === 'rpg' ||
+                activeDistrictCanvas ||
+                activeCompoundCanvas ||
+                isOutskirtsCanvasOpen ||
+                isSchoolCanvasOpen)
+    );
+
     return (
-        <div className="flex-1 relative overflow-hidden bg-slate-950 flex flex-col justify-between p-2.5 sm:p-4 md:p-6 lg:p-8 select-none">
+        <div className={`flex-1 relative overflow-hidden bg-slate-950 flex flex-col justify-between select-none ${isFullCanvasMode ? 'p-0' : 'p-2.5 sm:p-4 md:p-6 lg:p-8'}`}>
             {/* 고화질 지역별 고유 판타지 일러스트 배경 레이어 & 시간대 색조 블렌딩 오버레이 */}
             <div className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
                 {/* 1. 고화질 판타지 배경 이미지 (선명한 불투명도 75~90% + 신계 전용 광휘 보존/시간대별 필터 + 자동 상대/절대 경로 폴백) */}
@@ -692,11 +702,11 @@ const CityMapBoard: React.FC<Props> = ({
                 <div className="absolute inset-0 bg-gradient-to-r from-slate-950/40 via-transparent to-slate-950/40" />
             </div>
             {/* Header: Geographic status, Date, Time & Midnight Alert (Unobstructed top-left) */}
-            <div className="z-10 flex items-start select-none">
+            <div className={isFullCanvasMode ? 'absolute top-2 left-2.5 z-30 flex items-start select-none pointer-events-auto' : 'z-10 flex items-start select-none'}>
                 {/* Header Card: Location, Date, Time & Time-of-Day Badge */}
                 <div 
                     onClick={() => setIsQuickTravelOpen(true)}
-                    className="bg-slate-950/85 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer px-3 py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md min-w-[240px] max-w-[290px] sm:max-w-xs transition-all mt-1.5 sm:mt-2.5 group"
+                    className={`bg-slate-950/88 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer px-3 py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md min-w-[240px] max-w-[290px] sm:max-w-xs transition-all group ${isFullCanvasMode ? 'mt-0' : 'mt-1.5 sm:mt-2.5'}`}
                     title="빠른 이동 메뉴 열기"
                 >
                     {/* Row 1: Location and Capital status */}
@@ -824,7 +834,7 @@ const CityMapBoard: React.FC<Props> = ({
                     <button
                         type="button"
                         onClick={onOpenCharacterSheet}
-                        className="ml-1.5 sm:ml-2 mt-1 sm:mt-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/50 hover:border-amber-400 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl backdrop-blur-md flex items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0"
+                        className={`ml-1.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/50 hover:border-amber-400 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl backdrop-blur-md flex items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${isFullCanvasMode ? 'mt-0.5' : 'mt-1 sm:mt-2.5'}`}
                         title="캐릭터 정보 / 인벤토리 / 동료 시트 열기"
                     >
                         <Users2 size={12} className="text-amber-400" />
@@ -834,7 +844,7 @@ const CityMapBoard: React.FC<Props> = ({
             </div>
 
             {suspendCanvas ? null : activeMapZone === 'base' && character.base ? (
-                <div className="z-10 flex-1 mt-1 flex flex-col w-full min-h-[320px] sm:min-h-[calc(100vh-165px)] relative">
+                <div className="z-10 flex-1 flex flex-col w-full h-full relative">
                     <BaseRpgCanvas
                         character={character}
                         onExitToCity={() => switchMapZone('city')}
@@ -851,7 +861,7 @@ const CityMapBoard: React.FC<Props> = ({
                     )}
                 </div>
             ) : mapViewMode === 'rpg' || activeDistrictCanvas || activeCompoundCanvas || isOutskirtsCanvasOpen || isSchoolCanvasOpen ? (
-                <div className="z-10 flex-1 mt-1 flex flex-col w-full min-h-[320px] sm:min-h-[calc(100vh-165px)] relative">
+                <div className="z-10 flex-1 flex flex-col w-full h-full relative">
                     {isSchoolCanvasOpen ? (
                         <SchoolCampusCanvas
                             character={character}
