@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
+import { Character, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
 import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay';
-import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { MAX_PARTY_SIZE, SCHOOL_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
-import { addMasteryExp, calculateFinalStats, generateCompanionStats, generateDefaultVisualUrl, generateName, getWeaponTypeFromItem } from '../utils';
+import { addMasteryExp, calculateFinalStats, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
 import { processTimeSkip } from '../services/timeEngine';
 import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -26,7 +25,6 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
-    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -436,9 +434,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             if (sn?.visualUrl) return sn.visualUrl;
             const cp = character.companions?.find(c => (id && c.id === id) || c.name === name);
             if (cp?.visualUrl) return cp.visualUrl;
-            return generateDefaultVisualUrl(name, nation, character.race || '인간', gender === 'male' ? '남성' : '여성');
+            return generateDefaultVisualUrl(name, nation, getRaceByNation(nation), gender === 'male' ? '남성' : '여성');
         },
-        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, character.race, nation]
+        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, nation]
     );
 
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
@@ -482,9 +480,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     q.type === 'MilitaryInstructor' ||
                     q.title?.includes('교관')) &&
                 ((q.schoolName && q.schoolName.includes(city)) ||
-                    q.location?.city === city ||
-                    q.targetCity === city ||
-                    (!q.schoolName && !q.location?.city && !q.targetCity))
+                    q.targetLocation?.city === city ||
+                    (!q.schoolName && !q.targetLocation))
         );
     }, [character.mercenaryData?.activeQuests, character.militaryData?.activeMissions, city]);
 
@@ -2009,7 +2006,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }
                     const nx = (npc.tx + 0.5) * ts + off.dx;
                     const ny = (npc.ty + 0.5) * ts + off.dy;
-                    const npcSprite = resolveNpcRpgSprite({ id: npc.id, name: npc.name, role: npc.role, gender: npc.gender }, region, nation);
+                    const npcSprite = resolveEntityRpgSprite({ id: npc.id, name: npc.name, gender: npc.gender } as any, region, nation);
                     loadRpgSpriteImage(npcSprite.url);
                     const nImg = getCachedRpgSpriteImage(npcSprite.url);
                     ctx.fillStyle = 'rgba(0,0,0,0.32)';
@@ -2025,7 +2022,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(nImg, frame * cw, row * ch, cw, ch, Math.round(nx - 21), Math.round(ny - 34), 42, 42);
                     } else {
-                        drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
+                        drawFallbackChibiSprite(ctx, nx, ny + 8, region as RpgSpriteRegionKey, npc.gender, off.dir, frame);
                     }
                     ctx.font = 'bold 10px sans-serif';
                     const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
@@ -2267,7 +2264,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         drawSize
                     );
                 } else {
-                    drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
+                    drawFallbackChibiSprite(ctx, p.x, p.y, spriteInfo.regionKey, spriteInfo.genderKey, p.dir, p.frame);
                 }
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';
@@ -2324,8 +2321,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     };
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[76px] sm:pt-[84px]">
-            <div className="px-4 py-2 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0 z-20">
+        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden rounded-xl border border-slate-800">
+            <div className="px-4 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0">
                 <div className="flex items-center gap-2.5">
                     <GraduationCap size={18} className="text-cyan-400" />
                     <div>
@@ -2395,7 +2392,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     style={{ touchAction: 'none' }}
                     className="w-full h-full block cursor-crosshair"
                     onClick={e => {
-                        if (!isCanvasTouchMoveEnabled()) return;
                         const rect = e.currentTarget.getBoundingClientRect();
                         const zoom = zoomRef.current;
                         playerRef.current.targetX = (e.clientX - rect.left + cameraRef.current.x) / zoom;
@@ -2435,28 +2431,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     </strong>
                                 </span>
                             </div>
-                            {(() => {
-                                const curMonthKey = (character.currentDate || '').slice(0, 7);
-                                const isClubDone = character.schoolData.lastClubActivityDate === curMonthKey;
-                                const isTrainingDone = character.schoolData.lastTrainingDate === curMonthKey;
-                                return (
-                                    <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-slate-300 font-semibold flex-wrap">
-                                        <span>
-                                            🎭 동아리{' '}
-                                            <strong className={isClubDone ? 'text-emerald-300' : 'text-amber-300'}>
-                                                {isClubDone ? '완료' : '미참여'}
-                                            </strong>
-                                        </span>
-                                        <span>·</span>
-                                        <span>
-                                            ⚔️ 월간훈련{' '}
-                                            <strong className={isTrainingDone ? 'text-emerald-300' : 'text-amber-300'}>
-                                                {isTrainingDone ? '완료' : '미실시'}
-                                            </strong>
-                                        </span>
-                                    </div>
-                                );
-                            })()}
                             {campusPeriodNotice && (
                                 <div className="pt-0.5">
                                     <span className="inline-block px-2 py-0.5 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 text-[10px] font-black animate-pulse">
@@ -2615,7 +2589,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         personality: sourcePerson?.personality || '성실함',
                                                         appearance: sourcePerson?.appearance || (activeDialogue.isTeacher ? '단정한 교사 복장' : '단정한 교복'),
                                                         visualUrl: expectedVisual,
-                                                        stats: sourcePerson?.stats || { str: 18, int: 18, wis: 15, agi: 16, def: 18 },
+                                                        stats: sourcePerson?.stats || { str: 18, int: 18, wis: 15, agi: 16, con: 18 },
                                                         affection: finalAff,
                                                         isPastConnection: true,
                                                         classType: expectedClassType,
@@ -2627,8 +2601,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     finalAff = Math.min(100, (ex.affection || 0) + 5);
                                                     ex.affection = finalAff;
                                                     ex.isPastConnection = true;
+                                                    ex.age = expectedAge;
                                                     if (!ex.birthYear) ex.birthYear = expectedBirthYear;
-                                                    ex.age = ex.birthYear ? `${Math.max(0, curYearNum - ex.birthYear)}세` : expectedAge;
                                                     ex.gender = expectedGender;
                                                     ex.classType = expectedClassType;
                                                     ex.visualUrl = expectedVisual;
@@ -2654,7 +2628,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     const lv = activeDialogue.npcLevel || Math.max(4, character.level || 5);
                                                     const maxHp = Math.max(140, lv * 45);
                                                     const npcGender: RpgSpriteGenderKey = activeDialogue.gender || 'female';
-                                                    const npcSprite = resolveNpcRpgSprite({ id: activeDialogue.id, name: activeDialogue.name, role: activeDialogue.role, gender: npcGender }, region, nation);
+                                                    const npcSprite = resolveEntityRpgSprite({ gender: npcGender } as any, region, nation);
                                                     const npcVisual = resolveNpcVisual(activeDialogue.id, activeDialogue.name, npcGender, activeDialogue.isTeacher);
                                                     const enemy = {
                                                         id: `spar_${activeDialogue.id || activeDialogue.name}`,
@@ -2723,7 +2697,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         const newComp: Companion = {
                                                             id: src?.id || npcId,
                                                             name: activeDialogue.name,
-                                                            age: `${parsedAge}세`,
+                                                            age: parsedAge,
                                                             birthYear: src?.birthYear || (curYr - parsedAge),
                                                             gender: compGender,
                                                             race: src?.race || character.race || '인간',
@@ -2739,12 +2713,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                             affection: curAff,
                                                             combatStyle: src?.combatStyle || activeDialogue.combatStyle || CombatStyle.SWORDSMAN,
                                                             skills: [],
-                                                            equipment: { weapon: null, body: null, accessory: null },
-                                                            // Companion 필수 필드 (예전엔 비어 있어 전직 단계·충성도 계산에서 undefined)
-                                                            classType: src?.classType || '학생',
-                                                            classTier: src?.classTier || ClassTier.NONE,
-                                                            statPoints: 0,
-                                                            loyalty: 50,
+                                                            equipment: { weapon: null, armor: null, accessory: null },
                                                         };
                                                         newChar.companions = [...(newChar.companions || []), newComp];
                                                         onUpdateCharacter(newChar, `[동료 영입] ${activeDialogue.name}이(가) 호감도(${curAff})를 바탕으로 당신의 동료로 합류했습니다!`);
@@ -2917,7 +2886,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 level: activeDialogue.npcLevel || Math.max(3, character.level || 5),
                                                 personality: '성실함',
                                                 appearance: activeDialogue.isTeacher ? '단정한 교사 복장' : '단정한 교복',
-                                                stats: { str: 18, int: 18, wis: 15, agi: 16, def: 18 },
+                                                stats: { str: 18, int: 18, wis: 15, agi: 16, con: 18 },
                                                 affection: 30,
                                                 classType: activeDialogue.role,
                                                 chatHistory: nextHist,
@@ -3068,6 +3037,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 newChar.stats.ctrl = (newChar.stats.ctrl || 10) + bookSnap.ctrlGain;
                                                 newChar.stats[bookSnap.statKey] = (newChar.stats[bookSnap.statKey] || 10) + bookSnap.statGain;
                                                 newChar.currentExp = (newChar.currentExp || 0) + bookSnap.expGain;
+                                                newChar.exp = (newChar.exp || 0) + bookSnap.expGain;
                                                 const timeRes = processTimeSkip(newChar, bookSnap.daysElapsed || 3);
                                                 const updatedLibChar = timeRes.updatedCharacter;
                                                 const libFin = calculateFinalStats(updatedLibChar).finalStats;

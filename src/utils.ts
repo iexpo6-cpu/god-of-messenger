@@ -5820,11 +5820,15 @@ const NATION_TO_CONTINENT: Record<string, string> = (() => {
 })();
 
 export const generateDefaultVisualUrl = (name: string, nation: string, race: string, gender: string): string => {
-    let category = NATION_TO_CONTINENT[nation] || '기타';
+    let category = NATION_TO_CONTINENT[nation] || nation || '기타';
+    if (category === '실바나르') category = '엘프';
+    else if (category === '페랄디아') category = '수인';
+    else if (category === '아비살론') category = '마계';
+
     if (race === '엘프') category = '엘프';
     else if (race === '수인') category = '수인';
-    else if (race === '마인') category = '마계';
-    else if (race === '천족') category = '신계';
+    else if (race === '마인' || race === '마족' || race === '언데드') category = '마계';
+    else if (race === '천족' || race === '천사' || race === '신족') category = '신계';
     
     let presets = CHARACTER_PRESETS[category as keyof typeof CHARACTER_PRESETS] || CHARACTER_PRESETS['기타'];
     
@@ -5914,7 +5918,7 @@ export const generateCompanionStats = (level: number): Stats => {
 };
 
 export const getPeerAge = (playerAgeStr: string) => {
-    const ageNum = parseInt(String(playerAgeStr ?? '').replace(/[^0-9]/g, ''), 10);
+    const ageNum = parseInt(playerAgeStr.replace(/[^0-9]/g, ''));
     if (isNaN(ageNum)) return `${Math.floor(Math.random() * 10) + 20}세`; 
     if (ageNum >= 11 && ageNum <= 13) return `${Math.floor(Math.random() * 3) + 11}세`;
     if (ageNum >= 14 && ageNum <= 16) return `${Math.floor(Math.random() * 3) + 14}세`;
@@ -5982,22 +5986,12 @@ export const migrateCompanion = (comp: any, baseLevel?: number, playerAgeStr?: s
     }
 
     const currentYr = currentYear || 2000;
-    const hasValidBirthYear = typeof comp.birthYear === 'number' && !Number.isNaN(comp.birthYear);
-    let finalBirthYear: number;
-    let finalAgeStr: string;
-
-    if (hasValidBirthYear) {
-        finalBirthYear = comp.birthYear;
-        finalAgeStr = `${Math.max(0, currentYr - finalBirthYear)}세`;
-    } else {
-        const rawAgeStr = (comp.age && comp.age !== "알 수 없음")
-            ? comp.age
-            : (playerAgeStr ? getPeerAge(playerAgeStr) : `${Math.floor(Math.random() * 10) + 20}세`);
-        const ageMatch = String(rawAgeStr ?? '').match(/\d+/);
-        const ageNum = ageMatch ? parseInt(ageMatch[0], 10) : 20;
-        finalBirthYear = currentYr - ageNum;
-        finalAgeStr = `${ageNum}세`;
-    }
+    let finalAgeStr = (comp.age && comp.age !== "알 수 없음") ? comp.age : (playerAgeStr ? getPeerAge(playerAgeStr) : `${Math.floor(Math.random() * 10) + 20}세`);
+    const ageNum = parseInt(finalAgeStr.replace(/[^0-9]/g, '')) || 20;
+    
+    // birthYear와 age 간의 연도 불일치 자동 동기화
+    let finalBirthYear = currentYr - ageNum;
+    finalAgeStr = `${ageNum}세`;
 
     const mercenaryRank = comp.mercenaryRank || MercenaryRank.F;
     const reputationRange = getReputationRangeByRank(mercenaryRank);
@@ -6270,55 +6264,6 @@ export const getTranscendenceUnlockCost = (
     }
 
     return { step, costRatio, gold, manaCrystal, wood, stone, iron, crystalType, crystalLabel, crystalCount, extraRequirements };
-};
-
-export const getUnlockedSkillSlotsBreakdown = (char: Character): Record<string, number> => {
-    const level = char?.level || 1;
-    const tierOrder = [ClassTier.NONE, ClassTier.FIRST, ClassTier.SECOND, ClassTier.LAST, ClassTier.FINAL];
-    const currentTierIdx = tierOrder.indexOf(char?.classTier || ClassTier.NONE);
-    const isPotLockedCustom = Boolean((char as any)?.isPotentialLocked) && Boolean((char as any)?.isCustom);
-    const potStr = String((char as any)?.liberationPotential || '');
-    const potMap: Record<string, number> = {
-        [ClassTier.NONE]: 0,
-        '노비스': 0,
-        [ClassTier.FIRST]: 1,
-        '1차': 1,
-        [ClassTier.SECOND]: 2,
-        '2차': 2,
-        [ClassTier.LAST]: 3,
-        '라스트': 3,
-        [ClassTier.FINAL]: 4,
-        '파이널': 4
-    };
-    const potTierIdx = potMap[potStr] ?? 0;
-    const hasBonus = (tierIdx: number) => isPotLockedCustom && tierIdx <= potTierIdx && tierIdx < 4;
-
-    const noneSlots =
-        level < 10 ? 0 : level < 20 ? 1 : 2 + (hasBonus(0) ? Math.floor((level - 20) / 100) : 0);
-    const firstSlots =
-        currentTierIdx < 1 && level < 30
-            ? 0
-            : level < 30 ? 0 : level < 50 ? 1 : level < 70 ? 2 : level < 90 ? 3 : 4 + (hasBonus(1) ? Math.floor((level - 90) / 100) : 0);
-    const secondSlots =
-        currentTierIdx < 2 && level < 100
-            ? 0
-            : level < 100 ? 0 : level < 140 ? 1 : level < 180 ? 2 : level < 220 ? 3 : level < 260 ? 4 : 5 + (hasBonus(2) ? Math.floor((level - 260) / 100) : 0);
-    const lastSlots =
-        currentTierIdx < 3 && level < 300
-            ? 0
-            : level < 300 ? 0 : level < 400 ? 1 : level < 500 ? 2 : level < 600 ? 3 : level < 700 ? 4 : level < 800 ? 5 : level < 900 ? 6 : 7 + (hasBonus(3) ? Math.floor((level - 900) / 100) : 0);
-    const finalSlots =
-        level < 1000 && char?.classTier !== ClassTier.FINAL && !char?.finalClassName
-            ? 0
-            : Math.max(1, 1 + Math.floor((Math.max(1000, level) - 1000) / 200));
-
-    return {
-        [ClassTier.NONE]: noneSlots,
-        [ClassTier.FIRST]: firstSlots,
-        [ClassTier.SECOND]: secondSlots,
-        [ClassTier.LAST]: lastSlots,
-        [ClassTier.FINAL]: finalSlots
-    };
 };
 
 export const checkAndApplyLevelUp = (char: Character, options?: { skipInactive?: boolean }): { updatedChar: Character, leveledUp: boolean, oldLevel: number, leveledUpCompanions: { companion: Companion, oldLevel: number }[] } => {
