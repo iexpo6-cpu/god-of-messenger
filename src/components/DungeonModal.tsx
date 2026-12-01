@@ -15,6 +15,7 @@ import { RescueGratitudeModal, RescuedPersonInfo } from './RescueGratitudeModal'
 import { createRescuedPersonData } from '../services/rescuePersonService';
 import DungeonRpgCanvas, { resolveDungeonAssetUrl, DungeonFloatingText } from './DungeonRpgCanvas';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
+import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import { 
     GridDungeonState, 
     GridTile, 
@@ -1133,7 +1134,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                                             <div
                                                                 className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
                                                                 style={{
-                                                                    backgroundImage: `url(${resolveEntityRpgSprite(character, character.currentLocation?.region, nation).url})`,
+                                                                    backgroundImage: `url(${getSpriteCssUrl(resolveEntityRpgSprite(character, character.currentLocation?.region, nation).url)})`,
                                                                     backgroundSize: '300% 400%',
                                                                     backgroundPosition: '50% 0%',
                                                                     backgroundRepeat: 'no-repeat'

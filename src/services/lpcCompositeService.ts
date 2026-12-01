@@ -1,0 +1,163 @@
+/**
+ * LPC 파츠 레이어 합성 엔진.
+ *
+ * - 외형(LpcAppearance)을 받아 파츠 레이어를 zPos 순서로 겹치고, 색을 입혀 192x256(64px 칸 3x4) 시트 한 장을 만든다.
+ * - 합성된 스프라이트는 `대체스프라이트URL#lpc=해시` 주소로 다룬다.
+ *   공통 로더(loadRpgSpriteImage)가 이 주소를 받으면 합성 결과를 캐시해서 돌려준다.
+ *   공통 로더를 거치지 않는 곳은 # 앞의 대체 스프라이트(기존 103장 중 하나)를 보여 준다.
+ */
+import type { LpcAppearance } from '../types';
+import { getLpcAssetUrl, getLpcPart, getLpcPartTint, loadLpcManifest } from './lpcPartsService';
+import { tintImageData } from './spriteRecolorService';
+
+const LPC_MARK = '#lpc=';
+
+/**
+ * 필드 크기 보정: LPC 캐릭터는 64px 칸의 약 77%만 차지해서 기존 MV 시트(48px 칸의 92%)보다 작아 보인다.
+ * 각 칸을 가운데 아래쪽 56x56으로 잘라 캐릭터 비율을 약 87%로 맞춘다 (발 아래 여백 2px로 MV와 동일).
+ * 대신 아주 높은 모자 끝(2~3px)과 넓은 날개 양끝(4px)이 잘린다.
+ */
+export const LPC_OUTPUT_CELL = 56;
+const LPC_CROP_X = 4;
+const LPC_CROP_Y = 8;
+const appearanceRegistry = new Map<string, LpcAppearance>();
+
+const hashString = (str: string): string => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+};
+
+const normalizeAppearance = (a: LpcAppearance): LpcAppearance => ({
+    bodyType: a.bodyType === 'female' ? 'female' : 'male',
+    skinColor: a.skinColor?.toLowerCase(),
+    hairColor: a.hairColor?.toLowerCase(),
+    parts: (a.parts || [])
+        .filter(p => p && p.partId)
+        .map(p => ({ partId: p.partId, variant: p.variant || undefined, color: p.color?.toLowerCase() || undefined })),
+});
+
+/** 합성 스프라이트 주소를 만든다. fallbackUrl은 합성 전/실패 시 보일 기존 스프라이트 주소. */
+export const buildLpcSpriteUrl = (fallbackUrl: string, appearance: LpcAppearance): string => {
+    const normalized = normalizeAppearance(appearance);
+    const hash = hashString(JSON.stringify(normalized));
+    appearanceRegistry.set(hash, normalized);
+    const base = fallbackUrl.includes('#') ? fallbackUrl.slice(0, fallbackUrl.indexOf('#')) : fallbackUrl;
+    return `${base}${LPC_MARK}${hash}`;
+};
+
+export const parseLpcSpriteUrl = (url: string): { fallbackUrl: string; appearance: LpcAppearance } | null => {
+    const idx = url ? url.indexOf(LPC_MARK) : -1;
+    if (idx < 0) return null;
+    const appearance = appearanceRegistry.get(url.slice(idx + LPC_MARK.length));
+    if (!appearance) return null;
+    return { fallbackUrl: url.slice(0, idx), appearance };
+};
+
+// 파츠 PNG 캐시
+const layerImageCache = new Map<string, Promise<HTMLImageElement | null>>();
+
+const loadLayerImage = (url: string): Promise<HTMLImageElement | null> => {
+    let p = layerImageCache.get(url);
+    if (!p) {
+        p = new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+        layerImageCache.set(url, p);
+    }
+    return p;
+};
+
+interface ResolvedLayer {
+    zPos: number;
+    order: number;
+    url: string;
+    tint?: string;
+}
+
+/** 외형을 그릴 레이어 목록으로 푼다 (manifest가 로드된 상태여야 함) */
+const resolveLayers = (appearance: LpcAppearance): ResolvedLayer[] => {
+    const out: ResolvedLayer[] = [];
+    appearance.parts.forEach((sel, order) => {
+        const part = getLpcPart(sel.partId);
+        if (!part || !part.bodyTypes.includes(appearance.bodyType)) return;
+        const tint = getLpcPartTint(part, sel, appearance);
+        for (const layer of part.layers) {
+            const files = layer.files[appearance.bodyType];
+            if (!files) continue;
+            const rel = (sel.variant && files[sel.variant]) || files.default || Object.values(files)[0];
+            if (!rel) continue;
+            out.push({ zPos: layer.zPos, order, url: getLpcAssetUrl(rel), tint });
+        }
+    });
+    return out.sort((a, b) => a.zPos - b.zPos || a.order - b.order);
+};
+
+/** 외형을 합성해 PNG Data URL로 돌려준다. 그릴 레이어가 하나도 없으면 null. */
+export const composeLpcAppearance = async (appearance: LpcAppearance): Promise<string | null> => {
+    const manifest = await loadLpcManifest();
+    const layers = resolveLayers(normalizeAppearance(appearance));
+    if (layers.length === 0) return null;
+
+    const width = manifest.frame.width * manifest.frame.cols;
+    const height = manifest.frame.height * manifest.frame.rows;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
+
+    const images = await Promise.all(layers.map(l => loadLayerImage(l.url)));
+    const scratch = document.createElement('canvas');
+    scratch.width = width;
+    scratch.height = height;
+    const sctx = scratch.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D | null;
+
+    layers.forEach((layer, i) => {
+        const img = images[i];
+        if (!img) return;
+        if (!layer.tint || !sctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            return;
+        }
+        sctx.clearRect(0, 0, width, height);
+        sctx.drawImage(img, 0, 0, width, height);
+        const data = sctx.getImageData(0, 0, width, height);
+        tintImageData(data, layer.tint);
+        sctx.putImageData(data, 0, 0);
+        ctx.drawImage(scratch, 0, 0);
+    });
+
+    // 칸마다 가운데 아래쪽 영역만 잘라 최종 시트를 만든다
+    const cellW = manifest.frame.width;
+    const cellH = manifest.frame.height;
+    const out = document.createElement('canvas');
+    out.width = LPC_OUTPUT_CELL * manifest.frame.cols;
+    out.height = LPC_OUTPUT_CELL * manifest.frame.rows;
+    const octx = out.getContext('2d');
+    if (!octx) return null;
+    octx.imageSmoothingEnabled = false;
+    for (let row = 0; row < manifest.frame.rows; row++) {
+        for (let col = 0; col < manifest.frame.cols; col++) {
+            octx.drawImage(
+                canvas,
+                col * cellW + LPC_CROP_X,
+                row * cellH + LPC_CROP_Y,
+                LPC_OUTPUT_CELL,
+                LPC_OUTPUT_CELL,
+                col * LPC_OUTPUT_CELL,
+                row * LPC_OUTPUT_CELL,
+                LPC_OUTPUT_CELL,
+                LPC_OUTPUT_CELL
+            );
+        }
+    }
+    return out.toDataURL('image/png');
+};

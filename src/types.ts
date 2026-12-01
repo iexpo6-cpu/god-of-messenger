@@ -1151,6 +1151,38 @@ export interface BestiaryEntry {
     encountered: boolean;
     defeatedCount: number;
 }
+/** LPC 파츠 조합 외형 */
+export type LpcBodyType = 'male' | 'female';
+
+export interface LpcPartSelection {
+  partId: string; // assets/lpc/manifest.json 의 parts[].id
+  variant?: string; // 미리 칠해진 색 이름 (예: 'blue'). 없으면 기본 파일
+  color?: string; // 색을 입히는 파츠의 색 '#rrggbb' (없으면 피부/머리색 또는 원본색)
+}
+
+export interface LpcAppearance {
+  bodyType: LpcBodyType;
+  skinColor?: string; // 몸·머리·피부 계열 파츠에 입힐 색
+  hairColor?: string; // 헤어·눈썹 등 머리카락 계열 파츠에 입힐 색
+  parts: LpcPartSelection[];
+  /** 부위별 장비 외형 표시 여부 (기본: 표시). false면 그 부위는 커스텀 외형이 보인다 */
+  showEquipment?: Partial<Record<LpcEquipSlot, boolean>>;
+}
+
+/** 장비 외형을 표시할 수 있는 장비 부위 */
+export type LpcEquipSlot = 'weapon' | 'subWeapon' | 'head' | 'body' | 'feet' | 'hand';
+/** 스프라이트 색 교체 규칙: from 색과 비슷한 색조의 픽셀을 to 색으로 바꾼다 (명암 유지) */
+export interface SpriteRecolorRule {
+  from: string; // '#rrggbb'
+  to: string; // '#rrggbb'
+  tolerance: number; // 0~100, 클수록 더 넓은 범위의 비슷한 색까지 바뀜
+}
+
+/** 2D 스프라이트 색 교체 설정. baseKey 시트에만 적용된다(다른 시트로 바꾸면 무시). */
+export interface SpriteRecolorConfig {
+  baseKey: string;
+  rules: SpriteRecolorRule[];
+}
 export interface Companion {
   id: string;
   name: string;
@@ -1165,6 +1197,8 @@ export interface Companion {
   gender: string;
   rpgSpriteKey?: string; // 쯔꾸르 2D 필드 캐릭터 스프라이트 키 (미지정 시 기본/랜덤)
   customSpriteUrl?: string; // 커스텀 연구소/차원 교신으로 업로드·공유된 사용자 지정 2D 스프라이트 (Data URL)
+  spriteRecolor?: SpriteRecolorConfig; // 2D 스프라이트 색 교체 설정 (원본 시트 키 + 색 교체 규칙)
+  lpcAppearance?: LpcAppearance; // LPC 파츠 조합 외형 (있으면 rpgSpriteKey/spriteRecolor보다 우선)
   race: string;
   hairStyle?: string;
   appearance: string;
@@ -1790,6 +1824,8 @@ export interface Character {
   gender: string;
   rpgSpriteKey?: string; // 쯔꾸르 2D 필드 캐릭터 스프라이트 키 (미지정 시 기본/랜덤)
   customSpriteUrl?: string; // 커스텀 연구소/차원 교신으로 업로드·공유된 사용자 지정 2D 스프라이트 (Data URL)
+  spriteRecolor?: SpriteRecolorConfig; // 2D 스프라이트 색 교체 설정 (원본 시트 키 + 색 교체 규칙)
+  lpcAppearance?: LpcAppearance; // LPC 파츠 조합 외형 (있으면 rpgSpriteKey/spriteRecolor보다 우선)
   race: string;
   hairStyle: string;
   appearance: string;

@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { User as UserIcon, Loader2, Sword, School, GraduationCap, Medal, Baby, MapPin, CheckCircle, Shield, Crosshair, Flame, Zap, Target, Eye, Bomb, Sparkles, Cpu } from 'lucide-react';
 import { WORLD_GEOGRAPHY, SCHOOL_CONFIG, COMBAT_STYLE_CONFIG, START_DATE } from '../constants';
-import { Location, SchoolTier, SchoolData, SimpleStudent, CombatStyle } from '../types';
+import { Location, SchoolTier, SchoolData, SimpleStudent, CombatStyle, LpcAppearance } from '../types';
+import LpcCustomizerSection from './sprite/LpcCustomizerSection';
 import { generateClassmates, optimizeImage, getYear } from '../utils';
 import {
   RPG_SPRITE_CATALOG,
@@ -25,6 +26,7 @@ interface CharacterCreationData {
   schoolData?: SchoolData;
   visualUrl?: string;
   rpgSpriteKey?: string;
+  lpcAppearance?: LpcAppearance;
 }
 
 interface Props {
@@ -153,6 +155,8 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
     rpgSpriteKey: '',
   });
   const [showAllSpriteGenders, setShowAllSpriteGenders] = useState(false);
+  const [spriteMode, setSpriteMode] = useState<'official' | 'lpc'>('official');
+  const [lpcAppearance, setLpcAppearance] = useState<LpcAppearance | null>(null);
 
   const [isCustomVisual, setIsCustomVisual] = useState(false);
   const [customVisualUrl, setCustomVisualUrl] = useState('');
@@ -336,6 +340,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
     onSubmit({ 
         ...formData, 
         rpgSpriteKey: finalSpriteKey,
+        lpcAppearance: spriteMode === 'lpc' && lpcAppearance ? lpcAppearance : undefined,
         age: formData.age || currentOption.ages[0],
         nation: finalNation,
         startingLevel: currentOption.level,
@@ -645,6 +650,36 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     {showAllSpriteGenders ? '현재 성별만 보기' : '전체 22종 보기'}
                                 </button>
                             </div>
+                            <div className="flex items-center gap-1.5 mb-2 text-[11px]">
+                                {[
+                                    { id: 'official' as const, label: '공식 스프라이트' },
+                                    { id: 'lpc' as const, label: 'LPC 파츠 커스텀' }
+                                ].map(opt => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        onClick={() => setSpriteMode(opt.id)}
+                                        className={`px-2.5 py-1 rounded-lg font-bold border ${
+                                            spriteMode === opt.id
+                                                ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                                                : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                            {spriteMode === 'lpc' ? (
+                                <div className="p-3 bg-slate-950/80 border border-slate-700 rounded-xl">
+                                    <LpcCustomizerSection
+                                        appearance={lpcAppearance}
+                                        onChange={setLpcAppearance}
+                                        gender={formData.gender}
+                                        showPreview
+                                    />
+                                </div>
+                            ) : (
+                            <>
                             <p className="text-[11px] text-slate-400 mb-2.5">
                                 출신 국가나 지역에 구애받지 않고 원하는 외형을 고를 수 있습니다. 미선택 시 <strong>랜덤 기본 스프라이트</strong>로 자동 배정됩니다.
                             </p>
@@ -696,6 +731,8 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     );
                                 })}
                             </div>
+                            </>
+                            )}
                         </div>
 
                         <div className="md:col-span-2">

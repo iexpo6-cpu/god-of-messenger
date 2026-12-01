@@ -24,11 +24,11 @@ const BondComboTrainingStage: React.FC<{
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const sourceSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(sourceEntity).url,
-        [sourceEntity?.id, sourceEntity?.name, sourceEntity?.rpgSpriteKey, sourceEntity?.customSpriteUrl]
+        [sourceEntity?.id, sourceEntity?.name, sourceEntity?.rpgSpriteKey, sourceEntity?.customSpriteUrl, sourceEntity?.spriteRecolor, sourceEntity?.lpcAppearance, sourceEntity?.equipment]
     );
     const partnerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(partnerEntity as any).url,
-        [partnerEntity?.id, partnerEntity?.name, partnerEntity?.rpgSpriteKey, partnerEntity?.customSpriteUrl]
+        [partnerEntity?.id, partnerEntity?.name, partnerEntity?.rpgSpriteKey, partnerEntity?.customSpriteUrl, (partnerEntity as any)?.spriteRecolor, (partnerEntity as any)?.lpcAppearance, (partnerEntity as any)?.equipment]
     );
 
     useEffect(() => {

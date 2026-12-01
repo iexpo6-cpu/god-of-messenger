@@ -194,7 +194,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
     const playerSprite = useMemo(
         () => resolveEntityRpgSprite(character, region, nation),
-        [character.rpgSpriteKey, character.customSpriteUrl, character.id, character.name, character.gender, character.race, region, nation]
+        [character.rpgSpriteKey, character.customSpriteUrl, character.spriteRecolor, character.lpcAppearance, character.equipment, character.id, character.name, character.gender, character.race, region, nation]
     );
     const playerRegionKey: RpgSpriteRegionKey = playerSprite.regionKey;
     const playerGenderKey: RpgSpriteGenderKey = playerSprite.genderKey;

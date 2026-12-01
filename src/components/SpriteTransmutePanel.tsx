@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Character } from '../types';
+import { Character, LpcAppearance, SpriteRecolorRule } from '../types';
 import {
     DIRECTION_ROW_MAP,
     getRpgSpriteUrlByKey,
@@ -12,6 +12,9 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 import { Upload, RotateCcw, Check, Sparkles, Users, Download, Pipette } from 'lucide-react';
+import { buildRecolorUrl } from '../services/spriteRecolorService';
+import SpriteRecolorSection from './sprite/SpriteRecolorSection';
+import LpcCustomizerSection from './sprite/LpcCustomizerSection';
 
 interface Props {
     character: Character;
@@ -31,6 +34,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     const [previewDir, setPreviewDir] = useState<SpriteDirection>('down');
     const [previewImg, setPreviewImg] = useState<HTMLImageElement | null>(null);
     const [uploadError, setUploadError] = useState<string>('');
+    const [recolorRules, setRecolorRules] = useState<SpriteRecolorRule[]>(character.spriteRecolor?.rules || []);
+    const [mode, setMode] = useState<'official' | 'lpc'>(character.lpcAppearance ? 'lpc' : 'official');
+    const [lpcDraft, setLpcDraft] = useState<LpcAppearance | null>(character.lpcAppearance || null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const pickerCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -50,6 +56,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
         setUploadedDataUrl(targetEntity?.customSpriteUrl || '');
         setRawUploadedUrl('');
         setUploadError('');
+        setRecolorRules(targetEntity?.spriteRecolor?.rules || []);
+        setMode(targetEntity?.lpcAppearance ? 'lpc' : 'official');
+        setLpcDraft(targetEntity?.lpcAppearance || null);
     }, [targetId]);
 
     // Draw raw uploaded image into eyedropper canvas whenever uploaded
@@ -91,16 +100,25 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
         };
     }, [rawUploadedUrl, bgMode, bgColorHex, bgTolerance]);
 
+    // 색 교체 전 원본 시트 (선택한 프리셋, 없으면 자동 배정된 시트)
+    const baseSprite = resolveEntityRpgSprite(
+        { ...targetEntity, rpgSpriteKey: selectedPresetKey || undefined, customSpriteUrl: undefined, spriteRecolor: undefined, lpcAppearance: undefined },
+        character.currentLocation?.region,
+        character.currentLocation?.nation
+    );
+
     // Compute live preview URL
-    const previewUrl = (() => {
-        if (uploadedDataUrl) return uploadedDataUrl;
-        if (selectedPresetKey) return getRpgSpriteUrlByKey(selectedPresetKey);
-        return resolveEntityRpgSprite(
-            targetEntity,
-            character.currentLocation?.region,
-            character.currentLocation?.nation
-        ).url;
-    })();
+    const previewUrl =
+        mode === 'lpc'
+            ? lpcDraft
+                ? // 장착 장비 외형까지 반영된 실제 모습으로 미리보기
+                  resolveEntityRpgSprite(
+                      { ...targetEntity, customSpriteUrl: undefined, lpcAppearance: lpcDraft },
+                      character.currentLocation?.region,
+                      character.currentLocation?.nation
+                  ).url
+                : baseSprite.url
+            : uploadedDataUrl || buildRecolorUrl(baseSprite.url, recolorRules);
 
     useEffect(() => {
         let alive = true;
@@ -149,6 +167,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
             const raw = await readFileAsDataUrl(file);
             setRawUploadedUrl(raw);
             setSelectedPresetKey('');
+            setRecolorRules([]);
         } catch (err: any) {
             setUploadError(err?.message || '스프라이트 업로드 중 오류가 발생했습니다.');
         } finally {
@@ -173,15 +192,32 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     };
 
     const handleApplySprite = () => {
+        if (mode === 'lpc' && !lpcDraft) return;
         const nextChar: Character = { ...character };
-        const patch = {
-            rpgSpriteKey: uploadedDataUrl ? undefined : (selectedPresetKey || undefined),
-            customSpriteUrl: uploadedDataUrl || undefined
-        };
+        // LPC 모드: 조합 외형만 바꾸고 기존 공식 스프라이트 설정은 대체용으로 남긴다 (업로드 스프라이트는 해제)
+        const patch =
+            mode === 'lpc'
+                ? {
+                      rpgSpriteKey: targetEntity?.rpgSpriteKey,
+                      customSpriteUrl: undefined,
+                      spriteRecolor: targetEntity?.spriteRecolor,
+                      lpcAppearance: lpcDraft || undefined
+                  }
+                : {
+                      rpgSpriteKey: uploadedDataUrl ? undefined : (selectedPresetKey || undefined),
+                      customSpriteUrl: uploadedDataUrl || undefined,
+                      spriteRecolor:
+                          uploadedDataUrl || recolorRules.length === 0
+                              ? undefined
+                              : { baseKey: baseSprite.key, rules: recolorRules },
+                      lpcAppearance: undefined
+                  };
 
         if (targetId === 'player') {
             nextChar.rpgSpriteKey = patch.rpgSpriteKey;
             nextChar.customSpriteUrl = patch.customSpriteUrl;
+            nextChar.spriteRecolor = patch.spriteRecolor;
+            nextChar.lpcAppearance = patch.lpcAppearance;
         } else {
             nextChar.companions = (character.companions || []).map(c =>
                 c.id === targetId ? { ...c, ...patch } : c
@@ -191,9 +227,15 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
             );
         }
 
-        const label = uploadedDataUrl
+        const baseLabel = uploadedDataUrl
             ? '직접 업로드한 커스텀 스프라이트'
             : RPG_SPRITE_CATALOG.find(k => k.key === selectedPresetKey)?.label || '기본 지역 스프라이트';
+        const label =
+            mode === 'lpc'
+                ? `LPC 커스텀 외형 (파츠 ${lpcDraft?.parts.length || 0}개)`
+                : patch.spriteRecolor
+                  ? `${baseLabel} · 색상 변경 ${recolorRules.length}개`
+                  : baseLabel;
         const logMsg = `[커스텀 연구소] ${targetEntity.name}의 2D 스프라이트를 [${label}](으)로 변환했습니다.`;
         onUpdateCharacter(nextChar, logMsg);
         onSuccessNotice?.('2D 스프라이트 변환 완료', `${targetEntity.name}의 필드/전장 스프라이트가 [${label}](으)로 적용되었습니다.`);
@@ -202,11 +244,11 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     const handleDownloadCurrent = () => {
         if (!previewImg || !previewImg.complete || previewImg.naturalWidth === 0) return;
         const c = document.createElement('canvas');
-        c.width = 144;
-        c.height = 192;
+        c.width = previewImg.naturalWidth;
+        c.height = previewImg.naturalHeight;
         const ctx = c.getContext('2d');
         if (!ctx) return;
-        ctx.drawImage(previewImg, 0, 0, 144, 192);
+        ctx.drawImage(previewImg, 0, 0);
         const a = document.createElement('a');
         a.href = c.toDataURL('image/png');
         a.download = `${targetEntity.name}_sprite.png`;
@@ -268,7 +310,29 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                         </select>
                     </div>
 
-                    {/* 직접 스프라이트 PNG 업로드 + 배경색 스포이드/직접 추출 */}
+                    <div className="flex items-center gap-1.5 text-[11px]">
+                        <span className="text-slate-400 font-bold">외형 방식:</span>
+                        {[
+                            { id: 'official' as const, label: '공식 스프라이트 / 업로드' },
+                            { id: 'lpc' as const, label: 'LPC 파츠 커스텀' }
+                        ].map(opt => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setMode(opt.id)}
+                                className={`px-2.5 py-1 rounded-lg font-bold border ${
+                                    mode === opt.id
+                                        ? 'bg-purple-600 border-purple-400 text-white'
+                                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* 직접 스프라이트 PNG 업로드 + 배경색 스포이드/직접 추출 (공식 모드 전용) */}
+                    {mode === 'official' && (
                     <div className="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
                         <div className="flex items-center justify-between flex-wrap gap-2">
                             <span className="text-xs font-black text-amber-300 flex items-center gap-1.5">
@@ -290,6 +354,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                         setRawUploadedUrl('');
                                         setUploadedDataUrl('');
                                         setSelectedPresetKey('');
+                                        setRecolorRules([]);
                                     }}
                                     className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1"
                                 >
@@ -380,10 +445,17 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                         </div>
                         {uploadError && <p className="text-[11px] text-rose-400 font-bold">{uploadError}</p>}
                     </div>
+                    )}
                 </div>
             </div>
 
+            {/* 색상 변경 (공식 시트에만 적용, 업로드한 스프라이트는 제외) */}
+            {mode === 'official' && !uploadedDataUrl && (
+                <SpriteRecolorSection baseUrl={baseSprite.url} rules={recolorRules} onChange={setRecolorRules} />
+            )}
+
             {/* 지역별 공식 프리셋 카탈로그 */}
+            {mode === 'official' && (
             <div className="bg-slate-950/75 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
@@ -417,6 +489,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                 onClick={() => {
                                     setRawUploadedUrl('');
                                     setUploadedDataUrl('');
+                                    if (item.key !== selectedPresetKey) setRecolorRules([]);
                                     setSelectedPresetKey(item.key);
                                 }}
                                 className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all ${
@@ -441,8 +514,23 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                         );
                     })}
                 </div>
+            </div>
+            )}
 
-                <div className="flex justify-end pt-2 border-t border-slate-800">
+            {/* LPC 파츠 조합 커스텀 */}
+            {mode === 'lpc' && (
+                <div className="bg-slate-950/75 border border-cyan-500/30 rounded-2xl p-4">
+                    <LpcCustomizerSection
+                        key={targetId}
+                        appearance={lpcDraft}
+                        onChange={setLpcDraft}
+                        gender={targetEntity?.gender}
+                        equipment={targetEntity?.equipment}
+                    />
+                </div>
+            )}
+
+            <div className="flex justify-end">
                     <button
                         type="button"
                         onClick={handleApplySprite}
@@ -450,7 +538,6 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     >
                         <Check size={14} /> {targetEntity.name}에게 스프라이트 적용
                     </button>
-                </div>
             </div>
         </div>
     );

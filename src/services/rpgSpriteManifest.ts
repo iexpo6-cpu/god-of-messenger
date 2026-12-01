@@ -5,6 +5,11 @@
  *   Col 0: 왼발, Col 1: 정지, Col 2: 오른발
  */
 
+import type { LpcAppearance, SpriteRecolorConfig } from '../types';
+import { buildLpcSpriteUrl, composeLpcAppearance, parseLpcSpriteUrl } from './lpcCompositeService';
+import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
+import { buildRecolorUrl, parseRecolorUrl, recolorImageToDataUrl, rememberRecoloredDataUrl } from './spriteRecolorService';
+
 export type RpgSpriteRegionKey =
     | 'asia'
     | 'europe'
@@ -315,11 +320,47 @@ export const pickRandomRpgSpriteKey = (gender?: string, pool: 'human' | 'all' = 
  * 2) rpgSpriteKey가 직접 지정되어 있으면 어느 지역에 있든 유저가 선택한 스프라이트를 우선 적용
  * 3) 미지정이면 종족/시드 기반으로 다양한 지역 외형을 결정적 배정
  */
+type RpgSpriteEntity = {
+    rpgSpriteKey?: string;
+    customSpriteUrl?: string;
+    spriteRecolor?: SpriteRecolorConfig;
+    lpcAppearance?: LpcAppearance;
+    equipment?: Record<string, any>;
+    id?: string;
+    name?: string;
+    gender?: string;
+    race?: string;
+};
+type ResolvedRpgSprite = { key: string; url: string; regionKey: RpgSpriteRegionKey; genderKey: RpgSpriteGenderKey };
+
+/**
+ * 4) spriteRecolor가 있고 그 설정의 baseKey가 최종 선택된 시트와 같으면 색 교체 주소(`#rc=`)를 돌려준다.
+ *    (직접 업로드한 스프라이트에는 적용하지 않는다)
+ */
 export const resolveEntityRpgSprite = (
-    entity: { rpgSpriteKey?: string; customSpriteUrl?: string; id?: string; name?: string; gender?: string; race?: string },
+    entity: RpgSpriteEntity,
     fallbackRegion?: string,
     fallbackNation?: string
-): { key: string; url: string; regionKey: RpgSpriteRegionKey; genderKey: RpgSpriteGenderKey } => {
+): ResolvedRpgSprite => {
+    const base = resolveBaseEntityRpgSprite(entity, fallbackRegion, fallbackNation);
+    // LPC 파츠 조합 외형이 있으면 최우선 (직접 업로드한 스프라이트 제외). 합성 전에는 base 스프라이트가 보인다.
+    if (entity?.lpcAppearance?.parts?.length && !entity.customSpriteUrl) {
+        // 장착 장비 외형을 반영 (부위별 표시 끄기 설정 존중)
+        const effective = applyEquipmentToLpcAppearance(entity.lpcAppearance, entity.equipment);
+        return { ...base, url: buildLpcSpriteUrl(base.url, effective) };
+    }
+    const recolor = entity?.spriteRecolor;
+    if (recolor && recolor.rules?.length && recolor.baseKey === base.key && !entity.customSpriteUrl) {
+        return { ...base, url: buildRecolorUrl(base.url, recolor.rules) };
+    }
+    return base;
+};
+
+const resolveBaseEntityRpgSprite = (
+    entity: RpgSpriteEntity,
+    fallbackRegion?: string,
+    fallbackNation?: string
+): ResolvedRpgSprite => {
     const genderKey = normalizeGenderKey(entity.gender);
 
     if (entity.customSpriteUrl && entity.customSpriteUrl.trim().length > 0) {
@@ -534,6 +575,68 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
     const existing = loadingPromises.get(url);
     if (existing) return existing;
 
+    // LPC 합성 주소(`대체#lpc=해시`): 파츠를 합성한 이미지를 이 주소로 캐시한다. 실패하면 대체 스프라이트.
+    const lpc = parseLpcSpriteUrl(url);
+    if (lpc) {
+        const lp = composeLpcAppearance(lpc.appearance)
+            .catch(() => null)
+            .then(dataUrl => new Promise<HTMLImageElement | null>((resolve) => {
+                const useFallback = () => {
+                    loadRpgSpriteImage(lpc.fallbackUrl).then(fb => {
+                        spriteImageCache.set(url, fb || 'error');
+                        loadingPromises.delete(url);
+                        resolve(fb);
+                    });
+                };
+                if (!dataUrl) {
+                    useFallback();
+                    return;
+                }
+                rememberRecoloredDataUrl(url, dataUrl);
+                const img = new Image();
+                img.onload = () => {
+                    spriteImageCache.set(url, img);
+                    loadingPromises.delete(url);
+                    resolve(img);
+                };
+                img.onerror = useFallback;
+                img.src = dataUrl;
+            }));
+        loadingPromises.set(url, lp);
+        return lp;
+    }
+
+    // 색 교체 주소(`원본#rc=해시`): 원본을 불러와 색을 바꾼 이미지를 이 주소로 캐시한다.
+    const recolor = parseRecolorUrl(url);
+    if (recolor) {
+        const rp = loadRpgSpriteImage(recolor.baseUrl).then(baseImg => new Promise<HTMLImageElement | null>((resolve) => {
+            const dataUrl = baseImg ? recolorImageToDataUrl(baseImg, recolor.rules) : null;
+            if (!dataUrl) {
+                // 색을 바꿀 수 없으면 원본이라도 보여준다
+                if (baseImg) spriteImageCache.set(url, baseImg);
+                else spriteImageCache.set(url, 'error');
+                loadingPromises.delete(url);
+                resolve(baseImg);
+                return;
+            }
+            rememberRecoloredDataUrl(url, dataUrl);
+            const img = new Image();
+            img.onload = () => {
+                spriteImageCache.set(url, img);
+                loadingPromises.delete(url);
+                resolve(img);
+            };
+            img.onerror = () => {
+                spriteImageCache.set(url, baseImg || 'error');
+                loadingPromises.delete(url);
+                resolve(baseImg);
+            };
+            img.src = dataUrl;
+        }));
+        loadingPromises.set(url, rp);
+        return rp;
+    }
+
     const p = new Promise<HTMLImageElement | null>((resolve) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -556,7 +659,11 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
 
 export const getCachedRpgSpriteImage = (url: string): HTMLImageElement | null => {
     const cached = spriteImageCache.get(url);
-    if (!cached || cached === 'error') return null;
+    if (!cached || cached === 'error') {
+        // 색 교체 주소는 아직 만들어지지 않았으면 만들기 시작한다 (다음 프레임부터 표시)
+        if (!cached && url && (parseRecolorUrl(url) || parseLpcSpriteUrl(url))) void loadRpgSpriteImage(url);
+        return null;
+    }
     return cached;
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import CreditsPanel from './settings/CreditsPanel';
 import { 
   X, 
   Palette, 
@@ -105,7 +106,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
   disableCommonCompanionInteraction = false,
   onChangeDisableCommonCompanionInteraction,
 }) => {
-  const [activeSettingsTab, setActiveSettingsTab] = useState<'system' | 'mailbox' | 'hotkeys'>('system');
+  const [activeSettingsTab, setActiveSettingsTab] = useState<'system' | 'mailbox' | 'hotkeys' | 'credits'>('system');
   const [featureHotkeys, setFeatureHotkeys] = useState<Partial<Record<ShortcutId, string>>>(() => loadFeatureHotkeys());
   const [capturingHotkeyId, setCapturingHotkeyId] = useState<ShortcutId | null>(null);
   const [hotkeyNotice, setHotkeyNotice] = useState<string | null>(null);
@@ -386,12 +387,26 @@ const GameSettingsModalComponent: React.FC<Props> = ({
             <Keyboard size={15} />
             <span>단축키 설정</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveSettingsTab('credits')}
+            className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
+              activeSettingsTab === 'credits'
+                ? 'border-emerald-500 text-emerald-300 bg-emerald-950/40'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            <Sparkles size={15} />
+            <span>크레딧</span>
+          </button>
         </div>
 
         {/* Scrollable Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-5 custom-scrollbar text-slate-200">
 
-          {activeSettingsTab === 'hotkeys' ? (
+          {activeSettingsTab === 'credits' ? (
+            <CreditsPanel />
+          ) : activeSettingsTab === 'hotkeys' ? (
             <div className="space-y-4 animate-in fade-in duration-150">
               <section className="bg-cyan-950/20 border border-cyan-800/40 rounded-xl p-3.5 sm:p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
