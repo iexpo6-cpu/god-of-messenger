@@ -752,6 +752,7 @@ export interface Skill {
   passiveEffects?: Array<{ category: 'STAT' | 'COMBAT'; target: string; value: number; element?: string }>; // [NEW] 패시브 세부 효과 목록
   debuffStat?: string;
   debuffValue?: number;
+  isAttackWithDebuff?: boolean; // 공격 스킬에 디버프가 붙은 경우
   formulaOverride?: string;
   statusEffects?: ActiveStatus[]; // [NEW] 상태이상 효과 목록
   shinryokuType?: string; // [NEW] 스킬 속성 (신력 계통)
@@ -1275,8 +1276,9 @@ export interface Companion {
   reputation?: number;
   infamy?: number; 
   isTemporary?: boolean; 
-  factionId?: string; 
+  factionId?: string;
   isCoreMember?: boolean;
+  isViceCaptain?: boolean; // 플레이어 소유 용병단의 부단장
   isCustom?: boolean; // [NEW] 커스텀 동료 여부 (false/undefined: 일반 동료)
   isCustomMonster?: boolean; // [NEW] 커스텀 몬스터 여부
   liberationEligibility?: {
@@ -1566,7 +1568,8 @@ export interface SimpleStudent {
     combatStyle?: CombatStyle; // [NEW] 전투 계열
     lastMentoringDate?: string; // [NEW] 최근 교관 지도(조언/칭찬) 일자
     isSpouse?: boolean;
-  partnerId?: string; 
+  partnerId?: string;
+    factionId?: string; // 소속 용병단 ID (세력 NPC)
       isStaticRank?: boolean; // [NEW] 성장 엔진에 의한 자동 계급 변동(강등) 방지 플래그
         lastRecruitAttemptMonth?: string; // [NEW] 영입 실패 쿨다운 기록
             blacksmithRank?: BlacksmithRank; // [NEW] 대장장이 등급
@@ -1976,6 +1979,7 @@ export interface Character {
   usedDimensionCodes?: string[]; // [NEW] 중복 코드 사용 방지 리스트
   lastReactionRefreshDate?: string; // [NEW] 세상의 소리 마지막 갱신일 (YYYY-MM-DD)
   savedReactions?: (WorldReaction | NewsArticle)[]; // [NEW] 저장된 소문 게시물 (기사 포함)
+  lastInnWandererDate?: string; // 여관 '이달의 방랑 인물'을 만난 연-월 (YYYY-MM)
    isImmortal?: boolean; // [NEW] 영생 여부
   // [NEW] 인터뷰 관련 필드
   pendingInterviews?: InterviewData[];
@@ -2111,6 +2115,9 @@ export interface Enemy {
   isRivalCombat?: boolean;
   isRivalLeader?: boolean;
   isSparringPartner?: boolean;
+  isNpc?: boolean; // 대련/학교 NPC 상대
+  isBountyTarget?: boolean; // 현상금 사냥 대상(뒷골목)
+  criminalData?: Criminal; // 현상금 대상의 범죄자 정보
   detailedLoot?: Item | Item[]; // [NEW] 보스전용 전리품 세부 정보
   critResist?: number; // 치명타 저항률 (%)
   critDmgResist?: number; // 치명타 피해 감소율 (%)

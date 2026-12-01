@@ -60,7 +60,7 @@ export type ShortcutId =
     | 'settings' 
     | 'exit';
 
-export type ShortcutCategory = '기능' | '장소' | '시스템';
+export type ShortcutCategory = '기능' | '장소' | '시스템' | '기지 시설';
 
 interface ShortcutDefinition {
     id: ShortcutId;

@@ -289,7 +289,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
 
     // 배경 일러스트 URL
     const cityBg = useMemo(
-        () => getCityBackgroundImage(locRegion, locNation, locCity),
+        () => getCityBackgroundImage({ region: locRegion, nation: locNation, city: locCity }),
         [locRegion, locNation, locCity]
     );
     const resolvedBgUrl = useMemo(() => {
@@ -803,7 +803,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
 
             const dFinal = Math.abs(movedActor.row - target.row) + Math.abs(movedActor.col - target.col);
             if (dFinal >= movedActor.rngMin && dFinal <= movedActor.rngMax) {
-                const atkSkill = movedActor.skills.find(sk => (sk.type === SkillType.ATTACK || sk.type === SkillType.MAGIC) && (sk.mpCost || 15) <= movedActor.mp) || null;
+                const atkSkill = movedActor.skills.find(sk => (sk.type === SkillType.PHYSICAL || sk.type === SkillType.MAGIC) && (sk.mpCost || 15) <= movedActor.mp) || null;
                 executeClash(movedActor, target, atkSkill);
             } else {
                 const done = moved.map(u => (u.id === movedActor.id ? { ...u, hasAction: false, hasActed: true } : u));
@@ -1227,7 +1227,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 const drawH = u.isBoss ? 56 : 48;
                                 ctx.drawImage(spriteImg, walkFrame * fw, rowIdx * fh, fw, fh, cx - drawW / 2, cy + 16 - drawH, drawW, drawH);
                             } else {
-                                drawFallbackChibiSprite(ctx, cx, cy + 12, u.regionKey, u.genderKey, u.dir, walkFrame);
+                                drawFallbackChibiSprite(ctx, cx, cy + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
                             }
                         }
 

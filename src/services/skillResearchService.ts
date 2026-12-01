@@ -231,7 +231,7 @@ export function executeSkillResearch(
         ? `[스킬 연구] ${targetEntity.name}의 [${skill.name}] 연마 완료! 레벨 업 (Lv.${skill.level} -> Lv.${nextLevel}, ${researchMinutes}분 소요)${bonusTag}`
         : `[스킬 연구] ${targetEntity.name}의 [${skill.name}] 연마 완료 (숙련도 ${currentMastery} -> ${nextMastery}, +${gainAmt}${bonusTag}, ${researchMinutes}분 소요)`;
 
-    const resultItems: { label: string; before?: string; after?: string }[] = [
+    const resultItems: { label: string; before?: string; after: string }[] = [
         { label: '레벨', before: `Lv.${skill.level}`, after: `Lv.${nextLevel}` },
         { label: '숙련도', before: `${currentMastery}`, after: `${nextMastery} / ${requiredMastery}` },
         { label: '소요 시간', after: `${researchMinutes}분` }

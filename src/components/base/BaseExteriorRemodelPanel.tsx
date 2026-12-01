@@ -183,7 +183,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                 <div className="text-slate-300">
                                     완공 예정: <span className="font-mono text-white">{base.exteriorRemodelCompletionDate} {base.exteriorRemodelCompletionTime}</span>
                                     {remainingInfo && !remainingInfo.isCompleted && (
-                                        <span className="ml-2 text-amber-200 font-bold">({remainingInfo.remainingText} 남음)</span>
+                                        <span className="ml-2 text-amber-200 font-bold">({remainingInfo.text} 남음)</span>
                                     )}
                                 </div>
                             </div>

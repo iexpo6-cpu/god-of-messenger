@@ -1515,36 +1515,6 @@ const CityMapBoard: React.FC<Props> = ({
             </div>
             )}
 
-            {/* 하단 네비게이션 및 첩보 작전 버튼 바 (클래식 모드 전용 — 쯔꾸르 필드에서는 퀵바/상단 배너 사용으로 겹침 방지) */}
-            {mapViewMode === 'classic' && (
-            <div className="absolute left-2.5 xs:left-4 bottom-[72px] sm:bottom-[64px] z-20 flex items-center gap-2 flex-wrap">
-                {/* [모바일 최적화] 모바일에서는 하단 5대 네비게이션의 [지도] 탭이 있으므로 화면을 가리는 중복 버튼 숨김 */}
-                <button
-                    onClick={onOpenMap}
-                    className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950/90 border border-indigo-500/50 hover:border-indigo-400 text-indigo-300 hover:text-indigo-200 shadow-lg shadow-indigo-950/40 backdrop-blur-md text-[11px] sm:text-xs font-black transition-all hover:scale-105 active:scale-95"
-                >
-                    <Map size={13} className="animate-pulse" />
-                    <span>다른 지역으로 이동</span>
-                </button>
-
-                {/* 적국 첩보 임무 버튼 (상시 클릭하여 모달 열람 가능, 목표 도착 시 강조) */}
-                {infiltrationQuest && (
-                    <button
-                        onClick={() => setIsInfiltrationModalOpen(true)}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md text-[11px] sm:text-xs font-black transition-all hover:scale-105 active:scale-95 ${
-                            isAtInfiltrationTarget
-                                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 border-amber-300 shadow-amber-950/80 animate-bounce'
-                                : 'bg-slate-950/90 border-amber-500/50 hover:border-amber-400 text-amber-300'
-                        }`}
-                        title="군대 적국 첩보 임무 모달 열기"
-                    >
-                        <Eye size={13} className={isAtInfiltrationTarget ? 'text-slate-950' : 'text-amber-400 animate-pulse'} />
-                        <span>{isAtInfiltrationTarget ? '기밀 첩보 작전 개시' : `첩보 목표: ${infilReqNation} ${infilReqCity}`}</span>
-                    </button>
-                )}
-            </div>
-            )}
-
             {/* 군대 계급 보유 시 국경 정찰 / 첩보 / 방벽 복구 / 심야 순찰 패널 (지상 도시 및 첩보 목표 도시 전용) */}
             {character.militaryRank && !isShingye && (!isMagye || Boolean(infiltrationQuest)) && (
                 <div className="z-20 px-4 max-w-4xl mx-auto w-full">

@@ -426,8 +426,10 @@ export const buildEnemySrpgUnits = (
         const [r, c] = slots[idx] || [1, Math.min(cols - 2, idx + 1)];
         const maxHp = Math.max(80, Math.floor(enemy.maxHp || enemy.hp || 500));
         const hp = Math.max(1, Math.min(maxHp, Math.floor(enemy.hp || maxHp)));
-        const atk = Math.max(20, Math.floor((enemy.attack || 40) * 1.15));
-        const def = Math.max(8, Math.floor((enemy.defense || 15) * 0.9));
+        // NOTE: Enemy 타입에는 attack/defense 필드가 없어서 지금까지 항상 기본값(40/15)만 쓰였다.
+        // 스탯 기반으로 바꾸면 SRPG 난이도가 크게 달라지므로 기존 동작을 그대로 유지한다.
+        const atk = Math.max(20, Math.floor(40 * 1.15));
+        const def = Math.max(8, Math.floor(15 * 0.9));
         const agi = Math.max(10, Math.floor((enemy as any).agi || (enemy.level || 1) * 1.1 + 15));
         const wis = Math.max(10, Math.floor((enemy as any).wis || (enemy.level || 1) * 1.0 + 14));
         const initiative = agi + wis;

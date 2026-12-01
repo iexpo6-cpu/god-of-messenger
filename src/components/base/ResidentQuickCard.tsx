@@ -396,11 +396,9 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
         liveComp.relations?.['player']?.type === RelationType.SIBLING ||
         areSiblings(character, liveComp, character)
     );
+    // RelationType에 PARENT/CHILD가 없어 예전 비교식은 `relation === undefined`가 되어
+    // 관계가 비어 있는 모든 동료를 가족으로 판정했다. 자녀 여부는 classType으로만 판정한다.
     const isFamily = Boolean(
-        liveComp.relation === RelationType.PARENT ||
-        liveComp.relation === RelationType.CHILD ||
-        liveComp.relations?.['player']?.type === RelationType.PARENT ||
-        liveComp.relations?.['player']?.type === RelationType.CHILD ||
         liveComp.classType?.includes('자녀') ||
         liveComp.classType?.includes('Child')
     );
@@ -508,7 +506,6 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                     ...(comp.relations || {}),
                     player: {
                         targetId: 'player',
-                        targetName: character.name || '플레이어',
                         type: RelationType.LOVER,
                         affection: comp.affection
                     }

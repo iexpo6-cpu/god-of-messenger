@@ -108,7 +108,8 @@ const getCommanderInfo = (char: Character) => {
 };
 
 const addMemoryLocal = (char: Character, content: string) => {
-    safeAddMemory(char, content, char.currentDate || START_DATE);
+    // 날짜는 safeAddMemory가 char.currentDate로 붙인다. (예전엔 날짜를 targets 자리에 넘겨 플레이어 기억이 저장되지 않았음)
+    safeAddMemory(char, content);
 };
 
 const MESSENGER_JOBS: JobType[] = [
@@ -554,7 +555,7 @@ export const resolvePostCombatEvents = ({
         if (mainWep) {
             const wType = getWeaponTypeFromItem(mainWep);
             if (wType) {
-                finalChar = addMasteryExp(finalChar, wType, masteryBonus).char;
+                finalChar = addMasteryExp(finalChar, wType, masteryBonus).char as Character;
             }
         }
         addToLog(`[시스템] 🌌 차원 균열 결정을 파괴하여 막대한 무기 숙련도(+${masteryBonus})를 흡수했습니다!`);

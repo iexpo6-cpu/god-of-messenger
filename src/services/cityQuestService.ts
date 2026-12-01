@@ -1,7 +1,7 @@
 import { Character, DiplomaticStatus, Enemy, Quest } from '../types';
 import { getMonsterInfo, NATION_THEMES, HUNT_LEVEL_BANDS } from '../monsterfield';
 import { generateEnemyStats } from '../utils';
-import { CityMapData, CityNpcEntity, CityPortalNode, CITY_TILE_SIZE } from './cityTilemapEngine';
+import { CityTilemapData as CityMapData, CityNpcEntity, CityPortalNode, CITY_TILE_SIZE } from './cityTilemapEngine';
 import { getRpgSpriteUrlByKey, mapRegionToSpriteKey, pickRoleMatchedNpcSpriteKey, resolveEntityRpgSprite, RpgSpriteGenderKey, RpgSpriteRegionKey } from './rpgSpriteManifest';
 
 export interface ClassifiedCityQuests {
@@ -37,7 +37,24 @@ export interface CityQuestMonsterEntity {
     isBoss: boolean;
 }
 
-export interface CityQuestNpcEntity extends CityNpcEntity {
+// buildCityQuestMapEntities가 만드는 퀘스트 NPC (좌표는 모두 픽셀 단위).
+// CityNpcEntity(타일 좌표, gender 필드)와 모양이 달라 별도 정의한다.
+export interface CityQuestNpcEntity {
+    id: string;
+    name: string;
+    role: string;
+    regionKey: RpgSpriteRegionKey;
+    genderKey: RpgSpriteGenderKey;
+    px: number;
+    py: number;
+    homeX: number;
+    homeY: number;
+    targetX: number;
+    targetY: number;
+    dir: 'down' | 'left' | 'right' | 'up';
+    dialogues: string[];
+    waitTicks: number;
+    stepPhase: number;
     questId?: string;
     questKind: 'escort_wait' | 'instructor' | 'hunt_board' | 'dungeon_guide' | 'war_officer';
     quest?: Quest;
@@ -271,7 +288,7 @@ const findSafeTileAround = (
             return { tx: nx, ty: ny };
         }
     }
-    return { tx: mapData.spawnX, ty: mapData.spawnY };
+    return { tx: mapData.spawnPos.x, ty: mapData.spawnPos.y };
 };
 
 export const buildCityQuestMapEntities = (
@@ -315,8 +332,8 @@ export const buildCityQuestMapEntities = (
             });
             if (gatePortal) portalBadges[gatePortal.id] = portalBadges[gatePortal.id] || 'quest';
         } else {
-            const baseTx = gatePortal ? gatePortal.doorX - 1 + idx * 2 : mapData.spawnX + 2 + idx;
-            const baseTy = gatePortal ? gatePortal.doorY - 2 : mapData.spawnY + 1;
+            const baseTx = gatePortal ? gatePortal.doorX - 1 + idx * 2 : mapData.spawnPos.x + 2 + idx;
+            const baseTy = gatePortal ? gatePortal.doorY - 2 : mapData.spawnPos.y + 1;
             const pos = findSafeTileAround(mapData, baseTx, baseTy);
             questNpcs.push({
                 id: `quest_escort_${q.id}`,
@@ -368,8 +385,8 @@ export const buildCityQuestMapEntities = (
         const spawnCount = 3;
         for (let i = 0; i < spawnCount; i++) {
             const angle = ((qIdx * 3 + i) / spawnCount) * Math.PI * 2;
-            const rawTx = mapData.spawnX + Math.round(Math.cos(angle) * 4.2);
-            const rawTy = mapData.spawnY - 2 + Math.round(Math.sin(angle) * 2.5);
+            const rawTx = mapData.spawnPos.x + Math.round(Math.cos(angle) * 4.2);
+            const rawTy = mapData.spawnPos.y - 2 + Math.round(Math.sin(angle) * 2.5);
             const pos = findSafeTileAround(mapData, rawTx, rawTy);
             const px = (pos.tx + 0.5) * CITY_TILE_SIZE;
             const py = (pos.ty + 0.5) * CITY_TILE_SIZE;

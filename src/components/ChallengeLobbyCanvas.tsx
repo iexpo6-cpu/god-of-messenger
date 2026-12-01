@@ -177,7 +177,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                 rKey,
                 nation
             );
-            map[n.id] = { url: n.visualUrl || info.url, gender: n.gender, region: info.region };
+            map[n.id] = { url: n.visualUrl || info.url, gender: n.gender, region: info.regionKey };
             loadRpgSpriteImage(n.visualUrl || info.url);
         });
         return map;
@@ -480,7 +480,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                             frame: p.walking ? Math.floor(p.frame) % 4 : 0,
                             url: playerSpriteInfo.url,
                             gender: character.gender === '여성' ? 'female' : 'male',
-                            region: playerSpriteInfo.region,
+                            region: playerSpriteInfo.regionKey,
                             isPlayer: true
                         }
                     ];
@@ -498,7 +498,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                             frame: off && (off.vx !== 0 || off.vy !== 0) ? Math.floor(now / 150) % 4 : 0,
                             url: sp?.url || playerSpriteInfo.url,
                             gender: sp?.gender || n.gender,
-                            region: sp?.region || playerSpriteInfo.region,
+                            region: sp?.region || playerSpriteInfo.regionKey,
                             auraColor: n.auraColor,
                             kind: n.kind
                         });
@@ -548,7 +548,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                                 drawH
                             );
                         } else {
-                            drawFallbackChibiSprite(ctx, actor.x, actor.y + 8, actor.region, actor.gender, actor.dir, actor.frame % 3);
+                            drawFallbackChibiSprite(ctx, actor.x, actor.y + 8, 44, actor.dir, actor.frame % 3, actor.region, actor.gender);
                         }
 
                         // Name tag

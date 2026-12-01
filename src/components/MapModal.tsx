@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Character, Enemy, Location } from '../types';
 import { WORLD_GEOGRAPHY } from '../constants';
-import { calculateFinalStats } from '../utils';
+import { calculateFinalStats, checkAndApplyLevelUp } from '../utils';
 import { SEASONAL_BOSS_CONFIG, SEASONAL_BOSSES } from '../mythicbossmonsters';
 import {
     calculateTravelCostAndDays,
@@ -954,8 +954,14 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           stats: { ...character.stats }
       };
       if (delta.goldDelta) nextChar.money = Math.max(0, nextChar.money + delta.goldDelta);
-      if (delta.expDelta) nextChar.exp = (nextChar.exp || 0) + delta.expDelta;
-      if (delta.reputationDelta) nextChar.reputation = (nextChar.reputation || 0) + delta.reputationDelta;
+      // 예전엔 존재하지 않는 exp / reputation 필드에 더해서 여행 보상 경험치·명성이 사라졌다.
+      if (delta.expDelta) nextChar.currentExp = (nextChar.currentExp || 0) + delta.expDelta;
+      if (delta.reputationDelta && nextChar.mercenaryData) {
+          nextChar.mercenaryData = {
+              ...nextChar.mercenaryData,
+              reputation: (nextChar.mercenaryData.reputation || 0) + delta.reputationDelta
+          };
+      }
       if (delta.markRescueDate) nextChar.lastTravelRescueDate = delta.markRescueDate;
       if (delta.baseResourcesDelta && nextChar.base?.resources) {
           const res = { ...nextChar.base.resources };
@@ -980,7 +986,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           const maxMp = nextChar.stats.maxMp || 100;
           nextChar.stats.mp = Math.max(0, Math.min(maxMp, Math.round(nextChar.stats.mp + (maxMp * delta.mpPctDelta) / 100)));
       }
-      onUpdateCharacter(nextChar, delta.logMessage);
+      const finalChar = delta.expDelta ? checkAndApplyLevelUp(nextChar, { skipInactive: true }).updatedChar : nextChar;
+      onUpdateCharacter(finalChar, delta.logMessage);
   };
 
   const handleTravelClick = () => {

@@ -1085,7 +1085,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         drawSize
                     );
                 } else {
-                    drawFallbackChibiSprite(ctx, p.x, p.y, spriteInfo.regionKey, spriteInfo.genderKey, p.dir, p.frame);
+                    drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
                 }
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';

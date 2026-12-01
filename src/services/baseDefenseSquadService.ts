@@ -107,7 +107,7 @@ export const getCompanionDefenseRestriction = (
     }
 
     // 1. 파견 중 검사
-    if (comp.isDispatched || (comp as any).dispatchEndTurn || comp.status === 'dispatched') {
+    if ((comp as any).dispatchEndTurn) {
         return { isRestricted: true, type: 'dispatched', reason: '파견 중' };
     }
 
@@ -172,10 +172,9 @@ export const getCompanionDefenseRestriction = (
 
     const jobName = (comp.job || '').toString();
     const classTypeName = (comp.classType || '').toString();
-    const jobTypeName = (comp.jobType || '').toString();
 
     const isNonCombat = nonCombatJobs.some(ncj => 
-        jobName.includes(ncj) || classTypeName.includes(ncj) || jobTypeName.includes(ncj)
+        jobName.includes(ncj) || classTypeName.includes(ncj)
     ) || (comp as any).isNonCombat === true;
 
     if (isNonCombat) {
@@ -260,7 +259,7 @@ export const getDispatchedCompanionIds = (characterOrBase?: Character | Base | n
     }
 
     companions.forEach(c => {
-        if (c.isDispatched || (c as any).dispatchEndTurn || c.status === 'dispatched') {
+        if ((c as any).dispatchEndTurn) {
             dispatchedIds.add(c.id);
         }
     });

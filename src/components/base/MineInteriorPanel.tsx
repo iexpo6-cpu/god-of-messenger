@@ -172,7 +172,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
 
             const mineTimeMinutes = Math.max(1, Math.floor((actualCount / 10) * (60 / Math.max(1, allMines.length))));
             if (successCount === 0) {
-                let newChar = {
+                let newChar: Character = {
                     ...character,
                     base: {
                         ...base,
@@ -409,7 +409,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                     </span>
                                 )}
                             </div>
-                            <div className="text-xs text-slate-400 mt-0.5">{selectedZone.description}</div>
+                            <div className="text-xs text-slate-400 mt-0.5">{selectedZone.desc}</div>
                             <div className="text-[11px] text-amber-300 mt-1 flex items-center gap-2">
                                 <AlertTriangle size={12} /> 붕괴 위험도: {selectedZone.risk}% · 기본 석재 {selectedZone.yields.stone} / 철 {selectedZone.yields.iron} / 마석 {selectedZone.yields.manaStone}
                             </div>

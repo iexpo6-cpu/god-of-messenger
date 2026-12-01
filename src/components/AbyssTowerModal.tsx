@@ -384,7 +384,7 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                                     '긴장되는군... 내 차례는 언제쯤 올까.',
                                     '마계 임페리얼에서도 가장 위험한 곳이야.'
                                 ];
-                                const standCoords: Array<[number, number, 'left' | 'right']> = [
+                                const standCoords: Array<[number, number, 'left' | 'right' | 'up']> = [
                                     [4, 4, 'right'], [4, 7, 'right'], [4, 10, 'right'],
                                     [19, 4, 'left'], [19, 7, 'left'], [19, 10, 'left'],
                                     [7, 11, 'up'], [16, 11, 'up']

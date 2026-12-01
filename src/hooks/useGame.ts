@@ -6,6 +6,7 @@ import { calculateInventorySize, calculateRewardBonuses, getTrainerBranchMultipl
 import { calculateFinalStats, calculateTotalStats, calculateItemPrice, getYear, updateSocialNetworkGrowth, calculateBuffSuccessRate, calculateAgeFromYear, addDays, determineTimePassage, migrateCompanion, checkAndApplyLevelUp, getUnlockedSkillSlotsBreakdown, formatDate, generateProceduralEnemy, calculateDamage, calculateStatusChance, calculateDerivedStats, getActorDerivedStats, generateLoot, calculateDebuffSuccessRate, getWeaponTypeFromItem, applyConsumableEffect, generateEnemyStats, generateClassmates, generateName, generateTournamentBracket, checkAndApplyDeparture, getSaveSlotKey, optimizeSaveData, extractSurname, generateNameWithSurname, addMasteryExp, gainProfessionExp, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, processCombatStyleKillProgress, getEntityAllCombatSkills, hasCombatStyleSpecialtyEquipped } from '../utils';
 import { isAttackSkillWithBuff, isAttackSkillWithDebuff, extractAttackSkillBuffEffectsFromFormula } from '../utils/finalClassSkillHelper';
 import { getTierBuffScale } from '../services/skillBuffScaleService';
+import { isDevToolsAllowed } from '../utils/devAccess';
 import { initializeGameWithCharacter, sendPlayerAction, resumeGame, chatWithCompanion } from '../services/geminiService';
 import * as CombatUtils from '../services/combatUtils';
 import { getTrainingMonster } from '../monsters';
@@ -911,7 +912,7 @@ export const useGame = () => {
 
   const handleAction = async (actionText: string, mpCost: number = 0, stateOverride?: Character) => {
     if (!actionText.trim()) return;
-    if (actionText.trim() === '운영자 모드') { setIsDevModeOpen(true) ; setInput(''); return; }
+    if (actionText.trim() === '운영자 모드' && isDevToolsAllowed()) { setIsDevModeOpen(true) ; setInput(''); return; }
 
     // [방어 가드] 전투 종료 후 지연 도착한 전투 명령(동료 지시, 적 행동, 스킬 사용 등)이 채팅창/AI로 새어나가는 현상 원천 차단
     const isPureCombatCommand =
@@ -3288,7 +3289,7 @@ if (!timeAdvancedChar.divineRelations) {
                 const isAoe = targetEnemyName === '전체 대상' || targetEnemyName === '전체';
                 const targetEnemies = isAoe 
                     ? simulationEnemies.filter((e: Enemy) => e.hp > 0)
-                    : [simulationEnemies.find((e: Enemy) => e.name === targetEnemyName && e.hp > 0) || simulationEnemies.find((e: Enemy) => e.hp > 0)].filter((e): e is Enemy => Boolean(e));
+                    : [simulationEnemies.find((e: Enemy) => e.name === targetEnemyName && e.hp > 0) || simulationEnemies.find((e: Enemy) => e.hp > 0)].filter((e): e is NonNullable<typeof e> => Boolean(e));
 
                 if (targetEnemies.length > 0) {
                     targetEnemies.forEach((targetEnemy: Enemy) => {
@@ -6022,7 +6023,7 @@ dom.corruption += 10000;
 
                     // 토너먼트/아레나 경기 후 상대와의 인연 선택 모달 데이터 등록 (일반 토너먼트/아레나 전용)
                     if (contextType === 'tournament' || contextType === 'arena') {
-                        const defeatedOpponent = finalEnemies[0] || {};
+                        const defeatedOpponent: Partial<Enemy> = finalEnemies[0] || {};
                         const opponentName = (defeatedOpponent.name || '상대 선수').replace(/^\[아레나\]\s*/, '');
                         const postMatchData: TournamentPostMatchData = {
                             tournamentType: contextType === 'tournament' ? 'school' : 'arena',
@@ -6320,7 +6321,7 @@ dom.corruption += 10000;
                 }
 
                 if (currentCombat?.type === 'bounty_hunt') {
-                    const criminalEnemy = finalEnemies.find((e: any) => e.isBountyTarget);
+                    const criminalEnemy = (finalEnemies as Enemy[]).find(e => e.isBountyTarget);
                     if (criminalEnemy && finalChar.mercenaryData) {
                         finalChar.mercenaryData.pendingCriminal = criminalEnemy.criminalData;
                     }

@@ -760,7 +760,7 @@ export const ResearchLabModal: React.FC<Props> = ({
                                     .filter(c => c && !c.isDead && !c.isPurged)
                                     .map(comp => {
                                         const bondCount = (character.bondSkills || []).filter(
-                                            bs => bs.partnerId === comp.id || (bs as any).sourceId === comp.id
+                                            bs => bs.companionId === comp.id || bs.sourceId === comp.id
                                         ).length;
                                         return (
                                             <button

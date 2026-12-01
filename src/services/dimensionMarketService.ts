@@ -279,7 +279,8 @@ export const publishMarketListing = async (params: {
     }
 
     const listingId = crypto.randomUUID();
-    const storagePath = `market/${params.listingType}/${listingId}.json`;
+    // 경로에 판매자 UID를 넣어야 Storage RLS가 "본인 파일만 쓰기/삭제"를 판별할 수 있다.
+    const storagePath = `market/${params.listingType}/${params.sellerUid}/${listingId}.json`;
     const blob = new Blob([params.payloadJson], { type: 'application/json;charset=utf-8' });
 
     const { error: upErr } = await supabase.storage

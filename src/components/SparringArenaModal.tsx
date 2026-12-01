@@ -113,7 +113,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
     opponent: Companion;
     playerRoleGain: number;
     partnerRoleGain: number;
-    partnerRole: BattleRole;
+    partnerRole: BattleRole | SecondaryBattleRole;
     affectionGain: number;
     expGain: number;
     foodSpent: number;
@@ -154,7 +154,8 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
   const partnerDerived = useMemo(() => {
     if (!selectedPartner) return null;
-    const compWithRole = { ...selectedPartner, battleRole: selectedPartnerRole };
+    // 보조 역할이 선택돼도 기존처럼 battleRole 자리에 넣어 계산한다 (기존 동작 유지)
+    const compWithRole = { ...selectedPartner, battleRole: selectedPartnerRole as BattleRole };
     return getActorDerivedStats(compWithRole);
   }, [selectedPartner, selectedPartnerRole]);
 

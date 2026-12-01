@@ -286,11 +286,11 @@ export function parseTimeEngineLogsToCanvasEvents(
             id: `cv_wn_${wn.id || idx}`,
             domain: 'city',
             kind: 'city_news',
-            tone: wn.category === 'war' || wn.category === 'disaster' ? 'warning' : 'special',
+            tone: wn.category === 'war' ? 'warning' : 'special',
             badge: '세계 뉴스',
             emoji: wn.category === 'war' ? '⚔️' : '📰',
             title: wn.title || '대륙 정세 소식',
-            description: wn.summary || wn.title || '',
+            description: wn.message || wn.title || '',
             bubbleText: `📰 ${wn.title || '새 전보!'}`,
             createdDate: currentDate
         });
@@ -307,7 +307,7 @@ export function parseTimeEngineLogsToCanvasEvents(
             badge: '추모비',
             emoji: '🕯️',
             title: `${firstDead.name} 영면`,
-            description: `${firstDead.name}(${firstDead.causeOfDeath || '영면'})의 기록이 추모비에 새겨졌습니다.`,
+            description: `${firstDead.name}(${firstDead.reason || '영면'})의 기록이 추모비에 새겨졌습니다.`,
             actorName: firstDead.name,
             bubbleText: '🕯️ 영면을 기립니다',
             createdDate: currentDate

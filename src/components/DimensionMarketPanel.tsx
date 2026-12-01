@@ -96,11 +96,9 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                 return '하우스키퍼 지정 중';
             }
         }
-        if ((character.mercenaryGroup?.activeMissions || []).some((m: any) => (m.companionIds || []).includes(cid))) {
+        // 예전엔 존재하지 않는 mercenaryGroup / military 필드를 검사해서 항상 통과했다.
+        if ((character.mercenaryData?.groupMissions || []).some(m => (m.memberIds || []).includes(cid))) {
             return '용병단 임무 수행 중';
-        }
-        if ((character.military?.activeDispatches || []).some((m: any) => (m.companionIds || []).includes(cid))) {
-            return '군사 파견 임무 중';
         }
         return null;
     };

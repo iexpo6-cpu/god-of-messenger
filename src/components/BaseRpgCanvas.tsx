@@ -294,7 +294,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         ty = matchedRes.py;
                     }
                 } else if (ev.facilityType) {
-                    const matchedFac = facs.find(f => f.type === ev.facilityType || f.type.includes(ev.facilityType!));
+                    const matchedFac = facs.find(f => f.facilityType === ev.facilityType || f.facilityType.includes(ev.facilityType!));
                     if (matchedFac) {
                         tx = (matchedFac.tileX + matchedFac.tileW / 2) * BASE_TILE_SIZE;
                         ty = (matchedFac.tileY + matchedFac.tileH / 2) * BASE_TILE_SIZE;

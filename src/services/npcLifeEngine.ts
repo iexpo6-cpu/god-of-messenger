@@ -395,7 +395,7 @@ export const processNpcLifeEvents = (character: Character, days: number): { upda
      network.forEach((npc) => {
         if (npc.isPurged) return;
         const age = npc.birthYear ? currentYear - npc.birthYear : (parseInt(String(npc.age || '').replace(/[^0-9]/g, ''), 10) || 20);
-        const playerAge = character.birthYear ? currentYear - character.birthYear : (character.age || 20);
+        const playerAge = character.birthYear ? currentYear - character.birthYear : (parseInt(String(character.age || '').replace(/[^0-9]/g, ''), 10) || 20);
 
         if (!npc.isSpouse && !npc.partnerId && age >= 20) {
             // A. 인맥 내 결혼 시도 (우선순위)

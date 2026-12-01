@@ -625,7 +625,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     baseAlley.push(
                         makeNpc(
                             `in_ba_contact_${contact.id}`,
-                            `[접선] ${contact.npcName}`,
+                            `[접선] ${contact.author}`,
                             '뒷골목 접선 인물',
                             `"${contact.content || '드디어 만났군. 내 제안을 들어보겠나?'}" (${city} 뒷골목에서 접선 가능)`,
                             slot.tx,
@@ -650,7 +650,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         makeNpc(
                             `in_ba_crim_${crim.id}`,
                             `🎯 [수배범] ${crim.name}`,
-                            `${crim.title || '현상수배범'} (현상금 ${(crim.bounty ?? 0).toLocaleString()}G)`,
+                            `${crim.title || '현상수배범'} (현상금 ${(crim.rewardGold ?? 0).toLocaleString()}G)`,
                             `"쳇, 여긴 어떻게 찾아낸 거지?! 순순히 잡힐 생각은 없다!" (뒷골목 모달에서 추적/교전 가능)`,
                             slot.tx,
                             slot.ty,
@@ -1459,7 +1459,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
                     const isRoyal = activeBuildingId === 'royal_court';
                     const isAsiaCulture = cultureKey === 'korea' || cultureKey === 'japan' || cultureKey === 'china' || cultureKey === 'asia';
-                    const isDesertCulture = cultureKey === 'middle_east' || cultureKey === 'africa' || cultureKey === 'desert';
+                    const isDesertCulture = cultureKey === 'middle_east' || cultureKey === 'africa';
                     const isElfCulture = cultureKey === 'sylvanar';
                     const isBeastCulture = cultureKey === 'feraldia';
 

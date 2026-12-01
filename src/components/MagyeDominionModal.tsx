@@ -360,7 +360,14 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 stats: { ...comp.stats },
                 shinryokuType: comp.shinryokuType,
                 description: `마계의 심연 의식을 통해 인간의 몸을 버리고 완벽한 마수로 거듭난 ${comp.name}입니다.`,
-                visualUrl: comp.visualUrl
+                visualUrl: comp.visualUrl,
+                // CapturedMonster 필수 필드 (예전엔 비어 있어 농장에서 HP/길들임 상태가 undefined였음)
+                hp: comp.stats?.hp ?? comp.stats?.maxHp ?? 100,
+                maxHp: comp.stats?.maxHp ?? 100,
+                statusEffects: [],
+                affection: comp.affection ?? 50,
+                isTamed: true,
+                capturedDate: newChar.currentDate || ''
             };
 
             if (!newChar.base) newChar.base = {} as any;

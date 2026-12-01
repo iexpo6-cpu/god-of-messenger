@@ -21,7 +21,8 @@ import {
     MythicOptionType,
     Skill,
     SkillType,
-    Stats
+    Stats,
+    CapturedMonster
 } from '../types';
 import { STATUS_AILMENTS_DATA, STATUS_AILMENTS_LIST } from '../constants';
 import {
@@ -1119,7 +1120,7 @@ export const applyBg3ConsumableItem = (
     targetEnemy?: Bg3Unit;
     logs: string[];
     isCaptured: boolean;
-    capturedMonster?: Companion;
+    capturedMonster?: CapturedMonster;
     hpGain: number;
     mpGain: number;
 } => {

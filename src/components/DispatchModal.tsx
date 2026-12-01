@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Character, Companion, DispatchMission, Item, Location, ItemRarity, ExpeditionTeamMember, BattleRole, SecondaryBattleRole, JobType, CombatStyle, ClassTier, WeaponType } from '../types';
+import { Character, Companion, BaseResources, DispatchMission, Item, Location, ItemRarity, ExpeditionTeamMember, BattleRole, SecondaryBattleRole, JobType, CombatStyle, ClassTier, WeaponType } from '../types';
 import { WORLD_GEOGRAPHY, SHINRYOKU_TYPES_LIST, WEAPON_TYPE_KOREAN, SHINRYOKU_AFFINITY } from '../constants';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
 import { HUNT_LEVEL_BANDS, NATION_THEMES } from '../monsterfield';
@@ -1010,7 +1010,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         if (newChar.base) {
             const baseResources = newChar.base.resources || {
                 food: 0, wood: 0, stone: 0, iron: 0, manaCrystal: 0, gold: 0, manaStone: 0, herbs: 0, normalCrystal: 0
-            };
+            } as BaseResources;
             newChar.base = {
                 ...newChar.base,
                 resources: {
@@ -1292,7 +1292,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 const applyReconExp = (list: Companion[] = []) => list.map(c => {
                     if (c.id !== mission.companionId) return c;
                     const updated = { ...c, currentExp: (c.currentExp || 0) + expGain };
-                    return checkAndApplyLevelUp(updated).updatedChar as Companion;
+                    // 레벨업 계산 로직을 동료에게도 그대로 재사용 (기존 동작 유지)
+                    return checkAndApplyLevelUp(updated as unknown as Character).updatedChar as unknown as Companion;
                 });
                 newChar.companions = applyReconExp(newChar.companions);
                 newChar.inactiveCompanions = applyReconExp(newChar.inactiveCompanions || []);

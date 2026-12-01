@@ -35,7 +35,7 @@ export const publishDimensionShare = async (type: DimensionShareType, payload: s
                     const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
                     const { error: upErr } = await supabase.storage
                         .from('dimension-shares')
-                        .upload(storagePath, blob, { upsert: true, contentType: 'text/plain;charset=utf-8' });
+                        .upload(storagePath, blob, { upsert: false, contentType: 'text/plain;charset=utf-8' });
                     if (upErr) throw upErr;
                 } else {
                     inlineData = payload;

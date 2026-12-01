@@ -202,7 +202,8 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             )
         ];
 
-        const garrisonIds: string[] = character.militaryData?.regionalGarrisons?.[city] || [];
+        // 주둔군은 RegionalManagementModal이 militaryData.regionDefense[city].garrisonIds에 저장한다.
+        const garrisonIds: string[] = (character.militaryData as any)?.regionDefense?.[city]?.garrisonIds || [];
         const allComps = [...(character.companions || []), ...(character.inactiveCompanions || [])];
         garrisonIds.slice(0, 4).forEach((gid, idx) => {
             const comp = allComps.find(c => c.id === gid);

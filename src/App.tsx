@@ -21,6 +21,7 @@ import StartScreen from './components/StartScreen';
 import QuestTracker from './components/QuestTracker';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
+import { isDevToolsAllowed, checkDevPassword } from './utils/devAccess';
 import type { ResultData } from './components/ActionResultModal';
 import type { TrainingReportData } from './components/TrainingReportModal';
 import { SuddenEventData } from './services/suddenEventService';
@@ -5749,11 +5750,12 @@ const handleEquipTitle = (targetId: string, titleId: string | undefined) => {
 
   // [NEW] DevTools Password Prompt
   const handleOpenDevMode = () => {
+    if (!isDevToolsAllowed()) return;
     setIsDevPasswordModalOpen(true);
   };
 
   const handleDevPasswordConfirm = (password: string): boolean => {
-    if (password === "엘클" || password === "dpfzmf") {
+    if (checkDevPassword(password)) {
       setIsDevModeOpen(true);
       return true;
     }
@@ -7559,14 +7561,16 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                             
                                             {/* Dropdown Menu Items */}
                                             <div className="absolute right-0 mt-2 w-48 bg-slate-950/95 border border-slate-800 rounded-xl shadow-2xl overflow-hidden z-[130] py-1 animate-in fade-in slide-in-from-top-2 duration-150">
-                                                {/* 1. 운영자 (Operator) */}
-                                                <button 
-                                                    onClick={() => { setIsTopMenuOpen(false); handleOpenDevMode(); }} 
+                                                {/* 1. 운영자 (Operator) — 허용된 빌드에서만 노출 */}
+                                                {isDevToolsAllowed() && (
+                                                <button
+                                                    onClick={() => { setIsTopMenuOpen(false); handleOpenDevMode(); }}
                                                     className="w-full px-4 py-2 text-left text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-900 flex items-center gap-2.5 transition-colors cursor-pointer"
                                                 >
                                                     <ShieldAlert size={14} className="text-red-400 shrink-0" />
                                                     <span>운영자</span>
                                                 </button>
+                                                )}
 
                                                 {/* 2. 저장/로드 (Save/Load) */}
                                                 <button 
@@ -7740,7 +7744,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         // 2. 장착 무기 / 보조무기 숙련도 누적 (처치 적당 일반 +1 / 보스 +2 × 비약/장비 배율)
                                         if (srpgResult.isVictory && (nextEntity.stats?.hp || 0) > 0 && nextEntity.equipment) {
                                             const wepExpGain = defeated.reduce(
-                                                (sum, en) => sum + ((en as any)?.isBoss || combatState.type === 'boss' ? 2 : 1),
+                                                (sum, en) => sum + ((en as any)?.isBoss ? 2 : 1),
                                                 0
                                             );
                                             const finalWepGain = Math.max(1, Math.round(wepExpGain * wepMult));
@@ -7875,7 +7879,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                                 encountered: true,
                                                 defeatedCount: 0,
                                                 killCount: 0,
-                                                firstEncounteredDate: character.date || '',
+                                                firstEncounteredDate: character.currentDate || '',
                                                 visualUrl: en.visualUrl,
                                                 level: en.level
                                             };
@@ -7953,7 +7957,6 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         combatState,
                                         defeatedEnemies: defeated,
                                         isVictory: srpgResult.isVictory,
-                                        isRetreat: srpgResult.isRetreat,
                                         expGain,
                                         goldGain,
                                         callbacks: {
@@ -8011,7 +8014,6 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         accumulatedGold: totalGoldGain,
                                         accumulatedLoot,
                                         isVictory: srpgResult.isVictory,
-                                        isRetreat: srpgResult.isRetreat,
                                         combatType: combatState.type,
                                         dungeonId: (combatState as any).dungeonId || character.dungeonProgress?.dungeonId,
                                         lastEnemies: defeated,

@@ -1,4 +1,4 @@
-import { Character, Enemy, Location } from '../types';
+import { Character, Enemy, Location, SimpleStudent } from '../types';
 import { getHuntBandsForLocation, getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../monsterfield';
 import { generateProceduralEnemy } from '../utils';
 import { TravelTransportType } from './travelCalculationService';
@@ -139,7 +139,12 @@ export function rollTravelEvent(
     }
 
     // 0-B. 영원의 라이벌 조우 (등록된 라이벌이 있을 때 14% 확률)
-    const rivals = (character.relations || []).filter(r => r.isEternalRival);
+    // 라이벌 정보는 인연(socialNetwork)과 학교 동급생 목록에 있다. (예전엔 없는 relations 필드를 읽어 이 이벤트가 발생하지 않았음)
+    const rivalMap = new Map<string, SimpleStudent>();
+    [...(character.socialNetwork || []), ...(character.schoolData?.classmates || [])]
+        .filter(r => r.isEternalRival)
+        .forEach(r => rivalMap.set(r.id, r));
+    const rivals = Array.from(rivalMap.values());
     if (rivals.length > 0 && Math.random() < 0.14) {
         const rival = rivals[Math.floor(Math.random() * rivals.length)];
         const rivalEnemy = generateProceduralEnemy(Math.max(5, lvl + 3));

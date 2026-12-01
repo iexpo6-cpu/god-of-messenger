@@ -1466,7 +1466,7 @@ export const generateFacilityInteriorMap = (
         const routine = getCompanionRoutine(character, comp.id);
         let role = comp.classType || '기지 거주민';
         const activeCraftMission = base?.dispatched?.find(d => d.companionId === comp.id);
-        let activityBubble = (routine as any)?.activity || routine?.label || `${facilityNode.label} 근무 중`;
+        let activityBubble = (routine as any)?.activity || routine?.activityText || `${facilityNode.label} 근무 중`;
         if (activeCraftMission?.missionType === 'Blacksmithing') {
             activityBubble = '🔨 의뢰 제작 작업 중!';
         } else if (activeCraftMission?.missionType === 'AlchemyCrafting' || activeCraftMission?.missionType === 'Alchemy') {

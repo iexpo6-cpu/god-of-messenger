@@ -545,12 +545,12 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             addUnit(
                 `visitor_${v.id}`,
                 v.name,
-                `접견객 (${v.occupation || v.origin || '방문자'})`,
+                `접견객 (${v.classType || v.originName || '방문자'})`,
                 vtx,
                 vty,
                 v.gender === '여성' ? 'female' : 'male',
                 `${targetLabel}을(를) 뵙고자 먼 길을 찾아왔습니다!`,
-                v.wish || `${targetLabel}께 청원할 일이 있어 접견실에 머물고 있습니다.`,
+                v.visitReason || `${targetLabel}께 청원할 일이 있어 접견실에 머물고 있습니다.`,
                 { kind: 'temple_tab', tab: 'reception' }
             );
         });
@@ -1450,11 +1450,11 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                             <div className="flex items-center justify-between">
                                                 <span className="text-sm font-black text-amber-200">{v.name}</span>
                                                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-300 font-bold">
-                                                    {v.occupation || v.origin || '방문자'}
+                                                    {v.classType || v.originName || '방문자'}
                                                 </span>
                                             </div>
                                             <p className="text-xs text-slate-300 line-clamp-2">
-                                                "{v.wish || '성전의 사자님께 알현을 청합니다.'}"
+                                                "{v.visitReason || '성전의 사자님께 알현을 청합니다.'}"
                                             </p>
                                             <span className="text-[10px] text-amber-400 font-bold mt-1">클릭하여 응대하기 →</span>
                                         </button>

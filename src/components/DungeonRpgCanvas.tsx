@@ -237,7 +237,9 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
             name: character.name,
             spec: resolveEntityRpgSprite(character, loc.region, loc.nation)
         });
-        const activeParty = (character.companions || []).filter(c => c.inParty).slice(0, 3);
+        // character.companions 자체가 현재 파티(대기 동료는 inactiveCompanions)이다.
+        // 예전 코드는 존재하지 않는 inParty 필드로 걸러서 던전 화면에 동료가 하나도 표시되지 않았다.
+        const activeParty = (character.companions || []).filter(c => !c.isDead).slice(0, 3);
         for (const comp of activeParty) {
             list.push({
                 id: comp.id,

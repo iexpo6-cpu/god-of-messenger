@@ -1829,7 +1829,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                     callback(' [QTE:JUST]');
                 }, 70);
             } else if (grade === 'GOOD') {
-                triggerFloatingText(targetLabel || player.name, 'GOOD! 100%', 'normal');
+                triggerFloatingText(targetLabel || player.name, 'GOOD! 100%', 'buff');
                 callback(' [QTE:GOOD]');
             } else {
                 triggerFloatingText(targetLabel || player.name, 'MISS... 75%', 'debuff');
@@ -2381,7 +2381,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
         });
         (readyBondSkills || []).forEach(bs => list.push(bs));
         return list;
-    }, [player.skills, player.equippedWeapon, player.companions, readyBondSkills]);
+    }, [player.skills, player.equipment, player.companions, readyBondSkills]);
 
     // 퀵 슬롯 클릭 및 키보드 단축키 실행 공통 함수
     const handleTriggerShortcutSlot = useCallback((slotIdx: number) => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Character, CityTier, DistrictType, SocialAppointment, SocialNpc } from '../types';
+import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
@@ -143,7 +143,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     const [canvasSize, setCanvasSize] = useState({ width: 960, height: 560 });
     const [dialogue, setDialogue] = useState<ActiveDialogue | null>(null);
     const [selectedAppointment, setSelectedAppointment] = useState<SocialAppointment | null>(null);
-    const [selectedRandomNpc, setSelectedRandomNpc] = useState<SocialNpc | null>(null);
+    const [selectedRandomNpc, setSelectedRandomNpc] = useState<Companion | null>(null);
     const [typedChars, setTypedChars] = useState(0);
     const [nearbyLabel, setNearbyLabel] = useState<string>('');
     const [showQuickBar, setShowQuickBar] = useState<boolean>(() =>
@@ -170,7 +170,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 isMythicBoss,
                 bossName,
                 baseLevel: character.base?.level || 1,
-                playerAge: character.age
+                playerAge: parseInt(String(character.age ?? '').replace(/[^0-9]/g, ''), 10) || undefined
             }),
         [
             region,
@@ -307,7 +307,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 walkFrame: number;
                 animTimer: number;
                 appointment?: SocialAppointment;
-                randomNpc?: SocialNpc;
+                randomNpc?: Companion;
             }
         >
     >([]);
@@ -406,11 +406,11 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
         const apptNpcs = activeAppointments.map((appt, idx) => {
             const matched = allKnownNpcs.find(n => n.id === appt.targetId || n.name === appt.targetName);
-            const { regionKey, genderKey } = resolveEntityRpgSprite({
-                nation: matched?.nation || nation,
-                race: matched?.race,
-                gender: matched?.gender
-            });
+            const { regionKey, genderKey } = resolveEntityRpgSprite(
+                { race: matched?.race, gender: matched?.gender },
+                region,
+                matched?.nation || nation
+            );
             const { spawnTx, spawnTy } = findWalkableOffset(idx);
             return {
                 id: `appt_${appt.id}`,
@@ -439,11 +439,11 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         });
 
         const randomEncounterNpcs = dailyRandomNpcs.map((rNpc, idx) => {
-            const { regionKey, genderKey } = resolveEntityRpgSprite({
-                nation: rNpc.nation || nation,
-                race: rNpc.race,
-                gender: rNpc.gender
-            });
+            const { regionKey, genderKey } = resolveEntityRpgSprite(
+                { race: rNpc.race, gender: rNpc.gender },
+                region,
+                rNpc.nation || nation
+            );
             const { spawnTx, spawnTy } = findWalkableOffset(activeAppointments.length + idx);
             return {
                 id: `rand_${rNpc.id}`,
@@ -613,7 +613,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             setDialogue({
                 npcName: target.npc.name,
                 npcRole: target.npc.role,
-                spriteUrl: target.npc.spriteUrl,
+                spriteUrl: getRpgSpriteUrlByKey(target.npc.spriteKey || `${target.npc.regionKey}_${target.npc.gender}`),
                 lines: target.npc.dialogues,
                 lineIndex: 0
             });
@@ -749,7 +749,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 setDialogue({
                     npcName: clickedNpc.name,
                     npcRole: clickedNpc.role,
-                    spriteUrl: clickedNpc.spriteUrl,
+                    spriteUrl: getRpgSpriteUrlByKey(clickedNpc.spriteKey || `${clickedNpc.regionKey}_${clickedNpc.gender}`),
                     lines: clickedNpc.dialogues,
                     lineIndex: 0
                 });

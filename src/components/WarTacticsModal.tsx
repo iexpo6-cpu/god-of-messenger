@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
     Character, Companion, Enemy, Skill, Stats, DiplomaticStatus, 
-    MilitaryRank, SkillType, ClassTier, JobType, CombatState, ActiveStatus 
+    MilitaryRank, SkillType, ClassTier, JobType, CombatState, ActiveStatus, MilitaryData
 } from '../types';
 import { generateWarEnemies } from '../warbattlesystem';
 import { generateNationalLeader } from '../warleadersystem';
@@ -247,7 +247,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
             const cMaxHp = cFinal.maxHp || comp.stats?.maxHp || 8000;
             const cCurHp = Math.min(cMaxHp, comp.stats?.hp || cMaxHp);
             const cMaxMp = cFinal.maxMp || comp.stats?.maxMp || 300;
-            const cCurMp = Math.min(cMaxMp, comp.stats?.mp || comp.mp || cMaxMp);
+            const cCurMp = Math.min(cMaxMp, comp.stats?.mp || cMaxMp);
             const cAtk = Math.max(80, Math.floor((cFinal.str || 15) * 2 + (cFinal.int || 15) * 2 + comp.level * 8));
             const cDef = Math.max(40, Math.floor((cFinal.def || 15) * 1.5 + comp.level * 4));
             const pos = startPositions[idx % startPositions.length];
@@ -506,10 +506,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
         if (ally.isPlayer) {
             initialFighter = JSON.parse(JSON.stringify(character)) as Character;
-            initialFighter.hp = ally.hp;
-            initialFighter.maxHp = ally.maxHp;
-            initialFighter.mp = ally.mp;
-            initialFighter.maxMp = ally.maxMp;
             initialFighter.stats = {
                 ...initialFighter.stats,
                 hp: ally.hp,
@@ -520,10 +516,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
             if (ally.pairUnit && ally.pairUnit.companionRef) {
                 const pairedComp = JSON.parse(JSON.stringify(ally.pairUnit.companionRef)) as Companion;
-                pairedComp.hp = ally.pairUnit.hp;
-                pairedComp.maxHp = ally.pairUnit.maxHp;
-                pairedComp.mp = ally.pairUnit.mp;
-                pairedComp.maxMp = ally.pairUnit.maxMp;
                 pairedComp.stats = {
                     ...pairedComp.stats,
                     hp: ally.pairUnit.hp,
@@ -582,10 +574,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
             if (ally.pairUnit) {
                 if (ally.pairUnit.companionRef) {
                     const subComp = JSON.parse(JSON.stringify(ally.pairUnit.companionRef)) as Companion;
-                    subComp.hp = ally.pairUnit.hp;
-                    subComp.maxHp = ally.pairUnit.maxHp;
-                    subComp.mp = ally.pairUnit.mp;
-                    subComp.maxMp = ally.pairUnit.maxMp;
                     subComp.stats = {
                         ...subComp.stats,
                         hp: ally.pairUnit.hp,
@@ -726,7 +714,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                         const newHp = Math.max(0, (targetEntity.stats.hp || 0) - dmg);
                         targetEntity.stats.hp = newHp;
-                        targetEntity.hp = newHp;
                         if (newHp <= 0 && tObj.type === 'companion') {
                             (targetEntity as Companion).isDead = true;
                         }
@@ -778,19 +765,18 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                 : [aliveEnemies.find(e => e.name === targetName || e.name.includes(targetName)) || aliveEnemies[0]].filter(Boolean);
 
                             enemyTargets.forEach(tEnemy => {
-                                const dmgRes = calculateDamage(comp, tEnemy.enemy || tEnemy, usedSkill, nextPlayer);
+                                const dmgRes = calculateDamage(comp, tEnemy, usedSkill, nextPlayer);
                                 if (dmgRes.isMiss) {
                                     newLogs.push(`[시스템] ${tEnemy.name}이(가) ${comp.name}의 공격을 회피했습니다! (MISS)`);
                                 } else {
                                     let dmg = Math.max(1, dmgRes.damage);
-                                    const targetShieldEntity = tEnemy.enemy || tEnemy;
+                                    const targetShieldEntity = tEnemy;
                                     const shieldRes = CombatShieldService.processShieldAbsorption(targetShieldEntity, dmg);
                                     dmg = shieldRes.remainingDamage;
                                     if (shieldRes.totalLog) {
                                         shieldRes.totalLog.split('\n').filter(Boolean).forEach(l => newLogs.push(l));
                                     }
                                     tEnemy.hp = Math.max(0, tEnemy.hp - dmg);
-                                    if (tEnemy.enemy) tEnemy.enemy.hp = tEnemy.hp;
                                     const critTag = dmgRes.isCrit ? ' (치명타!)' : '';
                                     if (dmg > 0) newLogs.push(`[시스템: ${tEnemy.name} HP -${dmg}] (by ${comp.name})${critTag}`);
                                     if (tEnemy.hp <= 0) {
@@ -804,19 +790,18 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                     // 동료 일반 공격
                     const tEnemy = aliveEnemies.find(e => e.name === targetName || e.name.includes(targetName)) || aliveEnemies[0];
                     if (tEnemy) {
-                        const dmgRes = calculateDamage(comp, tEnemy.enemy || tEnemy, undefined, nextPlayer);
+                        const dmgRes = calculateDamage(comp, tEnemy, undefined, nextPlayer);
                         if (dmgRes.isMiss) {
                             newLogs.push(`[시스템] ${tEnemy.name}이(가) ${comp.name}의 공격을 회피했습니다! (MISS)`);
                         } else {
                             let dmg = Math.max(1, dmgRes.damage);
-                            const targetShieldEntity = tEnemy.enemy || tEnemy;
+                            const targetShieldEntity = tEnemy;
                             const shieldRes = CombatShieldService.processShieldAbsorption(targetShieldEntity, dmg);
                             dmg = shieldRes.remainingDamage;
                             if (shieldRes.totalLog) {
                                 shieldRes.totalLog.split('\n').filter(Boolean).forEach(l => newLogs.push(l));
                             }
                             tEnemy.hp = Math.max(0, tEnemy.hp - dmg);
-                            if (tEnemy.enemy) tEnemy.enemy.hp = tEnemy.hp;
                             const critTag = dmgRes.isCrit ? ' (치명타!)' : '';
                             if (dmg > 0) newLogs.push(`[시스템: ${tEnemy.name} HP -${dmg}] (by ${comp.name})${critTag}`);
                             if (tEnemy.hp <= 0) {
@@ -843,7 +828,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
             const cost = usedSkill?.mpCost ?? mpCost ?? 0;
             if (cost > 0) {
                 nextPlayer.stats.mp = Math.max(0, (nextPlayer.stats.mp || 0) - cost);
-                nextPlayer.mp = nextPlayer.stats.mp;
                 newLogs.push(`[시스템: ${nextPlayer.name} MP -${cost}]`);
             }
 
@@ -857,7 +841,6 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                 if (isHealOrBuff) {
                     const healAmt = Math.max(300, Math.floor((nextPlayer.stats.maxHp || 10000) * 0.3));
                     nextPlayer.stats.hp = Math.min(nextPlayer.stats.maxHp, (nextPlayer.stats.hp || 0) + healAmt);
-                    nextPlayer.hp = nextPlayer.stats.hp;
                     newLogs.push(`[시스템: ${nextPlayer.name} HP +${healAmt}]`);
                     newLogs.push(`[시스템] ${nextPlayer.name}에게 ${usedSkill.name} 효과 적용`);
                 } else {
@@ -867,19 +850,18 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                         : [aliveEnemies.find(e => e.name === targetName || e.name.includes(targetName) || targetName.includes(e.name)) || aliveEnemies[0]].filter(Boolean);
 
                     enemyTargets.forEach(tEnemy => {
-                        const dmgRes = calculateDamage(nextPlayer, tEnemy.enemy || tEnemy, usedSkill, nextPlayer);
+                        const dmgRes = calculateDamage(nextPlayer, tEnemy, usedSkill, nextPlayer);
                         if (dmgRes.isMiss) {
                             newLogs.push(`[시스템] ${usedSkill!.name}이(가) 빗나갔습니다! (${tEnemy.name} 회피) (by ${nextPlayer.name})`);
                         } else {
                             let dmg = Math.max(1, dmgRes.damage);
-                            const targetShieldEntity = tEnemy.enemy || tEnemy;
+                            const targetShieldEntity = tEnemy;
                             const shieldRes = CombatShieldService.processShieldAbsorption(targetShieldEntity, dmg);
                             dmg = shieldRes.remainingDamage;
                             if (shieldRes.totalLog) {
                                 shieldRes.totalLog.split('\n').filter(Boolean).forEach(l => newLogs.push(l));
                             }
                             tEnemy.hp = Math.max(0, tEnemy.hp - dmg);
-                            if (tEnemy.enemy) tEnemy.enemy.hp = tEnemy.hp;
                             const critTag = dmgRes.isCrit ? ' (치명타!)' : '';
                             if (dmg > 0) newLogs.push(`[시스템: ${tEnemy.name} HP -${dmg}] (by ${nextPlayer.name})${critTag}`);
                             if (tEnemy.hp <= 0) {
@@ -892,19 +874,18 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                 // 일반 공격
                 const tEnemy = aliveEnemies.find(e => e.name === targetName || e.name.includes(targetName) || targetName.includes(e.name)) || aliveEnemies[0];
                 if (tEnemy) {
-                    const dmgRes = calculateDamage(nextPlayer, tEnemy.enemy || tEnemy, undefined, nextPlayer);
+                    const dmgRes = calculateDamage(nextPlayer, tEnemy, undefined, nextPlayer);
                     if (dmgRes.isMiss) {
                         newLogs.push(`[시스템] ${tEnemy.name}이(가) ${nextPlayer.name}의 공격을 회피했습니다! (MISS)`);
                     } else {
                         let dmg = Math.max(1, dmgRes.damage);
-                        const targetShieldEntity = tEnemy.enemy || tEnemy;
+                        const targetShieldEntity = tEnemy;
                         const shieldRes = CombatShieldService.processShieldAbsorption(targetShieldEntity, dmg);
                         dmg = shieldRes.remainingDamage;
                         if (shieldRes.totalLog) {
                             shieldRes.totalLog.split('\n').filter(Boolean).forEach(l => newLogs.push(l));
                         }
                         tEnemy.hp = Math.max(0, tEnemy.hp - dmg);
-                        if (tEnemy.enemy) tEnemy.enemy.hp = tEnemy.hp;
                         const critTag = dmgRes.isCrit ? ' (치명타!)' : '';
                         if (dmg > 0) newLogs.push(`[시스템: ${tEnemy.name} HP -${dmg}] (by ${nextPlayer.name})${critTag}`);
                         if (tEnemy.hp <= 0) {
@@ -1087,7 +1068,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
         const isVassalized = newOcc >= 100;
 
         const updatedChar = JSON.parse(JSON.stringify(character)) as Character;
-        if (!updatedChar.militaryData) updatedChar.militaryData = {};
+        if (!updatedChar.militaryData) updatedChar.militaryData = {} as MilitaryData; // 미입대 상태: rank 등은 비워 둠(입대 판정에 영향 없도록)
         if (!updatedChar.militaryData.diplomacy) updatedChar.militaryData.diplomacy = {};
         if (!updatedChar.militaryData.diplomacy[targetNation]) {
             updatedChar.militaryData.diplomacy[targetNation] = {

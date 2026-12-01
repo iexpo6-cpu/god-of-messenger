@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Character, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
+import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
 import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
@@ -481,8 +481,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     q.type === 'MilitaryInstructor' ||
                     q.title?.includes('교관')) &&
                 ((q.schoolName && q.schoolName.includes(city)) ||
-                    q.targetLocation?.city === city ||
-                    (!q.schoolName && !q.targetLocation))
+                    q.location?.city === city ||
+                    q.targetCity === city ||
+                    (!q.schoolName && !q.location?.city && !q.targetCity))
         );
     }, [character.mercenaryData?.activeQuests, character.militaryData?.activeMissions, city]);
 
@@ -2023,7 +2024,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(nImg, frame * cw, row * ch, cw, ch, Math.round(nx - 21), Math.round(ny - 34), 42, 42);
                     } else {
-                        drawFallbackChibiSprite(ctx, nx, ny + 8, region as RpgSpriteRegionKey, npc.gender, off.dir, frame);
+                        drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
                     }
                     ctx.font = 'bold 10px sans-serif';
                     const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
@@ -2265,7 +2266,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         drawSize
                     );
                 } else {
-                    drawFallbackChibiSprite(ctx, p.x, p.y, spriteInfo.regionKey, spriteInfo.genderKey, p.dir, p.frame);
+                    drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
                 }
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';
@@ -2613,7 +2614,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         personality: sourcePerson?.personality || '성실함',
                                                         appearance: sourcePerson?.appearance || (activeDialogue.isTeacher ? '단정한 교사 복장' : '단정한 교복'),
                                                         visualUrl: expectedVisual,
-                                                        stats: sourcePerson?.stats || { str: 18, int: 18, wis: 15, agi: 16, con: 18 },
+                                                        stats: sourcePerson?.stats || { str: 18, int: 18, wis: 15, agi: 16, def: 18 },
                                                         affection: finalAff,
                                                         isPastConnection: true,
                                                         classType: expectedClassType,
@@ -2738,6 +2739,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                             combatStyle: src?.combatStyle || activeDialogue.combatStyle || CombatStyle.SWORDSMAN,
                                                             skills: [],
                                                             equipment: { weapon: null, body: null, accessory: null },
+                                                            // Companion 필수 필드 (예전엔 비어 있어 전직 단계·충성도 계산에서 undefined)
+                                                            classType: src?.classType || '학생',
+                                                            classTier: src?.classTier || ClassTier.NONE,
+                                                            statPoints: 0,
+                                                            loyalty: 50,
                                                         };
                                                         newChar.companions = [...(newChar.companions || []), newComp];
                                                         onUpdateCharacter(newChar, `[동료 영입] ${activeDialogue.name}이(가) 호감도(${curAff})를 바탕으로 당신의 동료로 합류했습니다!`);
@@ -2910,7 +2916,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 level: activeDialogue.npcLevel || Math.max(3, character.level || 5),
                                                 personality: '성실함',
                                                 appearance: activeDialogue.isTeacher ? '단정한 교사 복장' : '단정한 교복',
-                                                stats: { str: 18, int: 18, wis: 15, agi: 16, con: 18 },
+                                                stats: { str: 18, int: 18, wis: 15, agi: 16, def: 18 },
                                                 affection: 30,
                                                 classType: activeDialogue.role,
                                                 chatHistory: nextHist,
@@ -3061,7 +3067,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 newChar.stats.ctrl = (newChar.stats.ctrl || 10) + bookSnap.ctrlGain;
                                                 newChar.stats[bookSnap.statKey] = (newChar.stats[bookSnap.statKey] || 10) + bookSnap.statGain;
                                                 newChar.currentExp = (newChar.currentExp || 0) + bookSnap.expGain;
-                                                newChar.exp = (newChar.exp || 0) + bookSnap.expGain;
                                                 const timeRes = processTimeSkip(newChar, bookSnap.daysElapsed || 3);
                                                 const updatedLibChar = timeRes.updatedCharacter;
                                                 const libFin = calculateFinalStats(updatedLibChar).finalStats;

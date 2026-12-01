@@ -1,5 +1,5 @@
 import React from 'react';
-import { Character, BaseData, JobType } from '../../types';
+import { Character, Companion, BaseData, JobType } from '../../types';
 import { FACILITIES_INFO } from '../../constants';
 import { Briefcase, X, UserCheck, UserMinus, Hammer, Lock, AlertCircle, Home, Compass, ShieldAlert, GraduationCap, ArrowRightLeft } from 'lucide-react';
 
@@ -172,7 +172,7 @@ export const getResidentDutySummary = (character: Character, compId: string): Re
 };
 
 export const checkFacilityJobRequirement = (
-    comp: Character,
+    comp: Character | Companion,
     facilityId: string,
     base?: BaseData
 ): { allowed: boolean; requiredJobLabel: string } => {
@@ -252,7 +252,7 @@ export const checkFacilityJobRequirement = (
 interface ResidentFacilityModalProps {
     isOpen: boolean;
     onClose: () => void;
-    companion: Character | null;
+    companion: Companion | null;
     character: Character;
     onAssignCompanion: (companionId: string, instanceId: string) => void;
     onUnassignHouseDuty?: (companionId: string, houseId: string, role: 'chef' | 'housekeeper') => void;

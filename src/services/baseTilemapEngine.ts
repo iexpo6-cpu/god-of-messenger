@@ -134,6 +134,7 @@ export const getFacilityFootprint = (facilityType: string, level: number = 1): {
 
 export type BaseFloorTileId =
     | 'default'
+    | 'garden' // 시설 내부(농장 등) 전용 바닥
     | 'dirt_road'
     | 'stone_road'
     | 'plaza'

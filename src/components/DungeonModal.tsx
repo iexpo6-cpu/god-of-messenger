@@ -935,7 +935,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
 
     const playerFinalStats = useMemo(() => {
         return calculateFinalStats(character).finalStats;
-    }, [character.stats, character.level, character.equipment, character.titles]);
+    }, [character.stats, character.level, character.equipment, character.equippedTitleId]);
 
     if (!isOpen) return null;
 
