@@ -26,6 +26,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -2008,7 +2009,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }
                     const nx = (npc.tx + 0.5) * ts + off.dx;
                     const ny = (npc.ty + 0.5) * ts + off.dy;
-                    const npcSprite = resolveEntityRpgSprite({ gender: npc.gender } as any, region, nation);
+                    const npcSprite = resolveNpcRpgSprite({ id: npc.id, name: npc.name, role: npc.role, gender: npc.gender }, region, nation);
                     loadRpgSpriteImage(npcSprite.url);
                     const nImg = getCachedRpgSpriteImage(npcSprite.url);
                     ctx.fillStyle = 'rgba(0,0,0,0.32)';
@@ -2653,7 +2654,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     const lv = activeDialogue.npcLevel || Math.max(4, character.level || 5);
                                                     const maxHp = Math.max(140, lv * 45);
                                                     const npcGender: RpgSpriteGenderKey = activeDialogue.gender || 'female';
-                                                    const npcSprite = resolveEntityRpgSprite({ gender: npcGender } as any, region, nation);
+                                                    const npcSprite = resolveNpcRpgSprite({ id: activeDialogue.id, name: activeDialogue.name, role: activeDialogue.role, gender: npcGender }, region, nation);
                                                     const npcVisual = resolveNpcVisual(activeDialogue.id, activeDialogue.name, npcGender, activeDialogue.isTeacher);
                                                     const enemy = {
                                                         id: `spar_${activeDialogue.id || activeDialogue.name}`,

@@ -21,10 +21,12 @@ import {
     getRpgSpriteUrlByKey,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
+import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import {
     CultureAssetPart,
     getBaseBuildingSpriteUrl,
@@ -219,7 +221,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         const spriteUrls = new Set<string>([
             playerSpriteUrl,
             ...followers.map(f => f.spriteUrl),
-            ...mapData.npcs.map(n => getRpgSpriteUrlByKey(`${n.regionKey}_${n.gender}`))
+            ...mapData.npcs.map(n => n.spriteUrl || getRpgSpriteUrlByKey(n.spriteKey || `${n.regionKey}_${n.gender}`))
         ]);
         const cityAssetUrls = new Set<string>([
             ...(['landmark', 'shop', 'house', 'tree', 'fountain', 'lamp'] as CultureAssetPart[]).map(part =>
@@ -406,11 +408,12 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
         const apptNpcs = activeAppointments.map((appt, idx) => {
             const matched = allKnownNpcs.find(n => n.id === appt.targetId || n.name === appt.targetName);
-            const { regionKey, genderKey } = resolveEntityRpgSprite(
-                { race: matched?.race, gender: matched?.gender },
+            const resolved = resolveNpcRpgSprite(
+                { id: appt.targetId || appt.id, name: appt.targetName, role: appt.type === 'duel' ? '결투' : '약속', race: matched?.race, gender: matched?.gender },
                 region,
                 matched?.nation || nation
             );
+            const { regionKey, genderKey } = resolved;
             const { spawnTx, spawnTy } = findWalkableOffset(idx);
             return {
                 id: `appt_${appt.id}`,
@@ -419,6 +422,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 regionKey,
                 gender: genderKey,
                 spriteKey: `${regionKey}_${genderKey}`,
+                spriteUrl: resolved.url,
                 x: spawnTx,
                 y: spawnTy,
                 homeX: spawnTx,
@@ -439,11 +443,12 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         });
 
         const randomEncounterNpcs = dailyRandomNpcs.map((rNpc, idx) => {
-            const { regionKey, genderKey } = resolveEntityRpgSprite(
-                { race: rNpc.race, gender: rNpc.gender },
+            const resolved = resolveNpcRpgSprite(
+                { id: rNpc.id, name: rNpc.name, role: '모험가', race: rNpc.race, gender: rNpc.gender },
                 region,
                 rNpc.nation || nation
             );
+            const { regionKey, genderKey } = resolved;
             const { spawnTx, spawnTy } = findWalkableOffset(activeAppointments.length + idx);
             return {
                 id: `rand_${rNpc.id}`,
@@ -452,6 +457,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 regionKey,
                 gender: genderKey,
                 spriteKey: `${regionKey}_${genderKey}`,
+                spriteUrl: resolved.url,
                 x: spawnTx,
                 y: spawnTy,
                 homeX: spawnTx,
@@ -613,7 +619,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             setDialogue({
                 npcName: target.npc.name,
                 npcRole: target.npc.role,
-                spriteUrl: getRpgSpriteUrlByKey(target.npc.spriteKey || `${target.npc.regionKey}_${target.npc.gender}`),
+                spriteUrl: target.npc.spriteUrl || getRpgSpriteUrlByKey(target.npc.spriteKey || `${target.npc.regionKey}_${target.npc.gender}`),
                 lines: target.npc.dialogues,
                 lineIndex: 0
             });
@@ -749,7 +755,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 setDialogue({
                     npcName: clickedNpc.name,
                     npcRole: clickedNpc.role,
-                    spriteUrl: getRpgSpriteUrlByKey(clickedNpc.spriteKey || `${clickedNpc.regionKey}_${clickedNpc.gender}`),
+                    spriteUrl: clickedNpc.spriteUrl || getRpgSpriteUrlByKey(clickedNpc.spriteKey || `${clickedNpc.regionKey}_${clickedNpc.gender}`),
                     lines: clickedNpc.dialogues,
                     lineIndex: 0
                 });
@@ -1481,7 +1487,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
                 // NPC 추가 (각 NPC의 고유 문화권 스프라이트 사용)
                 npcsRef.current.forEach(npc => {
-                    const npcUrl = getRpgSpriteUrlByKey(npc.spriteKey || `${npc.regionKey}_${npc.gender}`);
+                    const npcUrl = npc.spriteUrl || getRpgSpriteUrlByKey(npc.spriteKey || `${npc.regionKey}_${npc.gender}`);
                     loadRpgSpriteImage(npcUrl);
                     ySortItems.push({
                         y: npc.py + 8,
@@ -1854,7 +1860,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                             ) : dialogue.spriteUrl ? (
                                 <div
                                     className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border border-amber-400/60 bg-slate-900 shrink-0"
-                                    style={{ backgroundImage: `url(${dialogue.spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
+                                    style={{ backgroundImage: `url(${getSpriteCssUrl(dialogue.spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                 />
                             ) : null;
                         })()}

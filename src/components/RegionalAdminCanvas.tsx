@@ -9,6 +9,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -139,7 +140,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             badgeColor: string,
             opensTab?: AdminTab
         ): AdminNpc => {
-            const sp = resolveEntityRpgSprite({ name, gender, appearance: '' } as any, region, nation);
+            const sp = resolveNpcRpgSprite({ id, name, role, gender, appearance: '' }, region, nation);
             return {
                 id,
                 name,

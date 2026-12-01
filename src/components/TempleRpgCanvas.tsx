@@ -23,6 +23,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
@@ -417,7 +418,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 ['ella_pilgrim_5', '찬양대원', '성가 찬양대원', 70, 82, 'female']
             ];
             ellaPraiseList.forEach(([id, name, role, tx, ty, g], idx) => {
-                const spr = resolveEntityRpgSprite({ name, gender: g } as any, '신계', nation);
+                const spr = resolveNpcRpgSprite({ id, name, role, gender: g }, '신계', nation);
                 const lines = [
                     '절대 신 엘라님의 무한한 은총이 온 세상에 깃들기를!',
                     '태초의 창조주 엘라님의 영원한 빛을 찬양합니다!',
@@ -457,7 +458,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             isGuardian = false,
             monsterVisualUrl?: string
         ) => {
-            const spr = resolveEntityRpgSprite({ name, gender } as any, '신계', nation);
+            const spr = resolveNpcRpgSprite({ id, name, role, gender }, '신계', nation);
             const finalLine =
                 bubbleTone === 'hostile'
                     ? `⚔️ 감히 마계의 자가 신성한 성전에 발을 들이느냐!`

@@ -7,7 +7,7 @@
  *   공통 로더를 거치지 않는 곳은 # 앞의 대체 스프라이트(기존 103장 중 하나)를 보여 준다.
  */
 import type { LpcAppearance } from '../types';
-import { getLpcAssetUrl, getLpcPart, getLpcPartTint, loadLpcManifest } from './lpcPartsService';
+import { getLpcAssetUrl, getLpcPart, getLpcPartTint, loadLpcManifest, LpcManifest } from './lpcPartsService';
 import { tintImageData } from './spriteRecolorService';
 
 const LPC_MARK = '#lpc=';
@@ -21,6 +21,7 @@ export const LPC_OUTPUT_CELL = 56;
 const LPC_CROP_X = 4;
 const LPC_CROP_Y = 8;
 const appearanceRegistry = new Map<string, LpcAppearance>();
+const lazyAppearanceRegistry = new Map<string, (manifest: LpcManifest) => LpcAppearance>();
 
 const hashString = (str: string): string => {
     let h = 2166136261;
@@ -49,12 +50,47 @@ export const buildLpcSpriteUrl = (fallbackUrl: string, appearance: LpcAppearance
     return `${base}${LPC_MARK}${hash}`;
 };
 
-export const parseLpcSpriteUrl = (url: string): { fallbackUrl: string; appearance: LpcAppearance } | null => {
+/** manifest 로드 전에도 동기적으로 NPC용 LPC 합성 주소를 발급한다. */
+export const buildLazyLpcSpriteUrl = (
+    fallbackUrl: string,
+    seedKey: string,
+    factory: (manifest: LpcManifest) => LpcAppearance
+): string => {
+    const hash = `npc_${hashString(seedKey)}`;
+    if (!appearanceRegistry.has(hash) && !lazyAppearanceRegistry.has(hash)) {
+        lazyAppearanceRegistry.set(hash, factory);
+    }
+    const base = fallbackUrl.includes('#') ? fallbackUrl.slice(0, fallbackUrl.indexOf('#')) : fallbackUrl;
+    return `${base}${LPC_MARK}${hash}`;
+};
+
+export interface ParsedLpcSpriteUrl {
+    fallbackUrl: string;
+    hash: string;
+    appearance?: LpcAppearance;
+    factory?: (manifest: LpcManifest) => LpcAppearance;
+}
+
+export const parseLpcSpriteUrl = (url: string): ParsedLpcSpriteUrl | null => {
     const idx = url ? url.indexOf(LPC_MARK) : -1;
     if (idx < 0) return null;
-    const appearance = appearanceRegistry.get(url.slice(idx + LPC_MARK.length));
+    const hash = url.slice(idx + LPC_MARK.length);
+    const appearance = appearanceRegistry.get(hash);
+    const factory = lazyAppearanceRegistry.get(hash);
+    if (!appearance && !factory) return null;
+    return { fallbackUrl: url.slice(0, idx), hash, appearance, factory };
+};
+
+export const composeLpcFromParsed = async (parsed: ParsedLpcSpriteUrl): Promise<string | null> => {
+    let appearance = parsed.appearance;
+    if (!appearance && parsed.factory) {
+        const manifest = await loadLpcManifest();
+        appearance = normalizeAppearance(parsed.factory(manifest));
+        appearanceRegistry.set(parsed.hash, appearance);
+        lazyAppearanceRegistry.delete(parsed.hash);
+    }
     if (!appearance) return null;
-    return { fallbackUrl: url.slice(0, idx), appearance };
+    return composeLpcAppearance(appearance);
 };
 
 // 파츠 PNG 캐시

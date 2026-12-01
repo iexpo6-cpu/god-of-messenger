@@ -6,8 +6,9 @@
  */
 
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
-import { buildLpcSpriteUrl, composeLpcAppearance, parseLpcSpriteUrl } from './lpcCompositeService';
+import { buildLazyLpcSpriteUrl, buildLpcSpriteUrl, composeLpcFromParsed, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
+import { createRandomLpcAppearance } from './lpcPartsService';
 import { buildRecolorUrl, parseRecolorUrl, recolorImageToDataUrl, rememberRecoloredDataUrl } from './spriteRecolorService';
 
 export type RpgSpriteRegionKey =
@@ -441,6 +442,48 @@ const resolveBaseEntityRpgSprite = (
     };
 };
 
+export interface NpcSpriteEntity extends RpgSpriteEntity {
+    role?: string;
+    appearance?: string;
+}
+
+/**
+ * NPC 전용 스프라이트 해석기:
+ * - 공식 스프라이트 풀도 적극 활용(~45%)하되, 약 55%의 NPC는 시드/종족/역할 기반으로
+ *   LPC 파츠를 랜덤 조합한 커스텀 스프라이트(`대체공식URL#lpc=npc_...`)를 배정한다.
+ * - 합성 전 프레임에서는 공식 스프라이트가 폴백으로 표시되므로 깜빡임이 없다.
+ */
+export const resolveNpcRpgSprite = (
+    entity: NpcSpriteEntity,
+    fallbackRegion?: string,
+    fallbackNation?: string
+): ResolvedRpgSprite => {
+    const base = resolveEntityRpgSprite(entity, fallbackRegion, fallbackNation);
+    if (
+        (entity.customSpriteUrl && entity.customSpriteUrl.trim().length > 0) ||
+        entity.lpcAppearance?.parts?.length ||
+        entity.spriteRecolor?.rules?.length
+    ) {
+        return base;
+    }
+
+    const npcSeed = `${entity.id || ''}|${entity.name || ''}|${entity.role || ''}|${base.regionKey}|${base.genderKey}|${fallbackRegion || ''}|${fallbackNation || ''}`;
+    if (simpleHash(npcSeed) % 100 >= 55) {
+        return base;
+    }
+
+    const lpcUrl = buildLazyLpcSpriteUrl(base.url, npcSeed, manifest =>
+        createRandomLpcAppearance(manifest, {
+            seed: npcSeed,
+            gender: base.genderKey,
+            race: entity.race,
+            role: entity.role,
+            region: fallbackRegion || base.regionKey
+        })
+    );
+    return { ...base, url: lpcUrl };
+};
+
 export const getRpgSpriteAssetPath = (region?: string, gender?: string, nation?: string): string => {
     const regionKey = mapRegionToSpriteKey(region, nation);
     const genderKey = normalizeGenderKey(gender);
@@ -578,7 +621,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
     // LPC 합성 주소(`대체#lpc=해시`): 파츠를 합성한 이미지를 이 주소로 캐시한다. 실패하면 대체 스프라이트.
     const lpc = parseLpcSpriteUrl(url);
     if (lpc) {
-        const lp = composeLpcAppearance(lpc.appearance)
+        const lp = composeLpcFromParsed(lpc)
             .catch(() => null)
             .then(dataUrl => new Promise<HTMLImageElement | null>((resolve) => {
                 const useFallback = () => {

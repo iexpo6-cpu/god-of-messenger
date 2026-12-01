@@ -19,8 +19,10 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
+import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { getFacilityOperatingState, isNightMarketActive, parseHour } from '../services/facilityOperatingService';
 import { NATION_LEADERS } from '../worldData';
@@ -489,7 +491,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 innSection: options?.innSection,
                 opensBlackMarket: options?.opensBlackMarket,
                 opensKingMeeting: options?.opensKingMeeting,
-                spriteUrl: resolveEntityRpgSprite({ name, gender, appearance: '' } as any, region, nation).url,
+                spriteUrl: resolveNpcRpgSprite({ id, name, gender, role, appearance: '' }, region, nation).url,
                 px,
                 py,
                 homePx: px,
@@ -2025,7 +2027,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 ) : selectedNpc.spriteUrl ? (
                                     <div
                                         className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-slate-900 shrink-0"
-                                        style={{ backgroundImage: `url(${selectedNpc.spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
+                                        style={{ backgroundImage: `url(${getSpriteCssUrl(selectedNpc.spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                     />
                                 ) : null;
                             })()}

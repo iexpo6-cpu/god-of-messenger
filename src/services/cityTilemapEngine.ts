@@ -14,6 +14,7 @@ import {
     mapRegionToSpriteKey,
     pickDiverseRegionalSpriteKey,
     pickRoleMatchedNpcSpriteKey,
+    resolveNpcRpgSprite,
     RpgSpriteRegionKey,
     SpriteDirection
 } from './rpgSpriteManifest';
@@ -89,6 +90,7 @@ export interface CityNpcEntity {
     regionKey: RpgSpriteRegionKey;
     gender: 'male' | 'female';
     spriteKey?: string;
+    spriteUrl?: string;
     x: number;
     y: number;
     homeX: number;
@@ -1107,12 +1109,24 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             isHumanWorld,
             usedNpcSprites
         );
+        const resolvedSprite = resolveNpcRpgSprite(
+            {
+                id: `${params.city}_${t.id}`,
+                name: t.name,
+                role: t.role,
+                gender: t.gender,
+                rpgSpriteKey: spriteKey
+            },
+            params.region,
+            params.nation
+        );
         return {
             ...t,
             x: nx,
             y: ny,
             regionKey: npcRegionKey,
             spriteKey,
+            spriteUrl: resolvedSprite.url,
             homeX: nx,
             homeY: ny,
             dir: 'down'
