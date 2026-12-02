@@ -15,6 +15,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
@@ -210,7 +211,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             dialogue,
             actionLabel,
             badgeColor: extra.badgeColor || '#dc2626',
-            spriteUrl: resolveEntityRpgSprite({ name, gender, appearance: '' } as any, region, nation).url,
+            spriteUrl: resolveNpcRpgSprite({ id, name, role, gender, appearance: '' }, region, nation).url,
             px: (tx + 0.5) * CITY_TILE_SIZE,
             py: (ty + 0.5) * CITY_TILE_SIZE,
             dir: 'down',

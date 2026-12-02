@@ -164,3 +164,173 @@ export const createDefaultLpcAppearance = (manifest: LpcManifest, gender?: strin
     add('feet', ['feet_boots_basic', 'feet_shoes'], '#3a2a20');
     return { bodyType, skinColor: SKIN_COLOR_PRESETS[0], hairColor: HAIR_COLOR_PRESETS[2], parts };
 };
+
+export interface RandomLpcOptions {
+    seed?: string;
+    gender?: string;
+    race?: string;
+    role?: string;
+    region?: string;
+}
+
+const CLOTHING_PALETTE = [
+    '#3b5b8c', '#8c3b3b', '#3b7a57', '#6b4c8c', '#8c6d3b',
+    '#4a5568', '#2d3748', '#9b2c2c', '#2b6cb0', '#2f855a',
+    '#744210', '#553c9a', '#822727', '#285e61', '#718096'
+];
+
+const createRng = (seed?: string): (() => number) => {
+    if (!seed) return Math.random;
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) {
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    let state = (h >>> 0) || 1;
+    return () => {
+        state = (state + 0x6d2b79f5) | 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+};
+
+/** 시드·성별·종족·역할에 맞춰 LPC 파츠를 무작위 조합한 외형을 생성한다 */
+export const createRandomLpcAppearance = (
+    manifest: LpcManifest,
+    options: RandomLpcOptions = {}
+): LpcAppearance => {
+    const rng = createRng(options.seed);
+    const pick = <T,>(arr: T[]): T | undefined => (arr.length > 0 ? arr[Math.floor(rng() * arr.length)] : undefined);
+
+    const g = (options.gender || '').trim().toLowerCase();
+    const bodyType: LpcBodyType = g === '여성' || g === 'female' || g === '여' ? 'female' : 'male';
+    const raceStr = `${options.race || ''} ${options.region || ''}`.toLowerCase();
+    const roleStr = (options.role || '').toLowerCase();
+
+    const isElf = raceStr.includes('엘프') || raceStr.includes('elf') || raceStr.includes('실바나르');
+    const isBeast = raceStr.includes('수인') || raceStr.includes('beast') || raceStr.includes('페랄디아');
+    const isDemon = raceStr.includes('마족') || raceStr.includes('demon') || raceStr.includes('아비살론') || raceStr.includes('마계');
+    const isAngel = raceStr.includes('천사') || raceStr.includes('신족') || raceStr.includes('신계');
+    const isElder = /원로|장로|현자|노인|교수|대현자/.test(roleStr);
+    const isCombat = /경비|기사|병사|수호|전사|장교|용병|결투|모험가|순찰|호위|암살|사냥/.test(roleStr);
+    const isCaster = /마법|현자|사제|신관|주술|성녀|교황|귀족|왕|단장|학자|도서관/.test(roleStr);
+    const isStudent = /학생|수련생|입학생/.test(roleStr);
+
+    // 피부색·머리색 결정
+    const skinPool = isDemon
+        ? ['#c9d6df', '#b3a1d9', '#d9a07a', '#8d5a3c']
+        : isBeast
+            ? ['#eebd9a', '#d9a07a', '#b97a55', '#8d5a3c', '#9fbf8f']
+            : isElf || isAngel
+                ? SKIN_COLOR_PRESETS.slice(0, 4)
+                : SKIN_COLOR_PRESETS.slice(0, 6);
+    const skinColor = pick(skinPool) || SKIN_COLOR_PRESETS[0];
+    const hairColor = pick(HAIR_COLOR_PRESETS) || HAIR_COLOR_PRESETS[0];
+
+    const parts: LpcPartSelection[] = [];
+    const addPart = (part: LpcPart | undefined, forcedColor?: string) => {
+        if (!part) return;
+        const variants = getLpcPartVariants(part, bodyType);
+        const variant = variants.length > 0
+            ? (variants.includes('default') && rng() < 0.35 ? undefined : pick(variants))
+            : undefined;
+        const color = part.tintable ? (forcedColor || pick(CLOTHING_PALETTE)) : undefined;
+        parts.push({ partId: part.id, variant, color });
+    };
+
+    const pickFromSlot = (slot: LpcSlot, filter?: (p: LpcPart) => boolean): LpcPart | undefined => {
+        const list = listLpcParts(manifest, slot, bodyType);
+        const filtered = filter ? list.filter(filter) : list;
+        return pick(filtered.length > 0 ? filtered : list);
+    };
+
+    // 1. 기본 몸체
+    addPart(pickFromSlot('body'));
+
+    // 2. 얼굴형 (종족·연령대 반영)
+    const headList = listLpcParts(manifest, 'head', bodyType);
+    let pickedHead: LpcPart | undefined;
+    if (isBeast && rng() < 0.45) {
+        pickedHead = pick(headList.filter(p => /wolf|rabbit|boar|minotaur/.test(p.id)));
+    } else if (isDemon && rng() < 0.35) {
+        pickedHead = pick(headList.filter(p => /vampire|orc|goblin/.test(p.id)));
+    } else if (isElder) {
+        pickedHead = pick(headList.filter(p => p.id.includes(`human_${bodyType}_elderly`) || p.id.includes('human_elderly')));
+    }
+    if (!pickedHead) {
+        pickedHead = headList.find(p => p.id === `heads_human_${bodyType}`)
+            || pick(headList.filter(p => p.id.startsWith('heads_human_')))
+            || pick(headList);
+    }
+    addPart(pickedHead);
+
+    // 3. 눈썹
+    if (rng() < 0.65) {
+        addPart(pickFromSlot('face'));
+    }
+
+    // 4. 종족 특징 파츠 (최대 2개)
+    const raceList = listLpcParts(manifest, 'race', bodyType);
+    if (isElf) {
+        addPart(pick(raceList.filter(p => /elven|ears_long|ears_medium/.test(p.id))));
+        if (rng() < 0.2) addPart(pick(raceList.filter(p => /wings_pixie/.test(p.id))));
+    } else if (isBeast) {
+        addPart(pick(raceList.filter(p => /tail_wolf|tail_cat/.test(p.id))));
+        if (!pickedHead?.id.includes('wolf')) {
+            addPart(pick(raceList.filter(p => /ears_avyon|ears_lykon|ears_zabos/.test(p.id))));
+        }
+    } else if (isDemon) {
+        addPart(pick(raceList.filter(p => /horns/.test(p.id))));
+        if (rng() < 0.45) addPart(pick(raceList.filter(p => /wings_bat|wings_lizard/.test(p.id))));
+    } else if (isAngel && rng() < 0.6) {
+        addPart(pick(raceList.filter(p => /wings_feathered|wings_lunar|hat_accessory_wings/.test(p.id))));
+    }
+
+    // 5. 헤어 & 수염
+    const hairPart = pickFromSlot('hair', p => isElder ? true : !p.id.includes('balding'));
+    addPart(hairPart, hairColor);
+
+    if (bodyType === 'male' && !isStudent && (isElder ? rng() < 0.6 : rng() < 0.25)) {
+        addPart(pickFromSlot('beard'), hairColor);
+    }
+
+    // 6. 상의 (역할별 필터)
+    const torsoPart = pickFromSlot('torso', p => {
+        if (p.id.includes('santa')) return false;
+        if (isCaster) return /robe|tunic|formal|jacket|collared|blouse|dress/.test(p.id);
+        if (isCombat) return /tunic|longsleeve|jacket|tabard|shortsleeve/.test(p.id);
+        return true;
+    });
+    addPart(torsoPart);
+
+    // 7. 하의 & 신발
+    const legsPart = pickFromSlot('legs', p => {
+        if (bodyType === 'male' && p.id.includes('skirt') && !p.id.includes('legion')) return false;
+        if (isCombat) return /pants|armour|formal|hose|leggings/.test(p.id);
+        return true;
+    });
+    addPart(legsPart);
+    addPart(pickFromSlot('feet', p => isCombat ? /boots|armour/.test(p.id) : !p.id.includes('hoofs')));
+
+    // 8. 갑옷 / 손 / 모자 / 망토 / 장신구 / 무기 / 방패 (역할 기반 확률 배치)
+    if (isCombat) {
+        if (rng() < 0.8) addPart(pickFromSlot('armor'));
+        if (rng() < 0.6) addPart(pickFromSlot('hands'));
+        if (rng() < 0.45) addPart(pickFromSlot('head_gear', p => /helm|hood|cap|visor|armour/.test(p.id)));
+        if (rng() < 0.7) addPart(pickFromSlot('weapon', p => !p.id.startsWith('tool_')));
+        if (rng() < 0.4) addPart(pickFromSlot('shield'));
+        if (rng() < 0.25) addPart(pickFromSlot('cape'));
+    } else if (isCaster) {
+        if (rng() < 0.45) addPart(pickFromSlot('cape'));
+        if (rng() < 0.4) addPart(pickFromSlot('head_gear', p => /hood|hat|crown|circlet|tiara/.test(p.id)));
+        if (rng() < 0.6) addPart(pickFromSlot('accessory'));
+        if (rng() < 0.4) addPart(pickFromSlot('weapon', p => /magic|cane/.test(p.id)));
+    } else {
+        if (rng() < 0.22) addPart(pickFromSlot('head_gear', p => /cap|hat|hood|bowler|bandana/.test(p.id)));
+        if (rng() < 0.35) addPart(pickFromSlot('accessory'));
+        if (rng() < 0.15) addPart(pickFromSlot('hands'));
+    }
+
+    return { bodyType, skinColor, hairColor, parts };
+};

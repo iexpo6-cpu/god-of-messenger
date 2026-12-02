@@ -7,7 +7,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { MAX_PARTY_SIZE, SCHOOL_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
-import { addMasteryExp, calculateFinalStats, generateCompanionStats, generateDefaultVisualUrl, generateName, getWeaponTypeFromItem } from '../utils';
+import { addMasteryExp, calculateFinalStats, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
 import { processTimeSkip } from '../services/timeEngine';
 import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -435,9 +435,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             if (sn?.visualUrl) return sn.visualUrl;
             const cp = character.companions?.find(c => (id && c.id === id) || c.name === name);
             if (cp?.visualUrl) return cp.visualUrl;
-            return generateDefaultVisualUrl(name, nation, character.race || '인간', gender === 'male' ? '남성' : '여성');
+            return generateDefaultVisualUrl(name, nation, getRaceByNation(nation), gender === 'male' ? '남성' : '여성');
         },
-        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, character.race, nation]
+        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, nation]
     );
 
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
@@ -2008,7 +2008,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }
                     const nx = (npc.tx + 0.5) * ts + off.dx;
                     const ny = (npc.ty + 0.5) * ts + off.dy;
-                    const npcSprite = resolveEntityRpgSprite({ gender: npc.gender } as any, region, nation);
+                    const npcSprite = resolveEntityRpgSprite({ id: npc.id, name: npc.name, gender: npc.gender } as any, region, nation);
                     loadRpgSpriteImage(npcSprite.url);
                     const nImg = getCachedRpgSpriteImage(npcSprite.url);
                     ctx.fillStyle = 'rgba(0,0,0,0.32)';

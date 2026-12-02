@@ -7,7 +7,7 @@
 
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
-import { buildLpcSpriteUrl, composeLpcAppearance, parseLpcSpriteUrl } from './lpcCompositeService';
+import { buildLpcSpriteUrl, composeLpcFromParsed, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
 import { buildRecolorUrl, parseRecolorUrl, recolorImageToDataUrl, rememberRecoloredDataUrl } from './spriteRecolorService';
 
@@ -211,17 +211,31 @@ export const pickRoleMatchedNpcSpriteKey = (
     usedKeys?: Set<string>
 ): string => {
     const r = (role || '').toLowerCase();
+
+    // 비인간계(신계/엘프/수인/아비살론/마계)는 해당 지역/종족 고유 외형을 최우선 적용
+    if (!isHumanWorld) {
+        if (regionKey === 'magye' && (r.includes('경비') || r.includes('위병') || r.includes('병사') || r.includes('군인') || r.includes('순찰'))) {
+            const magyeGuards = ['npc_soldier_magye', 'magye_male', 'magye_male_2', 'magye_male_3'];
+            const unused = usedKeys ? magyeGuards.filter(k => !usedKeys.has(k)) : magyeGuards;
+            const pool = unused.length > 0 ? unused : magyeGuards;
+            const picked = pool[Math.abs(seedIndex) % pool.length];
+            usedKeys?.add(picked);
+            return picked;
+        }
+        return pickDiverseRegionalSpriteKey(regionKey, gender, seedIndex, false, usedKeys);
+    }
+
     let roleCandidates: string[] = [];
 
     if (r.includes('경비') || r.includes('위병') || r.includes('병사') || r.includes('군인') || r.includes('순찰')) {
-        if (regionKey === 'magye') roleCandidates = ['npc_soldier_magye', 'npc_elder_general'];
-        else if (regionKey === 'asia') roleCandidates = ['npc_soldier_asia', 'npc_soldier_modern', 'npc_elder_general'];
-        else if (regionKey === 'north_america' || regionKey === 'oceania') roleCandidates = ['npc_soldier_modern', 'npc_soldier_europe'];
-        else roleCandidates = ['npc_soldier_europe', 'npc_soldier_asia', 'npc_elder_general'];
+        if (regionKey === 'asia') roleCandidates = ['npc_soldier_asia', 'npc_guard_female', 'asia_male_3', 'asia_male'];
+        else if (regionKey === 'north_america' || regionKey === 'oceania') roleCandidates = ['npc_soldier_modern', 'north_america_male_2'];
+        else if (regionKey === 'europe') roleCandidates = ['npc_soldier_europe', 'npc_guard_male', 'npc_elder_general'];
+        else roleCandidates = [];
     } else if (r.includes('상인') || r.includes('행상') || r.includes('장인') || r.includes('대장')) {
         roleCandidates = gender === 'female'
-            ? ['npc_civil_merchant', 'npc_civil_herbalist']
-            : ['npc_civil_smith', 'npc_civil_youth', 'npc_elder_grandpa'];
+            ? ['npc_civil_merchant', 'npc_civil_herbalist', 'npc_shop_female', 'npc_innkeeper_female', 'npc_smith_female']
+            : ['npc_civil_smith', 'npc_civil_youth', 'npc_elder_grandpa', 'npc_shop_male'];
     } else if (r.includes('학자') || r.includes('교사') || r.includes('교수') || r.includes('사서') || r.includes('연금')) {
         roleCandidates = gender === 'female'
             ? ['npc_teacher_lady', 'npc_teacher_lib']
@@ -232,21 +246,21 @@ export const pickRoleMatchedNpcSpriteKey = (
             : ['npc_merc_red', 'npc_merc_veteran', 'npc_merc_desert'];
     } else if (r.includes('왕') || r.includes('귀족') || r.includes('공주') || r.includes('황')) {
         roleCandidates = gender === 'female'
-            ? ['npc_royal_queen', 'npc_royal_princess']
-            : [regionKey === 'asia' ? 'npc_royal_prince' : 'npc_royal_king', 'npc_royal_prince'];
+            ? ['npc_royal_queen', 'npc_royal_princess', 'npc_maid_female']
+            : [regionKey === 'asia' ? 'npc_royal_prince' : 'npc_royal_king', 'npc_noble_male', 'npc_butler_male'];
     } else {
-        // 일반 시민/주민/안내자: 노인, 아이, 평민, 교사, 지역 주민이 자연스럽게 어우러지도록 구성!
         roleCandidates = gender === 'female'
-            ? ['npc_elder_grandma', 'npc_child_girl', 'npc_civil_herbalist', 'npc_child_apprentice', 'npc_royal_princess']
-            : ['npc_elder_grandpa', 'npc_child_boy', 'npc_civil_youth', 'npc_child_squire', 'npc_elder_sage'];
+            ? ['npc_elder_grandma', 'npc_child_girl', 'npc_civil_herbalist', 'npc_child_apprentice', 'npc_farmer_female', 'npc_nun_female', 'npc_fortune_female', 'npc_adventurer_female']
+            : ['npc_elder_grandpa', 'npc_child_boy', 'npc_civil_youth', 'npc_child_squire', 'npc_elder_sage', 'npc_farmer_male', 'npc_fisher_male', 'npc_monk_male', 'npc_streetkid_male', 'npc_adventurer_male'];
     }
 
-    // 비인간계(신계/엘프/수인/아비살론)는 종족 고유 외형을 우선하되 마계 경비병 등 특수 NPC는 반영
-    if (!isHumanWorld && regionKey !== 'magye') {
-        return pickDiverseRegionalSpriteKey(regionKey, gender, seedIndex, false, usedKeys);
-    }
+    // 해당 지역(regionKey)과 성별에 맞는 역할 스프라이트만 우선 필터링 (여성 경비병에게 남성 스프라이트가 가지 않도록)
+    const regionalRoleCandidates = roleCandidates.filter(k => {
+        const entry = RPG_SPRITE_CATALOG.find(item => item.key === k);
+        return entry && entry.regionKey === regionKey && entry.gender === gender;
+    });
 
-    const unused = usedKeys ? roleCandidates.filter(k => !usedKeys.has(k)) : roleCandidates;
+    const unused = usedKeys ? regionalRoleCandidates.filter(k => !usedKeys.has(k)) : regionalRoleCandidates;
     if (unused.length > 0) {
         const picked = unused[Math.abs(seedIndex) % unused.length];
         usedKeys?.add(picked);
@@ -257,7 +271,7 @@ export const pickRoleMatchedNpcSpriteKey = (
 };
 
 /**
- * 도시 NPC 및 랜덤 모험가용 지역 문화권 기반 중복 방지 스프라이트 선택기 (69종 전체 활용!)
+ * 도시 NPC 및 랜덤 모험가용 지역 문화권 기반 중복 방지 스프라이트 선택기
  */
 export const pickDiverseRegionalSpriteKey = (
     regionKey: RpgSpriteRegionKey,
@@ -266,24 +280,23 @@ export const pickDiverseRegionalSpriteKey = (
     isHumanWorld: boolean,
     usedKeys?: Set<string>
 ): string => {
-    // 1순위: 해당 지역(문화권) + 성별 일치 스프라이트 풀
     const regionalPool = RPG_SPRITE_CATALOG.filter(
         item => item.regionKey === regionKey && item.gender === gender
     );
-    // 2순위: 인간계 도시라면 전 세계 여행자/모험가 풀까지 확장해 NPC 다양성 극대화!
     const broadPool = isHumanWorld
         ? RPG_SPRITE_CATALOG.filter(item => item.tag === '인간계' && item.gender === gender)
         : RPG_SPRITE_CATALOG.filter(item => item.regionKey === regionKey && item.gender === gender);
 
-    const combined = [...regionalPool, ...broadPool.filter(b => !regionalPool.some(r => r.key === b.key))];
-    const available = usedKeys ? combined.filter(item => !usedKeys.has(item.key)) : combined;
-    const finalPool = available.length > 0 ? available : (combined.length > 0 ? combined : RPG_SPRITE_CATALOG);
-
-    // 앞쪽 NPC는 지역 고유 외형을 우선, 뒤쪽 NPC는 다양한 문화권 외형을 섞어 배치
-    const picked =
-        seedIndex < regionalPool.length && available.some(a => a.regionKey === regionKey)
-            ? available.filter(a => a.regionKey === regionKey)[seedIndex % available.filter(a => a.regionKey === regionKey).length]
-            : finalPool[Math.abs(seedIndex) % finalPool.length];
+    const availableRegional = usedKeys ? regionalPool.filter(item => !usedKeys.has(item.key)) : regionalPool;
+    let picked: RpgSpriteCatalogItem;
+    if (availableRegional.length > 0) {
+        picked = availableRegional[Math.abs(seedIndex) % availableRegional.length];
+    } else if (regionalPool.length > 0) {
+        picked = regionalPool[Math.abs(seedIndex) % regionalPool.length];
+    } else {
+        const fallbackPool = broadPool.length > 0 ? broadPool : RPG_SPRITE_CATALOG;
+        picked = fallbackPool[Math.abs(seedIndex) % fallbackPool.length];
+    }
 
     usedKeys?.add(picked.key);
     return picked.key;
@@ -318,10 +331,10 @@ export const pickRandomRpgSpriteKey = (gender?: string, pool: 'human' | 'all' = 
 };
 
 /**
- * 캐릭터/동료의 쯔꾸르 스프라이트 해석기:
+ * 캐릭터/동료/NPC의 쯔꾸르 스프라이트 해석기:
  * 1) customSpriteUrl(커스텀 연구소 업로드 / 차원 교신 공유)이 있으면 최우선 적용
  * 2) rpgSpriteKey가 직접 지정되어 있으면 어느 지역에 있든 유저가 선택한 스프라이트를 우선 적용
- * 3) 미지정이면 종족/시드 기반으로 다양한 지역 외형을 결정적 배정
+ * 3) 미지정이면 종족 -> 지역/국가(fallbackRegion, fallbackNation) 순으로 해당 지역 계열 스프라이트 배정
  */
 type RpgSpriteEntity = {
     rpgSpriteKey?: string;
@@ -333,12 +346,13 @@ type RpgSpriteEntity = {
     name?: string;
     gender?: string;
     race?: string;
+    region?: string;
+    nation?: string;
 };
 type ResolvedRpgSprite = { key: string; url: string; regionKey: RpgSpriteRegionKey; genderKey: RpgSpriteGenderKey };
 
 /**
- * 4) spriteRecolor가 있고 그 설정의 baseKey가 최종 선택된 시트와 같으면 색 교체 주소(`#rc=`)를 돌려준다.
- *    (직접 업로드한 스프라이트에는 적용하지 않는다)
+ * 플레이어·동료용: 기본 해석 결과에 LPC 파츠 조합 외형(장착 장비 반영)과 색 교체(spriteRecolor)를 덧입힌다.
  */
 export const resolveEntityRpgSprite = (
     entity: RpgSpriteEntity,
@@ -348,15 +362,47 @@ export const resolveEntityRpgSprite = (
     const base = resolveBaseEntityRpgSprite(entity, fallbackRegion, fallbackNation);
     // LPC 파츠 조합 외형이 있으면 최우선 (직접 업로드한 스프라이트 제외). 합성 전에는 base 스프라이트가 보인다.
     if (entity?.lpcAppearance?.parts?.length && !entity.customSpriteUrl) {
-        // 장착 장비 외형을 반영 (부위별 표시 끄기 설정 존중)
         const effective = applyEquipmentToLpcAppearance(entity.lpcAppearance, entity.equipment);
         return { ...base, url: buildLpcSpriteUrl(base.url, effective) };
     }
+    // 색 교체 설정의 baseKey가 최종 선택된 시트와 같을 때만 색 교체 주소(`#rc=`)를 돌려준다
     const recolor = entity?.spriteRecolor;
     if (recolor && recolor.rules?.length && recolor.baseKey === base.key && !entity.customSpriteUrl) {
         return { ...base, url: buildRecolorUrl(base.url, recolor.rules) };
     }
     return base;
+};
+
+export interface NpcSpriteEntity extends RpgSpriteEntity {
+    role?: string;
+    appearance?: string;
+}
+
+/**
+ * NPC 전용 스프라이트 해석기 (공식 스프라이트만 사용):
+ * - 직접 지정된 외형(업로드·rpgSpriteKey·LPC·색 교체)이 있으면 그대로 따른다
+ * - 역할(role)이 있으면 지역(regionKey)에 맞는 역할 스프라이트(경비병·상인·왕족 등)를 고른다
+ * - 그 외에는 종족 -> 지역/국가 기준으로 같은 지역·성별 풀에서 id·이름·역할 시드로 골고루 배정한다
+ */
+export const resolveNpcRpgSprite = (
+    entity: NpcSpriteEntity,
+    fallbackRegion?: string,
+    fallbackNation?: string
+): ResolvedRpgSprite => {
+    const hasExplicitLook =
+        (entity.customSpriteUrl && entity.customSpriteUrl.trim().length > 0) ||
+        Boolean(entity.rpgSpriteKey) ||
+        Boolean(entity.lpcAppearance?.parts?.length) ||
+        Boolean(entity.spriteRecolor?.rules?.length);
+    const seed = `${entity.id || ''}|${entity.name || ''}|${entity.role || ''}`;
+    const base = resolveEntityRpgSprite({ ...entity, id: seed }, fallbackRegion, fallbackNation);
+    if (hasExplicitLook || !entity.role) return base;
+
+    const isHumanWorld = (HUMAN_GLOBAL_REGION_KEYS as string[]).includes(base.regionKey);
+    const key = pickRoleMatchedNpcSpriteKey(entity.role, base.regionKey, base.genderKey, simpleHash(seed), isHumanWorld);
+    const found = RPG_SPRITE_CATALOG.find(item => item.key === key);
+    if (!found) return base;
+    return { key: found.key, url: getRpgSpriteUrlByKey(found.key), regionKey: found.regionKey, genderKey: found.gender };
 };
 
 const resolveBaseEntityRpgSprite = (
@@ -370,7 +416,7 @@ const resolveBaseEntityRpgSprite = (
         return {
             key: `custom_upload_${entity.id || entity.name || 'unit'}`,
             url: entity.customSpriteUrl,
-            regionKey: mapRegionToSpriteKey(fallbackRegion, fallbackNation),
+            regionKey: mapRegionToSpriteKey(entity.region || fallbackRegion, entity.nation || fallbackNation),
             genderKey
         };
     }
@@ -388,44 +434,31 @@ const resolveBaseEntityRpgSprite = (
     }
 
     const raceStr = (entity.race || '').toLowerCase();
+    const seedStr = entity.id || entity.name || '';
     let regionKey: RpgSpriteRegionKey;
 
     if (raceStr.includes('엘프') || raceStr.includes('elf')) {
         regionKey = 'sylvanar';
     } else if (raceStr.includes('수인') || raceStr.includes('beast')) {
         regionKey = 'feraldia';
-    } else if (raceStr.includes('마족') || raceStr.includes('demon') || raceStr.includes('언데드')) {
+    } else if (raceStr.includes('마족') || raceStr.includes('마인') || raceStr.includes('demon') || raceStr.includes('언데드')) {
         regionKey = 'abyssalon';
-    } else if (raceStr.includes('천사') || raceStr.includes('신족') || raceStr.includes('신')) {
+    } else if (raceStr.includes('천사') || raceStr.includes('천족') || raceStr.includes('신족')) {
         regionKey = 'shingye';
+    } else if (entity.region || entity.nation || fallbackRegion || fallbackNation) {
+        regionKey = mapRegionToSpriteKey(entity.region || fallbackRegion, entity.nation || fallbackNation);
+    } else if (seedStr) {
+        const idx = simpleHash(seedStr) % HUMAN_GLOBAL_REGION_KEYS.length;
+        regionKey = HUMAN_GLOBAL_REGION_KEYS[idx];
     } else {
-        const seed = entity.id || entity.name || '';
-        if (seed) {
-            const humanPool = RPG_SPRITE_CATALOG.filter(
-                item => item.tag === '인간계' && item.gender === genderKey
-            );
-            if (humanPool.length > 0) {
-                const picked = humanPool[simpleHash(seed) % humanPool.length];
-                return {
-                    key: picked.key,
-                    url: getRpgSpriteUrlByKey(picked.key),
-                    regionKey: picked.regionKey,
-                    genderKey: picked.gender
-                };
-            }
-            const idx = simpleHash(seed) % HUMAN_GLOBAL_REGION_KEYS.length;
-            regionKey = HUMAN_GLOBAL_REGION_KEYS[idx];
-        } else {
-            regionKey = mapRegionToSpriteKey(fallbackRegion, fallbackNation);
-        }
+        regionKey = 'asia';
     }
 
-    // 비인간 종족(엘프/수인/마족/신계/마계)도 이름/ID 시드 기반으로 2~3종 변형 스프라이트를 골고루 배정!
-    const seedStr = entity.id || entity.name || '';
+    // 해당 지역(regionKey) + 성별(genderKey)에 맞는 스프라이트 풀에서 시드 기반으로 다양하게 배정
     const racePool = RPG_SPRITE_CATALOG.filter(
         item => item.regionKey === regionKey && item.gender === genderKey
     );
-    if (seedStr && racePool.length > 1) {
+    if (seedStr && racePool.length > 0) {
         const picked = racePool[simpleHash(seedStr) % racePool.length];
         return {
             key: picked.key,
@@ -581,7 +614,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
     // LPC 합성 주소(`대체#lpc=해시`): 파츠를 합성한 이미지를 이 주소로 캐시한다. 실패하면 대체 스프라이트.
     const lpc = parseLpcSpriteUrl(url);
     if (lpc) {
-        const lp = composeLpcAppearance(lpc.appearance)
+        const lp = composeLpcFromParsed(lpc)
             .catch(() => null)
             .then(dataUrl => new Promise<HTMLImageElement | null>((resolve) => {
                 const useFallback = () => {
@@ -616,8 +649,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
             const dataUrl = baseImg ? recolorImageToDataUrl(baseImg, recolor.rules) : null;
             if (!dataUrl) {
                 // 색을 바꿀 수 없으면 원본이라도 보여준다
-                if (baseImg) spriteImageCache.set(url, baseImg);
-                else spriteImageCache.set(url, 'error');
+                spriteImageCache.set(url, baseImg || 'error');
                 loadingPromises.delete(url);
                 resolve(baseImg);
                 return;
@@ -663,7 +695,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
 export const getCachedRpgSpriteImage = (url: string): HTMLImageElement | null => {
     const cached = spriteImageCache.get(url);
     if (!cached || cached === 'error') {
-        // 색 교체 주소는 아직 만들어지지 않았으면 만들기 시작한다 (다음 프레임부터 표시)
+        // 색 교체·LPC 합성 주소는 아직 만들어지지 않았으면 만들기 시작한다 (다음 프레임부터 표시)
         if (!cached && url && (parseRecolorUrl(url) || parseLpcSpriteUrl(url))) void loadRpgSpriteImage(url);
         return null;
     }

@@ -95,6 +95,8 @@ export interface CityNpcEntity {
     homeY: number;
     dir: SpriteDirection;
     dialogues: string[];
+    /** 지정되면 spriteKey 대신 이 주소로 그린다 (약속 상대·우연한 만남 NPC 등 개별 해석된 스프라이트) */
+    spriteUrl?: string;
 }
 
 export interface CityTilePalette {
@@ -1096,9 +1098,7 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             nx = cx;
             ny = cy + 1;
         }
-        const npcRegionKey: RpgSpriteRegionKey = isHumanWorld
-            ? (idx < 3 ? regionKey : HUMAN_GLOBAL_REGION_KEYS[(cityHash + idx * 2) % HUMAN_GLOBAL_REGION_KEYS.length])
-            : regionKey;
+        const npcRegionKey: RpgSpriteRegionKey = regionKey;
         const spriteKey = pickRoleMatchedNpcSpriteKey(
             t.role,
             npcRegionKey,

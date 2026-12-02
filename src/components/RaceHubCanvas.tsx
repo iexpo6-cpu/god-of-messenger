@@ -19,6 +19,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -169,7 +170,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
     const npcs = useMemo<HubNpc[]>(() => {
         return theme.npcs.map(n => {
-            const spr = resolveEntityRpgSprite({ name: n.name, gender: n.gender } as any, theme.spriteRegion, nation);
+            const spr = resolveNpcRpgSprite({ id: n.id, name: n.name, role: n.role, gender: n.gender }, theme.spriteRegion, nation);
             return {
                 ...n,
                 homeTx: n.tx,

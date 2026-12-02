@@ -5820,11 +5820,15 @@ const NATION_TO_CONTINENT: Record<string, string> = (() => {
 })();
 
 export const generateDefaultVisualUrl = (name: string, nation: string, race: string, gender: string): string => {
-    let category = NATION_TO_CONTINENT[nation] || '기타';
+    let category = NATION_TO_CONTINENT[nation] || nation || '기타';
+    if (category === '실바나르') category = '엘프';
+    else if (category === '페랄디아') category = '수인';
+    else if (category === '아비살론') category = '마계';
+
     if (race === '엘프') category = '엘프';
     else if (race === '수인') category = '수인';
-    else if (race === '마인') category = '마계';
-    else if (race === '천족') category = '신계';
+    else if (race === '마인' || race === '마족' || race === '언데드') category = '마계';
+    else if (race === '천족' || race === '천사' || race === '신족') category = '신계';
     
     let presets = CHARACTER_PRESETS[category as keyof typeof CHARACTER_PRESETS] || CHARACTER_PRESETS['기타'];
     

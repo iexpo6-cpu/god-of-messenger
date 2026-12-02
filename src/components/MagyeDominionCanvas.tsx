@@ -21,6 +21,7 @@ import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
@@ -356,7 +357,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             action?: MagyeActionKind,
             isBeast = false
         ) => {
-            const spr = resolveEntityRpgSprite({ name, gender } as any, '마계', nation);
+            const spr = resolveNpcRpgSprite({ id, name, role, gender }, '마계', nation);
             const finalLine =
                 bubbleTone === 'hostile'
                     ? `⚔️ 신계의 사자가 감히 마계 지배지에 발을 들이다니!`
