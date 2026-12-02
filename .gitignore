@@ -71,3 +71,6 @@ node_modules/
 # Raw high-res source packs before sprite/tileset extraction
 raw_tilesets/
 raw_sprites/
+
+# 제미나이(Nano Banana) 생성 작업 폴더: 원본 결과 이미지가 커서 커밋하지 않음
+art-lab/

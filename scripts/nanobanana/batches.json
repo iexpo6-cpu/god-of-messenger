@@ -1,0 +1,101 @@
+{
+  "note": "제미나이 앱(Nano Banana)으로 한 번에 4명씩 만들 완성형 캐릭터 시트 목록. 순서: 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래. tag는 게임 스프라이트 목록의 분류(인간계/신계/마계/이종족/NPC).",
+  "batches": [
+    {"id": "b01", "group": "A. 부족한 지역", "characters": [
+      {"key": "oceania_male_g1", "regionKey": "oceania", "gender": "male", "tag": "인간계", "label": "태평양 항해사 (남)", "desc": "a young Pacific islander sailor with tanned skin, short curly black hair, an open teal vest, white cloth trousers and a shell necklace"},
+      {"key": "oceania_female_g1", "regionKey": "oceania", "gender": "female", "tag": "인간계", "label": "해안 무녀 (여)", "desc": "a coastal shaman girl with long wavy dark-brown hair, a red flower crown, a coral-pink wrap dress and a short wooden staff"},
+      {"key": "oceania_male_g2", "regionKey": "oceania", "gender": "male", "tag": "인간계", "label": "오지 레인저 (남)", "desc": "an outback ranger with sandy blond hair, a wide-brimmed tan hat, a khaki shirt, brown trousers and brown boots"},
+      {"key": "oceania_female_g2", "regionKey": "oceania", "gender": "female", "tag": "인간계", "label": "산호초 잠수부 (여)", "desc": "a reef diver adventurer with short sea-green hair, a navy fitted tunic with light-blue trim and coral jewelry"}
+    ]},
+    {"id": "b02", "group": "A. 부족한 지역", "characters": [
+      {"key": "shingye_male_g1", "regionKey": "shingye", "gender": "male", "tag": "신계", "label": "천상 성기사 (남)", "desc": "a divine angel knight with short golden hair, white and gold plate armor and small white feathered wings on the back"},
+      {"key": "shingye_female_g1", "regionKey": "shingye", "gender": "female", "tag": "신계", "label": "신전 대사제 (여)", "desc": "a holy high priestess with long platinum hair, a thin golden halo, a white robe with gold trim"},
+      {"key": "shingye_male_g2", "regionKey": "shingye", "gender": "male", "tag": "신계", "label": "천궁 궁수 (남)", "desc": "a celestial archer with silver hair, a golden circlet, a light-blue and white tunic and a white bow on the back"},
+      {"key": "shingye_female_g2", "regionKey": "shingye", "gender": "female", "tag": "신계", "label": "백은 발키리 (여)", "desc": "a valkyrie with blonde braids, a silver helmet with small wings, silver armor and a white cape"}
+    ]},
+    {"id": "b03", "group": "A. 부족한 지역", "characters": [
+      {"key": "abyssalon_male_g1", "regionKey": "abyssalon", "gender": "male", "tag": "이종족", "label": "다크엘프 암살자 (남)", "desc": "a dark elf assassin with ash-grey skin, long white hair, pointed ears, black leather armor and a purple scarf"},
+      {"key": "abyssalon_female_g1", "regionKey": "abyssalon", "gender": "female", "tag": "이종족", "label": "다크엘프 마도사 (여)", "desc": "a dark elf sorceress with ash-grey skin, long violet hair, pointed ears and a black and purple robe"},
+      {"key": "abyssalon_male_g2", "regionKey": "abyssalon", "gender": "male", "tag": "이종족", "label": "마족 전쟁군주 (남)", "desc": "a demon-blooded warlord with small black horns, red eyes, dark spiky hair and dark crimson armor"},
+      {"key": "abyssalon_female_g2", "regionKey": "abyssalon", "gender": "female", "tag": "이종족", "label": "마족 강령술사 (여)", "desc": "a necromancer girl with pale skin, black hair, small horns and a dark violet hooded robe with the hood down"}
+    ]},
+    {"id": "b04", "group": "A. 부족한 지역", "characters": [
+      {"key": "south_america_male_g1", "regionKey": "south_america", "gender": "male", "tag": "인간계", "label": "안데스 전사 (남)", "desc": "an Andes mountain warrior with black hair, a red headband and a red and orange striped poncho"},
+      {"key": "south_america_female_g1", "regionKey": "south_america", "gender": "female", "tag": "인간계", "label": "정글 사냥꾼 (여)", "desc": "a jungle huntress with braided black hair, a green feather headdress and a leaf-patterned green tunic"},
+      {"key": "north_america_male_g1", "regionKey": "north_america", "gender": "male", "tag": "인간계", "label": "개척지 보안관 (남)", "desc": "a frontier ranger with a brown cowboy hat, a long brown coat, a red neckerchief and brown boots"},
+      {"key": "north_america_female_g1", "regionKey": "north_america", "gender": "female", "tag": "인간계", "label": "도시 모험가 (여)", "desc": "a modern city adventurer girl with short blonde hair, a blue denim jacket over a red hoodie and dark jeans"}
+    ]},
+    {"id": "b05", "group": "A. 부족한 지역", "characters": [
+      {"key": "africa_male_g1", "regionKey": "africa", "gender": "male", "tag": "인간계", "label": "사바나 창전사 (남)", "desc": "a savanna spear warrior with dark skin, short black hair, an orange and gold patterned wrap and gold armbands"},
+      {"key": "africa_female_g1", "regionKey": "africa", "gender": "female", "tag": "인간계", "label": "사막 예언자 (여)", "desc": "a desert oracle with dark skin, a white and gold headwrap, turquoise jewelry and a sand-colored robe"},
+      {"key": "sylvanar_male_g1", "regionKey": "sylvanar", "gender": "male", "tag": "이종족", "label": "숲엘프 순찰자 (남)", "desc": "a wood elf ranger with long light-green hair, pointed ears, a green cloak and brown leather clothes"},
+      {"key": "sylvanar_female_g1", "regionKey": "sylvanar", "gender": "female", "tag": "이종족", "label": "엘프 드루이드 (여)", "desc": "an elf druid with long golden hair, pointed ears, small flower ornaments and a light-green dress"}
+    ]},
+    {"id": "b06", "group": "B. 직업", "characters": [
+      {"key": "job_knight_male", "regionKey": "europe", "gender": "male", "tag": "인간계", "label": "왕국 기사 (남)", "desc": "a kingdom knight with short brown hair, full silver plate armor and a red tabard with a lion emblem"},
+      {"key": "job_knight_female", "regionKey": "europe", "gender": "female", "tag": "인간계", "label": "왕국 여기사 (여)", "desc": "a female knight with a long red ponytail, silver plate armor and a blue cape"},
+      {"key": "job_mage_male", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "궁정 마법사 (남)", "desc": "a court mage with black hair tied in a topknot, a dark-blue robe with silver star patterns"},
+      {"key": "job_mage_female", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "견습 마녀 (여)", "desc": "an apprentice witch with short purple hair, a pointed black hat and a black and purple dress"}
+    ]},
+    {"id": "b07", "group": "B. 직업", "characters": [
+      {"key": "job_archer_male", "regionKey": "north_america", "gender": "male", "tag": "인간계", "label": "숲의 궁수 (남)", "desc": "a forest archer with messy brown hair, a green hood down on the shoulders, a leather vest and a quiver on the back"},
+      {"key": "job_archer_female", "regionKey": "north_america", "gender": "female", "tag": "인간계", "label": "명사수 (여)", "desc": "a sharpshooter archer girl with a blonde side ponytail, a brown leather corset, green tunic and a quiver"},
+      {"key": "job_priest_male", "regionKey": "europe", "gender": "male", "tag": "인간계", "label": "순례 사제 (남)", "desc": "a pilgrim priest with short grey hair, a white and blue clerical robe and a holy symbol necklace"},
+      {"key": "job_priest_female", "regionKey": "europe", "gender": "female", "tag": "인간계", "label": "치유 사제 (여)", "desc": "a healing cleric with long light-brown hair, a white habit with blue lining and a small golden cross"}
+    ]},
+    {"id": "b08", "group": "B. 직업", "characters": [
+      {"key": "job_rogue_male", "regionKey": "south_america", "gender": "male", "tag": "인간계", "label": "뒷골목 도적 (남)", "desc": "a street rogue with dark hair, a black bandana mask over the mouth, a dark-grey hooded jacket and daggers on the belt"},
+      {"key": "job_rogue_female", "regionKey": "south_america", "gender": "female", "tag": "인간계", "label": "그림자 도적 (여)", "desc": "a shadow thief girl with short black hair, a dark-purple hooded cloak and black leather clothes"},
+      {"key": "job_monk_male", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "권법가 (남)", "desc": "a martial artist with a shaved head, an orange monk gi, bare arms and wrapped hands"},
+      {"key": "job_monk_female", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "무투가 (여)", "desc": "a martial artist girl with twin buns of black hair, a red qipao-style fighting outfit and white trousers"}
+    ]},
+    {"id": "b09", "group": "B. 직업", "characters": [
+      {"key": "job_samurai_male", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "떠돌이 무사 (남)", "desc": "a wandering samurai with a black ponytail, a navy kimono, a grey hakama and a katana at the waist"},
+      {"key": "job_samurai_female", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "여검객 (여)", "desc": "a swordswoman with long black hair, a white and red hakama outfit and a katana at the waist"},
+      {"key": "job_alchemist_male", "regionKey": "europe", "gender": "male", "tag": "인간계", "label": "연금술사 (남)", "desc": "an alchemist with messy blond hair, round goggles on the forehead, a brown apron over a white shirt and potion vials on the belt"},
+      {"key": "job_alchemist_female", "regionKey": "europe", "gender": "female", "tag": "인간계", "label": "약사 (여)", "desc": "an apothecary girl with a brown braid, a green dress with a white apron and a small potion bag"}
+    ]},
+    {"id": "b10", "group": "B. 직업", "characters": [
+      {"key": "job_bard_male", "regionKey": "europe", "gender": "male", "tag": "인간계", "label": "음유시인 (남)", "desc": "a bard with wavy auburn hair, a feathered green cap, a colorful doublet and a lute on the back"},
+      {"key": "job_bard_female", "regionKey": "oceania", "gender": "female", "tag": "인간계", "label": "무희 (여)", "desc": "a dancer with long black hair, gold ornaments and a flowing turquoise dancing outfit"},
+      {"key": "job_paladin_male", "regionKey": "africa", "gender": "male", "tag": "인간계", "label": "성전사 (남)", "desc": "a paladin with dark skin, short black hair, heavy gold and white armor and a white cape"},
+      {"key": "job_paladin_female", "regionKey": "africa", "gender": "female", "tag": "인간계", "label": "성기사 (여)", "desc": "a female paladin with dark skin, curly black hair in a high bun, silver and gold armor and a white cape"}
+    ]},
+    {"id": "b11", "group": "B. 직업", "characters": [
+      {"key": "job_berserker_male", "regionKey": "north_america", "gender": "male", "tag": "인간계", "label": "광전사 (남)", "desc": "a berserker with a wild red beard and hair, bare muscular arms, a fur mantle and a brown kilt"},
+      {"key": "job_berserker_female", "regionKey": "north_america", "gender": "female", "tag": "인간계", "label": "여전사 (여)", "desc": "a barbarian woman with long braided blonde hair, a fur mantle, leather armor and war paint on the cheeks"},
+      {"key": "job_summoner_male", "regionKey": "oceania", "gender": "male", "tag": "인간계", "label": "소환사 (남)", "desc": "a summoner with white hair, a teal hooded robe with glowing rune patterns"},
+      {"key": "job_summoner_female", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "부적술사 (여)", "desc": "a talisman mage girl with long black hair, a white and red shrine maiden outfit and paper talismans at the waist"}
+    ]},
+    {"id": "b12", "group": "C. NPC", "characters": [
+      {"key": "npc_shop_male", "regionKey": "europe", "gender": "male", "tag": "NPC", "label": "잡화점 주인 (남)", "desc": "a plump shopkeeper with a brown mustache, a white shirt, a green vest and a brown apron"},
+      {"key": "npc_shop_female", "regionKey": "asia", "gender": "female", "tag": "NPC", "label": "찻집 주인 (여)", "desc": "a tea house owner with black hair in a bun, a light-pink hanbok-style dress"},
+      {"key": "npc_guard_male", "regionKey": "europe", "gender": "male", "tag": "NPC", "label": "성문 경비병 (남)", "desc": "a town guard with a steel kettle helmet, a chainmail shirt, a blue tabard and a spear"},
+      {"key": "npc_guard_female", "regionKey": "asia", "gender": "female", "tag": "NPC", "label": "관청 포졸 (여)", "desc": "a town guard woman with a black hat, a dark-blue uniform with red trim and a wooden staff"}
+    ]},
+    {"id": "b13", "group": "C. NPC", "characters": [
+      {"key": "npc_farmer_male", "regionKey": "asia", "gender": "male", "tag": "NPC", "label": "농부 (남)", "desc": "a farmer with a straw hat, a white undershirt, rolled-up brown trousers and a hoe on the shoulder"},
+      {"key": "npc_farmer_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "농가 아낙 (여)", "desc": "a farm woman with a red headscarf, a brown dress, a white apron and a basket"},
+      {"key": "npc_fisher_male", "regionKey": "oceania", "gender": "male", "tag": "NPC", "label": "어부 (남)", "desc": "a fisherman with a grey beard, a yellow raincoat, a knit cap and rubber boots"},
+      {"key": "npc_innkeeper_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "여관 주인 (여)", "desc": "an innkeeper woman with curly orange hair, a cream blouse, a maroon bodice and a white apron"}
+    ]},
+    {"id": "b14", "group": "C. NPC", "characters": [
+      {"key": "npc_noble_male", "regionKey": "europe", "gender": "male", "tag": "NPC", "label": "귀족 영주 (남)", "desc": "a noble lord with slicked-back silver hair, a purple coat with gold embroidery and a white cravat"},
+      {"key": "npc_noble_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "귀족 영애 (여)", "desc": "a noble lady with long golden ringlet hair, a light-blue ball gown and a small tiara"},
+      {"key": "npc_butler_male", "regionKey": "europe", "gender": "male", "tag": "NPC", "label": "집사 (남)", "desc": "a butler with neat grey hair, a monocle, a black tailcoat and white gloves"},
+      {"key": "npc_maid_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "메이드 (여)", "desc": "a maid with short brown hair, a white headband, a black dress and a white frilled apron"}
+    ]},
+    {"id": "b15", "group": "C. NPC", "characters": [
+      {"key": "npc_adventurer_male", "regionKey": "africa", "gender": "male", "tag": "NPC", "label": "떠돌이 모험가 (남)", "desc": "a wandering adventurer with dark skin, a short beard, a tan travel cloak, a large backpack and a bedroll"},
+      {"key": "npc_adventurer_female", "regionKey": "south_america", "gender": "female", "tag": "NPC", "label": "보물 사냥꾼 (여)", "desc": "a treasure hunter with a brown ponytail, an explorer hat, a khaki shirt, shorts and a satchel"},
+      {"key": "npc_monk_male", "regionKey": "asia", "gender": "male", "tag": "NPC", "label": "탁발승 (남)", "desc": "a traveling monk with a shaved head, a grey robe, prayer beads and a straw hat on the back"},
+      {"key": "npc_nun_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "수녀 (여)", "desc": "a nun with a black and white habit and veil and a small rosary"}
+    ]},
+    {"id": "b16", "group": "C. NPC", "characters": [
+      {"key": "npc_smith_female", "regionKey": "europe", "gender": "female", "tag": "NPC", "label": "견습 대장장이 (여)", "desc": "a blacksmith apprentice girl with short red hair, soot on the cheek, a sleeveless shirt, a thick leather apron and a hammer"},
+      {"key": "npc_streetkid_male", "regionKey": "north_america", "gender": "male", "tag": "NPC", "label": "거리의 소년 (남)", "desc": "a street kid with messy brown hair, a newsboy cap, a patched brown jacket and short trousers"},
+      {"key": "npc_scholar_male", "regionKey": "asia", "gender": "male", "tag": "NPC", "label": "늙은 학자 (남)", "desc": "an old scholar with a long white beard, a black gat-style hat and a white scholar robe holding a book"},
+      {"key": "npc_fortune_female", "regionKey": "africa", "gender": "female", "tag": "NPC", "label": "점술가 (여)", "desc": "a fortune teller with dark skin, gold hoop earrings, a purple headscarf and a starry dark-blue shawl"}
+    ]}
+  ]
+}

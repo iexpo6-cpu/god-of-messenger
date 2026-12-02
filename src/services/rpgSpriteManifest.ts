@@ -6,6 +6,7 @@
  */
 
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
+import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
 import { buildLpcSpriteUrl, composeLpcAppearance, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
 import { buildRecolorUrl, parseRecolorUrl, recolorImageToDataUrl, rememberRecoloredDataUrl } from './spriteRecolorService';
@@ -194,6 +195,8 @@ export const RPG_SPRITE_CATALOG: RpgSpriteCatalogItem[] = [
     { key: 'npc_quest_escort', regionKey: 'europe', gender: 'male', label: '상단 호송원', tag: 'NPC' },
     { key: 'npc_quest_student', regionKey: 'asia', gender: 'female', label: '학교 파견 안내생', tag: 'NPC' },
     { key: 'npc_quest_officer', regionKey: 'europe', gender: 'male', label: '전선 연락 장교', tag: 'NPC' },
+    // 제미나이(Nano Banana)로 추가 생성한 시트 (scripts/nanobanana/process_batches.py --register 가 관리)
+    ...GENERATED_SPRITE_CATALOG,
 ];
 
 /**
