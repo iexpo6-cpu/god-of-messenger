@@ -4,6 +4,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import {
     BASE_TILE_SIZE,
     BaseFacilityNode,
@@ -942,7 +943,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 ctx.fillStyle = '#090d16';
                 ctx.fillRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();
-                ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
+                ctx.translate(-Math.round(cameraRef.current.x), -Math.round(cameraRef.current.y));
                 ctx.scale(zoom, zoom);
 
                 const wallColors = WALL_PALETTE[mapData.blueprint.wallTheme];
@@ -983,6 +984,9 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             ctx.drawImage(roadImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
                         } else if (activeTile === 'plaza' && plazaImg?.complete && plazaImg.naturalWidth > 0) {
                             ctx.drawImage(plazaImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                        } else if (activeTile === 'royal_marble' && plazaImg?.complete && plazaImg.naturalWidth > 0) {
+                            // royal_road 타일은 한 줄짜리 카펫 그림이라 바닥 전체에 깔면 줄무늬가 됨 → 석재 바닥 + 아래에서 러너 카펫 한 장
+                            ctx.drawImage(plazaImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
                         } else if (activeTile === 'royal_marble' && royalImg?.complete && royalImg.naturalWidth > 0) {
                             ctx.drawImage(royalImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
                         } else if (activeTile === 'garden') {
@@ -1003,16 +1007,44 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                                 ctx.fillRect(x + 30, y + 28, 5, 3);
                             }
                         } else {
+                            // 강한 체크무늬 대신: 바탕색 + 옅은 교차 명암 + 줄눈(돌/나무 바닥 느낌)
                             const f = (isCenterAisle && accentDef) || floorDef;
-                            ctx.fillStyle = (r + c) % 2 === 0 ? f.color : f.accentColor;
+                            ctx.fillStyle = f.color;
                             ctx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                            if ((r * 7 + c * 3) % 4 === 0) {
+                                ctx.globalAlpha = 0.28;
+                                ctx.fillStyle = f.accentColor;
+                                ctx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                ctx.globalAlpha = 1;
+                            }
+                            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                            ctx.fillRect(x, y, BASE_TILE_SIZE, 1);
+                            ctx.fillRect(x, y, 1, BASE_TILE_SIZE);
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                            ctx.fillRect(x + 1, y + 1, BASE_TILE_SIZE - 2, 1);
                         }
 
                         if (isGate) {
-                            ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
-                            ctx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                            // 출구 문턱: 반투명 노란 칸 대신 돌 문턱
+                            ctx.fillStyle = '#4b4338';
+                            ctx.fillRect(x, y + BASE_TILE_SIZE - 8, BASE_TILE_SIZE, 8);
+                            ctx.fillStyle = '#a8a092';
+                            ctx.fillRect(x, y + BASE_TILE_SIZE - 10, BASE_TILE_SIZE, 2);
                         }
                     }
+                }
+
+                if (
+                    (mapData.floorTile === 'royal_marble' || mapData.accentFloorTile === 'royal_marble') &&
+                    plazaImg?.complete &&
+                    plazaImg.naturalWidth > 0
+                ) {
+                    drawRugUnion(
+                        ctx,
+                        [{ x: (cx - 1) * BASE_TILE_SIZE, y: 2 * BASE_TILE_SIZE, w: 3 * BASE_TILE_SIZE, h: (mapData.rows - 3) * BASE_TILE_SIZE }],
+                        RUG_PALETTES.crimson,
+                        BASE_TILE_SIZE
+                    );
                 }
 
                 // Draw props

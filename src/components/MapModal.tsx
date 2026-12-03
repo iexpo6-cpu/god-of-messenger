@@ -380,6 +380,49 @@ const getProceduralPosition = (str: string, index: number, total: number, baseX:
     };
 };
 
+// 국가 보기의 도시 좌표는 실제 지리 그대로라 1칸 안에 몰려 이름표가 겹침 →
+// 중심 기준으로 최소 폭까지 넓히고, 너무 가까운 도시끼리는 밀어내서 도식 지도처럼 펼친다.
+const spreadCrowdedNodes = (nodes: { x: number; y: number }[], minSpan = 16, minDist = 3.2) => {
+    if (nodes.length < 2) return;
+    const cx = nodes.reduce((s, n) => s + n.x, 0) / nodes.length;
+    const cy = nodes.reduce((s, n) => s + n.y, 0) / nodes.length;
+    const span = Math.max(
+        Math.max(...nodes.map(n => n.x)) - Math.min(...nodes.map(n => n.x)),
+        Math.max(...nodes.map(n => n.y)) - Math.min(...nodes.map(n => n.y)),
+        0.01
+    );
+    const scale = Math.min(40, Math.max(1, minSpan / span));
+    nodes.forEach(n => {
+        n.x = cx + (n.x - cx) * scale;
+        n.y = cy + (n.y - cy) * scale;
+    });
+    for (let iter = 0; iter < 40; iter++) {
+        let moved = false;
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i];
+                const b = nodes[j];
+                let dx = b.x - a.x;
+                let dy = b.y - a.y;
+                let d = Math.hypot(dx, dy);
+                if (d >= minDist) continue;
+                if (d < 0.001) {
+                    dx = Math.cos(i + j);
+                    dy = Math.sin(i + j);
+                    d = 1;
+                }
+                const push = (minDist - d) / 2;
+                a.x -= (dx / d) * push;
+                a.y -= (dy / d) * push;
+                b.x += (dx / d) * push;
+                b.y += (dy / d) * push;
+                moved = true;
+            }
+        }
+        if (!moved) break;
+    }
+};
+
 const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName }) => {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
@@ -1116,6 +1159,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                   hasBlackMarket: !!bm
               });
           });
+          spreadCrowdedNodes(nodes, 0, 2.2);
       } else if (viewLevel === 'nation' && selectedNation) {
           let nationData = null;
           let region = selectedRegion;
@@ -1155,6 +1199,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                       hasBlackMarket: !!bm
                   });
               });
+              spreadCrowdedNodes(nodes);
           }
       }
       return nodes;
@@ -1631,7 +1676,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
             ) : (
                 <div ref={mapContainerRef} className="flex-1 relative overflow-hidden p-2 bg-slate-950 flex flex-col">
                     <div className="absolute top-4 right-4 z-40 flex flex-col gap-1.5 pointer-events-auto bg-slate-900/90 border border-slate-800 p-1 rounded-xl shadow-2xl backdrop-blur-md">
-                        <button onClick={() => setAtlasZoom(z => Math.min(3.2, Number((z + 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="확대"><ZoomIn size={16}/></button>
+                        <button onClick={() => setAtlasZoom(z => Math.min(8, Number((z + 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="확대"><ZoomIn size={16}/></button>
                         <button onClick={() => setAtlasZoom(z => Math.max(0.7, Number((z - 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="축소"><ZoomOut size={16}/></button>
                         <div className="h-px bg-slate-800 my-0.5" />
                         <button onClick={() => { setAtlasZoom(1.08); setAtlasPan({ x: 0, y: 0 }); }} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="화면 맞춤"><Maximize size={16}/></button>

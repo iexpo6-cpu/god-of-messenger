@@ -330,20 +330,53 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                     ctx.strokeStyle = isSelected ? '#fde047' : palette.stroke;
                     ctx.stroke();
 
-                    // Label
-                    ctx.font = isSelected || isHovered || n.status === 'origin' ? 'bold 11px sans-serif' : '600 10px sans-serif';
-                    const label = n.status === 'origin' ? `★ ${n.name}` : n.name;
-                    const tw = ctx.measureText(label).width;
-                    ctx.fillStyle = isSelected ? 'rgba(250, 204, 21, 0.94)' : 'rgba(2, 6, 23, 0.84)';
-                    ctx.fillRect(x - tw / 2 - 5, y + baseR + 4, tw + 10, 16);
-                    ctx.fillStyle = isSelected ? '#0f172a' : '#f1f5f9';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(label, x, y + baseR + 15);
-
                     if (n.badge) {
                         ctx.font = 'bold 9px sans-serif';
                         ctx.fillStyle = '#fde047';
+                        ctx.textAlign = 'center';
                         ctx.fillText(n.badge, x, y - baseR - 5);
+                    }
+                    ctx.restore();
+                });
+
+                // Labels: 노드를 다 그린 뒤, 서로 겹치지 않게 배치 (아래 → 위 → 더 아래 순으로 시도, 그래도 겹치면 생략·호버 시 표시)
+                const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
+                const overlaps = (r: { x: number; y: number; w: number; h: number }) =>
+                    placed.some(p => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
+                const labelOrder = [...visibleNodes].sort((a, b) => {
+                    const rank = (n: StrategicNode) =>
+                        n.id === selectedNodeId ? 0 : n.id === hoveredId ? 1 : n.status === 'origin' ? 2 : 3;
+                    return rank(a) - rank(b);
+                });
+                labelOrder.forEach((n) => {
+                    const { x, y } = toScreen(n.x, n.y);
+                    const isSelected = n.id === selectedNodeId;
+                    const isHovered = n.id === hoveredId;
+                    const isPriority = isSelected || isHovered || n.status === 'origin';
+                    const baseR = n.status === 'origin' ? 11 : isSelected ? 11 : 8;
+                    ctx.save();
+                    ctx.font = isPriority ? 'bold 11px sans-serif' : '600 10px sans-serif';
+                    const label = n.status === 'origin' ? `★ ${n.name}` : n.name;
+                    const tw = ctx.measureText(label).width;
+                    const w = tw + 10;
+                    const h = 16;
+                    const candidates = [y + baseR + 4, y - baseR - 4 - h - (n.badge ? 10 : 0), y + baseR + 4 + h + 2, y - baseR - 4 - h * 2 - 2];
+                    let top: number | null = null;
+                    for (const cy of candidates) {
+                        const r = { x: x - w / 2, y: cy, w, h };
+                        if (!overlaps(r)) {
+                            top = cy;
+                            break;
+                        }
+                    }
+                    if (top === null && isPriority) top = candidates[0];
+                    if (top !== null) {
+                        placed.push({ x: x - w / 2, y: top, w, h });
+                        ctx.fillStyle = isSelected ? 'rgba(250, 204, 21, 0.94)' : 'rgba(2, 6, 23, 0.84)';
+                        ctx.fillRect(x - w / 2, top, w, h);
+                        ctx.fillStyle = isSelected ? '#0f172a' : '#f1f5f9';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(label, x, top + 11);
                     }
                     ctx.restore();
                 });

@@ -831,7 +831,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         const isRoad = r === 10 || c === 16 || (r >= 5 && r <= 18 && (c === 6 || c === 27));
                         const tile = isRoad ? trailImg : groundImg;
                         if (tile?.complete && tile.naturalWidth > 0) {
-                            ctx.drawImage(tile, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
+                            // 무늬가 촘촘한 사냥터 타일이 40px마다 반복되면 격자처럼 보임 → 한 장을 2×2칸에 걸쳐 4등분해서 그림
+                            const half = tile.naturalWidth / 2;
+                            const halfH = tile.naturalHeight / 2;
+                            ctx.drawImage(tile, (c % 2) * half, (r % 2) * halfH, half, halfH, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                         } else {
                             ctx.fillStyle = isRoad ? huntStyle.trail : (r + c) % 2 === 0 ? huntStyle.groundA : huntStyle.groundB;
                             ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);

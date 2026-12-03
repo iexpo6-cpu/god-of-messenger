@@ -118,6 +118,40 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
         };
     };
 
+    // 대륙/국가 보기로 들어가면 보이는 노드들에 맞춰 자동 확대·중앙 정렬 (안 하면 세계 배율 그대로라 이름표가 한데 겹침)
+    const fitKey = `${realm}|${viewLevel}|${nodes.map(n => n.name).join(',')}|${size.w}x${size.h}`;
+    const lastFitKeyRef = useRef('');
+    useEffect(() => {
+        if (viewLevel === 'world') {
+            // 대륙/국가 보기에서 세계 보기로 돌아오면 기본 배율로 복귀
+            if (lastFitKeyRef.current && !lastFitKeyRef.current.includes('|world|')) {
+                onZoomChange(1.08);
+                onPanChange({ x: 0, y: 0 });
+            }
+            lastFitKeyRef.current = fitKey;
+            return;
+        }
+        if (nodes.length === 0 || size.w <= 0 || size.h <= 0) return;
+        if (lastFitKeyRef.current === fitKey) return;
+        lastFitKeyRef.current = fitKey;
+        const xs = nodes.map(n => n.x);
+        const ys = nodes.map(n => n.y);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+        const baseW = size.w * 0.86;
+        const baseH = size.h * 0.82;
+        const spanW = Math.max(1, ((maxX - minX) / 100) * baseW);
+        const spanH = Math.max(1, ((maxY - minY) / 100) * baseH);
+        const nextZoom = Math.max(0.7, Math.min(8, Math.min((size.w * 0.7) / spanW, (size.h * 0.62) / spanH)));
+        const midWx = (((minX + maxX) / 2 - 50) / 100) * baseW;
+        const midWy = (((minY + maxY) / 2 - 50) / 100) * baseH;
+        onZoomChange(Number(nextZoom.toFixed(2)));
+        onPanChange({ x: Math.round(-midWx * nextZoom), y: Math.round(-midWy * nextZoom) });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fitKey]);
+
     useEffect(() => {
         let rafId = 0;
         const render = (now: number) => {
@@ -394,7 +428,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                 }}
                 onWheel={e => {
                     e.preventDefault();
-                    const next = Math.max(0.7, Math.min(3.2, zoom + (e.deltaY < 0 ? 0.15 : -0.15)));
+                    const next = Math.max(0.7, Math.min(8, zoom + (e.deltaY < 0 ? 0.15 : -0.15)));
                     onZoomChange(Number(next.toFixed(2)));
                 }}
             />
