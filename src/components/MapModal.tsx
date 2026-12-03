@@ -1516,11 +1516,20 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <MapIcon size={14} />
                         <span>지도</span>
                     </button>
-                    {mode === 'travel' && isOverlandMode && (
+                    {mode === 'travel' && realm === 'mortal' && (
                         <button
-                            onClick={() => { setDisplayMode('map'); setIsOverlandMode(true); setSelectedCity(null); }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow-md"
-                            title="도보 탐험 캔버스 진행 중"
+                            onClick={() => {
+                                // 목적지 선택 없이 현재 국가 필드를 자유롭게 걷는 도보 탐험
+                                try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                                setOverlandTarget(null);
+                                setSelectedCity(null);
+                                setDisplayMode('map');
+                                setIsOverlandMode(true);
+                            }}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                isOverlandMode ? 'bg-emerald-600 text-white shadow-md' : 'text-emerald-300 hover:text-emerald-100'
+                            }`}
+                            title="목적지 없이 현재 국가 필드를 자유롭게 도보 탐험"
                         >
                             <Footprints size={14} />
                             <span>도보 탐험</span>
@@ -1666,6 +1675,12 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setIsOverlandMode(false);
                             setOverlandTarget(null);
+                            const cur = character.currentLocation;
+                            if (cur && cur.nation === dest.nation && cur.city === dest.city) {
+                                // 출발한 현재 도시로 다시 들어가면 이동이 아니므로 시간 경과 없이 도시로 복귀
+                                onClose();
+                                return;
+                            }
                             onTravel(dest, 0, days, totalMinutes, { skipLoadingAndMonsterAmbush: true });
                         }}
                         onApplyExploreDelta={(delta) => applyCharacterDelta(delta)}
