@@ -391,8 +391,8 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     // Floor tiles
                     for (let ty = 0; ty < ROWS; ty++) {
                         for (let tx = 0; tx < COLS; tx++) {
-                            const isAisle = tx >= 10 && tx <= 13 && ty >= 4 && ty <= 15;
-                            const isCenter = tx >= 7 && tx <= 16 && ty >= 3 && ty <= 10;
+                            // 통로는 경기장 원 아래(입구 쪽)에서만 — 원 안을 가로지르지 않게
+                            const isAisle = tx >= 10 && tx <= 13 && ty >= 10 && ty <= 15;
                             const tileImg = isAisle ? roadImg : plazaImg;
                             if (tileImg && tileImg.complete && tileImg.naturalWidth > 0) {
                                 ctx.drawImage(tileImg, tx * TILE, ty * TILE, TILE, TILE);
@@ -400,40 +400,77 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                                 ctx.fillStyle = isAisle ? '#1e293b' : '#0f172a';
                                 ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
                             }
-                            if (isCenter) {
-                                ctx.fillStyle = 'rgba(255,255,255,0.03)';
-                                ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
-                            }
-                            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-                            ctx.strokeRect(tx * TILE, ty * TILE, TILE, TILE);
                         }
                     }
 
-                    // Spectator stands (left & right)
-                    ctx.fillStyle = theme.standColor;
-                    ctx.fillRect(TILE * 0.5, TILE * 2, TILE * 2.8, TILE * (ROWS - 4));
-                    ctx.fillRect((COLS - 3.3) * TILE, TILE * 2, TILE * 2.8, TILE * (ROWS - 4));
-                    ctx.strokeStyle = theme.ringColor;
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(TILE * 0.5, TILE * 2, TILE * 2.8, TILE * (ROWS - 4));
-                    ctx.strokeRect((COLS - 3.3) * TILE, TILE * 2, TILE * 2.8, TILE * (ROWS - 4));
+                    // Spectator stands (left & right): 계단식 관중석
+                    const drawStand = (sx: number) => {
+                        const sy = TILE * 2;
+                        const sw = TILE * 2.8;
+                        const sh = TILE * (ROWS - 4);
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                        ctx.fillRect(sx + 3, sy + 4, sw, sh);
+                        ctx.fillStyle = '#1f2937';
+                        ctx.fillRect(sx, sy, sw, sh);
+                        ctx.fillStyle = theme.standColor;
+                        ctx.fillRect(sx, sy, sw, sh);
+                        const step = TILE * 0.55;
+                        for (let y = sy + step; y < sy + sh - 2; y += step) {
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                            ctx.fillRect(sx + 3, y - 2, sw - 6, 2);
+                            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                            ctx.fillRect(sx + 3, y, sw - 6, 2);
+                        }
+                        ctx.strokeStyle = theme.ringColor;
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(sx, sy, sw, sh);
+                    };
+                    drawStand(TILE * 0.5);
+                    drawStand((COLS - 3.3) * TILE);
 
-                    // Central Arena Ring / Abyss Seal
+                    // Central Arena Ring / Abyss Seal: 불투명 경기장 바닥 + 돌 테두리
                     const cx = 12 * TILE + TILE / 2;
                     const cy = 6.5 * TILE;
+                    const ringR = TILE * 3.2;
                     const pulse = 0.85 + Math.sin(now / 360) * 0.15;
                     ctx.save();
                     ctx.beginPath();
-                    ctx.arc(cx, cy, TILE * 3.2, 0, Math.PI * 2);
-                    ctx.fillStyle = theme.ringGlow;
+                    ctx.arc(cx, cy + 4, ringR + 6, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
                     ctx.fill();
-                    ctx.lineWidth = 3;
-                    ctx.strokeStyle = theme.ringColor;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                    ctx.fillStyle = '#1c1917';
+                    ctx.fill();
+                    const floorGrad = ctx.createRadialGradient(cx, cy, TILE * 0.4, cx, cy, ringR);
+                    floorGrad.addColorStop(0, theme.ringColor);
+                    floorGrad.addColorStop(0.55, theme.ringGlow);
+                    floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+                    ctx.fillStyle = floorGrad;
+                    ctx.fill();
+                    ctx.lineWidth = 7;
+                    ctx.strokeStyle = '#57534e';
                     ctx.stroke();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = theme.ringColor;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR - 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    // 테두리 위 기둥 장식 8개
+                    for (let i = 0; i < 8; i++) {
+                        const a = (Math.PI * 2 * i) / 8;
+                        const px = cx + Math.cos(a) * ringR;
+                        const py = cy + Math.sin(a) * ringR;
+                        ctx.fillStyle = '#78716c';
+                        ctx.fillRect(px - 4, py - 4, 8, 8);
+                        ctx.fillStyle = theme.ringColor;
+                        ctx.fillRect(px - 2, py - 2, 4, 4);
+                    }
 
                     ctx.beginPath();
-                    ctx.arc(cx, cy, TILE * 2.3 * pulse, 0, Math.PI * 2);
+                    ctx.arc(cx, cy, TILE * 2.1 * pulse, 0, Math.PI * 2);
                     ctx.setLineDash([8, 6]);
+                    ctx.lineWidth = 1.5;
                     ctx.strokeStyle = theme.ringColor;
                     ctx.stroke();
                     ctx.restore();

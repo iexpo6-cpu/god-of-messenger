@@ -4,6 +4,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MILITARY_RANK_ORDER } from '../constants';
 import { generateName } from '../utils';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import { REGIONAL_MERCENARY_GROUPS, DEFAULT_MERCENARY_GROUPS } from '../worldguild.ts';
 import {
     getCachedCityAssetImage,
@@ -1027,13 +1028,16 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     }
                 }
 
-                // Carpet paths
-                ctx.fillStyle = kind === 'Mercenary' ? 'rgba(220, 38, 38, 0.22)' : 'rgba(56, 189, 248, 0.18)';
-                if (subRoom) {
-                    ctx.fillRect(7.5 * CITY_TILE_SIZE, 4 * CITY_TILE_SIZE, 3 * CITY_TILE_SIZE, 7 * CITY_TILE_SIZE);
-                } else {
-                    ctx.fillRect(10 * CITY_TILE_SIZE, 4 * CITY_TILE_SIZE, 4 * CITY_TILE_SIZE, 11 * CITY_TILE_SIZE);
-                    ctx.fillRect(4 * CITY_TILE_SIZE, 7.5 * CITY_TILE_SIZE, 16 * CITY_TILE_SIZE, 2 * CITY_TILE_SIZE);
+                // Carpet paths (테두리·무늬가 있는 카펫)
+                {
+                    const T = CITY_TILE_SIZE;
+                    const rugRects = subRoom
+                        ? [{ x: 7.5 * T, y: 4 * T, w: 3 * T, h: 7 * T }]
+                        : [
+                              { x: 10 * T, y: 4 * T, w: 4 * T, h: 11 * T },
+                              { x: 4 * T, y: 7.5 * T, w: 16 * T, h: 2 * T }
+                          ];
+                    drawRugUnion(ctx, rugRects, kind === 'Mercenary' ? RUG_PALETTES.crimson : RUG_PALETTES.navy, T);
                 }
 
                 // Props

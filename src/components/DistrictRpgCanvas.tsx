@@ -5,6 +5,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import { SHOP_INVENTORY, NATION_SPECIFIC_ITEMS, getCityScroll } from '../ItemData';
 import {
     getCachedCityAssetImage,
@@ -1556,7 +1557,13 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             }
                             const isRoyalCarpet = isRoyal && c >= 9 && c <= 12 && r >= 4;
                             if (isRoyalCarpet && royalCarpetImg?.complete && royalCarpetImg.naturalWidth > 0) {
-                                ctx.drawImage(royalCarpetImg, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
+                                // 카펫 타일은 한 줄짜리 러너 디자인 → 4칸에 하나로 늘려 그려 줄무늬를 없앰
+                                if (c === 9) ctx.drawImage(royalCarpetImg, x, y, CITY_TILE_SIZE * 4, CITY_TILE_SIZE);
+                            } else if (isRoyal && isAsiaCulture && floorTileImg?.complete && floorTileImg.naturalWidth > 0) {
+                                // 아시아 왕궁 바닥 타일은 테두리 액자가 있어 반복하면 격자가 됨 → 가운데 나무판만 잘라 씀
+                                const s = floorTileImg.naturalWidth;
+                                const m = Math.round(s * 0.19);
+                                ctx.drawImage(floorTileImg, m, m, s - m * 2, s - m * 2, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                             } else if (floorTileImg?.complete && floorTileImg.naturalWidth > 0) {
                                 ctx.drawImage(floorTileImg, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                             } else {
@@ -1577,8 +1584,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
                     // Carpet runner to exit (non-royal)
                     if (!isRoyal) {
-                        ctx.fillStyle = activeBuilding?.accentColor ? `${activeBuilding.accentColor}33` : 'rgba(251, 191, 36, 0.2)';
-                        ctx.fillRect(7.5 * CITY_TILE_SIZE, 5 * CITY_TILE_SIZE, 3 * CITY_TILE_SIZE, 6 * CITY_TILE_SIZE);
+                        drawRugUnion(
+                            ctx,
+                            [{ x: 7.5 * CITY_TILE_SIZE, y: 5 * CITY_TILE_SIZE, w: 3 * CITY_TILE_SIZE, h: 6 * CITY_TILE_SIZE }],
+                            activeBuildingId === 'auction_house' || activeBuildingId === 'prophet_savas' ? RUG_PALETTES.navy : RUG_PALETTES.crimson,
+                            CITY_TILE_SIZE
+                        );
                     }
 
                     // Themed Interior Decorations & Props (d1/d2 PNGs with fallback)
@@ -1634,11 +1645,26 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                             : 'interior_shop_counter';
                     if (isRoyal) {
                         // Raised Royal Dais
-                        ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-                        ctx.fillRect(8 * ts, 1.8 * ts, 6 * ts, 2.8 * ts);
-                        ctx.strokeStyle = '#fbbf24';
+                        // 불투명 돌 단상 + 앞쪽 계단 2단
+                        const dx = 8 * ts;
+                        const dy = 1.8 * ts;
+                        const dw = 6 * ts;
+                        const dh = 2.8 * ts;
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                        ctx.fillRect(dx + 3, dy + 5, dw, dh);
+                        ctx.fillStyle = '#6b5a45';
+                        ctx.fillRect(dx, dy, dw, dh);
+                        ctx.fillStyle = '#8a7558';
+                        ctx.fillRect(dx + 5, dy + 5, dw - 10, dh - 18);
+                        ctx.fillStyle = '#4a3b2b';
+                        ctx.fillRect(dx, dy + dh - 13, dw, 4);
+                        ctx.fillStyle = '#a08a6a';
+                        ctx.fillRect(dx + 6, dy + dh - 9, dw - 12, 5);
+                        ctx.fillStyle = '#4a3b2b';
+                        ctx.fillRect(dx + 6, dy + dh - 4, dw - 12, 4);
+                        ctx.strokeStyle = '#d4a017';
                         ctx.lineWidth = 2;
-                        ctx.strokeRect(8 * ts, 1.8 * ts, 6 * ts, 2.8 * ts);
+                        ctx.strokeRect(dx + 1, dy + 1, dw - 2, dh - 2);
                         drawPropSprite(centerPropKey, 9.2, 1.4, 3.6, 2.8, '#78350f', '#fbbf24', '👑');
                     } else {
                         drawPropSprite(centerPropKey, 7.2, 3.6, 3.6, 1.8, '#451a03', activeBuilding?.accentColor || '#f59e0b', activeBuilding?.icon || '🏪');

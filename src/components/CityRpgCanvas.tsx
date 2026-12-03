@@ -1054,8 +1054,9 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 ctx.fillStyle = '#090d16';
                 ctx.fillRect(0, 0, viewW, viewH);
 
-                const camX = cameraRef.current.x;
-                const camY = cameraRef.current.y;
+                // 정수 픽셀로 맞춰야 타일 사이에 가는 틈(격자선)이 생기지 않는다
+                const camX = Math.round(cameraRef.current.x);
+                const camY = Math.round(cameraRef.current.y);
                 const pal = mapData.palette;
                 const ts = CITY_TILE_SIZE;
                 const groundTex = getGroundTileTextures(mapData.cultureKey, pal);

@@ -97,7 +97,7 @@ const HUB_THEMES: Record<
             { id: 'elf_audience', name: '세계수 장로원', tx: 14, ty: 3, w: 6, h: 4, doorTx: 17, doorTy: 8, accent: '#34d399', iconLabel: '🌿', spriteKind: 'special_elf', tab: 'audience' },
             { id: 'elf_recruits', name: '숲의 정찰대 병영', tx: 4, ty: 8, w: 5, h: 4, doorTx: 6, doorTy: 13, accent: '#2dd4bf', iconLabel: '🏹', spriteKind: 'house', tab: 'recruits' },
             { id: 'elf_shop', name: '정령 비약 상점', tx: 25, ty: 8, w: 5, h: 4, doorTx: 27, doorTy: 13, accent: '#a7f3d0', iconLabel: '🧪', spriteKind: 'shop', tab: 'shop' },
-            { id: 'elf_skills', name: '고대 세계수 비기 전당', tx: 14, ty: 15, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#fde047', iconLabel: '✨', spriteKind: 'landmark', tab: 'skills' }
+            { id: 'elf_skills', name: '고대 세계수 비기 전당', tx: 14, ty: 16, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#fde047', iconLabel: '✨', spriteKind: 'landmark', tab: 'skills' }
         ],
         npcs: [
             { id: 'elf_elder', name: '대장로 에아렌딜', role: '세계수 장로원 수장', tx: 17, ty: 9, gender: 'male', dialogue: '세계수의 숨결이 그대와 함께하길. 알현 및 임무를 확인하시겠소?', tab: 'audience' },
@@ -115,7 +115,7 @@ const HUB_THEMES: Record<
             { id: 'beast_audience', name: '대투기장 · 대족장 전당', tx: 14, ty: 3, w: 6, h: 4, doorTx: 17, doorTy: 8, accent: '#fb923c', iconLabel: '🦁', spriteKind: 'special_beast', tab: 'audience' },
             { id: 'beast_recruits', name: '투사 훈련소', tx: 4, ty: 8, w: 5, h: 4, doorTx: 6, doorTy: 13, accent: '#f59e0b', iconLabel: '🪓', spriteKind: 'house', tab: 'recruits' },
             { id: 'beast_shop', name: '야수의 대장간', tx: 25, ty: 8, w: 5, h: 4, doorTx: 27, doorTy: 13, accent: '#ef4444', iconLabel: '⚒️', spriteKind: 'shop', tab: 'shop' },
-            { id: 'beast_skills', name: '야성 비기 연무장', tx: 14, ty: 15, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#fde047', iconLabel: '🔥', spriteKind: 'landmark', tab: 'skills' }
+            { id: 'beast_skills', name: '야성 비기 연무장', tx: 14, ty: 16, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#fde047', iconLabel: '🔥', spriteKind: 'landmark', tab: 'skills' }
         ],
         npcs: [
             { id: 'beast_chief', name: '투왕 레오나르', role: '대족장 · 투기장 주인', tx: 17, ty: 9, gender: 'male', dialogue: '강자만이 살아남는 투기장에 온 걸 환영한다! 도전을 받아들이겠나?', tab: 'audience' },
@@ -133,7 +133,7 @@ const HUB_THEMES: Record<
             { id: 'demon_audience', name: '마족 제국 의회', tx: 14, ty: 3, w: 6, h: 4, doorTx: 17, doorTy: 8, accent: '#c084fc', iconLabel: '👑', spriteKind: 'special_demon', tab: 'audience' },
             { id: 'demon_recruits', name: '마인 계약관', tx: 4, ty: 8, w: 5, h: 4, doorTx: 6, doorTy: 13, accent: '#a855f7', iconLabel: '🦇', spriteKind: 'house', tab: 'recruits' },
             { id: 'demon_shop', name: '심연 암시장', tx: 25, ty: 8, w: 5, h: 4, doorTx: 27, doorTy: 13, accent: '#ec4899', iconLabel: '💀', spriteKind: 'shop', tab: 'shop' },
-            { id: 'demon_slaves', name: '어둠의 노예 시장', tx: 14, ty: 15, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#f43f5e', iconLabel: '⛓️', spriteKind: 'landmark', tab: 'slaves' }
+            { id: 'demon_slaves', name: '어둠의 노예 시장', tx: 14, ty: 16, w: 6, h: 4, doorTx: 17, doorTy: 20, accent: '#f43f5e', iconLabel: '⛓️', spriteKind: 'landmark', tab: 'slaves' }
         ],
         npcs: [
             { id: 'demon_lord', name: '제국 의장 벨제불', role: '마족 의회 수장', tx: 17, ty: 9, gender: 'male', dialogue: '네크로디움의 계약은 절대적이다. 의회의 임무를 수락하겠느냐?', tab: 'audience' },
@@ -415,8 +415,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         setNearbyNpc(nearN);
                     }
 
-                    const camX = Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2));
-                    const camY = Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2));
+                    const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
+                    const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
@@ -437,7 +437,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                             const x = tx * TILE;
                             const y = ty * TILE;
                             const isBorder = tx < 2 || tx >= COLS - 2 || ty < 2 || ty >= ROWS - 2;
-                            const isPlaza = Math.hypot(tx - 17, ty - 12) < 4;
+                            // 남쪽 건물(ty 16~)과 겹치지 않도록 반지름 3.2
+                            const isPlaza = Math.hypot(tx - 17, ty - 12) < 3.2;
                             const isRoad = (tx >= 16 && tx <= 18 && ty >= 7 && ty <= 20) || (ty >= 12 && ty <= 13 && tx >= 6 && tx <= 28);
 
                             if (isBorder) {
@@ -568,8 +569,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
         const p = playerRef.current;
-        const camX = Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2));
-        const camY = Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2));
+        const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
+        const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
         const wx = e.clientX - rect.left + camX;
         const wy = e.clientY - rect.top + camY;
 

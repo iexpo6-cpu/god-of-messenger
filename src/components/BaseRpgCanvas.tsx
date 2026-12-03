@@ -1812,6 +1812,48 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                                 octx.drawImage(royalImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
                                             } else if (floorId === 'water' && hasWater && waterImg) {
                                                 octx.drawImage(waterImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                            } else if (floorId === 'dirt_road' && fDef) {
+                                                // 흙길: 체크무늬 대신 단색 + 자갈 점 + 잔디와 맞닿는 가장자리는 둥글게
+                                                const T = BASE_TILE_SIZE;
+                                                const isPath = (cc: number, rr: number) => {
+                                                    const f = m.floorOverrides[`${cc},${rr}`];
+                                                    return Boolean(f && f !== 'default' && f !== 'water' && f !== 'flower_field');
+                                                };
+                                                const up = isPath(c, r - 1);
+                                                const down = isPath(c, r + 1);
+                                                const left = isPath(c - 1, r);
+                                                const right = isPath(c + 1, r);
+                                                const inset = 5;
+                                                const rx = x + (left ? 0 : inset);
+                                                const ry = y + (up ? 0 : inset);
+                                                const rw = T - (left ? 0 : inset) - (right ? 0 : inset);
+                                                const rh = T - (up ? 0 : inset) - (down ? 0 : inset);
+                                                octx.fillStyle = fDef.accentColor;
+                                                octx.beginPath();
+                                                if (typeof octx.roundRect === 'function') {
+                                                    octx.roundRect(rx, ry, rw, rh, [
+                                                        !up && !left ? 10 : 0,
+                                                        !up && !right ? 10 : 0,
+                                                        !down && !right ? 10 : 0,
+                                                        !down && !left ? 10 : 0
+                                                    ]);
+                                                } else {
+                                                    octx.rect(rx, ry, rw, rh);
+                                                }
+                                                octx.fill();
+                                                octx.fillStyle = fDef.color;
+                                                octx.fillRect(rx + (left ? 0 : 2), ry + (up ? 0 : 2), rw - (left ? 0 : 2) - (right ? 0 : 2), rh - (up ? 0 : 2) - (down ? 0 : 2));
+                                                let seed = (c * 73856093) ^ (r * 19349663);
+                                                const rnd = () => {
+                                                    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                                                    return seed / 0x7fffffff;
+                                                };
+                                                for (let i = 0; i < 6; i++) {
+                                                    const px = rx + 3 + rnd() * Math.max(1, rw - 8);
+                                                    const py = ry + 3 + rnd() * Math.max(1, rh - 8);
+                                                    octx.fillStyle = i % 2 === 0 ? 'rgba(80, 60, 35, 0.45)' : 'rgba(210, 185, 140, 0.45)';
+                                                    octx.fillRect(px, py, 3, 2);
+                                                }
                                             } else if (fDef) {
                                                 octx.fillStyle = (r + c) % 2 === 0 ? fDef.color : fDef.accentColor;
                                                 octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
@@ -1842,8 +1884,29 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                         }
 
                                         if (isGate) {
-                                            octx.fillStyle = 'rgba(251, 191, 36, 0.35)';
-                                            octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                            // 정문 문턱: 반투명 노란 칸 대신 돌 문턱 + 양쪽 문기둥
+                                            const T = BASE_TILE_SIZE;
+                                            if (hasRoad && roadImg) {
+                                                octx.drawImage(roadImg, x, y, T, T);
+                                            } else {
+                                                octx.fillStyle = '#6b6357';
+                                                octx.fillRect(x, y, T, T);
+                                            }
+                                            octx.fillStyle = '#4b4338';
+                                            octx.fillRect(x, y + T - 8, T, 8);
+                                            octx.fillStyle = '#a8a092';
+                                            octx.fillRect(x, y + T - 10, T, 2);
+                                            const isFirst = c === m.exitGate.x;
+                                            const isLast = c === m.exitGate.x + m.exitGate.w - 1;
+                                            if (isFirst || isLast) {
+                                                const px = isFirst ? x : x + T - 9;
+                                                octx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                                                octx.fillRect(px + 2, y + 2, 9, T - 2);
+                                                octx.fillStyle = '#57534e';
+                                                octx.fillRect(px, y, 9, T);
+                                                octx.fillStyle = '#d4a017';
+                                                octx.fillRect(px, y, 9, 3);
+                                            }
                                         }
                                     }
                                 }

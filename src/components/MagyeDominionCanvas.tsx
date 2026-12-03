@@ -767,8 +767,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         setNearbyNpc(nearN);
                     }
 
-                    const camX = Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2));
-                    const camY = Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2));
+                    const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
+                    const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
@@ -791,8 +791,11 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             const x = tx * TILE;
                             const y = ty * TILE;
                             const isBorder = tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3;
-                            const isRoyal = tx >= 68 && tx <= 72 && ty >= 34 && ty <= 104;
+                            // 중앙 대로: 가운데 한 줄만 카펫, 양옆은 돌길 (카펫 타일을 5줄 이어 깔면 줄무늬처럼 보임)
+                            const isAvenue = tx >= 68 && tx <= 72 && ty >= 34 && ty <= 104;
+                            const isRoyal = isAvenue && tx === 70;
                             const isCrossRoad =
+                                isAvenue ||
                                 (ty >= 36 && ty <= 40 && tx >= 32 && tx <= 108) ||
                                 (ty >= 72 && ty <= 76 && tx >= 34 && tx <= 106) ||
                                 (ty >= 90 && ty <= 94 && tx >= 46 && tx <= 94);
@@ -1002,8 +1005,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
         const p = playerRef.current;
-        const camX = Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2));
-        const camY = Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2));
+        const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
+        const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
         const wx = e.clientX - rect.left + camX;
         const wy = e.clientY - rect.top + camY;
 
@@ -1065,6 +1068,19 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     <DoorOpen size={14} /> 지배지 밖으로
                 </button>
                 </div>
+                {/* 좌측 빠른 워프 바 (상태창·헤더 아래에 이어 붙여 겹치지 않게) */}
+                <div className="flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pointer-events-auto w-fit pr-1">
+                    {MAGYE_BUILDINGS.map(b => (
+                        <button
+                            key={b.id}
+                            onClick={() => warpToZone(b)}
+                            className="bg-zinc-950/85 hover:bg-red-950/80 border border-red-500/35 hover:border-red-400 text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-red-100 shadow flex items-center gap-1.5 transition-all"
+                        >
+                            <span>{b.iconLabel}</span>
+                            <span className="truncate max-w-[140px]">{b.name}</span>
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* 우상단 미니맵 */}
@@ -1074,20 +1090,6 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     <Compass size={11} />
                 </div>
                 <canvas ref={minimapRef} width={168} height={132} className="rounded border border-zinc-800 block" />
-            </div>
-
-            {/* 좌측 빠른 워프 바 */}
-            <div className="absolute left-3 top-20 z-20 flex flex-col gap-1.5 max-h-[65vh] overflow-y-auto">
-                {MAGYE_BUILDINGS.map(b => (
-                    <button
-                        key={b.id}
-                        onClick={() => warpToZone(b)}
-                        className="bg-zinc-950/85 hover:bg-red-950/80 border border-red-500/35 hover:border-red-400 text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-red-100 shadow flex items-center gap-1.5 transition-all"
-                    >
-                        <span>{b.iconLabel}</span>
-                        <span className="truncate max-w-[140px]">{b.name}</span>
-                    </button>
-                ))}
             </div>
 
             {/* 하단 상호작용 프롬프트 */}
