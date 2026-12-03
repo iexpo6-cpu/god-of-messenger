@@ -26,8 +26,10 @@ import {
 import {
     computeOverlandRoute,
     getWalkMinutesBetweenCities,
+    OVERLAND_NATION_EDGES,
     OverlandWaypoint
 } from '../../services/travelCalculationService';
+import { getNationRegionAndPos } from './StrategicMapCanvas';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -284,9 +286,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             };
         });
 
-        // Add 1 neighboring nation border gate if space remains
+        // Add 1 neighboring nation border gate if space remains (목적지 안내 모드 전용 — 자유 탐험은 사방 국경 관문 사용)
         const regionNations = Object.keys(WORLD_GEOGRAPHY[region] || {}).filter(n => n !== nation);
-        if (regionNations.length > 0 && portals.length < slots.length) {
+        if (targetDestination && regionNations.length > 0 && portals.length < slots.length) {
             const nextNation = regionNations[0];
             const cap = WORLD_GEOGRAPHY[region][nextNation]?.capital || WORLD_GEOGRAPHY[region][nextNation]?.cities?.[0];
             if (cap) {
@@ -308,7 +310,47 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             }
         }
         return portals;
-    }, [region, nation, curCity, character]);
+    }, [region, nation, curCity, character, targetDestination]);
+
+    // 자유 도보 탐험(목적지 없음): 인접 국가마다 실제 방향 쪽 가장자리에 국경 관문을 둔다.
+    const borderGates = useMemo(() => {
+        if (targetDestination) return [] as Array<OverlandWaypoint & { tx: number; ty: number; enterTx: number; enterTy: number }>;
+        const neighbors = (OVERLAND_NATION_EDGES[nation] || []).filter(n => {
+            const reg = getNationRegionAndPos(n).region;
+            return Boolean(WORLD_GEOGRAPHY[reg]?.[n]);
+        });
+        const here = getNationRegionAndPos(nation);
+        const sideSlots: Record<'E' | 'W' | 'N' | 'S', number[]> = {
+            E: [10.5, 5.5, 15.5, 3.5, 18.5],
+            W: [10.5, 5.5, 15.5, 3.5, 18.5],
+            N: [16.5, 10.5, 22.5, 5.5, 27.5],
+            S: [16.5, 10.5, 22.5, 5.5, 27.5]
+        };
+        const used: Record<'E' | 'W' | 'N' | 'S', number> = { E: 0, W: 0, N: 0, S: 0 };
+        const order: Array<'E' | 'W' | 'N' | 'S'> = ['E', 'W', 'N', 'S'];
+        return neighbors.map(n => {
+            const there = getNationRegionAndPos(n);
+            const dx = there.x - here.x;
+            const dy = there.y - here.y;
+            let side: 'E' | 'W' | 'N' | 'S' = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : dy >= 0 ? 'S' : 'N';
+            // 한쪽 변이 꽉 차면 남은 변으로
+            if (used[side] >= sideSlots[side].length) side = order.find(s => used[s] < sideSlots[s].length) || side;
+            const along = sideSlots[side][used[side] % sideSlots[side].length];
+            used[side] += 1;
+            const geo = WORLD_GEOGRAPHY[there.region]?.[n];
+            const city = geo?.capital || geo?.cities?.[0] || n;
+            const pos =
+                side === 'E'
+                    ? { tx: COLS - 2.5, ty: along, enterTx: 5, enterTy: along }
+                    : side === 'W'
+                        ? { tx: 2.5, ty: along, enterTx: COLS - 5, enterTy: along }
+                        : side === 'N'
+                            ? { tx: along, ty: 2.5, enterTx: along, enterTy: ROWS - 5 }
+                            : { tx: along, ty: ROWS - 2.5, enterTx: along, enterTy: 5 };
+            // 도착 지점은 되돌아가는 관문과 겹치지 않게 가장자리에서 조금 안쪽
+            return { region: there.region, nation: n, city, ...pos };
+        });
+    }, [targetDestination, nation]);
 
     const fieldProps = useMemo<OverlandPropNode[]>(() => {
         const tk = huntStyle.treeKind;
@@ -493,6 +535,26 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
+        // 0-1. 자유 탐험 국경 관문 → 인접 국가 필드로 넘어감
+        for (const g of borderGates) {
+            if (Math.hypot(g.tx * CITY_TILE_SIZE - p.x, g.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.7) {
+                const walkInfo = getWalkMinutesBetweenCities(
+                    { region, nation, city: curCity },
+                    { region: g.region, nation: g.nation, city: g.city },
+                    character
+                );
+                onStepWaypoint?.({ region: g.region, nation: g.nation, city: g.city }, walkInfo.days, walkInfo.totalMinutes);
+                setActiveRegion(g.region);
+                setActiveNation(g.nation);
+                playerRef.current.x = g.enterTx * CITY_TILE_SIZE;
+                playerRef.current.y = g.enterTy * CITY_TILE_SIZE;
+                playerRef.current.targetX = null;
+                playerRef.current.targetY = null;
+                graceRef.current = Date.now() + 1400;
+                showToast(`🚩 국경을 넘어 ${g.nation} 필드에 들어섰습니다!`);
+                return;
+            }
+        }
         for (const cp of cityPortals) {
             const cx = (cp.tx + 0.5) * CITY_TILE_SIZE;
             const cy = (cp.ty + 0.5) * CITY_TILE_SIZE;
@@ -605,7 +667,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
-    }, [cityPortals, merchantPos, onArriveCity, onApplyExploreDelta, character.level]);
+    }, [cityPortals, borderGates, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -746,6 +808,12 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                             label: `🌀 다음 경유지: ${nextWaypoint.nation} (${nextWaypoint.city} 방면) [Space]`,
                             kind: 'waypoint'
                         };
+                    }
+                }
+                if (!found) for (const g of borderGates) {
+                    if (Math.hypot(g.tx * CITY_TILE_SIZE - p.x, g.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.7) {
+                        found = { label: `🚩 국경 넘기: ${g.nation} 필드로 [Space]`, kind: 'waypoint' };
+                        break;
                     }
                 }
                 if (!found) for (const cp of cityPortals) {
@@ -1063,6 +1131,40 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.fillText(wLabel, wx, wy - 35);
                 }
 
+                // 자유 탐험 국경 관문 (인접 국가 방향)
+                borderGates.forEach(g => {
+                    const gx = g.tx * ts;
+                    const gy = g.ty * ts;
+                    const pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
+                    ctx.fillStyle = `rgba(245, 158, 11, ${0.24 * pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 24, 0, Math.PI * 2);
+                    ctx.fill();
+                    const gImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('overland_obj_portal'));
+                    if (gImg && gImg.complete && gImg.naturalWidth > 0) {
+                        const scale = Math.min(48 / gImg.naturalWidth, 48 / gImg.naturalHeight);
+                        ctx.drawImage(gImg, gx - (gImg.naturalWidth * scale) / 2, gy - (gImg.naturalHeight * scale) / 2, gImg.naturalWidth * scale, gImg.naturalHeight * scale);
+                    } else {
+                        ctx.font = '18px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🚩', gx, gy + 6);
+                    }
+                    const gLabel = `🚩 ${g.nation}`;
+                    ctx.font = 'bold 10px sans-serif';
+                    const gw = ctx.measureText(gLabel).width + 14;
+                    const labelY = g.ty < 4 ? gy + 26 : gy - 44;
+                    ctx.fillStyle = 'rgba(69, 26, 3, 0.94)';
+                    ctx.beginPath();
+                    ctx.roundRect(gx - gw / 2, labelY, gw, 18, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(gLabel, gx, labelY + 13);
+                });
+
                 // Player (3x4 RPG Spritesheet Slicing matching CityRpgCanvas)
                 const pImg = getCachedRpgSpriteImage(playerSpriteUrl);
                 const drawSize = 46;
@@ -1120,7 +1222,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
+    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
 
     const supplyCost = Math.max(150, character.level * 25);
 
