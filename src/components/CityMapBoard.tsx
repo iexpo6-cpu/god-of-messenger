@@ -21,6 +21,8 @@ import RegionalAdminCanvas from './RegionalAdminCanvas';
 import TempleRpgCanvas from './TempleRpgCanvas';
 import MagyeDominionCanvas from './MagyeDominionCanvas';
 import RaceHubCanvas, { RaceHubKind } from './RaceHubCanvas';
+import TiledMapCanvas from './TiledMapCanvas';
+import { getTiledEntrancesFor, TILED_MAPS, TiledEntranceHost, TiledMapEntrance } from '../data/tiledMaps';
 import FacilityClosedModal from './FacilityClosedModal';
 import { getFacilityOperatingState } from '../services/facilityOperatingService';
 import { 
@@ -112,6 +114,31 @@ const CityMapBoard: React.FC<Props> = ({
             return false;
         }
     });
+    // Tiled로 그린 맵 (새 장소). returnTo가 있으면 나올 때 그 입구 앞에 다시 선다
+    const [tiledSession, setTiledSession] = useState<{
+        mapId: string;
+        spawn?: string;
+        returnTo?: { host: TiledEntranceHost; tx: number; ty: number };
+    } | null>(null);
+    const [outskirtsReturnTile, setOutskirtsReturnTile] = useState<{ tx: number; ty: number } | null>(null);
+    const [isMapFading, setIsMapFading] = useState(false);
+    const fadeTransition = (apply: () => void) => {
+        setIsMapFading(true);
+        window.setTimeout(() => {
+            apply();
+            window.setTimeout(() => setIsMapFading(false), 60);
+        }, 280);
+    };
+    const enterTiledMap = (entrance: TiledMapEntrance) => {
+        fadeTransition(() => {
+            setOutskirtsReturnTile(null);
+            setTiledSession({
+                mapId: entrance.mapId,
+                spawn: entrance.spawn,
+                returnTo: { host: entrance.host, tx: entrance.tx, ty: entrance.ty }
+            });
+        });
+    };
     const [closedFacilityType, setClosedFacilityType] = useState<'Mercenary' | 'Military' | null>(null);
     const [royalCourtDenied, setRoyalCourtDenied] = useState<{ rep: number; merit: number } | null>(null);
     const mapViewMode = 'rpg' as const;
@@ -126,6 +153,8 @@ const CityMapBoard: React.FC<Props> = ({
         setActiveCompoundCanvas(null);
         setIsSchoolCanvasOpen(false);
         setIsOutskirtsCanvasOpen(false);
+        setTiledSession(null);
+        setOutskirtsReturnTile(null);
         try {
             sessionStorage.removeItem('shinryoku_outskirts_resume');
             sessionStorage.removeItem('shinryoku_school_resume');
@@ -862,7 +891,31 @@ const CityMapBoard: React.FC<Props> = ({
                 </div>
             ) : mapViewMode === 'rpg' || activeDistrictCanvas || activeCompoundCanvas || isOutskirtsCanvasOpen || isSchoolCanvasOpen ? (
                 <div className="z-10 flex-1 flex flex-col w-full h-full relative">
-                    {isSchoolCanvasOpen ? (
+                    {tiledSession ? (
+                        <TiledMapCanvas
+                            key={`${loc.city}|${tiledSession.mapId}|${tiledSession.spawn || ''}`}
+                            character={character}
+                            region={loc.region}
+                            nation={loc.nation}
+                            city={loc.city}
+                            mapId={tiledSession.mapId}
+                            spawn={tiledSession.spawn}
+                            onUpdateCharacter={onUpdateCharacter}
+                            onAction={onAction}
+                            onReturn={() => {
+                                // TiledMapCanvas가 이미 화면을 어둡게 한 상태 → 바꾼 뒤 밝힌다
+                                setIsMapFading(true);
+                                const back = tiledSession.returnTo;
+                                setTiledSession(null);
+                                if (back?.host === 'outskirts_hub') {
+                                    // 입구 바로 아래에 서서 돌아온다 (곧바로 다시 들어가지 않도록)
+                                    setOutskirtsReturnTile({ tx: back.tx, ty: back.ty + 1.3 });
+                                    setIsOutskirtsCanvasOpen(true);
+                                }
+                                window.setTimeout(() => setIsMapFading(false), 60);
+                            }}
+                        />
+                    ) : isSchoolCanvasOpen ? (
                         <SchoolCampusCanvas
                             character={character}
                             region={loc.region}
@@ -893,6 +946,9 @@ const CityMapBoard: React.FC<Props> = ({
                             }}
                             onStartBattle={onStartBattle}
                             pauseEncounters={pauseEncounters}
+                            tiledEntrances={getTiledEntrancesFor('outskirts_hub', loc.city)}
+                            onEnterTiledMap={enterTiledMap}
+                            initialPlayerTile={outskirtsReturnTile}
                             onEnterField={(bandId, minLvl, maxLvl) => {
                                 setIsOutskirtsCanvasOpen(false);
                                 const targetLevel = Math.floor(Math.random() * (maxLvl - minLvl + 1)) + minLvl;
@@ -1014,6 +1070,26 @@ const CityMapBoard: React.FC<Props> = ({
                             <span className="text-amber-200 font-black text-sm tracking-widest animate-pulse">
                                 🏰 기지 구역으로 이동 중...
                             </span>
+                        </div>
+                    )}
+                    {/* 맵 전환 페이드 (Tiled 맵 출입) */}
+                    <div
+                        className="absolute inset-0 z-[70] bg-black pointer-events-none transition-opacity duration-300 ease-in-out"
+                        style={{ opacity: isMapFading ? 1 : 0 }}
+                    />
+                    {/* 개발용: Tiled 맵 바로 들어가기 (npm run dev에서만 보임) */}
+                    {Boolean((import.meta as any).env?.DEV) && !tiledSession && TILED_MAPS.length > 0 && (
+                        <div className="absolute bottom-2 right-2 z-[65] flex flex-col items-end gap-1">
+                            {TILED_MAPS.map(m => (
+                                <button
+                                    key={m.id}
+                                    type="button"
+                                    onClick={() => fadeTransition(() => setTiledSession({ mapId: m.id }))}
+                                    className="px-2 py-1 rounded-lg bg-fuchsia-900/90 hover:bg-fuchsia-800 border border-fuchsia-400/60 text-[10px] font-bold text-fuchsia-100 shadow-lg"
+                                >
+                                    🛠 Tiled: {m.name}
+                                </button>
+                            ))}
                         </div>
                     )}
                 </div>

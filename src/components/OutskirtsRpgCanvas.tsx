@@ -31,6 +31,7 @@ import {
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
+import { TiledMapEntrance } from '../data/tiledMaps';
 
 interface OutskirtsRpgCanvasProps {
     character: Character;
@@ -41,6 +42,11 @@ interface OutskirtsRpgCanvasProps {
     onEnterField: (bandId: string, minLvl: number, maxLvl: number) => void;
     onStartBattle?: (enemies: Enemy[], battleType: string, sourceId?: string) => void;
     pauseEncounters?: boolean;
+    /** 허브에 놓을 Tiled 맵 입구 */
+    tiledEntrances?: TiledMapEntrance[];
+    onEnterTiledMap?: (entrance: TiledMapEntrance) => void;
+    /** 처음 설 위치 (칸 단위, Tiled 맵에서 돌아올 때) */
+    initialPlayerTile?: { tx: number; ty: number } | null;
 }
 
 interface PlacedHuntZone {
@@ -194,8 +200,23 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     onExitToCity,
     onEnterField,
     onStartBattle,
-    pauseEncounters = false
+    pauseEncounters = false,
+    tiledEntrances,
+    onEnterTiledMap,
+    initialPlayerTile
 }) => {
+    const tiledEntrancesRef = useRef<TiledMapEntrance[]>(tiledEntrances || []);
+    tiledEntrancesRef.current = tiledEntrances || [];
+    const onEnterTiledMapRef = useRef(onEnterTiledMap);
+    onEnterTiledMapRef.current = onEnterTiledMap;
+    // 입구에서 시작했으면 한 번 벗어난 뒤에야 다시 들어가진다
+    const tiledEntranceArmedRef = useRef<boolean>(!initialPlayerTile);
+    const findNearTiledEntrance = (px: number, py: number, range: number): TiledMapEntrance | null => {
+        for (const en of tiledEntrancesRef.current) {
+            if (Math.hypot(en.tx * CITY_TILE_SIZE - px, en.ty * CITY_TILE_SIZE - py) <= range) return en;
+        }
+        return null;
+    };
     const pauseEncountersRef = useRef(pauseEncounters);
     useEffect(() => {
         const wasPaused = pauseEncountersRef.current;
@@ -491,8 +512,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     }, []);
 
     const playerRef = useRef({
-        x: 11.5 * CITY_TILE_SIZE,
-        y: 13.5 * CITY_TILE_SIZE,
+        x: (initialPlayerTile?.tx ?? 11.5) * CITY_TILE_SIZE,
+        y: (initialPlayerTile?.ty ?? 13.5) * CITY_TILE_SIZE,
         dir: 'up' as SpriteDirection,
         moving: false,
         walkFrame: 1,
@@ -609,6 +630,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     const handleInteract = useCallback(() => {
         if (!activeZone) {
+            const en = findNearTiledEntrance(playerRef.current.x, playerRef.current.y, CITY_TILE_SIZE * 1.6);
+            if (en && onEnterTiledMapRef.current) {
+                onEnterTiledMapRef.current(en);
+                return;
+            }
             const z = findNearestZone();
             if (z) setSelectedZone(z);
             return;
@@ -664,6 +690,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
 
         if (!activeZone) {
+            const clickedEntrance = findNearTiledEntrance(wx, wy, 30);
+            if (clickedEntrance && onEnterTiledMapRef.current) {
+                const p = playerRef.current;
+                if (Math.hypot(clickedEntrance.tx * CITY_TILE_SIZE - p.x, clickedEntrance.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 2.2) {
+                    onEnterTiledMapRef.current(clickedEntrance);
+                    return;
+                }
+            }
             for (const z of zones) {
                 const zx = (z.tx + 0.5) * CITY_TILE_SIZE;
                 const zy = (z.ty + 0.5) * CITY_TILE_SIZE;
@@ -869,11 +903,28 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     setNearbyLabel(null);
                 }
             } else {
+                // Tiled 맵 입구: 밟으면 들어간다 (입구에서 시작했으면 한 번 벗어난 뒤부터)
+                if (onEnterTiledMapRef.current && tiledEntrancesRef.current.length > 0) {
+                    const stepOn = findNearTiledEntrance(p.x, p.y, CITY_TILE_SIZE * 0.55);
+                    if (stepOn && tiledEntranceArmedRef.current) {
+                        tiledEntranceArmedRef.current = false;
+                        onEnterTiledMapRef.current(stepOn);
+                    } else if (!findNearTiledEntrance(p.x, p.y, CITY_TILE_SIZE * 0.9)) {
+                        tiledEntranceArmedRef.current = true;
+                    }
+                }
                 labelTick += dt;
                 if (labelTick >= 0.2) {
                     labelTick = 0;
+                    const nearEntrance = findNearTiledEntrance(p.x, p.y, CITY_TILE_SIZE * 1.6);
                     const near = findNearestZone();
-                    setNearbyLabel(near ? `${near.zone.name} 입장 (Lv.${near.zone.levelRange[0]}~${near.zone.levelRange[1]})` : null);
+                    setNearbyLabel(
+                        nearEntrance
+                            ? `${nearEntrance.label} 들어가기`
+                            : near
+                                ? `${near.zone.name} 입장 (Lv.${near.zone.levelRange[0]}~${near.zone.levelRange[1]})`
+                                : null
+                    );
                 }
             }
 
@@ -1147,6 +1198,34 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 ctx.fillRect(exitCx - 56, (rows - 1) * ts - 20, 112, 18);
                 ctx.fillStyle = '#fde047';
                 ctx.fillText(activeZone ? '🚪 사냥터 입구로' : '🚪 도시로 귀환', exitCx, (rows - 1) * ts - 7);
+
+                // Tiled 맵 입구 (허브에서만)
+                if (!activeZone) {
+                    for (const en of tiledEntrancesRef.current) {
+                        const ex = en.tx * ts;
+                        const ey = en.ty * ts;
+                        const pulse = 0.55 + 0.25 * Math.sin(Date.now() / 260);
+                        const grad = ctx.createRadialGradient(ex, ey, 2, ex, ey, ts * 0.75);
+                        grad.addColorStop(0, `rgba(125, 211, 252, ${0.85 * pulse})`);
+                        grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, ts * 0.75, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = `rgba(186, 230, 253, ${pulse})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.ellipse(ex, ey + 4, ts * 0.42, ts * 0.2, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.font = 'bold 10px sans-serif';
+                        ctx.textAlign = 'center';
+                        const lw = ctx.measureText(en.label).width + 12;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                        ctx.fillRect(ex - lw / 2, ey - ts * 0.95, lw, 15);
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.fillText(en.label, ex, ey - ts * 0.95 + 11);
+                    }
+                }
 
                 // Draw Player
                 const ax = Math.round(p.x);

@@ -1969,6 +1969,8 @@ export interface Character {
   bondSkills?: BondSkill[]; // [NEW] 인연 스킬 목록
   bondGauges?: Record<string, number>; // [NEW] 인연 게이지 (bondSkillId -> gauge %)
   money: number;
+  /** Tiled 맵에서 이미 연 보물상자 chestId 목록 */
+  openedTiledChests?: string[];
   base?: Base;
   professions?: {
     cooking?: ProfessionMastery;
