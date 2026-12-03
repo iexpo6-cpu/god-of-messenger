@@ -265,7 +265,122 @@ def build_campus(c: int, r: int, label: str) -> dict:
     return m.to_tmj({"displayName": label})
 
 
+# ---------------------------------------------------------------- 실내 (18x13)
+# 가구·NPC·문은 코드(roomContent)가 그린다. 여기서는 바닥·벽·칸막이·벽 장식·화분만.
+# 칸막이 위치는 SchoolCampusCanvas.tsx의 getInteriorPartitionType과 같아야 한다.
+
+ROOM_W, ROOM_H = 18, 13
+WALL_TOP = (25, 5)  # lpc_base 어두운 벽 윗면
+SCONCE = (26, 22)  # lpc_base 작은 벽 촛대
+
+
+def bg(x: int, y: int) -> int:
+    return LPC_BASE_FIRSTGID + y * 32 + x
+
+
+def partition(kind: str, c: int, r: int) -> str | None:
+    """getInteriorPartitionType 그대로 옮김: 'wall' | 'doorway' | None"""
+    if c <= 0 or c >= 17 or r <= 0 or r >= 12:
+        return None
+    if kind in ("classroom_hall", "dorm_hall"):
+        if c in (5, 11) and 1 <= r <= 4:
+            return "wall"
+        if r == 4:
+            return "doorway" if c in (3, 8, 9, 14) else "wall"
+        if c in (5, 11) and 6 <= r <= 9:
+            return "wall"
+        if r in (6, 9):
+            return "doorway" if c in (3, 8, 9, 14) else "wall"
+    if kind == "club_hall":
+        if c in (5, 11) and 1 <= r <= 4:
+            return "wall"
+        if r == 4:
+            return "doorway" if c in (3, 8, 9, 14) else "wall"
+        if c in (7, 10) and 6 <= r <= 9:
+            return "wall"
+        if r in (6, 9) and (c <= 7 or c >= 10):
+            return "doorway" if c in (4, 13) else "wall"
+    return None
+
+
+ROOM_STYLES = {
+    # kind: (바닥, 벽, 통로/카펫, 표시 이름)
+    "office": ("wood_floor", "wood_wall", "crimson_carpet", "교무실"),
+    "library": ("royal_marble", "royal_wall", "royal_carpet", "대도서관"),
+    "training": ("cobble_floor", "stone_wall", "slate_floor", "실전 연무장"),
+    "classroom": ("wood_floor", "wood_wall", "crimson_carpet", "과목 강의실"),
+    "classroom_hall": ("wood_floor", "wood_wall", "marble_floor", "강의동 복도"),
+    "dorm_hall": ("wood_floor", "wood_wall", "royal_marble", "기숙사 복도"),
+    "dorm_room": ("wood_floor", "wood_wall", "royal_carpet", "기숙사 방"),
+    "club_hall": ("wood_floor", "wood_wall", "cobble_floor", "동아리동 복도"),
+    "club_room": ("wood_floor", "wood_wall", "crimson_carpet", "동아리실"),
+}
+
+
+def build_room(kind: str) -> dict:
+    floor, wall, accent, label = ROOM_STYLES[kind]
+    W, H = ROOM_W, ROOM_H
+    m = new_map(W, H)
+    gate = range(W // 2 - 1, W // 2 + 2)  # 8~10
+    m.fill("ground", 0, 0, W - 1, H - 1, floor)
+
+    # 바닥 무늬 (카펫 타일은 세로 길 모양이라 가운데 2칸 세로로만 깐다. 출구 라벨 x=9.0 기준)
+    if kind in ("office", "classroom", "library", "club_room"):
+        m.fill("ground", 8, 1, 9, H - 1, accent)
+    elif kind == "dorm_room":
+        m.fill("ground", 8, 9, 9, H - 1, accent)  # 책상 앞까지
+    elif kind == "training":
+        m.fill("ground", 6, 4, 11, 8, accent)  # 대련장
+    elif kind in ("classroom_hall", "dorm_hall"):
+        m.fill("ground", 1, 5, W - 2, 5, accent)  # 가운데 복도
+        m.fill("ground", 1, 10, W - 2, H - 2, accent)  # 아래 복도
+    elif kind == "club_hall":
+        m.fill("ground", 1, 5, W - 2, 5, accent)
+        m.fill("ground", 8, 6, 9, 9, accent)  # 가운데 세로 복도
+        m.fill("ground", 1, 10, W - 2, H - 2, accent)
+    if kind.endswith("_hall"):
+        m.fill("ground", gate.start, H - 1, gate.stop - 1, H - 1, accent)  # 복도 바닥이 출구까지
+
+    # 바깥 벽: 위는 벽면, 옆·아래는 벽 윗면
+    for x in range(W):
+        m.put("decor", x, 0, wall)
+        if x not in gate:
+            m.put_gid("decor", x, H - 1, bg(*WALL_TOP))
+    for y in range(1, H):
+        m.put_gid("decor", 0, y, bg(*WALL_TOP))
+        m.put_gid("decor", W - 1, y, bg(*WALL_TOP))
+    # 바닥 윗면 타일은 충돌 속성이 없으니 collision 레이어로 막는다
+    for y in range(H):
+        for x in range(W):
+            if (x in (0, W - 1) or y in (0, H - 1)) and not (y == H - 1 and x in gate):
+                m.put("collision", x, y, "collision")
+
+    # 칸막이: 가로로 이어진 칸은 벽면, 세로로만 이어진 칸은 벽 윗면
+    for y in range(H):
+        for x in range(W):
+            if partition(kind, x, y) != "wall":
+                continue
+            horiz = partition(kind, x - 1, y) == "wall" or partition(kind, x + 1, y) == "wall"
+            if horiz:
+                m.put("decor", x, y, wall)
+            else:
+                m.put_gid("decor", x, y, bg(*WALL_TOP))
+            m.put("collision", x, y, "collision")
+
+    # 위쪽 벽 촛대 (가운데 칠판·책장 자리는 피함)
+    for x in (3, 6, 11, 14):
+        m.put_gid("above", x, 0, bg(*SCONCE))
+
+    # 아래 양쪽 구석 화분 / 연무장은 화로
+    corner = "royal_brazier" if kind == "training" else "potted_plant"
+    m.prop(1, H - 3, corner)
+    m.prop(W - 3, H - 3, corner)
+    return m.to_tmj({"displayName": label})
+
+
 def main() -> None:
+    for kind in ROOM_STYLES:
+        (OUT / f"school_room_{kind}.tmj").write_text(json.dumps(build_room(kind), ensure_ascii=False), encoding="utf-8")
     (OUT / "school_plaza.tmj").write_text(json.dumps(build_plaza(), ensure_ascii=False), encoding="utf-8")
     for key, (c, r, label) in {
         "elementary": (26, 18, "초급 교정"),

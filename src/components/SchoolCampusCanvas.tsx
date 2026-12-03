@@ -662,27 +662,38 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         return { cols: 34, rows: 22 };
     }, [activeSchoolTier, activeRoom]);
 
-    // 야외(광장·교정) 배경은 Tiled 맵으로 그린다 (scripts/tiled/build_school_maps.py). 실내는 기존 절차식 그대로.
-    const outdoorMapFile = activeRoom
+    // 바닥·벽·조경 배경은 Tiled 맵으로 그린다 (scripts/tiled/build_school_maps.py).
+    // 가구·NPC·문·칸막이 충돌은 기존 코드가 그대로 담당하고, 맵을 못 읽으면 기존 절차식 바닥으로 그린다.
+    const roomMapKind: string | null = !activeRoom
         ? null
+        : activeRoom === 'Classroom'
+            ? (activeClassRoomSubject ? 'classroom' : 'classroom_hall')
+            : activeRoom === 'Dormitory'
+                ? (activeDormRoom ? 'dorm_room' : 'dorm_hall')
+                : activeRoom === 'Club'
+                    ? (activeClubRoom ? 'club_room' : 'club_hall')
+                    : activeRoom.toLowerCase();
+    const bgMapId = roomMapKind
+        ? `school_room_${roomMapKind}`
         : !activeSchoolTier
-            ? 'school_plaza.tmj'
-            : `school_campus_${activeSchoolTier.toLowerCase()}.tmj`;
-    // 게임 루프가 매 프레임 ref를 읽으므로 state는 필요 없다. 크기가 안 맞으면(장면 전환 중) 루프에서 무시된다.
-    const outdoorMapRef = useRef<TiledMapRuntime | null>(null);
+            ? 'school_plaza'
+            : `school_campus_${activeSchoolTier.toLowerCase()}`;
+    // 게임 루프가 매 프레임 ref를 읽으므로 state는 필요 없다.
+    // 지금 장면의 맵(id 일치)이 아니면 루프에서 무시하므로 방을 옮기는 순간에도 이전 방 배경이 섞이지 않는다.
+    const bgMapRef = useRef<TiledMapRuntime | null>(null);
+    const bgMapIdRef = useRef(bgMapId);
+    bgMapIdRef.current = bgMapId;
     useEffect(() => {
         let cancelled = false;
-        outdoorMapRef.current = null;
-        if (!outdoorMapFile) return;
-        loadTiledMap(outdoorMapFile.replace('.tmj', ''), outdoorMapFile)
+        loadTiledMap(bgMapId, `${bgMapId}.tmj`)
             .then(rt => {
-                if (!cancelled) outdoorMapRef.current = rt;
+                if (!cancelled) bgMapRef.current = rt;
             })
             .catch(err => console.warn('[SchoolCampusCanvas] 학원 배경 맵을 못 읽어서 기존 바닥으로 그립니다:', err));
         return () => {
             cancelled = true;
         };
-    }, [outdoorMapFile]);
+    }, [bgMapId]);
 
     const campusStudents = useMemo<SchoolNpcActor[]>(() => {
         if (!activeSchoolTier || activeRoom) return [];
@@ -1559,8 +1570,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             const cols = campusDims.cols;
             const rows = campusDims.rows;
             const ts = CITY_TILE_SIZE;
-            const loadedBg = outdoorMapRef.current;
-            const tiledBg = !activeRoom && loadedBg && loadedBg.cols === cols && loadedBg.rows === rows ? loadedBg : null;
+            const loadedBg = bgMapRef.current;
+            const tiledBg =
+                loadedBg && loadedBg.id === bgMapIdRef.current && loadedBg.cols === cols && loadedBg.rows === rows ? loadedBg : null;
 
             const isBlockedByBuilding = (wx: number, wy: number) => {
                 if (tiledBg) {

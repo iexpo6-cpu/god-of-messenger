@@ -9,7 +9,40 @@ interface CanvasCharacterHudProps {
     className?: string;
 }
 
+// 접힘 상태는 모든 캔버스 화면에서 공유하고 새로고침 뒤에도 유지한다
+const HUD_COLLAPSED_KEY = 'shinryoku_canvas_hud_collapsed';
+const HUD_COLLAPSED_EVENT = 'shinryoku-canvas-hud-collapsed';
+
+const readCollapsed = (): boolean => {
+    try {
+        return localStorage.getItem(HUD_COLLAPSED_KEY) === '1';
+    } catch {
+        return false;
+    }
+};
+
+const useHudCollapsed = (): [boolean, () => void] => {
+    const [collapsed, setCollapsed] = React.useState(readCollapsed);
+    React.useEffect(() => {
+        const sync = () => setCollapsed(readCollapsed());
+        window.addEventListener(HUD_COLLAPSED_EVENT, sync);
+        return () => window.removeEventListener(HUD_COLLAPSED_EVENT, sync);
+    }, []);
+    const toggle = React.useCallback(() => {
+        const next = !readCollapsed();
+        try {
+            localStorage.setItem(HUD_COLLAPSED_KEY, next ? '1' : '0');
+        } catch {
+            /* 저장 실패해도 이번 화면에서는 접힘 */
+        }
+        setCollapsed(next);
+        window.dispatchEvent(new Event(HUD_COLLAPSED_EVENT));
+    }, []);
+    return [collapsed, toggle];
+};
+
 export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(({ character, className = '' }) => {
+    const [collapsed, toggleCollapsed] = useHudCollapsed();
     const { finalStats } = calculateFinalStats(character);
     const hp = Math.max(0, Math.round(character.stats.hp ?? 0));
     const maxHp = Math.max(1, Math.round(finalStats.maxHp || character.stats.maxHp || 100));
@@ -30,6 +63,46 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
     const mpPct = Math.min(100, (mp / maxMp) * 100);
     const expPct = Math.min(100, (exp / maxExp) * 100);
 
+    const toggleButton = (
+        <button
+            type="button"
+            onClick={e => {
+                e.stopPropagation();
+                toggleCollapsed();
+            }}
+            onPointerDown={e => e.stopPropagation()}
+            className="pointer-events-auto shrink-0 w-5 h-5 flex items-center justify-center rounded-md bg-slate-800/90 border border-slate-600/80 text-slate-300 hover:text-white hover:bg-slate-700 text-[10px] leading-none"
+            title={collapsed ? '상태창 펼치기' : '상태창 접기'}
+            aria-label={collapsed ? '상태창 펼치기' : '상태창 접기'}
+            aria-expanded={!collapsed}
+        >
+            {collapsed ? '▸' : '◂'}
+        </button>
+    );
+
+    if (collapsed) {
+        const debuffCount = statusEffects.filter((eff: any) => eff.isDebuff || STATUS_AILMENTS_LIST.includes(eff.name || eff.type || '')).length;
+        return (
+            <div
+                className={`flex items-center gap-1.5 px-1.5 py-1 rounded-xl bg-slate-950/88 border border-slate-700/80 shadow-lg backdrop-blur-sm text-[10px] text-slate-200 pointer-events-none select-none w-fit ${className}`}
+            >
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black">
+                    Lv.{character.level}
+                </span>
+                <div className="flex flex-col gap-0.5 w-14" title={`HP ${hp}/${maxHp} · MP ${mp}/${maxMp}`}>
+                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                        <div className="h-full bg-gradient-to-r from-rose-600 to-red-400" style={{ width: `${hpPct}%` }} />
+                    </div>
+                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                        <div className="h-full bg-gradient-to-r from-blue-600 to-sky-400" style={{ width: `${mpPct}%` }} />
+                    </div>
+                </div>
+                {debuffCount > 0 && <span className="text-rose-300 font-bold">⚠{debuffCount}</span>}
+                {toggleButton}
+            </div>
+        );
+    }
+
     return (
         <div
             className={`px-2.5 py-2 rounded-xl bg-slate-950/88 border border-slate-700/80 shadow-lg backdrop-blur-sm text-[10px] text-slate-200 space-y-1.5 pointer-events-none select-none w-[268px] ${className}`}
@@ -46,6 +119,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                     <span className={fatigue >= 80 ? 'text-rose-400' : fatigue >= 50 ? 'text-amber-300' : 'text-emerald-300'}>
                         피로 {fatigue}%
                     </span>
+                    {toggleButton}
                 </div>
             </div>
 
