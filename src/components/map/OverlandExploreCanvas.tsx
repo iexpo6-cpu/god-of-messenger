@@ -46,7 +46,8 @@ interface OverlandExploreCanvasProps {
     nation: string;
     targetDestination?: Location | null;
     onArriveCity: (destination: Location, days: number, totalMinutes: number) => void;
-    onStepWaypoint?: (waypoint: Location, days: number, totalMinutes: number) => void;
+    /** opts.advanceTime: 자유 탐험 국경 통과처럼 이 구간 도보 시간을 즉시 정산해야 할 때 */
+    onStepWaypoint?: (waypoint: Location, days: number, totalMinutes: number, opts?: { advanceTime?: boolean }) => void;
     onApplyExploreDelta: (delta: {
         goldDelta?: number;
         expDelta?: number;
@@ -543,7 +544,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     { region: g.region, nation: g.nation, city: g.city },
                     character
                 );
-                onStepWaypoint?.({ region: g.region, nation: g.nation, city: g.city }, walkInfo.days, walkInfo.totalMinutes);
+                const crossed: Location = { region: g.region, nation: g.nation, city: g.city };
+                onStepWaypoint?.(crossed, walkInfo.days, walkInfo.totalMinutes, { advanceTime: true });
+                // 국경 통과 시점에 도보 시간을 이미 정산했으므로, 이후 도시 포탈 소요 시간은 새 국가 수도 기준으로 계산
+                initialOriginRef.current = crossed;
                 setActiveRegion(g.region);
                 setActiveNation(g.nation);
                 playerRef.current.x = g.enterTx * CITY_TILE_SIZE;
@@ -551,7 +555,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 playerRef.current.targetX = null;
                 playerRef.current.targetY = null;
                 graceRef.current = Date.now() + 1400;
-                showToast(`🚩 국경을 넘어 ${g.nation} 필드에 들어섰습니다!`);
+                showToast(`🚩 국경을 넘어 ${g.nation} 필드에 들어섰습니다! (${walkInfo.durationText} 경과)`);
                 return;
             }
         }

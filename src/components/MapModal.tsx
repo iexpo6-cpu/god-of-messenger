@@ -15,6 +15,7 @@ import {
 } from '../services/travelCalculationService';
 import WorldAtlasCanvas, { AtlasNode } from './map/WorldAtlasCanvas';
 import OverlandExploreCanvas from './map/OverlandExploreCanvas';
+import { advanceGameTime, formatDuration } from '../services/gameTimeService';
 import TravelJourneyOverlay from './map/TravelJourneyOverlay';
 import { 
     X, MapPin, Globe, Flag, Navigation, Footprints, ArrowLeft, ZoomIn, ZoomOut, 
@@ -1663,13 +1664,21 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         region={originLocation.region}
                         nation={originLocation.nation}
                         targetDestination={overlandTarget}
-                        onStepWaypoint={(wp, _days, _mins) => {
-                            if (onUpdateCharacter) {
+                        onStepWaypoint={(wp, _days, mins, opts) => {
+                            if (!onUpdateCharacter) return;
+                            if (opts?.advanceTime && mins > 0) {
+                                // 자유 탐험 국경 통과: 해당 구간 도보 시간을 즉시 경과시킴
+                                const timeRes = advanceGameTime({ ...character, currentLocation: wp }, mins, { activityName: '도보 국경 통과' });
                                 onUpdateCharacter(
-                                    { ...character, currentLocation: wp },
-                                    `[도보 경유] ${wp.nation} (${wp.city} 방면)에 진입했습니다.`
+                                    timeRes.updatedCharacter,
+                                    `[국경 통과] ${wp.nation} 국경을 넘었습니다. (도보 ${formatDuration(mins)} 경과)`
                                 );
+                                return;
                             }
+                            onUpdateCharacter(
+                                { ...character, currentLocation: wp },
+                                `[도보 경유] ${wp.nation} (${wp.city} 방면)에 진입했습니다.`
+                            );
                         }}
                         onArriveCity={(dest, days, totalMinutes) => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
