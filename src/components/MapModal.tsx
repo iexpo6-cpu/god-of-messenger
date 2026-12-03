@@ -1231,13 +1231,21 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
       setSelectedCity(city);
   };
 
+  // 도보 탐험 중에는 지도 모달 틀(헤더·탭·검색) 없이 탐험 캔버스만 화면 전체에 단독으로 띄움
+  const isStandaloneOverland = mode === 'travel' && displayMode === 'map' && isOverlandMode;
+
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300">
-      <div className={`w-full max-w-6xl h-[92vh] max-h-[880px] rounded-2xl border shadow-2xl flex flex-col relative overflow-hidden transition-colors duration-500 ${
+    <div className={isStandaloneOverland
+        ? 'fixed inset-0 z-[200] flex flex-col bg-slate-950 font-sans animate-in fade-in duration-300'
+        : 'fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300'}>
+      <div className={isStandaloneOverland
+          ? 'w-full h-full flex flex-col relative overflow-hidden bg-slate-950'
+          : `w-full max-w-6xl h-[92vh] max-h-[880px] rounded-2xl border shadow-2xl flex flex-col relative overflow-hidden transition-colors duration-500 ${
           realm === 'divine' ? 'bg-indigo-950 border-amber-500/50' : 'bg-slate-950 border-slate-700'
       }`}>
-        
+
         {/* TOP HEADER BAR */}
+        {!isStandaloneOverland && (
         <div className="px-4 py-3 bg-slate-900/95 border-b border-slate-800 z-40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             
             {/* Title & Navigation Path */}
@@ -1635,11 +1643,12 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                 </button>
             </div>
         </div>
+        )}
 
         {/* MAIN CONTENT: MAP MODE VS LIST MODE */}
         {displayMode === 'map' && (
             isOverlandMode ? (
-                <div className="flex-1 relative overflow-hidden p-2 bg-slate-950 flex flex-col">
+                <div className={`flex-1 relative overflow-hidden bg-slate-950 flex flex-col ${isStandaloneOverland ? '' : 'p-2'}`}>
                     <OverlandExploreCanvas
                         character={character}
                         region={originLocation.region}
@@ -2005,7 +2014,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
         )}
 
         {/* BOTTOM TRAVEL PLAN PANEL (When city is selected) */}
-        {selectedCity && travelInfo && (
+        {selectedCity && travelInfo && !isStandaloneOverland && (
             <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-96 bg-slate-900/95 backdrop-blur-xl border border-slate-700 p-4 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-6 z-50">
                 <div className="flex justify-between items-center mb-3">
                     <h3 className="text-sm font-black text-white flex items-center gap-1.5 font-cinzel">
