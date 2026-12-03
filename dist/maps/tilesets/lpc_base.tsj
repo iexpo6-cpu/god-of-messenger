@@ -1,0 +1,22 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "lpc_base",
+ "image": "lpc_base.png",
+ "imagewidth": 1024,
+ "imageheight": 1024,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "tilecount": 1024,
+ "columns": 32,
+ "margin": 0,
+ "spacing": 0,
+ "properties": [
+  {
+   "name": "license",
+   "type": "string",
+   "value": "CC-BY-SA 3.0 / GPL 3.0 (LPC) - LPC_ATTRIBUTION.txt"
+  }
+ ]
+}
