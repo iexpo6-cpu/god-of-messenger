@@ -739,8 +739,9 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
     const isCapAdmin = params.tier === 'Capital';
     const adminW = isCapAdmin ? 4 : 3;
     const adminH = isCapAdmin ? 3 : 2;
+    // 광장 북서쪽 (동쪽 '내 거점' 자리와 대칭). 예전에는 cy+1 줄이라 서쪽 용병 길드(midY = cy+1)와 겹쳤다.
     const adminX = Math.max(2, Math.min(cols - adminW - 2, cx - plazaHalfW - adminW - 1));
-    const adminY = Math.max(2, Math.min(rows - adminH - 3, cy + 1));
+    const adminY = Math.max(2, Math.min(cy - adminH + 1, cy - plazaHalfH - 1));
     placeBuilding({
         id: isCapAdmin ? 'capital_admin' : 'city_admin_plaza',
         label: isCapAdmin ? '수도 행정청' : '지역행정소',
