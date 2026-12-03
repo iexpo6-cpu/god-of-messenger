@@ -360,6 +360,44 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
     };
 };
 
+/**
+ * 타일 레이어 그리기 (40px 칸 좌표계). above=false면 캐릭터 아래 레이어, true면 위 레이어.
+ * c0~c1, r0~r1은 그릴 칸 범위(화면에 보이는 칸만 넘기면 됨).
+ * Tiled 규칙대로 칸보다 큰 타일은 칸의 왼쪽 아래에 맞춰 그린다.
+ */
+export const drawTiledLayers = (
+    ctx: CanvasRenderingContext2D,
+    rt: TiledMapRuntime,
+    above: boolean,
+    c0 = 0,
+    r0 = 0,
+    c1 = rt.cols - 1,
+    r1 = rt.rows - 1
+): void => {
+    const T = TILED_DRAW_TILE;
+    const scale = T / rt.sourceTileSize;
+    const cs = Math.max(0, c0);
+    const rs = Math.max(0, r0);
+    const ce = Math.min(rt.cols - 1, c1);
+    const re = Math.min(rt.rows - 1, r1);
+    for (const layer of rt.layers) {
+        if (layer.above !== above) continue;
+        ctx.globalAlpha = layer.opacity;
+        for (let r = rs; r <= re; r++) {
+            for (let c = cs; c <= ce; c++) {
+                const gid = layer.data[r * rt.cols + c];
+                if (!gid) continue;
+                const ref = rt.resolveTile(gid);
+                if (!ref || ref.hidden || !ref.image.complete || ref.image.naturalWidth === 0) continue;
+                const dw = ref.sw * scale;
+                const dh = ref.sh * scale;
+                ctx.drawImage(ref.image, ref.sx, ref.sy, ref.sw, ref.sh, c * T, r * T + T - dh, dw, dh);
+            }
+        }
+    }
+    ctx.globalAlpha = 1;
+};
+
 export const objectCenter = (o: TiledMapObject): { x: number; y: number } =>
     o.isPoint ? { x: o.x, y: o.y } : { x: o.x + o.w / 2, y: o.y + o.h / 2 };
 

@@ -31,6 +31,7 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
+import { drawTiledLayers, loadTiledMap, TiledMapRuntime } from '../services/tiledMapLoader';
 import SchoolModal, { SchoolZone } from './SchoolModal';
 import ClubModal from './ClubModal';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
@@ -660,6 +661,28 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (activeSchoolTier === 'Middle') return { cols: 30, rows: 20 };
         return { cols: 34, rows: 22 };
     }, [activeSchoolTier, activeRoom]);
+
+    // 야외(광장·교정) 배경은 Tiled 맵으로 그린다 (scripts/tiled/build_school_maps.py). 실내는 기존 절차식 그대로.
+    const outdoorMapFile = activeRoom
+        ? null
+        : !activeSchoolTier
+            ? 'school_plaza.tmj'
+            : `school_campus_${activeSchoolTier.toLowerCase()}.tmj`;
+    // 게임 루프가 매 프레임 ref를 읽으므로 state는 필요 없다. 크기가 안 맞으면(장면 전환 중) 루프에서 무시된다.
+    const outdoorMapRef = useRef<TiledMapRuntime | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        outdoorMapRef.current = null;
+        if (!outdoorMapFile) return;
+        loadTiledMap(outdoorMapFile.replace('.tmj', ''), outdoorMapFile)
+            .then(rt => {
+                if (!cancelled) outdoorMapRef.current = rt;
+            })
+            .catch(err => console.warn('[SchoolCampusCanvas] 학원 배경 맵을 못 읽어서 기존 바닥으로 그립니다:', err));
+        return () => {
+            cancelled = true;
+        };
+    }, [outdoorMapFile]);
 
     const campusStudents = useMemo<SchoolNpcActor[]>(() => {
         if (!activeSchoolTier || activeRoom) return [];
@@ -1536,8 +1559,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             const cols = campusDims.cols;
             const rows = campusDims.rows;
             const ts = CITY_TILE_SIZE;
+            const loadedBg = outdoorMapRef.current;
+            const tiledBg = !activeRoom && loadedBg && loadedBg.cols === cols && loadedBg.rows === rows ? loadedBg : null;
 
             const isBlockedByBuilding = (wx: number, wy: number) => {
+                if (tiledBg) {
+                    const tc = Math.floor(wx / ts);
+                    const tr = Math.floor(wy / ts);
+                    if (tc >= 0 && tr >= 0 && tc < cols && tr < rows && tiledBg.solid[tr * cols + tc]) return true;
+                }
                 if (activeRoom && !activeClassRoomSubject) {
                     const tc = Math.floor(wx / ts);
                     const tr = Math.floor(wy / ts);
@@ -1746,7 +1776,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 const exitMin = Math.floor(cols / 2) - 1;
                 const exitMax = Math.floor(cols / 2) + 1;
 
-                for (let r = 0; r < rows; r++) {
+                if (tiledBg) {
+                    drawTiledLayers(ctx, tiledBg, false);
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                    ctx.fillRect(exitMin * ts, (rows - 1) * ts, (exitMax - exitMin + 1) * ts, ts);
+                } else for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * ts;
                         const y = r * ts;
@@ -1953,7 +1987,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }
                 }
 
-                if (!activeRoom) {
+                if (!activeRoom && !tiledBg) {
                     const treeImg = getCachedCityAssetImage(getAcademyAssetUrl(`${academyTileCulture}/prop_tree.png`));
                     const lampImg = getCachedCityAssetImage(getAcademyAssetUrl(`${academyTileCulture}/prop_lamp.png`));
                     const treeCoords = activeSchoolTier ? [{ tx: 1.3, ty: 1.3 }, { tx: cols - 2.6, ty: 1.3 }] : [{ tx: 1.5, ty: 12 }, { tx: cols - 3, ty: 12 }];
@@ -2268,6 +2302,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 } else {
                     drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
                 }
+                // 나무 윗부분·가로등 머리 등은 캐릭터 위에
+                if (tiledBg) drawTiledLayers(ctx, tiledBg, true);
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';
                 ctx.textAlign = 'center';

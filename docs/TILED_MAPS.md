@@ -115,6 +115,13 @@ eventId가 등록되어 있지 않으면 일반 대사(dialog/text)가 나오고
 - 타일셋 정보와 샘플 맵은 스크립트로 다시 만들 수 있습니다. 직접 고친 샘플 맵은 덮어써지니 주의하세요.
   - `python scripts/tiled/build_starter_tileset.py` → `starter` 타일셋, 신전 샘플
   - `python scripts/tiled/build_lpc_tileset.py` → `lpc_terrain`/`lpc_base` 타일셋 정보, 마을 샘플 (starter 다음에 실행)
+  - `python scripts/tiled/build_school_maps.py` → 학원 야외 배경 4장 (`school_plaza`, `school_campus_elementary/middle/high`)
+
+### 학원 배경 맵
+
+학교 광장과 초급·중급·고급 교정의 바닥·담장·나무는 `school_*.tmj`로 그립니다 (건물·NPC·출입문은 코드가 그림).
+Tiled로 직접 고쳐도 되지만 **맵 크기(칸 수)는 바꾸면 안 됩니다**(광장 28×20, 초급 26×18, 중급 30×20, 고급 34×22). 크기가 다르거나 파일을 못 읽으면 예전 바닥으로 그려집니다.
+건물 자리, 출입문 앞, 맨 아래 정문(가운데 3칸)은 막지 마세요.
 - 다른 타일셋을 쓰려면 32px 격자 PNG를 `src/public/maps/tilesets/`에 넣고 Tiled에서 **새 타일셋 → 외부 파일(.tsj, JSON)** 로 저장하세요. `.tsx`(XML) 형식은 읽지 못합니다.
 - 막혀야 하는 타일에는 타일셋 편집 화면에서 사용자 정의 속성 `collides`(bool) = true 를 주세요.
 - "이미지 모음(Collection of Images)" 타일셋도 쓸 수 있습니다. 칸보다 큰 이미지는 칸의 왼쪽 아래에 맞춰 그려집니다.

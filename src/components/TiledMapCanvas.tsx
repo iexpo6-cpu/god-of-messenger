@@ -15,6 +15,7 @@ import {
 } from '../services/rpgSpriteManifest';
 import {
     distanceToObject,
+    drawTiledLayers,
     loadTiledMap,
     objectCenter,
     pointInObject,
@@ -451,29 +452,8 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             return false;
         };
 
-        const drawTile = (ctx: CanvasRenderingContext2D, gid: number, x: number, y: number) => {
-            const ref = rt.resolveTile(gid);
-            if (!ref || ref.hidden || !ref.image.complete || ref.image.naturalWidth === 0) return;
-            const scale = T / rt.sourceTileSize;
-            const dw = ref.sw * scale;
-            const dh = ref.sh * scale;
-            // Tiled 규칙: 칸보다 큰 타일은 칸의 왼쪽 아래에 맞춰 그린다
-            ctx.drawImage(ref.image, ref.sx, ref.sy, ref.sw, ref.sh, x, y + T - dh, dw, dh);
-        };
-
-        const drawLayers = (ctx: CanvasRenderingContext2D, above: boolean, c0: number, r0: number, c1: number, r1: number) => {
-            for (const layer of rt.layers) {
-                if (layer.above !== above) continue;
-                ctx.globalAlpha = layer.opacity;
-                for (let r = r0; r <= r1; r++) {
-                    for (let c = c0; c <= c1; c++) {
-                        const gid = layer.data[r * rt.cols + c];
-                        if (gid) drawTile(ctx, gid, c * T, r * T);
-                    }
-                }
-            }
-            ctx.globalAlpha = 1;
-        };
+        const drawLayers = (ctx: CanvasRenderingContext2D, above: boolean, c0: number, r0: number, c1: number, r1: number) =>
+            drawTiledLayers(ctx, rt, above, c0, r0, c1, r1);
 
         const drawCharacter = (
             ctx: CanvasRenderingContext2D,
