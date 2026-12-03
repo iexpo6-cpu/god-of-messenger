@@ -3,7 +3,7 @@ Tiled용 시작 타일셋(32px)과 샘플 맵을 만든다.
 
 - 프로젝트에 이미 있는 타일·소품 이미지를 32px 격자 한 장(starter.png)으로 모은다.
 - starter.tsj : Tiled 외부 타일셋 (충돌 속성 포함)
-- sample_village.tmj / sample_shrine.tmj : 로더·워프·NPC·상자 확인용 샘플 맵
+- sample_shrine.tmj : 실내 샘플 맵 (마을은 build_lpc_tileset.py)
 
 실행: python scripts/tiled/build_starter_tileset.py
 결과: src/public/maps/ 아래에 생성 (기존 파일 덮어씀)
@@ -164,21 +164,33 @@ def build_tileset() -> dict[str, int]:
 # ---------------------------------------------------------------- 샘플 맵
 
 
+STARTER_TILESET_REF = {"firstgid": 1, "source": "tilesets/starter.tsj"}
+DEFAULT_LAYERS = ("ground", "decor", "above", "collision")
+
+
 class MapBuilder:
-    def __init__(self, ids: dict[str, int], w: int, h: int):
+    def __init__(self, ids: dict[str, int], w: int, h: int, layer_names=DEFAULT_LAYERS, tilesets=None):
         self.ids = ids
         self.w = w
         self.h = h
-        self.layers: dict[str, list[int]] = {n: [0] * (w * h) for n in ("ground", "decor", "above", "collision")}
+        self.layer_names = tuple(layer_names)
+        self.tilesets = tilesets or [STARTER_TILESET_REF]
+        self.layers: dict[str, list[int]] = {n: [0] * (w * h) for n in self.layer_names}
         self.objects: list[dict] = []
         self.next_obj = 1
 
     def gid(self, name: str) -> int:
-        return self.ids[name] + 1  # firstgid = 1
+        return self.ids[name] + 1  # starter firstgid = 1
 
     def put(self, layer: str, x: int, y: int, name: str | None) -> None:
+        self.put_gid(layer, x, y, 0 if name is None else self.gid(name))
+
+    def put_gid(self, layer: str, x: int, y: int, gid: int) -> None:
         if 0 <= x < self.w and 0 <= y < self.h:
-            self.layers[layer][y * self.w + x] = 0 if name is None else self.gid(name)
+            self.layers[layer][y * self.w + x] = gid
+
+    def get_gid(self, layer: str, x: int, y: int) -> int:
+        return self.layers[layer][y * self.w + x]
 
     def fill(self, layer: str, x0: int, y0: int, x1: int, y1: int, name: str) -> None:
         for y in range(y0, y1 + 1):
@@ -221,7 +233,7 @@ class MapBuilder:
     def to_tmj(self, props: dict) -> dict:
         layers = []
         lid = 1
-        for name in ("ground", "decor", "above", "collision"):
+        for name in self.layer_names:
             layers.append({
                 "id": lid,
                 "name": name,
@@ -260,58 +272,9 @@ class MapBuilder:
             "nextlayerid": lid + 1,
             "nextobjectid": self.next_obj,
             "properties": [{"name": k, "type": "string", "value": v} for k, v in props.items()],
-            "tilesets": [{"firstgid": 1, "source": "tilesets/starter.tsj"}],
+            "tilesets": self.tilesets,
             "layers": layers,
         }
-
-
-def build_village(ids: dict[str, int]) -> dict:
-    W, H = 30, 20
-    m = MapBuilder(ids, W, H)
-    m.fill("ground", 0, 0, W - 1, H - 1, "grass")
-    # 길: 아래 입구 -> 광장 -> 위쪽 신전
-    m.fill("ground", 14, 4, 15, H - 1, "trail")
-    m.fill("ground", 5, 10, 24, 11, "trail")
-    m.fill("ground", 11, 7, 18, 13, "eu_plaza")
-    m.fill("ground", 13, 4, 16, 5, "eu_road")
-    # 연못
-    m.fill("ground", 3, 3, 7, 6, "eu_water")
-    # 테두리 벽 (아래 입구 14~15는 비움)
-    for x in range(W):
-        if x not in (14, 15):
-            m.put("decor", x, H - 1, "eu_wall")
-        m.put("decor", x, 0, "eu_wall")
-    for y in range(H):
-        m.put("decor", 0, y, "eu_wall")
-        m.put("decor", W - 1, y, "eu_wall")
-    # 신전 건물(돌벽) - 문은 (14~15, 3)
-    m.fill("decor", 11, 1, 18, 3, "stone_wall")
-    m.put("decor", 14, 3, None)
-    m.put("decor", 15, 3, None)
-    m.fill("ground", 14, 3, 15, 3, "royal_carpet")
-    # 나무와 소품
-    for (x, y) in [(2, 8), (2, 14), (8, 15), (21, 3), (25, 6), (25, 14), (20, 15), (9, 2)]:
-        m.prop(x, y, "tree")
-    m.prop(22, 9, "well")
-    m.prop(9, 7, "lantern_post")
-    m.prop(19, 7, "lantern_post")
-    m.prop(17, 14, "notice_board")
-    m.prop(5, 12, "rock")
-    m.prop(26, 2, "treasure_chest")
-    m.prop(11, 15, "crate")
-
-    # 이벤트 오브젝트
-    m.point("spawn", "from_outskirts", 14.5, H - 2)
-    m.point("spawn", "from_shrine", 14.5, 5)
-    m.obj("warp", "to_outskirts", 14, H - 1, TS * 2, TS, target="@return", label="외곽으로")
-    m.obj("warp", "to_shrine", 14, 3, TS * 2, TS, map="sample_shrine", spawn="entrance", label="신전 안으로")
-    m.point("npc", "마을 소녀", 12, 9, role="주민", gender="female",
-            dialog="어서 와요! 이 마을은 Tiled로 그린 첫 번째 맵이래요.\n위쪽 신전에도 들어가 보세요.")
-    m.point("npc", "경비병", 16.5, 17, role="경비병", gender="male", dir="up",
-            dialog="외곽으로 돌아가려면 남쪽 입구로 나가면 됩니다.")
-    m.obj("sign", "안내판", 17, 14, TS * 2, TS * 2, text="【안내】\n북쪽: 바람의 신전\n남쪽: 도시 외곽")
-    m.obj("chest", "보물상자", 26, 2, TS * 2, TS * 2, chestId="sample_village_chest_1", gold=100)
-    return m.to_tmj({"displayName": "바람결 마을 (샘플)"})
 
 
 def build_shrine(ids: dict[str, int]) -> dict:
@@ -343,7 +306,7 @@ def build_shrine(ids: dict[str, int]) -> dict:
 
 def main() -> None:
     ids = build_tileset()
-    (OUT / "sample_village.tmj").write_text(json.dumps(build_village(ids), ensure_ascii=False), encoding="utf-8")
+    # 샘플 마을(sample_village)은 LPC 타일셋을 쓰므로 build_lpc_tileset.py에서 만든다
     (OUT / "sample_shrine.tmj").write_text(json.dumps(build_shrine(ids), ensure_ascii=False), encoding="utf-8")
     print("tileset tiles:", len(ids), "->", OUT)
 
