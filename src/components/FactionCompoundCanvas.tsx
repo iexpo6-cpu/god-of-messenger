@@ -28,7 +28,8 @@ import MercenaryGroupModal from './MercenaryGroupModal';
 import MilitaryModal from './MilitaryModal';
 import MilitaryTrainingModal from './MilitaryTrainingModal';
 import MilitaryFacilityModal from './MilitaryFacilityModal';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, MessageSquare, Shield, Sparkles, X } from 'lucide-react';
+import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
+import { DoorOpen, MessageSquare, Shield, Sparkles, X } from 'lucide-react';
 
 export type FactionCompoundKind = 'Mercenary' | 'Military';
 type SubRoomKind = null | 'joined_faction' | 'own_group' | 'military_command';
@@ -740,6 +741,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const savedMainPosRef = useRef<{ x: number; y: number } | null>(null);
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
+    const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
 
@@ -912,6 +914,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             if (keys.has('arrowright') || keys.has('d') || dpadRef.current === 'right') vx += 1;
             if (keys.has('arrowup') || keys.has('w') || dpadRef.current === 'up') vy -= 1;
             if (keys.has('arrowdown') || keys.has('s') || dpadRef.current === 'down') vy += 1;
+            if (dpadVectorRef.current.vx !== 0 || dpadVectorRef.current.vy !== 0) {
+                vx = dpadVectorRef.current.vx;
+                vy = dpadVectorRef.current.vy;
+            }
 
             const speed = 200;
             const maxStep = speed * dt;
@@ -1233,28 +1239,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 </div>
             )}
 
-            {/* Mobile D-Pad */}
-            <div className="absolute bottom-4 left-4 z-20 grid grid-cols-3 gap-1.5 w-36 h-36 sm:w-40 sm:h-40 opacity-90 select-none">
-                <div />
-                <button type="button" onPointerDown={() => { dpadRef.current = 'up'; }} onPointerUp={() => { dpadRef.current = null; }} onPointerLeave={() => { dpadRef.current = null; }} onPointerCancel={() => { dpadRef.current = null; }} className="bg-slate-900/85 active:bg-amber-600/85 border border-slate-600/80 rounded-xl flex items-center justify-center text-white">
-                    <ArrowUp size={22} />
-                </button>
-                <div />
-                <button type="button" onPointerDown={() => { dpadRef.current = 'left'; }} onPointerUp={() => { dpadRef.current = null; }} onPointerLeave={() => { dpadRef.current = null; }} onPointerCancel={() => { dpadRef.current = null; }} className="bg-slate-900/85 active:bg-amber-600/85 border border-slate-600/80 rounded-xl flex items-center justify-center text-white">
-                    <ArrowLeft size={22} />
-                </button>
-                <button type="button" onClick={handleInteract} className="bg-amber-600/90 active:bg-amber-500 active:scale-95 border border-amber-300 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg">
-                    확인
-                </button>
-                <button type="button" onPointerDown={() => { dpadRef.current = 'right'; }} onPointerUp={() => { dpadRef.current = null; }} onPointerLeave={() => { dpadRef.current = null; }} onPointerCancel={() => { dpadRef.current = null; }} className="bg-slate-900/85 active:bg-amber-600/85 border border-slate-600/80 rounded-xl flex items-center justify-center text-white">
-                    <ArrowRight size={22} />
-                </button>
-                <div />
-                <button type="button" onPointerDown={() => { dpadRef.current = 'down'; }} onPointerUp={() => { dpadRef.current = null; }} onPointerLeave={() => { dpadRef.current = null; }} onPointerCancel={() => { dpadRef.current = null; }} className="bg-slate-900/85 active:bg-amber-600/85 border border-slate-600/80 rounded-xl flex items-center justify-center text-white">
-                    <ArrowDown size={22} />
-                </button>
-                <div />
-            </div>
+            {/* 공통 D-Pad (8방향 드래그 + 확인 버튼) */}
+            <UnifiedCanvasDpad dpadDirRef={dpadRef} dpadVectorRef={dpadVectorRef} onInteract={handleInteract} />
 
             {/* Locked Notice */}
             {lockedNotice && (

@@ -3237,7 +3237,6 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     dpadDirRef={dpadRef}
                     dpadVectorRef={dpadVectorRef}
                     onInteract={handleInteract}
-                    className="bottom-4 left-4"
                 />
             )}
             <CanvasZoomControls

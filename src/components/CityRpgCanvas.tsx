@@ -1953,7 +1953,6 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         dpadDirRef={dpadDirRef}
                         dpadVectorRef={dpadVectorRef}
                         onInteract={handleInteract}
-                        className={showQuickBar ? 'bottom-[78px] left-4' : 'bottom-10 left-4'}
                     />
                     <CanvasZoomControls
                         zoom={zoom}
@@ -1965,9 +1964,9 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 </>
             )}
 
-            {/* 하단 접이식 빠른 이동 퀵바 (걷지 않고 즉시 구역 진입 지원) */}
+            {/* 하단 접이식 빠른 이동 퀵바 (걷지 않고 즉시 구역 진입 지원) — 공통 D패드(좌하단, 최대 12rem 폭)와 겹치지 않도록 그 오른쪽 영역에 배치 */}
             {!dialogue && !selectedAppointment && !selectedRandomNpc && (
-                <div className="absolute bottom-2 left-2 right-2 z-20 flex flex-col items-center pointer-events-none">
+                <div className="absolute bottom-2 left-[13.25rem] right-2 z-20 flex flex-col items-center pointer-events-none">
                     <button
                         type="button"
                         onClick={() => setShowQuickBar(v => !v)}

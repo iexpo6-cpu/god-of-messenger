@@ -30,6 +30,7 @@ import {
     OverlandWaypoint
 } from '../../services/travelCalculationService';
 import { getNationRegionAndPos } from './StrategicMapCanvas';
+import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -484,6 +485,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
     })());
     const keysRef = useRef<Set<string>>(new Set());
+    const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const cameraRef = useRef({ x: 0, y: 0 });
     const graceRef = useRef<number>(Date.now() + 1200);
 
@@ -709,6 +711,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             if (keys.has('arrowright') || keys.has('d')) vx += 1;
             if (keys.has('arrowup') || keys.has('w')) vy -= 1;
             if (keys.has('arrowdown') || keys.has('s')) vy += 1;
+            if (dpadVectorRef.current.vx !== 0 || dpadVectorRef.current.vy !== 0) {
+                vx = dpadVectorRef.current.vx;
+                vy = dpadVectorRef.current.vy;
+            }
 
             let moving = false;
             if (vx !== 0 || vy !== 0) {
@@ -1277,6 +1283,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         playerRef.current.targetY = e.clientY - rect.top - offY;
                     }}
                 />
+
+                {!merchantOpen && (
+                    <UnifiedCanvasDpad dpadVectorRef={dpadVectorRef} onInteract={handleInteract} />
+                )}
 
                 {nearbyAction && (
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">

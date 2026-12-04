@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { BASE_TILE_SIZE } from '../services/baseTilemapEngine';
@@ -21,10 +22,6 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 import {
-    ArrowDown,
-    ArrowLeft,
-    ArrowRight,
-    ArrowUp,
     Crown,
     DoorOpen,
     Flame,
@@ -163,7 +160,8 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
     });
 
     const keysRef = useRef<Record<string, boolean>>({});
-    const dpadRef = useRef<'up' | 'down' | 'left' | 'right' | null>(null);
+    const dpadRef = useRef<SpriteDirection | null>(null);
+    const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const npcOffsetsRef = useRef<Record<string, { dx: number; dy: number; dir: SpriteDirection; timer: number; vx: number; vy: number }>>({});
     const npcsRef = useRef<ChallengeLobbyNpc[]>(npcs);
     npcsRef.current = npcs;
@@ -286,6 +284,10 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
             if (keys['s'] || keys['arrowdown'] || dpadRef.current === 'down') vy += 1;
             if (keys['a'] || keys['arrowleft'] || dpadRef.current === 'left') vx -= 1;
             if (keys['d'] || keys['arrowright'] || dpadRef.current === 'right') vx += 1;
+            if (dpadVectorRef.current.vx !== 0 || dpadVectorRef.current.vy !== 0) {
+                vx = dpadVectorRef.current.vx;
+                vy = dpadVectorRef.current.vy;
+            }
 
             const speed = 195;
             if (vx !== 0 || vy !== 0) {
@@ -710,51 +712,10 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     </div>
                 </div>
 
-                {/* Mobile D-pad + Interact */}
-                <div className="absolute bottom-4 left-4 z-20 grid grid-cols-3 gap-1.5 w-36 h-36 sm:w-40 sm:h-40 opacity-90 select-none">
-                    <div />
-                    <button
-                        type="button"
-                        onTouchStart={() => (dpadRef.current = 'up')}
-                        onTouchEnd={() => (dpadRef.current = null)}
-                        onMouseDown={() => (dpadRef.current = 'up')}
-                        onMouseUp={() => (dpadRef.current = null)}
-                        className="p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white flex justify-center"
-                    >
-                        <ArrowUp size={22} />
-                    </button>
-                    <div />
-                    <button
-                        type="button"
-                        onTouchStart={() => (dpadRef.current = 'left')}
-                        onTouchEnd={() => (dpadRef.current = null)}
-                        onMouseDown={() => (dpadRef.current = 'left')}
-                        onMouseUp={() => (dpadRef.current = null)}
-                        className="p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white flex justify-center"
-                    >
-                        <ArrowLeft size={22} />
-                    </button>
-                    <button
-                        type="button"
-                        onTouchStart={() => (dpadRef.current = 'down')}
-                        onTouchEnd={() => (dpadRef.current = null)}
-                        onMouseDown={() => (dpadRef.current = 'down')}
-                        onMouseUp={() => (dpadRef.current = null)}
-                        className="p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white flex justify-center"
-                    >
-                        <ArrowDown size={22} />
-                    </button>
-                    <button
-                        type="button"
-                        onTouchStart={() => (dpadRef.current = 'right')}
-                        onTouchEnd={() => (dpadRef.current = null)}
-                        onMouseDown={() => (dpadRef.current = 'right')}
-                        onMouseUp={() => (dpadRef.current = null)}
-                        className="p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white flex justify-center"
-                    >
-                        <ArrowRight size={22} />
-                    </button>
-                </div>
+                {/* 공통 D-Pad (8방향 드래그 + 확인 버튼) */}
+                {!selectedNpc && (
+                    <UnifiedCanvasDpad dpadDirRef={dpadRef} dpadVectorRef={dpadVectorRef} onInteract={handleInteract} />
+                )}
 
                 {nearestNpc && !selectedNpc && (
                     <button

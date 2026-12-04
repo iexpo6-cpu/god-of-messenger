@@ -15,8 +15,10 @@ interface UnifiedCanvasDpadProps {
     dpadDirRef?: React.MutableRefObject<SpriteDirection | null>;
     dpadVectorRef?: React.MutableRefObject<{ vx: number; vy: number }>;
     onInteract: () => void;
-    className?: string;
 }
+
+/** 모든 캔버스 공통 D패드 위치 — 캔버스별로 바꾸지 않습니다(겹치는 UI는 각 캔버스에서 D패드를 피해 배치). */
+const DPAD_POSITION_CLASS = 'bottom-4 left-4';
 
 const SIZE_CLASSES: Record<DpadSizePreset, string> = {
     small: 'w-28 h-28',
@@ -41,7 +43,6 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
     dpadDirRef,
     dpadVectorRef,
     onInteract,
-    className = 'bottom-4 left-4',
 }) => {
     const [settings, setSettings] = useState(readDpadSettings);
     const [activeDir, setActiveDir] = useState<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
@@ -145,7 +146,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             onPointerUp={stopDrag}
             onPointerCancel={stopDrag}
             style={{ touchAction: 'none' }}
-            className={`absolute z-20 grid grid-cols-3 gap-1.5 ${SIZE_CLASSES[settings.size]} ${opacityClass} select-none transition-all ${className}`}
+            className={`absolute z-20 grid grid-cols-3 gap-1.5 ${SIZE_CLASSES[settings.size]} ${opacityClass} select-none transition-all ${DPAD_POSITION_CLASS}`}
         >
             <div />
             <button

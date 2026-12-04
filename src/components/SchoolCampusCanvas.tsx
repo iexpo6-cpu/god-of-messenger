@@ -3494,7 +3494,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     dpadDirRef={dpadRef}
                     dpadVectorRef={dpadVectorRef}
                     onInteract={handleInteract}
-                    className="bottom-4 left-4"
                 />
                 <CanvasZoomControls
                     zoom={canvasZoom}

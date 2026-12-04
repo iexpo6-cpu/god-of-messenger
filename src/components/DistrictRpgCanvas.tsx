@@ -2029,7 +2029,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 dpadDirRef={dpadRef}
                 dpadVectorRef={dpadVectorRef}
                 onInteract={handleInteract}
-                className="bottom-4 left-4"
             />
             <CanvasZoomControls
                 zoom={canvasZoom}
