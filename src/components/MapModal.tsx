@@ -40,6 +40,10 @@ interface Props {
   mode?: 'travel' | 'relocate'; 
   residentCount?: number; 
   initialTargetLocationName?: string;
+  /** 도보 탐험 필드에서 현재 도시의 던전 입장 */
+  onOpenDungeon?: () => void;
+  /** 도보 탐험 필드에서 현재 도시의 야외 사냥터 입장 */
+  onOpenHuntingGround?: () => void;
 }
 
 type ViewLevel = 'world' | 'continent' | 'nation';
@@ -424,7 +428,7 @@ const spreadCrowdedNodes = (nodes: { x: number; y: number }[], minSpan = 16, min
     }
 };
 
-const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName }) => {
+const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName, onOpenDungeon, onOpenHuntingGround }) => {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
   const [isOverlandMode, setIsOverlandMode] = useState<boolean>(() => {
@@ -1704,6 +1708,16 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setIsOverlandMode(false);
                         }}
+                        onOpenDungeon={onOpenDungeon ? () => {
+                            try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                            setIsOverlandMode(false);
+                            onOpenDungeon();
+                        } : undefined}
+                        onOpenHuntingGround={onOpenHuntingGround ? () => {
+                            try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                            setIsOverlandMode(false);
+                            onOpenHuntingGround();
+                        } : undefined}
                     />
                 </div>
             ) : (

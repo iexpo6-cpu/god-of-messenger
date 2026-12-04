@@ -63,7 +63,18 @@ interface OverlandExploreCanvasProps {
     }) => void;
     onTriggerBattle: (enemies: Enemy[], logMsg: string) => void;
     onExitToAtlas: () => void;
+    /** 현재 도시의 던전 입장 (야외 시설이라 도시 지도 대신 도보 탐험 필드에 배치) */
+    onOpenDungeon?: () => void;
+    /** 현재 도시의 야외 사냥터 입장 */
+    onOpenHuntingGround?: () => void;
 }
+
+/** 도보 탐험 필드의 야외 시설(현재 도시 소속) — 현재 도시 포탈(16,10) 주변에 배치 */
+type OverlandFieldSiteKind = 'dungeon' | 'hunting';
+const FIELD_SITES: Array<{ kind: OverlandFieldSiteKind; tx: number; ty: number; icon: string; color: string; name: string }> = [
+    { kind: 'hunting', tx: 12.5, ty: 12.8, icon: '🏕️', color: '#fdba74', name: '야외 사냥터' },
+    { kind: 'dungeon', tx: 20.5, ty: 8, icon: '💀', color: '#f87171', name: '던전' }
+];
 
 interface OverlandCityPortal {
     city: string;
@@ -125,7 +136,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     onStepWaypoint,
     onApplyExploreDelta,
     onTriggerBattle,
-    onExitToAtlas
+    onExitToAtlas,
+    onOpenDungeon,
+    onOpenHuntingGround
 }) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -388,6 +401,16 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
     const merchantPos = useMemo(() => ({ tx: 18.2, ty: 11.2, name: '유랑 상단장' }), []);
 
+    // 던전·야외 사냥터는 실제 현재 위치 도시에 속하므로, 그 도시가 있는 국가 필드에서만 표시
+    const fieldSites = useMemo(() => {
+        const loc = character.currentLocation;
+        if (!loc || loc.nation !== nation || loc.city !== curCity) return [];
+        return FIELD_SITES.filter(s => (s.kind === 'dungeon' ? !!onOpenDungeon : !!onOpenHuntingGround)).map(s => ({
+            ...s,
+            label: `${curCity} ${s.name}`
+        }));
+    }, [character.currentLocation, nation, curCity, onOpenDungeon, onOpenHuntingGround]);
+
     const monstersRef = useRef<OverlandMonster[]>([]);
     useEffect(() => {
         const theme = NATION_THEMES[curCity] || NATION_THEMES[nation] || NATION_THEMES['default'];
@@ -561,6 +584,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
+        for (const fs of fieldSites) {
+            if (Math.hypot((fs.tx + 0.5) * CITY_TILE_SIZE - p.x, (fs.ty + 0.5) * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.55) {
+                if (fs.kind === 'dungeon') onOpenDungeon?.();
+                else onOpenHuntingGround?.();
+                return;
+            }
+        }
         for (const cp of cityPortals) {
             const cx = (cp.tx + 0.5) * CITY_TILE_SIZE;
             const cy = (cp.ty + 0.5) * CITY_TILE_SIZE;
@@ -673,7 +703,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
-    }, [cityPortals, borderGates, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
+    }, [cityPortals, borderGates, fieldSites, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -826,6 +856,12 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         break;
                     }
                 }
+                if (!found) for (const fs of fieldSites) {
+                    if (Math.hypot((fs.tx + 0.5) * CITY_TILE_SIZE - p.x, (fs.ty + 0.5) * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.55) {
+                        found = { label: `${fs.icon} ${fs.label} 입장 [Space]`, kind: 'city' };
+                        break;
+                    }
+                }
                 if (!found) for (const cp of cityPortals) {
                     const cx = (cp.tx + 0.5) * CITY_TILE_SIZE;
                     const cy = (cp.ty + 0.5) * CITY_TILE_SIZE;
@@ -967,6 +1003,33 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.fillStyle = '#fde047';
                     ctx.font = '9px sans-serif';
                     ctx.fillText(cp.isCurrent ? '현재 위치' : cp.durationText, cx, cy - 22);
+                });
+
+                // 야외 시설 (현재 도시의 던전·야외 사냥터)
+                fieldSites.forEach(fs => {
+                    const cx = (fs.tx + 0.5) * ts;
+                    const cy = (fs.ty + 0.5) * ts;
+                    ctx.fillStyle = `${fs.color}33`;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = fs.color;
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+                    ctx.font = '20px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(fs.icon, cx, cy + 7);
+                    ctx.font = 'bold 10px sans-serif';
+                    const tw = Math.max(58, ctx.measureText(fs.label).width + 12);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.beginPath();
+                    ctx.roundRect(cx - tw / 2, cy - 42, tw, 18, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = fs.color;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillText(fs.label, cx, cy - 29);
                 });
 
                 // Gather & Camp Nodes (Custom 2D Sprites)
@@ -1232,7 +1295,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
+    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldSites, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
 
     const supplyCost = Math.max(150, character.level * 25);
 

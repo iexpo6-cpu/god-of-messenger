@@ -166,7 +166,20 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
             onBattle={handleBattleTrigger}
             mode={mapMode} 
             residentCount={1 + (character.companions?.length || 0) + (character.inactiveCompanions?.length || 0)} 
-            initialTargetLocationName={mapInitialTargetLocationName} 
+            initialTargetLocationName={mapInitialTargetLocationName}
+            onOpenDungeon={() => {
+              setIsMapOpen(false);
+              setMapMode('travel');
+              setMapInitialTargetLocationName(undefined);
+              setIsDungeonOpen(true);
+            }}
+            onOpenHuntingGround={() => {
+              setIsMapOpen(false);
+              setMapMode('travel');
+              setMapInitialTargetLocationName(undefined);
+              setCityInitialConfig({ district: 'Outskirts', openHuntMap: true, initialBandId: character.lastHuntingBandId });
+              setIsCityOpen(true);
+            }}
           />
         </Suspense>
       )}

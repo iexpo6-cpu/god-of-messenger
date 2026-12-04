@@ -672,48 +672,7 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             });
         }
 
-        // 남동쪽: 도시 외곽(사냥터) + 시험 던전
-        if (hasDistrict('Outskirts')) {
-            const ox = cols - 2 - botW * 2 - 1;
-            const outX = Math.max(cx + 2, ox);
-            placeBuilding({
-                id: 'outskirts', label: '야외 사냥터', subLabel: '필드 몬스터 토벌',
-                actionType: 'district', district: 'Outskirts', openHuntMap: true, spriteKind: 'hunting_field',
-                buildingX: outX, buildingY: botY, buildingW: botW, buildingH: 2,
-                doorX: outX + Math.floor(botW / 2), doorY: botY + 1,
-                roofColor: '#c2410c', accentColor: '#fdba74', iconText: '🏕️'
-            });
-            portals.push({
-                id: 'hunt_signpost',
-                label: '사냥터 몬스터 정보',
-                subLabel: '출몰 몬스터·레벨 표지판',
-                actionType: 'hunt_info',
-                spriteKind: 'house',
-                buildingX: outX - 1,
-                buildingY: botY + 1,
-                buildingW: 1,
-                buildingH: 1,
-                doorX: outX - 1,
-                doorY: botY + 1,
-                roofColor: '#9a3412',
-                accentColor: '#fdba74',
-                iconText: '📋'
-            });
-        }
-
-        const dunX = cols - 2 - botW;
-        placeBuilding({
-            id: 'dungeon',
-            label: params.isMythicBoss ? `차원의 틈새 (${params.bossName || '시즌 보스'})` : '던전',
-            subLabel: '2D 미궁 탐험 진입',
-            actionType: 'dungeon',
-            spriteKind: 'dimensional_rift',
-            buildingX: dunX, buildingY: botY, buildingW: botW, buildingH: 2,
-            doorX: dunX + Math.floor(botW / 2), doorY: botY + 1,
-            roofColor: params.isMythicBoss ? '#7e22ce' : '#7f1d1d',
-            accentColor: params.isMythicBoss ? '#e879f9' : '#f87171',
-            iconText: params.isMythicBoss ? '🌀' : '💀'
-        });
+        // 야외 사냥터·던전은 야외 시설이라 도시 지도가 아닌 도보 탐험 필드(OverlandExploreCanvas)에 배치합니다.
     }
 
     // 내 기지 (현재 도시에 보유 중인 경우에만 표시 — 기지 Lv.1~Lv.5 외형 및 크기 단계별 확대!)
