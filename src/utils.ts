@@ -4677,12 +4677,36 @@ export const getActorDerivedStats = (actor: Character | Companion | Enemy): Deri
     );
 };
 
+type DamageCalcResult = { damage: number, isCrit: boolean, isMiss: boolean, isNullified?: boolean, affinityEffect: string, additionalDamage: { damage: number, log: string }[], attackerMythicOptions: (MythicOptionType | MagyeOptionType)[], targetMythicOptions: (MythicOptionType | MagyeOptionType)[] };
+
+export interface DamageCalcOptions {
+    /** 명중 굴림을 건너뛰고 항상 맞은 것으로 계산 (BG3 전투처럼 호출한 쪽이 엄폐 등을 더해 직접 굴릴 때) */
+    skipHitRoll?: boolean;
+}
+
+/**
+ * 데미지 계산. 결과의 hitChance는 능력치(명중-회피, 마법은 마법 명중-마법 회피, 레벨 차) 기준 명중률(%).
+ */
 export const calculateDamage = (
     attacker: Character | Companion | Enemy,
     target: Character | Companion | Enemy,
     skill?: Skill,
-    character?: Character
-): { damage: number, isCrit: boolean, isMiss: boolean, isNullified?: boolean, affinityEffect: string, additionalDamage: { damage: number, log: string }[], attackerMythicOptions: (MythicOptionType | MagyeOptionType)[], targetMythicOptions: (MythicOptionType | MagyeOptionType)[] } => {
+    character?: Character,
+    options?: DamageCalcOptions
+): DamageCalcResult & { hitChance: number; ignoresEvasion: boolean } => {
+    const meta = { hitChance: 95, ignoresEvasion: false };
+    const res = calculateDamageCore(attacker, target, skill, character, options, meta);
+    return { ...res, hitChance: meta.hitChance, ignoresEvasion: meta.ignoresEvasion };
+};
+
+const calculateDamageCore = (
+    attacker: Character | Companion | Enemy,
+    target: Character | Companion | Enemy,
+    skill: Skill | undefined,
+    character: Character | undefined,
+    options: DamageCalcOptions | undefined,
+    meta: { hitChance: number; ignoresEvasion: boolean }
+): DamageCalcResult => {
     try {
         const atkStats = calculateTotalStats(attacker).total;
         const defStats = calculateTotalStats(target).total;
@@ -4778,7 +4802,9 @@ export const calculateDamage = (
         } else {
             hitChance = Math.max(5, Math.min(98, (atkDerived.accuracy - defDerived.evasion) + levelBonus));
         }
-        const isHit = hasEvaIgnore || Math.random() * 100 < hitChance;
+        meta.hitChance = hitChance;
+        meta.ignoresEvasion = hasEvaIgnore;
+        const isHit = hasEvaIgnore || options?.skipHitRoll || Math.random() * 100 < hitChance;
 
         if (!isHit) {
             return { 

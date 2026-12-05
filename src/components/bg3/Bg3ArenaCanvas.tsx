@@ -3837,7 +3837,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 // Hover Damage & Hit Chance Preview over Enemy! (만/억/조 단위 + 신력상성)
                 if (hover && curActive && curActive.team === 'ally' && u.team === 'enemy' && distPx(hover.x, hover.y, u.x, u.y) <= u.radius + 30) {
-                    const prev = calculateBg3Damage(curActive, u, actionMode === 'skill' ? selectedSkill : null, arena.obstacles, surfacesRef.current, character);
+                    const prev = calculateBg3Damage(curActive, u, actionMode === 'skill' ? selectedSkill : null, arena.obstacles, surfacesRef.current, character, true);
                     const atkEl = (actionMode === 'skill' ? (selectedSkill as any)?.shinryokuType : null) || curActive.element || '무속성';
                     const defEl = u.element || '무속성';
                     const affInfo = SHINRYOKU_AFFINITY[atkEl];

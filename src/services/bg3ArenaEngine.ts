@@ -1066,7 +1066,9 @@ export const calculateBg3Damage = (
     skill: Skill | null,
     obstacles: Bg3Obstacle[],
     surfaces: Bg3SurfacePool[],
-    playerCharacter: Character
+    playerCharacter: Character,
+    /** 마우스 오버 미리보기: 명중 굴림 없이 맞았을 때의 피해와 명중률만 계산 */
+    preview = false
 ): {
     damage: number;
     isCrit: boolean;
@@ -1077,7 +1079,8 @@ export const calculateBg3Damage = (
     affinityEffect?: string;
     additionalLogs?: string[];
 } => {
-    const base = calculateDamage(attacker.sourceEntity, defender.sourceEntity, skill || undefined, playerCharacter);
+    // 명중 굴림은 여기서 한 번만 한다 (화면에 보이는 명중률 = 실제 명중률)
+    const base = calculateDamage(attacker.sourceEntity, defender.sourceEntity, skill || undefined, playerCharacter, { skipHitRoll: true });
     const extra = (base.additionalDamage || []).reduce((sum, a) => sum + (a.damage || 0), 0);
     const additionalLogs = (base.additionalDamage || []).map(a => a.log).filter(Boolean) as string[];
     let dmg = Math.max(1, (base.damage || 1) + extra);
@@ -1130,17 +1133,23 @@ export const calculateBg3Damage = (
                 comboMult
         )
     );
-    const hitChance = Math.max(55, Math.min(100, Math.round(93 + (attacker.agi - defender.agi) * 0.35 - evaBonus)));
+    // 명중률 = 능력치 명중률(명중-회피·레벨 차) - 엄폐(숲 등) 회피 보너스.
+    // 회피 무시 옵션은 엄폐도 무시. 기절한 대상은 피할 수 없다.
+    const helpless = (defender.stunnedTurns || 0) > 0;
+    const hitChance = base.ignoresEvasion || helpless
+        ? 100
+        : Math.max(5, Math.min(98, Math.round(base.hitChance - evaBonus)));
+    const isMiss = !preview && !base.isNullified && Math.random() * 100 >= hitChance;
 
     return {
-        damage: dmg,
-        isCrit: base.isCrit,
-        isMiss: base.isMiss,
+        damage: isMiss ? 0 : dmg,
+        isCrit: isMiss ? false : base.isCrit,
+        isMiss,
         hitChance,
         comboName,
         stunsTarget,
         affinityEffect: (base as any).affinityEffect,
-        additionalLogs
+        additionalLogs: isMiss ? [] : additionalLogs
     };
 };
 
