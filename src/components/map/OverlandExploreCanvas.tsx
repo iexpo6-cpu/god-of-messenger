@@ -67,7 +67,27 @@ interface OverlandExploreCanvasProps {
     onOpenDungeon?: () => void;
     /** 현재 도시의 야외 사냥터 입장 */
     onOpenHuntingGround?: () => void;
+    /** 필드의 항구·비행선 정류장·차원 포탈에서 탑승 → 목적지 선택. pos는 돌아올 때 설 자리(px) */
+    onBoardTransport?: (kind: OverlandTransportKind, pos: { x: number; y: number }) => void;
+    /** 탑승을 취소하고 필드로 돌아올 때 설 자리(px) */
+    initialPlayerPos?: { x: number; y: number } | null;
 }
+
+export type OverlandTransportKind = 'ship' | 'airship' | 'portal';
+
+/** 신계 차원 도약 포탈 이용 레벨 */
+export const DIVINE_PORTAL_MIN_LEVEL = 500;
+
+/** 필드 오른쪽 아래 바다(타일 기준). 이 칸부터 오른쪽·아래는 물이라 걸어 들어갈 수 없다 */
+const SEA_C0 = 27;
+const SEA_R0 = 17;
+
+/** 탈것 정류장 — 범선은 바닷가 부두, 비행선은 착륙장, 신계 포탈은 서쪽 공터 */
+const TRANSPORT_STATIONS: Array<{ kind: OverlandTransportKind; tx: number; ty: number; icon: string; color: string; name: string }> = [
+    { kind: 'ship', tx: 25.6, ty: 15.8, icon: '⚓', color: '#38bdf8', name: '대형 범선 항구' },
+    { kind: 'airship', tx: 19, ty: 14, icon: '🎈', color: '#facc15', name: '고속 비행선 정류장' },
+    { kind: 'portal', tx: 8, ty: 9, icon: '🌌', color: '#e879f9', name: '신계 차원 도약 포탈' }
+];
 
 /** 도보 탐험 필드의 야외 시설(현재 도시 소속) — 현재 도시 포탈(16,10) 주변에 배치 */
 type OverlandFieldSiteKind = 'dungeon' | 'hunting';
@@ -138,7 +158,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     onTriggerBattle,
     onExitToAtlas,
     onOpenDungeon,
-    onOpenHuntingGround
+    onOpenHuntingGround,
+    onBoardTransport,
+    initialPlayerPos
 }) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -281,7 +303,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             { tx: 5, ty: 12 },
             { tx: 28, ty: 12 },
             { tx: 7, ty: 18 },
-            { tx: 26, ty: 18 },
+            { tx: 23.5, ty: 18.5 }, // 오른쪽 아래는 바다·부두라 안쪽으로
             { tx: 16, ty: 3 }
         ];
 
@@ -336,10 +358,11 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         });
         const here = getNationRegionAndPos(nation);
         const sideSlots: Record<'E' | 'W' | 'N' | 'S', number[]> = {
-            E: [10.5, 5.5, 15.5, 3.5, 18.5],
+            // 동쪽·남쪽 끝 오른쪽 아래는 바다라 관문을 두지 않는다
+            E: [10.5, 5.5, 15.5, 3.5, 13],
             W: [10.5, 5.5, 15.5, 3.5, 18.5],
             N: [16.5, 10.5, 22.5, 5.5, 27.5],
-            S: [16.5, 10.5, 22.5, 5.5, 27.5]
+            S: [16.5, 10.5, 22.5, 5.5, 13.5]
         };
         const used: Record<'E' | 'W' | 'N' | 'S', number> = { E: 0, W: 0, N: 0, S: 0 };
         const order: Array<'E' | 'W' | 'N' | 'S'> = ['E', 'W', 'N', 'S'];
@@ -380,7 +403,6 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             { key: treeKey, tx: 2, ty: 2, w: 2, h: 2 },
             { key: treeKey, tx: 30, ty: 2, w: 2, h: 2 },
             { key: treeKey, tx: 2, ty: 18, w: 2, h: 2 },
-            { key: treeKey, tx: 30, ty: 18, w: 2, h: 2 },
             { key: rockKey, tx: 9, ty: 14, w: 1.6, h: 1.6 },
             { key: rockKey, tx: 23, ty: 14, w: 1.6, h: 1.6 },
             { key: treeKey, tx: 12, ty: 17, w: 2, h: 2 },
@@ -411,6 +433,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         }));
     }, [character.currentLocation, nation, curCity, onOpenDungeon, onOpenHuntingGround]);
 
+    const transportStations = useMemo(() => (onBoardTransport ? TRANSPORT_STATIONS : []), [onBoardTransport]);
+
     const monstersRef = useRef<OverlandMonster[]>([]);
     useEffect(() => {
         const theme = NATION_THEMES[curCity] || NATION_THEMES[nation] || NATION_THEMES['default'];
@@ -423,7 +447,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         const slots = [
             { tx: 9, ty: 5 },
             { tx: 23, ty: 5 },
-            { tx: 8, ty: 9 },
+            { tx: 9, ty: 12 }, // (8,9)는 신계 차원 도약 포탈 자리
             { tx: 25, ty: 9 },
             { tx: 8, ty: 15 },
             { tx: 25, ty: 15 },
@@ -497,6 +521,17 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 };
             }
         } catch {}
+        if (initialPlayerPos) {
+            return {
+                x: initialPlayerPos.x,
+                y: initialPlayerPos.y,
+                dir: 'down' as SpriteDirection,
+                frame: 1,
+                animTimer: 0,
+                targetX: null as number | null,
+                targetY: null as number | null
+            };
+        }
         return {
             x: ((startCityPortal?.tx ?? 16) + 0.5) * CITY_TILE_SIZE,
             y: ((startCityPortal?.ty ?? 10) + 1.2) * CITY_TILE_SIZE,
@@ -581,6 +616,16 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 playerRef.current.targetY = null;
                 graceRef.current = Date.now() + 1400;
                 showToast(`🚩 국경을 넘어 ${g.nation} 필드에 들어섰습니다! (${walkInfo.durationText} 경과)`);
+                return;
+            }
+        }
+        for (const st of transportStations) {
+            if (Math.hypot((st.tx + 0.5) * CITY_TILE_SIZE - p.x, (st.ty + 0.5) * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.55) {
+                if (st.kind === 'portal' && (character.level || 0) < DIVINE_PORTAL_MIN_LEVEL) {
+                    showToast(`🔒 신계 차원 도약 포탈은 Lv.${DIVINE_PORTAL_MIN_LEVEL} 이상만 이용할 수 있습니다. (현재 Lv.${character.level || 0})`);
+                    return;
+                }
+                onBoardTransport?.(st.kind, { x: p.x, y: p.y });
                 return;
             }
         }
@@ -703,7 +748,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
-    }, [cityPortals, borderGates, fieldSites, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
+    }, [cityPortals, borderGates, fieldSites, transportStations, onBoardTransport, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -746,6 +791,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 
+            const prevX = p.x;
+            const prevY = p.y;
             let moving = false;
             if (vx !== 0 || vy !== 0) {
                 p.targetX = null;
@@ -784,6 +831,22 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
             p.x = Math.max(CITY_TILE_SIZE * 1.2, Math.min((COLS - 1.2) * CITY_TILE_SIZE, p.x));
             p.y = Math.max(CITY_TILE_SIZE * 1.2, Math.min((ROWS - 1.2) * CITY_TILE_SIZE, p.y));
+
+            // 바다에는 들어갈 수 없음 — 막힌 축만 되돌려 해안선을 따라 미끄러지게 한다
+            const inSea = (x: number, y: number) => x > SEA_C0 * CITY_TILE_SIZE - 10 && y > SEA_R0 * CITY_TILE_SIZE - 4;
+            if (inSea(p.x, p.y)) {
+                if (!inSea(prevX, p.y)) p.x = prevX;
+                else if (!inSea(p.x, prevY)) p.y = prevY;
+                else {
+                    p.x = prevX;
+                    p.y = prevY;
+                }
+                if (inSea(p.x, p.y)) {
+                    p.x = Math.min(p.x, SEA_C0 * CITY_TILE_SIZE - 12);
+                }
+                p.targetX = null;
+                p.targetY = null;
+            }
 
             for (const m of monstersRef.current) {
                 if (m.respawnTimer > 0) {
@@ -853,6 +916,20 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 if (!found) for (const g of borderGates) {
                     if (Math.hypot(g.tx * CITY_TILE_SIZE - p.x, g.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.7) {
                         found = { label: `🚩 국경 넘기: ${g.nation} 필드로 [Space]`, kind: 'waypoint' };
+                        break;
+                    }
+                }
+                if (!found) for (const st of transportStations) {
+                    if (Math.hypot((st.tx + 0.5) * CITY_TILE_SIZE - p.x, (st.ty + 0.5) * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.55) {
+                        const label =
+                            st.kind === 'ship'
+                                ? '⛵ 대형 범선 승선 — 항로 목적지 선택 [Space]'
+                                : st.kind === 'airship'
+                                    ? '🎈 고속 비행선 탑승 — 목적지 선택 [Space]'
+                                    : (character.level || 0) < DIVINE_PORTAL_MIN_LEVEL
+                                        ? `🔒 신계 차원 도약 포탈 (Lv.${DIVINE_PORTAL_MIN_LEVEL} 필요)`
+                                        : '🌌 신계 차원 도약 — 성역 선택 [Space]';
+                        found = { label, kind: 'city' };
                         break;
                     }
                 }
@@ -933,6 +1010,25 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     for (let c = 0; c < COLS; c++) {
                         const x = c * CITY_TILE_SIZE;
                         const y = r * CITY_TILE_SIZE;
+                        if (c >= SEA_C0 && r >= SEA_R0) {
+                            // 바다: 물결 무늬 + 해안 쪽 모래·포말
+                            ctx.fillStyle = (r + c) % 2 === 0 ? '#0c4a6e' : '#0e5a85';
+                            ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
+                            ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+                            ctx.lineWidth = 1.5;
+                            const wave = Math.sin(now * 0.002 + c * 0.9 + r * 0.6) * 4;
+                            ctx.beginPath();
+                            ctx.moveTo(x + 8, y + 18 + wave);
+                            ctx.quadraticCurveTo(x + 24, y + 12 + wave, x + 40, y + 18 + wave);
+                            ctx.stroke();
+                            ctx.fillStyle = '#d9c38c';
+                            if (c === SEA_C0) ctx.fillRect(x, y, 5, CITY_TILE_SIZE);
+                            if (r === SEA_R0) ctx.fillRect(x, y, CITY_TILE_SIZE, 5);
+                            ctx.fillStyle = 'rgba(240, 249, 255, 0.55)';
+                            if (c === SEA_C0) ctx.fillRect(x + 5, y, 2, CITY_TILE_SIZE);
+                            if (r === SEA_R0) ctx.fillRect(x, y + 5, CITY_TILE_SIZE, 2);
+                            continue;
+                        }
                         const isBorder = r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1;
                         if (isBorder) {
                             if (wallImg?.complete && wallImg.naturalWidth > 0) ctx.drawImage(wallImg, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
@@ -1030,6 +1126,83 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.stroke();
                     ctx.fillStyle = '#f8fafc';
                     ctx.fillText(fs.label, cx, cy - 29);
+                });
+
+                // 탈것 정류장 (대형 범선 항구 · 고속 비행선 정류장 · 신계 차원 도약 포탈)
+                transportStations.forEach(st => {
+                    const cx = (st.tx + 0.5) * ts;
+                    const cy = (st.ty + 0.5) * ts;
+                    if (st.kind === 'ship') {
+                        // 부두(나무 잔교)와 정박한 범선
+                        const pierY = SEA_R0 * ts + ts * 0.9;
+                        ctx.fillStyle = '#7c4a1e';
+                        ctx.fillRect(cx - 6, cy + 10, 12, pierY - cy - 6);
+                        ctx.fillRect(cx - 6, pierY, (SEA_C0 + 2.2) * ts - cx, 12);
+                        ctx.strokeStyle = 'rgba(41, 22, 6, 0.6)';
+                        ctx.lineWidth = 1;
+                        for (let px = cx; px < (SEA_C0 + 2.2) * ts; px += 9) {
+                            ctx.beginPath();
+                            ctx.moveTo(px, pierY);
+                            ctx.lineTo(px, pierY + 12);
+                            ctx.stroke();
+                        }
+                        ctx.fillStyle = `${st.color}33`;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = st.color;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.font = '20px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(st.icon, cx, cy + 7);
+                        const bob = Math.sin(now * 0.003) * 3;
+                        ctx.font = '64px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('⛵', (SEA_C0 + 3.4) * ts, pierY + 30 + bob);
+                    } else if (st.kind === 'airship') {
+                        ctx.fillStyle = 'rgba(120, 113, 108, 0.55)';
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy + 6, 30, 14, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#facc15';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                        const bob = Math.sin(now * 0.004) * 4;
+                        ctx.font = '40px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🎈', cx, cy - 2 + bob);
+                    } else {
+                        const pulse = 0.6 + 0.4 * Math.sin(now * 0.005);
+                        ctx.fillStyle = `rgba(217, 70, 239, ${0.22 * pulse})`;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = st.color;
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy, 20, 26, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.font = '24px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText((character.level || 0) < DIVINE_PORTAL_MIN_LEVEL ? '🔒' : st.icon, cx, cy + 8);
+                    }
+                    const label = st.kind === 'portal' && (character.level || 0) < DIVINE_PORTAL_MIN_LEVEL
+                        ? `${st.name} (Lv.${DIVINE_PORTAL_MIN_LEVEL}+)`
+                        : st.name;
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    const tw = Math.max(58, ctx.measureText(label).width + 12);
+                    const ly = st.kind === 'airship' ? cy - 56 : cy - 46;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.beginPath();
+                    ctx.roundRect(cx - tw / 2, ly, tw, 18, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillText(label, cx, ly + 13);
                 });
 
                 // Gather & Camp Nodes (Custom 2D Sprites)
@@ -1295,7 +1468,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldSites, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
+    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldSites, transportStations, character.level, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
 
     const supplyCost = Math.max(150, character.level * 25);
 
@@ -1316,7 +1489,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         <div className="text-[11px] text-slate-400">
                             {nextWaypoint
                                 ? `${waypointPortalPos.dirLabel} 관문(🌀 ${nextWaypoint.nation} 방면)으로 이동해 다음 국가를 거쳐가세요! · 상단(🧳)·채집(🌿🔥) [Space]`
-                                : 'WASD/방향키 또는 클릭 이동 · 도시 포탈(🏰)/국경(🚩) 입장 시 도보 시간 경과 · 상단(🧳)·채집(🌿🔥) [Space]'}
+                                : onBoardTransport
+                                    ? 'WASD/방향키 또는 클릭 이동 · 도시(🏰)/국경(🚩)은 도보 · 먼 지역은 항구(⚓)·비행선(🎈)·신계 포탈(🌌) [Space]'
+                                    : 'WASD/방향키 또는 클릭 이동 · 도시 포탈(🏰)/국경(🚩) 입장 시 도보 시간 경과 · 상단(🧳)·채집(🌿🔥) [Space]'}
                         </div>
                     </div>
                 </div>

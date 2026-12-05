@@ -9,12 +9,13 @@ import {
     calculateTravelOptions,
     hasDimensionalLeapEligible,
     hasDimensionalLeapSkill,
+    isTransportPassActive,
     TRANSPORT_CONTRACT_PRICES,
     TravelOption,
     TravelTransportType
 } from '../services/travelCalculationService';
 import WorldAtlasCanvas, { AtlasNode } from './map/WorldAtlasCanvas';
-import OverlandExploreCanvas from './map/OverlandExploreCanvas';
+import OverlandExploreCanvas, { OverlandTransportKind } from './map/OverlandExploreCanvas';
 import { advanceGameTime, formatDuration } from '../services/gameTimeService';
 import TravelJourneyOverlay from './map/TravelJourneyOverlay';
 import { 
@@ -431,7 +432,13 @@ const spreadCrowdedNodes = (nodes: { x: number; y: number }[], minSpan = 16, min
 const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName, onOpenDungeon, onOpenHuntingGround }) => {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
+  // 지역 이동은 지도부터 띄우지 않고 도보 탐험 필드에서 시작한다.
+  // 먼 곳은 필드의 항구·비행선 정류장·신계 포탈에서 탑승해 목적지를 고른다. (신계 안에서는 기존 지도)
+  const [fieldFirst] = useState<boolean>(
+    () => mode === 'travel' && !initialTargetLocationName && (character.currentLocation?.region || '아시아') !== '신계'
+  );
   const [isOverlandMode, setIsOverlandMode] = useState<boolean>(() => {
+    if (fieldFirst) return true;
     try {
       const raw = sessionStorage.getItem('shinryoku_overland_resume');
       if (!raw) return false;
@@ -441,6 +448,9 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
       return false;
     }
   });
+  /** 필드의 어느 정류장에서 탑승했는지 — 지도에서 그 탈것만 고를 수 있다 */
+  const [stationTransport, setStationTransport] = useState<OverlandTransportKind | null>(null);
+  const [fieldReturnPos, setFieldReturnPos] = useState<{ x: number; y: number } | null>(null);
   const [overlandTarget, setOverlandTarget] = useState<Location | null>(() => {
     try {
       const raw = sessionStorage.getItem('shinryoku_overland_resume');
@@ -968,12 +978,76 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
   const travelOptions = useMemo<TravelOption[]>(() => {
       if (!selectedCity || !selectedNation || !selectedRegion || mode !== 'travel') return [];
-      return calculateTravelOptions(
+      const all = calculateTravelOptions(
           originLocation,
           { region: selectedRegion, nation: selectedNation, city: selectedCity },
           character
       );
-  }, [selectedCity, selectedNation, selectedRegion, mode, originLocation, character]);
+      // 필드 정류장에서 탑승했으면 그 탈것만, 필드에서 그냥 지도를 열었으면 도보 경로만 고를 수 있다
+      if (stationTransport === 'portal') return all.filter(o => o.type === 'portal' && !o.label.includes('비행선'));
+      if (stationTransport === 'airship') {
+          return all.filter(o => o.type === 'airship' || (o.type === 'portal' && o.label.includes('비행선')));
+      }
+      if (stationTransport === 'ship') {
+          const ships = all.filter(o => o.type === 'ship');
+          if (ships.length > 0) return ships;
+          // 같은 대륙 육로 구간(원래 마차)도 항구에서는 연안 항로로 갈 수 있게 범선으로 바꿔 준다
+          const land = all.find(o => o.type === 'carriage');
+          if (!land) return [];
+          const shipPass = isTransportPassActive(character, 'ship');
+          return [{
+              ...land,
+              type: 'ship',
+              label: '대형 범선 / 쾌속선',
+              description: '연안 항로를 따라 항해합니다. (1달 정기계약 또는 영구 구매 필요)',
+              cost: shipPass.active ? 0 : land.baseCost,
+              passActive: shipPass.active,
+              passStatusText: shipPass.statusText,
+              requiresContract: !shipPass.active,
+              recommended: true
+          }];
+      }
+      if (fieldFirst) return all.filter(o => o.type === 'walk');
+      return all;
+  }, [selectedCity, selectedNation, selectedRegion, mode, originLocation, character, stationTransport, fieldFirst]);
+
+  const noRouteMessage =
+      stationTransport === 'ship'
+          ? '이 항구에서 가는 항로가 없는 목적지입니다. 다른 탈것을 이용하세요.'
+          : stationTransport === 'airship'
+              ? '이 정류장에서 가는 비행 항로가 없는 목적지입니다.'
+              : stationTransport === 'portal'
+                  ? '신계 차원 도약 포탈로는 신계 성역만 갈 수 있습니다.'
+                  : '이 목적지는 걸어서 갈 수 없습니다. 도보 탐험 필드의 항구(⚓)·비행선 정류장(🎈)·신계 포탈(🌌)을 이용하세요.';
+
+  /** 정류장에서 탑승 → 그 탈것으로 갈 목적지를 고르는 지도로 전환 */
+  const handleBoardTransport = (kind: OverlandTransportKind, pos: { x: number; y: number }) => {
+      try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+      setStationTransport(kind);
+      setFieldReturnPos(pos);
+      setSelectedTransport(null);
+      setSelectedCity(null);
+      setSelectedNation(null);
+      setDisplayMode('map');
+      setViewLevel('world');
+      if (kind === 'portal') {
+          setRealm('divine');
+          setSelectedRegion('신계');
+      } else {
+          setRealm('mortal');
+          setSelectedRegion(null);
+      }
+      setIsOverlandMode(false);
+  };
+
+  const handleReturnToField = () => {
+      setStationTransport(null);
+      setSelectedCity(null);
+      setSelectedTransport(null);
+      setRealm('mortal');
+      setDisplayMode('map');
+      setIsOverlandMode(true);
+  };
 
   const activeTransportOption = useMemo<TravelOption | null>(() => {
       if (travelOptions.length === 0) return null;
@@ -1047,6 +1121,10 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           const destination: Location = { region: selectedRegion, nation: selectedNation, city: selectedCity };
           if (mode === 'travel') {
               const opt = activeTransportOption;
+              if (!opt && (fieldFirst || stationTransport)) {
+                  alert(noRouteMessage);
+                  return;
+              }
               if (opt?.locked) {
                   alert(opt.lockReason || '이동 조건이 충족되지 않았습니다.');
                   return;
@@ -1528,6 +1606,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                                 setOverlandTarget(null);
                                 setSelectedCity(null);
+                                setStationTransport(null);
                                 setDisplayMode('map');
                                 setIsOverlandMode(true);
                             }}
@@ -1706,8 +1785,12 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         }}
                         onExitToAtlas={() => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                            setStationTransport(null);
+                            setFieldReturnPos(null);
                             setIsOverlandMode(false);
                         }}
+                        onBoardTransport={mode === 'travel' ? handleBoardTransport : undefined}
+                        initialPlayerPos={fieldReturnPos}
                         onOpenDungeon={onOpenDungeon ? () => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setIsOverlandMode(false);
@@ -1728,6 +1811,26 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <div className="h-px bg-slate-800 my-0.5" />
                         <button onClick={() => { setAtlasZoom(1.08); setAtlasPan({ x: 0, y: 0 }); }} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="화면 맞춤"><Maximize size={16}/></button>
                     </div>
+                    {mode === 'travel' && (stationTransport || fieldFirst) && (
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/95 border border-cyan-500/50 shadow-2xl text-xs font-bold text-cyan-100 max-w-[92%]">
+                            <span className="truncate">
+                                {stationTransport === 'ship'
+                                    ? '⚓ 대형 범선 항구 — 항해할 목적지를 고르세요'
+                                    : stationTransport === 'airship'
+                                        ? '🎈 고속 비행선 정류장 — 날아갈 목적지를 고르세요'
+                                        : stationTransport === 'portal'
+                                            ? '🌌 신계 차원 도약 포탈 — 도약할 성역을 고르세요'
+                                            : '🗺️ 지도에서는 도보 경로만 고를 수 있습니다 (탈것은 필드 정류장에서)'}
+                            </span>
+                            <button
+                                onClick={handleReturnToField}
+                                className="shrink-0 px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white flex items-center gap-1 cursor-pointer"
+                            >
+                                <Footprints size={12} />
+                                필드로 돌아가기
+                            </button>
+                        </div>
+                    )}
                     <div className="absolute top-4 left-4 z-30 pointer-events-none">
                         <div className="px-3 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 shadow-lg">
                             <Compass size={14} className="text-cyan-400" />

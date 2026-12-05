@@ -3,6 +3,7 @@ import { Character, BaseDefenseReportData } from '../../types';
 import { START_DATE } from '../../constants';
 import { promoteNextIncident } from '../../services/incidentQueue';
 import SceneLoadingFallback from '../SceneLoadingFallback';
+import { requestOpenOutskirtsCanvas } from '../../utils/outskirtsEvents';
 import {
   MapModal,
   CityInterface,
@@ -177,8 +178,8 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
               setIsMapOpen(false);
               setMapMode('travel');
               setMapInitialTargetLocationName(undefined);
-              setCityInitialConfig({ district: 'Outskirts', openHuntMap: true, initialBandId: character.lastHuntingBandId });
-              setIsCityOpen(true);
+              // 사냥터 정보 창(HuntMapModal)이 아니라 메인 화면의 야외 사냥터 캔버스로 바로 들어간다
+              requestOpenOutskirtsCanvas();
             }}
           />
         </Suspense>

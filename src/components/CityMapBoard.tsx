@@ -24,6 +24,7 @@ import RaceHubCanvas, { RaceHubKind } from './RaceHubCanvas';
 import TiledMapCanvas from './TiledMapCanvas';
 import { getTiledEntrancesFor, TILED_MAPS, TiledEntranceHost, TiledMapEntrance } from '../data/tiledMaps';
 import FacilityClosedModal from './FacilityClosedModal';
+import { OPEN_OUTSKIRTS_CANVAS_EVENT } from '../utils/outskirtsEvents';
 import { getFacilityOperatingState } from '../services/facilityOperatingService';
 import { 
     Building2, Store, Users2, Clock, Shield, Tent, Crown, Home, Sword, 
@@ -227,6 +228,27 @@ const CityMapBoard: React.FC<Props> = ({
         }
         onEnterCity(district, openHuntMap);
     };
+
+    // 도보 탐험 필드에서 야외 사냥터에 들어오면 사냥터 정보 창이 아니라 사냥터 캔버스를 바로 연다
+    const openOutskirtsFromFieldRef = useRef<() => void>(() => {});
+    openOutskirtsFromFieldRef.current = () => {
+        if (activeMapZone !== 'city') setActiveMapZone('city');
+        setTiledSession(null);
+        setActiveDistrictCanvas(null);
+        setActiveCompoundCanvas(null);
+        setIsSchoolCanvasOpen(false);
+        setOutskirtsReturnTile(null);
+        try {
+            sessionStorage.removeItem('shinryoku_school_resume');
+            sessionStorage.removeItem('shinryoku_school_campus_state');
+        } catch {}
+        handleEnterCityDistrict('Outskirts');
+    };
+    useEffect(() => {
+        const handler = () => openOutskirtsFromFieldRef.current();
+        window.addEventListener(OPEN_OUTSKIRTS_CANVAS_EVENT, handler);
+        return () => window.removeEventListener(OPEN_OUTSKIRTS_CANVAS_EVENT, handler);
+    }, []);
 
     const switchMapZone = (nextZone: 'city' | 'base') => {
         setIsZoneFading(true);
