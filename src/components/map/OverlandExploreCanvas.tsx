@@ -4,6 +4,7 @@ import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
 import {
+    getBuildingSpriteUrl,
     getCachedCityAssetImage,
     getInteriorPropSpriteUrl,
     getTerrainTileUrl,
@@ -95,6 +96,22 @@ const FIELD_SITES: Array<{ kind: OverlandFieldSiteKind; tx: number; ty: number; 
     { kind: 'hunting', tx: 12.5, ty: 12.8, icon: '🏕️', color: '#fdba74', name: '야외 사냥터' },
     { kind: 'dungeon', tx: 20.5, ty: 8, icon: '💀', color: '#f87171', name: '던전' }
 ];
+
+/**
+ * 필드 랜드마크 스프라이트. width는 화면에 그릴 폭(px), footY는 타일 중심 기준 스프라이트 바닥선 위치.
+ * building이 있으면 도시 캔버스와 같은 문화권별 건물 PNG를, 없으면 interior_props 폴더의 key PNG를 쓴다.
+ * 이미지가 없으면 기존 아이콘 그림으로 대신한다.
+ */
+const OVERLAND_LANDMARK_SPRITES: Record<
+    OverlandFieldSiteKind | OverlandTransportKind,
+    { key: string; width: number; footY: number; building?: 'hunting_field' | 'divine_dungeon' }
+> = {
+    hunting: { key: 'hunting_field', building: 'hunting_field', width: 104, footY: 22 },
+    dungeon: { key: 'divine_dungeon', building: 'divine_dungeon', width: 100, footY: 22 },
+    portal: { key: 'overland_station_portal', width: 86, footY: 24 },
+    airship: { key: 'overland_station_airship', width: 120, footY: 22 },
+    ship: { key: 'overland_station_port', width: 200, footY: 30 }
+};
 
 interface OverlandCityPortal {
     city: string;
@@ -255,6 +272,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         character.currentLocation || { region: initialRegion, nation: initialNation, city: curCity }
     );
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, curCity), [region, nation, curCity]);
+    const getLandmarkUrl = useCallback(
+        (kind: OverlandFieldSiteKind | OverlandTransportKind) => {
+            const spec = OVERLAND_LANDMARK_SPRITES[kind];
+            return spec.building ? getBuildingSpriteUrl(cultureKey, spec.building) : getInteriorPropSpriteUrl(spec.key);
+        },
+        [cultureKey]
+    );
     const huntStyle = useMemo(() => getRegionalHuntStyle(region, nation), [region, nation]);
     const spriteInfo = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation),
@@ -288,7 +312,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_wagon'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_bounty_board'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_portal'));
-    }, [playerSpriteUrl, cultureKey, huntStyle.tileKey]);
+        (Object.keys(OVERLAND_LANDMARK_SPRITES) as Array<keyof typeof OVERLAND_LANDMARK_SPRITES>).forEach(k => loadCityAssetImage(getLandmarkUrl(k)));
+    }, [playerSpriteUrl, cultureKey, huntStyle.tileKey, getLandmarkUrl]);
 
     // Build city portals from WORLD_GEOGRAPHY[region][nation].cities + nearby nations in the region
     const cityPortals = useMemo<OverlandCityPortal[]>(() => {
@@ -1102,9 +1127,27 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 });
 
                 // 야외 시설 (현재 도시의 던전·야외 사냥터)
+                /** 랜드마크 스프라이트를 바닥선 기준으로 그린다. 이미지가 아직 없으면 false */
+                const drawLandmarkSprite = (kind: OverlandFieldSiteKind | OverlandTransportKind, cx: number, cy: number, dx = 0, dy = 0): boolean => {
+                    const spec = OVERLAND_LANDMARK_SPRITES[kind];
+                    const img = getCachedCityAssetImage(getLandmarkUrl(kind));
+                    if (!img?.complete || img.naturalWidth <= 0) return false;
+                    const dw = spec.width;
+                    const dh = dw * (img.naturalHeight / img.naturalWidth);
+                    const footY = cy + spec.footY + dy;
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                    ctx.beginPath();
+                    ctx.ellipse(cx + dx, footY - 3, dw * 0.38, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.drawImage(img, cx + dx - dw / 2, footY - dh, dw, dh);
+                    return true;
+                };
+
                 fieldSites.forEach(fs => {
                     const cx = (fs.tx + 0.5) * ts;
                     const cy = (fs.ty + 0.5) * ts;
+                    const spriteDrawn = drawLandmarkSprite(fs.kind, cx, cy);
+                    if (!spriteDrawn) {
                     ctx.fillStyle = `${fs.color}33`;
                     ctx.beginPath();
                     ctx.arc(cx, cy, 22, 0, Math.PI * 2);
@@ -1115,24 +1158,53 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.font = '20px sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(fs.icon, cx, cy + 7);
+                    }
+                    const fsSpec = OVERLAND_LANDMARK_SPRITES[fs.kind];
+                    const fsImg = getCachedCityAssetImage(getLandmarkUrl(fs.kind));
+                    const fsTop = spriteDrawn && fsImg
+                        ? cy + fsSpec.footY - fsSpec.width * (fsImg.naturalHeight / fsImg.naturalWidth)
+                        : cy - 24;
+                    const fsLy = fsTop - 20;
                     ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
                     const tw = Math.max(58, ctx.measureText(fs.label).width + 12);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                     ctx.beginPath();
-                    ctx.roundRect(cx - tw / 2, cy - 42, tw, 18, 5);
+                    ctx.roundRect(cx - tw / 2, fsLy, tw, 18, 5);
                     ctx.fill();
                     ctx.strokeStyle = fs.color;
                     ctx.lineWidth = 1;
                     ctx.stroke();
                     ctx.fillStyle = '#f8fafc';
-                    ctx.fillText(fs.label, cx, cy - 29);
+                    ctx.fillText(fs.label, cx, fsLy + 13);
                 });
 
                 // 탈것 정류장 (대형 범선 항구 · 고속 비행선 정류장 · 신계 차원 도약 포탈)
                 transportStations.forEach(st => {
                     const cx = (st.tx + 0.5) * ts;
                     const cy = (st.ty + 0.5) * ts;
-                    if (st.kind === 'ship') {
+                    const stSpec = OVERLAND_LANDMARK_SPRITES[st.kind];
+                    // 항구 그림은 자체 물판이 있어 바다 모서리(SEA_C0, SEA_R0)에 걸치게 오른쪽 아래로 민다
+                    const stDx = st.kind === 'ship' ? (SEA_C0 + 0.6) * ts - cx : 0;
+                    const stDy = st.kind === 'airship' ? Math.sin(now * 0.003) * 2 : st.kind === 'ship' ? (SEA_R0 + 1.6) * ts - (cy + OVERLAND_LANDMARK_SPRITES.ship.footY) : 0;
+                    const portalLocked = st.kind === 'portal' && (character.level || 0) < DIVINE_PORTAL_MIN_LEVEL;
+                    // 잠긴 포탈은 잿빛으로 죽여서 그린다
+                    if (portalLocked) ctx.filter = 'grayscale(0.85) brightness(0.7)';
+                    const stSpriteDrawn = drawLandmarkSprite(st.kind, cx, cy, stDx, stDy);
+                    ctx.filter = 'none';
+                    const stImg = getCachedCityAssetImage(getLandmarkUrl(st.kind));
+                    if (stSpriteDrawn) {
+                        if (portalLocked) {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                            ctx.beginPath();
+                            ctx.arc(cx, cy - 8, 15, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.font = '18px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.fillText('🔒', cx, cy - 2);
+                        }
+                    } else if (st.kind === 'ship') {
                         // 부두(나무 잔교)와 정박한 범선
                         const pierY = SEA_R0 * ts + ts * 0.9;
                         ctx.fillStyle = '#7c4a1e';
@@ -1193,7 +1265,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.font = 'bold 10px sans-serif';
                     ctx.textAlign = 'center';
                     const tw = Math.max(58, ctx.measureText(label).width + 12);
-                    const ly = st.kind === 'airship' ? cy - 56 : cy - 46;
+                    const ly = stSpriteDrawn && stImg
+                        ? cy + stSpec.footY - stSpec.width * (stImg.naturalHeight / stImg.naturalWidth) - 20
+                        : st.kind === 'airship' ? cy - 56 : cy - 46;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                     ctx.beginPath();
                     ctx.roundRect(cx - tw / 2, ly, tw, 18, 5);
