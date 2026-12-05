@@ -25,7 +25,7 @@ import TiledMapCanvas from './TiledMapCanvas';
 import { getTiledEntrancesFor, TILED_MAPS, TiledEntranceHost, TiledMapEntrance } from '../data/tiledMaps';
 import FacilityClosedModal from './FacilityClosedModal';
 import { OPEN_OUTSKIRTS_CANVAS_EVENT } from '../utils/outskirtsEvents';
-import { getActiveWarFronts, getCityAccessState } from '../services/cityAccessService';
+import { getActiveWarFronts, getCityAccessState, hasSoldierInParty } from '../services/cityAccessService';
 import { WarClosedGateOverlay, WartimeCityBanner } from './war/WarCityOverlays';
 import { MAGYE_LEADERS } from '../constants';
 import { getFacilityOperatingState } from '../services/facilityOperatingService';
@@ -305,7 +305,8 @@ const CityMapBoard: React.FC<Props> = ({
     // 전쟁·속국 판정 (예전 성문 화면 판정을 캔버스에 적용)
     const cityAccess = getCityAccessState(character, loc.nation);
     const isCityWarClosed = cityAccess.status === 'war_closed';
-    const homeWarFronts = loc.nation === character.nation ? getActiveWarFronts(character) : [];
+    // 전시 체제 띠는 플레이어나 동료 중 군인이 있을 때만
+    const homeWarFronts = loc.nation === character.nation && hasSoldierInParty(character) ? getActiveWarFronts(character) : [];
     const isKorea = loc.nation === '대한민국';
     const isEastAsia = ['일본', '중국', '북한', '몽골', '대만'].includes(loc.nation);
     const isSouthOrSoutheastAsia = ['인도', '태국', '베트남', '필리핀', '인도네시아', '말레이시아', '싱가포르'].includes(loc.nation);

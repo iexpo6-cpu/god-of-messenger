@@ -87,28 +87,39 @@ export const WartimeCityBanner: React.FC<{
         return (
             <button
                 onClick={() => requestOpenWarFront({ nation, view: 'frontline' })}
-                className="absolute top-2 left-1/2 -translate-x-1/2 z-[55] flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-950/90 border border-amber-500/60 text-[11px] font-bold text-amber-200 shadow-lg hover:border-amber-300"
+                title={owner ? `${nation}은(는) 우리의 속국입니다 · 속국 통치` : `${nation}의 감시를 받는 속국 상태 · 조공 창구`}
+                className="absolute top-2 left-1/2 -translate-x-1/2 z-[55] flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-amber-950/90 border border-amber-500/60 text-[10px] sm:text-[11px] font-bold text-amber-200 shadow-lg hover:border-amber-300 whitespace-nowrap max-w-[90%]"
             >
-                <Crown size={13} className="text-amber-400" />
-                {owner ? `${nation}은(는) 우리의 속국입니다 · 속국 통치` : `${nation}의 감시를 받는 속국 상태 · 조공 창구`}
-                <ChevronRight size={13} />
+                <Crown size={13} className="text-amber-400 shrink-0" />
+                {/* 모바일: 짧게 / 넓은 화면: 전체 문구 */}
+                <span className="sm:hidden">{owner ? '속국 통치' : '속국 · 조공'}</span>
+                <span className="hidden sm:inline truncate">
+                    {owner ? `${nation}은(는) 우리의 속국입니다 · 속국 통치` : `${nation}의 감시를 받는 속국 상태 · 조공 창구`}
+                </span>
+                <ChevronRight size={13} className="shrink-0" />
             </button>
         );
     }
     if (homeFronts.length === 0) return null;
     const label = homeFronts.slice(0, 2).map(f => `${f.nation} ${f.occupation}%`).join(' · ');
+    const fullLabel = `전시 체제 · 교전국 ${label}${homeFronts.length > 2 ? ` 외 ${homeFronts.length - 2}` : ''}`;
     return (
         <>
-            {/* 전시 분위기: 화면 가장자리를 붉게 */}
-            <div className="absolute inset-0 z-[54] pointer-events-none shadow-[inset_0_0_90px_rgba(185,28,28,0.45)]" />
+            {/* 전시 분위기: 화면 가장자리를 붉게 (모바일은 화면이 좁아 옅게) */}
+            <div className="absolute inset-0 z-[54] pointer-events-none shadow-[inset_0_0_40px_rgba(185,28,28,0.3)] sm:shadow-[inset_0_0_90px_rgba(185,28,28,0.45)]" />
             <button
                 onClick={() => requestOpenWarFront(homeFronts.length === 1 ? { nation: homeFronts[0].nation } : {})}
-                className="absolute top-2 left-1/2 -translate-x-1/2 z-[55] flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/90 border border-red-500/70 text-[11px] font-bold text-red-100 shadow-lg hover:border-red-300 animate-in fade-in"
+                title={`${fullLabel} · 작전 게시판`}
+                className="absolute top-2 left-1/2 -translate-x-1/2 z-[55] flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-red-950/90 border border-red-500/70 text-[10px] sm:text-[11px] font-bold text-red-100 shadow-lg hover:border-red-300 animate-in fade-in whitespace-nowrap max-w-[90%]"
             >
-                <Flame size={13} className="text-red-400 animate-pulse" />
-                전시 체제 · 교전국 {label}{homeFronts.length > 2 ? ` 외 ${homeFronts.length - 2}` : ''}
-                <span className="text-red-300">작전 게시판</span>
-                <ChevronRight size={13} />
+                <Flame size={13} className="text-red-400 animate-pulse shrink-0" />
+                {/* 모바일: "전시 · 교전 N" 한 줄 칩 */}
+                <span className="sm:hidden">
+                    전시 · 교전 {homeFronts.length}
+                </span>
+                <span className="hidden sm:inline truncate">{fullLabel}</span>
+                <span className="hidden sm:inline text-red-300">작전 게시판</span>
+                <ChevronRight size={13} className="shrink-0" />
             </button>
         </>
     );

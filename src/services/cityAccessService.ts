@@ -1,4 +1,4 @@
-import { Character, DiplomaticStatus, NationRelation } from '../types';
+import { Character, DiplomaticStatus, JobType, NationRelation } from '../types';
 
 /**
  * 도시 출입 판정 — 도시 캔버스·구역 캔버스·도보 탐험 필드가 모두 이 함수 하나로 전쟁/속국 상태를 확인한다.
@@ -32,6 +32,15 @@ export const getCityAccessState = (character: Character, nation: string | undefi
     if (relation.status === DiplomaticStatus.VASSAL_OWNER) return { status: 'vassal_owner', relation, occupation };
     return { status: 'open', relation, occupation };
 };
+
+type SoldierLike = { job?: unknown; classType?: string; militaryRank?: string };
+const isSoldierPerson = (p: SoldierLike | undefined | null): boolean =>
+    !!p && (p.job === JobType.SOLDIER || !!p.classType?.includes('군인') || !!p.militaryRank);
+
+/** 플레이어 본인 또는 동료(대기 동료 포함) 중 군인이 있는지 — 전시 체제 띠는 군인일 때만 보여준다 */
+export const hasSoldierInParty = (character: Character): boolean =>
+    character.job === JobType.SOLDIER ||
+    [...(character.companions || []), ...(character.inactiveCompanions || [])].some(c => isSoldierPerson(c as SoldierLike));
 
 /** 현재 교전 중인 나라 목록 (점유율 포함) */
 export const getActiveWarFronts = (character: Character): Array<{ nation: string; occupation: number }> =>
