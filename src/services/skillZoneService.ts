@@ -302,23 +302,23 @@ export const resolveWeaponBasicAttackZone = (entity: Character | Companion | Ene
         case 'Spear':
             return { weaponLabel: '창 (장거리 찌르기)', shape: 'single', rangeMeters: 5.2, isRanged: false };
         case 'Thrown':
-            return { weaponLabel: '투척무기', shape: 'single', rangeMeters: 10.0, isRanged: true };
+            return { weaponLabel: '투척무기', shape: 'single', rangeMeters: 8.0, isRanged: true };
         case 'Staff':
         case 'Grimoire':
         case 'Orb':
         case 'Energy':
-            return { weaponLabel: '마법 무기', shape: 'single', rangeMeters: 14.0, isRanged: true };
+            return { weaponLabel: '마법 무기', shape: 'single', rangeMeters: 10.0, isRanged: true };
         case 'Bow':
         case 'Crossbow':
-            return { weaponLabel: '활/석궁', shape: 'single', rangeMeters: 16.5, isRanged: true };
+            return { weaponLabel: '활/석궁', shape: 'single', rangeMeters: 12.0, isRanged: true };
         case 'Firearm':
-            return { weaponLabel: '총기', shape: 'single', rangeMeters: 19.0, isRanged: true };
+            return { weaponLabel: '총기', shape: 'single', rangeMeters: 13.0, isRanged: true };
         case 'Heavy':
-            return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 19.0, areaRadius: 3.2, isRanged: true };
+            return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 12.0, areaRadius: 3.2, isRanged: true };
         default: {
             const jobStr = String((entity as any)?.job || (entity as any)?.name || '').toLowerCase();
-            if (/궁수|사수|아처|저격|레인저/.test(jobStr)) return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 16.0, isRanged: true };
-            if (/마법|메이지|술사|사제|신관|현자|네크로/.test(jobStr)) return { weaponLabel: '마법 탄환', shape: 'single', rangeMeters: 13.5, isRanged: true };
+            if (/궁수|사수|아처|저격|레인저/.test(jobStr)) return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 12.0, isRanged: true };
+            if (/마법|메이지|술사|사제|신관|현자|네크로/.test(jobStr)) return { weaponLabel: '마법 탄환', shape: 'single', rangeMeters: 10.0, isRanged: true };
             if (/창|랜서/.test(jobStr)) return { weaponLabel: '창술', shape: 'single', rangeMeters: 5.0, isRanged: false };
             return { weaponLabel: '근접 타격', shape: 'single', rangeMeters: 3.2, isRanged: false };
         }

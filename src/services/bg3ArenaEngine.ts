@@ -220,8 +220,8 @@ export const computeAgiMoveMeters = (agi: number, jobBonus = 0): number => {
 const inferBg3Mobility = (jobStr: string, isBoss: boolean, agi: number): { moveMeters: number; attackRangeMeters: number } => {
     const j = (jobStr || '').toLowerCase();
     if (isBoss) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 4.5 };
-    if (/궁수|사수|아처|레인저|저격/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0.5), attackRangeMeters: 14.0 };
-    if (/마법|메이지|술사|도사|사제|성녀|신관|현자|비전|네크로/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 13.0 };
+    if (/궁수|사수|아처|레인저|저격/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0.5), attackRangeMeters: 12.0 };
+    if (/마법|메이지|술사|도사|사제|성녀|신관|현자|비전|네크로/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 10.0 };
     if (/암살|닌자|기마|기수|척후|질풍/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 2.5), attackRangeMeters: 3.2 };
     if (/창|랜서|드래곤|기사|장군|제너럴/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 3.8 };
     if (/방패|중장|강철|골렘|수호/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, -0.8), attackRangeMeters: 3.0 };
@@ -781,8 +781,9 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
     }
 
     const eff = resolveEffectiveSkillZone(skill);
-    // 장착 무기 기본 사거리를 기준으로 스킬 범위(TargetRadius / ConeLength / SquareLength)에 합산!
-    const wepBonusMeters = resolveWeaponBasicAttackZone(unit.sourceEntity).rangeMeters;
+    // 장착 무기 사거리는 스킬 사거리에 더하지 않는다 (예전엔 합산돼 총잡이 스킬이 39m까지 늘어났음).
+    // 단일·원형 스킬만 "스킬 사거리와 무기 사거리 중 긴 쪽"을 써서 원거리 무기 유저의 장점을 남긴다.
+    const weaponRangeMeters = resolveWeaponBasicAttackZone(unit.sourceEntity).rangeMeters;
 
     // 보스 / 신화 보스 몬스터 전용 대형 광역 스킬 범위 자동 승격 & 확장!
     if (unit.isBoss && !skill.zoneConfig && !isSupport) {
@@ -848,10 +849,10 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
 
     const rangeMeters =
         shape === 'cone'
-            ? +(eff.coneLength + wepBonusMeters).toFixed(1)
+            ? +eff.coneLength.toFixed(1)
             : shape === 'square'
-            ? +(eff.squareLength + wepBonusMeters).toFixed(1)
-            : +(eff.targetRadius + wepBonusMeters).toFixed(1);
+            ? +eff.squareLength.toFixed(1)
+            : +Math.max(eff.targetRadius, weaponRangeMeters).toFixed(1);
 
     return {
         shape,
@@ -859,7 +860,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
         aoeRadiusMeters: shape === 'circle' ? eff.areaRadius : 0,
         coneAngleDeg: eff.coneAngle,
         squareWidthMeters: eff.squareWidth,
-        squareLengthMeters: +(eff.squareLength + wepBonusMeters).toFixed(1),
+        squareLengthMeters: +eff.squareLength.toFixed(1),
         isSupport,
         isSummon: false,
         isDebuff,
