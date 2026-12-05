@@ -17,7 +17,7 @@ hidden: false
 ## 주요 임무
 1. **배포 전 무결성 확인 및 빌드/동기화**:
    - `src/`에서 `npm run build` 실행하여 프로덕션 빌드 성공 확인
-   - `src/dist/*` 빌드 결과물을 `dist/` 및 프로젝트 루트(`/`) 양쪽에 완벽히 동기화 복사 (GitHub Pages가 루트`/`를 서빙하므로 루트의 `index.html`과 `assets/`도 항상 최신 빌드로 갱신)
+   - `src/dist/*` 빌드 결과물을 `dist/` 및 프로젝트 루트(`/`) 양쪽에 완벽히 동기화 복사 (GitHub Pages가 루트`/`를 서빙하므로 루트의 `index.html`, `assets/`, `maps/` 등 `dist/`의 모든 최상위 폴더·파일을 항상 최신 빌드로 갱신)
    - `.nojekyll` 파일이 루트 및 `dist/`에 존재하는지 확인
    - `git status`로 변경된 파일 목록 점검 (불필요한 임시 파일 제외)
 2. **GitHub 배포 (버전 관리)**:

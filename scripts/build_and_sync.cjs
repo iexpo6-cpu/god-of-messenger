@@ -48,14 +48,9 @@ console.log('[2/4] Syncing src/dist -> dist...');
 cleanOldAssetBundles(path.join(distDir, 'assets'));
 copyRecursiveSync(srcDist, distDir);
 
-console.log('[3/4] Syncing src/dist -> project root (for GitHub Pages root hosting)...');
-if (fs.existsSync(path.join(srcDist, 'index.html'))) {
-  safeCopyFile(path.join(srcDist, 'index.html'), path.join(rootDir, 'index.html'));
-}
-if (fs.existsSync(path.join(srcDist, 'assets'))) {
-  cleanOldAssetBundles(path.join(rootDir, 'assets'));
-  copyRecursiveSync(path.join(srcDist, 'assets'), path.join(rootDir, 'assets'));
-}
+console.log('[3/4] Syncing src/dist -> project root (all top-level files & folders, including maps/)...');
+cleanOldAssetBundles(path.join(rootDir, 'assets'));
+copyRecursiveSync(srcDist, rootDir);
 
 const publicAssetsDir = path.join(rootDir, 'public', 'assets');
 if (fs.existsSync(publicAssetsDir)) {
