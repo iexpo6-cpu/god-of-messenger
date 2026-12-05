@@ -1057,6 +1057,197 @@ export const isPointWalkable = (
     return true;
 };
 
+// ─────────────────────────────────────────────────────────────
+// 벽 통과 방지: 직선 충돌 · 시야 · 장애물을 돌아가는 경로 찾기
+// (막는 장애물은 blocksMovement=true인 원형 장애물 — 바리케이드·기둥 등)
+// ─────────────────────────────────────────────────────────────
+
+/** 이동 시 몸통 여유 (isPointWalkable의 +16과 같은 기준) */
+const BODY_CLEARANCE_PX = 16;
+
+/** 선분 AB와 점 C 사이 최단 거리 */
+const distPointToSegment = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    if (len2 < 1e-6) return Math.hypot(cx - ax, cy - ay);
+    const t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / len2));
+    return Math.hypot(cx - (ax + dx * t), cy - (ay + dy * t));
+};
+
+/** 직선으로 걸어가는 길이 막는 장애물에 부딪히지 않는지 */
+export const isBg3SegmentWalkable = (ax: number, ay: number, bx: number, by: number, obstacles: Bg3Obstacle[]): boolean =>
+    !obstacles.some(o => o.blocksMovement && distPointToSegment(ax, ay, bx, by, o.x, o.y) < o.radius + BODY_CLEARANCE_PX - 1);
+
+/**
+ * 시야(사선) 판정 — 막는 장애물이 선을 가리면 원거리 공격·범위 스킬 중심을 지정할 수 없다.
+ * 장애물 가장자리를 스치는 정도는 허용해 너무 빡빡하지 않게 한다.
+ */
+export const hasBg3LineOfSight = (ax: number, ay: number, bx: number, by: number, obstacles: Bg3Obstacle[]): boolean =>
+    !obstacles.some(o => {
+        if (!o.blocksMovement) return false;
+        // 시작·끝점이 장애물 바로 옆이면 그 장애물은 가리지 않는 것으로 본다 (엄폐 뒤에서 쏘기 허용)
+        if (distPx(ax, ay, o.x, o.y) < o.radius + 22 || distPx(bx, by, o.x, o.y) < o.radius + 22) return false;
+        return distPointToSegment(ax, ay, bx, by, o.x, o.y) < o.radius * 0.8;
+    });
+
+export interface Bg3Path {
+    /** 시작점 다음부터 도착점까지의 꺾이는 지점들 */
+    points: Array<{ x: number; y: number }>;
+    lengthPx: number;
+}
+
+const pathLength = (sx: number, sy: number, pts: Array<{ x: number; y: number }>) => {
+    let len = 0;
+    let px = sx;
+    let py = sy;
+    for (const p of pts) {
+        len += Math.hypot(p.x - px, p.y - py);
+        px = p.x;
+        py = p.y;
+    }
+    return len;
+};
+
+let lastPathCache: { key: string; result: Bg3Path | null } | null = null;
+
+/**
+ * 장애물을 돌아가는 최단 경로 (원형 장애물 둘레의 꼭짓점을 잇는 가시성 그래프 + 다익스트라).
+ * 직선이 비어 있으면 바로 직선을 돌려준다. 길이 없으면 null.
+ */
+export const findBg3Path = (
+    sx: number,
+    sy: number,
+    gx: number,
+    gy: number,
+    obstacles: Bg3Obstacle[],
+    arenaW: number,
+    arenaH: number
+): Bg3Path | null => {
+    if (isBg3SegmentWalkable(sx, sy, gx, gy, obstacles)) {
+        return { points: [{ x: gx, y: gy }], lengthPx: Math.hypot(gx - sx, gy - sy) };
+    }
+    const blockers = obstacles.filter(o => o.blocksMovement);
+    const key = `${Math.round(sx)},${Math.round(sy)}>${Math.round(gx / 6)},${Math.round(gy / 6)}|${blockers.map(o => `${o.id}:${Math.round(o.x)},${Math.round(o.y)}`).join(';')}`;
+    if (lastPathCache && lastPathCache.key === key) return lastPathCache.result;
+
+    // 노드: 0=시작, 1=도착, 이후 각 장애물 둘레 10개 꼭짓점
+    const nodes: Array<{ x: number; y: number }> = [{ x: sx, y: sy }, { x: gx, y: gy }];
+    const SIDES = 10;
+    blockers.forEach(o => {
+        // 정다각형이 원을 감싸도록 꼭짓점 반경을 넉넉히
+        const r = (o.radius + BODY_CLEARANCE_PX + 4) / Math.cos(Math.PI / SIDES);
+        for (let i = 0; i < SIDES; i++) {
+            const a = (i / SIDES) * Math.PI * 2;
+            const x = o.x + Math.cos(a) * r;
+            const y = o.y + Math.sin(a) * r;
+            if (x < 40 || x > arenaW - 40 || y < 40 || y > arenaH - 40) continue;
+            if (blockers.some(b => b !== o && distPx(x, y, b.x, b.y) < b.radius + BODY_CLEARANCE_PX)) continue;
+            nodes.push({ x, y });
+        }
+    });
+
+    const n = nodes.length;
+    const dist = new Array<number>(n).fill(Infinity);
+    const prev = new Array<number>(n).fill(-1);
+    const done = new Array<boolean>(n).fill(false);
+    dist[0] = 0;
+    for (let iter = 0; iter < n; iter++) {
+        let u = -1;
+        for (let i = 0; i < n; i++) if (!done[i] && (u === -1 || dist[i] < dist[u])) u = i;
+        if (u === -1 || dist[u] === Infinity) break;
+        if (u === 1) break;
+        done[u] = true;
+        for (let v = 0; v < n; v++) {
+            if (done[v] || v === u) continue;
+            const w = Math.hypot(nodes[v].x - nodes[u].x, nodes[v].y - nodes[u].y);
+            if (dist[u] + w >= dist[v]) continue;
+            if (!isBg3SegmentWalkable(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y, blockers)) continue;
+            dist[v] = dist[u] + w;
+            prev[v] = u;
+        }
+    }
+
+    let result: Bg3Path | null = null;
+    if (dist[1] < Infinity) {
+        const pts: Array<{ x: number; y: number }> = [];
+        for (let c = 1; c !== 0 && c !== -1; c = prev[c]) pts.unshift(nodes[c]);
+        result = { points: pts, lengthPx: dist[1] };
+    }
+    lastPathCache = { key, result };
+    return result;
+};
+
+/** 경로를 앞에서부터 maxPx만큼만 잘라낸다 */
+export const truncateBg3Path = (sx: number, sy: number, path: Bg3Path, maxPx: number): Bg3Path => {
+    if (path.lengthPx <= maxPx) return path;
+    const out: Array<{ x: number; y: number }> = [];
+    let px = sx;
+    let py = sy;
+    let left = maxPx;
+    for (const p of path.points) {
+        const seg = Math.hypot(p.x - px, p.y - py);
+        if (seg <= left) {
+            out.push(p);
+            left -= seg;
+            px = p.x;
+            py = p.y;
+            continue;
+        }
+        const t = seg > 0 ? left / seg : 0;
+        out.push({ x: px + (p.x - px) * t, y: py + (p.y - py) * t });
+        break;
+    }
+    return { points: out, lengthPx: Math.min(maxPx, pathLength(sx, sy, out)) };
+};
+
+export interface Bg3MovePlan {
+    path: Bg3Path;
+    end: { x: number; y: number };
+    /** 이동력이 모자라 경로 중간에서 멈추는지 */
+    clamped: boolean;
+    distanceM: number;
+}
+
+/**
+ * 목표 지점까지 장애물을 돌아가는 이동 계획. 이동력(maxMeters)을 넘으면 경로 위 최대 지점에서 멈추고,
+ * 멈출 자리에 유닛이 서 있으면 경로를 따라 조금씩 당겨 설 수 있는 곳을 찾는다.
+ */
+export const planBg3Move = (
+    mover: Bg3Unit,
+    gx: number,
+    gy: number,
+    maxMeters: number,
+    obstacles: Bg3Obstacle[],
+    units: Bg3Unit[],
+    arenaW: number,
+    arenaH: number
+): Bg3MovePlan | null => {
+    // 장애물 위를 누르면 그 장애물 가장자리(내 쪽)를 목표로 바꾼다
+    const inside = obstacles.find(o => o.blocksMovement && distPx(gx, gy, o.x, o.y) < o.radius + BODY_CLEARANCE_PX);
+    if (inside) {
+        const ang = Math.atan2(mover.y - inside.y, mover.x - inside.x);
+        const r = inside.radius + BODY_CLEARANCE_PX + 3;
+        gx = inside.x + Math.cos(ang) * r;
+        gy = inside.y + Math.sin(ang) * r;
+    }
+    const full = findBg3Path(mover.x, mover.y, gx, gy, obstacles, arenaW, arenaH);
+    if (!full) return null;
+    const maxPx = metersToPx(Math.max(0, maxMeters));
+    const fits = full.lengthPx <= maxPx + metersToPx(0.15);
+    let reach = fits ? full.lengthPx : maxPx;
+    const minPx = metersToPx(0.35);
+    while (reach >= minPx) {
+        const cut = fits && reach === full.lengthPx ? full : truncateBg3Path(mover.x, mover.y, full, reach);
+        const end = cut.points[cut.points.length - 1];
+        if (end && isPointWalkable(end.x, end.y, mover.id, obstacles, units, arenaW, arenaH)) {
+            return { path: cut, end, clamped: !fits || reach < full.lengthPx, distanceM: pxToMeters(cut.lengthPx) };
+        }
+        reach -= 6;
+    }
+    return null;
+};
+
 /**
  * CombatInterface.tsx와 100% 동일한 calculateDamage 기반 BG3 데미지 산정
  */

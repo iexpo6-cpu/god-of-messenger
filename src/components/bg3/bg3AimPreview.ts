@@ -5,8 +5,10 @@ import {
     distPx,
     isPointInConeZone,
     isPointInSquareZone,
+    hasBg3LineOfSight,
     isPointWalkable,
     metersToPx,
+    planBg3Move,
     pxToMeters
 } from '../../services/bg3ArenaEngine';
 
@@ -46,6 +48,8 @@ export interface Bg3AimPreview {
     stopPoint?: { x: number; y: number };
     /** 사거리를 넘겨 최대 지점에서 멈추는 이동인지 */
     clamped?: boolean;
+    /** 이동 경로 (시작점 다음부터 도착점까지, 장애물을 돌아가는 꺾임 포함) */
+    path?: Array<{ x: number; y: number }>;
     distanceM: number;
     label: string;
 }
@@ -69,7 +73,7 @@ const unitUnder = (units: Bg3Unit[], pt: { x: number; y: number }, pad: number, 
         .filter(u => pred(u) && distPx(pt.x, pt.y, u.x, u.y) <= u.radius + pad)
         .sort((a, b) => distPx(pt.x, pt.y, a.x, a.y) - distPx(pt.x, pt.y, b.x, b.y))[0];
 
-/** 이동 시 실제로 도착할 지점 — 사거리를 넘으면 같은 방향의 최대 지점에서 멈춘다 */
+/** 이동 시 실제로 도착할 지점 — 장애물을 돌아가는 경로를 따르고, 이동력을 넘으면 경로 위 최대 지점에서 멈춘다 */
 export const getBg3MoveStopPoint = (
     caster: Bg3Unit,
     pt: { x: number; y: number },
@@ -77,25 +81,11 @@ export const getBg3MoveStopPoint = (
     units: Bg3Unit[],
     arenaW: number,
     arenaH: number
-): { point: { x: number; y: number } | null; clamped: boolean; distanceM: number } => {
-    const d = distPx(caster.x, caster.y, pt.x, pt.y);
-    const reachPx = metersToPx(Math.max(0, caster.remainingMeters));
-    if (d <= reachPx + metersToPx(0.15)) {
-        const ok = isPointWalkable(pt.x, pt.y, caster.id, obstacles, units, arenaW, arenaH);
-        return { point: ok ? pt : null, clamped: false, distanceM: pxToMeters(d) };
-    }
-    if (reachPx < metersToPx(0.35) || d < 1) return { point: null, clamped: true, distanceM: 0 };
-    // 최대 지점부터 조금씩 당겨 오며 설 수 있는 곳을 찾는다 (유닛·장애물에 걸리면 그 앞에서 멈춤)
-    const ux = (pt.x - caster.x) / d;
-    const uy = (pt.y - caster.y) / d;
-    for (let r = reachPx - 1; r >= metersToPx(0.35); r -= 6) {
-        const x = caster.x + ux * r;
-        const y = caster.y + uy * r;
-        if (isPointWalkable(x, y, caster.id, obstacles, units, arenaW, arenaH)) {
-            return { point: { x, y }, clamped: true, distanceM: pxToMeters(r) };
-        }
-    }
-    return { point: null, clamped: true, distanceM: 0 };
+): { point: { x: number; y: number } | null; path: Array<{ x: number; y: number }>; clamped: boolean; distanceM: number } => {
+    if (caster.remainingMeters < 0.35) return { point: null, path: [], clamped: true, distanceM: 0 };
+    const plan = planBg3Move(caster, pt.x, pt.y, caster.remainingMeters, obstacles, units, arenaW, arenaH);
+    if (!plan) return { point: null, path: [], clamped: false, distanceM: 0 };
+    return { point: plan.end, path: plan.path.points, clamped: plan.clamped, distanceM: plan.distanceM };
 };
 
 export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
@@ -220,7 +210,9 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             const t = unitUnder(enemies, pt, 26, () => true);
             if (!t) return none('공격할 적에게 마우스를 올리세요', 'attack');
             const tm = pxToMeters(distPx(caster.x, caster.y, t.x, t.y));
-            const ok = tm <= targeting.rangeMeters + 0.6;
+            const inRange = tm <= targeting.rangeMeters + 0.6;
+            const sight = hasBg3LineOfSight(caster.x, caster.y, t.x, t.y, obstacles);
+            const ok = inRange && sight;
             return {
                 kind: 'target',
                 valid: ok,
@@ -228,14 +220,20 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
                 targets: [t],
                 focus: t,
                 distanceM: tm,
-                label: ok ? `🎯 ${t.name} · ${tm.toFixed(1)}m` : `사거리 밖 (${tm.toFixed(1)}m / ${targeting.rangeMeters.toFixed(1)}m)`
+                label: !inRange
+                    ? `사거리 밖 (${tm.toFixed(1)}m / ${targeting.rangeMeters.toFixed(1)}m)`
+                    : !sight
+                        ? '🧱 시야가 막힘 (장애물)'
+                        : `🎯 ${t.name} · ${tm.toFixed(1)}m`
             };
         }
 
         let hit: Bg3Unit[] = [];
         let inRange = true;
+        let sight = true;
         if (targeting.shape === 'circle') {
             inRange = dM <= targeting.rangeMeters + 0.8;
+            sight = hasBg3LineOfSight(caster.x, caster.y, pt.x, pt.y, obstacles);
             const rPx = metersToPx(targeting.aoeRadiusMeters);
             hit = enemies.filter(e => distPx(e.x, e.y, pt.x, pt.y) <= rPx + 4);
         } else if (targeting.shape === 'square') {
@@ -246,16 +244,18 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             const maxPx = metersToPx(targeting.rangeMeters);
             hit = enemies.filter(e => isPointInConeZone(caster.x, caster.y, pt.x, pt.y, maxPx, targeting.coneAngleDeg || 60, e.x, e.y, 4));
         }
-        const ok = inRange && hit.length > 0;
+        const ok = inRange && sight && hit.length > 0;
         return {
             kind: 'target',
             valid: ok,
             tone: ok ? 'attack' : 'invalid',
-            targets: inRange ? hit : [],
+            targets: inRange && sight ? hit : [],
             distanceM: dM,
             label: !inRange
                 ? `사거리 초과 (${dM.toFixed(1)}m / ${targeting.rangeMeters.toFixed(1)}m)`
-                : hit.length
+                : !sight
+                    ? '🧱 시야가 막힘 (장애물)'
+                    : hit.length
                     ? `💥 적 ${hit.length}명 명중`
                     : '범위 안에 적이 없음'
         };
@@ -273,6 +273,7 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             targets: [],
             stopPoint: stop.point,
             clamped: stop.clamped,
+            path: stop.path,
             distanceM: stop.distanceM,
             label: stop.clamped
                 ? `👣 최대 ${stop.distanceM.toFixed(1)}m까지 이동`

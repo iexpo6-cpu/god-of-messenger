@@ -19,6 +19,10 @@ import {
     createBg3SurfaceFromSkill,
     distPx,
     extractStatusEffectsFromSkill,
+    hasBg3LineOfSight,
+    planBg3Move,
+    isBg3SegmentWalkable,
+    truncateBg3Path,
     generateBg3Arena,
     getBg3SharedAllyGroup,
     getBg3SkillTargeting,
@@ -1340,23 +1344,41 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // Smooth walk / jump animation
     const animateMove = useCallback(
-        async (unitId: string, tx: number, ty: number, isJump = false) => {
+        async (unitId: string, tx: number, ty: number, isJump = false, path?: Array<{ x: number; y: number }>) => {
             const cur = unitsRef.current.find(u => u.id === unitId);
             if (!cur) return;
-            const d = distPx(cur.x, cur.y, tx, ty);
-            const dir = calcDir(tx - cur.x, ty - cur.y);
-            const dur = fastMode ? Math.min(260, Math.max(140, d * 0.7)) : Math.min(540, Math.max(220, d * 1.35));
-            walkAnimRef.current = {
-                unitId,
-                sx: cur.x,
-                sy: cur.y,
-                tx,
-                ty,
-                isJump,
-                startTime: performance.now(),
-                duration: dur
-            };
-            await waitMs(dur);
+            // 장애물을 돌아가는 경로가 있으면 꺾이는 지점마다 나눠 걷는다 (이동력도 경로 길이만큼 소모)
+            const legs = !isJump && path && path.length > 1 ? path : [{ x: tx, y: ty }];
+            let d = 0;
+            let lx = cur.x;
+            let ly = cur.y;
+            for (const p of legs) {
+                d += distPx(lx, ly, p.x, p.y);
+                lx = p.x;
+                ly = p.y;
+            }
+            const lastFrom = legs.length > 1 ? legs[legs.length - 2] : { x: cur.x, y: cur.y };
+            const dir = calcDir(tx - lastFrom.x, ty - lastFrom.y);
+            const totalDur = fastMode ? Math.min(320, Math.max(140, d * 0.7)) : Math.min(720, Math.max(220, d * 1.35));
+            let sx = cur.x;
+            let sy = cur.y;
+            for (const p of legs) {
+                const legLen = distPx(sx, sy, p.x, p.y);
+                const legDur = Math.max(40, totalDur * (d > 0 ? legLen / d : 1));
+                walkAnimRef.current = {
+                    unitId,
+                    sx,
+                    sy,
+                    tx: p.x,
+                    ty: p.y,
+                    isJump,
+                    startTime: performance.now(),
+                    duration: legDur
+                };
+                await waitMs(legDur);
+                sx = p.x;
+                sy = p.y;
+            }
             walkAnimRef.current = null;
             const steppedFortIdx = arena.obstacles.findIndex(
                 o => o.kind === 'fort' && distPx(tx, ty, o.x, o.y) <= o.radius + 26
@@ -1614,10 +1636,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     setBannerMsg(`사거리 밖입니다! (최대 ${targeting.rangeMeters.toFixed(1)}m)`);
                     return;
                 }
+                if (!hasBg3LineOfSight(caster.x, caster.y, picked.x, picked.y, arena.obstacles)) {
+                    setBannerMsg('🧱 장애물에 시야가 막혀 공격할 수 없습니다! 위치를 옮겨 보세요.');
+                    return;
+                }
                 targets = [picked];
             } else if (targeting.shape === 'circle') {
                 if (pxToMeters(distPx(caster.x, caster.y, targetX, targetY)) > targeting.rangeMeters + 0.8) {
                     setBannerMsg(`스킬 사거리 밖입니다! (최대 ${targeting.rangeMeters.toFixed(1)}m)`);
+                    return;
+                }
+                if (!hasBg3LineOfSight(caster.x, caster.y, targetX, targetY, arena.obstacles)) {
+                    setBannerMsg('🧱 장애물에 시야가 막혀 그 위치를 지정할 수 없습니다!');
                     return;
                 }
                 const rPx = metersToPx(targeting.aoeRadiusMeters);
@@ -1706,8 +1736,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (skillMoveMode === 'dash') {
                     spawnParticles(caster.x, caster.y, '#38bdf8', 16, 3.4);
                     addFloatText(caster.x, caster.y - 32, '💨 돌진!', '#38bdf8', 1.15);
-                    await animateMove(caster.id, landX, landY, false);
-                    spawnParticles(landX, landY, '#38bdf8', 18, 3.8);
+                    // 돌진도 장애물을 뚫지 않고 돌아서 간다
+                    const dashPlan = planBg3Move(caster, landX, landY, 999, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                    if (dashPlan) {
+                        await animateMove(caster.id, dashPlan.end.x, dashPlan.end.y, false, dashPlan.path.points);
+                        casterAfterMoveX = dashPlan.end.x;
+                        casterAfterMoveY = dashPlan.end.y;
+                    } else {
+                        await animateMove(caster.id, landX, landY, false);
+                        casterAfterMoveX = landX;
+                        casterAfterMoveY = landY;
+                    }
+                    spawnParticles(casterAfterMoveX, casterAfterMoveY, '#38bdf8', 18, 3.8);
                     pushCombatLog(`💨 ${caster.name}이(가) [${skill?.name}] 돌진 이동 공격!`, 'info', roundNum);
                 } else {
                     // 텔레포트: 장애물·기회공격 무시하고 즉시 순간이동!
@@ -1718,9 +1758,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     spawnParticles(landX, landY, '#fde047', 26, 4.2);
                     addFloatText(landX, landY - 36, '⚡ 텔레포트 타격!', '#fde047', 1.2);
                     pushCombatLog(`⚡ ${caster.name}이(가) [${skill?.name}] 텔레포트 순간이동 공격!`, 'info', roundNum);
+                    casterAfterMoveX = landX;
+                    casterAfterMoveY = landY;
                 }
-                casterAfterMoveX = landX;
-                casterAfterMoveY = landY;
             }
 
             await emitDualLayerVfx({ ...caster, x: casterAfterMoveX, y: casterAfterMoveY }, targets, aimX, aimY, skill, targeting);
@@ -2438,7 +2478,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 1) 빈사 상태 일반 몬스터/졸개 전장 도주 판단
                     if (!cur.isBoss && !cur.isSummon && cur.hp / Math.max(1, cur.maxHp) < 0.25 && Math.random() < 0.5) {
                         const fleeDestY = Math.max(52, cur.y - metersToPx(Math.min(cur.remainingMeters, 6)));
-                        if (isPointWalkable(cur.x, fleeDestY, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
+                        if (
+                            isPointWalkable(cur.x, fleeDestY, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH) &&
+                            isBg3SegmentWalkable(cur.x, cur.y, cur.x, fleeDestY, arena.obstacles)
+                        ) {
                             await cb().animateMove(cur.id, cur.x, fleeDestY, false);
                         }
                         if (!mountedRef.current) return;
@@ -2487,8 +2530,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             .map(o => ({ o, dM: pxToMeters(distPx(cur.x, cur.y, o.x, o.y)) }))
                             .filter(item => item.dM > 1.2 && item.dM <= cur.remainingMeters + 1.2)
                             .sort((a, b) => a.dM - b.dM)[0];
-                        if (nearbyFort && isPointWalkable(nearbyFort.o.x, nearbyFort.o.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
-                            await cb().animateMove(cur.id, nearbyFort.o.x, nearbyFort.o.y, false);
+                        const fortPlan = nearbyFort
+                            ? planBg3Move(cur, nearbyFort.o.x, nearbyFort.o.y, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH)
+                            : null;
+                        if (nearbyFort && fortPlan && !fortPlan.clamped && isPointWalkable(nearbyFort.o.x, nearbyFort.o.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
+                            await cb().animateMove(cur.id, fortPlan.end.x, fortPlan.end.y, false, fortPlan.path.points);
                             if (!mountedRef.current) return;
                             const afterFortCur = unitsRef.current.find(u => u.id === cur.id);
                             if (afterFortCur) cur = afterFortCur;
@@ -2514,27 +2560,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         : null;
                 const targeting = getBg3SkillTargeting(cur, chosenSkill);
 
-                // Move closer if out of range (with obstacle-avoidance angle fan!)
+                // 사거리 밖이거나 시야가 막혔으면 장애물을 돌아 접근 — 경로 위에서 "사거리 안 + 시야 확보"되는 가장 가까운 지점에서 멈춘다
+                const needsSight = targeting.shape === 'single' || targeting.shape === 'circle';
                 const distM = pxToMeters(distPx(cur.x, cur.y, target.x, target.y));
-                if (distM > targeting.rangeMeters - 0.3 && cur.remainingMeters > 0.5) {
-                    const neededM = Math.min(cur.remainingMeters, Math.max(0.8, distM - (targeting.rangeMeters - 0.6)));
-                    const baseAng = Math.atan2(target.y - cur.y, target.x - cur.x);
-                    const angleOffsets = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35];
-                    const distScales = [1.0, 0.75, 0.5];
-                    let chosenDest: { x: number; y: number } | null = null;
-                    for (const sc of distScales) {
-                        for (const ao of angleOffsets) {
-                            const tx = Math.max(48, Math.min(arenaW - 48, cur.x + Math.cos(baseAng + ao) * metersToPx(neededM * sc)));
-                            const ty = Math.max(48, Math.min(arenaH - 48, cur.y + Math.sin(baseAng + ao) * metersToPx(neededM * sc)));
-                            if (isPointWalkable(tx, ty, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
-                                chosenDest = { x: tx, y: ty };
+                const sightNow = !needsSight || hasBg3LineOfSight(cur.x, cur.y, target.x, target.y, arena.obstacles);
+                if ((distM > targeting.rangeMeters - 0.3 || !sightNow) && cur.remainingMeters > 0.5) {
+                    const plan = planBg3Move(cur, target.x, target.y, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                    if (plan) {
+                        let chosen: { end: { x: number; y: number }; points: Array<{ x: number; y: number }> } = {
+                            end: plan.end,
+                            points: plan.path.points
+                        };
+                        const totalPx = plan.path.lengthPx;
+                        for (let reach = metersToPx(0.8); reach < totalPx; reach += 16) {
+                            const cut = truncateBg3Path(cur.x, cur.y, plan.path, reach);
+                            const end = cut.points[cut.points.length - 1];
+                            if (!end) continue;
+                            const okRange = pxToMeters(distPx(end.x, end.y, target.x, target.y)) <= targeting.rangeMeters - 0.3;
+                            const okSight = !needsSight || hasBg3LineOfSight(end.x, end.y, target.x, target.y, arena.obstacles);
+                            if (okRange && okSight && isPointWalkable(end.x, end.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
+                                chosen = { end, points: cut.points };
                                 break;
                             }
                         }
-                        if (chosenDest) break;
-                    }
-                    if (chosenDest) {
-                        await cb().animateMove(cur.id, chosenDest.x, chosenDest.y, false);
+                        await cb().animateMove(cur.id, chosen.end.x, chosen.end.y, false, chosen.points);
                     }
                 }
                 if (!mountedRef.current) return;
@@ -2543,7 +2592,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const refreshedTarget = unitsRef.current.find(u => u.id === target.id);
                 if (refreshedCur && refreshedCur.hp > 0 && refreshedTarget && refreshedTarget.hp > 0) {
                     const newDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, refreshedTarget.x, refreshedTarget.y));
-                    if (newDistM <= targeting.rangeMeters + 0.9) {
+                    const sightAfter =
+                        !needsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, refreshedTarget.x, refreshedTarget.y, arena.obstacles);
+                    if (newDistM <= targeting.rangeMeters + 0.6 && sightAfter) {
                         await cb().executeCombatAction(
                             refreshedCur,
                             refreshedTarget.x,
@@ -2741,7 +2792,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         }
 
         setIsBusy(true);
-        await animateMove(activeUnit.id, stop.point.x, stop.point.y, false);
+        await animateMove(activeUnit.id, stop.point.x, stop.point.y, false, stop.path);
         setIsBusy(false);
     };
 
@@ -3279,13 +3330,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const stop = pv.stopPoint;
                     ctx.save();
                     if (stop) {
-                        // 실제로 가는 구간: 시안 실선
+                        // 실제로 가는 구간: 시안 실선 (장애물을 돌아가면 꺾인 경로)
                         ctx.strokeStyle = BG3_AIM_COLORS.move;
                         ctx.lineWidth = 3.5;
                         ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
                         ctx.beginPath();
                         ctx.moveTo(curActive.x, curActive.y);
-                        ctx.lineTo(stop.x, stop.y);
+                        (pv.path && pv.path.length ? pv.path : [stop]).forEach(p => ctx.lineTo(p.x, p.y));
                         ctx.stroke();
                         // 닿지 못하는 나머지 구간: 빨간 점선
                         if (pv.clamped) {
