@@ -26,6 +26,8 @@ import MercenaryTrainingModal from './MercenaryTrainingModal';
 import MercenaryFactionModal from './MercenaryFactionModal';
 import MercenaryGroupModal from './MercenaryGroupModal';
 import MilitaryModal from './MilitaryModal';
+import { getActiveWarFronts } from '../services/cityAccessService';
+import { requestOpenWarFront } from '../utils/warFrontEvents';
 import MilitaryTrainingModal from './MilitaryTrainingModal';
 import MilitaryFacilityModal from './MilitaryFacilityModal';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -72,6 +74,8 @@ interface CompoundPropNode {
     label?: string;
     enterSubRoom?: Exclude<SubRoomKind, null>;
     lockedReason?: string;
+    /** 전선 작전 게시판 — 상호작용하면 교전국·속국 목록(전선 상황실)을 연다 */
+    openWarFront?: boolean;
 }
 
 interface FactionCompoundCanvasProps {
@@ -156,6 +160,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         }
         return { id: 'player', name: character.name, rank: MilitaryRank.PVT, rankIdx: 0 };
     }, [character, nation, allComps]);
+
+    const warFrontCount = getActiveWarFronts(character).length;
 
     const hasMilitaryCommand = useMemo(() => {
         if (!isEnlistedInParty) return false;
@@ -641,7 +647,18 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         // Military Main Compound
         return [
             { key: 'mil_strategy_table', tx: 9.8, ty: 2.2, w: 4.2, h: 1.8, bg: '#1e3a8a', border: '#38bdf8', icon: '🗺️', label: '작전 본부' },
-            { key: 'mil_war_board', tx: 15.2, ty: 2.0, w: 3.0, h: 1.8, bg: '#4c0519', border: '#fb7185', icon: '🔥', label: '전선 현황판' },
+            {
+                key: 'mil_war_board',
+                tx: 15.2,
+                ty: 2.0,
+                w: 3.0,
+                h: 1.8,
+                bg: '#4c0519',
+                border: '#fb7185',
+                icon: '🔥',
+                label: warFrontCount > 0 ? `⚔️ 전선 작전 게시판 (교전 ${warFrontCount}개국)` : '전선 현황판 (속국·전선 현황)',
+                openWarFront: true
+            },
             { key: 'mil_barracks_rack', tx: 2.2, ty: 6.4, w: 2.2, h: 2.0, bg: '#1e293b', border: '#60a5fa', icon: '🛡️' },
             { key: 'mil_recruit_desk', tx: 6.5, ty: 10.4, w: 2.4, h: 1.6, bg: '#0c4a6e', border: '#38bdf8', icon: '🪖', label: '모병처' },
             { key: 'mil_brazier', tx: 15.0, ty: 10.2, w: 1.6, h: 1.6, bg: '#7c2d12', border: '#f59e0b', icon: '🔥' },
@@ -659,7 +676,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 lockedReason: hasMilitaryCommand ? undefined : '소위 이상 장교 임관 또는 지역 지휘권을 보유해야 입장할 수 있습니다.'
             }
         ];
-    }, [subRoom, joinedGroup, ownGroupName, isGroupLeader, kind, hasMilitaryCommand]);
+    }, [subRoom, joinedGroup, ownGroupName, isGroupLeader, kind, hasMilitaryCommand, warFrontCount]);
 
     const solidSet = useMemo(() => {
         const set = new Set<string>();
@@ -807,7 +824,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             }
         }
         for (const pr of propsList) {
-            if (!pr.enterSubRoom) continue;
+            if (!pr.enterSubRoom && !pr.openWarFront) continue;
             const px = (pr.tx + pr.w / 2) * CITY_TILE_SIZE;
             const py = (pr.ty + pr.h) * CITY_TILE_SIZE;
             if (Math.hypot(px - p.x, py - p.y) <= CITY_TILE_SIZE * 1.9) {
@@ -821,7 +838,9 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         const near = findNearestInteractable();
         if (!near) return;
         if (near.kind === 'npc') setSelectedNpc(near.npc);
-        else if (near.kind === 'portal' && near.prop.enterSubRoom) {
+        else if (near.kind === 'portal' && near.prop.openWarFront) {
+            requestOpenWarFront({});
+        } else if (near.kind === 'portal' && near.prop.enterSubRoom) {
             enterSubRoom(near.prop.enterSubRoom, near.prop.lockedReason);
         }
     }, [findNearestInteractable, enterSubRoom]);
@@ -869,11 +888,12 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             }
         }
         for (const pr of propsList) {
-            if (!pr.enterSubRoom) continue;
+            if (!pr.enterSubRoom && !pr.openWarFront) continue;
             const px = pr.tx * CITY_TILE_SIZE;
             const py = pr.ty * CITY_TILE_SIZE;
             if (wx >= px && wx <= px + pr.w * CITY_TILE_SIZE && wy >= py - 12 && wy <= py + pr.h * CITY_TILE_SIZE) {
-                enterSubRoom(pr.enterSubRoom, pr.lockedReason);
+                if (pr.openWarFront) requestOpenWarFront({});
+                else if (pr.enterSubRoom) enterSubRoom(pr.enterSubRoom, pr.lockedReason);
                 return;
             }
         }

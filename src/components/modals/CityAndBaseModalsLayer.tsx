@@ -4,6 +4,7 @@ import { START_DATE } from '../../constants';
 import { promoteNextIncident } from '../../services/incidentQueue';
 import SceneLoadingFallback from '../SceneLoadingFallback';
 import { requestOpenOutskirtsCanvas } from '../../utils/outskirtsEvents';
+import WarFrontHost from '../war/WarFrontHost';
 import {
   MapModal,
   CityInterface,
@@ -152,6 +153,11 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
 }) => {
   return (
     <>
+      {/* 전선 상황실·거점 습격 (도시 성문·필드 아군 진지·군사 구역 작전 게시판에서 요청) */}
+      {sceneType !== 'combat' && (
+        <WarFrontHost character={character} onUpdateCharacter={(c, msg) => handleUpdateCharacter(c, msg)} />
+      )}
+
       {isMapOpen && sceneType === 'normal' && (
         <Suspense fallback={<SceneLoadingFallback mode="general" title="대륙 지도 불러오는 중" />}>
           <MapModal 

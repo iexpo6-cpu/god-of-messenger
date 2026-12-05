@@ -3,6 +3,9 @@ import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
+import { isNationAtWarWith, getNationRelation } from '../../services/cityAccessService';
+import { requestOpenWarFront } from '../../utils/warFrontEvents';
+import { generateWarEnemies } from '../../warbattlesystem';
 import {
     getBuildingSpriteUrl,
     getCachedCityAssetImage,
@@ -161,6 +164,18 @@ interface OverlandMonster {
     respawnTimer: number;
 }
 
+interface BorderNotice {
+    from: string;
+    to: string;
+    duration: string;
+    nextDay: boolean;
+    /** 교전 중인 적국 영토로 넘어감 */
+    hostile?: boolean;
+}
+
+/** 적국 영토로 국경을 넘을 때 국경 수비대와 마주칠 확률 */
+const WAR_FRONT_AMBUSH_CHANCE = 0.45;
+
 const COLS = 34;
 const ROWS = 22;
 
@@ -187,10 +202,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const [merchantOpen, setMerchantOpen] = useState(false);
     const [toastMsg, setToastMsg] = useState<string | null>(null);
     /** 국경 통과 안내 카드 — 자정 알림 등 일반 토스트에 덮이지 않도록 따로 띄운다 */
-    const [borderNotice, setBorderNotice] = useState<{ from: string; to: string; duration: string; nextDay: boolean } | null>(null);
+    const [borderNotice, setBorderNotice] = useState<BorderNotice | null>(null);
     const borderNoticeAtRef = useRef(0);
     const borderNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const showBorderNotice = (notice: { from: string; to: string; duration: string; nextDay: boolean }) => {
+    // 지연 호출(전선 조우 전투)에서 최신 콜백·캐릭터를 쓰기 위한 ref
+    const onTriggerBattleRef = useRef(onTriggerBattle);
+    onTriggerBattleRef.current = onTriggerBattle;
+    const showBorderNotice = (notice: BorderNotice) => {
         borderNoticeAtRef.current = Date.now();
         setBorderNotice(notice);
         if (borderNoticeTimerRef.current) clearTimeout(borderNoticeTimerRef.current);
@@ -394,7 +412,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
     // 자유 도보 탐험(목적지 없음): 인접 국가마다 실제 방향 쪽 가장자리에 국경 관문을 둔다.
     const borderGates = useMemo(() => {
-        if (targetDestination) return [] as Array<OverlandWaypoint & { tx: number; ty: number; enterTx: number; enterTy: number }>;
+        if (targetDestination) return [] as Array<OverlandWaypoint & { tx: number; ty: number; enterTx: number; enterTy: number; isWar: boolean }>;
         const neighbors = (OVERLAND_NATION_EDGES[nation] || []).filter(n => {
             const reg = getNationRegionAndPos(n).region;
             return Boolean(WORLD_GEOGRAPHY[reg]?.[n]);
@@ -429,9 +447,31 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                             ? { tx: along, ty: 2.5, enterTx: along, enterTy: ROWS - 5 }
                             : { tx: along, ty: ROWS - 2.5, enterTx: along, enterTy: 5 };
             // 도착 지점은 되돌아가는 관문과 겹치지 않게 가장자리에서 조금 안쪽
-            return { region: there.region, nation: n, city, ...pos };
+            // isWar: 우리와 교전 중인 나라로 가는 관문 → 전선 관문으로 표시
+            return { region: there.region, nation: n, city, ...pos, isWar: isNationAtWarWith(character, n) };
         });
-    }, [targetDestination, nation]);
+    }, [targetDestination, nation, character.militaryData?.diplomacy]);
+
+    /** 전선 관문 옆 아군 전선 진지 — 관문에서 필드 안쪽으로 조금 들어온 자리 */
+    const warCamps = useMemo(
+        () =>
+            borderGates
+                .filter(g => g.isWar)
+                .map(g => {
+                    const cx = COLS / 2;
+                    const cy = ROWS / 2;
+                    const dx = cx - g.tx;
+                    const dy = cy - g.ty;
+                    const len = Math.hypot(dx, dy) || 1;
+                    // 안쪽으로 2.6칸 + 길을 막지 않게 옆으로 1.6칸
+                    return {
+                        nation: g.nation,
+                        tx: g.tx + (dx / len) * 2.6 + (-dy / len) * 1.6,
+                        ty: g.ty + (dy / len) * 2.6 + (dx / len) * 1.6
+                    };
+                }),
+        [borderGates]
+    );
 
     const fieldProps = useMemo<OverlandPropNode[]>(() => {
         const tk = huntStyle.treeKind;
@@ -639,6 +679,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
+        // 0-0. 아군 전선 진지 → 전선 상황실
+        for (const wc of warCamps) {
+            if (Math.hypot(wc.tx * CITY_TILE_SIZE - p.x, wc.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.6) {
+                requestOpenWarFront({ nation: wc.nation, view: 'frontline' });
+                return;
+            }
+        }
         // 0-1. 자유 탐험 국경 관문 → 인접 국가 필드로 넘어감
         for (const g of borderGates) {
             if (Math.hypot(g.tx * CITY_TILE_SIZE - p.x, g.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.7) {
@@ -658,7 +705,15 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 playerRef.current.targetX = null;
                 playerRef.current.targetY = null;
                 graceRef.current = Date.now() + 1400;
-                showBorderNotice({ from: nation, to: g.nation, duration: walkInfo.durationText, nextDay: false });
+                showBorderNotice({ from: nation, to: g.nation, duration: walkInfo.durationText, nextDay: false, hostile: g.isWar });
+                if (g.isWar && Math.random() < WAR_FRONT_AMBUSH_CHANCE) {
+                    // 적국 영토로 넘어가면 국경 수비대와 마주칠 수 있다. 국경 통과(시간 경과) 반영 뒤 전투를 건다
+                    const occ = getNationRelation(character, g.nation)?.occupation || 0;
+                    const enemies = generateWarEnemies(g.nation, character.level || 1, false, occ);
+                    window.setTimeout(() => {
+                        onTriggerBattleRef.current(enemies, `[전선 조우] ${g.nation} 국경 수비대가 앞을 가로막았습니다!`);
+                    }, 900);
+                }
                 return;
             }
         }
@@ -791,7 +846,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
-    }, [cityPortals, borderGates, fieldSites, transportStations, onBoardTransport, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character.level, region, nation, curCity]);
+    }, [cityPortals, borderGates, warCamps, fieldSites, transportStations, onBoardTransport, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character, region, nation, curCity]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -956,9 +1011,17 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         };
                     }
                 }
+                if (!found) for (const wc of warCamps) {
+                    if (Math.hypot(wc.tx * CITY_TILE_SIZE - p.x, wc.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.6) {
+                        found = { label: `⛺ 아군 전선 진지 — ${wc.nation} 전선 상황실·거점 습격 [Space]`, kind: 'city' };
+                        break;
+                    }
+                }
                 if (!found) for (const g of borderGates) {
                     if (Math.hypot(g.tx * CITY_TILE_SIZE - p.x, g.ty * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.7) {
-                        found = { label: `🚩 국경 넘기: ${g.nation} 필드로 [Space]`, kind: 'waypoint' };
+                        found = g.isWar
+                            ? { label: `⚔️ 전선 돌파: 적국 ${g.nation} 영토로 (수비대 조우 주의) [Space]`, kind: 'waypoint' }
+                            : { label: `🚩 국경 넘기: ${g.nation} 필드로 [Space]`, kind: 'waypoint' };
                         break;
                     }
                 }
@@ -1470,14 +1533,78 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 }
 
                 // 자유 탐험 국경 관문 (인접 국가 방향)
+                // 아군 전선 진지 (교전국 방향 관문 옆)
+                warCamps.forEach(wc => {
+                    const cx = wc.tx * ts;
+                    const cy = wc.ty * ts;
+                    const campImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('hunt_prop_camp'));
+                    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy + 18, 34, 9, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (campImg?.complete && campImg.naturalWidth > 0) {
+                        const dw = 80;
+                        const dh = dw * (campImg.naturalHeight / campImg.naturalWidth);
+                        ctx.drawImage(campImg, cx - dw / 2, cy + 20 - dh, dw, dh);
+                    } else {
+                        ctx.font = '34px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('⛺', cx, cy + 12);
+                    }
+                    // 군기 (펄럭이는 아군 깃발)
+                    const wave = Math.sin(now * 0.006) * 3;
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 30, cy + 18);
+                    ctx.lineTo(cx + 30, cy - 34);
+                    ctx.stroke();
+                    ctx.fillStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 31, cy - 34);
+                    ctx.quadraticCurveTo(cx + 44, cy - 31 + wave, cx + 56, cy - 28);
+                    ctx.lineTo(cx + 31, cy - 20);
+                    ctx.closePath();
+                    ctx.fill();
+                    const cLabel = '⛺ 아군 전선 진지';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    const cw = ctx.measureText(cLabel).width + 14;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.beginPath();
+                    ctx.roundRect(cx - cw / 2, cy - 52, cw, 18, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = '#60a5fa';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.fillStyle = '#dbeafe';
+                    ctx.fillText(cLabel, cx, cy - 39);
+                });
+
                 borderGates.forEach(g => {
                     const gx = g.tx * ts;
                     const gy = g.ty * ts;
                     const pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
-                    ctx.fillStyle = `rgba(245, 158, 11, ${0.24 * pulse})`;
+                    ctx.fillStyle = g.isWar ? `rgba(220, 38, 38, ${0.38 * pulse})` : `rgba(245, 158, 11, ${0.24 * pulse})`;
                     ctx.beginPath();
-                    ctx.arc(gx, gy, 24, 0, Math.PI * 2);
+                    ctx.arc(gx, gy, g.isWar ? 32 : 24, 0, Math.PI * 2);
                     ctx.fill();
+                    if (g.isWar) {
+                        // 바리케이드: 관문 둘레 나무 말뚝
+                        ctx.strokeStyle = '#57301a';
+                        ctx.lineWidth = 4;
+                        for (let i = 0; i < 6; i++) {
+                            const a = (Math.PI * 2 * i) / 6 + Math.PI / 6;
+                            const bx = gx + Math.cos(a) * 30;
+                            const by = gy + Math.sin(a) * 22;
+                            ctx.beginPath();
+                            ctx.moveTo(bx - 6, by + 6);
+                            ctx.lineTo(bx + 6, by - 8);
+                            ctx.moveTo(bx + 6, by + 6);
+                            ctx.lineTo(bx - 6, by - 8);
+                            ctx.stroke();
+                        }
+                    }
                     const gImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('overland_obj_portal'));
                     if (gImg && gImg.complete && gImg.naturalWidth > 0) {
                         const scale = Math.min(48 / gImg.naturalWidth, 48 / gImg.naturalHeight);
@@ -1487,18 +1614,18 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         ctx.textAlign = 'center';
                         ctx.fillText('🚩', gx, gy + 6);
                     }
-                    const gLabel = `🚩 ${g.nation}`;
+                    const gLabel = g.isWar ? `⚔️ 전선: ${g.nation}` : `🚩 ${g.nation}`;
                     ctx.font = 'bold 10px sans-serif';
                     const gw = ctx.measureText(gLabel).width + 14;
                     const labelY = g.ty < 4 ? gy + 26 : gy - 44;
-                    ctx.fillStyle = 'rgba(69, 26, 3, 0.94)';
+                    ctx.fillStyle = g.isWar ? 'rgba(69, 10, 10, 0.95)' : 'rgba(69, 26, 3, 0.94)';
                     ctx.beginPath();
                     ctx.roundRect(gx - gw / 2, labelY, gw, 18, 5);
                     ctx.fill();
-                    ctx.strokeStyle = '#f59e0b';
+                    ctx.strokeStyle = g.isWar ? '#ef4444' : '#f59e0b';
                     ctx.lineWidth = 1;
                     ctx.stroke();
-                    ctx.fillStyle = '#fde68a';
+                    ctx.fillStyle = g.isWar ? '#fecaca' : '#fde68a';
                     ctx.textAlign = 'center';
                     ctx.fillText(gLabel, gx, labelY + 13);
                 });
@@ -1560,7 +1687,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, fieldSites, transportStations, character.level, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
+    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, warCamps, fieldSites, transportStations, character.level, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
 
     const supplyCost = Math.max(150, character.level * 25);
 
@@ -1632,8 +1759,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
                 {borderNotice && (
                     <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 pointer-events-none animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className="min-w-[240px] px-5 py-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 shadow-2xl text-center space-y-1">
-                            <div className="text-[11px] font-bold text-amber-300 tracking-wide">🚩 국경 통과</div>
+                        <div className={`min-w-[240px] px-5 py-3 rounded-2xl bg-slate-950/95 border shadow-2xl text-center space-y-1 ${borderNotice.hostile ? 'border-red-500/80' : 'border-amber-400/60'}`}>
+                            <div className={`text-[11px] font-bold tracking-wide ${borderNotice.hostile ? 'text-red-400' : 'text-amber-300'}`}>
+                                {borderNotice.hostile ? '⚔️ 전선 돌파 — 적국 영토 진입' : '🚩 국경 통과'}
+                            </div>
                             <div className="text-sm font-black text-white">
                                 {borderNotice.from} <span className="text-amber-400">→</span> {borderNotice.to}
                             </div>

@@ -25,6 +25,9 @@ import TiledMapCanvas from './TiledMapCanvas';
 import { getTiledEntrancesFor, TILED_MAPS, TiledEntranceHost, TiledMapEntrance } from '../data/tiledMaps';
 import FacilityClosedModal from './FacilityClosedModal';
 import { OPEN_OUTSKIRTS_CANVAS_EVENT } from '../utils/outskirtsEvents';
+import { getActiveWarFronts, getCityAccessState } from '../services/cityAccessService';
+import { WarClosedGateOverlay, WartimeCityBanner } from './war/WarCityOverlays';
+import { MAGYE_LEADERS } from '../constants';
 import { getFacilityOperatingState } from '../services/facilityOperatingService';
 import { 
     Building2, Store, Users2, Clock, Shield, Tent, Crown, Home, Sword, 
@@ -168,6 +171,10 @@ const CityMapBoard: React.FC<Props> = ({
             onEnterCity(undefined, true);
             return;
         }
+        // 적국 도시는 성문이 닫혀 성 안 구역에 들어갈 수 없다 (성 밖 야외 사냥터만 허용)
+        if (isCityWarClosed && !(openHuntMap || district === 'Outskirts')) {
+            return;
+        }
         if (openHuntMap || district === 'Outskirts') {
             try {
                 const raw = sessionStorage.getItem('shinryoku_outskirts_resume');
@@ -293,7 +300,12 @@ const CityMapBoard: React.FC<Props> = ({
     const isShingye = loc.region === '신계';
     const isElfNation = loc.region === '실바나르' || loc.nation === '미르탈 숲연합';
     const isBeastNation = loc.region === '페랄디아' || loc.nation === '레오니스 투기국'; 
-    const isDemonNation = loc.region === '아비살론' || loc.nation === '네크로디움 제국'; 
+    const isDemonNation = loc.region === '아비살론' || loc.nation === '네크로디움 제국';
+
+    // 전쟁·속국 판정 (예전 성문 화면 판정을 캔버스에 적용)
+    const cityAccess = getCityAccessState(character, loc.nation);
+    const isCityWarClosed = cityAccess.status === 'war_closed';
+    const homeWarFronts = loc.nation === character.nation ? getActiveWarFronts(character) : [];
     const isKorea = loc.nation === '대한민국';
     const isEastAsia = ['일본', '중국', '북한', '몽골', '대만'].includes(loc.nation);
     const isSouthOrSoutheastAsia = ['인도', '태국', '베트남', '필리핀', '인도네시아', '말레이시아', '싱가포르'].includes(loc.nation);
@@ -937,6 +949,12 @@ const CityMapBoard: React.FC<Props> = ({
                                 window.setTimeout(() => setIsMapFading(false), 60);
                             }}
                         />
+                    ) : isCityWarClosed && !isOutskirtsCanvasOpen ? (
+                        // 성문이 닫혀 도시 안을 돌아다닐 수 없다 — 캔버스 대신 성 밖 풍경만 깔고 봉쇄 화면을 띄운다
+                        <div
+                            className="flex-1 w-full h-full bg-cover bg-center grayscale-[40%] brightness-50"
+                            style={{ backgroundImage: `url(${getResolvedBackgroundUrl(cityBg.url)})` }}
+                        />
                     ) : isSchoolCanvasOpen ? (
                         <SchoolCampusCanvas
                             character={character}
@@ -1086,6 +1104,21 @@ const CityMapBoard: React.FC<Props> = ({
                             onAction={onAction}
                             onOpenRegionalAdmin={() => setShowRegionalAdmin(true)}
                         />
+                    )}
+                    {/* 적국 도시: 성문 봉쇄 (성 밖 야외 사냥터 캔버스는 예외) */}
+                    {isCityWarClosed && !isOutskirtsCanvasOpen && !tiledSession && (
+                        <WarClosedGateOverlay
+                            nation={loc.nation}
+                            city={loc.city}
+                            occupation={cityAccess.occupation}
+                            isMagyeLeader={MAGYE_LEADERS.includes(character.job)}
+                            raidClaimedToday={cityAccess.relation?.lastRaidOccupationDate === (character.currentDate || '2000-01-01')}
+                            onRetreat={onOpenMap}
+                        />
+                    )}
+                    {/* 자국 전시 체제 / 속국 상황 띠 */}
+                    {!isCityWarClosed && !tiledSession && (
+                        <WartimeCityBanner homeFronts={homeWarFronts} access={cityAccess} nation={loc.nation} />
                     )}
                     {isZoneFading && (
                         <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center transition-opacity duration-150 pointer-events-none">
