@@ -2440,7 +2440,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     height={viewport.h}
                     {...pinchHandlers}
                     style={{ touchAction: 'none' }}
-                    className="w-full h-full block cursor-crosshair"
+                    className="w-full h-full block cursor-pointer"
                     onClick={e => {
                         if (!isCanvasTouchMoveEnabled()) return;
                         const rect = e.currentTarget.getBoundingClientRect();
