@@ -6,6 +6,7 @@ import { calculateInventorySize, calculateRewardBonuses, getTrainerBranchMultipl
 import { calculateFinalStats, calculateTotalStats, calculateItemPrice, getYear, updateSocialNetworkGrowth, calculateBuffSuccessRate, calculateAgeFromYear, addDays, determineTimePassage, migrateCompanion, checkAndApplyLevelUp, getUnlockedSkillSlotsBreakdown, formatDate, generateProceduralEnemy, calculateDamage, calculateStatusChance, calculateDerivedStats, getActorDerivedStats, generateLoot, calculateDebuffSuccessRate, getWeaponTypeFromItem, applyConsumableEffect, generateEnemyStats, generateClassmates, generateName, generateTournamentBracket, checkAndApplyDeparture, getSaveSlotKey, optimizeSaveData, extractSurname, generateNameWithSurname, addMasteryExp, gainProfessionExp, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, processCombatStyleKillProgress, getEntityAllCombatSkills, hasCombatStyleSpecialtyEquipped } from '../utils';
 import { isAttackSkillWithBuff, isAttackSkillWithDebuff, extractAttackSkillBuffEffectsFromFormula } from '../utils/finalClassSkillHelper';
 import { getTierBuffScale } from '../services/skillBuffScaleService';
+import { applyGuideProgress } from '../services/guideService';
 import { isDevToolsAllowed } from '../utils/devAccess';
 import { initializeGameWithCharacter, sendPlayerAction, resumeGame, chatWithCompanion } from '../services/geminiService';
 import * as CombatUtils from '../services/combatUtils';
@@ -640,8 +641,13 @@ export const useGame = () => {
             }, 50);
           }
           const { newChar: processedChar, leftNames } = checkAndApplyDeparture(leveledChar);
-          const newChar = purgeDeceasedCompanions(processedChar);
-          
+          const guideResult = applyGuideProgress(purgeDeceasedCompanions(processedChar));
+          const newChar = guideResult.character;
+          if (guideResult.logs.length > 0) {
+              const guideLogs = guideResult.logs;
+              setTimeout(() => guideLogs.forEach(l => addToLog(l)), 0);
+          }
+
           if (leftNames.length > 0) {
               // 실망하여 떠난 동료도 묘비명 패턴 적용 (이탈 사유 기록)
               let finalChar = newChar;

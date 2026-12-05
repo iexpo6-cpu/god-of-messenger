@@ -2088,6 +2088,27 @@ export interface Character {
         gridDungeon?: any;
     };
     systemSettings?: SystemSettings; // [NEW] 게임 시스템 및 시뮬레이션 설정
+    guide?: GuideState; // 길잡이(메인 줄기) 진행 상태 — docs/GUIDE_DESIGN.md
+}
+
+/** 길잡이 막 번호 (1 계시 · 2 수련 · 3 시련 · 4 세계 · 5 전야) */
+export type GuideAct = 1 | 2 | 3 | 4 | 5;
+/** Lv1000 갈림길에서 고른 길 (영구) */
+export type GuidePath = 'light' | 'dark';
+/** 엔딩: 신계 계승/찬탈, 마계 충성/배신 */
+export type GuideEnding = 'succession' | 'usurpation' | 'loyal' | 'betrayal';
+
+export interface GuideState {
+  version: 1;
+  act: GuideAct;
+  path?: GuidePath;
+  completedObjectives: string[];
+  seenDialogues: string[];
+  ending?: GuideEnding;
+  /** 지금까지 발을 디딘 대륙(region) 목록 — "다른 대륙 이동" 목표 판정용 */
+  visitedRegions: string[];
+  /** 마계 땅을 밟은 적이 있는지 */
+  visitedMagye?: boolean;
 }
 
 export interface SystemSettings {
