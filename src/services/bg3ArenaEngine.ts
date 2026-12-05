@@ -55,7 +55,8 @@ export const isMythicBossEntity = (enemy?: Enemy | null): boolean => {
     if (!enemy) return false;
     const id = String(enemy.id || '').toLowerCase();
     const name = String(enemy.name || '');
-    if (id.startsWith('mythicboss_') || id.startsWith('season_boss_') || id.startsWith('boss_') || id.includes('mythic') || id.includes('ella')) return true;
+    // 'boss_'는 일반 도시 보스 접두사라 신화 판정에 쓰지 않는다
+    if (id.startsWith('mythicboss_') || id.startsWith('season_boss_') || id.includes('mythic') || id.includes('ella')) return true;
     if ((enemy as any).isMythicBoss || (enemy as any).isSeasonalBoss) return true;
     if (/절대신|태양의 사자|월광의 사자|마신|\[신화\]|\[성전 사자\]/.test(name)) return true;
     if (Boolean((enemy as any).isBoss) && (((enemy as any).critResist || 0) >= 15 || (enemy.level || 0) >= 3000)) return true;

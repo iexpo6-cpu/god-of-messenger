@@ -957,17 +957,17 @@ export const generateBossMonster = (nation: string, city: string, month?: number
     const isSeasonal = isMythicSeasonalBoss(data);
 
     // 4. 일반 신화보스 판별 (신의 사자 분신, 제너럴, 일반 신계/마계 보스 등)
-    const isMythicBoss = 
-        id.toLowerCase().includes('mythic') || 
-        id.toLowerCase().includes('boss_') || 
-        id.toLowerCase().includes('general') || 
+    //    ※ 일반 도시 보스 id가 전부 'boss_'로 시작하므로 'boss_'는 신화 판정 기준이 아니다.
+    //      (예전엔 'boss_'와 광휘·태양·월광·암흑 계통만으로 신화 판정 → 모든 도시 보스가 체력 2500배·방어 20배였음)
+    const isMythicBoss =
+        id.toLowerCase().includes('mythic') ||
+        id.toLowerCase().includes('general') ||
         id.toLowerCase().includes('messager') || 
         id.toLowerCase().includes('demon') || 
         id.toLowerCase().includes('sooin') || 
         id.toLowerCase().includes('elf') ||
         Boolean(DIVINE_REALM_BOSSES[nation]?.[city]) ||
-        ['신계', '마계', '양의 기운의 성전', '음의 기운의 성전', '무의 궁궐', '네크로디움 제국', '임페리얼 제국', '미르탈 숲연합', '레오니스 투기국'].includes(nation) ||
-        ['광휘계', '태양계', '월광계', '암흑계'].includes(data.shinryokuType);
+        ['신계', '마계', '양의 기운의 성전', '음의 기운의 성전', '무의 궁궐', '네크로디움 제국', '임페리얼 제국', '미르탈 숲연합', '레오니스 투기국'].includes(nation);
 
     // 체력 멀티플라이어 설정:
     // 일반 보스: 150배

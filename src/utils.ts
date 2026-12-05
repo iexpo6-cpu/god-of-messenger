@@ -5654,24 +5654,42 @@ export const generateLoot = (enemy: Enemy, nation?: string, character?: Characte
     const dropMultiplier = getDropRateMultiplier(character);
     
     // [MODIFIED] 보스 등의 고유/부스트된 전리품 정보(detailedLoot)가 있는 경우, 명시된 확률(chance) 또는 등급별 확률에 따라 롤링
+    const isBossEnemy =
+        Boolean((enemy as any).isBoss) ||
+        Boolean(enemy.id && (enemy.id.startsWith('boss_') || enemy.id.startsWith('instant_'))) ||
+        (enemy.name || '').includes('[BOSS]');
+
     if (enemy.detailedLoot) {
-        const loots = Array.isArray(enemy.detailedLoot) ? enemy.detailedLoot : [enemy.detailedLoot];
-        loots.forEach(item => {
-            if (item) {
-                const itemChance = (typeof (item as any).chance === 'number' ? (item as any).chance : getChanceByRarity(item.rarity)) * dropMultiplier;
-                if (Math.random() <= itemChance) {
-                    try {
-                        const processedItem = processBossDetailedLoot(item, findItemDataInWorldTables);
-                        drops.push(processedItem);
-                        droppedNames.add(processedItem.name);
-                    } catch (e) {
-                        drops.push({ ...item });
-                        droppedNames.add(item.name);
-                    }
-                }
+        const loots = (Array.isArray(enemy.detailedLoot) ? enemy.detailedLoot : [enemy.detailedLoot]).filter(Boolean) as Item[];
+        const pushDetailed = (item: Item) => {
+            try {
+                const processedItem = processBossDetailedLoot(item, findItemDataInWorldTables);
+                drops.push(processedItem);
+                droppedNames.add(processedItem.name);
+            } catch (e) {
+                drops.push({ ...item });
+                droppedNames.add(item.name);
             }
+        };
+        const chanceOf = (item: Item) => (typeof (item as any).chance === 'number' ? (item as any).chance : getChanceByRarity(item.rarity));
+        loots.forEach(item => {
+            if (Math.random() <= chanceOf(item) * dropMultiplier) pushDetailed(item);
         });
+        // 보스는 고유 전리품 최소 1개 확정 (확률 가중치로 하나 선택) — 긴 보스전 대비 보상 보장
+        if (isBossEnemy && loots.length > 0 && !loots.some(l => droppedNames.has(l.name))) {
+            const total = loots.reduce((s, l) => s + Math.max(0.001, chanceOf(l)), 0);
+            let roll = Math.random() * total;
+            const picked = loots.find(l => (roll -= Math.max(0.001, chanceOf(l))) <= 0) || loots[loots.length - 1];
+            pushDetailed(picked);
+        }
     }
+
+    // 보스는 노말·매직 등급 장비(잡템)를 떨어뜨리지 않는다 (재료·소모품은 그대로)
+    const GEAR_TYPES = ['Equipment', 'Weapon', 'SubWeapon', 'Head', 'Body', 'Feet', 'Hand', 'Accessory'];
+    const isBossJunkGear = (entry: any) =>
+        isBossEnemy &&
+        GEAR_TYPES.includes(entry.type) &&
+        (!entry.rarity || entry.rarity === ItemRarity.NORMAL || entry.rarity === ItemRarity.MAGIC);
 
     let foundPrimaryLoot = false;
     const lowerName = (enemy.name || "").toLowerCase();
@@ -5680,6 +5698,7 @@ export const generateLoot = (enemy: Enemy, nation?: string, character?: Characte
     if (nation && WORLD_LOOT_TABLES[nation]) {
         const regionalTable = WORLD_LOOT_TABLES[nation];
         regionalTable.forEach((entry: any) => {
+            if (isBossJunkGear(entry)) return;
             const finalChance = entry.chance * dropMultiplier;
             if ((enemy.level || 1) >= entry.minLvl && Math.random() < finalChance) {
                 // ✅ 기존 이름 기반 로직 유지 + ID 존재 시 우선 체크
@@ -5742,6 +5761,7 @@ export const generateLoot = (enemy: Enemy, nation?: string, character?: Characte
         // nation이 있고 key가 'generic'이면 이미 위에서 체크했으므로 스킵
         if (table && !(nation && key === 'generic')) {
             table.forEach(entry => {
+            if (isBossJunkGear(entry)) return;
             const finalChance = entry.chance * dropMultiplier;
             if ((enemy.level || 1) >= entry.minLvl && Math.random() < finalChance) {
                 let equipStats: Partial<Stats> = {};
