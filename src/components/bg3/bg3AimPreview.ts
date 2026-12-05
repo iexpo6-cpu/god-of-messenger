@@ -32,7 +32,12 @@ export const BG3_AIM_COLORS = {
 export type Bg3AimTone = keyof typeof BG3_AIM_COLORS;
 
 export const SHOVE_RANGE_METERS = 2.8;
-export const JUMP_RANGE_METERS = 6.5;
+/** 도약 최대 거리. 보조행동 + 도약한 거리만큼 이동력 소모 (벽 넘기·기회공격 회피가 도약의 가치) */
+export const JUMP_RANGE_METERS = 4.5;
+
+/** 이번 턴에 실제로 도약할 수 있는 거리 = min(최대 도약 거리, 남은 이동력) */
+export const getBg3JumpReach = (unit: { remainingMeters: number }): number =>
+    Math.max(0, Math.min(JUMP_RANGE_METERS, unit.remainingMeters));
 
 export type Bg3AimMode = 'move' | 'attack' | 'skill' | 'shove' | 'jump' | 'item';
 
@@ -121,7 +126,8 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
 
     // 도약
     if (mode === 'jump') {
-        const ok = dM <= JUMP_RANGE_METERS && isPointWalkable(pt.x, pt.y, caster.id, obstacles, units, arenaW, arenaH);
+        const reach = getBg3JumpReach(caster);
+        const ok = dM <= reach && isPointWalkable(pt.x, pt.y, caster.id, obstacles, units, arenaW, arenaH);
         return {
             kind: 'jump',
             valid: ok,
@@ -130,9 +136,11 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             stopPoint: pt,
             distanceM: dM,
             label: ok
-                ? `🦘 도약 ${dM.toFixed(1)}m`
-                : dM > JUMP_RANGE_METERS
-                    ? `도약 거리 초과 (${dM.toFixed(1)}m / ${JUMP_RANGE_METERS}m)`
+                ? `🦘 도약 ${dM.toFixed(1)}m (이동력 -${dM.toFixed(1)}m)`
+                : dM > reach
+                    ? reach < JUMP_RANGE_METERS
+                        ? `이동력 부족 (${dM.toFixed(1)}m / 남은 ${reach.toFixed(1)}m)`
+                        : `도약 거리 초과 (${dM.toFixed(1)}m / ${JUMP_RANGE_METERS}m)`
                     : '착지할 수 없는 위치'
         };
     }

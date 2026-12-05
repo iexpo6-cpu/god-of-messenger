@@ -92,6 +92,7 @@ import {
     getBg3MoveStopPoint,
     getBg3UnitHeadTopY,
     JUMP_RANGE_METERS,
+    getBg3JumpReach,
     SHOVE_RANGE_METERS
 } from './bg3AimPreview';
 import { getBg3AiSmartness, planBg3AiAction } from '../../services/bg3AiPlanner';
@@ -1397,6 +1398,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         y: ty,
                         dir,
                         hp: nextHp,
+                        // 점프 애니메이션은 밀쳐짐·합류 같은 강제 이동에도 쓰이므로 이동력은 여기서 빼지 않는다 (도약은 핸들러에서 차감)
                         remainingMeters: isJump ? u.remainingMeters : Math.max(0, +(u.remainingMeters - pxToMeters(d)).toFixed(1)),
                         hasBonusAction: isJump ? false : u.hasBonusAction
                     };
@@ -2706,15 +2708,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             return;
         }
 
-        // Jump mode (6.5m Bonus Action, ignores Opportunity Attacks!)
+        // Jump mode (보조행동 + 도약 거리만큼 이동력 소모, 벽을 넘고 기회공격을 피한다)
         if (actionMode === 'jump') {
             if (!activeUnit.hasBonusAction) {
                 setBannerMsg('보조행동을 이미 사용했습니다.');
                 return;
             }
             const jumpM = pxToMeters(distPx(activeUnit.x, activeUnit.y, pt.x, pt.y));
-            if (jumpM > 6.5) {
-                setBannerMsg('도약 최대 거리는 6.5m입니다!');
+            if (jumpM > JUMP_RANGE_METERS) {
+                setBannerMsg(`도약 최대 거리는 ${JUMP_RANGE_METERS}m입니다!`);
+                return;
+            }
+            if (jumpM > getBg3JumpReach(activeUnit)) {
+                setBannerMsg(`이동력이 부족합니다! (도약 ${jumpM.toFixed(1)}m / 남은 이동력 ${activeUnit.remainingMeters.toFixed(1)}m)`);
                 return;
             }
             if (!isPointWalkable(pt.x, pt.y, activeUnit.id, arena.obstacles, units, arenaW, arenaH)) {
@@ -2723,7 +2729,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             setIsBusy(true);
             await animateMove(activeUnit.id, pt.x, pt.y, true);
-            setBannerMsg(`🦘 ${activeUnit.name} 도약 착지!`);
+            setUnits(prev =>
+                prev.map(u => (u.id === activeUnit.id ? { ...u, remainingMeters: Math.max(0, +(u.remainingMeters - jumpM).toFixed(1)) } : u))
+            );
+            setBannerMsg(`🦘 ${activeUnit.name} 도약 착지! (이동력 -${jumpM.toFixed(1)}m)`);
             setActionMode('move');
             setIsBusy(false);
             return;
@@ -3191,7 +3200,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 // 도약 사거리
                 if (actionMode === 'jump') {
-                    drawReachRing(JUMP_RANGE_METERS, BG3_AIM_COLORS.reposition, `🦘 도약 사거리 ${JUMP_RANGE_METERS}m`);
+                    const jumpReach = getBg3JumpReach(curActive);
+                    drawReachRing(jumpReach, BG3_AIM_COLORS.reposition, `🦘 도약 ${jumpReach.toFixed(1)}m (이동력 소모)`);
                 }
 
                 // 밀치기 사거리
