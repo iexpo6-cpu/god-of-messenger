@@ -94,6 +94,7 @@ import {
     JUMP_RANGE_METERS,
     SHOVE_RANGE_METERS
 } from './bg3AimPreview';
+import { getBg3AiSmartness, planBg3AiAction } from '../../services/bg3AiPlanner';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -2518,7 +2519,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                     // 3) 버프 스킬 보유 시 전술적 강화
                     const enemyBuffSkill = cur.skills.find(s => s.type === SkillType.BUFF && (s.mpCost || 0) <= cur.mp);
-                    if (enemyBuffSkill && Math.random() < 0.3) {
+                    if (enemyBuffSkill && Math.random() < 0.12 + 0.3 * getBg3AiSmartness(cur)) {
                         await cb().executeCombatAction(cur, cur.x, cur.y, enemyBuffSkill, cur, true);
                         return;
                     }
@@ -2542,65 +2543,50 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }
                 }
 
-                // Pick smart target (prefer critically low-HP reachable target or closest opponent)
-                targets.sort((a, b) => {
-                    const aLow = a.hp / Math.max(1, a.maxHp) < 0.4 ? -120 : 0;
-                    const bLow = b.hp / Math.max(1, b.maxHp) < 0.4 ? -120 : 0;
-                    return (distPx(cur.x, cur.y, a.x, a.y) + aLow) - (distPx(cur.x, cur.y, b.x, b.y) + bLow);
+                // 행동 점수화 AI — WIS가 높을수록 범위기 최적 위치·마무리 우선·원거리 거리 벌리기를 하고, 낮을수록 실수가 많다
+                const smartness = getBg3AiSmartness(cur);
+                const aiPlan = planBg3AiAction({
+                    cur,
+                    units: unitsRef.current,
+                    obstacles: arena.obstacles,
+                    surfaces: surfacesRef.current,
+                    arenaW,
+                    arenaH,
+                    playerCharacter: character,
+                    smartness
                 });
-                const target = targets[0];
-
-                // Pick best usable offensive skill
-                const usableSkills = cur.skills.filter(
-                    s => s.type !== SkillType.HEAL && s.type !== SkillType.BUFF && (s.mpCost || 0) <= cur.mp
-                );
-                const chosenSkill =
-                    usableSkills.length > 0 && Math.random() < 0.72
-                        ? usableSkills[Math.floor(Math.random() * usableSkills.length)]
-                        : null;
-                const targeting = getBg3SkillTargeting(cur, chosenSkill);
-
-                // 사거리 밖이거나 시야가 막혔으면 장애물을 돌아 접근 — 경로 위에서 "사거리 안 + 시야 확보"되는 가장 가까운 지점에서 멈춘다
+                if (!aiPlan) {
+                    setBusySafe(false);
+                    return;
+                }
+                const target = aiPlan.focus;
+                const chosenSkill = aiPlan.skill;
+                const targeting = aiPlan.targeting;
                 const needsSight = targeting.shape === 'single' || targeting.shape === 'circle';
-                const distM = pxToMeters(distPx(cur.x, cur.y, target.x, target.y));
-                const sightNow = !needsSight || hasBg3LineOfSight(cur.x, cur.y, target.x, target.y, arena.obstacles);
-                if ((distM > targeting.rangeMeters - 0.3 || !sightNow) && cur.remainingMeters > 0.5) {
-                    const plan = planBg3Move(cur, target.x, target.y, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
-                    if (plan) {
-                        let chosen: { end: { x: number; y: number }; points: Array<{ x: number; y: number }> } = {
-                            end: plan.end,
-                            points: plan.path.points
-                        };
-                        const totalPx = plan.path.lengthPx;
-                        for (let reach = metersToPx(0.8); reach < totalPx; reach += 16) {
-                            const cut = truncateBg3Path(cur.x, cur.y, plan.path, reach);
-                            const end = cut.points[cut.points.length - 1];
-                            if (!end) continue;
-                            const okRange = pxToMeters(distPx(end.x, end.y, target.x, target.y)) <= targeting.rangeMeters - 0.3;
-                            const okSight = !needsSight || hasBg3LineOfSight(end.x, end.y, target.x, target.y, arena.obstacles);
-                            if (okRange && okSight && isPointWalkable(end.x, end.y, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
-                                chosen = { end, points: cut.points };
-                                break;
-                            }
-                        }
-                        await cb().animateMove(cur.id, chosen.end.x, chosen.end.y, false, chosen.points);
-                    }
+                if (aiPlan.blunder && cur.team === 'enemy' && Math.random() < 0.5) {
+                    cb().addFloatText(cur.x, cur.y - 30, '❓ 허둥지둥', '#94a3b8', 1.0);
+                }
+                if (aiPlan.move) {
+                    await cb().animateMove(cur.id, aiPlan.move.end.x, aiPlan.move.end.y, false, aiPlan.move.points);
                 }
                 if (!mountedRef.current) return;
 
                 const refreshedCur = unitsRef.current.find(u => u.id === cur.id);
                 const refreshedTarget = unitsRef.current.find(u => u.id === target.id);
                 if (refreshedCur && refreshedCur.hp > 0 && refreshedTarget && refreshedTarget.hp > 0) {
-                    const newDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, refreshedTarget.x, refreshedTarget.y));
-                    const sightAfter =
-                        !needsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, refreshedTarget.x, refreshedTarget.y, arena.obstacles);
-                    if (newDistM <= targeting.rangeMeters + 0.6 && sightAfter) {
+                    // 범위기는 조준점을, 단일은 대상 위치를 사용 (이동 후 다시 사거리·시야 확인)
+                    const isArea = targeting.shape !== 'single';
+                    const aimX = isArea ? aiPlan.aim.x : refreshedTarget.x;
+                    const aimY = isArea ? aiPlan.aim.y : refreshedTarget.y;
+                    const newDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, aimX, aimY));
+                    const sightAfter = !needsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, aimX, aimY, arena.obstacles);
+                    if (aiPlan.canAttack && newDistM <= targeting.rangeMeters + 0.6 && sightAfter) {
                         await cb().executeCombatAction(
                             refreshedCur,
-                            refreshedTarget.x,
-                            refreshedTarget.y,
+                            aimX,
+                            aimY,
                             chosenSkill,
-                            refreshedTarget,
+                            isArea ? undefined : refreshedTarget,
                             true
                         );
                     } else {
