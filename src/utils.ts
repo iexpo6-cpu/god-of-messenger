@@ -4935,8 +4935,9 @@ const calculateDamageCore = (
                     targetDef = Math.max(0, targetDef * (1 - armorPenPercent / 100));
                 }
 
-                // [분모 완충 공식] (공격력 * 2) / (공격력 + 방어력) -> 방어력이 압도적으로 높으면 최소 1데미지까지 감소
-                const defRatio = hasDefIgnore ? 2.0 : Math.min(2.0, (effectiveAtk * 2) / (effectiveAtk + targetDef));
+                // [분모 완충 공식] 공격력 / (공격력 + 방어력) -> 방어 0이면 1.0(= powerRatio 그대로), 방어=공격이면 0.5
+                //   (기존 ×2 공식은 100% 스킬이 방어 0 대상에게 평타의 2배가 들어가 powerRatio와 체감이 어긋났음)
+                const defRatio = hasDefIgnore ? 1.0 : Math.min(1.0, effectiveAtk / (effectiveAtk + targetDef));
 
                 let basePower = atkDerived.pAtk;
                 const effectiveTier = ((skill as any).isBondSkill || skill.tier === ClassTier.BOND || (skill.tier as any) === '인연' || (skill.tier as any) === '인연스킬')
@@ -5047,8 +5048,8 @@ const calculateDamageCore = (
                 targetDef = Math.max(0, targetDef * (1 - armorPenPercent / 100));
             }
 
-            // [분모 완충 공식] (마법 공격력 * 2) / (마법 공격력 + 마법 방어력) -> 마방이 압도적이면 최소 1데미지까지 감소
-            const defRatio = hasDefIgnore ? 2.0 : Math.min(2.0, (effectiveAtk * 2) / (effectiveAtk + targetDef));
+            // [분모 완충 공식] 마법 공격력 / (마법 공격력 + 마법 방어력) -> 마방 0이면 1.0(= powerRatio 그대로), 마방=마공이면 0.5
+            const defRatio = hasDefIgnore ? 1.0 : Math.min(1.0, effectiveAtk / (effectiveAtk + targetDef));
 
             let basePower = atkDerived.mAtk; 
             const effectiveTier = ((skill as any).isBondSkill || skill.tier === ClassTier.BOND || (skill.tier as any) === '인연' || (skill.tier as any) === '인연스킬')

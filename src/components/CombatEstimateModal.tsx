@@ -282,7 +282,7 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                     if (isPhysical || isMagic) {
                         const atkVal = isMagic ? baseMAtk : basePAtk;
                         const defVal = isMagic ? Math.max(1, customMDef) : Math.max(1, customDef);
-                        const defRatio = (atkVal * 2) / (atkVal + defVal);
+                        const defRatio = Math.min(1.0, atkVal / (atkVal + defVal)); // utils.calculateDamage 스킬 공식과 동일
                         const rawBase = Math.max(1, atkVal * powerRatio * defRatio * affinityMultiplier * elementalDmgMultiplier);
 
                         estMinDamage = Math.max(1, Math.floor(rawBase * 0.95));
