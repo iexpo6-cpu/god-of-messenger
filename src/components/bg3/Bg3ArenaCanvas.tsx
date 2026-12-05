@@ -78,6 +78,18 @@ import {
     processBg3TurnStart,
     syncUnitFromSourceEntity
 } from '../../services/bg3CombatSyncBridge';
+import {
+    BG3_AIM_COLORS,
+    Bg3AimPreview,
+    computeBg3AimPreview,
+    drawAimPill,
+    drawAimTargetArrow,
+    drawAimTargetRing,
+    getBg3MoveStopPoint,
+    getBg3UnitHeadTopY,
+    JUMP_RANGE_METERS,
+    SHOVE_RANGE_METERS
+} from './bg3AimPreview';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -605,6 +617,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 1280, h: 720 });
     const hoverWorldRef = useRef<{ x: number; y: number } | null>(null);
+    const rightClickStartRef = useRef<{ x: number; y: number } | null>(null);
+    // 마우스가 지금 "누를 수 없는" 곳 위에 있는지 (커서를 금지 모양으로)
+    const [hoverInvalid, setHoverInvalid] = useState<boolean>(false);
 
     // On-field real-time VFX refs (Layer B)
     const projectilesRef = useRef<ProjectileFx[]>([]);
@@ -632,6 +647,48 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (actionMode === 'skill' && selectedSkill) return getBg3SkillTargeting(activeUnit, selectedSkill);
         return null;
     }, [activeUnit, actionMode, selectedSkill]);
+
+    /**
+     * 마우스 위치에서 "지금 누르면 일어날 일" 미리보기 (그리기·커서 모양이 같은 판정을 쓴다).
+     * 이동 모드에서 적 위에 올리면 클릭 시처럼 기본 공격으로 본다.
+     */
+    const buildAimPreview = (pt: { x: number; y: number }, caster: Bg3Unit): Bg3AimPreview => {
+        const live = unitsRef.current;
+        let targeting = currentTargeting;
+        if (actionMode === 'move' && caster.hasAction) {
+            const overEnemy = live.some(u => u.team === 'enemy' && u.hp > 0 && distPx(pt.x, pt.y, u.x, u.y) <= u.radius + 14);
+            if (overEnemy) targeting = getBg3SkillTargeting(caster, null);
+        }
+        return computeBg3AimPreview({
+            mode: targeting && actionMode === 'move' ? 'attack' : actionMode,
+            caster,
+            pt,
+            targeting: actionMode === 'move' || actionMode === 'attack' || actionMode === 'skill' ? targeting : null,
+            units: live,
+            obstacles: arena.obstacles,
+            arenaW,
+            arenaH,
+            isResurrectionSkill: actionMode === 'skill' && isBg3ResurrectionSkill(selectedSkill),
+            item: actionMode === 'item' && pendingItemUse
+                ? {
+                      name: pendingItemUse.item?.name || '아이템',
+                      rangeMeters: pendingItemUse.rangeMeters,
+                      isEnemyTarget: pendingItemUse.isEnemyTarget,
+                      isRevive: pendingItemUse.isRevive
+                  }
+                : null
+        });
+    };
+
+    /** 스킬·아이템·밀치기·도약 조준을 취소하고 이동 모드로 (ESC / 우클릭 / 취소 버튼) */
+    const cancelAiming = useCallback((): boolean => {
+        if (actionMode === 'move') return false;
+        setActionMode('move');
+        setSelectedSkill(null);
+        setPendingItemUse(null);
+        setBannerMsg('조준을 취소했습니다. 바닥을 눌러 이동하거나 스킬을 다시 고르세요.');
+        return true;
+    }, [actionMode]);
 
     // Preload background, terrain, SRPG props, enemy tokens, and ally sprites
     useEffect(() => {
@@ -2669,17 +2726,22 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         // Gridless Free Movement (Split movement!)
         const moveM = pxToMeters(distPx(activeUnit.x, activeUnit.y, pt.x, pt.y));
         if (moveM < 0.35) return;
-        if (moveM > activeUnit.remainingMeters + 0.15) {
-            setBannerMsg(`이동 거리가 부족합니다! (요청 ${moveM.toFixed(1)}m / 잔여 ${activeUnit.remainingMeters.toFixed(1)}m)`);
+        if (activeUnit.remainingMeters <= 0.35) {
+            setBannerMsg('이번 턴 이동력을 모두 썼습니다.');
             return;
         }
-        if (!isPointWalkable(pt.x, pt.y, activeUnit.id, arena.obstacles, units, arenaW, arenaH)) {
+        // 사거리를 넘겨 누르면 BG3처럼 같은 방향의 최대 지점까지만 이동 (미리보기와 같은 계산)
+        const stop = getBg3MoveStopPoint(activeUnit, pt, arena.obstacles, units, arenaW, arenaH);
+        if (!stop.point) {
             setBannerMsg('장애물이나 다른 유닛이 있어 이동할 수 없습니다.');
             return;
         }
+        if (stop.clamped) {
+            setBannerMsg(`이동력이 부족해 최대 ${stop.distanceM.toFixed(1)}m 지점까지 이동합니다.`);
+        }
 
         setIsBusy(true);
-        await animateMove(activeUnit.id, pt.x, pt.y, false);
+        await animateMove(activeUnit.id, stop.point.x, stop.point.y, false);
         setIsBusy(false);
     };
 
@@ -3079,66 +3141,51 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.restore();
                 }
 
-                // Jump range circle
-                if (actionMode === 'jump') {
+                // 사거리(닿는 거리) 원 공통 — 이동 원(시안 실선·채움)과 구별되게 행동 색 + 점선
+                const drawReachRing = (radiusM: number, color: string, label: string) => {
+                    const rPx = metersToPx(radiusM);
                     ctx.save();
-                    ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)';
-                    ctx.fillStyle = 'rgba(251, 146, 60, 0.08)';
-                    ctx.lineWidth = 2.5;
-                    ctx.setLineDash([6, 5]);
-                    ctx.beginPath();
-                    ctx.arc(curActive.x, curActive.y, metersToPx(6.5), 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.restore();
-                }
-
-                // Item Targeting Range Circle (고정 사거리 내 대상 선택!)
-                if (actionMode === 'item' && pendingItemUse) {
-                    const itemRPx = metersToPx(pendingItemUse.rangeMeters);
-                    const ringColor = pendingItemUse.isEnemyTarget ? '#f43f5e' : '#34d399';
-                    ctx.save();
-                    ctx.fillStyle = pendingItemUse.isEnemyTarget ? 'rgba(244, 63, 94, 0.08)' : 'rgba(52, 211, 153, 0.08)';
-                    ctx.strokeStyle = ringColor;
-                    ctx.lineWidth = 2.5;
-                    ctx.beginPath();
-                    ctx.arc(curActive.x, curActive.y, itemRPx, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.font = 'bold 11px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = ringColor;
-                    ctx.fillText(`🎒 ${pendingItemUse.item.name} 사거리 ${pendingItemUse.rangeMeters}m`, curActive.x, curActive.y - itemRPx - 8);
-                    ctx.restore();
-                }
-
-                // Skill / Attack TargetRadius (시전 사거리 원 — 점선 대신 선명한 시안 실선 + 사거리 라벨!)
-                if (currentTargeting) {
-                    const trPx = metersToPx(currentTargeting.rangeMeters);
-                    ctx.save();
-                    ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
-                    ctx.strokeStyle = '#38bdf8';
+                    ctx.fillStyle = `${color}14`;
+                    ctx.strokeStyle = color;
                     ctx.lineWidth = 2.6;
+                    ctx.setLineDash([10, 6]);
+                    ctx.lineDashOffset = -now * 0.02;
                     ctx.beginPath();
-                    ctx.arc(curActive.x, curActive.y, trPx, 0, Math.PI * 2);
+                    ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
-
-                    // 사거리 필 라벨 (원 상단)
-                    const rangeLabel = `시전 사거리 ${currentTargeting.rangeMeters.toFixed(1)}m`;
-                    ctx.font = 'bold 11px sans-serif';
-                    const rTw = ctx.measureText(rangeLabel).width + 14;
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
-                    ctx.beginPath();
-                    ctx.roundRect(curActive.x - rTw / 2, curActive.y - trPx - 22, rTw, 18, 6);
-                    ctx.fill();
-                    ctx.strokeStyle = '#38bdf8';
-                    ctx.lineWidth = 1.2;
-                    ctx.stroke();
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = '#bae6fd';
-                    ctx.fillText(rangeLabel, curActive.x, curActive.y - trPx - 9);
                     ctx.restore();
+                    drawAimPill(ctx, curActive.x, curActive.y - rPx - 13, label, color, 'bold 11px sans-serif');
+                };
+
+                // 도약 사거리
+                if (actionMode === 'jump') {
+                    drawReachRing(JUMP_RANGE_METERS, BG3_AIM_COLORS.reposition, `🦘 도약 사거리 ${JUMP_RANGE_METERS}m`);
+                }
+
+                // 밀치기 사거리
+                if (actionMode === 'shove') {
+                    drawReachRing(SHOVE_RANGE_METERS, BG3_AIM_COLORS.shove, `🤚 밀치기 사거리 ${SHOVE_RANGE_METERS}m`);
+                }
+
+                // 아이템 사거리
+                if (actionMode === 'item' && pendingItemUse) {
+                    drawReachRing(
+                        pendingItemUse.rangeMeters,
+                        pendingItemUse.isEnemyTarget ? BG3_AIM_COLORS.attack : BG3_AIM_COLORS.support,
+                        `🎒 ${pendingItemUse.item.name} 사거리 ${pendingItemUse.rangeMeters}m`
+                    );
+                }
+
+                // 공격·스킬 시전 사거리 (공격=주황, 지원=초록, 순간이동=보라)
+                if (currentTargeting) {
+                    const reachColor = currentTargeting.isTeleport
+                        ? BG3_AIM_COLORS.reposition
+                        : currentTargeting.isSupport
+                            ? BG3_AIM_COLORS.support
+                            : BG3_AIM_COLORS.attack;
+                    const skillName = actionMode === 'skill' && selectedSkill ? selectedSkill.name : '기본 공격';
+                    drawReachRing(currentTargeting.rangeMeters, reachColor, `${skillName} · 사거리 ${currentTargeting.rangeMeters.toFixed(1)}m`);
                 }
 
                 // Enemy melee threat circles (red dashed)
@@ -3218,154 +3265,118 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             });
 
-            // 5. BG3 Hover Path / AoE Reticle / Cone Template / Jump Arc
+            // 5. 조준 미리보기 — 실제 실행 규칙과 같은 판정으로 "누르면 일어날 일"을 그린다
+            //    시안=이동 · 주황=공격 · 초록=지원 · 보라=도약/순간이동 · 흰색=밀치기 · 빨강=불가
             const hover = hoverWorldRef.current;
+            let aimPreview: Bg3AimPreview | null = null;
             if (hover && curActive && curActive.team === 'ally' && !isBusy && !battleEnded) {
-                if (actionMode === 'move') {
-                    const dPx = distPx(curActive.x, curActive.y, hover.x, hover.y);
-                    const dM = pxToMeters(dPx);
-                    const walkable = isPointWalkable(hover.x, hover.y, curActive.id, arena.obstacles, unitsRef.current, arenaW, arenaH);
-                    const ok = dM <= curActive.remainingMeters + 0.1 && walkable;
+                aimPreview = buildAimPreview(hover, curActive);
+                const pv = aimPreview;
+                const color = BG3_AIM_COLORS[pv.tone];
+                const tg = pv.kind === 'target' && actionMode === 'move' ? getBg3SkillTargeting(curActive, null) : currentTargeting;
 
+                if (pv.kind === 'move') {
+                    const stop = pv.stopPoint;
                     ctx.save();
-                    ctx.strokeStyle = ok ? '#38bdf8' : '#ef4444';
+                    if (stop) {
+                        // 실제로 가는 구간: 시안 실선
+                        ctx.strokeStyle = BG3_AIM_COLORS.move;
+                        ctx.lineWidth = 3.5;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(curActive.x, curActive.y);
+                        ctx.lineTo(stop.x, stop.y);
+                        ctx.stroke();
+                        // 닿지 못하는 나머지 구간: 빨간 점선
+                        if (pv.clamped) {
+                            ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([5, 6]);
+                            ctx.beginPath();
+                            ctx.moveTo(stop.x, stop.y);
+                            ctx.lineTo(hover.x, hover.y);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+                            ctx.beginPath();
+                            ctx.arc(hover.x, hover.y, 6, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+                        // 도착 지점 발자국 표식
+                        ctx.fillStyle = 'rgba(34, 211, 238, 0.28)';
+                        ctx.strokeStyle = BG3_AIM_COLORS.move;
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.ellipse(stop.x, stop.y + 14, curActive.radius + 4, (curActive.radius + 4) * 0.45, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        drawAimPill(ctx, stop.x, stop.y - curActive.radius - 30, pv.label, BG3_AIM_COLORS.move);
+                    } else {
+                        // 설 수 없는 곳: 빨간 X
+                        ctx.strokeStyle = BG3_AIM_COLORS.invalid;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(hover.x - 9, hover.y - 9);
+                        ctx.lineTo(hover.x + 9, hover.y + 9);
+                        ctx.moveTo(hover.x + 9, hover.y - 9);
+                        ctx.lineTo(hover.x - 9, hover.y + 9);
+                        ctx.stroke();
+                        drawAimPill(ctx, hover.x, hover.y - 26, pv.label, BG3_AIM_COLORS.invalid);
+                    }
+                    ctx.restore();
+                } else if (pv.kind === 'jump' || pv.kind === 'teleport') {
+                    ctx.save();
+                    ctx.strokeStyle = color;
                     ctx.lineWidth = 3;
-                    ctx.setLineDash([8, 6]);
+                    ctx.setLineDash(pv.kind === 'teleport' ? [6, 5] : []);
                     ctx.beginPath();
                     ctx.moveTo(curActive.x, curActive.y);
-                    ctx.lineTo(hover.x, hover.y);
+                    if (pv.kind === 'jump') {
+                        ctx.quadraticCurveTo((curActive.x + hover.x) / 2, Math.min(curActive.y, hover.y) - 90, hover.x, hover.y);
+                    } else {
+                        ctx.lineTo(hover.x, hover.y);
+                    }
                     ctx.stroke();
                     ctx.setLineDash([]);
-
+                    ctx.fillStyle = `${color}40`;
                     ctx.beginPath();
-                    ctx.arc(hover.x, hover.y, 14, 0, Math.PI * 2);
-                    ctx.fillStyle = ok ? 'rgba(56, 189, 248, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+                    ctx.ellipse(hover.x, hover.y + 14, curActive.radius + 4, (curActive.radius + 4) * 0.45, 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
-
-                    // Distance Pill
-                    const pillText = `${dM.toFixed(1)}m / ${curActive.remainingMeters.toFixed(1)}m`;
-                    ctx.font = 'bold 12px sans-serif';
-                    const tw = ctx.measureText(pillText).width + 16;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                    ctx.beginPath();
-                    ctx.roundRect(hover.x - tw / 2, hover.y - 38, tw, 22, 8);
-                    ctx.fill();
-                    ctx.strokeStyle = ok ? '#38bdf8' : '#ef4444';
-                    ctx.lineWidth = 1.5;
-                    ctx.stroke();
-                    ctx.fillStyle = ok ? '#e0f2fe' : '#fecaca';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(pillText, hover.x, hover.y - 23);
                     ctx.restore();
-                } else if (actionMode === 'jump') {
-                    const dM = pxToMeters(distPx(curActive.x, curActive.y, hover.x, hover.y));
-                    const ok = dM <= 6.5 && isPointWalkable(hover.x, hover.y, curActive.id, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                    drawAimPill(ctx, hover.x, hover.y - curActive.radius - 30, pv.label, color);
+                } else if (tg && (pv.kind === 'target' || pv.kind === 'none') && actionMode !== 'item' && actionMode !== 'shove') {
+                    // 효과 범위(채워진 영역) — 사거리 원(점선)과 구별
+                    const areaColor = pv.valid ? color : pv.targets.length === 0 && pv.tone !== 'invalid' ? color : BG3_AIM_COLORS.invalid;
                     ctx.save();
-                    ctx.strokeStyle = ok ? '#fb923c' : '#ef4444';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.moveTo(curActive.x, curActive.y);
-                    ctx.quadraticCurveTo((curActive.x + hover.x) / 2, Math.min(curActive.y, hover.y) - 90, hover.x, hover.y);
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(hover.x, hover.y, 16, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                } else if (currentTargeting) {
-                    if (currentTargeting.isTeleport) {
-                        const dM = pxToMeters(distPx(curActive.x, curActive.y, hover.x, hover.y));
-                        const walkable = isPointWalkable(hover.x, hover.y, curActive.id, arena.obstacles, unitsRef.current, arenaW, arenaH);
-                        const inRange = dM <= currentTargeting.rangeMeters + 0.35;
-                        const ok = inRange && walkable;
-                        ctx.save();
-                        ctx.strokeStyle = ok ? '#c084fc' : '#ef4444';
-                        ctx.lineWidth = 2.5;
-                        ctx.setLineDash([6, 5]);
+                    if (!tg.isSupport || tg.shape !== 'single') {
+                        // 시전자 → 조준점 가이드선
+                        ctx.strokeStyle = `${areaColor}99`;
+                        ctx.lineWidth = 1.6;
+                        ctx.setLineDash([4, 4]);
                         ctx.beginPath();
                         ctx.moveTo(curActive.x, curActive.y);
-                        ctx.lineTo(hover.x, hover.y);
+                        ctx.lineTo(pv.focus ? pv.focus.x : hover.x, pv.focus ? pv.focus.y : hover.y);
                         ctx.stroke();
                         ctx.setLineDash([]);
-                        ctx.fillStyle = ok ? 'rgba(192, 132, 252, 0.28)' : 'rgba(239, 68, 68, 0.25)';
-                        ctx.beginPath();
-                        ctx.arc(hover.x, hover.y, 18, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.stroke();
-                        const pill = !inRange
-                            ? `사거리 초과 (${dM.toFixed(1)}m / ${currentTargeting.rangeMeters.toFixed(1)}m)`
-                            : !walkable
-                                ? '이동 불가 위치'
-                                : `⚡ 순간이동 ${dM.toFixed(1)}m / ${currentTargeting.rangeMeters.toFixed(1)}m`;
-                        ctx.font = 'bold 11px sans-serif';
-                        const tw = ctx.measureText(pill).width + 14;
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                        ctx.beginPath();
-                        ctx.roundRect(hover.x - tw / 2, hover.y - 36, tw, 18, 6);
-                        ctx.fill();
-                        ctx.strokeStyle = ok ? '#c084fc' : '#ef4444';
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                        ctx.textAlign = 'center';
-                        ctx.fillStyle = ok ? '#e9d5ff' : '#fecaca';
-                        ctx.fillText(pill, hover.x, hover.y - 23);
-                        ctx.restore();
-                    } else if (currentTargeting.shape === 'circle') {
-                        const rPx = metersToPx(currentTargeting.aoeRadiusMeters);
-                        const dM = pxToMeters(distPx(curActive.x, curActive.y, hover.x, hover.y));
-                        const inRange = dM <= currentTargeting.rangeMeters + 0.4;
-                        const areaColor = !inRange ? '#ef4444' : currentTargeting.isSupport ? '#34d399' : '#fb923c';
-                        ctx.save();
-                        // 시전자 -> 타겟 중심 조준선
-                        ctx.strokeStyle = inRange ? 'rgba(56, 189, 248, 0.55)' : 'rgba(239, 68, 68, 0.65)';
-                        ctx.lineWidth = 1.6;
-                        ctx.beginPath();
-                        ctx.moveTo(curActive.x, curActive.y);
-                        ctx.lineTo(hover.x, hover.y);
-                        ctx.stroke();
-
-                        // AreaRadius (효과 적용 범위 원 — TargetRadius와 완벽히 구별되는 채움 + 이중 실선!)
-                        ctx.fillStyle = !inRange
-                            ? 'rgba(239, 68, 68, 0.22)'
-                            : currentTargeting.isSupport
-                                ? 'rgba(52, 211, 153, 0.24)'
-                                : 'rgba(251, 146, 60, 0.26)';
+                    }
+                    if (tg.shape === 'circle') {
+                        const rPx = metersToPx(tg.aoeRadiusMeters);
+                        ctx.fillStyle = `${areaColor}40`;
                         ctx.strokeStyle = areaColor;
                         ctx.lineWidth = 3;
                         ctx.beginPath();
                         ctx.arc(hover.x, hover.y, rPx, 0, Math.PI * 2);
                         ctx.fill();
                         ctx.stroke();
-                        ctx.lineWidth = 1.2;
-                        ctx.strokeStyle = '#ffffffaa';
-                        ctx.beginPath();
-                        ctx.arc(hover.x, hover.y, Math.max(4, rPx - 4), 0, Math.PI * 2);
-                        ctx.stroke();
-
-                        const areaLabel = inRange
-                            ? `효과 범위 ${currentTargeting.aoeRadiusMeters.toFixed(1)}m`
-                            : `사거리 초과 (${dM.toFixed(1)}m / ${currentTargeting.rangeMeters.toFixed(1)}m)`;
-                        ctx.font = 'bold 11px sans-serif';
-                        const aTw = ctx.measureText(areaLabel).width + 14;
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                        ctx.beginPath();
-                        ctx.roundRect(hover.x - aTw / 2, hover.y - rPx - 24, aTw, 18, 6);
-                        ctx.fill();
-                        ctx.strokeStyle = areaColor;
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                        ctx.textAlign = 'center';
-                        ctx.fillStyle = inRange ? '#fed7aa' : '#fecaca';
-                        ctx.fillText(areaLabel, hover.x, hover.y - rPx - 11);
                         ctx.restore();
-                    } else if (currentTargeting.shape === 'cone') {
+                        drawAimPill(ctx, hover.x, hover.y - rPx - 14, `${pv.label} · 범위 ${tg.aoeRadiusMeters.toFixed(1)}m`, areaColor);
+                    } else if (tg.shape === 'cone') {
                         const ang = Math.atan2(hover.y - curActive.y, hover.x - curActive.x);
-                        const rPx = metersToPx(currentTargeting.rangeMeters);
-                        const halfRad = (((currentTargeting.coneAngleDeg || 60) * Math.PI) / 180) * 0.5;
-                        ctx.save();
-                        ctx.fillStyle = `${currentTargeting.vfxColor}33`;
-                        ctx.strokeStyle = currentTargeting.vfxColor;
-                        ctx.lineWidth = 2.5;
+                        const rPx = metersToPx(tg.rangeMeters);
+                        const halfRad = (((tg.coneAngleDeg || 60) * Math.PI) / 180) * 0.5;
+                        ctx.fillStyle = `${areaColor}40`;
+                        ctx.strokeStyle = areaColor;
+                        ctx.lineWidth = 3;
                         ctx.beginPath();
                         ctx.moveTo(curActive.x, curActive.y);
                         ctx.arc(curActive.x, curActive.y, rPx, ang - halfRad, ang + halfRad);
@@ -3373,35 +3384,49 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.fill();
                         ctx.stroke();
                         ctx.restore();
-                    } else if (currentTargeting.shape === 'square') {
+                        drawAimPill(ctx, hover.x, hover.y - 30, pv.label, areaColor);
+                    } else if (tg.shape === 'square') {
                         const ang = Math.atan2(hover.y - curActive.y, hover.x - curActive.x);
-                        const wPx = metersToPx(currentTargeting.squareWidthMeters || 5);
-                        const lPx = metersToPx(currentTargeting.squareLengthMeters || 10);
-                        ctx.save();
+                        const wPx = metersToPx(tg.squareWidthMeters || 5);
+                        const lPx = metersToPx(tg.squareLengthMeters || 10);
                         ctx.translate(curActive.x, curActive.y);
                         ctx.rotate(ang);
-                        ctx.fillStyle = `${currentTargeting.vfxColor}33`;
-                        ctx.strokeStyle = currentTargeting.vfxColor;
-                        ctx.lineWidth = 2.5;
+                        ctx.fillStyle = `${areaColor}40`;
+                        ctx.strokeStyle = areaColor;
+                        ctx.lineWidth = 3;
                         ctx.fillRect(0, -wPx / 2, lPx, wPx);
                         ctx.strokeRect(0, -wPx / 2, lPx, wPx);
                         ctx.restore();
-                    } else if (currentTargeting.shape === 'single') {
-                        // 단일 스킬/공격 조준 시 타겟 리티클(과녁) 링 렌더링
-                        const pulse = 1 + Math.sin(now * 0.01) * 0.12;
-                        const r = 18 * pulse;
-                        ctx.save();
-                        ctx.strokeStyle = actionMode === 'skill' ? '#fbbf24' : '#f43f5e';
-                        ctx.lineWidth = 2.5;
-                        ctx.beginPath();
-                        ctx.arc(hover.x, hover.y, r, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.beginPath();
-                        ctx.arc(hover.x, hover.y, r * 0.45, 0, Math.PI * 2);
-                        ctx.stroke();
+                        drawAimPill(ctx, hover.x, hover.y - 30, pv.label, areaColor);
+                    } else {
                         ctx.restore();
+                        // 단일 대상: 대상이 잡히면 대상 쪽에 라벨, 없으면 커서에 작은 과녁 + 안내
+                        if (pv.focus) {
+                            drawAimPill(ctx, pv.focus.x, getBg3UnitHeadTopY(pv.focus) - 60, pv.label, areaColor);
+                        } else {
+                            ctx.save();
+                            ctx.strokeStyle = `${color}cc`;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(hover.x, hover.y, 14, 0, Math.PI * 2);
+                            ctx.moveTo(hover.x - 20, hover.y);
+                            ctx.lineTo(hover.x + 20, hover.y);
+                            ctx.moveTo(hover.x, hover.y - 20);
+                            ctx.lineTo(hover.x, hover.y + 20);
+                            ctx.stroke();
+                            ctx.restore();
+                            drawAimPill(ctx, hover.x, hover.y - 32, pv.label, color);
+                        }
                     }
+                } else if (pv.focus) {
+                    // 아이템·밀치기 단일 대상
+                    drawAimPill(ctx, pv.focus.x, getBg3UnitHeadTopY(pv.focus) - 60, pv.label, color);
+                } else if (pv.label) {
+                    drawAimPill(ctx, hover.x, hover.y - 26, pv.label, color);
                 }
+
+                // 맞을 대상 발밑 링 (유닛보다 먼저 그려서 발밑에 깔리게)
+                pv.targets.forEach(t => drawAimTargetRing(ctx, t, BG3_AIM_COLORS[pv.valid ? pv.tone : 'invalid'], now, t === pv.focus));
             }
 
             // 6. Units (Sorted by Y for 2.5D depth — 전투불능 동료는 무덤/비석 오브젝트로 유지 표기!)
@@ -3839,6 +3864,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             });
 
+            // 5-b. 맞을 대상 머리 위 화살표 (유닛 위에 그려 가려지지 않게 · 이미 명중률 툴팁이 뜬 유닛은 생략)
+            if (aimPreview && aimPreview.targets.length > 0) {
+                const arrowColor = BG3_AIM_COLORS[aimPreview.valid ? aimPreview.tone : 'invalid'];
+                aimPreview.targets.forEach(t => {
+                    if (t === aimPreview!.focus) return;
+                    if (hover && t.team === 'enemy' && distPx(hover.x, hover.y, t.x, t.y) <= t.radius + 30) return;
+                    drawAimTargetArrow(ctx, t, arrowColor, now);
+                });
+            }
+
             // 7. Layer B Live On-Field VFX: Projectiles
             // 6.5 탈것 몬스터 자동 협공 돌진 애니메이션 렌더링!
             mountDashAnimsRef.current = mountDashAnimsRef.current.filter(anim => now - anim.startTime < anim.duration);
@@ -4117,6 +4152,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         Boolean(isPlayerTurn && !isBusy && !showSkillBook && !showKeybindModal && !reactionPrompt && !activeVideo),
         handleTriggerShortcutSlot
     );
+
+    // 모드·유닛이 바뀌면 금지 커서 초기화 (마우스를 안 움직여도 남지 않게)
+    useEffect(() => {
+        setHoverInvalid(false);
+    }, [actionMode, selectedSkill, activeUnitId]);
+
+    // ESC: 열린 스킬창·아이템창을 닫고, 없으면 스킬·아이템·밀치기·도약 조준을 취소
+    useEffect(() => {
+        const onEsc = (e: KeyboardEvent) => {
+            if (e.key !== 'Escape') return;
+            if (qtePrompt || showKeybindModal || reactionPrompt || activeVideo) return;
+            if (showSkillBook) {
+                setShowSkillBook(false);
+            } else if (showItemModal) {
+                setShowItemModal(false);
+            } else if (!cancelAiming()) {
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+        };
+        window.addEventListener('keydown', onEsc);
+        return () => window.removeEventListener('keydown', onEsc);
+    }, [qtePrompt, showKeybindModal, reactionPrompt, activeVideo, showSkillBook, showItemModal, cancelAiming]);
 
     // 스페이스바(Space)로 즉시 턴 종료 (QTE/모달/입력창이 열려있지 않을 때)
     useEffect(() => {
@@ -4532,6 +4591,39 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     </button>
                 </div>
 
+                {/* 조준 중 안내 칩: 지금 무엇을 조준 중인지 + 취소 버튼 (모바일은 ESC가 없으니 버튼으로) */}
+                {isPlayerTurn && !isBusy && actionMode !== 'move' && (() => {
+                    const aim =
+                        actionMode === 'skill' && selectedSkill
+                            ? { icon: '✨', name: selectedSkill.name, color: currentTargeting?.isTeleport ? BG3_AIM_COLORS.reposition : currentTargeting?.isSupport ? BG3_AIM_COLORS.support : BG3_AIM_COLORS.attack }
+                            : actionMode === 'item' && pendingItemUse
+                                ? { icon: '🎒', name: pendingItemUse.item?.name || '아이템', color: pendingItemUse.isEnemyTarget ? BG3_AIM_COLORS.attack : BG3_AIM_COLORS.support }
+                                : actionMode === 'shove'
+                                    ? { icon: '🤚', name: '밀치기', color: BG3_AIM_COLORS.shove }
+                                    : actionMode === 'jump'
+                                        ? { icon: '🦘', name: '도약', color: BG3_AIM_COLORS.reposition }
+                                        : { icon: '⚔️', name: '기본 공격', color: BG3_AIM_COLORS.attack };
+                    return (
+                        <div
+                            className="absolute bottom-2.5 right-2.5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-2 rounded-xl bg-slate-950/92 border-2 pl-2.5 pr-1 py-1 shadow-xl backdrop-blur-md max-w-[62vw] sm:max-w-none"
+                            style={{ borderColor: aim.color }}
+                        >
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: aim.color }} />
+                            <span className="text-[11px] sm:text-xs font-black text-white truncate">
+                                {aim.icon} {aim.name} 조준 중
+                            </span>
+                            <span className="hidden sm:inline text-[10px] text-slate-400 whitespace-nowrap">점선 = 사거리 · 채움 = 효과 범위</span>
+                            <button
+                                type="button"
+                                onClick={() => cancelAiming()}
+                                className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200"
+                            >
+                                ✕ 취소<span className="hidden sm:inline text-slate-400"> (ESC·우클릭)</span>
+                            </button>
+                        </div>
+                    );
+                })()}
+
                 <canvas
                     ref={canvasRef}
                     onContextMenu={e => e.preventDefault()}
@@ -4539,10 +4631,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (e.button === 2 || e.button === 1) {
                             setOverviewMode(false);
                             panDragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY };
+                            rightClickStartRef.current = e.button === 2 ? { x: e.clientX, y: e.clientY } : null;
                         }
                     }}
-                    onMouseUp={() => {
+                    onMouseUp={e => {
                         panDragRef.current.dragging = false;
+                        // 우클릭을 끌지 않고 떼면 조준 취소 (끌면 기존처럼 화면 이동)
+                        const rc = rightClickStartRef.current;
+                        rightClickStartRef.current = null;
+                        if (e.button === 2 && rc && Math.hypot(e.clientX - rc.x, e.clientY - rc.y) < 6) {
+                            cancelAiming();
+                        }
                     }}
                     onMouseMove={e => {
                         if (panDragRef.current.dragging) {
@@ -4563,12 +4662,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 u => u.team === 'enemy' && u.hp > 0 && distPx(wPt.x, wPt.y, u.x, u.y) <= u.radius + 18
                             );
                             if (overEnemy !== hoveringEnemy) setHoveringEnemy(overEnemy);
+                            const cur = unitsRef.current.find(u => u.id === activeUnitId && u.hp > 0);
+                            const pv = cur && cur.team === 'ally' && !isBusy && !battleEnded ? buildAimPreview(wPt, cur) : null;
+                            // 이동 모드의 빈 바닥은 '최대 지점까지 이동'이 되므로 금지 표시는 실제로 못 누를 때만
+                            const invalid = Boolean(pv && !pv.valid && (pv.kind !== 'none' || actionMode !== 'move'));
+                            if (invalid !== hoverInvalid) setHoverInvalid(invalid);
                         }
                     }}
                     onMouseLeave={() => {
                         panDragRef.current.dragging = false;
+                        rightClickStartRef.current = null;
                         hoverWorldRef.current = null;
                         if (hoveringEnemy) setHoveringEnemy(false);
+                        if (hoverInvalid) setHoverInvalid(false);
                     }}
                     onTouchStart={e => {
                         const tg = touchGestureRef.current;
@@ -4677,12 +4783,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         setZoom(z => Math.max(0.5, Math.min(4.5, +(z + (e.deltaY < 0 ? 0.22 : -0.22)).toFixed(2))));
                     }}
                     style={{
-                        cursor:
-                            actionMode === 'skill'
+                        cursor: hoverInvalid
+                            ? 'not-allowed'
+                            : actionMode === 'skill' || actionMode === 'item' || actionMode === 'shove'
                                 ? CURSOR_SKILL_TARGET
                                 : actionMode === 'attack' || (actionMode === 'move' && hoveringEnemy)
-                                ? CURSOR_ATTACK_SWORD
-                                : 'pointer'
+                                    ? CURSOR_ATTACK_SWORD
+                                    : 'pointer'
                     }}
                     className="block w-full h-full touch-none"
                 />
