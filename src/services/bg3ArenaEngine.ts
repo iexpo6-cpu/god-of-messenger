@@ -21,6 +21,16 @@ import {
     RpgSpriteRegionKey,
     SpriteDirection
 } from './rpgSpriteManifest';
+import {
+    BG3_SHINRYOKU_COLORS,
+    Bg3SurfaceOp,
+    SHINRYOKU_TO_SURFACE,
+    findBg3Combo,
+    getBg3ComboSurfaceOp,
+    getBg3SurfaceDuration,
+    getBg3SurfaceEvasionBonus,
+    resolveBg3AttackShinryoku
+} from './bg3ElementCombos';
 
 export type Bg3ArenaTier = 'skirmish' | 'boss' | 'mythic_boss' | 'war';
 
@@ -52,7 +62,19 @@ export const isMythicBossEntity = (enemy?: Enemy | null): boolean => {
     return false;
 };
 
-export type Bg3SurfaceType = 'water' | 'fire' | 'ice' | 'poison' | 'holy' | 'electrified';
+export type Bg3SurfaceType =
+    | 'water'
+    | 'fire'
+    | 'ice'
+    | 'poison'
+    | 'holy'
+    | 'electrified'
+    | 'mud'
+    | 'wind'
+    | 'dark'
+    | 'moon'
+    | 'sun'
+    | 'steel';
 
 export interface Bg3SurfacePool {
     id: string;
@@ -694,19 +716,9 @@ export const getBg3SharedAllyGroup = (order: string[], curIdx: number, units: Bg
  */
 export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3SkillTargeting => {
     const text = `${skill?.name || ''} ${skill?.description || ''} ${unit.element || ''}`.toLowerCase();
-    let shinryokuType = (skill as any)?.shinryokuType || '무속성';
-    let vfxColor = skill?.vfxColor || '#f59e0b';
-    if (!skill?.vfxColor) {
-        if (/화염|불|염|태양|피닉스|flame|fire|sun/.test(text)) { shinryokuType = '화염계'; vfxColor = '#f97316'; }
-        else if (/전격|번개|뇌|볼트|천둥|lightning|thunder/.test(text)) { shinryokuType = '전격계'; vfxColor = '#38bdf8'; }
-        else if (/빙결|얼음|서리|눈|블리자드|ice|frost/.test(text)) { shinryokuType = '빙결계'; vfxColor = '#67e8f9'; }
-        else if (/해수|물|파도|오션|water|ocean/.test(text)) { shinryokuType = '해수계'; vfxColor = '#0ea5e9'; }
-        else if (/초화|독|맹독|베놈|자연|숲|flora|poison/.test(text)) { shinryokuType = '초화계'; vfxColor = '#4ade80'; }
-        else if (/광휘|빛|성|신성|태초|light|holy/.test(text)) { shinryokuType = '광휘계'; vfxColor = '#fde047'; }
-        else if (/암연|어둠|심연|그림자|저주|dark|abyss|shadow/.test(text)) { shinryokuType = '암연계'; vfxColor = '#c084fc'; }
-        else if (/질풍|바람|폭풍|wind|storm/.test(text)) { shinryokuType = '질풍계'; vfxColor = '#2dd4bf'; }
-        else if (/강철|철|대지|지령|steel|earth/.test(text)) { shinryokuType = '강철계'; vfxColor = '#cbd5e1'; }
-    }
+    // 신력 계통: 스킬 지정 → 스킬 이름·설명 추론 → 시전자 계통 (14계통 전부)
+    const shinryokuType = resolveBg3AttackShinryoku(unit.element, skill);
+    const vfxColor = skill?.vfxColor || BG3_SHINRYOKU_COLORS[shinryokuType] || '#f59e0b';
 
     // 일반공격: 장착 무기별 고유 사거리 유지, 타겟팅은 항상 단일(single)로 1명만 정확히 공격!
     if (!skill) {
@@ -1266,6 +1278,9 @@ export const calculateBg3Damage = (
     isMiss: boolean;
     hitChance: number;
     comboName: string | null;
+    comboColor?: string;
+    /** 콤보로 인한 지면 변화 (빗나가면 없음) */
+    surfaceOp: Bg3SurfaceOp | null;
     stunsTarget: boolean;
     affinityEffect?: string;
     additionalLogs?: string[];
@@ -1286,24 +1301,14 @@ export const calculateBg3Damage = (
         }
     });
 
-    // BG3 원소 지면 콤보 판정
-    const targeting = getBg3SkillTargeting(attacker, skill);
-    const underPool = surfaces.find(s => distPx(defender.x, defender.y, s.x, s.y) <= s.radius + 14);
-    let comboName: string | null = null;
-    let comboMult = 1.0;
-    let stunsTarget = false;
-
-    if (targeting.shinryokuType === '전격계' && underPool?.type === 'water') {
-        comboName = '⚡ 과전류 감전 콤보!';
-        comboMult = 1.55;
-        stunsTarget = true;
-    } else if (targeting.shinryokuType === '화염계' && (underPool?.type === 'poison' || evaBonus > 0)) {
-        comboName = '🔥 대화재 폭발 콤보!';
-        comboMult = 1.5;
-    } else if (underPool?.type === 'ice' && (targeting.shinryokuType === '강철계' || !skill)) {
-        comboName = '💎 빙결 산산조각!';
-        comboMult = 1.4;
-    }
+    // BG3 신력 계통 × 지면 콤보 판정 (14계통 전부, bg3ElementCombos.ts)
+    const attackType = resolveBg3AttackShinryoku(attacker.element, skill);
+    const combo = findBg3Combo(attackType, defender, surfaces, evaBonus);
+    const comboName = combo ? `${combo.rule.name} 콤보!` : null;
+    const comboMult = combo ? combo.rule.mult : 1.0;
+    const stunsTarget = !!combo?.rule.stun;
+    // 어둠 지면 위의 대상은 회피 상승 (빛 계통은 무시)
+    evaBonus += getBg3SurfaceEvasionBonus(attackType, defender, surfaces);
 
     // 버프/디버프 상태이상 & 방어 태세 배율 실반영
     const atkDebuff = (attacker.activeStatuses || []).reduce((m, s) => m * (s.atkDebuffMult || 1), 1);
@@ -1338,6 +1343,8 @@ export const calculateBg3Damage = (
         isMiss,
         hitChance,
         comboName,
+        comboColor: combo?.rule.color,
+        surfaceOp: isMiss ? null : getBg3ComboSurfaceOp(combo),
         stunsTarget,
         affinityEffect: (base as any).affinityEffect,
         additionalLogs: isMiss ? [] : additionalLogs
@@ -1399,15 +1406,7 @@ export const createBg3SurfaceFromSkill = (
     y: number,
     shinryokuType: string
 ): Bg3SurfacePool | null => {
-    const map: Record<string, Bg3SurfaceType> = {
-        '화염계': 'fire',
-        '전격계': 'electrified',
-        '빙결계': 'ice',
-        '해수계': 'water',
-        '초화계': 'poison',
-        '광휘계': 'holy'
-    };
-    const type = map[shinryokuType];
+    const type = SHINRYOKU_TO_SURFACE[shinryokuType];
     if (!type) return null;
-    return { id: `surf_${Date.now()}_${Math.random()}`, x, y, radius: 68, type, turns: 3 };
+    return { id: `surf_${Date.now()}_${Math.random()}`, x, y, radius: 68, type, turns: getBg3SurfaceDuration(type) };
 };

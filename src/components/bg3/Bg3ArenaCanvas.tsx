@@ -95,6 +95,7 @@ import {
     SHOVE_RANGE_METERS
 } from './bg3AimPreview';
 import { getBg3AiSmartness, planBg3AiAction } from '../../services/bg3AiPlanner';
+import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -285,14 +286,6 @@ interface ReactionPrompt {
     resolve: (parry: boolean) => void;
 }
 
-const SURFACE_COLORS: Record<string, { fill: string; edge: string; label: string }> = {
-    water: { fill: 'rgba(14, 165, 233, 0.34)', edge: 'rgba(125, 211, 252, 0.72)', label: '물 웅덩이 (전격 감전↑)' },
-    fire: { fill: 'rgba(239, 68, 68, 0.38)', edge: 'rgba(251, 146, 60, 0.85)', label: '화염 지대 (화상 피해)' },
-    ice: { fill: 'rgba(103, 232, 249, 0.36)', edge: 'rgba(207, 250, 254, 0.85)', label: '빙결 지면 (파쇄↑)' },
-    poison: { fill: 'rgba(74, 222, 128, 0.34)', edge: 'rgba(134, 239, 172, 0.8)', label: '맹독 지대 (화염 폭발↑)' },
-    holy: { fill: 'rgba(253, 224, 71, 0.30)', edge: 'rgba(254, 240, 138, 0.85)', label: '신성 성역 (치유 오라)' },
-    electrified: { fill: 'rgba(56, 189, 248, 0.42)', edge: 'rgba(186, 230, 253, 0.92)', label: '전격 지대 (감전)' }
-};
 
 const waitMs = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
@@ -1796,6 +1789,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             let totalDmg = 0;
             let kills = 0;
             let comboBanner = '';
+            const comboSurfaceOps: Bg3SurfaceOp[] = [];
             let anyCritByAlly = false;
 
             for (const target of targets) {
@@ -1910,8 +1904,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 totalDmg += hpDmg;
                 if (res.comboName) {
                     comboBanner = res.comboName;
-                    addFloatText(target.x, target.y - 48, res.comboName, '#38bdf8', 1.2);
+                    const comboColor = res.comboColor || '#38bdf8';
+                    addFloatText(target.x, target.y - 48, res.comboName, comboColor, 1.2);
+                    spawnParticles(target.x, target.y, comboColor, 22, 3.8);
+                    pushCombatLog(`[원소 콤보] ${res.comboName} → ${target.name}`, 'warn', roundNum);
                 }
+                if (res.surfaceOp) comboSurfaceOps.push(res.surfaceOp);
                 addFloatText(
                     target.x,
                     target.y - 22,
@@ -2087,10 +2085,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             }
 
-            // Create elemental surface pool
-            const newPool = createBg3SurfaceFromSkill(aimX, aimY, targeting.shinryokuType);
-            if (newPool) {
-                setSurfaces(prev => [...prev.slice(-10), newPool]);
+            // 콤보로 인한 지면 변화(변환·소멸·확산) → 그다음 이번 스킬이 남기는 지면
+            //   (기본 공격은 지면을 남기지 않는다: 매 타격마다 웅덩이가 쌓이는 것을 방지)
+            const newPool = skill ? createBg3SurfaceFromSkill(aimX, aimY, targeting.shinryokuType) : null;
+            if (comboSurfaceOps.length > 0 || newPool) {
+                const nextSurfaces = applyBg3SurfaceOps(surfacesRef.current, comboSurfaceOps);
+                const finalSurfaces = newPool ? [...nextSurfaces.slice(-10), newPool] : nextSurfaces;
+                surfacesRef.current = finalSurfaces;
+                setSurfaces(finalSurfaces);
             }
 
             setUnits(updatedUnits);
@@ -2207,10 +2209,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     setConsumedFortTick(t => t + 1);
                     roundLogs.push(`🏰 [${u.name}]이(가) 전술 요새 효과를 받아 해당 요새가 소멸했습니다.`);
                 }
-                const onFire = surfacesRef.current.find(s => s.type === 'fire' && distPx(u.x, u.y, s.x, s.y) <= s.radius);
-                const burn = onFire ? Math.max(40, Math.round(u.maxHp * 0.06)) : 0;
+                // 지면 지속 효과: 화염·독·작열·감전·파편 피해 / 성역 회복 / 달빛 MP / 진흙·빙결·돌풍 이동력
+                const surfFx = getBg3SurfaceTurnEffect(u, surfacesRef.current);
                 if (terrainHeal > 0) addFloatText(u.x, u.y - 24, `+${formatCompactKorean(terrainHeal)} HP`, '#4ade80', 0.95);
-                if (burn > 0) addFloatText(u.x, u.y - 24, `🔥 -${formatCompactKorean(burn)}`, '#f97316', 0.95);
+                surfFx.texts.forEach((t, ti) => addFloatText(u.x, u.y - 24 - ti * 14, t.text, t.color, 0.95));
 
                 // 2. 소환수 수명 차감
                 const nextSummonTurns = u.isSummon ? (u.summonTurnsLeft ?? 1) - 1 : undefined;
@@ -2234,8 +2236,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 4. 정규 턴 시작 처리 (패시브 재생, 도트 피해(치사 가능), 결계, 턴 차감, 패시브 광역, CC 판정)
                 let nextU: Bg3Unit = {
                     ...u,
-                    hp: Math.max(0, Math.min(u.maxHp, u.hp + terrainHeal - burn)),
-                    mp: Math.min(u.maxMp, u.mp + roleMpRegen),
+                    hp: Math.max(0, Math.min(u.maxHp, u.hp + terrainHeal + surfFx.hpDelta)),
+                    mp: Math.min(u.maxMp, u.mp + roleMpRegen + surfFx.mpDelta),
                     isDefending: false,
                     summonTurnsLeft: nextSummonTurns
                 };
@@ -2323,7 +2325,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 working[idx] = {
                     ...nextU,
-                    remainingMeters: turnStartRes.moveLocked || turnStartRes.skipTurn ? 0 : nextU.moveMeters,
+                    remainingMeters: turnStartRes.moveLocked || turnStartRes.skipTurn ? 0 : +(nextU.moveMeters * surfFx.moveMult).toFixed(1),
                     hasAction: !turnStartRes.skipTurn && nextU.stunnedTurns <= 0,
                     hasBonusAction: !turnStartRes.skipTurn && nextU.stunnedTurns <= 0,
                     hasReaction: !turnStartRes.skipTurn,
@@ -3079,16 +3081,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // 1. Organic Elemental Surface Pools (+ 의미 안내 라벨 필 표기!)
-            const SURFACE_LABEL_MAP: Record<string, { label: string; textColor: string }> = {
-                fire: { label: '🔥 화염 지면 (매턴 -6%)', textColor: '#fed7aa' },
-                water: { label: '💧 물 웅덩이 (전격 콤보)', textColor: '#bae6fd' },
-                ice: { label: '❄️ 빙결 지면 (파쇄 콤보)', textColor: '#cffafe' },
-                poison: { label: '☠️ 독 웅덩이 (화염 콤보)', textColor: '#bbf7d0' },
-                holy: { label: '✨ 성역 지면 (치유)', textColor: '#fef08a' },
-                electrified: { label: '⚡ 감전 지면', textColor: '#e0f2fe' }
-            };
             surfacesRef.current.forEach(pool => {
-                const st = SURFACE_COLORS[pool.type] || SURFACE_COLORS.water;
+                const st = BG3_SURFACE_INFO[pool.type] || BG3_SURFACE_INFO.water;
                 const pulse = 1 + Math.sin(now * 0.004 + pool.x) * 0.04;
                 const r = pool.radius * pulse;
                 const surfImg = getCachedCityAssetImage(getPropAssetUrl('srpg', `surface_${pool.type}`));
@@ -3110,7 +3104,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.fill();
                 }
 
-                const sInfo = SURFACE_LABEL_MAP[pool.type];
+                const sInfo = BG3_SURFACE_INFO[pool.type];
                 if (sInfo) {
                     ctx.save();
                     ctx.font = 'bold 9.5px sans-serif';
@@ -3887,7 +3881,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                     ? ` · ▼열세(${atkEl}◀${defEl})`
                                     : ''
                             : '';
-                    const tip = `🎯 ${prev.hitChance}% · 예상 ${formatCompactKorean(prev.damage)}${prev.comboName ? ' ⚡콤보!' : ''}${matchupTag}`;
+                    const tip = `🎯 ${prev.hitChance}% · 예상 ${formatCompactKorean(prev.damage)}${prev.comboName ? ` · ${prev.comboName}` : ''}${matchupTag}`;
                     ctx.font = 'bold 12px sans-serif';
                     const tw = ctx.measureText(tip).width + 16;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
