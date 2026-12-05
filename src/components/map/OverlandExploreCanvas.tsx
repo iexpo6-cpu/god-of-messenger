@@ -186,6 +186,19 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const [nearbyAction, setNearbyAction] = useState<{ label: string; kind: 'city' | 'gather' | 'merchant' | 'waypoint' } | null>(null);
     const [merchantOpen, setMerchantOpen] = useState(false);
     const [toastMsg, setToastMsg] = useState<string | null>(null);
+    /** 국경 통과 안내 카드 — 자정 알림 등 일반 토스트에 덮이지 않도록 따로 띄운다 */
+    const [borderNotice, setBorderNotice] = useState<{ from: string; to: string; duration: string; nextDay: boolean } | null>(null);
+    const borderNoticeAtRef = useRef(0);
+    const borderNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const showBorderNotice = (notice: { from: string; to: string; duration: string; nextDay: boolean }) => {
+        borderNoticeAtRef.current = Date.now();
+        setBorderNotice(notice);
+        if (borderNoticeTimerRef.current) clearTimeout(borderNoticeTimerRef.current);
+        borderNoticeTimerRef.current = setTimeout(() => setBorderNotice(null), 4500);
+    };
+    useEffect(() => () => {
+        if (borderNoticeTimerRef.current) clearTimeout(borderNoticeTimerRef.current);
+    }, []);
 
     const routeWaypoints = useMemo<OverlandWaypoint[]>(() => {
         if (!targetDestination) return [];
@@ -239,6 +252,11 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     useEffect(() => {
         if (character.currentDate && prevOverlandDateRef.current && character.currentDate !== prevOverlandDateRef.current) {
             prevOverlandDateRef.current = character.currentDate;
+            // 방금 국경을 넘어 날짜가 바뀐 경우엔 국경 통과 카드가 이미 알려주므로 자정 알림은 생략
+            if (Date.now() - borderNoticeAtRef.current < 2000) {
+                setBorderNotice(prev => (prev ? { ...prev, nextDay: true } : prev));
+                return;
+            }
             setToastMsg('🌙 자정이 지나 동료들과 야영하며 하루를 정리했습니다.');
             const t = setTimeout(() => setToastMsg(null), 3200);
             return () => clearTimeout(t);
@@ -640,7 +658,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 playerRef.current.targetX = null;
                 playerRef.current.targetY = null;
                 graceRef.current = Date.now() + 1400;
-                showToast(`🚩 국경을 넘어 ${g.nation} 필드에 들어섰습니다! (${walkInfo.durationText} 경과)`);
+                showBorderNotice({ from: nation, to: g.nation, duration: walkInfo.durationText, nextDay: false });
                 return;
             }
         }
@@ -1609,6 +1627,21 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                             {nearbyAction.kind === 'city' ? <Compass size={15} /> : nearbyAction.kind === 'merchant' ? <ShoppingBag size={15} /> : <Flame size={15} />}
                             {nearbyAction.label}
                         </button>
+                    </div>
+                )}
+
+                {borderNotice && (
+                    <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 pointer-events-none animate-in fade-in slide-in-from-top-2 duration-300">
+                        <div className="min-w-[240px] px-5 py-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 shadow-2xl text-center space-y-1">
+                            <div className="text-[11px] font-bold text-amber-300 tracking-wide">🚩 국경 통과</div>
+                            <div className="text-sm font-black text-white">
+                                {borderNotice.from} <span className="text-amber-400">→</span> {borderNotice.to}
+                            </div>
+                            <div className="text-xs font-bold text-emerald-300">⏱ 도보 {borderNotice.duration} 소요</div>
+                            {borderNotice.nextDay && (
+                                <div className="text-[11px] text-sky-300">🌙 걷는 동안 날짜가 바뀌었습니다</div>
+                            )}
+                        </div>
                     </div>
                 )}
 
