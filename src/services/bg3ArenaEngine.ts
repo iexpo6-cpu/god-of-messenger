@@ -1121,7 +1121,9 @@ const pathLength = (sx: number, sy: number, pts: Array<{ x: number; y: number }>
     return len;
 };
 
-let lastPathCache: { key: string; result: Bg3Path | null } | null = null;
+/** 최근 경로 캐시 (매 프레임 조준 미리보기·유닛 우회 재탐색이 같은 계산을 반복하지 않도록) */
+const PATH_CACHE_SIZE = 12;
+const pathCache = new Map<string, Bg3Path | null>();
 
 /**
  * 장애물을 돌아가는 최단 경로 (원형 장애물 둘레의 꼭짓점을 잇는 가시성 그래프 + 다익스트라).
@@ -1141,7 +1143,12 @@ export const findBg3Path = (
     }
     const blockers = obstacles.filter(o => o.blocksMovement);
     const key = `${Math.round(sx)},${Math.round(sy)}>${Math.round(gx / 6)},${Math.round(gy / 6)}|${blockers.map(o => `${o.id}:${Math.round(o.x)},${Math.round(o.y)}`).join(';')}`;
-    if (lastPathCache && lastPathCache.key === key) return lastPathCache.result;
+    if (pathCache.has(key)) {
+        const hit = pathCache.get(key) as Bg3Path | null;
+        pathCache.delete(key);
+        pathCache.set(key, hit);
+        return hit;
+    }
 
     // 노드: 0=시작, 1=도착, 이후 각 장애물 둘레 10개 꼭짓점
     const nodes: Array<{ x: number; y: number }> = [{ x: sx, y: sy }, { x: gx, y: gy }];
@@ -1186,7 +1193,8 @@ export const findBg3Path = (
         for (let c = 1; c !== 0 && c !== -1; c = prev[c]) pts.unshift(nodes[c]);
         result = { points: pts, lengthPx: dist[1] };
     }
-    lastPathCache = { key, result };
+    pathCache.set(key, result);
+    if (pathCache.size > PATH_CACHE_SIZE) pathCache.delete(pathCache.keys().next().value as string);
     return result;
 };
 
@@ -1211,6 +1219,36 @@ export const truncateBg3Path = (sx: number, sy: number, path: Bg3Path, maxPx: nu
         break;
     }
     return { points: out, lengthPx: Math.min(maxPx, pathLength(sx, sy, out)) };
+};
+
+/**
+ * 경로탐색용 유닛 장애물 — BG3 규칙: 적 유닛은 몸으로 막고, 아군은 지나갈 수 있다(멈춰 설 수는 없음).
+ * - 시작점을 이미 감싸는 적(붙어 있는 적)은 빠져나갈 수 있도록 제외
+ * - 목표 지점을 감싸는 적(때리러 다가가는 대상)도 제외 → 경로 끝에서 설 수 있는 곳까지 당겨 선다
+ * - 성능: 출발~목표 직선 근처(타원 회랑)의 적만 넣는다
+ */
+const UNIT_BLOCK_PAD_PX = 2; // + BODY_CLEARANCE_PX(16) → 중심 간 약 38px (isPointWalkable의 radius+18과 동일)
+export const getBg3UnitBlockers = (mover: Bg3Unit, gx: number, gy: number, units: Bg3Unit[], corridorOnly = true): Bg3Obstacle[] => {
+    const straight = Math.hypot(gx - mover.x, gy - mover.y);
+    const corridor = straight + metersToPx(8);
+    const out: Bg3Obstacle[] = [];
+    for (const u of units) {
+        if (u.hp <= 0 || u.id === mover.id || u.team === mover.team) continue;
+        const r = (u.radius || 20) + UNIT_BLOCK_PAD_PX;
+        const reach = r + BODY_CLEARANCE_PX;
+        if (distPx(mover.x, mover.y, u.x, u.y) < reach || distPx(gx, gy, u.x, u.y) < reach) continue;
+        if (corridorOnly && distPx(mover.x, mover.y, u.x, u.y) + distPx(u.x, u.y, gx, gy) > corridor) continue;
+        out.push({
+            id: `unit_${u.id}`,
+            x: u.x,
+            y: u.y,
+            radius: r,
+            kind: 'unit',
+            label: u.name,
+            blocksMovement: true
+        } as unknown as Bg3Obstacle);
+    }
+    return out;
 };
 
 export interface Bg3MovePlan {
@@ -1243,7 +1281,27 @@ export const planBg3Move = (
         gx = inside.x + Math.cos(ang) * r;
         gy = inside.y + Math.sin(ang) * r;
     }
-    const full = findBg3Path(mover.x, mover.y, gx, gy, obstacles, arenaW, arenaH);
+    // 적 유닛을 돌아가는 경로. 우회로가 회랑 밖의 적을 지나가면 그 적도 넣어 다시 찾는다.
+    const allEnemyBlockers = getBg3UnitBlockers(mover, gx, gy, units, false);
+    let unitBlockers = getBg3UnitBlockers(mover, gx, gy, units);
+    let full: Bg3Path | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        full = findBg3Path(mover.x, mover.y, gx, gy, [...obstacles, ...unitBlockers], arenaW, arenaH);
+        if (!full) break;
+        const inUse = new Set(unitBlockers.map(b => b.id));
+        let px = mover.x;
+        let py = mover.y;
+        const hits: Bg3Obstacle[] = [];
+        for (const p of full.points) {
+            for (const b of allEnemyBlockers) {
+                if (!inUse.has(b.id) && !hits.includes(b) && distPointToSegment(px, py, p.x, p.y, b.x, b.y) < b.radius + BODY_CLEARANCE_PX - 1) hits.push(b);
+            }
+            px = p.x;
+            py = p.y;
+        }
+        if (hits.length === 0) break;
+        unitBlockers = [...unitBlockers, ...hits];
+    }
     if (!full) return null;
     const maxPx = metersToPx(Math.max(0, maxMeters));
     const fits = full.lengthPx <= maxPx + metersToPx(0.15);
