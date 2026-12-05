@@ -5675,13 +5675,6 @@ export const generateLoot = (enemy: Enemy, nation?: string, character?: Characte
         loots.forEach(item => {
             if (Math.random() <= chanceOf(item) * dropMultiplier) pushDetailed(item);
         });
-        // 보스는 고유 전리품 최소 1개 확정 (확률 가중치로 하나 선택) — 긴 보스전 대비 보상 보장
-        if (isBossEnemy && loots.length > 0 && !loots.some(l => droppedNames.has(l.name))) {
-            const total = loots.reduce((s, l) => s + Math.max(0.001, chanceOf(l)), 0);
-            let roll = Math.random() * total;
-            const picked = loots.find(l => (roll -= Math.max(0.001, chanceOf(l))) <= 0) || loots[loots.length - 1];
-            pushDetailed(picked);
-        }
     }
 
     // 보스는 노말·매직 등급 장비(잡템)를 떨어뜨리지 않는다 (재료·소모품은 그대로)
