@@ -301,6 +301,39 @@ const PLAZA_ROWS = 20;
 const ROOM_COLS = 18;
 const ROOM_ROWS = 13;
 
+/** 광장에 돌아가며 나오는 일반 학생 명단 (시간대마다 4명) */
+const PLAZA_STUDENT_POOL: { ko: string; gender: 'male' | 'female'; role: string; level: number; line: string }[] = [
+    { ko: '한소희', gender: 'female', role: '초급 레귤러스 1학년', level: 4, line: '오늘 첫 실기 수업이라 엄청 떨려요! 기초 검술 자세부터 열심히 연습하고 있어요.' },
+    { ko: '박지훈', gender: 'male', role: '중급 검술부 에이스', level: 28, line: '중급부 연무장은 시설이 꽤 좋아요. 대련 상대가 필요하면 언제든 말 걸어주세요!' },
+    { ko: '이서연', gender: 'female', role: '고급 아카데미 수석', level: 52, line: '고급 레귤러스에서는 졸업 후 기사단이나 용병 길드로 바로 진출할 수 있는 실전 과정을 배웁니다.' },
+    { ko: '송시우', gender: 'male', role: '고급부 안내 위원', level: 46, line: '{city} 레귤러스 학교 지구에 오신 걸 환영합니다. 각 학부 건물은 재학생과 파견 교관만 출입할 수 있습니다.' },
+    { ko: '김민준', gender: 'male', role: '초급 레귤러스 3학년', level: 13, line: '곧 중급부 진급 시험이 있어요! 도서관에서 기초 마법 이론을 더 보고 가려고요.' },
+    { ko: '최유진', gender: 'female', role: '중급 도서부원', level: 22, line: '요즘 레귤러스 대도서관에 고대 신력에 관한 희귀 서적이 새로 들어왔대요.' },
+    { ko: '정다온', gender: 'female', role: '초급 레귤러스 2학년', level: 8, line: '매점 빵이 오늘 일찍 다 팔렸대요… 내일은 더 빨리 가야지!' },
+    { ko: '류건', gender: 'male', role: '중급 마법학부', level: 25, line: '마력 순환 과제를 밤새 했더니 손끝이 아직도 찌릿찌릿해요.' },
+    { ko: '문채아', gender: 'female', role: '고급 아카데미 궁술 전공', level: 44, line: '졸업 전에 대륙 궁술 대회에 한 번은 꼭 나가 보고 싶어요.' },
+    { ko: '오하준', gender: 'male', role: '초급 레귤러스 1학년', level: 5, line: '형, 누나들 대련하는 거 보면 언젠가 저도 저렇게 될 수 있을까요?' },
+    { ko: '배윤서', gender: 'female', role: '중급 학생회 서기', level: 24, line: '다음 달 축제 준비 때문에 학생회가 정신이 없어요. 도와줄 사람 구해요!' },
+    { ko: '진태민', gender: 'male', role: '고급부 창술 전공', level: 49, line: '실전 과제로 근교 몬스터 토벌에 다녀왔어. 생각보다 만만치 않더라.' }
+];
+
+/** 광장에 나온 같은 반 학우의 한마디 (학우마다·시간대마다 다르게) */
+const CLASSMATE_CASUAL_LINES = [
+    '{name}, 여기서 다 보네! 오늘 수업 어땠어?',
+    '쉬는 시간엔 광장 바람 쐬는 게 최고야.',
+    '이번 달 과제 다 했어? 난 아직 하나 남았어…',
+    '방과 후에 연무장에서 같이 대련할래?',
+    '매점 들렀다 가는 길이야. 너도 뭐 먹을래?',
+    '담임 선생님이 아까 너 찾으시던데?',
+    '다음 시험 범위 벌써 나왔대. 같이 공부하자!',
+    '오늘따라 광장에 사람이 많네.'
+];
+const pickClassmateLine = (seed: string, slot: number, playerName: string | undefined): string => {
+    let h = slot;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return CLASSMATE_CASUAL_LINES[h % CLASSMATE_CASUAL_LINES.length].replace('{name}', playerName || '너');
+};
+
 /** 동아리실 부원 NPC의 한마디 — 성격에 맞춰 고르고, 같은 부원은 늘 같은 말을 한다 */
 const CLUB_MEMBER_LINES: { match: RegExp; lines: string[] }[] = [
     { match: /활발|명랑|쾌활|외향/, lines: ['{name}! 왔구나, 오늘 활동 같이 하자!', '오늘 동아리실 분위기 최고지? 너만 오면 딱이었어!'] },
@@ -625,6 +658,34 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         [character.schoolData?.classmates]
     );
 
+    // ── 학생 로테이션 ──
+    // 게임 시간 2시간마다 순번이 바뀌어, 광장·교정·강의실·기숙사에 매번 다른 학우(와 일반 학생)가 나온다.
+    const rotationSlot = useMemo(() => {
+        const [y, m, d] = (character.currentDate || '1000-01-01').split('-').map(n => parseInt(n, 10) || 0);
+        const hour = parseInt((character.currentTime || '08:00').split(':')[0], 10) || 0;
+        return (y * 372 + m * 31 + d) * 12 + Math.floor(hour / 2);
+    }, [character.currentDate, character.currentTime]);
+    // 로테이션에 쓸 학우 명단: 동료로 영입한 학생·라이벌(따로 등장)·사망/숙청자는 빼고, 순번만큼 돌린 순서
+    const rosterClassmates = useMemo(() => {
+        const recruited = new Set<string>();
+        [...(character.companions || []), ...(character.inactiveCompanions || [])].forEach(c => {
+            if (c?.id) recruited.add(c.id);
+            if (c?.name) recruited.add(c.name);
+        });
+        const list = (character.schoolData?.classmates || []).filter(
+            cm => cm && !cm.isDead && !cm.isPurged && !cm.isRival && !cm.isEternalRival && !(cm.id && recruited.has(cm.id)) && !recruited.has(cm.name)
+        );
+        if (list.length <= 1) return list;
+        // 한 번에 교정 4명분씩 밀어서, 다음 시간대엔 다른 얼굴들이 나오게
+        const off = (rotationSlot * 4) % list.length;
+        return [...list.slice(off), ...list.slice(0, off)];
+    }, [character.schoolData?.classmates, character.companions, character.inactiveCompanions, rotationSlot]);
+    /** 명단에서 i번째 학우 (명단이 짧으면 앞으로 감아서, 없으면 undefined) */
+    const rosterAt = useCallback(
+        (i: number) => (rosterClassmates.length ? rosterClassmates[i % rosterClassmates.length] : undefined),
+        [rosterClassmates]
+    );
+
     // Diverse student NPCs outside in the School Plaza (distinct from interior room NPCs; at night students return to dorms)
     const isSchoolNight = isNightTime(character.currentTime);
     const rawPlazaStudents = useMemo<SchoolNpcActor[]>(() => {
@@ -672,70 +733,51 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 ...rivalPlazaActor
             ];
         }
-        return [
-            ...rivalPlazaActor,
-            {
-                id: 'stu_elem_1',
-                npcLevel: 4,
-                name: isKorean ? '한소희' : generateName(nation),
-                role: '초급 레귤러스 1학년',
-                tx: 5.5,
-                ty: 11.5,
-                gender: 'female',
-                dialogue: '오늘 첫 실기 수업이라 엄청 떨려요! 기초 검술 자세부터 열심히 연습하고 있어요.'
-            },
-            {
-                id: 'stu_elem_2',
-                npcLevel: 13,
-                name: isKorean ? '김민준' : generateName(nation),
-                role: '초급 레귤러스 3학년',
-                tx: 8.5,
-                ty: 13.5,
-                gender: 'male',
-                dialogue: '곧 중급부 진급 시험이 있어요! 도서관에서 기초 마법 이론을 더 보고 가려고요.'
-            },
-            {
-                id: 'stu_mid_1',
-                npcLevel: 28,
-                name: isKorean ? '박지훈' : generateName(nation),
-                role: '중급 검술부 에이스',
-                tx: 12.2,
-                ty: 10.5,
-                gender: 'male',
-                dialogue: '중급부 연무장은 시설이 꽤 좋아요. 대련 상대가 필요하면 언제든 말 걸어주세요!'
-            },
-            {
-                id: 'stu_mid_2',
-                npcLevel: 22,
-                name: isKorean ? '최유진' : generateName(nation),
-                role: '중급 도서부원',
-                tx: 16.5,
-                ty: 12.8,
-                gender: 'female',
-                dialogue: '요즘 레귤러스 대도서관에 고대 신력에 관한 희귀 서적이 새로 들어왔대요.'
-            },
-            {
-                id: 'stu_high_1',
-                npcLevel: 52,
-                name: isKorean ? '이서연' : generateName(nation),
-                role: '고급 아카데미 수석',
-                tx: 20.5,
-                ty: 11.2,
-                gender: 'female',
-                dialogue: '고급 레귤러스에서는 졸업 후 기사단이나 용병 길드로 바로 진출할 수 있는 실전 과정을 배웁니다.'
-            },
-            {
-                id: 'stu_high_2',
-                npcLevel: 46,
-                name: isKorean ? '송시우' : generateName(nation),
-                role: '고급부 안내 위원',
-                tx: 22.8,
-                ty: 14.0,
-                gender: 'male',
-                dialogue: `${city} 레귤러스 학교 지구에 오신 걸 환영합니다. 각 학부 건물은 재학생과 파견 교관만 출입할 수 있습니다.`
-            }
+        // 광장 일반 학생: 큰 명단에서 시간대마다 4명씩 돌아가며 나온다 (학부별로 고르게)
+        const pickPool = <T,>(pool: T[], count: number, salt: number): T[] => {
+            const start = ((rotationSlot + salt) * count) % pool.length;
+            return Array.from({ length: Math.min(count, pool.length) }, (_, i) => pool[(start + i) % pool.length]);
+        };
+        const plazaSpots = [
+            { tx: 5.5, ty: 11.5 },
+            { tx: 12.2, ty: 10.5 },
+            { tx: 20.5, ty: 11.2 },
+            { tx: 22.8, ty: 14.0 }
         ];
-    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level]);
+        const genericActors: SchoolNpcActor[] = pickPool(PLAZA_STUDENT_POOL, plazaSpots.length, 0).map((sp, idx) => ({
+            id: `stu_plaza_${sp.ko}`,
+            npcLevel: sp.level,
+            name: isKorean ? sp.ko : generateName(nation),
+            role: sp.role,
+            tx: plazaSpots[idx].tx,
+            ty: plazaSpots[idx].ty,
+            gender: sp.gender,
+            dialogue: sp.line.replace('{city}', city)
+        }));
+        // 내 반 학우도 2명 광장에 나와 있다 (교정 학우 4명 다음 순번)
+        const mateSpots = [
+            { tx: 8.5, ty: 13.5 },
+            { tx: 16.5, ty: 12.8 }
+        ];
+        const mateActors: SchoolNpcActor[] = mateSpots
+            .map((spot, idx) => {
+                const cm = rosterClassmates.length > 4 + idx ? rosterClassmates[4 + idx] : undefined;
+                if (!cm) return null;
+                return {
+                    id: cm.id || `plaza_mate_${idx}`,
+                    name: cm.name,
+                    role: `같은 반 학우`,
+                    tx: spot.tx,
+                    ty: spot.ty,
+                    gender: cm.gender === '여성' ? 'female' : 'male',
+                    dialogue: pickClassmateLine(cm.id || cm.name, rotationSlot, character.name),
+                    canBondAndSpar: true,
+                    npcLevel: cm.level || Math.max(3, character.level || 5)
+                } as SchoolNpcActor;
+            })
+            .filter((a): a is SchoolNpcActor => !!a);
+        return [...rivalPlazaActor, ...genericActors, ...mateActors];
+    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level, rotationSlot, rosterClassmates]);
 
     const campusDims = useMemo(() => {
         if (activeRoom) return { cols: ROOM_COLS, rows: ROOM_ROWS };
@@ -784,11 +826,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         const r = campusDims.rows;
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
         const tierLabel = activeSchoolTier === 'Elementary' ? '초급' : activeSchoolTier === 'Middle' ? '중급' : '고급';
-        const classmates = character.schoolData?.classmates || [];
         const classNum = character.schoolData?.classNumber || 1;
         const gradeNum = character.schoolData?.grade || 1;
 
-        const classActors: SchoolNpcActor[] = classmates.slice(0, 4).map((cm, idx) => {
+        // 시간대마다 돌아가는 학우 명단의 앞 4명
+        const classActors: SchoolNpcActor[] = rosterClassmates.slice(0, 4).map((cm, idx) => {
             const coords = [
                 { tx: Math.floor(c * 0.25), ty: Math.floor(r * 0.45) },
                 { tx: Math.floor(c * 0.75), ty: Math.floor(r * 0.45) },
@@ -802,22 +844,37 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 tx: coords.tx,
                 ty: coords.ty,
                 gender: cm.gender === '여성' ? 'female' : 'male',
-                dialogue: `안녕 ${character.name}! 오늘 수업 끝나고 같이 대련이나 동아리 활동 어때?`,
+                dialogue: pickClassmateLine(cm.id || cm.name, rotationSlot + 1, character.name),
                 canBondAndSpar: true,
-                npcLevel: Math.max(3, (character.level || 5) + (idx % 2))
+                npcLevel: cm.level || Math.max(3, (character.level || 5) + (idx % 2))
             };
         });
 
-        const extraSpecs = [
-            { ko: '윤하늘', gender: 'female' as const, role: `${tierLabel} 1학년`, tx: Math.floor(c * 0.16), ty: Math.floor(r * 0.46), line: '교무실 앞 산책로가 정말 예쁘지 않나요? 잠깐 쉬어가기 좋아요!' },
-            { ko: '서준혁', gender: 'male' as const, role: `${tierLabel} 2학년 검술부`, tx: Math.floor(c * 0.84), ty: Math.floor(r * 0.46), line: '실전 연무장에서 다들 열심히 훈련하고 있어! 너도 참가해볼래?' },
-            { ko: '강민지', gender: 'female' as const, role: `${tierLabel} 3학년 도서부`, tx: Math.floor(c * 0.82), ty: Math.floor(r * 0.86), line: '대도서관에 신력 이론 서적이 많이 들어왔으니 꼭 들러보세요.' },
-            { ko: '박시우', gender: 'male' as const, role: `${tierLabel} 2학년 학생회`, tx: Math.floor(c * 0.18), ty: Math.floor(r * 0.86), line: '동아리동에서 신규 부원을 모집하고 있어요. 관심 있으면 들러보세요!' }
+        // 다른 반·다른 학년 학생: 큰 명단에서 시간대마다 4명씩 돌아가며
+        const extraPool = [
+            { ko: '윤하늘', gender: 'female' as const, role: `${tierLabel} 1학년`, line: '교무실 앞 산책로가 정말 예쁘지 않나요? 잠깐 쉬어가기 좋아요!' },
+            { ko: '서준혁', gender: 'male' as const, role: `${tierLabel} 2학년 검술부`, line: '실전 연무장에서 다들 열심히 훈련하고 있어! 너도 참가해볼래?' },
+            { ko: '강민지', gender: 'female' as const, role: `${tierLabel} 3학년 도서부`, line: '대도서관에 신력 이론 서적이 많이 들어왔으니 꼭 들러보세요.' },
+            { ko: '박시우', gender: 'male' as const, role: `${tierLabel} 2학년 학생회`, line: '동아리동에서 신규 부원을 모집하고 있어요. 관심 있으면 들러보세요!' },
+            { ko: '홍예나', gender: 'female' as const, role: `${tierLabel} 2학년 마법부`, line: '기숙사 창가에서 별 보면서 마력 명상하는 게 요즘 낙이에요.' },
+            { ko: '추동하', gender: 'male' as const, role: `${tierLabel} 3학년 선도부`, line: '복도에서 뛰지 마세요! …아, 농담이에요. 오늘은 봐줄게요.' },
+            { ko: '남궁린', gender: 'female' as const, role: `${tierLabel} 1학년 전학생`, line: '전학 온 지 얼마 안 돼서 아직 길이 헷갈려요. 강의실이 어느 쪽이죠?' },
+            { ko: '허진욱', gender: 'male' as const, role: `${tierLabel} 2학년 궁술부`, line: '오늘 과녁 정중앙에 세 발 연속 꽂았어! 기분 최고야.' },
+            { ko: '탁소율', gender: 'female' as const, role: `${tierLabel} 3학년 학생회`, line: '이번 학기 행사 일정표 나왔어요. 게시판 꼭 확인하세요!' },
+            { ko: '마경태', gender: 'male' as const, role: `${tierLabel} 1학년`, line: '점심 먹고 나니까 졸려요… 다음 수업 버틸 수 있을까.' }
         ];
-        const extraActors: SchoolNpcActor[] = extraSpecs
+        const extraSpots = [
+            { tx: Math.floor(c * 0.16), ty: Math.floor(r * 0.46) },
+            { tx: Math.floor(c * 0.84), ty: Math.floor(r * 0.46) },
+            { tx: Math.floor(c * 0.82), ty: Math.floor(r * 0.86) },
+            { tx: Math.floor(c * 0.18), ty: Math.floor(r * 0.86) }
+        ];
+        const extraStart = ((rotationSlot + 3) * extraSpots.length) % extraPool.length;
+        const extraActors: SchoolNpcActor[] = extraSpots
+            .map((spot, i) => ({ ...extraPool[(extraStart + i) % extraPool.length], ...spot }))
             .filter(sp => !classActors.some(ca => ca.name === sp.ko))
             .map((sp, idx) => ({
-                id: `campus_stu_${activeSchoolTier}_${idx}`,
+                id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
                 name: isKorean ? sp.ko : generateName(nation),
                 role: sp.role,
                 tx: sp.tx,
@@ -859,7 +916,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         }
 
         return [...classActors, ...extraActors, ...campusRivals];
-    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, character.schoolData?.classmates, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
+    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, rosterClassmates, rotationSlot, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
 
     // Level 2: 6 separate campus building gates
     const campusBuildings = useMemo<CampusBuildingGate[]>(() => {
@@ -881,9 +938,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (!activeRoom) return { props: [], npcs: [] };
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
         const teacherName = character.schoolData?.homeroomTeacher?.name || (isKorean ? '김서연' : generateName(nation));
-        const classmates = character.schoolData?.classmates || [];
-        const c1Obj = classmates[0];
-        const c2Obj = classmates[1];
+        // 시간대마다 돌아가는 학우 명단 (교정 4명·광장 2명 다음 순번부터 방에 배치)
+        const classmates = rosterClassmates;
+        const mate = (i: number) => (classmates.length >= 2 ? rosterAt(i) : classmates[i]);
+        const c1Obj = mate(6);
+        const c2Obj = mate(7);
         const c1 = c1Obj?.name || (isKorean ? '이하은' : generateName(nation));
         const c2 = c2Obj?.name || (isKorean ? '박준혁' : generateName(nation));
         const c1Gender: RpgSpriteGenderKey = c1Obj ? (c1Obj.gender === '남성' ? 'male' : 'female') : 'female';
@@ -964,10 +1023,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 ['임건우', '문하은']
                             ];
                             const [fb1, fb2] = fallbacks[subjIdx % fallbacks.length];
-                            const s1Idx = 2 + subjIdx * 2;
-                            const s2Idx = 3 + subjIdx * 2;
-                            const s1Obj = classmates[s1Idx];
-                            const s2Obj = classmates[s2Idx];
+                            const s1Obj = mate(8 + subjIdx * 2);
+                            const s2Obj = mate(9 + subjIdx * 2);
                             const s1Name = s1Obj?.name || (isKorean ? fb1 : generateName(nation));
                             const s2Name = s2Obj?.name || (isKorean ? fb2 : generateName(nation));
                             const s1Gender: RpgSpriteGenderKey = s1Obj?.gender === '남성' ? 'male' : s1Obj?.gender === '여성' ? 'female' : 'male';
@@ -1288,7 +1345,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 };
             }
         }
-    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, character.schoolData?.classmates, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
+    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, rosterClassmates, rosterAt, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
 
     // 이미 동료로 영입한(대기 명단 포함) 인물은 학교 NPC로 돌아다니지 않는다 — 파티 동료는 플레이어를 따라온다
     const recruitedKeys = useMemo(() => {
