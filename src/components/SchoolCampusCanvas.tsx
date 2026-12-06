@@ -1320,9 +1320,20 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         );
     }, [playerSpriteUrl, cultureKey, academyTileCulture, academyBuildingFolder]);
 
+    // 전투·창 전환 뒤 다시 열릴 때는 저장된 장소(방/교정/광장)의 입구 자리에서 시작한다
+    const initialSpawn = (() => {
+        if (savedCampusState?.room) return { x: Math.floor(ROOM_COLS / 2), y: ROOM_ROWS - 2.2 };
+        const tier = savedCampusState?.tier as SchoolTier | undefined;
+        if (tier) {
+            const cols = tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
+            const rows = tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
+            return { x: Math.floor(cols / 2), y: rows - 2.5 };
+        }
+        return { x: Math.floor(PLAZA_COLS / 2), y: PLAZA_ROWS - 2.5 };
+    })();
     const playerRef = useRef({
-        x: Math.floor(PLAZA_COLS / 2) * CITY_TILE_SIZE,
-        y: (PLAZA_ROWS - 2.5) * CITY_TILE_SIZE,
+        x: initialSpawn.x * CITY_TILE_SIZE,
+        y: initialSpawn.y * CITY_TILE_SIZE,
         dir: 'up' as SpriteDirection,
         frame: 1,
         animTimer: 0,
@@ -1696,6 +1707,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 }
                 return false;
             };
+
+            // 벽·건물 안에 갇혔으면(전투 뒤 복귀 등으로 다른 장소 좌표가 남은 경우) 이 장소의 입구 자리로 옮긴다
+            if (isBlockedByBuilding(p.x, p.y)) {
+                p.x = Math.floor(cols / 2) * ts;
+                p.y = (rows - (activeRoom ? 2.2 : 2.5)) * ts;
+                p.targetX = null;
+                p.targetY = null;
+                exitCooldownRef.current = Date.now() + 700;
+            }
 
             if (!openModalZone && !activeDialogue && !activityProgress) {
                 let vx = 0;
