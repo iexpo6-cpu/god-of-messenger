@@ -2,7 +2,7 @@
  * 길잡이 고정 대본 — 엘라의 신탁 1~5막 (docs/GUIDE_DESIGN.md)
  * {name} 은 플레이어 이름으로 바뀐다. AI 색입히기(6단계)는 이 대본 뒤에 한두 문장을 덧붙인다.
  */
-import { Character, GuideAct } from '../types';
+import { Character, GuideAct, GuidePath } from '../types';
 import { isGuideForkReady, GUIDE_PATH_OBJECTIVES } from './guideService';
 
 export interface GuideDialogue {
@@ -159,7 +159,79 @@ const LIGHT_STAGE_LINES: Record<string, { title: string; lines: string[] }> = {
   },
 };
 
+// ───────────────────────── 마계의 길: 마신 임페리얼 ─────────────────────────
+
+export const IMPERIAL_SPEAKER = '마신 임페리얼';
+
+/** 마계의 길 목표별 임페리얼의 안내 대사 */
+const DARK_STAGE_LINES: Record<string, { title: string; lines: string[] }> = {
+  d1_general: {
+    title: '마계의 길 · 각성',
+    lines: [
+      '엘라가 놓아준 개 한 마리가 내 문 앞에 왔군. 이름이… {name}이라 했나.',
+      '나는 임페리얼. 이 마계의 주인이자, 엘라가 세상에서 가장 두려워하는 이름이다.',
+      '내 장수가 되고 싶다면 증명해라. 마계의 핵을 몸에 박고, 철혈왕의 달빛 조각 열 개를 모아, 제11제너럴 루나스의 목을 가져와라.',
+      '그 뒤 내 앞에서 각성 의식을 치르면 너는 열한 번째 제너럴이 된다. 실패하면? 마계는 시체를 버리지 않는다. 거름으로 쓰지.',
+    ],
+  },
+  d2_temple: {
+    title: '마계의 길 · 침공',
+    lines: [
+      '제너럴이 되었으니 이제 일을 해라, {name}.',
+      '엘라의 힘은 열세 성전에서 흘러나온다. 사자들이 지키는 그 성전 하나를 무너뜨려라.',
+      '임페리얼 구역의 제국 총사령부로 가라. 신계 정벌 지도가 너를 기다린다. 신의 거처는 아직이다 — 먼저 그 손발부터 자른다.',
+      '사자를 굴복시키든 죽이든 상관없다. 마계의 깃발이 꽂히기만 하면 된다.',
+    ],
+  },
+  d3_heaven_war: {
+    title: '마계의 길 · 천마 대전',
+    lines: [
+      '성전이 무너졌다. 신계가 떨고 있는 게 여기까지 느껴지는군.',
+      '이제 때가 됐다. 천마 대전 — 신의 거처로 쳐들어가 엘라를 끌어내려라.',
+      '파이널 해방을 마치지 않은 자는 그 빛 앞에 서는 것만으로 타 버린다. 준비가 끝나면 총사령부에서 신의 거처를 침공해라.',
+      '엘라가 쓰러지면 너를 다시 부르겠다. 그때 할 이야기가 있다.',
+    ],
+  },
+  d4_ending: {
+    title: '마계의 길 · 선택',
+    lines: [
+      '…해냈군, {name}. 천 년을 기다린 일을 네가 끝냈다.',
+      '빈 신좌가 보이나? 저 자리는 원래 내 것이었다. 이제 내가 앉는다.',
+      '너는 내 오른편에 서라. 마계의 대장군 — 엘라도 사자도 없는 세계에서, 나 다음가는 자리다.',
+      '…아니면, 그 눈빛. 네가 무엇을 생각하는지 안다. 원한다면 칼을 뽑아라. 신좌는 하나뿐이니까.',
+      '충성을 맹세하겠나, 아니면 나를 쓰러뜨리겠나. 대답해라.',
+    ],
+  },
+};
+
+const buildDarkStageDialogue = (objectiveId: string): GuideDialogue | undefined => {
+  const stage = DARK_STAGE_LINES[objectiveId];
+  if (!stage) return undefined;
+  return { id: `dark_${objectiveId}`, speaker: IMPERIAL_SPEAKER, title: stage.title, lines: stage.lines };
+};
+
+/** 결말 선택이 걸린 대사 id (엘라를 쓰러뜨렸고 아직 결말 전일 때 선택 카드가 붙는다) */
+export const DARK_CHOICE_DIALOGUE_ID = 'dark_d4_ending';
+
 const ENDING_DIALOGUES: Record<string, GuideDialogue> = {
+  ending_loyal: {
+    id: 'ending_loyal', speaker: IMPERIAL_SPEAKER, title: '엔딩 · 충성',
+    lines: [
+      '무릎을 꿇는군. 좋다, {name}. 현명한 선택이다.',
+      '오늘부터 너는 마계의 대장군이다. 내 군단은 네 깃발 아래 움직이고, 인간계는 네 이름을 두려워할 것이다.',
+      '엘라의 빛이 사라진 하늘을 봐라. 이제 이 세계에 밤이 내린다 — 영원히.',
+      '잊지 마라. 너를 키운 것도, 너를 지키는 것도 나다. 그 사실을 잊지 않는 한, 너는 영원히 내 곁에 서게 될 것이다.',
+    ],
+  },
+  ending_betrayal: {
+    id: 'ending_betrayal', speaker: '세계의 목소리', title: '엔딩 · 배신',
+    lines: [
+      '마신 임페리얼이 쓰러졌다. 그는 마지막까지 웃고 있었다 — 자신이 키운 칼에 베이는 것이, 마계다운 최후라는 듯이.',
+      '엘라도, 임페리얼도 없다. 신계와 마계, 두 개의 신좌가 모두 {name}의 발아래에 있다.',
+      '사자도 제너럴도 더는 누구의 명령도 받지 않는다. 오직 하나의 신, 하나의 뜻만이 남았다.',
+      '유일신이여 — 빛도 어둠도 아닌 그대는, 이 세계를 어떻게 다스릴 것인가.',
+    ],
+  },
   ending_succession: {
     id: 'ending_succession', speaker: ELLA_SPEAKER, title: '엔딩 · 계승',
     lines: [
@@ -196,13 +268,17 @@ export const getGuideDialogue = (id: string, char?: Character): GuideDialogue | 
   const fixed = DIALOGUE_BY_ID.get(id) || ENDING_DIALOGUES[id];
   if (fixed) return fixed;
   if (id.startsWith('light_') && char) return buildLightStageDialogue(id.slice('light_'.length), char);
+  if (id.startsWith('dark_')) return buildDarkStageDialogue(id.slice('dark_'.length));
   return undefined;
 };
 
-/** 신계의 길에서 지금 안내할 목표 (아직 못 이룬 첫 목표) */
-const getCurrentLightObjectiveId = (char: Character): string | undefined => {
+const buildPathStageDialogue = (path: GuidePath, objectiveId: string, char: Character) =>
+  path === 'light' ? buildLightStageDialogue(objectiveId, char) : buildDarkStageDialogue(objectiveId);
+
+/** 길에서 지금 안내할 목표 (아직 못 이룬 첫 목표) */
+const getCurrentPathObjectiveId = (char: Character, path: GuidePath): string | undefined => {
   const done = new Set(char.guide?.completedObjectives || []);
-  return GUIDE_PATH_OBJECTIVES.find(o => o.path === 'light' && !done.has(o.id))?.id;
+  return GUIDE_PATH_OBJECTIVES.find(o => o.path === path && !done.has(o.id))?.id;
 };
 
 export const renderGuideLine = (line: string, char: Pick<Character, 'name'>) =>
@@ -216,16 +292,15 @@ export const renderGuideLine = (line: string, char: Pick<Character, 'name'>) =>
 export const getPendingGuideDialogueId = (char: Character): string | undefined => {
   const guide = char.guide;
   if (!guide) return undefined;
-  if (guide.path === 'light') {
+  if (guide.path) {
     if (guide.ending) {
       const endId = `ending_${guide.ending}`;
       return ENDING_DIALOGUES[endId] && !guide.seenDialogues.includes(endId) ? endId : undefined;
     }
-    const cur = getCurrentLightObjectiveId(char);
-    const stageId = cur ? `light_${cur}` : undefined;
+    const cur = getCurrentPathObjectiveId(char, guide.path);
+    const stageId = cur ? `${guide.path}_${cur}` : undefined;
     return stageId && !guide.seenDialogues.includes(stageId) ? stageId : undefined;
   }
-  if (guide.path) return undefined; // 마계의 길 안내는 5단계
   const actId = `act${guide.act}_start`;
   if (DIALOGUE_BY_ID.has(actId) && !guide.seenDialogues.includes(actId)) return actId;
   if (isGuideForkReady(char) && !guide.seenDialogues.includes('fork_choice')) return 'fork_choice';
@@ -244,11 +319,11 @@ export const getUnlockedGuideDialogues = (char: Character): GuideDialogue[] => {
     if (d.id === 'fork_dark') return guide?.path === 'dark';
     return false;
   });
-  if (guide?.path === 'light') {
+  if (guide?.path) {
     // 이룬 목표의 안내 + 지금 목표의 안내
     const done = new Set(guide.completedObjectives);
-    for (const o of GUIDE_PATH_OBJECTIVES.filter(p => p.path === 'light')) {
-      const d = buildLightStageDialogue(o.id, char);
+    for (const o of GUIDE_PATH_OBJECTIVES.filter(p => p.path === guide.path)) {
+      const d = buildPathStageDialogue(guide.path, o.id, char);
       if (d) list.push(d);
       if (!done.has(o.id)) break;
     }

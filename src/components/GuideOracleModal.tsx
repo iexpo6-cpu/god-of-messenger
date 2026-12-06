@@ -5,10 +5,11 @@
  * - 갈림길(fork_choice): 대사 뒤 신계/마계 선택 → 확인 → 엘라의 반응 대사 + 길 목표.
  */
 import React from 'react';
-import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle } from 'lucide-react';
+import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle, Crown, Swords } from 'lucide-react';
 import { Character, GuideAct, GuidePath } from '../types';
 import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL, GUIDE_PATH_OBJECTIVES, GUIDE_PATH_LABEL, GuideObjective } from '../services/guideService';
-import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine, ELLA_SPEAKER } from '../services/guideScript';
+import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine, ELLA_SPEAKER, IMPERIAL_SPEAKER, DARK_CHOICE_DIALOGUE_ID } from '../services/guideScript';
+import { getImperialChoiceStatus } from '../services/guideEndingService';
 
 interface Props {
   character: Character;
@@ -18,7 +19,18 @@ interface Props {
   onClose: (seenDialogueIds?: string[]) => void;
   /** 갈림길에서 길을 확정 */
   onChoosePath?: (path: GuidePath) => void;
+  /** 마계의 길 결말 선택 (충성 = 바로 엔딩, 배신 = 임페리얼 결전 시작) */
+  onChooseDarkEnding?: (choice: DarkEndingChoice) => void;
 }
+
+type DarkEndingChoice = 'loyal' | 'betrayal';
+
+const DARK_ENDING_CARDS: { choice: DarkEndingChoice; label: string; desc: string; confirm: string }[] = [
+  { choice: 'loyal', label: '충성을 맹세한다', desc: '임페리얼이 신좌에 오르고, 당신은 마계의 대장군이 된다. 지금 직위는 그대로.',
+    confirm: '충성을 맹세하면 결말이 확정됩니다. 신좌는 임페리얼의 것이 됩니다.' },
+  { choice: 'betrayal', label: '칼을 뽑는다', desc: '마신 임페리얼과 결전을 벌인다. 이기면 신계와 마계를 모두 손에 쥔 유일신(마신)이 된다.',
+    confirm: '임페리얼과의 결전이 바로 시작됩니다. 지더라도 추방되지 않고, "신탁"에서 다시 도전할 수 있습니다.' },
+];
 
 const ObjectiveRows: React.FC<{ objectives: GuideObjective[]; done: Set<string>; coreId?: string }> = ({ objectives, done, coreId }) => (
   <>
@@ -62,7 +74,7 @@ const PATH_CARDS: { path: GuidePath; desc: string; guideName: string }[] = [
   { path: 'dark', guideName: '마신 임페리얼', desc: '마계 제너럴·마신이 되어 엘라를 쓰러뜨린다. 임페리얼에게 충성하거나 배신한다.' },
 ];
 
-export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClose, onChoosePath }) => {
+export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClose, onChoosePath, onChooseDarkEnding }) => {
   const guide = character.guide;
   const currentAct: GuideAct = guide?.act || 1;
   const unlocked = getUnlockedGuideDialogues(character);
@@ -71,6 +83,8 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   const [lineIdx, setLineIdx] = React.useState(0);
   const [pendingChoice, setPendingChoice] = React.useState<GuidePath | null>(null);
   const [justChose, setJustChose] = React.useState<GuidePath | null>(null);
+  const [pendingDarkChoice, setPendingDarkChoice] = React.useState<DarkEndingChoice | null>(null);
+  const [justEnded, setJustEnded] = React.useState<string | null>(null);
   const isDialogueMode = !!dialogueId;
 
   const dialogue = getGuideDialogue(selectedId, character) || unlocked[unlocked.length - 1];
@@ -81,6 +95,8 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   const finished = showAll || lineIdx >= lines.length - 1;
   const isForkChoice = dialogue.id === 'fork_choice' && !guide?.path;
   const isPathDialogue = dialogue.id === 'fork_light' || dialogue.id === 'fork_dark';
+  const isDarkChoice = dialogue.id === DARK_CHOICE_DIALOGUE_ID && getImperialChoiceStatus(character).available;
+  const isChoice = isForkChoice || isDarkChoice;
   const objectiveAct: GuideAct = dialogue.act || currentAct;
   const done = new Set(guide?.completedObjectives || []);
 
@@ -88,7 +104,23 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
     const seen: string[] = [];
     if (isDialogueMode && dialogueId) seen.push(dialogueId);
     if (justChose) seen.push('fork_choice', `fork_${justChose}`);
+    if (justEnded) seen.push(justEnded);
     onClose(seen.length > 0 ? Array.from(new Set(seen)) : undefined);
+  };
+  const confirmDarkChoice = () => {
+    if (!pendingDarkChoice || !onChooseDarkEnding) return;
+    const choice = pendingDarkChoice;
+    setPendingDarkChoice(null);
+    if (choice === 'betrayal') {
+      // 결전으로 넘어간다: 선택 대사는 본 것으로 기록하고 닫는다 (지면 "신탁"에서 다시)
+      close();
+      onChooseDarkEnding('betrayal');
+      return;
+    }
+    onChooseDarkEnding('loyal');
+    setJustEnded('ending_loyal');
+    setSelectedId('ending_loyal');
+    setLineIdx(0);
   };
   const advance = () => {
     if (!finished) setLineIdx(i => i + 1);
@@ -102,7 +134,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
     setLineIdx(0);
   };
 
-  const isDark = dialogue.id === 'fork_dark';
+  const isDark = dialogue.id === 'fork_dark' || dialogue.speaker === IMPERIAL_SPEAKER || dialogue.id === 'ending_betrayal';
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -113,11 +145,11 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
         {/* 헤더 */}
         <div className="px-5 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 flex items-center justify-center text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)] shrink-0">
-              <Sun size={22} />
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? 'bg-gradient-to-br from-red-500 via-red-700 to-slate-950 text-red-100 shadow-[0_0_20px_rgba(220,38,38,0.5)]' : 'bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)]'}`}>
+              {isDark ? <Skull size={22} /> : <Sun size={22} />}
             </div>
             <div>
-              <h3 className="text-base font-black text-amber-300 tracking-wide">
+              <h3 className={`text-base font-black tracking-wide ${isDark ? 'text-red-300' : 'text-amber-300'}`}>
                 {dialogue.speaker === ELLA_SPEAKER ? '엘라의 신탁' : `${dialogue.speaker}의 인도`}
               </h3>
               <p className="text-[11px] text-slate-400">
@@ -137,7 +169,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             {unlocked.map(d => (
               <button
                 key={d.id}
-                onClick={() => { setSelectedId(d.id); setLineIdx(0); setPendingChoice(null); }}
+                onClick={() => { setSelectedId(d.id); setLineIdx(0); setPendingChoice(null); setPendingDarkChoice(null); }}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'}`}
               >
                 {d.title}
@@ -205,6 +237,44 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             </div>
           )}
 
+          {/* 마계의 길 결말 선택 */}
+          {finished && isDarkChoice && (
+            <div className="space-y-2 animate-in fade-in duration-300">
+              {!pendingDarkChoice ? (
+                DARK_ENDING_CARDS.map(card => (
+                  <button
+                    key={card.choice}
+                    onClick={() => setPendingDarkChoice(card.choice)}
+                    disabled={!onChooseDarkEnding}
+                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.choice === 'loyal' ? 'bg-slate-950/60 border-slate-600 hover:bg-slate-800/60' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
+                  >
+                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.choice === 'loyal' ? 'text-slate-200' : 'text-red-300'}`}>
+                      {card.choice === 'loyal' ? <Crown size={15} /> : <Swords size={15} />}
+                      {card.label}
+                    </div>
+                    <div className="text-[11px] text-slate-300 mt-1">{card.desc}</div>
+                  </button>
+                ))
+              ) : (
+                <div className="p-3 rounded-2xl border border-rose-500/40 bg-rose-950/30 space-y-2.5">
+                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-200">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-400" />
+                    <span>{DARK_ENDING_CARDS.find(c => c.choice === pendingDarkChoice)!.confirm}</span>
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button onClick={() => setPendingDarkChoice(null)} className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button
+                      onClick={confirmDarkChoice}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingDarkChoice === 'loyal' ? 'bg-slate-200 hover:bg-white text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
+                    >
+                      {pendingDarkChoice === 'loyal' ? '충성을 맹세한다' : '결전을 시작한다'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 목표 */}
           {finished && guide?.path && (isPathDialogue || !dialogue.act) && (
             <div className="space-y-2 animate-in fade-in duration-300">
@@ -233,9 +303,9 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             <button onClick={advance} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
               다음 <ChevronRight size={14} />
             </button>
-          ) : isForkChoice ? (
+          ) : isChoice ? (
             <button onClick={close} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors">
-              나중에 정하기
+              {isDarkChoice ? '나중에 답하기' : '나중에 정하기'}
             </button>
           ) : (
             <button onClick={close} className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">

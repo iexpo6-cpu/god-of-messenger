@@ -22,7 +22,10 @@ import QuestTracker from './components/QuestTracker';
 import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
-import { applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE } from './services/guideEndingService';
+import {
+  applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE,
+  applyLoyalEnding, applyBetrayalEnding, generateImperialBattleEnemies, getImperialChoiceStatus, IMPERIAL_BATTLE_TYPE
+} from './services/guideEndingService';
 import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
@@ -358,6 +361,18 @@ const App: React.FC = () => {
   const handleChooseGuidePath = (path: GuidePath) => {
     setCharacter(prev => commitGuidePath(prev, path));
     addToLog(`📜 [갈림길] ${GUIDE_PATH_LABEL[path]}을 선택했습니다. 이 선택은 되돌릴 수 없습니다.`);
+  };
+  // 마계의 길 결말: 충성은 바로 엔딩, 배신은 임페리얼 결전 (지면 다시 도전)
+  const handleChooseDarkEnding = (choice: 'loyal' | 'betrayal') => {
+    if (!getImperialChoiceStatus(character).available) return;
+    if (choice === 'loyal') {
+      setCharacter(prev => applyLoyalEnding(prev));
+      addToLog(`⚔️ [충성 엔딩] 마신 임페리얼에게 충성을 맹세했습니다. 당신은 이제 마계의 대장군입니다.`);
+      return;
+    }
+    setGuideOracle(null);
+    addToLog(`⚔️ [임페리얼 결전] "신좌는 하나뿐이다." — 마신 임페리얼이 옥좌에서 일어섰습니다.`);
+    handleBattleTrigger(generateImperialBattleEnemies(), IMPERIAL_BATTLE_TYPE, '임페리얼 결전', '임페리얼', '임페리얼 제국');
   };
 
   const handleCombatSpeedChange = (speed: 'fast' | 'normal') => {
@@ -2177,6 +2192,30 @@ useEffect(() => {
           }, 300);
       } else {
           addToLog(`[계승 시련] "아직이구나. 다시 오너라." — 엘라는 쓰러진 당신을 내려다보며 조용히 신좌로 돌아갔습니다. 언제든 다시 도전할 수 있습니다.`);
+      }
+      setCombatState(prev => ({ ...prev, type: undefined }));
+  }, [sceneType, combatState.isEnded, combatState.type]);
+
+  // 길잡이 마계의 길: 임페리얼 결전 종료 처리 (승리 → 배신 엔딩, 패배 → 추방 없이 재도전)
+  useEffect(() => {
+      if (!(sceneType === 'normal' && combatState.isEnded && combatState.type === IMPERIAL_BATTLE_TYPE)) return;
+      const isVictory = combatState.enemies.every(e => e.hp <= 0);
+      if (isVictory) {
+          setCharacter(prev => applyBetrayalEnding(prev));
+          addToLog(`🩸 [배신 엔딩] 마신 임페리얼을 쓰러뜨렸습니다. 엘라도 임페리얼도 없는 세계 — 이제 당신이 유일신입니다.`);
+          setTimeout(() => {
+              setResultModalData({
+                  type: 'levelup',
+                  title: '🩸 유일신 등극',
+                  message: '절대신 엘라에 이어 마신 임페리얼마저 쓰러뜨렸습니다.\n신계와 마계의 신좌가 모두 당신의 것입니다.',
+                  items: [
+                      { label: '결말', after: '배신 엔딩 (마계의 길)' },
+                      { label: '변경된 직업', after: JobType.DEMON_GOD }
+                  ]
+              });
+          }, 300);
+      } else {
+          addToLog(`[임페리얼 결전] "아직 이빨이 덜 자랐군." — 임페리얼은 쓰러진 당신을 비웃으며 옥좌로 돌아갔습니다. 답은 아직 정해지지 않았습니다. ("신탁" 버튼에서 다시 도전)`);
       }
       setCombatState(prev => ({ ...prev, type: undefined }));
   }, [sceneType, combatState.isEnded, combatState.type]);
@@ -8300,6 +8339,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                         dialogueId={guideOracle.dialogueId}
                         onClose={handleCloseGuideOracle}
                         onChoosePath={handleChooseGuidePath}
+                        onChooseDarkEnding={handleChooseDarkEnding}
                     />
                 )}
                 {dailyReport && (

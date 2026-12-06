@@ -13,6 +13,8 @@ import { isMagyeLocation } from '../monsterfield';
 import { TEMPLE_MESSENGER_MAP } from '../constants';
 
 export const GUIDE_FORK_LEVEL = 1000;
+/** 길잡이 데이터 버전. 올라가는 첫 동기화에서 이미 이룬 새 목표는 보상 없이 완료한다. */
+export const GUIDE_STATE_VERSION = 2 as const;
 
 export interface GuideActInfo {
   act: GuideAct;
@@ -140,6 +142,16 @@ export const GUIDE_PATH_OBJECTIVES: GuideObjective[] = [
   { id: 'd1_general', act: 5, path: 'dark', title: '마계 제11제너럴 각성',
     hint: '마계의 핵 장착 + 철혈왕의 달빛 조각 10개 + 제11제너럴 루나스 처치 후 임페리얼 각성 의식.', rewardGold: ACT_REWARD_GOLD[5],
     check: c => isMagyeJob(c.job) },
+  { id: 'd2_temple', act: 5, path: 'dark', title: '신계 성전 정벌',
+    hint: '마계 임페리얼 구역 → 제국 총사령부 → 신계 정벌: 신의 거처가 아닌 성전 하나를 함락하세요.', rewardGold: ACT_REWARD_GOLD[5],
+    // 기존 세이브는 정벌 기록이 없으므로 이미 엘라를 쓰러뜨렸다면 지난 것으로 본다
+    check: (c, g) => !!g.magyeTempleConquered || !!c.isGodDefeated },
+  { id: 'd3_heaven_war', act: 5, path: 'dark', title: '천마 대전 — 절대신 엘라 토벌',
+    hint: '제국 총사령부 → 신계 정벌에서 신의 거처를 침공하세요. (파이널 해방 필요)', rewardGold: ACT_REWARD_GOLD[5],
+    check: c => !!c.isGodDefeated },
+  { id: 'd4_ending', act: 5, path: 'dark', title: '결말 — 충성 혹은 배신',
+    hint: '엘라를 쓰러뜨린 뒤 "신탁" 버튼에서 임페리얼에게 답하세요: 충성을 맹세하거나, 임페리얼마저 쓰러뜨리거나.', rewardGold: 0,
+    check: (_c, g) => g.ending === 'loyal' || g.ending === 'betrayal' },
 ];
 
 const OBJECTIVE_BY_ID = new Map([...GUIDE_OBJECTIVES, ...GUIDE_PATH_OBJECTIVES].map(o => [o.id, o]));
@@ -187,7 +199,7 @@ export const createInitialGuideState = (char: Character): GuideState => {
   const regions = [char.base?.location?.region, char.currentLocation?.region]
     .filter((r): r is string => typeof r === 'string' && r.length > 0);
   return {
-    version: 1,
+    version: GUIDE_STATE_VERSION,
     act: 1,
     completedObjectives: [],
     seenDialogues: [],
@@ -225,6 +237,10 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
     return guide;
   };
 
+  // 버전 올림: 이번 동기화에서 새로 체크되는 목표는 업데이트 전에 이미 이룬 것 → 보상 없음
+  const upgrading = (prev.version || 1) < GUIDE_STATE_VERSION;
+  if (upgrading) edit().version = GUIDE_STATE_VERSION;
+
   // 방문 기록
   const loc = char.currentLocation;
   if (loc?.region && !guide.visitedRegions.includes(loc.region)) {
@@ -248,6 +264,10 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
   if (!guide.ending && guide.path === 'light' && char.isGodDefeated) {
     edit().ending = 'usurpation';
   }
+  // 마계의 길: 엘라를 쓰러뜨렸고 이미 마신(임페리얼 폐위)이면 배신 엔딩 — 기존 천마 대전 세이브 포함
+  if (!guide.ending && guide.path === 'dark' && char.isGodDefeated && char.job === JobType.DEMON_GOD) {
+    edit().ending = 'betrayal';
+  }
 
   // 목표 판정 (막과 무관하게 이룬 건 바로 체크 — 막지 않는 추천형)
   const done = new Set(guide.completedObjectives);
@@ -259,7 +279,7 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
       edit().completedObjectives.push(obj.id);
       done.add(obj.id);
       // 직업으로 길이 감지된 기존 세이브의 길 목표는 이미 이룬 것 → 보상 없이 완료
-      if (!(obj.path && pathDetected)) newlyCompleted.push(obj);
+      if (!(obj.path && pathDetected) && !upgrading) newlyCompleted.push(obj);
     }
   }
 

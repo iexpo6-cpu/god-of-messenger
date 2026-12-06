@@ -2099,7 +2099,8 @@ export type GuidePath = 'light' | 'dark';
 export type GuideEnding = 'succession' | 'usurpation' | 'loyal' | 'betrayal';
 
 export interface GuideState {
-  version: 1;
+  /** 1: 1~4단계 / 2: 마계의 길 목표 추가(5단계) — 올라갈 때 새 목표는 보상 없이 정리 */
+  version: 1 | 2;
   act: GuideAct;
   path?: GuidePath;
   completedObjectives: string[];
@@ -2109,6 +2110,8 @@ export interface GuideState {
   visitedRegions: string[];
   /** 마계 땅을 밟은 적이 있는지 */
   visitedMagye?: boolean;
+  /** 마계의 길: 신계 성전(신의 거처 제외)을 한 번이라도 정벌했는지 */
+  magyeTempleConquered?: boolean;
 }
 
 export interface SystemSettings {
@@ -2203,7 +2206,7 @@ export interface CombatState {
   isOneOnOne?: boolean;
   trialTier?: ClassTier;
   challengerCompanionId?: string;
-  type?: 'normal' | 'exam_mid' | 'exam_final' | 'tournament' | 'dungeon' | 'arena' | 'transcendent_arena' | 'abyss_tower_mob' | 'abyss_tower_boss' | 'war_raid' | 'war_defend' | 'bounty_hunt' | 'temple_defense' | 'wanted_battle' | 'divine_invasion' | 'relation_battle' | 'god_rebellion' | 'temple_invasion' | 'PVP_battle' | 'magye_revolt' | 'magye_divine_war' | 'magye_rebellion' | 'relation_ambush' | 'instant_dungeon' | 'magye_temple_invasion' | 'magye_god_slaying' | 'regional_uprising' | 'Coup' | 'emergency_rescue' | 'school_demo' | 'military_regional_defense' | 'military_defense' | 'base_defense' | 'final_trial_battle' | 'eternal_rival_duel' | 'sparring_arena' | 'ella_succession_trial';
+  type?: 'normal' | 'exam_mid' | 'exam_final' | 'tournament' | 'dungeon' | 'arena' | 'transcendent_arena' | 'abyss_tower_mob' | 'abyss_tower_boss' | 'war_raid' | 'war_defend' | 'bounty_hunt' | 'temple_defense' | 'wanted_battle' | 'divine_invasion' | 'relation_battle' | 'god_rebellion' | 'temple_invasion' | 'PVP_battle' | 'magye_revolt' | 'magye_divine_war' | 'magye_rebellion' | 'relation_ambush' | 'instant_dungeon' | 'magye_temple_invasion' | 'magye_god_slaying' | 'regional_uprising' | 'Coup' | 'emergency_rescue' | 'school_demo' | 'military_regional_defense' | 'military_defense' | 'base_defense' | 'final_trial_battle' | 'eternal_rival_duel' | 'sparring_arena' | 'ella_succession_trial' | 'imperial_final_battle';
   rewards?: { exp: number, gold: number };
   rebelRankIdx?: number;
   passivesApplied?: boolean;

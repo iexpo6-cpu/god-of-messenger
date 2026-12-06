@@ -7,6 +7,7 @@ import { calculateFinalStats, calculateTotalStats, calculateItemPrice, getYear, 
 import { isAttackSkillWithBuff, isAttackSkillWithDebuff, extractAttackSkillBuffEffectsFromFormula } from '../utils/finalClassSkillHelper';
 import { getTierBuffScale } from '../services/skillBuffScaleService';
 import { applyGuideProgress } from '../services/guideService';
+import { shouldDeferDemonGodToImperial, withMagyeTempleConquered } from '../services/guideEndingService';
 import { isDevToolsAllowed } from '../utils/devAccess';
 import { initializeGameWithCharacter, sendPlayerAction, resumeGame, chatWithCompanion } from '../services/geminiService';
 import * as CombatUtils from '../services/combatUtils';
@@ -5698,6 +5699,7 @@ let targetIdx = -1;
                         });
                     }
                     
+                    finalChar.guide = withMagyeTempleConquered(finalChar.guide);
                     setPendingTempleConquest(targetTemple);
                     setResultModalData({
                         type: 'levelup',
@@ -5715,9 +5717,13 @@ let targetIdx = -1;
 
     // [NEW] 마계의 신 살해 승리
                 if (contextType === 'magye_god_slaying') {
+                    // 마계의 길: 마신 등극은 임페리얼의 선택(충성/배신)으로 미룬다
+                    const awaitImperial = shouldDeferDemonGodToImperial(finalChar);
                     finalChar.isGodDefeated = true;
-                    finalChar.job = JobType.DEMON_GOD;
-                    finalChar.classTier = ClassTier.FINAL;
+                    if (!awaitImperial) {
+                        finalChar.job = JobType.DEMON_GOD;
+                        finalChar.classTier = ClassTier.FINAL;
+                    }
                     
                     // 초월적 보상
                     const bonus = DIVINE_WAR_CONSTANTS.GOD_SUCCESS_STAT_BONUS;
@@ -5740,10 +5746,14 @@ dom.corruption += 10000;
 
                     setResultModalData({
                         type: 'levelup',
-                        title: '신좌 찬탈 (God Slayer)',
-                        message: '절대신 엘라를 처단하고 스스로 마계의 신이 되었습니다. 이제 이 세계에 당신을 막을 자는 없습니다.',
+                        title: awaitImperial ? '절대신 토벌 (God Slayer)' : '신좌 찬탈 (God Slayer)',
+                        message: awaitImperial
+                            ? '절대신 엘라를 쓰러뜨렸습니다. 비어 버린 신좌를 앞에 두고, 마신 임페리얼이 당신을 부릅니다. ("신탁" 버튼)'
+                            : '절대신 엘라를 처단하고 스스로 마계의 신이 되었습니다. 이제 이 세계에 당신을 막을 자는 없습니다.',
                         items: [
-                            { label: '변경된 직업', after: '태초의 마신' },
+                            awaitImperial
+                                ? { label: '다음', after: '임페리얼에게 충성 혹은 배신' }
+                                : { label: '변경된 직업', after: '태초의 마신' },
                             { label: '초월적 능력치', after: `+${bonus.toLocaleString()}` },
                             { label: '악명도', after: '99,999 (MAX)' }
                         ]
