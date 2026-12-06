@@ -5,6 +5,7 @@ import { generateIntroducedFriend } from '../services/randomEncounterService';
 import { generateEnemyStats } from '../utils';
 import { SceneIntroGate } from './EventSceneStage';
 import { buildRandomEncounterScene } from '../services/socialStageScenes';
+import { getRelationVoice, encounterGreeting, encounterTalkLine, bySpeech } from '../services/relationSpeech';
 
 interface Props {
     character: Character;
@@ -23,11 +24,12 @@ const RandomEncounterModal: React.FC<Props> = ({
 }) => {
     const [currentAffection, setCurrentAffection] = useState<number>(npc.affection || 0);
     const isBadRelation = currentAffection < 0 || (npc as any).isRival;
+    const [voice] = useState(() => getRelationVoice(character, npc));
 
     const [logText, setLogText] = useState<string>(
         isBadRelation
-            ? `거주지구 근처를 거닐던 중, 오랫동안 앙금이 남은 ${npc.name}님과 마주쳤습니다. 차가운 공기가 흐르며 서로 기싸움을 벌입니다.`
-            : `거주지구 근처를 거닐던 중, 우연히 길가에서 ${npc.name}님을 발견했습니다! 반가운 마음에 서로를 알아보고 가볍게 인사를 나눕니다.`
+            ? `거주지구 근처를 거닐던 중, 오랫동안 앙금이 남은 ${npc.name}와(과) 마주쳤습니다. 차가운 공기가 흐르며 서로 기싸움을 벌입니다.`
+            : `거주지구 근처를 거닐던 중, 우연히 길가에서 ${voice.label} ${npc.name}을(를) 발견했습니다!\n\n"${encounterGreeting(character, npc, voice)}"`
     );
     const [talkedToday, setTalkedToday] = useState<boolean>(false);
     const [treatedToday, setTreatedToday] = useState<boolean>(false);
@@ -52,14 +54,17 @@ const RandomEncounterModal: React.FC<Props> = ({
         setCurrentAffection(newAffection);
         const dialogues = isBadRelation
             ? [
-                `"${character.name}님... 아직 저에게 할 말이 남았나요? 그다지 좋은 감정은 아니군요."`,
-                `"굳이 어색하게 아는 척하지 않아도 됩니다. 앙금이 가시려면 시간이 걸릴 것 같네요."`
+                bySpeech(voice, {
+                    casual: `"${character.name}... 아직 나한테 할 말이 남았어? 별로 반갑진 않네."`,
+                    polite: `"${character.name}님... 아직 저에게 할 말이 남았나요? 그다지 좋은 감정은 아니군요."`,
+                    elder: `"자네… 아직 나한테 할 말이 남았나? 썩 반갑진 않구먼."`,
+                }),
+                bySpeech(voice, {
+                    casual: `"어색하게 아는 척 안 해도 돼. 앙금 풀리려면 시간 좀 걸릴 거야."`,
+                    polite: `"굳이 어색하게 아는 척하지 않아도 됩니다. 앙금이 가시려면 시간이 걸릴 것 같네요."`,
+                }),
             ]
-            : [
-                `"${character.name}님! 여기서 이렇게 우연히 만나다니 정말 반갑네요. 요즘 어떻게 지내셨나요?"`,
-                `"${character.name}님도 이 도시에 계셨군요! 따뜻한 온기가 느껴지는 반가운 만남입니다."`,
-                `"오랜만에 나누는 이야기라 그런지 시간이 가는 줄 모르겠네요. 호감도가 상승했습니다!"`
-            ];
+            : [`"${encounterTalkLine(character, npc, voice)}"`];
         const selectedDiag = dialogues[Math.floor(Math.random() * dialogues.length)];
 
         setLogText(selectedDiag);
@@ -151,7 +156,11 @@ const RandomEncounterModal: React.FC<Props> = ({
             newChar.schoolData.classmates = [...newChar.schoolData.classmates, studentFriend];
 
             setLogText(
-                `"${character.name}님, 사실 얼마 전 알게 된 믿음직한 지인이 한 분 생각나네요! 꼭 소개해 드리고 싶어요."\n\n` +
+                `"${bySpeech(voice, {
+                    casual: `${voice.call}, 사실 얼마 전에 알게 된 괜찮은 사람이 하나 있거든! 꼭 소개해 주고 싶어.`,
+                    polite: `${voice.call}, 사실 얼마 전 알게 된 믿음직한 지인이 한 분 생각나네요! 꼭 소개해 드리고 싶어요.`,
+                    elder: `자네, 마침 소개해 줄 만한 믿음직한 사람이 하나 있네. 한번 만나 보게.`,
+                })}"\n\n` +
                 `${npc.name}님의 소개로 새로운 인연 [${newFriend.name}]님(${newFriend.job})을 알게 되었습니다! 인연 관계망에 등록되었습니다.`
             );
             setResultMessage(`새로운 인연 [${newFriend.name}]님과 인맥 형성 완료!`);

@@ -6,6 +6,7 @@ import { hasDimensionalLeapSkill } from '../../services/travelCalculationService
 import { areSiblings } from '../../services/siblingService';
 import { advanceGameTime, applyRestHealing } from '../../services/gameTimeService';
 import { addDays } from '../../utils';
+import { baseGreetReply, getRelationVoice, withRang, RelationVoice } from '../../services/relationSpeech';
 import { FlaskConical, Gift, Hammer, Heart, MessageCircle, Moon, Sparkles, UserPlus, Users, X } from 'lucide-react';
 
 interface ResidentQuickCardProps {
@@ -34,9 +35,15 @@ const getQuickChatOptions = (
     comp: Companion,
     playerName: string,
     relationKind: QuickChatRelationKind,
-    isSameGender: boolean
+    isSameGender: boolean,
+    voice: RelationVoice,
+    character: Character
 ): QuickChatOption[] => {
     const aff = comp.affection || 0;
+    // 관계에 따라 반말/존댓말을 고른다 (어르신 말투는 존댓말 문장을 그대로 씀)
+    const say = (casual: string, polite: string) => (voice.speech === 'casual' ? casual : polite);
+    const greetReply = baseGreetReply(character, comp, voice);
+    const specialTag = ['school', 'club', 'temple', 'military', 'merc'].includes(voice.context) ? voice.label : null;
     const job = String(comp.job || comp.classType || '');
     const options: QuickChatOption[] = [];
 
@@ -48,7 +55,7 @@ const getQuickChatOptions = (
             tag: '배우자',
             affectionGain: 2,
             loyaltyGain: 2,
-            reply: `${playerName}님, 오늘도 무사히 돌아와 줘서 고마워요. 당신과 함께하는 이 기지가 가장 따뜻한 집이에요.`
+            reply: greetReply
         });
     } else if (relationKind === 'lover') {
         options.push({
@@ -57,7 +64,7 @@ const getQuickChatOptions = (
             tag: '연인',
             affectionGain: 2,
             loyaltyGain: 1,
-            reply: `${playerName}님, 얼굴 보니까 피로가 싹 풀려요. 오늘도 곁에 있어 줘서 고마워요.`
+            reply: greetReply
         });
     } else if (relationKind === 'sibling') {
         options.push({
@@ -83,29 +90,27 @@ const getQuickChatOptions = (
         options.push({
             id: 'close_greet',
             label: isSameGender ? '🤜 절친답게 어깨 두드리며 인사하기' : '😊 신뢰 어린 표정으로 일상 수다 떨기',
-            tag: isSameGender ? '절친' : '신뢰',
+            tag: specialTag || (isSameGender ? '절친' : '신뢰'),
             affectionGain: 2,
             loyaltyGain: 1,
-            reply: isSameGender
-                ? `야 ${playerName}! 마침 찾고 있었는데 잘 왔다. 오늘 끝나고 한잔이라도 할까?`
-                : `${playerName}님! 마침 생각하고 있었는데 잘 오셨어요. 오늘 기지 분위기가 아주 좋네요.`
+            reply: greetReply
         });
     } else if (aff >= 30) {
         options.push({
             id: 'friend_greet',
             label: '👋 오늘 컨디션 묻기',
-            tag: '우호',
+            tag: specialTag || '우호',
             affectionGain: 1,
             loyaltyGain: 1,
-            reply: `덕분에 거뜬합니다, ${playerName}님! 같이 일하다 보니 요즘 기지가 제 집처럼 편하네요.`
+            reply: greetReply
         });
     } else {
         options.push({
             id: 'formal_greet',
-            label: '🤝 예의 바르게 인사하기',
-            tag: '기본',
+            label: voice.speech === 'casual' ? '👋 편하게 인사하기' : '🤝 예의 바르게 인사하기',
+            tag: specialTag || '기본',
             affectionGain: 1,
-            reply: `안녕하세요, ${playerName}님. 맡겨주신 일은 차질 없이 진행하고 있습니다.`
+            reply: greetReply
         });
     }
 
@@ -116,7 +121,7 @@ const getQuickChatOptions = (
             label: '🔨 화로와 장비 제련 이야기하기',
             tag: '직업',
             affectionGain: 2,
-            reply: `불꽃 온도가 딱 좋아요! ${playerName}님 장비도 필요하면 언제든 날을 세워 드릴게요.`
+            reply: say(`불꽃 온도 딱 좋다! ${playerName} 장비도 필요하면 언제든 날 세워 줄게.`, `불꽃 온도가 딱 좋아요! ${playerName}님 장비도 필요하면 언제든 날을 세워 드릴게요.`)
         });
     } else if (job.includes('연금술사') || job === JobType.ALCHEMIST) {
         options.push({
@@ -124,7 +129,7 @@ const getQuickChatOptions = (
             label: '⚗️ 새 비약과 약초 배합 묻기',
             tag: '직업',
             affectionGain: 2,
-            reply: `방금 마정석 순도를 끌어올리는 새 배합을 시험 중이었어요. 다음엔 더 좋은 물약을 만들어 드릴게요!`
+            reply: say(`방금 마정석 순도 끌어올리는 새 배합 시험 중이었어. 다음엔 더 좋은 물약 만들어 줄게!`, `방금 마정석 순도를 끌어올리는 새 배합을 시험 중이었어요. 다음엔 더 좋은 물약을 만들어 드릴게요!`)
         });
     } else if (job.includes('농부') || job === JobType.FARMER) {
         options.push({
@@ -132,7 +137,7 @@ const getQuickChatOptions = (
             label: '🌾 작물 작황과 밭 상태 살피기',
             tag: '직업',
             affectionGain: 2,
-            reply: `햇볕이 좋아서 이번 수확도 풍년일 거예요! 기지 식량 걱정은 붙들어 매세요.`
+            reply: say(`햇볕이 좋아서 이번 수확도 풍년일 거야! 기지 식량 걱정은 붙들어 매.`, `햇볕이 좋아서 이번 수확도 풍년일 거예요! 기지 식량 걱정은 붙들어 매세요.`)
         });
     } else if (job.includes('광부') || job === JobType.MINER) {
         options.push({
@@ -140,7 +145,7 @@ const getQuickChatOptions = (
             label: '⛏️ 광맥과 희귀 광석 얘기하기',
             tag: '직업',
             affectionGain: 2,
-            reply: `안쪽 갱도에서 단단한 철광맥을 새로 찾았어요! 힘쓰는 일이라면 자신 있습니다.`
+            reply: say(`안쪽 갱도에서 단단한 철광맥 새로 찾았어! 힘쓰는 일이라면 자신 있지.`, `안쪽 갱도에서 단단한 철광맥을 새로 찾았어요! 힘쓰는 일이라면 자신 있습니다.`)
         });
     } else if (job.includes('요리사') || job === JobType.CHEF) {
         options.push({
@@ -148,7 +153,7 @@ const getQuickChatOptions = (
             label: '🍲 오늘 특식 메뉴 물어보기',
             tag: '직업',
             affectionGain: 2,
-            reply: `${playerName}님이 좋아하시는 따끈한 스튜를 끓이고 있어요. 이따 꼭 드시러 오세요!`
+            reply: say(`${playerName} 좋아하는 따끈한 스튜 끓이는 중이야. 이따 꼭 먹으러 와!`, `${playerName}님이 좋아하시는 따끈한 스튜를 끓이고 있어요. 이따 꼭 드시러 오세요!`)
         });
     } else if (job.includes('사육사') || job === JobType.BREEDER) {
         options.push({
@@ -156,7 +161,7 @@ const getQuickChatOptions = (
             label: '🐾 목장 마수들 상태 묻기',
             tag: '직업',
             affectionGain: 2,
-            reply: `아이들이 요즘 밥도 잘 먹고 아주 건강해요. ${playerName}님 손길을 기다리는 녀석도 있답니다!`
+            reply: say(`애들이 요즘 밥도 잘 먹고 아주 건강해. ${playerName} 손길 기다리는 녀석도 있다니까!`, `아이들이 요즘 밥도 잘 먹고 아주 건강해요. ${playerName}님 손길을 기다리는 녀석도 있답니다!`)
         });
     } else if (job.includes('용병') || job.includes('군인') || job.includes('모험가') || job.includes('트레이너')) {
         options.push({
@@ -165,7 +170,7 @@ const getQuickChatOptions = (
             tag: '직업',
             affectionGain: 2,
             loyaltyGain: 1,
-            reply: `언제든 출격할 준비가 되어 있습니다! 다음 전투에서도 ${playerName}님의 등은 제가 지키죠.`
+            reply: say(`언제든 출격할 준비 돼 있어! 다음 전투에서도 ${playerName} 등은 내가 지킨다.`, `언제든 출격할 준비가 되어 있습니다! 다음 전투에서도 ${playerName}님의 등은 제가 지키죠.`)
         });
     } else {
         options.push({
@@ -173,7 +178,7 @@ const getQuickChatOptions = (
             label: '☕ 잠시 차 마시며 기지 이야기하기',
             tag: '일상',
             affectionGain: 2,
-            reply: `바쁜 와중에도 이렇게 말 걸어 주시니 힘이 나네요. 잠깐 쉬면서 숨 좀 돌리세요!`
+            reply: say(`바쁜데도 이렇게 말 걸어 주니까 힘 난다. 잠깐 쉬면서 숨 좀 돌려!`, `바쁜 와중에도 이렇게 말 걸어 주시니 힘이 나네요. 잠깐 쉬면서 숨 좀 돌리세요!`)
         });
     }
 
@@ -185,7 +190,7 @@ const getQuickChatOptions = (
             tag: relationKind === 'spouse' ? '배우자 심화' : '연인 심화',
             affectionGain: 3,
             loyaltyGain: 2,
-            reply: `어떤 시련이 와도 ${playerName}님과 함께라면 두렵지 않아요. 앞으로도 영원히 함께해요.`
+            reply: `어떤 시련이 와도 ${relationKind === 'spouse' ? '당신이랑' : withRang(playerName)} 함께라면 두렵지 않아. 앞으로도 영원히 함께하자.`
         });
     } else if (relationKind === 'sibling') {
         options.push({
@@ -203,9 +208,14 @@ const getQuickChatOptions = (
             tag: '친밀도 50+',
             affectionGain: 3,
             loyaltyGain: 2,
-            reply: isSameGender
-                ? `우리가 마음을 합치면 못 넘을 벽이 없지! 끝까지 같이 가자고, ${playerName}!`
-                : `${playerName}님과 함께 걸어온 길에 후회는 없어요. 앞으로도 믿고 따르겠습니다!`
+            reply:
+                voice.context === 'military'
+                    ? `${playerName}님과 함께라면 어떤 전장도 두렵지 않습니다. 끝까지 모시겠습니다!`
+                    : voice.speech === 'casual'
+                    ? isSameGender
+                        ? `우리가 마음을 합치면 못 넘을 벽이 없지! 끝까지 같이 가자고, ${playerName}!`
+                        : `${withRang(playerName)} 같이 걸어온 길에 후회는 없어. 앞으로도 믿고 따라갈게!`
+                    : `${playerName}님과 함께 걸어온 길에 후회는 없어요. 앞으로도 믿고 따르겠습니다!`
         });
     }
 
@@ -496,8 +506,8 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
     };
 
     const quickChatOptions = useMemo(
-        () => getQuickChatOptions(liveComp, character.name || '플레이어', relationKind, isSameGender),
-        [liveComp, character.name, relationKind, isSameGender]
+        () => getQuickChatOptions(liveComp, character.name || '플레이어', relationKind, isSameGender, getRelationVoice(character, liveComp), character),
+        [liveComp, character, relationKind, isSameGender]
     );
 
     const handleQuickConfess = () => {
