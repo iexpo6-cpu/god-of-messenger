@@ -5,6 +5,7 @@ import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import {
     BASE_TILE_SIZE,
@@ -468,6 +469,16 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
     const residentsRef = useRef<BaseResidentEntity[]>(mapData.residents);
     const monstersRef = useRef<BaseFarmMonsterEntity[]>(mapData.monsters);
+
+    // 시설에서 일하는 주민으로 이미 보이는 동료는 따라오지 않게
+    const followingCompanions = useMemo(() => {
+        const residentNames = new Set(mapData.residents.map(r => r.name));
+        return (character.companions || []).filter(c => !residentNames.has(c.name));
+    }, [character.companions, mapData.residents]);
+    const partyFollowers = usePartyFollowers(followingCompanions, loc.region, loc.nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     useEffect(() => {
         residentsRef.current = mapData.residents.map(r => ({ ...r }));
@@ -1117,6 +1128,10 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     }
 
                     const isPlayer = act.kind === 'player';
+                    if (isPlayer) {
+                        partyTrailRef.current.update(p.x, p.y, p.dir);
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
+                    }
                     const ax = isPlayer ? p.x : act.r.px;
                     const ay = isPlayer ? p.y : act.r.py;
                     const dir = isPlayer ? p.dir : act.r.dir;

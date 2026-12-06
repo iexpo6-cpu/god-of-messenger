@@ -33,6 +33,7 @@ import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
 import { TiledMapEntrance } from '../data/tiledMaps';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 
 interface OutskirtsRpgCanvasProps {
     character: Character;
@@ -206,6 +207,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     onEnterTiledMap,
     initialPlayerTile
 }) => {
+    // 파티 동료 따라오기
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
     const tiledEntrancesRef = useRef<TiledMapEntrance[]>(tiledEntrances || []);
     tiledEntrancesRef.current = tiledEntrances || [];
     const onEnterTiledMapRef = useRef(onEnterTiledMap);
@@ -1227,6 +1233,10 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         ctx.fillText(en.label, ex, ey - ts * 0.95 + 11);
                     }
                 }
+
+                // 파티 동료 (플레이어 발자취를 따라 걷기)
+                partyTrailRef.current.update(p.x, p.y, p.dir);
+                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 14 });
 
                 // Draw Player
                 const ax = Math.round(p.x);

@@ -3,6 +3,7 @@ import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
 import {
     BuildingSpriteKind,
@@ -167,6 +168,11 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         () => resolveEntityRpgSprite(character, region, nation),
         [character, region, nation]
     );
+
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const npcs = useMemo<HubNpc[]>(() => {
         return theme.npcs.map(n => {
@@ -527,6 +533,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         ctx.fillText(n.name, nx, ny + 34);
                     });
 
+                    partyTrailRef.current.update(p.x, p.y, p.dir);
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18 });
                     const pspr = getCachedRpgSpriteImage(playerSprite.url);
                     if (pspr && pspr.complete && pspr.naturalWidth > 0) {
                         ctx.fillStyle = 'rgba(0,0,0,0.38)';

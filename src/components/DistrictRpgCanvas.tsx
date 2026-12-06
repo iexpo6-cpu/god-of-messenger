@@ -6,6 +6,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import { SHOP_INVENTORY, NATION_SPECIFIC_ITEMS, getCityScroll } from '../ItemData';
 import {
@@ -841,6 +842,11 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         },
         [openServiceModal]
     );
+
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const playerRef = useRef({
         x: (district === 'RoyalCourt' ? 10.5 : 12) * CITY_TILE_SIZE,
@@ -1782,6 +1788,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 ].sort((a, b) => a.y - b.y);
 
                 actors.forEach(act => {
+                    if (act.isPlayer) {
+                        partyTrailRef.current.update(p.x, p.y, p.dir);
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
+                    }
                     const ax = Math.round(act.isPlayer ? p.x : act.n!.px);
                     const ay = Math.round(act.isPlayer ? p.y : act.n!.py);
                     const dir = act.isPlayer ? p.dir : act.n!.dir;

@@ -6,6 +6,7 @@ import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import {
     DIRECTION_ROW_MAP,
     getCachedRpgSpriteImage,
@@ -106,6 +107,11 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
         () => resolveEntityRpgSprite(character as any, region, nation).url,
         [character, region, nation]
     );
+
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const playerRef = useRef({
         x: 0,
@@ -648,9 +654,11 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                         drawNameTag(ctx, n.obj.name, n.x, n.y + 14, 'rgba(15,23,42,0.85)', '#e2e8f0');
                     }
                 }));
+                partyTrailRef.current.update(p.x, p.y, p.dir);
                 actors.push({
                     y: p.y,
                     draw: () => {
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
                         drawCharacter(ctx, playerSpriteUrl, p.x, p.y, p.dir, p.walkFrame, '#facc15');
                         drawNameTag(ctx, characterRef.current.name, p.x, p.y + 14, 'rgba(180,83,9,0.92)', '#fef08a');
                     }

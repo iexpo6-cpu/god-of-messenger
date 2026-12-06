@@ -5,6 +5,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { FACILITIES_INFO, FACILITY_CONSTRUCTION_COSTS, FACILITY_UPGRADE_CONFIG } from '../constants';
 import {
     BASE_DECORATION_CATALOG,
@@ -512,6 +513,11 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
     }, [character.companions, character.inactiveCompanions, character.socialNetwork]);
     const playerLoverKeysRef = useRef(playerLoverKeys);
     playerLoverKeysRef.current = playerLoverKeys;
+
+    const partyFollowers = usePartyFollowers(character.companions, character.currentLocation?.region, character.currentLocation?.nation || character.nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const companionPartnerMap = useMemo(() => {
         const map = new Map<string, string>();
@@ -2416,6 +2422,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     }
                 }
 
+                partyTrailRef.current.update(p.x, p.y, p.dir);
                 pushActorSlot(p.x, p.y, p.dir, p.walkFrame, curPlayerSpriteUrl, characterName, undefined, true, false, true, 0);
                 activeActors.sort((a, b) => a.py - b.py);
 
@@ -2435,6 +2442,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 }
                 const shadowSprite = shadowCanvasRef.current;
                 const heartBob = Math.sin(now / 220) * 2.5;
+                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -22, dy: -42, w: 44, h: 48, shadowDy: 4, nameDy: 8, fallbackFootDy: 0 });
                 for (let i = 0; i < activeActors.length; i++) {
                     const a = activeActors[i];
                     const px = Math.round(a.px);

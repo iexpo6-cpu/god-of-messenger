@@ -3,6 +3,7 @@ import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../../utils/canvasPartyFollowers';
 import { isNationAtWarWith, getNationRelation } from '../../services/cityAccessService';
 import { requestOpenWarFront } from '../../utils/warFrontEvents';
 import { generateWarEnemies } from '../../warbattlesystem';
@@ -321,6 +322,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         [character, region, nation]
     );
     const playerSpriteUrl = spriteInfo.url;
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     // Preload tiles, props, and player RPG spritesheet
     useEffect(() => {
@@ -1629,6 +1634,10 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.textAlign = 'center';
                     ctx.fillText(gLabel, gx, labelY + 13);
                 });
+
+                // 동료는 발자취를 따라 뒤에서 걷는다
+                partyTrailRef.current.update(p.x, p.y, p.dir);
+                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -23, dy: -42, w: 46, h: 46, shadowDy: -2, nameDy: 4, fallbackFootDy: 0 });
 
                 // Player (3x4 RPG Spritesheet Slicing matching CityRpgCanvas)
                 const pImg = getCachedRpgSpriteImage(playerSpriteUrl);

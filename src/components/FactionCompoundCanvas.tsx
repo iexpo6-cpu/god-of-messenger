@@ -5,6 +5,7 @@ import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { MILITARY_RANK_ORDER } from '../constants';
 import { generateName } from '../utils';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import { REGIONAL_MERCENARY_GROUPS, DEFAULT_MERCENARY_GROUPS } from '../worldguild.ts';
 import {
@@ -746,6 +747,11 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         return () => ro.disconnect();
     }, []);
 
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
+
     const playerRef = useRef({
         x: 11.5 * CITY_TILE_SIZE,
         y: 13.6 * CITY_TILE_SIZE,
@@ -1121,6 +1127,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 ].sort((a, b) => a.y - b.y);
 
                 actors.forEach(act => {
+                    if (act.isPlayer) {
+                        partyTrailRef.current.update(p.x, p.y, p.dir);
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
+                    }
                     const ax = Math.round(act.isPlayer ? p.x : act.n!.px);
                     const ay = Math.round(act.isPlayer ? p.y : act.n!.py);
                     const dir = act.isPlayer ? p.dir : act.n!.dir;

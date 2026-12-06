@@ -3,6 +3,7 @@ import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import {
     DIRECTION_ROW_MAP,
     drawFallbackChibiSprite,
@@ -81,6 +82,20 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
         () => resolveEntityRpgSprite(character, region, nation),
         [character, region, nation]
     );
+
+    // 주둔·파견 중이라 청사에 서 있는 동료는 따라오지 않게
+    const followingCompanions = useMemo(() => {
+        const md = character.militaryData as any;
+        const stationed = new Set<string>([
+            ...(md?.regionDefense?.[city]?.garrisonIds || []),
+            ...((md?.regionalDispatches?.[city] || []) as any[]).map(dp => dp?.memberId)
+        ]);
+        return (character.companions || []).filter(c => !stationed.has(c.id));
+    }, [character.companions, character.militaryData, city]);
+    const partyFollowers = usePartyFollowers(followingCompanions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const playerRef = useRef({
         x: Math.floor(cols / 2) * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
@@ -510,9 +525,11 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     });
                 });
 
+                partyTrailRef.current.update(p.x, p.y, p.dir);
                 drawQueue.push({
                     y: p.y + 10,
                     draw: () => {
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -23, dy: -36, w: 46, h: 46, shadowDy: 8, nameDy: 12, fallbackFootDy: 8 });
                         const pImg = getCachedRpgSpriteImage(playerSprite.url);
                         ctx.fillStyle = 'rgba(0,0,0,0.35)';
                         ctx.beginPath();

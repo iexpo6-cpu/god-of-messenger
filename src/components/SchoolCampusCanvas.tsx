@@ -17,6 +17,7 @@ import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../servic
 import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
 import { getHeldChoiceEventId, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import { buildSchoolEventScenes } from '../services/schoolEventScenes';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import {
     getBuildingSpriteUrl,
     getCachedCityAssetImage,
@@ -626,7 +627,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     // Diverse student NPCs outside in the School Plaza (distinct from interior room NPCs; at night students return to dorms)
     const isSchoolNight = isNightTime(character.currentTime);
-    const plazaStudents = useMemo<SchoolNpcActor[]>(() => {
+    const rawPlazaStudents = useMemo<SchoolNpcActor[]>(() => {
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
         const rivalPlazaActor: SchoolNpcActor[] = [];
         if (activeEternalRival) {
@@ -777,7 +778,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         };
     }, [bgMapId]);
 
-    const campusStudents = useMemo<SchoolNpcActor[]>(() => {
+    const rawCampusStudents = useMemo<SchoolNpcActor[]>(() => {
         if (!activeSchoolTier || activeRoom) return [];
         const c = campusDims.cols;
         const r = campusDims.rows;
@@ -876,7 +877,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     }, [activeSchoolTier, activeRoom, campusDims]);
 
     // Level 3: Room interior props & NPCs
-    const roomContent = useMemo<{ props: RoomProp[]; npcs: SchoolNpcActor[] }>(() => {
+    const rawRoomContent = useMemo<{ props: RoomProp[]; npcs: SchoolNpcActor[] }>(() => {
         if (!activeRoom) return { props: [], npcs: [] };
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
         const teacherName = character.schoolData?.homeroomTeacher?.name || (isKorean ? '김서연' : generateName(nation));
@@ -1289,6 +1290,25 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         }
     }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, character.schoolData?.classmates, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
 
+    // 이미 동료로 영입한(대기 명단 포함) 인물은 학교 NPC로 돌아다니지 않는다 — 파티 동료는 플레이어를 따라온다
+    const recruitedKeys = useMemo(() => {
+        const s = new Set<string>();
+        [...(character.companions || []), ...(character.inactiveCompanions || [])].forEach(c => {
+            if (c?.id) s.add(`id:${c.id}`);
+            if (c?.name) s.add(`name:${c.name}`);
+        });
+        return s;
+    }, [character.companions, character.inactiveCompanions]);
+    const isRecruitedNpc = useCallback(
+        (n: SchoolNpcActor) => recruitedKeys.has(`id:${n.id}`) || recruitedKeys.has(`name:${n.name}`),
+        [recruitedKeys]
+    );
+    const plazaStudents = useMemo(() => rawPlazaStudents.filter(n => !isRecruitedNpc(n)), [rawPlazaStudents, isRecruitedNpc]);
+    const campusStudents = useMemo(() => rawCampusStudents.filter(n => !isRecruitedNpc(n)), [rawCampusStudents, isRecruitedNpc]);
+    const roomContent = useMemo(
+        () => ({ props: rawRoomContent.props, npcs: rawRoomContent.npcs.filter(n => !isRecruitedNpc(n)) }),
+        [rawRoomContent, isRecruitedNpc]
+    );
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteUrl);
         loadCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
@@ -1347,6 +1367,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 600);
+    // 파티 동료 따라오기
+    const partyFollowers = usePartyFollowers(character.companions, region, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     // ── 캔버스 사건 연출: NPC가 걸어와 말풍선·대화창으로 말을 건 뒤 onDone ──
     type SceneActorState = { key: string; name: string; gender: RpgSpriteGenderKey; x: number; y: number; tx: number; ty: number; dir: SpriteDirection };
@@ -2610,6 +2635,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         ctx.fillText(a.name, a.x, a.y + 15);
                     });
                 }
+
+                // 파티 동료 (플레이어 발자취를 따라 걷기)
+                partyTrailRef.current.update(p.x, p.y, p.dir);
+                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -23, dy: -42, w: 46, h: 46, shadowDy: -2, nameDy: 4, fallbackFootDy: 0 });
 
                 // Player Sprite (3x4 slicing matching CityRpgCanvas)
                 const pImg = getCachedRpgSpriteImage(playerSpriteUrl);
