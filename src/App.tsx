@@ -19,6 +19,7 @@ import { ProcessingLoadingModal } from './components/ProcessingLoadingModal';
 import SceneLoadingFallback from './components/SceneLoadingFallback';
 import StartScreen from './components/StartScreen';
 import QuestTracker from './components/QuestTracker';
+import ChoiceEventSceneOverlay from './components/ChoiceEventSceneOverlay';
 import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
@@ -6392,6 +6393,18 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
     };
   }, []);
 
+  // 캔버스 상태창(남은 스탯 포인트 알림 등)에서 기능 창을 열 때
+  const handleShortcutActionRef = useRef(handleShortcutAction);
+  handleShortcutActionRef.current = handleShortcutAction;
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<ShortcutId>).detail;
+      if (id) handleShortcutActionRef.current(id);
+    };
+    window.addEventListener('shinryoku-open-shortcut', onOpen);
+    return () => window.removeEventListener('shinryoku-open-shortcut', onOpen);
+  }, []);
+
   const featureHotkeyContextRef = useRef({
     view,
     featureHotkeys,
@@ -6620,6 +6633,14 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
     }
     return deps.handleAction(actionText, ...rest);
   }, []);
+
+  // 미성년자에게는 결혼 관련 선택형 이벤트를 띄우지 않는다
+  const pendingChoiceEv = character?.pendingChoiceEvent;
+  const isChoiceEventBlockedForMinor = Boolean(
+      pendingChoiceEv &&
+      (pendingChoiceEv.id?.includes('wedding') || pendingChoiceEv.title?.includes('결혼') || pendingChoiceEv.description?.includes('결혼')) &&
+      ((character.birthYear ? (parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000) - character.birthYear : (parseInt(String(character.age || '20').replace(/[^0-9]/g, ''), 10) || 20)) < 20)
+  );
 
   return (
     <GameProvider character={character} combatState={combatState} setCharacter={setCharacter} setCombatState={setCombatState} handleAction={handleActionWithTime}>
@@ -7341,13 +7362,11 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
         setIsMagyeHeavenWarOpen={setIsMagyeHeavenWarOpen}
       />
 
+      {/* 선택형 이벤트 연출: 얽힌 인물이 걸어와 대사를 한 뒤 선택 창 */}
+      <ChoiceEventSceneOverlay character={character} enabled={sceneType !== 'combat' && !isChoiceEventBlockedForMinor} />
+
       {/* [NEW] Choice Event Modal */}
-      {character.pendingChoiceEvent && character.pendingChoiceEvent.id !== heldChoiceEventId && !(
-          (character.pendingChoiceEvent.id?.includes('wedding') ||
-              character.pendingChoiceEvent.title?.includes('결혼') ||
-              character.pendingChoiceEvent.description?.includes('결혼')) &&
-          ((character.birthYear ? (parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000) - character.birthYear : (parseInt(String(character.age || '20').replace(/[^0-9]/g, ''), 10) || 20)) < 20)
-      ) && (
+      {character.pendingChoiceEvent && character.pendingChoiceEvent.id !== heldChoiceEventId && !isChoiceEventBlockedForMinor && (
           <ChoiceEventModal 
             character={character}
             event={character.pendingChoiceEvent}

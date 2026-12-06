@@ -15,7 +15,7 @@ import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import { chatWithStudent } from '../services/geminiService';
 import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
 import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
-import { getHeldChoiceEventId, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
+import { getHeldChoiceEventId, getHeldChoiceEventOwner, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import { buildSchoolEventScenes } from '../services/schoolEventScenes';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import {
@@ -1558,7 +1558,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     /** 보류해 둔 선택형 이벤트가 있으면 NPC 연출을 먼저 보여 주고 선택 창을 연다 */
     const playHeldChoiceScene = (c: Character) => {
         const ev = c.pendingChoiceEvent;
-        if (!ev || getHeldChoiceEventId() !== ev.id) return false;
+        // 공용 연출(오버레이)이 이미 맡은 이벤트는 학교에서 다시 연출하지 않는다
+        if (!ev || getHeldChoiceEventId() !== ev.id || getHeldChoiceEventOwner() === 'overlay') return false;
         startScene(buildChoiceEventScene(c, ev as any), () => releaseChoiceEvent());
         return true;
     };
@@ -1571,7 +1572,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         const ev = after.pendingChoiceEvent;
         if (ev?.id && ev.id !== before.pendingChoiceEvent?.id) holdChoiceEvent(ev.id);
     };
-    useEffect(() => () => releaseChoiceEvent(), []);
+    useEffect(() => () => {
+        if (getHeldChoiceEventOwner() !== 'overlay') releaseChoiceEvent();
+    }, []);
 
     // 돌발 사건: 다른 창이 모두 닫히면 연출 → 선택 창
     useEffect(() => {

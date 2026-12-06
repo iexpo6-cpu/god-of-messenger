@@ -42,7 +42,7 @@ import {
     getFacilityConstructionDuration
 } from '../services/baseConstructionService';
 import { getTimeOfDay } from '../services/gameTimeService';
-import { holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
+import { getHeldChoiceEventOwner, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import { BaseSceneScript, buildBaseEventScene, isBaseChoiceEvent } from '../services/baseEventScenes';
 import FacilityInteriorCanvas from './FacilityInteriorCanvas';
 import ResidentQuickCard from './base/ResidentQuickCard';
@@ -812,7 +812,9 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         holdChoiceEvent(ev.id);
         startBaseScene(script);
     }, [character, mode, activeInteriorFacility, startBaseScene]);
-    useEffect(() => () => releaseChoiceEvent(), []);
+    useEffect(() => () => {
+        if (getHeldChoiceEventOwner() !== 'overlay') releaseChoiceEvent();
+    }, []);
 
     // Clamp player inside bounds if map size changes
     useEffect(() => {

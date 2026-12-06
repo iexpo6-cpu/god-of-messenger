@@ -66,6 +66,42 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
         return true;
     });
 
+    // 남은 스탯 포인트 알림: 내 포인트 / 포인트가 남은 동료 수
+    const myStatPoints = Math.max(0, Math.floor(character.statPoints || 0));
+    const companionsWithPoints = [...(character.companions || []), ...(character.inactiveCompanions || [])].filter(
+        c => (c?.statPoints || 0) > 0
+    );
+    const openShortcut = (id: 'stats' | 'companions') => (e: React.MouseEvent) => {
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent('shinryoku-open-shortcut', { detail: id }));
+    };
+    const pointBadges = (myStatPoints > 0 || companionsWithPoints.length > 0) && (
+        <span className="flex items-center gap-1 shrink-0">
+            {myStatPoints > 0 && (
+                <button
+                    type="button"
+                    onClick={openShortcut('stats')}
+                    onPointerDown={e => e.stopPropagation()}
+                    className="pointer-events-auto px-1.5 py-0.5 rounded-md bg-amber-500/90 hover:bg-amber-400 text-slate-950 font-black text-[9px] leading-none animate-pulse"
+                    title={`남은 스탯 포인트 ${myStatPoints} — 눌러서 스탯 창 열기`}
+                >
+                    ⬆ 스탯 {myStatPoints}
+                </button>
+            )}
+            {companionsWithPoints.length > 0 && (
+                <button
+                    type="button"
+                    onClick={openShortcut('companions')}
+                    onPointerDown={e => e.stopPropagation()}
+                    className="pointer-events-auto px-1.5 py-0.5 rounded-md bg-cyan-500/90 hover:bg-cyan-400 text-slate-950 font-black text-[9px] leading-none animate-pulse"
+                    title={`스탯 포인트가 남은 동료: ${companionsWithPoints.map(c => c.name).join(', ')} — 눌러서 동료 창 열기`}
+                >
+                    ⬆ 동료 {companionsWithPoints.length}
+                </button>
+            )}
+        </span>
+    );
+
     const hpPct = Math.min(100, (hp / maxHp) * 100);
     const mpPct = Math.min(100, (mp / maxMp) * 100);
     const expPct = Math.min(100, (exp / maxExp) * 100);
@@ -105,6 +141,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                     </div>
                 </div>
                 {debuffCount > 0 && <span className="text-rose-300 font-bold">⚠{debuffCount}</span>}
+                {pointBadges}
                 {collapsedExtra}
                 {toggleButton}
             </div>
@@ -121,6 +158,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                         Lv.{character.level}
                     </span>
                     <span className="text-slate-300 font-bold truncate">{character.age || '?'}</span>
+                    {pointBadges}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0 font-bold">
                     <span className="text-yellow-300">{(character.money || 0).toLocaleString()}G</span>
