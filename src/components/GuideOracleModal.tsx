@@ -1,0 +1,154 @@
+/**
+ * 엘라의 신탁 대화창 — 길잡이 2단계 (docs/GUIDE_DESIGN.md)
+ * - mode 'dialogue': 막 시작 대사를 한 줄씩 넘겨 보고, 끝나면 현재 목표를 보여준다.
+ * - mode 'archive' : 지난 대사 다시 보기 + 막별 목표 현황.
+ */
+import React from 'react';
+import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText } from 'lucide-react';
+import { Character, GuideAct } from '../types';
+import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL } from '../services/guideService';
+import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine } from '../services/guideScript';
+
+interface Props {
+  character: Character;
+  /** 자동 팝업으로 띄운 대사 id. 없으면 다시 보기(archive) 모드 */
+  dialogueId?: string;
+  onClose: (seenDialogueId?: string) => void;
+}
+
+const ObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ character, act }) => {
+  const done = new Set(character.guide?.completedObjectives || []);
+  const info = GUIDE_ACTS[act - 1];
+  const objectives = GUIDE_OBJECTIVES.filter(o => o.act === act);
+  const next = GUIDE_ACTS[act];
+  return (
+    <div className="space-y-1.5">
+      {objectives.map(o => {
+        const isDone = done.has(o.id);
+        const isCore = o.id === info.coreObjectiveId;
+        return (
+          <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-slate-950/60 border-slate-800'}`}>
+            {isDone ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <Circle size={14} className="text-slate-500 shrink-0 mt-0.5" />}
+            <div className="min-w-0">
+              <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}`}>
+                {isCore && <span className="text-amber-400 mr-1" title="다음 막으로 넘어가는 핵심 목표">★</span>}
+                {o.title}
+              </div>
+              {!isDone && <div className="text-[11px] text-slate-400 mt-0.5">{o.hint}</div>}
+            </div>
+          </div>
+        );
+      })}
+      <div className="text-[10px] text-slate-500 pt-1">
+        {next
+          ? `★ 목표를 이루고 Lv${next.minLevel}에 닿으면 ${next.act}막 「${next.title}」이 열립니다.`
+          : `Lv${GUIDE_FORK_LEVEL}에 닿으면 신계와 마계의 갈림길이 열립니다.`}
+        {' '}목표는 추천일 뿐, 무엇이든 자유롭게 해도 됩니다.
+      </div>
+    </div>
+  );
+};
+
+export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClose }) => {
+  const guide = character.guide;
+  const currentAct: GuideAct = guide?.act || 1;
+  const unlocked = getUnlockedGuideDialogues(character);
+  const initialId = dialogueId || `act${currentAct}_start`;
+  const [selectedId, setSelectedId] = React.useState(initialId);
+  const [lineIdx, setLineIdx] = React.useState(0);
+  const isDialogueMode = !!dialogueId;
+
+  const dialogue = getGuideDialogue(selectedId) || unlocked[unlocked.length - 1];
+  if (!dialogue) return null;
+  const lines = dialogue.lines.map(l => renderGuideLine(l, character));
+  // 다시 보기 모드에서는 대사를 한꺼번에 보여 준다
+  const showAll = !isDialogueMode;
+  const finished = showAll || lineIdx >= lines.length - 1;
+  const objectiveAct: GuideAct = dialogue.act || currentAct;
+
+  const close = () => onClose(isDialogueMode ? dialogueId : undefined);
+  const advance = () => {
+    if (!finished) setLineIdx(i => i + 1);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div
+        className="w-full max-w-lg bg-slate-900 border border-amber-400/40 rounded-3xl shadow-[0_0_60px_rgba(251,191,36,0.15)] flex flex-col max-h-[88vh] overflow-hidden text-slate-100"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* 헤더 */}
+        <div className="px-5 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 flex items-center justify-center text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)] shrink-0">
+              <Sun size={22} />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-amber-300 tracking-wide">엘라의 신탁</h3>
+              <p className="text-[11px] text-slate-400">{dialogue.title}</p>
+            </div>
+          </div>
+          <button onClick={close} className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors" title="닫기">
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* 다시 보기: 막 선택 */}
+        {!isDialogueMode && unlocked.length > 1 && (
+          <div className="px-4 pt-3 flex gap-1.5 flex-wrap shrink-0">
+            {unlocked.map(d => (
+              <button
+                key={d.id}
+                onClick={() => { setSelectedId(d.id); setLineIdx(0); }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'}`}
+              >
+                {d.title}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs">
+          {/* 대사 */}
+          <div
+            className={`rounded-2xl border border-amber-500/20 bg-gradient-to-b from-amber-950/20 to-slate-950/60 p-4 space-y-2.5 ${!finished ? 'cursor-pointer' : ''}`}
+            onClick={advance}
+          >
+            <div className="text-[11px] font-black text-amber-400">{dialogue.speaker}</div>
+            {lines.slice(0, showAll ? lines.length : lineIdx + 1).map((line, i) => (
+              <p key={i} className="text-[13px] leading-relaxed text-slate-100 animate-in fade-in duration-300">{line}</p>
+            ))}
+            {!finished && (
+              <div className="flex justify-end text-[10px] text-amber-400/80 animate-pulse">눌러서 계속 ▼</div>
+            )}
+          </div>
+
+          {/* 목표 */}
+          {finished && !guide?.path && (
+            <div className="space-y-2 animate-in fade-in duration-300">
+              <div className="flex items-center gap-1.5 text-[12px] font-black text-slate-200">
+                <ScrollText size={14} className="text-amber-400" />
+                {objectiveAct}막 「{GUIDE_ACTS[objectiveAct - 1].title}」 목표
+              </div>
+              <ObjectiveList character={character} act={objectiveAct} />
+            </div>
+          )}
+        </div>
+
+        <div className="px-4 py-3 border-t border-slate-800 flex justify-end shrink-0">
+          {finished ? (
+            <button onClick={close} className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
+              신탁을 받든다
+            </button>
+          ) : (
+            <button onClick={advance} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
+              다음 <ChevronRight size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GuideOracleModal;

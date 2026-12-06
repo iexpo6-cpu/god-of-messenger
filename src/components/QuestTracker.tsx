@@ -3,14 +3,17 @@ import React from 'react';
 import { Character, Quest } from '../types';
 import { ScrollText, CheckCircle, Clock, Skull, Truck, Zap, Target, Shield, Compass, Trees, Sun, Text, Coins, Award, Package, Eye, Search, Heart, ChevronRight, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { GUIDE_ACTS, getActiveGuideObjectives } from '../services/guideService';
 
 interface Props {
     character: Character;
     onToggleTrack: (questId: string) => void;
     isCombat?: boolean;
+    /** 엘라의 신탁 다시 보기 열기 */
+    onOpenOracle?: () => void;
 }
 
-const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, isCombat = false }) => {
+const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, isCombat = false, onOpenOracle }) => {
     // [스마트 상태 기억] 사용자가 접어두면 접힌 상태, 펼쳐두면 펼친 상태를 localStorage에 유지 (태블릿/모바일은 기본 접힘)
     const [isCollapsed, setIsCollapsed] = React.useState(() => {
         if (typeof window !== 'undefined') {
@@ -68,7 +71,18 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
         });
     }, [trackedQuests, character?.inventory]);
 
-    if (!trackedQuestIds || trackedQuestIds.length === 0 || trackedQuests.length === 0) return null;
+    // 길잡이(엘라의 신탁) 현재 막 목표 — 갈림길 이후(path 확정)는 4·5단계에서 별도 안내
+    const guide = character?.guide;
+    const guideObjectives = React.useMemo(
+        () => (guide && !guide.path ? getActiveGuideObjectives(character) : []),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [guide]
+    );
+    const showGuide = !!guide && !guide.path;
+    const guideActInfo = guide ? GUIDE_ACTS[guide.act - 1] : undefined;
+    const nextActInfo = guide ? GUIDE_ACTS[guide.act] : undefined;
+
+    if (trackedQuests.length === 0 && !showGuide) return null;
 
     const getQuestIcon = (type: string, category: string) => {
         if (category === 'Military') {
@@ -111,9 +125,20 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                     <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
                         <ScrollText size={15} className="text-indigo-400 shrink-0" />
                         <span className="text-[11px] md:text-xs font-bold text-slate-200 uppercase tracking-wider font-cinzel truncate">Quest</span>
-                        <span className="bg-indigo-600 text-[10px] px-1.5 py-0.2 rounded-full text-white font-bold shrink-0">
-                            {trackedQuests.length}
-                        </span>
+                        {trackedQuests.length > 0 && (
+                            <span className="bg-indigo-600 text-[10px] px-1.5 py-0.2 rounded-full text-white font-bold shrink-0">
+                                {trackedQuests.length}
+                            </span>
+                        )}
+                        {showGuide && onOpenOracle && (
+                            <button
+                                onClick={(e) => { e.stopPropagation(); onOpenOracle(); }}
+                                className="flex items-center gap-0.5 bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0 transition-colors"
+                                title="엘라의 신탁 다시 보기"
+                            >
+                                <Sun size={10} /> 신탁
+                            </button>
+                        )}
                         {hasCompletedQuest && (
                             <span className="flex h-2 w-2 relative shrink-0" title="완료 가능한 의뢰 있음">
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
@@ -132,6 +157,40 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                             className="overflow-hidden"
                         >
                             <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                {showGuide && guide && guideActInfo && (
+                                    <div
+                                        className={`bg-amber-950/20 border border-amber-700/30 rounded-lg p-2.5 ${onOpenOracle ? 'cursor-pointer hover:bg-amber-950/40' : ''} transition-colors`}
+                                        onClick={(e) => { e.stopPropagation(); onOpenOracle?.(); }}
+                                        title="엘라의 신탁 열기"
+                                    >
+                                        <div className="flex items-center gap-1.5 mb-1.5">
+                                            <Sun size={13} className="text-amber-400 shrink-0" />
+                                            <span className="text-[11px] font-bold text-amber-300 truncate">
+                                                신탁 {guide.act}막 「{guideActInfo.title}」
+                                            </span>
+                                        </div>
+                                        {guideObjectives.length > 0 ? (
+                                            <div className="space-y-1">
+                                                {guideObjectives.map(o => (
+                                                    <div key={o.id} className="text-[10px] leading-snug">
+                                                        <div className="text-slate-200 font-bold truncate">
+                                                            {o.id === guideActInfo.coreObjectiveId && <span className="text-amber-400 mr-0.5">★</span>}
+                                                            {o.title}
+                                                        </div>
+                                                        <div className="text-slate-500 italic truncate">{o.hint}</div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-1 text-[10px] text-emerald-400">
+                                                <CheckCircle size={10} />
+                                                <span className="truncate">
+                                                    {nextActInfo ? `Lv${nextActInfo.minLevel} 도달 시 ${nextActInfo.act}막` : '갈림길을 기다리는 중'}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                                 {trackedQuests.map(quest => {
                                     let current = quest.currentAmount || 0;
                                     const target = quest.targetAmount || 1;

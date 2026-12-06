@@ -19,6 +19,8 @@ import { ProcessingLoadingModal } from './components/ProcessingLoadingModal';
 import SceneLoadingFallback from './components/SceneLoadingFallback';
 import StartScreen from './components/StartScreen';
 import QuestTracker from './components/QuestTracker';
+import GuideOracleModal from './components/GuideOracleModal';
+import { getPendingGuideDialogueId } from './services/guideScript';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
 import { isDevToolsAllowed, checkDevPassword } from './utils/devAccess';
@@ -330,6 +332,23 @@ const App: React.FC = () => {
       }
     }
   }, [sceneType, combatResultData, isDungeonOpen, isCityOpen, isBaseModalOpen, character?.bufferedTimeSkipReports]);
+
+  // 길잡이: 엘라의 신탁 대화창 (막 시작 대사 자동 팝업 + 다시 보기)
+  const [guideOracle, setGuideOracle] = useState<{ dialogueId?: string } | null>(null);
+  const pendingGuideDialogueId = view === 'game' ? getPendingGuideDialogueId(character) : undefined;
+  useEffect(() => {
+    if (!pendingGuideDialogueId || guideOracle) return;
+    if (sceneType !== 'normal' || isTutorialGuideOpen || resultModalData || dailyReport || combatResultData || isDungeonOpen) return;
+    setGuideOracle({ dialogueId: pendingGuideDialogueId });
+  }, [pendingGuideDialogueId, guideOracle, sceneType, isTutorialGuideOpen, resultModalData, dailyReport, combatResultData, isDungeonOpen]);
+  const handleCloseGuideOracle = (seenDialogueId?: string) => {
+    setGuideOracle(null);
+    if (!seenDialogueId) return;
+    setCharacter(prev => {
+      if (!prev.guide || prev.guide.seenDialogues.includes(seenDialogueId)) return prev;
+      return { ...prev, guide: { ...prev.guide, seenDialogues: [...prev.guide.seenDialogues, seenDialogueId] } };
+    });
+  };
 
   const handleCombatSpeedChange = (speed: 'fast' | 'normal') => {
     setCombatSpeed(speed);
@@ -7620,7 +7639,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                     )}
 
                     {/* [상시 퀘스트 트래커] 전투 중(combat)이나 도시 시설(CityInterface) 진입 시에도 최상단 플로팅으로 상시 표시 */}
-                    <QuestTracker character={character} onToggleTrack={handleToggleTrack} isCombat={sceneType === 'combat'} />
+                    <QuestTracker character={character} onToggleTrack={handleToggleTrack} isCombat={sceneType === 'combat'} onOpenOracle={() => setGuideOracle({})} />
                     {sceneType === 'combat' ? (
                         <Suspense fallback={<SceneLoadingFallback mode="combat" title="전투 전장 진입 중..." fullScreen={false} />}>
                             <IsolatedCombatContainer 
@@ -8239,6 +8258,14 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                     character={character}
                     onOpenCity={() => setIsCityOpen(true)}
                 />
+                {guideOracle && (
+                    <GuideOracleModal
+                        key="guide-oracle-modal"
+                        character={character}
+                        dialogueId={guideOracle.dialogueId}
+                        onClose={handleCloseGuideOracle}
+                    />
+                )}
                 {dailyReport && (
                     <DailySummaryPopup 
                         key="daily-summary-popup"
