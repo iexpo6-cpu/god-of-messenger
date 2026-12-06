@@ -14,7 +14,8 @@ import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import { chatWithStudent } from '../services/geminiService';
 import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
-import { getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
+import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
+import { getHeldChoiceEventId, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import {
     getBuildingSpriteUrl,
     getCachedCityAssetImage,
@@ -405,6 +406,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [showMonthlyTasks, setShowMonthlyTasks] = useState(false);
     const [pendingIncident, setPendingIncident] = useState<SchoolIncident | null>(null);
     const [incidentResult, setIncidentResult] = useState<SchoolIncidentResult | null>(null);
+    /** 돌발 사건: 먼저 NPC 연출(scene), 끝나면 선택 창(choice) */
+    const [incidentStage, setIncidentStage] = useState<'scene' | 'choice'>('scene');
     const monthlyTasks = useMemo(() => getMonthlyTasks(character), [character]);
     /** 학교 활동을 이번 달 과제에 반영하고, 활동 뒤 돌발 사건을 굴린다 */
     const applySchoolActivity = (c: Character, activity: SchoolActivity) => {
@@ -1344,6 +1347,115 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 600);
 
+    // ── 캔버스 사건 연출: NPC가 걸어와 말풍선·대화창으로 말을 건 뒤 onDone ──
+    type SceneActorState = { key: string; name: string; gender: RpgSpriteGenderKey; x: number; y: number; tx: number; ty: number; dir: SpriteDirection };
+    const sceneRef = useRef<{
+        script: CampusSceneScript;
+        actors: SceneActorState[];
+        phase: 'walk' | 'talk';
+        lineIdx: number;
+        walkTime: number;
+        onDone: () => void;
+    } | null>(null);
+    const [sceneLine, setSceneLine] = useState<{ name: string; text: string; idx: number; total: number } | null>(null);
+    const [sceneActive, setSceneActive] = useState(false);
+
+    const showSceneLine = (idx: number) => {
+        const sc = sceneRef.current;
+        if (!sc) return;
+        const line = sc.script.lines[idx];
+        const name =
+            line.speaker === 'player'
+                ? character.name
+                : line.speaker === 'narrator'
+                    ? ''
+                    : sc.actors.find(a => a.key === line.speaker)?.name || '';
+        setSceneLine({ name, text: line.text, idx, total: sc.script.lines.length });
+    };
+    const showSceneLineRef = useRef(showSceneLine);
+    showSceneLineRef.current = showSceneLine;
+
+    const startScene = (script: CampusSceneScript, onDone: () => void) => {
+        const ts = CITY_TILE_SIZE;
+        const p = playerRef.current;
+        const minX = ts * 1.6;
+        const maxX = (campusDims.cols - 1.6) * ts;
+        const clampX = (x: number) => Math.max(minX, Math.min(maxX, x));
+        // 첫 등장인물은 공간이 넓은 쪽에서, 둘째는 반대쪽에서 걸어온다
+        const firstSide = p.x - minX > maxX - p.x ? -1 : 1;
+        const actors: SceneActorState[] = script.actors.map((a, i) => {
+            const side = i % 2 === 0 ? firstSide : -firstSide;
+            return {
+                key: a.key,
+                name: a.name,
+                gender: a.gender,
+                x: clampX(p.x + side * ts * 4.5),
+                y: p.y,
+                tx: clampX(p.x + side * ts * 1.15),
+                ty: p.y,
+                dir: side < 0 ? 'right' : 'left'
+            };
+        });
+        p.targetX = null;
+        p.targetY = null;
+        keysRef.current.clear();
+        if (actors[0]) p.dir = actors[0].x < p.x ? 'left' : 'right';
+        sceneRef.current = { script, actors, phase: actors.length > 0 ? 'walk' : 'talk', lineIdx: 0, walkTime: 0, onDone };
+        setSceneActive(true);
+        if (actors.length === 0) showSceneLine(0);
+        else setSceneLine(null);
+    };
+
+    const advanceScene = () => {
+        const sc = sceneRef.current;
+        if (!sc) return;
+        if (sc.phase === 'walk') {
+            sc.actors.forEach(a => { a.x = a.tx; a.y = a.ty; });
+            sc.phase = 'talk';
+            sc.lineIdx = 0;
+            showSceneLine(0);
+            return;
+        }
+        const next = sc.lineIdx + 1;
+        if (next >= sc.script.lines.length) {
+            sceneRef.current = null;
+            setSceneActive(false);
+            setSceneLine(null);
+            sc.onDone();
+            return;
+        }
+        sc.lineIdx = next;
+        showSceneLine(next);
+    };
+    const advanceSceneRef = useRef(advanceScene);
+    advanceSceneRef.current = advanceScene;
+
+    /** 보류해 둔 선택형 이벤트가 있으면 NPC 연출을 먼저 보여 주고 선택 창을 연다 */
+    const playHeldChoiceScene = (c: Character) => {
+        const ev = c.pendingChoiceEvent;
+        if (!ev || getHeldChoiceEventId() !== ev.id) return false;
+        startScene(buildChoiceEventScene(c, ev as any), () => releaseChoiceEvent());
+        return true;
+    };
+    const closeActivityReport = () => {
+        setActivityEventReport(null);
+        playHeldChoiceScene(latestCharacterRef.current);
+    };
+    /** 활동 결과로 새 선택형 이벤트가 생겼으면 연출 전까지 선택 창을 보류한다 */
+    const holdNewChoiceEvent = (before: Character, after: Character) => {
+        const ev = after.pendingChoiceEvent;
+        if (ev?.id && ev.id !== before.pendingChoiceEvent?.id) holdChoiceEvent(ev.id);
+    };
+    useEffect(() => () => releaseChoiceEvent(), []);
+
+    // 돌발 사건: 다른 창이 모두 닫히면 연출 → 선택 창
+    useEffect(() => {
+        if (!pendingIncident || incidentStage !== 'scene' || sceneRef.current) return;
+        if (activityProgress || activityEventReport || activeDialogue) return;
+        startScene(pendingIncident.scene, () => setIncidentStage('choice'));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pendingIncident, incidentStage, activityProgress, activityEventReport, activeDialogue]);
+
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
@@ -1644,6 +1756,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            // 사건 연출 중에는 이동 대신 대사 넘기기만
+            if (sceneRef.current) {
+                const sk = e.key.toLowerCase();
+                if (sk === ' ' || sk === 'enter' || sk === 'e') {
+                    e.preventDefault();
+                    advanceSceneRef.current();
+                }
+                return;
+            }
             if (openModalZone || showAttendanceDirect || showReportDirect || activeDivineBook || activeClubApply || showClubVisualModal || activeSubjectRoom || activityProgress) return;
             const k = e.key.toLowerCase();
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
@@ -1717,7 +1838,36 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 exitCooldownRef.current = Date.now() + 700;
             }
 
-            if (!openModalZone && !activeDialogue && !activityProgress) {
+            // 사건 연출: 등장인물이 플레이어 곁으로 걸어온다
+            const scene = sceneRef.current;
+            if (scene && scene.phase === 'walk') {
+                scene.walkTime += dt;
+                let arrived = true;
+                scene.actors.forEach(a => {
+                    const dx = a.tx - a.x;
+                    const dy = a.ty - a.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 3) {
+                        arrived = false;
+                        const step = Math.min(d, 150 * dt);
+                        a.x += (dx / d) * step;
+                        a.y += (dy / d) * step;
+                        a.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+                    }
+                });
+                if (arrived || scene.walkTime > 3.2) {
+                    scene.actors.forEach(a => {
+                        a.x = a.tx;
+                        a.y = a.ty;
+                        a.dir = a.x < p.x ? 'right' : 'left';
+                    });
+                    scene.phase = 'talk';
+                    scene.lineIdx = 0;
+                    showSceneLineRef.current(0);
+                }
+            }
+
+            if (!openModalZone && !activeDialogue && !activityProgress && !scene) {
                 let vx = 0;
                 let vy = 0;
                 const keys = keysRef.current;
@@ -2406,6 +2556,39 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     (rows - 1) * ts - 8
                 );
 
+                // 사건 연출 등장인물
+                const sceneNow = sceneRef.current;
+                if (sceneNow) {
+                    sceneNow.actors.forEach(a => {
+                        const spr = resolveEntityRpgSprite({ id: `scene_${a.key}_${a.name}`, name: a.name, gender: a.gender } as any, region, nation);
+                        loadRpgSpriteImage(spr.url);
+                        const aImg = getCachedRpgSpriteImage(spr.url);
+                        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                        ctx.beginPath();
+                        ctx.ellipse(a.x, a.y - 2, 11, 5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        const walking = sceneNow.phase === 'walk' && Math.hypot(a.tx - a.x, a.ty - a.y) > 3;
+                        const fr = walking ? Math.floor(Date.now() / 150) % 3 : 1;
+                        if (aImg && aImg.complete && aImg.naturalWidth > 0) {
+                            const cw = aImg.naturalWidth / 3;
+                            const ch = aImg.naturalHeight / 4;
+                            ctx.imageSmoothingEnabled = false;
+                            ctx.drawImage(aImg, fr * cw, DIRECTION_ROW_MAP[a.dir] * ch, cw, ch, Math.round(a.x - 23), Math.round(a.y - 42), 46, 46);
+                        } else {
+                            drawFallbackChibiSprite(ctx, a.x, a.y, 46, a.dir, fr, region as RpgSpriteRegionKey, a.gender);
+                        }
+                        ctx.font = 'bold 10px sans-serif';
+                        const nw = Math.max(58, ctx.measureText(a.name).width + 12);
+                        ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
+                        ctx.beginPath();
+                        ctx.roundRect(a.x - nw / 2, a.y + 4, nw, 16, 4);
+                        ctx.fill();
+                        ctx.fillStyle = '#fde68a';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(a.name, a.x, a.y + 15);
+                    });
+                }
+
                 // Player Sprite (3x4 slicing matching CityRpgCanvas)
                 const pImg = getCachedRpgSpriteImage(playerSpriteUrl);
                 const drawSize = 46;
@@ -2464,6 +2647,24 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const csX = matchedActor ? (matchedActor.tx + 0.5) * ts + (off?.dx || 0) : p.x;
                     const csY = matchedActor ? (matchedActor.ty + 0.5) * ts + (off?.dy || 0) : p.y;
                     drawSchoolCutsceneBubble(ctx, csX, csY, activeCs.emoji, activeCs.bubbleText, activeCs.tone);
+                }
+
+                // 사건 연출 말풍선: 걸어오는 중엔 "!", 대사 중엔 말하는 사람 머리 위에
+                if (sceneNow) {
+                    const sc = sceneNow.script;
+                    if (sceneNow.phase === 'walk') {
+                        const lead = sceneNow.actors[0];
+                        if (lead) drawSchoolCutsceneBubble(ctx, lead.x, lead.y + 8, sc.emoji, '!', sc.tone);
+                    } else {
+                        const line = sc.lines[sceneNow.lineIdx];
+                        if (line && line.speaker !== 'narrator') {
+                            const who = line.speaker === 'player' ? { x: p.x, y: p.y } : sceneNow.actors.find(a => a.key === line.speaker);
+                            if (who) {
+                                const short = line.text.length > 22 ? `${line.text.slice(0, 21)}…` : line.text;
+                                drawSchoolCutsceneBubble(ctx, who.x, who.y + 8, line.speaker === 'player' ? '💭' : sc.emoji, short, line.speaker === 'player' ? 'neutral' : sc.tone);
+                            }
+                        }
+                    }
                 }
 
                 drawCanvasNightOverlay(ctx, 0, 0, mapW, mapH, character.currentTime, {
@@ -3309,6 +3510,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 const libEvents = parseSchooltimeLogsToVisualEvents(timeRes.systemLogs || []);
                                                 const libGain = `CTRL +${bookSnap.ctrlGain}, ${bookSnap.statKey.toUpperCase()} +${bookSnap.statGain}, EXP +${bookSnap.expGain}, HP/MP 회복${forbiddenWarnMsg}`;
                                                 const libTask = applySchoolActivity(updatedLibChar, { kind: 'book' });
+                                                holdNewChoiceEvent(character, libTask.char);
                                                 onUpdateCharacter(libTask.char, `[도서관] '${bookSnap.title}' 정독 (${bookSnap.daysElapsed || 3}일 경과)! (${libGain})${libTask.suffix}`);
                                                 setActivityProgress(null);
                                                 if (libEvents.length > 0) {
@@ -3322,6 +3524,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 } else {
                                                     setCampusToast(`${libGain} (${bookSnap.daysElapsed || 3}일 경과)`);
                                                     setTimeout(() => setCampusToast(null), 2800);
+                                                    playHeldChoiceScene(libTask.char);
                                                 }
                                             }
                                         }, 240);
@@ -3536,6 +3739,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 clearInterval(iv);
                                                 activeCutsceneRef.current = null;
                                                 const classTask = applySchoolActivity(newChar, { kind: 'class', subject: subjSnap.type });
+                                                holdNewChoiceEvent(character, classTask.char);
                                                 onUpdateCharacter(classTask.char, `[학교 생활] ${subjSnap.title} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}${classTask.suffix}`);
                                                 setActivityProgress(null);
                                                 setActivityEventReport({
@@ -3579,7 +3783,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             <div className="flex items-center justify-between">
                                 <h3 className="text-base font-black text-sky-300">{activityEventReport.title}</h3>
                                 <button
-                                    onClick={() => setActivityEventReport(null)}
+                                    onClick={closeActivityReport}
                                     className="text-slate-400 hover:text-white cursor-pointer"
                                 >
                                     <X size={18} />
@@ -3631,6 +3835,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                         onClick={() => {
                                             const amb = activityEventReport.pendingAmbush;
                                             setActivityEventReport(null);
+                                            releaseChoiceEvent();
                                             const cleanedChar: any = {
                                                 ...character,
                                                 pendingAmbush: character.pendingAmbush?.sourceId === amb?.sourceId ? undefined : character.pendingAmbush,
@@ -3651,7 +3856,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     </button>
                                 )}
                                 <button
-                                    onClick={() => setActivityEventReport(null)}
+                                    onClick={closeActivityReport}
                                     className="flex-1 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold cursor-pointer"
                                 >
                                     {activityEventReport.pendingChoice ? '⚡ 돌발 선택 이벤트 진행' : '확인'}
@@ -3661,8 +3866,31 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </div>
                 )}
 
-                {/* 교내 돌발 사건 — 활동 결과 창·대화창이 닫힌 뒤에 뜬다 */}
-                {pendingIncident && !activityProgress && !activityEventReport && !activeDialogue && (
+                {/* 사건 연출 대화창 — 탭/Space로 넘긴다 */}
+                {sceneActive && (
+                    <button
+                        type="button"
+                        onClick={() => advanceScene()}
+                        className="absolute left-1/2 -translate-x-1/2 bottom-3 z-40 w-[min(560px,calc(100%-24px))] text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
+                    >
+                        {sceneLine ? (
+                            <>
+                                {sceneLine.name && (
+                                    <div className="text-[11px] font-black text-amber-300 mb-0.5">{sceneLine.name}</div>
+                                )}
+                                <div className={`text-[13px] leading-relaxed ${sceneLine.name ? 'text-slate-100' : 'text-slate-300 italic'}`}>{sceneLine.text}</div>
+                                <div className="text-right text-[10px] text-amber-400/80 mt-1 animate-pulse">
+                                    ▼ {sceneLine.idx + 1 >= sceneLine.total ? '선택하기' : '다음'} (탭 / Space)
+                                </div>
+                            </>
+                        ) : (
+                            <div className="text-[12px] text-amber-200 font-bold">누군가 다가온다… <span className="text-[10px] text-amber-400/80">(탭하면 건너뛰기)</span></div>
+                        )}
+                    </button>
+                )}
+
+                {/* 교내 돌발 사건 — 연출이 끝난 뒤 선택 창 */}
+                {pendingIncident && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
                         <div className="bg-slate-900 border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
                             <div className="flex items-center gap-2">
@@ -3719,7 +3947,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                         <div key={i} className="text-[11px] font-bold text-amber-300">{l}</div>
                                     ))}
                                     <button
-                                        onClick={() => { setIncidentResult(null); setPendingIncident(null); }}
+                                        onClick={() => { setIncidentResult(null); setPendingIncident(null); setIncidentStage('scene'); }}
                                         className="w-full py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-black cursor-pointer"
                                     >
                                         확인
@@ -3731,11 +3959,13 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
 
                 {/* 통합 D-Pad + 카메라 줌 컨트롤 */}
-                <UnifiedCanvasDpad
-                    dpadDirRef={dpadRef}
-                    dpadVectorRef={dpadVectorRef}
-                    onInteract={handleInteract}
-                />
+                {!sceneActive && (
+                    <UnifiedCanvasDpad
+                        dpadDirRef={dpadRef}
+                        dpadVectorRef={dpadVectorRef}
+                        onInteract={handleInteract}
+                    />
+                )}
                 <CanvasZoomControls
                     zoom={canvasZoom}
                     onZoomIn={zoomIn}

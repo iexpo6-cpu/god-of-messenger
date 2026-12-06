@@ -23,6 +23,7 @@ import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
 import { recordSchoolActivity } from './services/schoolMonthlyTaskService';
+import { useHeldChoiceEventId } from './services/choiceEventGate';
 import {
   applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE,
   applyLoyalEnding, LOYAL_STAT_BONUS, applyBetrayalEnding, generateImperialBattleEnemies, getImperialChoiceStatus, IMPERIAL_BATTLE_TYPE
@@ -167,6 +168,8 @@ const App: React.FC = () => {
   const [quantityModal, setQuantityModal] = useState<{ isOpen: boolean, item?: Item, indices: number[], actionType: 'sell' | 'discard' | 'use' | 'deposit' | 'withdraw' }>({ isOpen: false, indices: [], actionType: 'sell' });
   const [isWeaponMasteryOpen, setIsWeaponMasteryOpen] = useState(false);
   const [isEternalRivalOpen, setIsEternalRivalOpen] = useState(false);
+  // 학교 캔버스가 NPC 연출 중인 선택형 이벤트 id (그동안 선택 창을 띄우지 않음)
+  const heldChoiceEventId = useHeldChoiceEventId();
   // 즐겨찾기 바로가기 줄 접힘 여부 (기본: 접힘 — 맵·퀘스트 트래커를 가리지 않도록)
   const [isMobileHeaderCollapsed, setIsMobileHeaderCollapsed] = useState<boolean>(() => {
       try { return localStorage.getItem('shinryoku_header_shortcuts_open') !== '1'; } catch { return true; }
@@ -7323,7 +7326,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
       />
 
       {/* [NEW] Choice Event Modal */}
-      {character.pendingChoiceEvent && !(
+      {character.pendingChoiceEvent && character.pendingChoiceEvent.id !== heldChoiceEventId && !(
           (character.pendingChoiceEvent.id?.includes('wedding') ||
               character.pendingChoiceEvent.title?.includes('결혼') ||
               character.pendingChoiceEvent.description?.includes('결혼')) &&

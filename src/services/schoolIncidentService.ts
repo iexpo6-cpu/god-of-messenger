@@ -40,12 +40,16 @@ interface IncidentOptionDef {
   fail?: IncidentOutcome;
 }
 
+type SceneCast = 'mate' | 'teacher' | 'senior' | 'other_student';
+
 interface IncidentDef {
   id: string;
   emoji: string;
   title: string;
   /** {mate} 학우 이름, {teacher} 담임 이름 */
   text: string;
+  /** 캔버스 연출: 누가 걸어와서 무슨 말을 하는지 ({player} = 플레이어 이름) */
+  scene: { cast: SceneCast[]; lines: { who: SceneCast | 'player'; text: string }[] };
   options: IncidentOptionDef[];
 }
 
@@ -53,6 +57,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'hallway_fight', emoji: '👊', title: '복도의 주먹다짐',
     text: '복도 끝에서 고함이 들린다. {mate}이(가) 옆 반 학생과 멱살을 잡고 있다. 구경꾼들이 몰려든다.',
+    scene: { cast: ['mate', 'other_student'], lines: [{ who: 'other_student', text: '너 방금 뭐라고 했어?! 다시 말해 봐!' }, { who: 'mate', text: '{player}! 마침 잘 왔어. 얘가 먼저 시비 걸었다고!' }] },
     options: [
       { label: '사이에 끼어들어 말린다', check: 'str',
         success: { text: '두 사람을 단숨에 떼어 놓았다. {mate}이(가) 고맙다며 고개를 숙이고, 지켜보던 학생들이 술렁인다.', effect: { rep: 2, mate: 6, stat: { str: 1 } } },
@@ -66,6 +71,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'lost_wallet', emoji: '👛', title: '주인 없는 지갑',
     text: '강의실 의자 밑에서 두툼한 지갑을 주웠다. 이름표에는 {mate}의 이름이 적혀 있다.',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '어라… 내 지갑 어디 갔지? 분명 강의실에 뒀는데…' }, { who: 'player', text: '(의자 밑에 지갑이 떨어져 있다. 이름표를 보니…)' }] },
     options: [
       { label: '직접 찾아가 돌려준다',
         success: { text: '{mate}이(가) 거의 울 뻔하며 고마워한다. 간식이라도 사겠다며 끈질기게 따라온다.', effect: { mate: 10, rep: 1 } } },
@@ -79,6 +85,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'senior_bully', emoji: '😠', title: '선배의 시비',
     text: '매점 앞에서 덩치 큰 선배가 어깨를 툭 친다. "1학년이 왜 이렇게 건방져? 줄 맨 뒤로 가."',
+    scene: { cast: ['senior'], lines: [{ who: 'senior', text: '어이, 1학년. 줄은 뒤에서부터 서는 거 몰라?' }, { who: 'senior', text: '뭘 쳐다봐? 건방지게.' }] },
     options: [
       { label: '정중히 사과하고 물러난다',
         success: { text: '고개를 숙이고 물러났다. 분하지만 큰일은 없었다. 참는 법도 수련이다.', effect: { stat: { wis: 1 } } } },
@@ -90,6 +97,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'forbidden_note', emoji: '📜', title: '금서 필사본',
     text: '{mate}이(가) 주위를 살피며 낡은 필사본을 내민다. "도서관 금서 서고에서 베껴 온 거야. 같이 볼래?"',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '{player}, 잠깐 이리 와 봐… 쉿!' }, { who: 'mate', text: '금서 서고에서 베껴 온 거야. 같이 볼래?' }] },
     options: [
       { label: '같이 몰래 읽는다', failChance: 0.35,
         success: { text: '위험한 문장들 사이에서 신력의 흐름을 어렴풋이 깨달았다.', effect: { stat: { ctrl: 2 }, mate: 5 } },
@@ -101,6 +109,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'pop_quiz', emoji: '📝', title: '깜짝 쪽지 시험',
     text: '{teacher} 선생님이 들어오자마자 말한다. "책 덮으세요. 쪽지 시험 봅니다."',
+    scene: { cast: ['teacher'], lines: [{ who: 'teacher', text: '자, 모두 자리에 앉으세요. 책 덮고!' }, { who: 'teacher', text: '깜짝 쪽지 시험입니다. 시간은 10분이에요.' }] },
     options: [
       { label: '실력대로 푼다', check: 'int',
         success: { text: '만점! 선생님이 이름을 부르며 칭찬했다.', effect: { rep: 2, teacher: 2, stat: { int: 1 } } },
@@ -113,6 +122,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'worried_mate', emoji: '😔', title: '학우의 고민',
     text: '방과 후, {mate}이(가) 혼자 운동장 벤치에 앉아 있다. 오늘따라 표정이 어둡다.',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '…아, {player}. 언제 왔어?' }, { who: 'mate', text: '아니야, 별일 아니야… 그냥 좀.' }] },
     options: [
       { label: '옆에 앉아 이야기를 들어 준다',
         success: { text: '{mate}은(는) 고향 일로 걱정이 많았다고 털어놓았다. 이야기를 마치자 한결 편해 보인다.', effect: { mate: 12, stat: { wis: 1 } } } },
@@ -123,6 +133,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'stray_beast', emoji: '🐺', title: '교정에 들어온 새끼 마수',
     text: '훈련장 울타리 틈으로 새끼 마수가 들어와 학생들이 비명을 지른다. 작지만 이빨이 날카롭다.',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '꺄악! {player}, 저, 저기! 마수가 들어왔어!' }, { who: 'player', text: '(울타리 틈으로 들어온 새끼 마수가 이빨을 드러낸다.)' }] },
     options: [
       { label: '직접 붙잡는다', check: 'agi',
         success: { text: '날렵하게 덮쳐 마수를 붙잡았다. 교관이 달려와 감탄한다.', effect: { rep: 2, stat: { agi: 1 } } },
@@ -137,6 +148,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'teacher_errand', emoji: '📦', title: '담임의 부탁',
     text: '{teacher} 선생님이 교재 상자를 잔뜩 안고 비틀거린다. "아, 마침 잘 왔어요. 조금만 도와줄래요?"',
+    scene: { cast: ['teacher'], lines: [{ who: 'teacher', text: '아이고, 상자가 생각보다 무겁네…' }, { who: 'teacher', text: '{player}, 마침 잘 왔어요. 조금만 도와줄래요?' }] },
     options: [
       { label: '상자를 번쩍 들어 옮긴다',
         success: { text: '교무실까지 옮겨 드렸다. 선생님이 사탕 하나를 쥐여 준다.', effect: { teacher: 4, stat: { str: 1 } } } },
@@ -147,6 +159,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'cafeteria_rush', emoji: '🍖', title: '한정 특식 쟁탈전',
     text: '오늘 학식은 한정 50인분 마수 고기 스튜! 종이 울리자마자 학생들이 식당으로 달린다. {mate}도 옆에서 달린다.',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '{player}! 오늘 한정 특식이래, 마수 고기 스튜!' }, { who: 'mate', text: '50인분밖에 없대. 빨리 가자!' }] },
     options: [
       { label: '전력 질주한다', check: 'agi',
         success: { text: '1등으로 도착해 스튜를 받았다. 든든하다!', effect: { stat: { agi: 1 } } },
@@ -158,6 +171,7 @@ const INCIDENTS: IncidentDef[] = [
   {
     id: 'secret_training', emoji: '🌙', title: '밤의 연무장',
     text: '늦은 밤, 연무장에 불이 켜져 있다. {mate}이(가) 혼자 목검을 휘두르고 있다. "…봤어? 비밀로 해 줘."',
+    scene: { cast: ['mate'], lines: [{ who: 'mate', text: '흡! 하앗! …하아, 하아.' }, { who: 'mate', text: '…헉, {player}? 봤어? 비, 비밀로 해 줘.' }] },
     options: [
       { label: '같이 수련하자고 제안한다', check: 'str',
         success: { text: '새벽까지 함께 땀을 흘렸다. 몸은 고되지만 실력이 늘었다.', effect: { stat: { str: 1, def: 1 }, mate: 8 } },
@@ -182,7 +196,19 @@ export interface SchoolIncident {
   mateId?: string;
   mateName: string;
   options: SchoolIncidentOption[];
+  scene: CampusSceneScript;
 }
+
+/** 캔버스 연출 대본: 등장인물이 플레이어 곁으로 걸어와 차례로 말한다 */
+export interface CampusSceneScript {
+  emoji: string;
+  tone: 'positive' | 'negative' | 'warning' | 'special' | 'neutral';
+  actors: { key: string; name: string; gender: 'male' | 'female' }[];
+  /** speaker: actors[].key 또는 'player' */
+  lines: { speaker: string; text: string }[];
+}
+
+const toSpriteGender = (g?: string): 'male' | 'female' => (g === '여성' || g === 'female' ? 'female' : 'male');
 
 const STAT_TAG: Record<StatKey, string> = { str: 'STR', int: 'INT', wis: 'WIS', agi: 'AGI', def: 'DEF' };
 
@@ -222,7 +248,21 @@ export const rollSchoolIncident = (char: Character, rnd: () => number = Math.ran
   const mate: SimpleStudent | undefined = mates.length > 0 ? mates[Math.floor(rnd() * mates.length)] : undefined;
   const mateName = mate?.name || '같은 반 학우';
   const teacher = teacherNameOf(char);
+  const castInfo: Record<SceneCast, { name: string; gender: 'male' | 'female' }> = {
+    mate: { name: mateName, gender: toSpriteGender(mate?.gender) },
+    teacher: { name: `${teacher} 선생님`, gender: toSpriteGender(sd.homeroomTeacher?.gender) },
+    senior: { name: '덩치 큰 선배', gender: 'male' },
+    other_student: { name: '옆 반 학생', gender: 'male' },
+  };
+  const fillScene = (s: string) => fill(s, mateName, teacher).replace(/\{player\}/g, char.name || '너');
+  const scene: CampusSceneScript = {
+    emoji: def.emoji,
+    tone: 'warning',
+    actors: def.scene.cast.map(k => ({ key: k, ...castInfo[k] })),
+    lines: def.scene.lines.map(l => ({ speaker: l.who, text: fillScene(l.text) })),
+  };
   return {
+    scene,
     defId: def.id,
     emoji: def.emoji,
     title: def.title,
@@ -233,6 +273,40 @@ export const rollSchoolIncident = (char: Character, rnd: () => number = Math.ran
       label: fill(o.label, mateName, teacher),
       tag: o.check ? `${STAT_TAG[o.check]} 판정` : o.failChance ? '들킬 수도 있음' : undefined,
     })),
+  };
+};
+
+/**
+ * 선택형 이벤트(ChoiceEvent — 훈련 중 부상, 전설의 졸업생 방문 등)를 학교 캔버스에서 보여 줄 연출.
+ * 관련 학우가 있으면 그 학우가, 없으면 담임이 걸어와 말을 걸고, 사건 설명은 내레이션으로 띄운다.
+ */
+export const buildChoiceEventScene = (
+  char: Character,
+  event: { title?: string; description?: string; options?: { callbackId?: string }[] }
+): CampusSceneScript => {
+  const sd = char.schoolData;
+  const ids = (event.options || []).map(o => o.callbackId).filter(Boolean);
+  const mate = sd?.classmates?.find(m => ids.includes(m.id));
+  const name = char.name || '너';
+  const sentences = String(event.description || event.title || '')
+    .split(/(?<=[.!?。])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+  const actor = mate
+    ? { key: 'mate', name: mate.name, gender: toSpriteGender(mate.gender) }
+    : { key: 'teacher', name: `${teacherNameOf(char)} 선생님`, gender: toSpriteGender(sd?.homeroomTeacher?.gender) };
+  const opener = mate
+    ? `${name}! 으윽… 잠깐만, 큰일이야…!`
+    : `${name}, 잠깐 이리 와 볼래요? 일이 생겼어요.`;
+  return {
+    emoji: '⚡',
+    tone: 'warning',
+    actors: [actor],
+    lines: [
+      { speaker: actor.key, text: opener },
+      ...sentences.map(s => ({ speaker: 'narrator', text: s })),
+    ],
   };
 };
 
