@@ -7811,7 +7811,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                               const lv = Math.max(1, e.level || 1);
                                               const isBossMob = Boolean((e as any).isBoss) || /\[BOSS\]|\[보스\]|\[신화\]/.test(e.name || '');
                                               const raw = (e as any).expReward || lv * (isBossMob ? 1800 : 180) * (isSpecialRealm ? 5 : 1);
-                                              // 초반(40레벨 전)엔 한 마리로 여러 레벨이 오르지 않게 상한
+                                              // 초반(100레벨 전)엔 한 마리로 여러 레벨이 오르지 않게 상한
                                               return acc + capEarlyMonsterExp(lv, Math.max(10, Math.round(raw)), isBossMob);
                                           }, 0)
                                         : 0;
