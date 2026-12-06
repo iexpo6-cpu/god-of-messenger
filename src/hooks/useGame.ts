@@ -61,7 +61,7 @@ import { useSaveLoadActions } from './game/useSaveLoadActions';
 
 
 
-interface Message {
+export interface Message {
   role: 'ai' | 'user';
   text: string;
 }
