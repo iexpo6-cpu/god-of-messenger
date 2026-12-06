@@ -5,11 +5,12 @@
  * - 갈림길(fork_choice): 대사 뒤 신계/마계 선택 → 확인 → 엘라의 반응 대사 + 길 목표.
  */
 import React from 'react';
-import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle, Crown, Swords } from 'lucide-react';
+import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle, Crown, Swords, Sparkles } from 'lucide-react';
 import { Character, GuideAct, GuidePath } from '../types';
 import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL, GUIDE_PATH_OBJECTIVES, GUIDE_PATH_LABEL, GuideObjective } from '../services/guideService';
 import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine, ELLA_SPEAKER, IMPERIAL_SPEAKER, DARK_CHOICE_DIALOGUE_ID } from '../services/guideScript';
 import { getImperialChoiceStatus } from '../services/guideEndingService';
+import { generateGuideFlavor, getCachedGuideFlavor, hasGuideAiKey } from '../services/guideFlavorService';
 
 interface Props {
   character: Character;
@@ -88,7 +89,36 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   const isDialogueMode = !!dialogueId;
 
   const dialogue = getGuideDialogue(selectedId, character) || unlocked[unlocked.length - 1];
+
+  // 6단계 AI 색입히기: 자동 팝업 대사에만 새로 만들고, 다시 보기에서는 이 세션에 만든 문장만 보여 준다
+  const [flavors, setFlavors] = React.useState<Record<string, string>>({});
+  const [flavorLoadingId, setFlavorLoadingId] = React.useState<string | null>(null);
+  const dialogueKey = dialogue?.id;
+  React.useEffect(() => {
+    if (!dialogue || flavors[dialogue.id]) return;
+    const cached = getCachedGuideFlavor(dialogue.id, character);
+    if (cached) {
+      setFlavors(f => ({ ...f, [dialogue.id]: cached }));
+      return;
+    }
+    if (!isDialogueMode || !hasGuideAiKey()) return;
+    let alive = true;
+    const id = dialogue.id;
+    setFlavorLoadingId(id);
+    generateGuideFlavor(dialogue, dialogue.lines.map(l => renderGuideLine(l, character)), character).then(text => {
+      if (!alive) return;
+      setFlavorLoadingId(cur => (cur === id ? null : cur));
+      if (text) setFlavors(f => ({ ...f, [id]: text }));
+    });
+    return () => {
+      alive = false;
+      setFlavorLoadingId(cur => (cur === id ? null : cur));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogueKey]);
+
   if (!dialogue) return null;
+  const flavor = flavors[dialogue.id];
   const lines = dialogue.lines.map(l => renderGuideLine(l, character));
   // 다시 보기 모드에서는 대사를 한꺼번에 보여 준다
   const showAll = !isDialogueMode;
@@ -188,6 +218,15 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             {lines.slice(0, showAll ? lines.length : lineIdx + 1).map((line, i) => (
               <p key={i} className="text-[13px] leading-relaxed text-slate-100 animate-in fade-in duration-300">{line}</p>
             ))}
+            {finished && flavor && (
+              <p className="text-[13px] leading-relaxed text-amber-100/90 italic animate-in fade-in duration-500 flex gap-1.5" title="AI가 지금의 당신에 맞춰 덧붙인 말">
+                <Sparkles size={12} className="shrink-0 mt-1 text-amber-400/70" />
+                <span>{flavor}</span>
+              </p>
+            )}
+            {finished && !flavor && flavorLoadingId === dialogue.id && (
+              <p className="text-[12px] text-slate-500 animate-pulse">…</p>
+            )}
             {!finished && (
               <div className="flex justify-end text-[10px] text-amber-400/80 animate-pulse">눌러서 계속 ▼</div>
             )}
