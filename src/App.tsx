@@ -71,7 +71,7 @@ import { filterDebuffsForCleanse } from './services/statusCleanseService';
 import { combatStateBridge } from './services/combatStateBridge';
 import { InitialAssetPreloader } from './components/InitialAssetPreloader';
 import { preloadCurrentLocationAssets } from './services/imagePreloadService';
-import { Send, Menu, X,MessageSquare, Save, User as UserIcon,LogOut, Calendar, Home,ShieldAlert, Library,FastForward, Clock,Flag, Sword, Grid, Map as MapIcon, Building2, ScrollText, Users2, Trash2, Radio, Skull, Users, MapPin, Eye, Sparkles, Settings, Flame, Mail, Target, Newspaper, Sun, Star } from 'lucide-react';
+import { Send, Menu, X,MessageSquare, Save, User as UserIcon,LogOut, Calendar, Home,ShieldAlert, Library,FastForward, Clock,Flag, Sword, Grid, Map as MapIcon, Building2, ScrollText, Users2, Trash2, Radio, Skull, Users, MapPin, Eye, Sparkles, Settings, Flame, Mail, Target, Newspaper, Sun, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DANGER_REPUTATION_MULT,MERCENARY_RANK_THRESHOLD } from './mercenaryRankUp';
 import { applyBaseDefenseFailure } from './services/baseDefenseService';
 import { generateEscortAmbushEnemies } from './services/escortAmbushService';
@@ -186,6 +186,13 @@ const App: React.FC = () => {
   useEffect(() => {
       try { localStorage.setItem('shinryoku_header_shortcuts_open', isMobileHeaderCollapsed ? '0' : '1'); } catch { /* ignore */ }
   }, [isMobileHeaderCollapsed]);
+  // 오른쪽 위 ★·기능·메뉴 버튼 묶음 자체를 접어 작은 탭 하나로 (맵을 넓게 보기)
+  const [isTopButtonsCollapsed, setIsTopButtonsCollapsed] = useState<boolean>(() => {
+      try { return localStorage.getItem('shinryoku_top_buttons_collapsed') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+      try { localStorage.setItem('shinryoku_top_buttons_collapsed', isTopButtonsCollapsed ? '1' : '0'); } catch { /* ignore */ }
+  }, [isTopButtonsCollapsed]);
   const [activeSuddenEvent, setActiveSuddenEvent] = useState<SuddenEventData | null>(null);
   const [isCondolenceModalOpen, setIsCondolenceModalOpen] = useState(false);
   const [isTutorialGuideOpen, setIsTutorialGuideOpen] = useState(false);
@@ -7437,6 +7444,24 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                             <div className="absolute top-3 right-2 sm:top-4 sm:right-4 z-[130] flex flex-col items-end gap-1.5 sm:gap-2">
                                 {/* Top Row: 즐찾 토글 & 기능 & 메뉴 버튼 (한 줄) */}
                                 <div className="flex items-center gap-1.5 sm:gap-2 relative z-[140]">
+                                    {/* 버튼 묶음 접기/펼치기 탭 */}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsTopButtonsCollapsed(v => !v);
+                                            setIsMobileFunctionsOpen(false);
+                                            setIsTopMenuOpen(false);
+                                        }}
+                                        className={`relative h-10 sm:h-11 border rounded-xl flex items-center justify-center shadow-lg transition-all active:scale-95 cursor-pointer select-none bg-slate-900/90 border-slate-700 text-slate-300 hover:border-amber-500 hover:text-amber-400 ${isTopButtonsCollapsed ? 'w-9 sm:w-10' : 'w-6 sm:w-7'}`}
+                                        title={isTopButtonsCollapsed ? '기능·메뉴 버튼 펼치기' : '기능·메뉴 버튼 접기'}
+                                        aria-expanded={!isTopButtonsCollapsed}
+                                    >
+                                        {isTopButtonsCollapsed ? <ChevronLeft size={18} /> : <ChevronRight size={14} />}
+                                        {isTopButtonsCollapsed && unreadMailCount > 0 && (
+                                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-600 border border-slate-950" />
+                                        )}
+                                    </button>
+                                    {!isTopButtonsCollapsed && (<>
                                     {/* 0. 즐겨찾기 바로가기 펼치기/접기 */}
                                     <button
                                         type="button"
@@ -7725,10 +7750,11 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                                         </>
                                     )}
                                 </div>
+                                    </>)}
                             </div>
 
                             {/* Bottom Row (메뉴 버튼 하단): 바로가기 바 (Header Shortcuts) */}
-                            <div className={isMobileHeaderCollapsed ? 'hidden' : 'block'}>
+                            <div className={isMobileHeaderCollapsed || isTopButtonsCollapsed ? 'hidden' : 'block'}>
                                 <HeaderShortcuts 
                                     unreadMailCount={unreadMailCount} 
                                     unclaimedSettlementCount={unclaimedSettlementCount}
