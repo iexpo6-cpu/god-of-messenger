@@ -5994,8 +5994,11 @@ export const getRequiredExp = (lvl: number) => {
 export const capEarlyMonsterExp = (monsterLevel: number, exp: number, isBoss = false): number => {
     const lv = Math.max(1, Math.floor(monsterLevel || 1));
     if (lv >= 100) return exp;
-    const killsPerLevel = lv <= 10 ? 5 : 5 - ((lv - 10) / 90) * 2.2;
-    const cap = Math.round((getRequiredExp(lv) / killsPerLevel) * (isBoss ? 5 : 1));
+    const t = lv <= 10 ? 0 : (lv - 10) / 90;
+    const killsPerLevel = 5 - t * 2.2;
+    // 보스: 10레벨까지 1마리 ≈ 1레벨, 99레벨엔 1마리 ≈ 3.6레벨로 늘려 100레벨 원래 보상(레벨×1800 ÷ 필요치 500×레벨)과 이어지게
+    const bossMult = 5 + t * 5.08;
+    const cap = Math.round((getRequiredExp(lv) / killsPerLevel) * (isBoss ? bossMult : 1));
     return Math.min(exp, Math.max(10, cap));
 };
 
