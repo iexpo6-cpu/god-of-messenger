@@ -33,7 +33,27 @@ export interface RelationVoice {
     npcRef: string;
     /** 학교·동아리 사이일 때 상대가 선배/후배/동기인지 */
     seniority?: 'senior' | 'junior' | 'peer';
+    /** 친해진 나이 차 있는 사이: 상대가 동생(younger)인지 형·누나(older)인지 */
+    kin?: 'younger' | 'older';
+    /** 친한 동생이 플레이어를 부르는 말 (형/누나/오빠/언니) */
+    myTitle?: string;
+    /** 플레이어가 친한 형·누나를 부르는 말 (형/누나/오빠/언니) */
+    npcTitle?: string;
 }
+
+const normGender = (g?: string): 'M' | 'F' | 'U' => {
+    const v = String(g || '').toLowerCase();
+    if (['남성', '남자', 'male', 'man', 'm'].includes(v)) return 'M';
+    if (['여성', '여자', 'female', 'woman', 'f'].includes(v)) return 'F';
+    return 'U';
+};
+
+/** 동생(speaker)이 손위(elder)를 부르는 말 */
+const elderTitle = (speaker: 'M' | 'F', elder: 'M' | 'F') =>
+    speaker === 'M' ? (elder === 'M' ? '형' : '누나') : elder === 'M' ? '오빠' : '언니';
+
+/** 친해지면 형·누나·오빠·언니로 부르는 기준 */
+const KIN_AFFECTION = 60;
 
 /** 나이(출생 연도 우선)로 상대가 나보다 몇 살 많은지 */
 const yearsOlder = (char: Character, npc: any): number => {
@@ -54,6 +74,9 @@ const hasBatchim = (word: string) => {
 export const casualCall = (name: string) => `${name}${hasBatchim(name) ? '아' : '야'}`;
 
 /** 이름 + '이랑/랑' */
+/** 이름 + '이/가' */
+export const subj = (name: string) => `${name}${hasBatchim(name) ? '이' : '가'}`;
+
 export const withRang = (name: string) => `${name}${hasBatchim(name) ? '이랑' : '랑'}`;
 
 const pick = <T,>(arr: T[], seed?: string): T => {
@@ -116,8 +139,28 @@ export const getRelationVoice = (char: Character, npc: any): RelationVoice => {
         acquaintance: '아는 사이',
     };
 
+    // 친해지면 나이 차에 따라 형·누나·오빠·언니 / 동생 사이로 (반말)
+    let kin: RelationVoice['kin'];
+    let myTitle: string | undefined;
+    let npcTitle: string | undefined;
+    const pg = normGender(char.gender);
+    const ng = normGender(npc?.gender);
+    const kinContexts: RelationContext[] = ['school', 'club', 'companion', 'acquaintance', 'merc', 'lover'];
+    if (kinContexts.includes(context) && aff >= KIN_AFFECTION && pg !== 'U' && ng !== 'U' && Math.abs(ageGap) >= 1 && Math.abs(ageGap) < 20) {
+        if (ageGap < 0) {
+            kin = 'younger';
+            myTitle = elderTitle(ng, pg);
+        } else {
+            kin = 'older';
+            npcTitle = elderTitle(pg, ng);
+        }
+        speech = 'casual';
+    }
+
     const call =
-        context === 'spouse'
+        kin === 'younger'
+            ? myTitle!
+            : context === 'spouse'
             ? pick(['여보', '당신'], id)
             : context === 'temple'
             ? '사자님'
@@ -134,8 +177,19 @@ export const getRelationVoice = (char: Character, npc: any): RelationVoice => {
         const head = context === 'school' ? '학교' : '동아리';
         relLabel = seniority === 'senior' ? `${head} 선배` : seniority === 'junior' ? `${head} 후배` : context === 'school' ? '학교 동기' : '동아리 동기';
     }
+    if (kin && context !== 'lover') relLabel = `${relLabel} · ${kin === 'younger' ? '친한 동생' : `친한 ${npcTitle}`}`;
 
-    return { context, speech, label: relLabel, call, seniority, npcRef: speech === 'casual' ? npc?.name || '' : `${npc?.name || ''}님` };
+    return {
+        context,
+        speech,
+        label: relLabel,
+        call,
+        seniority,
+        kin,
+        myTitle,
+        npcTitle,
+        npcRef: speech === 'casual' ? npc?.name || '' : `${npc?.name || ''}님`,
+    };
 };
 
 /** 말투별로 문장을 고른다 */
@@ -146,6 +200,41 @@ export const bySpeech = (v: RelationVoice, lines: { casual: string; polite: stri
 const byRank = (v: RelationVoice, lines: { peer: string; senior: string; junior: string }) =>
     lines[v.seniority || 'peer'];
 
+/** 친한 형·누나·오빠·언니 / 동생 사이 전용 대사 */
+const isKin = (v: RelationVoice) => Boolean(v.kin) && v.context !== 'lover';
+const kinPlace = (v: RelationVoice) =>
+    v.context === 'school' ? '학교' : v.context === 'club' ? '동아리' : v.context === 'merc' ? '길드' : v.context === 'companion' ? '기지' : '';
+
+const kinLines = (char: Character, npc: any, v: RelationVoice) => {
+    const p = char.name;
+    const n = npc?.name || '';
+    const place = kinPlace(v);
+    if (v.kin === 'younger') {
+        const t = v.myTitle!;
+        return {
+            greeting: pick([`${t}! 여기서 다 보네? 나 보고 싶어서 온 거지?`, `헐, ${t}! 마침 밥 사 달라고 연락하려던 참이었는데!`, `${t}~! 멀리서도 딱 알아봤어. 어디 가?`]),
+            talk: pick([
+                `${t}, 요즘 바쁘다고 연락도 안 하고. 서운하다?`,
+                `${place ? `${place}에서` : '요즘'} ${t} 얘기 많이 나와. 나 괜히 어깨 으쓱하잖아.`,
+                `${subj(t)} 해 준 말 덕분에 요즘 힘내고 있어. 고마워, 진짜로.`,
+            ]),
+            base: pick([`${t}! 오늘도 고생했지? 나 오늘 일 진짜 열심히 했다, 칭찬해 줘.`, `${t}, 이따 끝나고 같이 야식 먹자. ${subj(t)} 쏘는 걸로!`], npc?.id),
+        };
+    }
+    const t = v.npcTitle!;
+    const me = t; // 상대가 자기를 부르는 말 (형/누나/오빠/언니)
+    const c = casualCall(p);
+    return {
+        greeting: pick([`어이, ${c}! ${me} 보고 그냥 지나가려고 했지?`, `${c}! 여기서 보네. 밥은 잘 챙겨 먹고 다니냐?`, `우리 ${p} 아니야? 얼굴 좋아졌네!`]),
+        talk: pick([
+            `힘든 일 있으면 ${me}한테 말해. 혼자 끙끙대지 말고.`,
+            `${place ? `${place} 사람들이` : '다들'} 너 칭찬하더라. ${subj(me)} 다 뿌듯하다.`,
+            `다음에 ${subj(me)} 맛있는 거 사 줄게. 시간 비워 둬, ${c}.`,
+        ]),
+        base: pick([`${c}, 오늘도 무리했지? ${subj(me)} 대신 할 테니까 좀 쉬어.`, `왔냐, ${c}. 기지 일은 ${me}만 믿어.`], npc?.id),
+    };
+};
+
 // ───────────── 거리에서의 우연한 만남 ─────────────
 
 /** 마주쳤을 때 상대의 첫마디 */
@@ -153,6 +242,7 @@ export const encounterGreeting = (char: Character, npc: any, v: RelationVoice): 
     const p = char.name;
     const c = v.call;
     const inSchool = Boolean(char.schoolData && !char.schoolData.isGraduated);
+    if (isKin(v)) return kinLines(char, npc, v).greeting;
     switch (v.context) {
         case 'spouse':
             return pick([`${c}! 장 보러 나왔다가 딱 마주쳤네. 같이 들어갈래?`, `어? ${c}, 오늘 일찍 끝났어? 이렇게 밖에서 보니까 또 설렌다.`]);
@@ -210,6 +300,11 @@ export const encounterGreeting = (char: Character, npc: any, v: RelationVoice): 
 /** 플레이어의 대답 */
 export const encounterPlayerReply = (npc: any, v: RelationVoice): string => {
     const n = npc?.name || '';
+    if (isKin(v)) {
+        return v.kin === 'younger'
+            ? pick([`어, ${casualCall(n)}! 너 또 놀러 다니지?`, `${casualCall(n)}, 잘 만났다. 밥은 먹었냐?`])
+            : pick([`${v.npcTitle}! 진짜 오랜만이다.`, `헉, ${v.npcTitle}! 반가워. 어디 가는 길이야?`]);
+    }
     switch (v.context) {
         case 'spouse':
             return '응, 같이 가자. 짐 이리 줘.';
@@ -245,6 +340,7 @@ export const encounterPlayerReply = (npc: any, v: RelationVoice): string => {
 export const encounterTalkLine = (char: Character, npc: any, v: RelationVoice): string => {
     const p = char.name;
     const c = v.call;
+    if (isKin(v)) return kinLines(char, npc, v).talk;
     switch (v.context) {
         case 'spouse':
             return pick([`오늘 저녁은 내가 할게. ${c} 좋아하는 걸로.`, `밖에서 만나니까 연애할 때 생각난다, ${c}.`]);
@@ -287,6 +383,7 @@ export const encounterTalkLine = (char: Character, npc: any, v: RelationVoice): 
 export const baseGreetReply = (char: Character, npc: any, v: RelationVoice): string => {
     const p = char.name;
     const c = v.call;
+    if (isKin(v)) return kinLines(char, npc, v).base;
     switch (v.context) {
         case 'spouse':
             return `${c}, 오늘도 무사히 돌아와 줘서 고마워. 당신이랑 함께하는 이 기지가 제일 따뜻한 집이야.`;

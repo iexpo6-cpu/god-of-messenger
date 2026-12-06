@@ -509,7 +509,12 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
         () => {
             const voice = getRelationVoice(character, liveComp);
             // 학교·동아리 후배는 '○○ 선배님'이라고 부른다
-            const callName = voice.seniority === 'junior' ? `${character.name || '플레이어'} 선배` : character.name || '플레이어';
+            // 친한 동생은 '형/누나/오빠/언니'라고 부른다
+            const callName = voice.kin === 'younger' && voice.myTitle
+                ? voice.myTitle
+                : voice.seniority === 'junior'
+                    ? `${character.name || '플레이어'} 선배`
+                    : character.name || '플레이어';
             return getQuickChatOptions(liveComp, callName, relationKind, isSameGender, voice, character);
         },
         [liveComp, character, relationKind, isSameGender]
