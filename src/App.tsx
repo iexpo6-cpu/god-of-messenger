@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } fr
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
 import { useUiPreferences } from './hooks/app/useUiPreferences';
+import { useAuthUser } from './hooks/app/useAuthUser';
 import { GameProvider } from './context/GameContext';
 import { Character, Companion, Skill, BondSkill, SkillType, BattleRole, DivineDiplomacyStatus, DiplomaticStatus, ClassTier,SimpleStudent, Item, ItemRarity, Stats, WeaponType, CapturedMonster, Location, Enemy, CombatState, MercenaryRank, Quest, JobType, MilitaryRank, RelationType, InterviewData, CombatStyle, TrainerBranch, BaseDefenseReportData } from './types';
 import { FACILITIES_INFO, ENHANCEMENT_CAPS,START_DATE, SELL_PRICES, BASE_LEVEL_CONFIG, INITIAL_BASE, ENHANCEMENT_CONFIG, MAX_STORAGE_SIZE, MAX_PARTY_SIZE, BASE_RESIDENT_LIMIT, FACILITY_UPGRADE_CONFIG, WORLD_GEOGRAPHY, MERCENARY_RANK_SCORE, TEMPLE_MESSENGER_MAP, BASE_MONSTERS, BASE_UPGRADE_COSTS, FACILITY_CONSTRUCTION_COSTS, BASE_GRID_EXPANSION_COSTS, COMBAT_STYLE_CONFIG } from './constants';
@@ -199,8 +200,6 @@ const App: React.FC = () => {
   const [isCondolenceModalOpen, setIsCondolenceModalOpen] = useState(false);
   const [isTutorialGuideOpen, setIsTutorialGuideOpen] = useState(false);
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
   
   // 전역 UI 테마 및 전투 속도 설정 상태 (hooks/app/useUiPreferences.ts)
   const { uiTheme, setUiTheme, combatSpeed, setCombatSpeed, defaultPlayerAuto, setDefaultPlayerAuto, defaultCompanionAuto, setDefaultCompanionAuto, disableSkillEffects, setDisableSkillEffects, disableBackdropBlur, setDisableBackdropBlur, disableScreenShake, setDisableScreenShake, disableCommonCompanionInteraction, setDisableCommonCompanionInteraction, handleCombatSpeedChange, handleDefaultPlayerAutoChange, handleDefaultCompanionAutoChange, handleDisableSkillEffectsChange, handleDisableBackdropBlurChange, handleDisableScreenShakeChange, handleDisableCommonCompanionInteractionChange } = useUiPreferences(setCharacter);
@@ -379,13 +378,8 @@ const App: React.FC = () => {
     handleBattleTrigger(generateImperialBattleEnemies(), IMPERIAL_BATTLE_TYPE, '임페리얼 결전', '임페리얼', '임페리얼 제국');
   };
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setIsAuthLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  // 구글 로그인 상태 구독 (hooks/app/useAuthUser.ts)
+  const { currentUser, isAuthLoading } = useAuthUser();
   const [isProfessionMasteryOpen, setIsProfessionMasteryOpen] = useState(false);
   const [isChefMasteryOpen, setIsChefMasteryOpen] = useState(false);
   const [isBreederMasteryOpen, setIsBreederMasteryOpen] = useState(false);
