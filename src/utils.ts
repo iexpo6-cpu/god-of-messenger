@@ -5985,7 +5985,20 @@ export const getRequiredExp = (lvl: number) => {
     return lvl * 20000;
 };
 
-export const migrateCompanion = (comp: any, baseLevel?: number, playerAgeStr?: string, currentYear?: number): Companion => {
+/**
+ * 초반 몬스터 경험치 상한.
+ * 레벨 10까지는 같은 레벨 몬스터 약 5마리(보스는 1마리)를 잡아야 1레벨이 오르도록 묶고,
+ * 레벨 40까지 점점 풀어 준다. 40레벨부터는 원래 보상 그대로.
+ */
+export const capEarlyMonsterExp = (monsterLevel: number, exp: number, isBoss = false): number => {
+    const lv = Math.max(1, Math.floor(monsterLevel || 1));
+    if (lv >= 40) return exp;
+    const killsPerLevel = lv <= 10 ? 5 : 5 - ((lv - 10) / 30) * 3.9;
+    const cap = Math.round((getRequiredExp(lv) / killsPerLevel) * (isBoss ? 5 : 1));
+    return Math.min(exp, Math.max(10, cap));
+};
+
+export const migrateCompanion =(comp: any, baseLevel?: number, playerAgeStr?: string, currentYear?: number): Companion => {
     let level = comp.level || 1;
     if (baseLevel && (level === 1 || !comp.level)) level = Math.max(1, Math.floor(Math.random() * baseLevel) + 1);
     
