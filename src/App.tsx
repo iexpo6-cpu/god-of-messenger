@@ -22,6 +22,7 @@ import QuestTracker from './components/QuestTracker';
 import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
+import { recordSchoolActivity } from './services/schoolMonthlyTaskService';
 import {
   applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE,
   applyLoyalEnding, LOYAL_STAT_BONUS, applyBetrayalEnding, generateImperialBattleEnemies, getImperialChoiceStatus, IMPERIAL_BATTLE_TYPE
@@ -1651,8 +1652,15 @@ const App: React.FC = () => {
               }
           }
           
-          newChar.pendingSchoolQuest = undefined;
-          const leveledChar = processImmediateLevelUp(newChar, (m) => setResultModalData(m));
+          // 학교 친선 대련 승리 → 이번 달 과제 반영 (교관 시범 임무는 제외)
+          let sparChar: Character = newChar;
+          if (isVictory && !newChar.pendingSchoolQuest && newChar.schoolData) {
+              const sparRes = recordSchoolActivity(newChar, { kind: 'spar_win' });
+              sparChar = sparRes.character;
+              sparRes.logs.forEach(l => addToLog(l));
+          }
+          sparChar.pendingSchoolQuest = undefined;
+          const leveledChar = processImmediateLevelUp(sparChar, (m) => setResultModalData(m));
           setCharacter(leveledChar);
           setCombatState(prev => ({ ...prev, type: undefined }));
       }

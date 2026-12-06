@@ -1742,6 +1742,27 @@ export interface SchoolData {
     currentTournament?: TournamentState;
     tournamentHistory?: TournamentHistory;
       lastScholarshipDate?: string; // [NEW] 장학금 수령 기록 (YYYY-MM)
+    monthlyTasks?: SchoolMonthlyTasks; // 담임이 내 주는 이번 달 과제
+    lastIncidentDate?: string; // 마지막 교내 돌발 사건 날짜 (YYYY-MM-DD)
+}
+
+export type SchoolTaskKind = 'class' | 'class_subject' | 'book' | 'bond' | 'spar_win' | 'incident';
+
+export interface SchoolMonthlyTask {
+    id: string;
+    kind: SchoolTaskKind;
+    /** class_subject 전용: 과목 키 (Combat, Magic, …) */
+    subject?: string;
+    title: string;
+    target: number;
+    progress: number;
+}
+
+export interface SchoolMonthlyTasks {
+    /** YYYY-MM */
+    month: string;
+    tasks: SchoolMonthlyTask[];
+    bonusClaimed?: boolean;
 }
 
 // [NEW] 인터뷰 관련 타입

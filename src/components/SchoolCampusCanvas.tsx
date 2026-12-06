@@ -13,6 +13,8 @@ import { processTimeSkip } from '../services/timeEngine';
 import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import { chatWithStudent } from '../services/geminiService';
+import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
+import { getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
 import {
     getBuildingSpriteUrl,
     getCachedCityAssetImage,
@@ -399,6 +401,27 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         pendingAmbush?: any;
     } | null>(null);
     const [campusToast, setCampusToast] = useState<string | null>(null);
+    // 이번 달 과제 · 교내 돌발 사건
+    const [showMonthlyTasks, setShowMonthlyTasks] = useState(false);
+    const [pendingIncident, setPendingIncident] = useState<SchoolIncident | null>(null);
+    const [incidentResult, setIncidentResult] = useState<SchoolIncidentResult | null>(null);
+    const monthlyTasks = useMemo(() => getMonthlyTasks(character), [character]);
+    /** 학교 활동을 이번 달 과제에 반영하고, 활동 뒤 돌발 사건을 굴린다 */
+    const applySchoolActivity = (c: Character, activity: SchoolActivity) => {
+        const res = recordSchoolActivity(c, activity);
+        if (res.logs.length > 0) {
+            const last = res.logs[res.logs.length - 1];
+            window.setTimeout(() => {
+                setCampusToast(last);
+                window.setTimeout(() => setCampusToast(null), 3200);
+            }, 600);
+        }
+        if (activity.kind !== 'incident') {
+            const inc = rollSchoolIncident(res.character);
+            if (inc) setPendingIncident(inc);
+        }
+        return { char: res.character, suffix: res.logs.length > 0 ? `\n${res.logs.join('\n')}` : '' };
+    };
     // 안내 문구는 제목 막대에 늘 두지 않고, 장소가 바뀔 때만 맵 위에 잠깐 띄운다
     const schoolHint = activeRoom
         ? '실내 담당 NPC에게 말을 걸어 학사 기능을 이용하세요 (Space).'
@@ -2449,7 +2472,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     return (
         <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[46px] sm:pt-[50px]">
             {/* 학교 제목 막대 — 한 줄: [나가기] 제목 [학교 선택] */}
-            <div className="px-3 py-1.5 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center gap-2 shrink-0 z-20 min-w-0">
+            <div className="relative px-3 py-1.5 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center gap-2 shrink-0 z-30 min-w-0">
                 <button
                     onClick={activeRoom ? exitRoomToCampus : activeSchoolTier ? exitCampusToPlaza : onExitToCity}
                     className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 cursor-pointer"
@@ -2471,13 +2494,27 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         📢 교관 임무
                     </span>
                 )}
+                <div className="ml-auto flex items-center gap-1.5 shrink-0">
+                {monthlyTasks && (
+                    <button
+                        onClick={() => setShowMonthlyTasks(v => !v)}
+                        className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer whitespace-nowrap ${
+                            monthlyTasks.tasks.every(t => t.progress >= t.target)
+                                ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300'
+                                : 'bg-slate-800 border-slate-700 text-amber-200 hover:border-amber-500'
+                        }`}
+                        title="담임이 내 준 이번 달 과제"
+                    >
+                        📋 과제 {monthlyTasks.tasks.filter(t => t.progress >= t.target).length}/{monthlyTasks.tasks.length}
+                    </button>
+                )}
                 {!activeRoom && (
                     <select
                         value={activeSchoolTier || ''}
                         onChange={e => {
                             if (e.target.value) enterSchoolCampus(e.target.value as SchoolTier);
                         }}
-                        className="ml-auto shrink-0 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer focus:outline-none focus:border-cyan-500"
+                        className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer focus:outline-none focus:border-cyan-500"
                         title="학교 선택"
                     >
                         {!activeSchoolTier && <option value="">학교 선택</option>}
@@ -2485,6 +2522,36 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         <option value="Middle">중급 학교</option>
                         <option value="High">고급 학교</option>
                     </select>
+                )}
+                </div>
+                {showMonthlyTasks && monthlyTasks && (
+                    <div className="absolute right-3 md:right-[215px] top-full mt-1 w-72 max-w-[calc(100vw-24px)] bg-slate-950/95 border border-amber-600/50 rounded-xl shadow-2xl p-3 z-40 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-black text-amber-300">
+                                📋 {parseInt(monthlyTasks.month.split('-')[1] || '1', 10)}월 과제
+                                {character.schoolData?.homeroomTeacher?.name ? <span className="text-slate-400 font-bold"> · {character.schoolData.homeroomTeacher.name} 선생님</span> : null}
+                            </span>
+                            <button onClick={() => setShowMonthlyTasks(false)} className="text-slate-400 hover:text-white cursor-pointer"><X size={14} /></button>
+                        </div>
+                        {monthlyTasks.tasks.map(t => {
+                            const done = t.progress >= t.target;
+                            return (
+                                <div key={t.id} className={`p-2 rounded-lg border ${done ? 'bg-emerald-950/40 border-emerald-700/50' : 'bg-slate-900 border-slate-800'}`}>
+                                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                        <span className={done ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}>{done ? '✅ ' : ''}{t.title}</span>
+                                        <span className={done ? 'text-emerald-400' : 'text-amber-300'}>{Math.min(t.progress, t.target)}/{t.target}</span>
+                                    </div>
+                                    <div className="mt-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div className={`h-full ${done ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: `${Math.min(100, (t.progress / t.target) * 100)}%` }} />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                        <p className="text-[10px] text-slate-400 leading-relaxed">
+                            과제 하나마다 골드·평판·담임 호감도, 3개를 모두 마치면 보너스를 받습니다. 다음 달이 되면 새 과제가 나옵니다.
+                            {monthlyTasks.bonusClaimed ? ' (이번 달 보너스 수령 완료)' : ''}
+                        </p>
+                    </div>
                 )}
             </div>
 
@@ -2769,7 +2836,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         [npcId]: curDate
                                                     };
                                                 }
-                                                onUpdateCharacter(newChar, `[학원 교류] ${activeDialogue.name}(${activeDialogue.role})와(과) 교류했습니다. (호감도 ${finalAff})`);
+                                                const bondTask = applySchoolActivity(newChar, { kind: 'bond' });
+                                                onUpdateCharacter(bondTask.char, `[학원 교류] ${activeDialogue.name}(${activeDialogue.role})와(과) 교류했습니다. (호감도 ${finalAff})${bondTask.suffix}`);
                                                 setCampusToast(`${activeDialogue.name}와(과) 교류 완료! (호감도 ${finalAff})`);
                                                 setTimeout(() => setCampusToast(null), 2800);
                                             }}
@@ -3220,7 +3288,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 }
                                                 const libEvents = parseSchooltimeLogsToVisualEvents(timeRes.systemLogs || []);
                                                 const libGain = `CTRL +${bookSnap.ctrlGain}, ${bookSnap.statKey.toUpperCase()} +${bookSnap.statGain}, EXP +${bookSnap.expGain}, HP/MP 회복${forbiddenWarnMsg}`;
-                                                onUpdateCharacter(updatedLibChar, `[도서관] '${bookSnap.title}' 정독 (${bookSnap.daysElapsed || 3}일 경과)! (${libGain})`);
+                                                const libTask = applySchoolActivity(updatedLibChar, { kind: 'book' });
+                                                onUpdateCharacter(libTask.char, `[도서관] '${bookSnap.title}' 정독 (${bookSnap.daysElapsed || 3}일 경과)! (${libGain})${libTask.suffix}`);
                                                 setActivityProgress(null);
                                                 if (libEvents.length > 0) {
                                                     setActivityEventReport({
@@ -3446,7 +3515,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                             } else {
                                                 clearInterval(iv);
                                                 activeCutsceneRef.current = null;
-                                                onUpdateCharacter(newChar, `[학교 생활] ${subjSnap.title} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}`);
+                                                const classTask = applySchoolActivity(newChar, { kind: 'class', subject: subjSnap.type });
+                                                onUpdateCharacter(classTask.char, `[학교 생활] ${subjSnap.title} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}${classTask.suffix}`);
                                                 setActivityProgress(null);
                                                 setActivityEventReport({
                                                     title: `🏫 ${subjSnap.title} 수업 완료`,
@@ -3567,6 +3637,75 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     {activityEventReport.pendingChoice ? '⚡ 돌발 선택 이벤트 진행' : '확인'}
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* 교내 돌발 사건 — 활동 결과 창·대화창이 닫힌 뒤에 뜬다 */}
+                {pendingIncident && !activityProgress && !activityEventReport && !activeDialogue && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                        <div className="bg-slate-900 border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
+                            <div className="flex items-center gap-2">
+                                <span className="text-2xl">{pendingIncident.emoji}</span>
+                                <div>
+                                    <div className="text-[10px] font-black text-amber-400">⚡ 교내 돌발 사건</div>
+                                    <h3 className="text-base font-black text-amber-200">{pendingIncident.title}</h3>
+                                </div>
+                            </div>
+                            {!incidentResult ? (
+                                <>
+                                    <p className="text-xs text-slate-200 leading-relaxed">{pendingIncident.text}</p>
+                                    <div className="space-y-1.5">
+                                        {pendingIncident.options.map((opt, idx) => {
+                                            const statKey = opt.tag?.match(/^(STR|INT|WIS|AGI|DEF) 판정$/)?.[1]?.toLowerCase();
+                                            const chance = statKey ? Math.round(getIncidentCheckChance(character, statKey as any) * 100) : null;
+                                            return (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => {
+                                                        const res = resolveSchoolIncident(character, pendingIncident, idx);
+                                                        const msg = `[교내 사건] ${pendingIncident.title} — ${res.resultText}${res.effectText ? ` (${res.effectText})` : ''}${res.taskLogs.length > 0 ? `\n${res.taskLogs.join('\n')}` : ''}`;
+                                                        onUpdateCharacter(res.character, msg);
+                                                        setIncidentResult(res);
+                                                    }}
+                                                    className="w-full text-left px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-500 text-xs font-bold text-slate-100 cursor-pointer flex items-center justify-between gap-2"
+                                                >
+                                                    <span>{opt.label}</span>
+                                                    {opt.tag && (
+                                                        <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-black/40 text-amber-300">
+                                                            {opt.tag}{chance !== null ? ` ${chance}%` : ''}
+                                                        </span>
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="text-xs text-slate-200 leading-relaxed">{incidentResult.resultText}</p>
+                                    {incidentResult.effectText && (
+                                        <div className={`px-3 py-2 rounded-xl border text-xs font-bold ${
+                                            incidentResult.tone === 'negative'
+                                                ? 'bg-rose-950/50 border-rose-500/40 text-rose-200'
+                                                : incidentResult.tone === 'positive'
+                                                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                                                    : 'bg-slate-950/70 border-slate-700 text-slate-200'
+                                        }`}>
+                                            {incidentResult.effectText}
+                                        </div>
+                                    )}
+                                    {incidentResult.taskLogs.map((l, i) => (
+                                        <div key={i} className="text-[11px] font-bold text-amber-300">{l}</div>
+                                    ))}
+                                    <button
+                                        onClick={() => { setIncidentResult(null); setPendingIncident(null); }}
+                                        className="w-full py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-black cursor-pointer"
+                                    >
+                                        확인
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>
                 )}
