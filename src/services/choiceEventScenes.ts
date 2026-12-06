@@ -43,9 +43,82 @@ const DEFAULT_ROLE: RoleNpc = { emoji: '⚡', name: '전령', gender: 'male', op
 
 const roleOf = (id: string): RoleNpc => ROLE_BY_PREFIX.find(r => r.test.test(id))?.role || DEFAULT_ROLE;
 
+/**
+ * 이벤트별 세부 연출.
+ * - name: 인물이 없을 때 대신 오는 NPC 이름 (callbackId 정보로 만들 수 있음)
+ * - mode: 'quote'(기본: 따옴표=대사, 나머지=내레이션) / 'speech'(설명 전체가 NPC의 말) / 'narrate'(따옴표도 내레이션)
+ * - opener: 대사가 없을 때 NPC의 첫마디, personOpener: 동료·학우가 올 때의 첫마디
+ */
+interface SceneOverride {
+    test: RegExp;
+    name?: (info: CbInfo) => string | undefined;
+    gender?: 'male' | 'female';
+    mode?: 'quote' | 'speech' | 'narrate';
+    opener?: string;
+    personOpener?: string;
+    /** 두 번째 인물이 대사가 없을 때 마지막에 하는 말 */
+    secondLine?: string;
+    /** 인물을 찾아도 NPC가 오게 (예: 이름이 다른 단체명 속에만 나올 때) */
+    npcOnly?: boolean;
+}
+interface CbInfo {
+    raw: string[];
+    json: Record<string, any>[];
+}
+const firstJson = (i: CbInfo, k: string) => i.json.map(j => j?.[k]).find(v => typeof v === 'string' && v) as string | undefined;
+const firstRaw = (i: CbInfo) => i.raw.find(r => r && !r.startsWith('{') && !['none', 'decline'].includes(r));
+
+const OVERRIDES: SceneOverride[] = [
+    { test: /^slayer_cult_/, name: i => `${firstRaw(i) || ''} 광신도 대표`.trim(), gender: 'male', opener: '위대하신 {p}님! 저희는 이제 오직 당신만을 섬기겠나이다!' },
+    { test: /^divine_dispute_/, name: i => `${firstRaw(i) || '타 신전'}의 사자`, gender: 'male' },
+    { test: /^sacred_festival_/, name: i => `${firstRaw(i) || ''} 왕실 사절`.trim(), gender: 'female', opener: '{p}님! 국왕 폐하께서 축제 연회에 모시라 하셨습니다!' },
+    { test: /^divine_diplomatic_dilemma_/, name: i => `${firstJson(i, 'nation') || firstRaw(i) || ''} 사절`.trim(), gender: 'male', mode: 'narrate', opener: '사자님! 부디… 부디 저희 나라를 구해 주십시오!' },
+    { test: /^divine_pilgrimage_/, name: () => '성전 신관', gender: 'female', opener: '{p}님, 큰일입니다! 순례객들이 성전으로 끝도 없이 몰려오고 있어요!' },
+    { test: /^divine_heresy_/, name: () => '성전 신관', gender: 'female', opener: '{p}님… 요즘 음지에서 불온한 소문이 돌고 있습니다.' },
+    { test: /^merc_revolt_/, name: () => '용병단원', gender: 'male' },
+    { test: /^merc_mentoring_/, name: i => firstRaw(i) || '신입 용병', gender: 'male', opener: '서, 선배님! 저… 꼭 가르침을 받고 싶습니다!' },
+    { test: /^merc_headhunt_/, name: () => '스카우트 담당자', gender: 'female', npcOnly: true },
+    // 다투는 두 단원(동료)이 직접 나와 언성을 높이고, 상황 보고는 내레이션으로
+    {
+        test: /^merc_internal_conflict_/,
+        name: () => '용병단원',
+        gender: 'male',
+        mode: 'narrate',
+        personOpener: '말 다 했어?! 무기 들어!',
+        secondLine: '덤벼! 오늘 끝장을 보자고!',
+    },
+    { test: /^merc_rival_sabotage_/, name: () => '정찰병', gender: 'male', mode: 'speech' },
+    { test: /^merc_rising_star_/, name: () => '촉망받는 단원', gender: 'male', mode: 'speech' },
+    { test: /^merc_shady_deal_/, name: () => '후드를 쓴 의뢰인', gender: 'male' },
+    { test: /^merc_fallen_family_/, name: i => `${firstJson(i, 'name') || '전우'}의 동생`, gender: 'male', opener: '저… 우리 형 물건을 찾으러 왔어요…' },
+    { test: /^guild_invite_/, name: () => '용병단 사절', gender: 'male', opener: '{p}님이시죠? 저희 단장님의 전갈을 가지고 왔습니다.' },
+    { test: /^regional_uprising_/, name: () => '전령병', gender: 'male' },
+    { test: /^mil_petition_/, name: () => '주민 대표', gender: 'female', opener: '지휘관님, 부디 저희 사정을 들어 주십시오!' },
+    { test: /^school_injury_/, personOpener: '으윽… {p}… 몸이… 말을 안 들어…', opener: '{p} 학생! 대련장에서 부상자가 나왔어요!' },
+    {
+        test: /^legendary_graduate_/,
+        personOpener: '네가 요즘 소문이 자자한 후배인가? 반갑다.',
+        secondLine: '실전이냐, 전술이냐. 어느 쪽을 배우고 싶은지 골라 보거라.',
+    },
+    { test: /^recommendation_/, secondLine: '…처음 뵙겠습니다. 잘 부탁드려요.' },
+    {
+        test: /^wedding_gift_npc_/,
+        personOpener: '{p}! 소식 들었어? 우리… 결혼하게 됐어!',
+        secondLine: '꼭 축하해 줬으면 좋겠어요.',
+    },
+    { test: /^jealousy_event_/, secondLine: '…나도 듣고 싶어. 똑바로 대답해.' },
+    { test: /^(date|burnout|breakup)_event_/, personOpener: '{p}, 잠깐 얘기 좀 해.' },
+];
+
+/** 이름 뒤에 다른 글자가 바로 붙으면(예: '강철늑대' 속 '강철') 그 사람으로 보지 않는다 */
+const JOSA = "(?:이\\(가\\)|와\\(과\\)|을\\(를\\)|은\\(는\\)|에게|이|가|와|과|은|는|을|를|의|에|도|님|['\"’”,.!?\\s]|$)";
+const mentions = (text: string, name: string) =>
+    new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${JOSA}`).test(text);
+
 /** callbackId(JSON 또는 문자열)에서 사람 id로 보이는 값을 모두 꺼낸다 */
-const collectIds = (ev: ChoiceEvent): string[] => {
+const readCallbacks = (ev: ChoiceEvent): { ids: string[]; info: CbInfo } => {
     const out = new Set<string>();
+    const info: CbInfo = { raw: [], json: [] };
     const visit = (v: unknown) => {
         if (typeof v === 'string') out.add(v);
         else if (v && typeof v === 'object') Object.values(v as Record<string, unknown>).forEach(visit);
@@ -53,13 +126,16 @@ const collectIds = (ev: ChoiceEvent): string[] => {
     (ev.options || []).forEach(o => {
         const raw = o?.callbackId;
         if (!raw) return;
+        info.raw.push(raw);
         try {
-            visit(JSON.parse(raw));
+            const j = JSON.parse(raw);
+            if (j && typeof j === 'object') info.json.push(j);
+            visit(j);
         } catch {
             visit(raw);
         }
     });
-    return [...out];
+    return { ids: [...out], info };
 };
 
 const MAX_LINE = 80;
@@ -107,50 +183,83 @@ export const buildChoiceEventSceneScript = (char: Character, ev: ChoiceEvent): E
     }
 
     const role = roleOf(ev.id);
+    const ov = OVERRIDES.find(o => o.test.test(ev.id));
     const text = `${ev.title || ''}\n${ev.description || ''}`;
+    const { ids, info } = readCallbacks(ev);
 
-    // 1) 이벤트에 얽힌 사람: 동료(현역·대기) → 학우 순, callbackId에 있거나 제목·설명에 이름이 나온 사람
-    const ids = collectIds(ev);
+    // 1) 이벤트에 얽힌 사람: 동료(현역·대기) → 학우 → 인맥 → 방문 교관 순,
+    //    callbackId에 있거나 제목·설명에 이름이 나온 사람 (최대 2명)
     const people: EventSceneActor[] = [];
     const pushPerson = (id: string, name: string, src: any) => {
         if (!name || people.length >= 2 || people.some(p => p.sprite.id === id || p.name === name)) return;
         people.push({ key: `p${people.length}`, name, sprite: { ...src, id, name } });
     };
-    const comps = [...(char.companions || []), ...(char.inactiveCompanions || [])].filter(Boolean);
-    const mates = (char.schoolData?.classmates || []).filter(Boolean) as any[];
-    comps.filter(c => ids.includes(c.id)).forEach(c => pushPerson(c.id, c.name, c));
-    mates.filter(m => ids.includes(m.id)).forEach(m => pushPerson(m.id, m.name, m));
-    comps.filter(c => c.name && c.name.length >= 2 && text.includes(c.name)).forEach(c => pushPerson(c.id, c.name, c));
-    mates.filter(m => m.name && m.name.length >= 2 && text.includes(m.name)).forEach(m => pushPerson(m.id, m.name, m));
+    const pools: any[][] = [
+        [...(char.companions || []), ...(char.inactiveCompanions || [])],
+        char.schoolData?.classmates || [],
+        char.socialNetwork || [],
+        (char as any).pendingInstructors || [],
+    ].map(list => (list as any[]).filter(Boolean));
+    if (!ov?.npcOnly) {
+        // 동료 → 학우 → 인맥 → 교관 순, 같은 무리 안에서는 callbackId에 나온 순서대로
+        // (예: 인맥 추천은 추천한 동료가 먼저, 결혼 소식은 당사자 → 배우자)
+        pools.forEach(list =>
+            ids.forEach(id => {
+                const x = list.find(p => p.id === id);
+                if (x) pushPerson(x.id, x.name, x);
+            })
+        );
+        pools.forEach(list =>
+            list.filter(x => x.name && x.name.length >= 2 && mentions(text, x.name)).forEach(x => pushPerson(x.id, x.name, x))
+        );
+    }
 
-    const actors: EventSceneActor[] =
-        people.length > 0
-            ? people
-            : [{ key: 'p0', name: role.name, sprite: { id: `event_npc_${role.name}`, name: role.name, gender: role.gender } }];
+    const npcName = ov?.name?.(info) || role.name;
+    const npcGender = ov?.gender || role.gender;
+    const hasPeople = people.length > 0;
+    const actors: EventSceneActor[] = hasPeople
+        ? people
+        : [{ key: 'p0', name: npcName, sprite: { id: `event_npc_${npcName}`, name: npcName, gender: npcGender } }];
+    const opener = ((hasPeople ? ov?.personOpener : ov?.opener) || (hasPeople ? '{p}, 잠깐 얘기 좀 해.' : role.opener)).replace(
+        /\{p\}/g,
+        pName
+    );
 
-    // 2) 대사: 따옴표 안은 인물 대사, 나머지는 내레이션
-    const desc = String(ev.description || '');
+    // 2) 대사: 따옴표 안은 인물 대사, 나머지는 내레이션 (괄호 속 수치 안내는 뺀다)
+    const mode = ov?.mode || 'quote';
+    // 괄호 안내문만 뺀다 — '이(가)', '와(과)' 같은 조사 괄호는 남긴다
+    const desc = String(ev.description || '')
+        .replace(/\([^)]{4,}\)/g, ' ')
+        .replace(/^\s*\[인연\]\s*/, '');
     const quotes: string[] = [];
-    const narrative = desc
-        .replace(/["“”]([^"“”]{2,})["“”]/g, (_m, q: string) => {
-            quotes.push(q.trim());
-            return ' ';
-        })
-        .trim();
+    const narrative =
+        mode === 'quote'
+            ? desc
+                  .replace(/["“”]([^"“”]{2,})["“”]/g, (_m, q: string) => {
+                      quotes.push(q.trim());
+                      return ' ';
+                  })
+                  .trim()
+            : desc.trim();
 
     const lines: { speaker: string; text: string }[] = [];
-    const narr = chunkSentences(narrative, quotes.length > 0 ? 2 : 3);
-    if (quotes.length === 0) {
-        lines.push({ speaker: actors[0].key, text: role.opener.replace(/\{p\}/g, pName) });
-        narr.forEach(t => lines.push({ speaker: 'narrator', text: t }));
+    if (mode === 'speech') {
+        chunkSentences(narrative, 4).forEach(t => lines.push({ speaker: actors[0].key, text: t }));
+    } else if (quotes.length === 0) {
+        lines.push({ speaker: actors[0].key, text: opener });
+        chunkSentences(narrative, 3).forEach(t => lines.push({ speaker: 'narrator', text: t }));
     } else {
-        narr.forEach(t => lines.push({ speaker: 'narrator', text: t }));
+        chunkSentences(narrative, 2).forEach(t => lines.push({ speaker: 'narrator', text: t }));
         quotes.slice(0, 3).forEach((q, i) => {
             const who = actors[Math.min(i, actors.length - 1)].key;
             chunkSentences(q, 2).forEach(t => lines.push({ speaker: who, text: t }));
         });
     }
-    if (lines.length === 0) lines.push({ speaker: actors[0].key, text: role.opener.replace(/\{p\}/g, pName) });
+    // 두 번째 인물이 한마디도 안 하면 마지막에 짧게 반응
+    if (actors.length > 1 && !lines.some(l => l.speaker === actors[1].key)) {
+        lines.push({ speaker: actors[1].key, text: (ov?.secondLine || '…….').replace(/\{p\}/g, pName) });
+    }
+    if (lines.length === 0) lines.push({ speaker: actors[0].key, text: opener });
 
     return { eventId: ev.id, emoji: role.emoji, title, actors, lines: lines.slice(0, 7) };
 };
