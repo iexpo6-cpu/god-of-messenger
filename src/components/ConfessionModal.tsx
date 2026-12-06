@@ -2,6 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, HeartCrack, User } from 'lucide-react';
 import { Character, Companion, RelationType } from '../types';
+import { SceneIntroGate } from './EventSceneStage';
+import { buildConfessionScene } from '../services/socialStageScenes';
 
 interface Props {
   character: Character;
@@ -9,7 +11,19 @@ interface Props {
   onRespond: (accepted: boolean) => void;
 }
 
-export const ConfessionModal: React.FC<Props> = ({ character, companionId, onRespond }) => {
+// 동료가 머뭇거리며 다가와 마음을 털어놓는 장면 뒤에 수락/거절 창을 연다
+export const ConfessionModal: React.FC<Props> = props => {
+  const { character, companionId } = props;
+  const companion = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === companionId);
+  if (!companion) return null;
+  return (
+    <SceneIntroGate key={companionId} build={() => buildConfessionScene(character, companion)} character={character} finishLabel="대답하기" approachText="누군가 조용히 다가온다…">
+      <ConfessionBody {...props} />
+    </SceneIntroGate>
+  );
+};
+
+const ConfessionBody: React.FC<Props> = ({ character, companionId, onRespond }) => {
   const companion = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === companionId);
 
   if (!companion) return null;

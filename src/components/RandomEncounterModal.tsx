@@ -3,6 +3,8 @@ import { Character, Companion, Enemy, SimpleStudent } from '../types';
 import { X, Heart, MessageCircle, Coffee, UserPlus, Sparkles, MapPin, CheckCircle2, Swords } from 'lucide-react';
 import { generateIntroducedFriend } from '../services/randomEncounterService';
 import { generateEnemyStats } from '../utils';
+import { SceneIntroGate } from './EventSceneStage';
+import { buildRandomEncounterScene } from '../services/socialStageScenes';
 
 interface Props {
     character: Character;
@@ -425,4 +427,11 @@ const RandomEncounterModal: React.FC<Props> = ({
     );
 };
 
-export default RandomEncounterModal;
+// 거리에서 마주친 인물이 먼저 걸어와 인사한 뒤 만남 창을 연다
+const RandomEncounterWithScene: React.FC<Props> = props => (
+    <SceneIntroGate build={() => buildRandomEncounterScene(props.character, props.npc)} character={props.character} finishLabel="이야기하기" approachText="누군가 다가온다…">
+        <RandomEncounterModal {...props} />
+    </SceneIntroGate>
+);
+
+export default RandomEncounterWithScene;

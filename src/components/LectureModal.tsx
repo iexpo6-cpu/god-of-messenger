@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Stats, SimpleStudent, Quest } from '../types';
+import { Stats, SimpleStudent, Quest, Character } from '../types';
+import { SceneIntroGate } from './EventSceneStage';
+import { buildLectureScene } from '../services/socialStageScenes';
 import { BookOpen, Check, HelpCircle } from 'lucide-react';
 
 interface Props {
@@ -193,4 +195,14 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
     );
 };
 
-export default LectureModal;
+// 학생들이 강의실에 모여드는 장면 뒤에 질문을 시작한다 (character가 있을 때만)
+const LectureWithScene: React.FC<Props & { character?: Character }> = ({ character, ...props }) =>
+    character ? (
+        <SceneIntroGate build={() => buildLectureScene(character, props.instructorQuest)} character={character} finishLabel="강의 시작" approachText="학생들이 모여든다…">
+            <LectureModal {...props} />
+        </SceneIntroGate>
+    ) : (
+        <LectureModal {...props} />
+    );
+
+export default LectureWithScene;

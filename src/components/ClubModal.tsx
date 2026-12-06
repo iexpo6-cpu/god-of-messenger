@@ -5,6 +5,9 @@ import { LayoutGrid, Sword, Target, Sparkles, Crown, ShieldAlert, UserPlus, Trop
 import { generateClassmates, generateName, addMasteryExp, addDays, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, assignRandomCombatStyle } from '../utils';
 import { MAX_PARTY_SIZE, SHINRYOKU_UI_CONFIG, WEAPON_MASTERY_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import EventSceneStage from './EventSceneStage';
+import type { EventSceneScript } from '../services/choiceEventScenes';
+import { buildClubScene, ClubSceneKind } from '../services/socialStageScenes';
 import { GoogleGenAI } from "@google/genai";
 
 const CLUB_CONFIG: Record<ClubType, { 
@@ -285,6 +288,10 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
     const [activeTab, setActiveTab] = useState<'lobby' | 'activity' | 'members'>('lobby');
     const [isGeneratingMembers, setIsGeneratingMembers] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    // 동아리 활동 결과 창 전에 부원들이 등장하는 무대 장면
+    const [clubScene, setClubScene] = useState<EventSceneScript | null>(null);
+    const playClubScene = (kind: ClubSceneKind, title: string, message: string, member?: SimpleStudent) =>
+        setClubScene(buildClubScene(character, { kind, club: String(character.clubData?.joinedClub || ''), title, message, member }));
     
     // Chat UI States
     const [chatMember, setChatMember] = useState<SimpleStudent | null>(null);
@@ -354,6 +361,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         };
 
         onUpdateCharacter(newChar, `[동아리] '${club}'에 가입했습니다. 이제 방과 후 활동에 참여할 수 있습니다.`);
+        setClubScene(buildClubScene(character, { kind: 'join', club: String(club), title: `${club} 가입`, message: '' }));
         setResultData({
             type: 'success',
             title: '동아리 가입 완료',
@@ -443,6 +451,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         }
 
         onUpdateCharacter(newChar, `[동아리 활동] ${characterClub} 활동에 참여하여 하루를 보냈습니다. (HP/MP 회복)`);
+        playClubScene('activity', result.title, result.message);
         setResultData(result);
     };
 
@@ -592,7 +601,8 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         resultItems.push({ label: '소요 시간', after: '1일 경과' });
 
         onUpdateCharacter(newChar, `[동아리 활동] ${characterClub} - ${opt.title} 수행 완료 (날짜: ${newChar.currentDate}, HP/MP 회복)`);
-        
+        playClubScene('sub', opt.title, opt.resultMessage);
+
         setResultData({
             type: 'success',
             title: opt.resultTitle,
@@ -698,6 +708,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
         setChatMember(currentMember);
         onUpdateCharacter(newChar, logMsg);
+        playClubScene(actionType, successTitle.replace(/^\S+\s/, ''), successMsg, currentMember);
 
         setResultData({
             type: 'success',
@@ -749,6 +760,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         newChar.clubData!.clubMembers = clubMembers.filter(m => m.id !== student.id);
         
         onUpdateCharacter(newChar, `[학생 영입] 동아리 단짝 ${student.name}이(가) 파티에 합류했습니다.`);
+        playClubScene('recruit', `${student.name} 영입`, `"우리, 학교 밖에서도 영원한 파트너인 거 알죠?"`, student);
         setResultData({
             type: 'success',
             title: '인연의 결실',
@@ -759,7 +771,17 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {clubScene && (
+                <EventSceneStage
+                    key={clubScene.eventId}
+                    script={clubScene}
+                    character={character}
+                    onDone={() => setClubScene(null)}
+                    finishLabel="결과 보기"
+                    approachText="부원들이 모여든다…"
+                />
+            )}
+            {resultData && !clubScene && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             {/* Chat & Social Interaction Modal */}
             {chatMember && (

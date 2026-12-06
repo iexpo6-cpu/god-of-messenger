@@ -50,6 +50,17 @@ export const SpriteWalker: React.FC<{ url: string; dir: SpriteDirection; walking
 const MonsterFigure: React.FC<{ image?: string; icon?: string; moving: boolean }> = ({ image, icon, moving }) => {
     const [broken, setBroken] = useState(false);
     const [loaded, setLoaded] = useState(false);
+    // 묘비: 글꼴에 따라 🪦가 안 나오는 경우가 있어 CSS로 그린다
+    if (icon === '🪦') {
+        return (
+            <div className="w-[76px] h-[76px] flex items-end justify-center">
+                <div className="relative w-[44px] h-[58px] rounded-t-[22px] bg-gradient-to-b from-slate-300 to-slate-500 border-2 border-slate-600 shadow-[0_0_14px_rgba(148,163,184,0.5)] flex items-start justify-center pt-2">
+                    <span className="text-slate-700 text-lg font-black leading-none">✝</span>
+                    <span className="absolute bottom-1 left-1.5 right-1.5 h-[3px] rounded bg-slate-600/60" />
+                </div>
+            </div>
+        );
+    }
     const showImage = !!image && !broken;
     return (
         <div
@@ -182,7 +193,10 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
                                     💬
                                 </span>
                             )}
-                            <div className={speaking ? 'scale-110 transition-transform' : 'transition-transform'}>
+                            <div
+                                className={`${speaking ? 'scale-110 ' : ''}transition-transform`}
+                                style={a.ghost ? { opacity: 0.55, filter: 'drop-shadow(0 0 8px rgba(186,230,253,0.9))' } : undefined}
+                            >
                                 {a.monster ? (
                                     <MonsterFigure image={a.monster.image} icon={a.monster.icon} moving={!talking} />
                                 ) : (
@@ -193,7 +207,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
                                 className={`mt-0.5 px-1.5 rounded border text-[9px] font-bold max-w-[110px] truncate ${
                                     speaking
                                         ? 'bg-amber-600 border-amber-300 text-slate-950'
-                                        : a.monster
+                                        : a.monster && a.monster.icon !== '🪦'
                                         ? 'bg-rose-950/90 border-rose-600 text-rose-100'
                                         : 'bg-slate-900/90 border-slate-600 text-slate-200'
                                 }`}
@@ -235,6 +249,23 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
             </div>
         </div>
     );
+};
+
+/** 무대를 먼저 보여 주고, 끝나면 children(원래 창)을 보여 준다. 대본은 처음 한 번만 만든다. */
+export const SceneIntroGate: React.FC<{
+    build: () => EventSceneScript | null;
+    character: Character;
+    finishLabel?: string;
+    approachText?: string;
+    children: React.ReactNode;
+}> = ({ build, character, finishLabel, approachText, children }) => {
+    const [script] = useState(build);
+    const [done, setDone] = useState(false);
+    const finish = useCallback(() => setDone(true), []);
+    if (script && !done) {
+        return <EventSceneStage script={script} character={character} onDone={finish} finishLabel={finishLabel} approachText={approachText} />;
+    }
+    return <>{children}</>;
 };
 
 export default EventSceneStage;

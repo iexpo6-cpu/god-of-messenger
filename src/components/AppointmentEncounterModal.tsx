@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Character, Companion, SocialAppointment, Enemy, Stats, SkillType, ClassTier } from '../types';
 import { X, Heart, Swords, Coffee, Gift, UserPlus, CheckCircle2, MessageSquare, Sparkles, AlertCircle, Clock } from 'lucide-react';
 import { scaleNpcEnemyStats } from '../services/npcCombatScaling';
+import { SceneIntroGate } from './EventSceneStage';
+import { buildAppointmentScene } from '../services/socialStageScenes';
 
 interface AppointmentEncounterModalProps {
     character: Character;
@@ -12,7 +14,34 @@ interface AppointmentEncounterModalProps {
     onBattle?: (enemy: Enemy, battleType?: string, targetId?: string) => void;
 }
 
-export const AppointmentEncounterModal: React.FC<AppointmentEncounterModalProps> = ({
+// 약속 장소에 상대가 나타나 시간(이른/제때/늦음)·종류(만남/결투)에 맞는 첫마디를 한 뒤 약속 창을 연다
+export const AppointmentEncounterModal: React.FC<AppointmentEncounterModalProps> = props => {
+    const { character, appointment, isOpen = true } = props;
+    if (!isOpen || !appointment) return null;
+    const findNpc = () => {
+        const pools: any[] = [
+            ...(character.socialNetwork || []),
+            ...(character.companions || []),
+            ...(character.inactiveCompanions || []),
+            ...(character.schoolData?.classmates || []),
+            ...(character.clubData?.clubMembers || []),
+        ];
+        return pools.find(n => n?.id === appointment.targetId) || { id: appointment.targetId, name: appointment.targetName };
+    };
+    return (
+        <SceneIntroGate
+            key={appointment.id}
+            build={() => buildAppointmentScene(character, appointment, findNpc())}
+            character={character}
+            finishLabel="약속 시작"
+            approachText="약속 장소로 향한다…"
+        >
+            <AppointmentEncounterBody {...props} />
+        </SceneIntroGate>
+    );
+};
+
+const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
     character,
     appointment,
     isOpen = true,

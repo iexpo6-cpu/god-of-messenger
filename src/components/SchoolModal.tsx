@@ -1429,6 +1429,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             
             {isLecturing && instructorQuest && (
                 <LectureModal
+                    character={character}
                     instructorQuest={instructorQuest}
                     onComplete={handleCompleteLecture}
                     onClose={() => setIsLecturing(false)}

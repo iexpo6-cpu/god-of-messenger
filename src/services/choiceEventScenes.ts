@@ -15,6 +15,8 @@ export interface EventSceneActor {
     sprite: { id: string; name: string; gender?: string; [k: string]: any };
     /** 걷는 스프라이트가 없는 몬스터·결정체 — 그림(visualUrl) 또는 이모지로 그린다 */
     monster?: { image?: string; icon?: string };
+    /** 영혼처럼 반투명하게 */
+    ghost?: boolean;
 }
 
 export interface EventSceneScript {

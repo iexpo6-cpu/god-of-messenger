@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Character, Companion, SimpleStudent, RelationType } from '../types';
+import EventSceneStage from './EventSceneStage';
+import type { EventSceneScript } from '../services/choiceEventScenes';
+import { buildCondolenceScene } from '../services/socialStageScenes';
 import { 
     X, Heart, Sparkles, Flower, Flame, Wine, Edit3, MessageCircle, 
     Calendar, MapPin, Skull, Shield, Award, CheckCircle, Search, 
@@ -197,6 +200,8 @@ export const CondolenceModal: React.FC<Props> = ({
 
     // Interaction states
     const [actionLog, setActionLog] = useState<{ title: string; desc: string; type: 'flower' | 'incense' | 'wine' | 'whisper' | 'ceremony' } | null>(null);
+    // 조문(헌화·향·추모주)을 올리면 묘비 앞 무대 장면을 먼저 보여 준다
+    const [riteScene, setRiteScene] = useState<EventSceneScript | null>(null);
     const [isEditingEpitaph, setIsEditingEpitaph] = useState(false);
     const [epitaphInput, setEpitaphInput] = useState('');
 
@@ -378,6 +383,7 @@ export const CondolenceModal: React.FC<Props> = ({
 
         const logMsg = `[추모원 조문] ${activeSoul.name}님의 묘비에 하얀 국화를 헌화하고 넋을 기렸습니다. (-50G)`;
         onUpdateCharacter(updatedChar, logMsg);
+        setRiteScene(buildCondolenceScene(character, activeSoul, 'flower'));
 
         setActionLog({
             title: `하얀 국화 헌화 완료`,
@@ -393,6 +399,7 @@ export const CondolenceModal: React.FC<Props> = ({
 
         const logMsg = `[추모원 조문] ${activeSoul.name}님의 영전에 향을 피우고 묵념을 올렸습니다.`;
         onUpdateCharacter(updatedChar, logMsg);
+        setRiteScene(buildCondolenceScene(character, activeSoul, 'incense'));
 
         setActionLog({
             title: `향공양 및 묵념`,
@@ -426,6 +433,7 @@ export const CondolenceModal: React.FC<Props> = ({
             `"...언제나 당신의 발걸음에 바람과 축복이 깃들기를 기도하고 있겠습니다."`
         ];
         const randomWhisper = whisperResponses[Math.floor(Math.random() * whisperResponses.length)];
+        setRiteScene(buildCondolenceScene(character, activeSoul, 'wine', randomWhisper));
 
         setActionLog({
             title: `추모주 헌주 완료`,
@@ -449,6 +457,16 @@ export const CondolenceModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn">
+            {riteScene && (
+                <EventSceneStage
+                    key={riteScene.eventId}
+                    script={riteScene}
+                    character={character}
+                    onDone={() => setRiteScene(null)}
+                    finishLabel="마치기"
+                    approachText="묘비 앞으로 걸어간다…"
+                />
+            )}
             <div className={`w-full max-w-5xl h-[92vh] max-h-[860px] rounded-3xl border ${facilityTheme.border} bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 shadow-2xl flex flex-col overflow-hidden text-slate-100 relative`}>
                 
                 {/* TOP HEADER */}
