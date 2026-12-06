@@ -6,6 +6,8 @@ import { WEAPON_TYPES, ARMOR_TYPES, SUB_WEAPON_TYPES, ACCESSORY_TYPES, RARITY_CO
 import { addDays, getWeaponTypeFromItem, generateLocalItemName, generateLocalOptions, generateLocalBaseStats, extractElementalType, getRandomMythicOption, calculateTotalWorkshopCapacity } from '../utils';
 import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildForgeScene } from '../services/milestoneStageScenes';
 import { applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
 // [ADDED] Props interface for BlacksmithModal
@@ -82,6 +84,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
     
     const [isProcessing, setIsProcessing] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
 
     // 제작소 레벨 기반 등급 제한 로직
     const workshopInstances = character.base?.layout?.filter(inst => inst.type === 'workshop') || [];
@@ -581,6 +584,9 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             newChar.base.dispatched = newChar.base.dispatched.filter(d => d.id !== mission.id);
         }
 
+        // 화로 앞 제작 연출 → 끝나면 결과 창
+        const forgedName = success ? String(result.items?.[0]?.after || '') : meta.customName || `${meta.rarity} ${meta.subType}`;
+        playStage(buildForgeScene(character, comp, success, /대성공/.test(result.title || ''), forgedName));
         onUpdateCharacter(newChar, logMsg);
         setResultData(result);
         setIsProcessing(false);
@@ -631,7 +637,8 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
             <div className="bg-slate-900 border border-amber-500 w-full max-w-4xl h-[90vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
                 <div className="p-4 md:p-6 border-b border-amber-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">

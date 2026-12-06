@@ -5,6 +5,8 @@ import { X, Send, MapPin, Shield, Sword, Target, Clock, Loader2, Users, CheckCir
 import { WORLD_GEOGRAPHY, MILITARY_RANK_ORDER, QUEST_DANGER_INDEX } from '../constants';
 import { addDays } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildDispatchReturnScene } from '../services/milestoneStageScenes';
 
 interface Props {
     character: Character;
@@ -17,6 +19,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
     const [selectedCompanionId, setSelectedCompanionId] = useState<string | null>(null);
     const [missionType, setMissionType] = useState<'Patrol' | 'Suppression' | 'Infiltration' | 'Escort'>('Patrol');
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
 
     const mData = character.militaryData;
     const playerRank = mData?.rank || MilitaryRank.PVT;
@@ -204,6 +207,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             newChar.base.dispatched = newChar.base.dispatched.filter(d => d.id !== mission.id);
         }
 
+        playStage(buildDispatchReturnScene(character, comp, result, '작전'));
         onUpdateCharacter(newChar, logMsg);
         setResultData(result);
     };
@@ -212,7 +216,8 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             <div className="bg-slate-900 border border-slate-700/80 w-full max-w-2xl max-h-[92vh] rounded-2xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
                 {/* 헤더 */}

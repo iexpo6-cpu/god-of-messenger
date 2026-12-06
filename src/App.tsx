@@ -6757,6 +6757,8 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
         <ClassEvolutionModal 
           tier={character.companions[evolvingCompanionIndex].classTier === ClassTier.NONE ? ClassTier.FIRST : character.companions[evolvingCompanionIndex].classTier === ClassTier.FIRST ? ClassTier.SECOND : character.companions[evolvingCompanionIndex].classTier === ClassTier.SECOND ? ClassTier.LAST : ClassTier.FINAL} 
           onClose={() => setEvolvingCompanionIndex(null)}
+          character={character}
+          subject={character.companions[evolvingCompanionIndex]}
           onSubmit={async (name, desc, type) => { 
             const comp = character.companions[evolvingCompanionIndex]; 
             const newComps = [...character.companions]; 
@@ -6780,6 +6782,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
         <ClassEvolutionModal 
           tier={pendingEvolutionTier} 
           onClose={() => setPendingEvolutionTier(null)}
+          character={character}
           onSubmit={async (name, desc, type) => { 
             const updatedChar = { ...character }; 
             if (pendingEvolutionTier === ClassTier.FIRST) { 

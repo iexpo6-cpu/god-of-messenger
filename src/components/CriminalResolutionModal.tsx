@@ -5,6 +5,8 @@ import { Character, Criminal, Companion, JobType, ClassTier } from '../types';
 import { X, Skull, UserPlus, ShieldAlert, MessageCircle, Send, Loader2, Coins, TrendingUp, Gavel, AlertTriangle, ShieldCheck, Heart, Flame, Globe, User } from 'lucide-react';
 import { chatWithCriminal } from '../services/geminiService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildCriminalScene } from '../services/milestoneStageScenes';
 import { SHINRYOKU_UI_CONFIG, MAX_PARTY_SIZE } from '../constants';
 import { assignRandomCombatStyle } from '../utils';
 
@@ -101,6 +103,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
     const [chatInput, setChatInput] = useState('');
     const [isChatting, setIsChatting] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
     const [affection, setAffection] = useState(0); // 취조를 통해 쌓는 호감도
     const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -127,6 +130,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
         newChar = cleanupCriminalAndQuests(newChar, criminal);
 
         const logMsg = `[현상수배 처단] ${criminal.name}을(를) 즉결 처형했습니다. (악명 +${infamyGain}, 보상 수령)`;
+        playStage(buildCriminalScene(character, criminal, 'execute'));
         onUpdateCharacter(newChar, logMsg);
 
         setResultData({
@@ -156,6 +160,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
         newChar = cleanupCriminalAndQuests(newChar, criminal);
 
         const logMsg = `[현상수배 인계] ${criminal.name}을(를) 관아에 인계했습니다. (보상 수령)`;
+        playStage(buildCriminalScene(character, criminal, 'turnin'));
         onUpdateCharacter(newChar, logMsg);
 
         setResultData({
@@ -225,6 +230,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
             newChar = cleanupCriminalAndQuests(newChar, criminal);
 
             const logMsg = `[현상수배 포섭] ${criminal.name}을(를) 설득하여 동료로 영입했습니다. (악명 +${infamyGain})`;
+            playStage(buildCriminalScene(character, criminal, 'recruit', true));
             onUpdateCharacter(newChar, logMsg);
 
             setResultData({
@@ -241,6 +247,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
             // 실패 시
             setChatHistory(prev => [...prev, { role: 'model', text: '"흥, 나를 얕보지 마라! 죽였으면 죽였지 네놈 밑으로 들어가진 않겠다!"' }]);
             setAffection(0); // 호감도 초기화
+            playStage(buildCriminalScene(character, criminal, 'recruit', false));
             setResultData({
                 type: 'failure',
                 title: '포섭 실패',
@@ -266,7 +273,8 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => {
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => {
                 if (resultData.type === 'failure') {
                     setResultData(null); // 실패 시엔 닫지 않고 다시 선택지로
                 } else {

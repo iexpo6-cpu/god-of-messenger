@@ -1,10 +1,12 @@
 
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Character, Enemy, Criminal, JobType, Quest,MercenaryRank, Companion, MilitaryRank, WorldReaction, ClassTier, RumorData, Item, ItemRarity, SkillType, Stats, SimpleStudent, RelationType } from '../types';
 import { X, Search, Skull, Target, Sword, Coins, Loader2, MessageCircle, Gavel, CheckCircle, Package, Clock, Users, MapPin, AlertTriangle, Eye, Compass, Crosshair, User, ShieldAlert, ChevronRight, Info, RefreshCw, TrendingDown, Medal, Award, UserCheck, ArrowRight, UserPlus, Sparkles, Send, Trash2, Moon, Gem, Scroll } from 'lucide-react';
 import { calculateTotalStats, getYear, generateCompanionStats, getTierByLevel, addDays, generateName, calculateItemPrice, generateEnemyStats, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
 import { WORLD_GEOGRAPHY, INFAMY_CONFIG, MAX_PARTY_SIZE, SHINRYOKU_TYPES_LIST, HUMANOID_CLASSES, NATION_DATA, getHumanoidClassByTier } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildBackAlleyScene } from '../services/milestoneStageScenes';
 import { convertCriminalToEnemy, generateGreatCriminals } from '../criminals';
 import { MERCENARY_RANK_THRESHOLD, getNextMercenaryRank } from '../mercenaryRankUp';
 import { chatWithCompanion } from '../services/geminiService';
@@ -31,6 +33,18 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
     const [isInvestigating, setIsInvestigating] = useState(false);
     const [isGreatInvestigating, setIsGreatInvestigating] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
+    // 정보꾼 대사가 담긴 결과·경쟁 용병 출현은 어두운 골목 장면으로 먼저 보여 준다
+    const stagedResultRef = useRef<ResultData | null>(null);
+    const rivalRef = useRef<any>(null);
+    useLayoutEffect(() => {
+        if (!resultData || stagedResultRef.current === resultData) return;
+        stagedResultRef.current = resultData;
+        const s = buildBackAlleyScene(character, resultData, rivalRef.current || undefined);
+        rivalRef.current = null;
+        if (s) playStage(s);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [resultData]);
     const [focusedCriminalId, setFocusedCriminalId] = useState<string | null>(null);
     const [investigationFee, setInvestigationFee] = useState<number>(5000);
 
@@ -207,6 +221,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     ]
                 };
 
+                rivalRef.current = mercNpc;
                 setResultData({
                     type: 'warning',
                     title: '경쟁자 출현!',
@@ -698,8 +713,9 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
 
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 xs:p-4 animate-in fade-in">
-            {resultData && (
-                <ActionResultModal 
+            {stageNode}
+            {resultData && !stage && (
+                <ActionResultModal
                     data={resultData} 
                     onClose={() => setResultData(null)} 
                     onContinue={(window as any).rumorAction}

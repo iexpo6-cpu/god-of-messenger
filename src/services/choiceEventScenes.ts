@@ -19,12 +19,29 @@ export interface EventSceneActor {
     ghost?: boolean;
 }
 
+/** 대사와 함께 무대에 겹쳐 보이는 효과 */
+export type StageFx =
+    | 'petals' // 꽃잎이 흩날림 (결혼식)
+    | 'holy' // 하늘에서 빛기둥 (신탁·축복)
+    | 'transform' // 플레이어가 빛에 휩싸였다 바뀜 (전직·각성)
+    | 'sparks' // 대장간 불꽃 + 망치 소리 흔들림
+    | 'success' // 금빛 폭발
+    | 'fail' // 붉게 번쩍 + 흔들림
+    | 'cheer' // 관중 환호 (투기장)
+    | 'shadow' // 어두운 그림자 (뒷골목)
+    | 'hearts' // 하트가 떠오름 (육아·애정)
+    | 'march'; // 깃발과 발소리 (파견 귀환)
+
 export interface EventSceneScript {
     eventId: string;
     emoji: string;
     title: string;
     actors: EventSceneActor[];
-    lines: { speaker: string; text: string }[];
+    lines: { speaker: string; text: string; fx?: StageFx }[];
+    /** 장면 내내 깔리는 효과 */
+    ambientFx?: StageFx;
+    /** 변신(transform) 효과로 빛나는 대상: 'player'(기본) 또는 배우 key */
+    glowKey?: string;
 }
 
 interface RoleNpc {

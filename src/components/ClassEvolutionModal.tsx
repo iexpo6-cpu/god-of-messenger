@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ClassTier } from '../types';
+import { Character, ClassTier } from '../types';
 import { SHINRYOKU_AFFINITY } from '../constants';
 import { generateClassSuggestion, generateClassDescriptionOnly, generateClassNameOnlySuggestion } from '../services/geminiService';
 import { Sparkles, Crown, Flame, Zap, Snowflake, Mountain, Eclipse, Sword, Activity, Droplets, Wind, Hammer, Sun, Moon, Leaf, Loader2, Brain, Sparkle, X, Stars } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildClassEvolutionScene } from '../services/milestoneStageScenes';
 
 interface Props {
   tier: ClassTier;
@@ -11,6 +13,10 @@ interface Props {
   initialDesc?: string;
   onClose?: () => void;
   onSubmit: (name: string, description: string, shinryokuType?: string) => void;
+  /** 있으면 전직 확정 때 변신 연출을 먼저 보여 준다 */
+  character?: Character;
+  /** 동료가 전직할 때 그 동료 (없으면 플레이어) */
+  subject?: any;
 }
 
 const SHINRYOKU_TYPES = [
@@ -30,7 +36,8 @@ const SHINRYOKU_TYPES = [
   { id: '초화계', name: '초화계', icon: Leaf, desc: '생명을 피워내는 자연의 힘' },
 ];
 
-const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialDesc = '', onClose, onSubmit }) => {
+const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialDesc = '', onClose, onSubmit, character, subject }) => {
+  const { stage, playStage, stageNode } = useResultStage((character || {}) as Character, '전직 완료');
   const [name, setName] = useState(initialName);
   const [desc, setDesc] = useState(initialDesc);
   const [selectedType, setSelectedType] = useState<string>('');
@@ -203,6 +210,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
 
   return (
     <div className="fixed inset-0 z-[250] flex items-start sm:items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300 overflow-y-auto py-2 sm:py-6">
+      {stageNode}
       {actionResult && (
         <ActionResultModal 
           data={actionResult} 
@@ -370,7 +378,13 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                 onClick={() => {
                 if (name.trim() && desc.trim()) {
                     if (isFirstClass && !selectedType) return;
-                    onSubmit(name, desc, selectedType);
+                    if (stage) return;
+                    if (character) {
+                        // 변신 연출이 끝나면 전직 확정
+                        playStage(buildClassEvolutionScene(character, subject || null, tier, name.trim()), () => onSubmit(name, desc, selectedType));
+                    } else {
+                        onSubmit(name, desc, selectedType);
+                    }
                 }
                 }}
                 disabled={!name.trim() || !desc.trim() || (isFirstClass && !selectedType)}

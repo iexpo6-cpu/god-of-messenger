@@ -4,6 +4,8 @@ import { Character, Companion, Location, Stats } from '../types';
 import { X, Baby, Heart, Utensils, BookOpen, MessageCircle, School, GraduationCap, UserPlus, MapPin, Smile, Sword, Zap, Shield, Activity, Brain, User, AlertTriangle, ArrowLeft, Coins, Crown, Flame, Ghost, CheckCircle, LogOut } from 'lucide-react';
 import { WORLD_GEOGRAPHY } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildChildCareScene } from '../services/milestoneStageScenes';
 import { getYear, calculateAgeFromYear } from '../utils';
 
 interface Props {
@@ -58,6 +60,7 @@ const TALK_SCENARIOS = [
 const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCharacter }) => {
     const [viewMode, setViewMode] = useState<ViewMode>('menu');
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
     
     // Education State
     const [selectedStat, setSelectedStat] = useState<keyof Stats>('str');
@@ -245,6 +248,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
     const confirmIndependence = () => {
         // Just show the result, actual update happens when closing result
         setShowIndependenceConfirm(false);
+        playStage(buildChildCareScene(character, child, 'independence'));
         setResultData({
             type: 'success',
             title: '성인식 / 독립',
@@ -357,6 +361,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
             const actionName = isEnrolled ? "학업 지원" : "가정 교육";
             onUpdateCharacter(newChar, `[육아] ${targetChild.name} ${actionName} 완료. ${logSuffix} ${selectedStat.toUpperCase()}+${statGain}, EXP+${expGain}, 호감도${affectChange > 0 ? '+' : ''}${affectChange}${traitMsg}`);
             
+            playStage(buildChildCareScene(character, child, 'education'));
             setResultData({ 
                 type: 'success', 
                 title: isEnrolled ? '학업 성취' : '교육 완료', 
@@ -433,6 +438,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
             syncAllAges(newChar);
 
             onUpdateCharacter(newChar, `[육아] ${targetChild.name}와(과) ${menu.name} 식사. (호감도 +${menu.affect}, MaxHP +${Math.floor(menu.hp/2)})${traitMsg}`);
+            playStage(buildChildCareScene(character, child, 'meal', menu.name));
             setResultData({ type: 'success', title: '맛있는 식사', message: `행복한 식사 시간을 보냈습니다.${traitMsg}`, items: [{ label: '메뉴', after: menu.name }, { label: '호감도', after: `+${menu.affect}` }] });
             setViewMode('menu');
         } else { 
@@ -471,6 +477,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
             syncAllAges(newChar);
 
             onUpdateCharacter(newChar, `[육아/대화] 질문: "${currentScenario.question}" -> 답변: "${option.label}"${traitMsg}`);
+            playStage(buildChildCareScene(character, child, 'talk', currentScenario.question));
             setResultData({ type: 'info', title: '대화 종료', message: `${option.feedback}${traitMsg}`, items: [{ label: '성향 영향', after: option.trait }] });
             setViewMode('menu');
         } else { 
@@ -508,6 +515,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
             syncAllAges(newChar);
 
             onUpdateCharacter(newChar, `[육아] ${targetChild.name}이(가) ${selectedCity} ${tierName} 레귤러스 학교에 입학했습니다.`);
+            playStage(buildChildCareScene(character, child, 'enroll'));
             setResultData({ type: 'success', title: '입학 축하!', message: `학교에 다니기 시작했습니다.\n(매월 '학업 지원'을 통해 성적을 관리하세요)`, items: [{ label: '학교', after: `${tierName} 레귤러스` }] });
             setIsEnrolling(false);
         }
@@ -516,7 +524,8 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
     // Render Logic
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
-            {resultData && <ActionResultModal data={resultData} onClose={handleResultClose} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={handleResultClose} />}
             
             {/* Independence Confirmation Overlay */}
             {showIndependenceConfirm && (

@@ -5,6 +5,8 @@ import { X, Sparkles, ScrollText, ShieldAlert, Globe, Loader2, Star, CheckCircle
 import { GoogleGenAI, Type } from "@google/genai";
 import { getYear } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildOracleScene } from '../services/milestoneStageScenes';
 import { DETAILED_BOSSES, ASIA_BOSSES, EUROPE_BOSSES, AMERICA_BOSSES, AFRICA_BOSSES, DIVINE_REALM_BOSSES, BossData } from '../bossMonsters';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 
@@ -28,6 +30,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
     const [isGenerating, setIsGenerating] = useState(false);
     const [availableOracle, setAvailableOracle] = useState<Quest | null>(null);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character, '신탁 확인');
 
     const currentYear = getYear(character.currentDate || '2000-01-01');
     const lastOracleYear = character.militaryData?.lastOracleYear || 0;
@@ -134,10 +137,11 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 templeKey: `${character.currentLocation?.nation}_${templeCity}`
             };
             setAvailableOracle(oracle);
+            playStage(buildOracleScene(character, oracle, templeCity));
         } catch (e) {
             console.error(e);
             // AI 오류 시 최소한의 데이터로 로컬 생성 강행
-            setAvailableOracle({
+            const localOracle: Quest = {
                 id: `oracle_local_${Date.now()}`,
                 type: 'DivineOracle', rank: 'Divine',
                 title: `${selectedBoss.name}의 단죄`,
@@ -147,7 +151,9 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 rewardGold, rewardExp, rewardFaith,
                 targetAmount: 1, currentAmount: 0, targetName: selectedBoss.name,
                 templeKey: `${character.currentLocation?.nation}_${templeCity}`
-            });
+            };
+            setAvailableOracle(localOracle);
+            playStage(buildOracleScene(character, localOracle, templeCity));
         }
         setIsGenerating(false);
     };
@@ -189,7 +195,8 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             
             <div className="bg-slate-900 border border-amber-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}

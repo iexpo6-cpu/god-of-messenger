@@ -4,6 +4,8 @@ import { Character, GrandArenaState, ArenaParticipant, ArenaMatch, MercenaryRank
 import { X, Trophy, Sword, Users, Shield, Skull, Crown, Star, GitBranch, MessageCircle, AlertTriangle, Coins, TrendingUp, UserCheck, Flame, Loader2 } from 'lucide-react';
 import { ARENA_CROWD_CHEERS, generateArenaParticipant } from '../grandArena';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildArenaScene } from '../services/milestoneStageScenes';
 import ChallengeLobbyCanvas, { ChallengeLobbyNpc } from './ChallengeLobbyCanvas';
 
 interface Props {
@@ -17,6 +19,7 @@ interface Props {
 const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, onBattle, embedded = false }) => {
     const [arenaState, setArenaState] = useState<GrandArenaState | null>(character.mercenaryData?.arenaState || null);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character, '⚔️ 전투 시작');
     const [cheer, setCheer] = useState(ARENA_CROWD_CHEERS[0]);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -110,8 +113,11 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             job: JobType.MERCENARY
         } as any;
 
-        onBattle(enemy, 'arena');
-        onClose(); 
+        // 관중 함성 속 입장 장면 → 끝나면 전투 시작
+        playStage(buildArenaScene(character, opponent, getRoundName(round)), () => {
+            onBattle(enemy, 'arena');
+            onClose();
+        });
     };
 
     const getRoundName = (round: number) => {
@@ -162,7 +168,8 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
 
     return (
         <div className={embedded ? 'w-full h-full flex-1 flex flex-col animate-in fade-in relative' : 'fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in'}>
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             <div className={embedded ? 'bg-slate-900 border border-indigo-500 w-full h-full flex-1 rounded-2xl flex flex-col overflow-hidden relative' : 'bg-slate-900 border border-indigo-500 w-full max-w-4xl h-[85vh] rounded-3xl shadow-[0_0_80px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden relative'}>
                 {/* Background Animation */}

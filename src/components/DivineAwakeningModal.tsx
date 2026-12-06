@@ -4,6 +4,8 @@ import { X, Sun, Sparkles, Shield, Sword, Crown, CheckCircle, AlertTriangle, Loa
 import { checkDivineMessengerEligibility, performDivineMessengerAwakening, DIVINE_MESSENGER_CONFIG, MessengerConfig } from '../awakening';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import AppearanceChoiceModal from './AppearanceChoiceModal';
+import { useResultStage } from './EventSceneStage';
+import { buildAwakeningScene } from '../services/milestoneStageScenes';
 import { getDivineOrDemonJobVisualUrl } from '../services/visualManager';
 import { getRequiredItemBossInfo, checkEquippedItem, getKoreanSlotName } from '../services/divineEquipmentService';
 import { getGuidePathLockReason } from '../services/guideService';
@@ -37,6 +39,7 @@ type FilterOption = 'all' | 'active' | 'inactive';
 const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter }) => {
     const [selectedTargetId, setSelectedTargetId] = useState<string>('player');
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
     const [isProcessing, setIsProcessing] = useState(false);
     const [sortOption, setSortOption] = useState<SortOption>('level');
     const [filterOption, setFilterOption] = useState<FilterOption>('all');
@@ -174,6 +177,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
             }
         }
 
+        playStage(buildAwakeningScene(character, isPlayer ? null : targetEntity, config?.title || '신의 사자'));
         onUpdateCharacter(newChar, `[신의 사자 임명] ${selectedTarget?.name}가 ${config?.title}로 임명되었습니다.`);
         
         setResultData({
@@ -223,7 +227,8 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             {pendingVisualModal && (
                 <AppearanceChoiceModal
                     isOpen={true}

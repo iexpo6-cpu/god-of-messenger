@@ -18,6 +18,8 @@ import {
     Target, Zap, Star, ChevronRight, Check, RefreshCw, Lock, HelpCircle, UserPlus, Search, ExternalLink, Info, HeartHandshake
 } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildDispatchReturnScene } from '../services/milestoneStageScenes';
 import { applyExpeditionCompanionBonding } from '../services/relationService';
 import { getReducedMpCostOnLevelUp } from '../services/skillMpService';
 
@@ -271,6 +273,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
     // Result Overlay
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
 
     // Facility Info
     const currentInstance = character.base?.layout?.find(inst => inst.id === instanceId);
@@ -1247,6 +1250,12 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
     // 파견 및 원정대 완료 보상 수령
     const handleComplete = (mission: DispatchMission) => {
+        // 파견 대원이 돌아오는 장면을 먼저 보여 주고 결과 창
+        const returner = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === mission.companionId);
+        const showReturn = (r: ResultData) => {
+            if (returner) playStage(buildDispatchReturnScene(character, returner, r));
+            setResultData(r);
+        };
         const isExpedition = mission.missionType === 'Expedition';
         const isScout = mission.missionType === 'ScoutDispatch';
         const isDungeonRecon = mission.missionType === 'DungeonRecon';
@@ -1299,7 +1308,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 newChar.inactiveCompanions = applyReconExp(newChar.inactiveCompanions || []);
 
                 onUpdateCharacter(newChar, `[던전 정찰 성공] ${reconComp?.name || '대원'}이(가) ${targetNation} ${targetCity} 던전의 전체 지도를 확보했습니다! (+${expGain} EXP)`);
-                setResultData({
+                showReturn({
                     type: 'success',
                     title: outcome === 'Great' ? '🗺️ 던전 정밀 정찰 대성공!' : '🗺️ 던전 지리 정찰 성공!',
                     message: `${reconComp?.name || '정찰 대원'}이(가) ${targetNation} ${targetCity} 던전의 지형, 방, 보물상자 및 출구·보스 위치를 모두 파악해 돌아왔습니다. 이제 해당 던전 입장 시 전체 지도가 공개된 상태로 시작합니다!`,
@@ -1310,7 +1319,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 });
             } else {
                 onUpdateCharacter(newChar, `[던전 정찰 실패] ${reconComp?.name || '대원'}이(가) ${targetNation} ${targetCity} 던전 지리 파악에 실패하고 복귀했습니다.`);
-                setResultData({
+                showReturn({
                     type: 'failure',
                     title: '던전 지리 정찰 실패',
                     message: `${reconComp?.name || '정찰 대원'}이(가) ${targetCity} 던전 내부의 짙은 안개와 마물들의 방해로 지도 작성에 실패하고 복귀했습니다.`,
@@ -1470,7 +1479,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 { label: '결과', after: '영입 실패 (대원 복귀 완료)' }
             ];
 
-            setResultData({
+            showReturn({
                 type: resultType,
                 title: title,
                 message: msg,
@@ -1635,7 +1644,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     color: 'text-pink-300 font-medium'
                 }));
 
-                setResultData({
+                showReturn({
                     type: resultType,
                     title: title,
                     message: msg,
@@ -1675,7 +1684,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     color: 'text-pink-300 font-medium'
                 }));
 
-                setResultData({
+                showReturn({
                     type: resultType,
                     title: title,
                     message: msg,
@@ -1763,7 +1772,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     color: 'text-amber-300'
                 }));
 
-                setResultData({
+                showReturn({
                     type: resultType,
                     title: title,
                     message: `${comp.name}이(가) 돌아왔습니다.\n${msg}`,
@@ -1779,7 +1788,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
             } else {
                 onUpdateCharacter(newChar, `[시스템] ${comp.name} 대원이 파견 임무에 실패하여 빈손으로 복귀했습니다.`);
-                setResultData({
+                showReturn({
                     type: 'failure',
                     title: '파견 실패',
                     message: `${comp.name}이(가) 목표 달성에 실패하고 지친 몸으로 돌아왔습니다.`,
@@ -1904,7 +1913,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-1.5 sm:p-4 animate-in fade-in zoom-in-95">
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
             <div className="bg-slate-900 border border-indigo-500/80 w-full max-w-5xl h-[94vh] sm:h-[88vh] rounded-2xl shadow-2xl flex flex-col relative overflow-hidden">
                 

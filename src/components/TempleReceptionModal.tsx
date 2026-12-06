@@ -5,6 +5,8 @@ import { generateName, generateCompanionStats, getYear, addDays, assignRandomCom
 import { chatWithVisitor } from '../services/geminiService';
 import { SHINRYOKU_TYPES_LIST, HUMANOID_CLASSES, NATION_DATA, TEMPLE_MESSENGER_MAP, INITIAL_BASE } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildTempleVisitorsScene } from '../services/milestoneStageScenes';
 import { convertVisitorToEnemy } from '../templevisitors';
 import { CHARACTER_PRESETS } from '../appearance';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
@@ -82,6 +84,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
     const [chatInput, setChatInput] = useState('');
     const [isChatting, setIsChatting] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    const { stage, playStage, stageNode } = useResultStage(character);
     const chatEndRef = useRef<HTMLDivElement>(null);
     
     const [showBattleOptions, setShowBattleOptions] = useState(false);
@@ -302,6 +305,9 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             newChar.base.templeVisitors[templeKey] = newVisitors;
             newChar.base.lastTempleRefreshDate = currentMonth;
             
+            // 집사·메이드가 방문객을 안내해 들어오는 장면
+            const usher = assignedStaff.find(s => s.role === '집사' || s.role === '메이드')?.entity || null;
+            playStage(buildTempleVisitorsScene(character, newVisitors, usher, templeCity));
             onUpdateCharacter(newChar, `[성전 접견실] ${count}명의 방문객이 성전을 찾아왔습니다.`);
             setIsGenerating(false);
             if (newVisitors.length > 0) {
@@ -729,7 +735,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
-            {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {stageNode}
+            {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             {/* 결투 방식 선택 모달 (모바일 최적화) */}
             {showBattleOptions && activeVisitor && (

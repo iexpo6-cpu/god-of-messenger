@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Character, Companion } from '../types';
 import { Heart, X, CheckCircle, AlertTriangle, Coins, Gem, Crown, Clock, HeartCrack, Flame } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { useResultStage } from './EventSceneStage';
+import { buildProposalScene } from '../services/milestoneStageScenes';
 
 interface Props {
     character: Character;
@@ -124,6 +126,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
     const [goldInvestment, setGoldInvestment] = useState(0);
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [isProposing, setIsProposing] = useState(false);
+    const { stage, playStage, stageNode } = useResultStage(character);
 
     // Safety Check
     if (!character) {
@@ -215,7 +218,8 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
             // Apply updates
             if (isInactive) newChar.inactiveCompanions = newComps;
             else newChar.companions = newComps;
-            
+
+            playStage(buildProposalScene(character, targetCompanion, true));
             onUpdateCharacter(newChar, logMsg);
 
         } else {
@@ -240,7 +244,8 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
             // Apply updates
             if (isInactive) newChar.inactiveCompanions = newComps;
             else newChar.companions = newComps;
-            
+
+            playStage(buildProposalScene(character, targetCompanion, false));
             onUpdateCharacter(newChar, logMsg);
         }
         setIsProposing(false);
@@ -248,7 +253,8 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
-            {resultData ? (
+            {stageNode}
+            {stage ? null : resultData ? (
                 <ActionResultModal 
                     data={resultData} 
                     onClose={() => { setResultData(null); onClose(); }} 
