@@ -3,7 +3,7 @@ import React from 'react';
 import { Character, Quest } from '../types';
 import { ScrollText, CheckCircle, Clock, Skull, Truck, Zap, Target, Shield, Compass, Trees, Sun, Text, Coins, Award, Package, Eye, Search, Heart, ChevronRight, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GUIDE_ACTS, getActiveGuideObjectives } from '../services/guideService';
+import { GUIDE_ACTS, GUIDE_FORK_LEVEL, GUIDE_PATH_LABEL, getActiveGuideObjectives } from '../services/guideService';
 
 interface Props {
     character: Character;
@@ -71,14 +71,16 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
         });
     }, [trackedQuests, character?.inventory]);
 
-    // 길잡이(엘라의 신탁) 현재 막 목표 — 갈림길 이후(path 확정)는 4·5단계에서 별도 안내
+    // 길잡이(엘라의 신탁): 현재 막 목표 / 갈림길 대기 / 고른 길의 목표
     const guide = character?.guide;
     const guideObjectives = React.useMemo(
-        () => (guide && !guide.path ? getActiveGuideObjectives(character) : []),
+        () => (guide ? getActiveGuideObjectives(character) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [guide]
     );
-    const showGuide = !!guide && !guide.path;
+    const forkReady = !!guide && !guide.path && (character.level || 0) >= GUIDE_FORK_LEVEL;
+    // 엔딩을 본 뒤에는 숨긴다 (4·5단계에서 엔딩 이후 안내를 붙인다)
+    const showGuide = !!guide && !guide.ending;
     const guideActInfo = guide ? GUIDE_ACTS[guide.act - 1] : undefined;
     const nextActInfo = guide ? GUIDE_ACTS[guide.act] : undefined;
 
@@ -165,10 +167,18 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                                     >
                                         <div className="flex items-center gap-1.5 mb-1.5">
                                             <Sun size={13} className="text-amber-400 shrink-0" />
-                                            <span className="text-[11px] font-bold text-amber-300 truncate">
-                                                신탁 {guide.act}막 「{guideActInfo.title}」
+                                            <span className={`text-[11px] font-bold truncate ${guide.path === 'dark' ? 'text-red-300' : 'text-amber-300'}`}>
+                                                {guide.path
+                                                    ? GUIDE_PATH_LABEL[guide.path]
+                                                    : forkReady ? '신탁 · 갈림길' : `신탁 ${guide.act}막 「${guideActInfo.title}」`}
                                             </span>
                                         </div>
+                                        {forkReady && (
+                                            <div className="text-[10px] leading-snug mb-1">
+                                                <div className="text-amber-200 font-bold">★ 신계의 길 / 마계의 길 선택</div>
+                                                <div className="text-slate-500 italic truncate">눌러서 엘라의 신탁을 열고 길을 고르세요.</div>
+                                            </div>
+                                        )}
                                         {guideObjectives.length > 0 ? (
                                             <div className="space-y-1">
                                                 {guideObjectives.map(o => (
@@ -181,11 +191,13 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                                                     </div>
                                                 ))}
                                             </div>
-                                        ) : (
+                                        ) : !forkReady && (
                                             <div className="flex items-center gap-1 text-[10px] text-emerald-400">
                                                 <CheckCircle size={10} />
                                                 <span className="truncate">
-                                                    {nextActInfo ? `Lv${nextActInfo.minLevel} 도달 시 ${nextActInfo.act}막` : '갈림길을 기다리는 중'}
+                                                    {guide.path
+                                                        ? '다음 안내를 기다리는 중'
+                                                        : nextActInfo ? `Lv${nextActInfo.minLevel} 도달 시 ${nextActInfo.act}막` : `Lv${GUIDE_FORK_LEVEL} 도달 시 갈림길`}
                                                 </span>
                                             </div>
                                         )}

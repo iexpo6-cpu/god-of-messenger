@@ -21,6 +21,8 @@ import StartScreen from './components/StartScreen';
 import QuestTracker from './components/QuestTracker';
 import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
+import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
+import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
 import { isDevToolsAllowed, checkDevPassword } from './utils/devAccess';
@@ -341,13 +343,20 @@ const App: React.FC = () => {
     if (sceneType !== 'normal' || isTutorialGuideOpen || resultModalData || dailyReport || combatResultData || isDungeonOpen) return;
     setGuideOracle({ dialogueId: pendingGuideDialogueId });
   }, [pendingGuideDialogueId, guideOracle, sceneType, isTutorialGuideOpen, resultModalData, dailyReport, combatResultData, isDungeonOpen]);
-  const handleCloseGuideOracle = (seenDialogueId?: string) => {
+  const handleCloseGuideOracle = (seenDialogueIds?: string[]) => {
     setGuideOracle(null);
-    if (!seenDialogueId) return;
+    if (!seenDialogueIds || seenDialogueIds.length === 0) return;
     setCharacter(prev => {
-      if (!prev.guide || prev.guide.seenDialogues.includes(seenDialogueId)) return prev;
-      return { ...prev, guide: { ...prev.guide, seenDialogues: [...prev.guide.seenDialogues, seenDialogueId] } };
+      if (!prev.guide) return prev;
+      const added = Array.from(new Set(seenDialogueIds)).filter(id => !prev.guide!.seenDialogues.includes(id));
+      if (added.length === 0) return prev;
+      return { ...prev, guide: { ...prev.guide, seenDialogues: [...prev.guide.seenDialogues, ...added] } };
     });
+  };
+  // 갈림길 선택: 일행의 길을 영구 확정
+  const handleChooseGuidePath = (path: GuidePath) => {
+    setCharacter(prev => commitGuidePath(prev, path));
+    addToLog(`📜 [갈림길] ${GUIDE_PATH_LABEL[path]}을 선택했습니다. 이 선택은 되돌릴 수 없습니다.`);
   };
 
   const handleCombatSpeedChange = (speed: 'fast' | 'normal') => {
@@ -8264,6 +8273,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                         character={character}
                         dialogueId={guideOracle.dialogueId}
                         onClose={handleCloseGuideOracle}
+                        onChoosePath={handleChooseGuidePath}
                     />
                 )}
                 {dailyReport && (

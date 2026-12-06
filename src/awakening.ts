@@ -1,5 +1,6 @@
 
 import { Character, Companion, JobType, Item, ClassTier, Stats,ItemRarity } from './types';
+import { commitGuidePath, getGuidePathLockReason } from './services/guideService';
 
 // [ADDED] Constants exported for use in DevTools
 export const REQUIRED_SUN_ITEMS = ["레드 블레이저 스피어", "레드 블레이저 투구", "레드 블레이저 갑옷", "레드 블레이저 슈즈", "태양의 보옥", "태양의 손", "LHM 모드 시작 - 날개"];
@@ -209,7 +210,11 @@ export const performDivineMessengerAwakening = (character: Character, targetId: 
     const targetEntity = isPlayer ? character : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === targetId);
     
     if (!targetEntity) return { newChar: character, success: false, message: "대상을 찾을 수 없습니다." };
-    
+
+    // 갈림길 잠금: 마계의 길을 고른 일행은 신의 사자가 될 수 없다
+    const pathLock = getGuidePathLockReason(character, 'light');
+    if (pathLock) return { newChar: character, success: false, message: pathLock };
+
     // [NEW] 일행 직업 수집
     const existingJobs = [
         character.job,
@@ -276,9 +281,10 @@ export const performDivineMessengerAwakening = (character: Character, targetId: 
         }
     }
 
-    return { 
-        newChar, 
-        success: true, 
-        message: `${targetName}이(가) ${config.title}로 거듭났습니다!` 
+    return {
+        // 임명되는 순간 일행의 길은 신계로 확정된다
+        newChar: commitGuidePath(newChar, 'light'),
+        success: true,
+        message: `${targetName}이(가) ${config.title}로 거듭났습니다!`
     };
 };

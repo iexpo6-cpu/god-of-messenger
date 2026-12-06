@@ -3,6 +3,7 @@
  * {name} 은 플레이어 이름으로 바뀐다. AI 색입히기(6단계)는 이 대본 뒤에 한두 문장을 덧붙인다.
  */
 import { Character, GuideAct } from '../types';
+import { isGuideForkReady } from './guideService';
 
 export interface GuideDialogue {
   id: string;
@@ -61,6 +62,32 @@ export const GUIDE_DIALOGUES: GuideDialogue[] = [
       '그러니 마지막 해방을 마치고, 충분히 생각한 뒤 올라오너라. 기다리고 있겠다.',
     ],
   },
+  {
+    id: 'fork_choice', speaker: ELLA_SPEAKER, title: '갈림길',
+    lines: [
+      '마침내 천 번째 계단에 올랐구나, {name}.',
+      '이제 고를 때다. 빛의 길을 걸으면 너는 신의 사자가 되어, 언젠가 이 자리를 이어받거나 — 혹은 빼앗게 될 것이다.',
+      '어둠의 길을 걸으면 마신 임페리얼이 너를 이끌 것이다. 그 끝에서 너는 나를 쓰러뜨리려 하겠지.',
+      '어느 쪽을 고르든 나는 너를 원망하지 않는다. 다만 한 번 고른 길은 되돌릴 수 없고, 너의 동료들도 같은 길을 걷게 된다.',
+    ],
+  },
+  {
+    id: 'fork_light', speaker: ELLA_SPEAKER, title: '신계의 길',
+    lines: [
+      '빛을 골랐구나. 고맙다, {name}.',
+      '이제부터는 너와 같은 신력을 지닌 사자가 너를 이끌 것이다. 신계의 신의 거처, 각성의 제단으로 가거라.',
+      '파이널 해방을 마치고, 네 계통의 신화 장비를 갖추고, 계통의 재료를 바치면 — 너는 신의 사자로 임명된다.',
+    ],
+  },
+  {
+    id: 'fork_dark', speaker: ELLA_SPEAKER, title: '마계의 길',
+    lines: [
+      '…그렇구나. 어둠을 골랐구나, {name}.',
+      '이제 내 목소리는 점점 멀어질 것이다. 마신 임페리얼이 너를 부를 테니.',
+      '마계의 핵을 몸에 지니고, 철혈왕의 달빛 조각 열 개를 모아, 제11제너럴 루나스를 쓰러뜨려라. 그것이 그들의 시험이다.',
+      '다음에 만날 때 우리는 적이겠지. 그래도… 네 여정이 헛되지 않기를.',
+    ],
+  },
 ];
 
 const DIALOGUE_BY_ID = new Map(GUIDE_DIALOGUES.map(d => [d.id, d]));
@@ -69,17 +96,30 @@ export const getGuideDialogue = (id: string) => DIALOGUE_BY_ID.get(id);
 export const renderGuideLine = (line: string, char: Pick<Character, 'name'>) =>
   line.replace(/\{name\}/g, char.name || '그대');
 
-/** 지금 자동으로 띄워야 할 대사 (현재 막 시작 대사를 아직 안 봤으면) */
+/**
+ * 지금 자동으로 띄워야 할 대사
+ * 1) 현재 막 시작 대사를 아직 안 봤으면 그것
+ * 2) Lv1000에 닿았고 길을 안 골랐으면 갈림길 (한 번만 자동, 이후는 "신탁" 버튼으로)
+ */
 export const getPendingGuideDialogueId = (char: Character): string | undefined => {
   const guide = char.guide;
   if (!guide || guide.path) return undefined;
-  const id = `act${guide.act}_start`;
-  if (!DIALOGUE_BY_ID.has(id) || guide.seenDialogues.includes(id)) return undefined;
-  return id;
+  const actId = `act${guide.act}_start`;
+  if (DIALOGUE_BY_ID.has(actId) && !guide.seenDialogues.includes(actId)) return actId;
+  if (isGuideForkReady(char) && !guide.seenDialogues.includes('fork_choice')) return 'fork_choice';
+  return undefined;
 };
 
-/** 다시 보기에서 열 수 있는 대사 (현재 막까지) */
+/** 다시 보기에서 열 수 있는 대사 (현재 막까지 + 갈림길) */
 export const getUnlockedGuideDialogues = (char: Character): GuideDialogue[] => {
-  const act = char.guide?.act || 1;
-  return GUIDE_DIALOGUES.filter(d => !d.act || d.act <= act);
+  const guide = char.guide;
+  const act = guide?.act || 1;
+  const forkOpen = !!guide && (isGuideForkReady(char) || !!guide.path);
+  return GUIDE_DIALOGUES.filter(d => {
+    if (d.act) return d.act <= act;
+    if (d.id === 'fork_choice') return forkOpen;
+    if (d.id === 'fork_light') return guide?.path === 'light';
+    if (d.id === 'fork_dark') return guide?.path === 'dark';
+    return false;
+  });
 };

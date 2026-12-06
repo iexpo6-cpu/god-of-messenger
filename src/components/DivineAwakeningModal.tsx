@@ -6,6 +6,7 @@ import ActionResultModal, { ResultData } from './ActionResultModal';
 import AppearanceChoiceModal from './AppearanceChoiceModal';
 import { getDivineOrDemonJobVisualUrl } from '../services/visualManager';
 import { getRequiredItemBossInfo, checkEquippedItem, getKoreanSlotName } from '../services/divineEquipmentService';
+import { getGuidePathLockReason } from '../services/guideService';
 
 interface Props {
     character: Character;
@@ -73,17 +74,21 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
     const existingJobsInGroup = allRawPotentials.map(p => p.job).filter(Boolean) as JobType[];
 
     // 대상 목록에 자격 및 검증 정보 사전 결합
+    // 갈림길 잠금: 마계의 길을 고른 일행은 누구도 신의 사자가 될 수 없다
+    const pathLockReason = getGuidePathLockReason(character, 'light');
+    const willCommitLightPath = !character.guide?.path;
+
     const allPotentials = useMemo(() => {
         return allRawPotentials.map(p => {
             const eligibility = checkDivineMessengerEligibility(p.entity as any, character.inventory, existingJobsInGroup);
             return {
                 ...p,
-                allowed: eligibility.allowed,
-                reason: eligibility.reason,
+                allowed: eligibility.allowed && !pathLockReason,
+                reason: pathLockReason || eligibility.reason,
                 config: eligibility.config
             };
         });
-    }, [character, existingJobsInGroup]);
+    }, [character, existingJobsInGroup, pathLockReason]);
 
     // 동료 정렬 및 필터링 적용
     const sortedCompanions = useMemo(() => {
@@ -555,6 +560,11 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                             <p className="text-amber-200 text-sm font-bold">모든 자격 요건과 신화 장비 세트가 검증되었습니다!</p>
                                             <Sparkles className="text-amber-400 animate-pulse" size={20}/>
                                         </div>
+                                        {willCommitLightPath && (
+                                            <p className="text-[11px] text-rose-300 font-bold">
+                                                ⚠ 임명하면 일행의 길이 「신계의 길」로 영구 확정됩니다. 이후 일행 누구도 마계 제너럴·마신이 될 수 없습니다.
+                                            </p>
+                                        )}
                                         <button 
                                             type="button"
                                             onClick={handleAwaken}

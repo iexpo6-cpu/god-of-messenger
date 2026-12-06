@@ -1,5 +1,6 @@
 
 import { Character, JobType, Item, ItemRarity, Stats, Companion } from './types';
+import { commitGuidePath, getGuidePathLockReason } from './services/guideService';
 
 export const MAGYE_AWAKENING_CONFIG = {
     REQUIRED_LEVEL: 1000,
@@ -26,6 +27,10 @@ export const checkAnyGeneral11Exists = (character: Character) => {
  * 특정 대상의 마계 제너럴 각성 자격 확인
  */
 export const checkMagyeAwakeningEligibility = (character: Character, targetId: string) => {
+    // 갈림길 잠금: 신계의 길을 고른 일행은 마계 직위를 받을 수 없다
+    const pathLock = getGuidePathLockReason(character, 'dark');
+    if (pathLock) return { allowed: false, reason: pathLock };
+
     // 0. 유일성 확인
     if (checkAnyGeneral11Exists(character)) {
         return { allowed: false, reason: "이미 일행 중에 제11제너럴이 존재합니다. 제너럴의 자리는 유일해야 합니다." };
@@ -113,7 +118,8 @@ export const performMagyeAwakening = (character: Character, targetId: string): {
     }
 
     return {
-        newChar,
+        // 각성하는 순간 일행의 길은 마계로 확정된다
+        newChar: commitGuidePath(newChar, 'dark'),
         success: true,
         message: `${targetName}은(는) 이제 마계의 제너럴로서 군림합니다.`
     };

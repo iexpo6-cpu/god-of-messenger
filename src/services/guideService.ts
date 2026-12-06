@@ -37,6 +37,8 @@ export interface GuideObjective {
   /** 어디서 무엇을 하면 되는지 한 줄 안내 */
   hint: string;
   rewardGold: number;
+  /** 갈림길 이후 목표: 해당 길을 고른 경우에만 판정·표시 */
+  path?: GuidePath;
   check: (char: Character, guide: GuideState) => boolean;
 }
 
@@ -102,18 +104,57 @@ export const GUIDE_OBJECTIVES: GuideObjective[] = [
     check: c => tierAtLeast(c, ClassTier.FINAL) },
 ];
 
-const OBJECTIVE_BY_ID = new Map(GUIDE_OBJECTIVES.map(o => [o.id, o]));
+export const isMagyeJob = (job?: JobType | string) =>
+  job === JobType.DEMON_GOD || (typeof job === 'string' && job.startsWith('마계 제') && job.endsWith('제너럴'));
+
+/** 갈림길 이후 첫 목표 (4·5단계에서 이어 붙인다) */
+export const GUIDE_PATH_OBJECTIVES: GuideObjective[] = [
+  { id: 'l1_messenger', act: 5, path: 'light', title: '신의 사자 임명',
+    hint: '신계 신의 거처의 각성의 제단: 파이널 해방 + 계통 신화 장비 착용 + 계통 재료.', rewardGold: ACT_REWARD_GOLD[5],
+    check: c => isMessengerJob(c.job) },
+  { id: 'd1_general', act: 5, path: 'dark', title: '마계 제11제너럴 각성',
+    hint: '마계의 핵 장착 + 철혈왕의 달빛 조각 10개 + 제11제너럴 루나스 처치 후 임페리얼 각성 의식.', rewardGold: ACT_REWARD_GOLD[5],
+    check: c => isMagyeJob(c.job) },
+];
+
+const OBJECTIVE_BY_ID = new Map([...GUIDE_OBJECTIVES, ...GUIDE_PATH_OBJECTIVES].map(o => [o.id, o]));
 export const getGuideObjective = (id: string) => OBJECTIVE_BY_ID.get(id);
 export const getGuideActInfo = (act: GuideAct) => GUIDE_ACTS[act - 1];
 
-const isMagyeJob = (job?: JobType | string) =>
-  job === JobType.DEMON_GOD || (typeof job === 'string' && job.startsWith('마계 제') && job.endsWith('제너럴'));
-
-/** 이미 사자/마계 직위인 세이브의 길을 직업으로 판정 */
+/**
+ * 이미 사자/마계 직위인 세이브의 길을 판정한다.
+ * 플레이어 직업이 우선이고, 아니면 일행 중 한쪽 직위만 있을 때 그쪽으로 본다.
+ */
 export const detectGuidePath = (char: Character): GuidePath | undefined => {
   if (isMessengerJob(char.job)) return 'light';
   if (isMagyeJob(char.job)) return 'dark';
+  const comps = [...(char.companions || []), ...(char.inactiveCompanions || [])];
+  const hasLight = comps.some(c => isMessengerJob(c?.job as JobType));
+  const hasDark = comps.some(c => isMagyeJob(c?.job));
+  if (hasLight && !hasDark) return 'light';
+  if (hasDark && !hasLight) return 'dark';
   return undefined;
+};
+
+export const GUIDE_PATH_LABEL: Record<GuidePath, string> = { light: '신계의 길', dark: '마계의 길' };
+
+/**
+ * 갈림길 잠금: 일행(플레이어+동료)의 길과 반대편 직위를 받으려 하면 이유를 돌려준다.
+ * side: 받으려는 직위 쪽 ('light' = 신의 사자, 'dark' = 마계 제너럴·마신)
+ */
+export const getGuidePathLockReason = (char: Character, side: GuidePath): string | undefined => {
+  const path = char.guide?.path;
+  if (!path || path === side) return undefined;
+  return path === 'light'
+    ? '신계의 길을 걷는 일행은 마계의 직위를 받을 수 없습니다. (갈림길 선택은 되돌릴 수 없습니다)'
+    : '마계의 길을 걷는 일행은 신의 사자가 될 수 없습니다. (갈림길 선택은 되돌릴 수 없습니다)';
+};
+
+/** 길을 영구 확정한다 (이미 정해졌으면 그대로) */
+export const commitGuidePath = (char: Character, path: GuidePath): Character => {
+  if (char.guide?.path) return char;
+  const guide = char.guide || createInitialGuideState(char);
+  return { ...char, guide: { ...guide, path } };
 };
 
 export const createInitialGuideState = (char: Character): GuideState => {
@@ -168,30 +209,6 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
     edit().visitedMagye = true;
   }
 
-  // 목표 판정 (막과 무관하게 이룬 건 바로 체크 — 막지 않는 추천형)
-  const done = new Set(guide.completedObjectives);
-  const newlyCompleted: GuideObjective[] = [];
-  for (const obj of GUIDE_OBJECTIVES) {
-    if (done.has(obj.id)) continue;
-    if (obj.check(char, guide)) {
-      edit().completedObjectives.push(obj.id);
-      done.add(obj.id);
-      newlyCompleted.push(obj);
-    }
-  }
-
-  // 막 진행: 핵심 목표 완료 + 다음 막 최소 레벨 도달
-  const enteredActs: GuideAct[] = [];
-  let act = guide.act;
-  while (act < 5) {
-    const cur = GUIDE_ACTS[act - 1];
-    const next = GUIDE_ACTS[act];
-    if (!done.has(cur.coreObjectiveId) || (char.level || 0) < next.minLevel) break;
-    act = next.act;
-    enteredActs.push(act);
-  }
-  if (act !== guide.act) edit().act = act;
-
   // 길 확정 (이미 사자/마계 직위인 세이브). 한 번 정해지면 바꾸지 않는다.
   let pathDetected: GuidePath | undefined;
   if (!guide.path) {
@@ -201,6 +218,35 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
       pathDetected = p;
     }
   }
+
+  // 목표 판정 (막과 무관하게 이룬 건 바로 체크 — 막지 않는 추천형)
+  const done = new Set(guide.completedObjectives);
+  const newlyCompleted: GuideObjective[] = [];
+  const pathObjectives = guide.path ? GUIDE_PATH_OBJECTIVES.filter(o => o.path === guide.path) : [];
+  for (const obj of [...GUIDE_OBJECTIVES, ...pathObjectives]) {
+    if (done.has(obj.id)) continue;
+    if (obj.check(char, guide)) {
+      edit().completedObjectives.push(obj.id);
+      done.add(obj.id);
+      // 직업으로 길이 감지된 기존 세이브의 길 목표는 이미 이룬 것 → 보상 없이 완료
+      if (!(obj.path && pathDetected)) newlyCompleted.push(obj);
+    }
+  }
+
+  // 막 진행: 핵심 목표 완료 + 다음 막 최소 레벨 도달
+  const enteredActs: GuideAct[] = [];
+  let act = guide.act;
+  while (act < 5) {
+    const cur = GUIDE_ACTS[act - 1];
+    const next = GUIDE_ACTS[act];
+    const level = char.level || 0;
+    // 갈림길 레벨에 닿았으면 남은 핵심 목표와 무관하게 5막까지 넘어간다 (갈림길이 막히지 않도록)
+    const coreDone = done.has(cur.coreObjectiveId) || level >= GUIDE_FORK_LEVEL;
+    if (!coreDone || level < next.minLevel) break;
+    act = next.act;
+    enteredActs.push(act);
+  }
+  if (act !== guide.act) edit().act = act;
 
   // 기존 찬탈 엔딩(god_rebellion)을 이미 본 신계 세이브
   if (!guide.ending && guide.path === 'light' && char.isGodDefeated) {
@@ -213,12 +259,15 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
 /** 남은 목표 (현재 막 우선, 최대 limit개) */
 export const getActiveGuideObjectives = (char: Character, limit = 3): GuideObjective[] => {
   const guide = char.guide;
-  if (!guide || guide.path) return [];
+  if (!guide) return [];
   const done = new Set(guide.completedObjectives);
+  if (guide.path) {
+    return GUIDE_PATH_OBJECTIVES.filter(o => o.path === guide.path && !done.has(o.id)).slice(0, limit);
+  }
   return GUIDE_OBJECTIVES.filter(o => o.act === guide.act && !done.has(o.id)).slice(0, limit);
 };
 
-/** Lv1000에 닿았지만 아직 길을 고르지 않음 → 갈림길 이벤트 대상 (3단계에서 사용) */
+/** Lv1000에 닿았지만 아직 길을 고르지 않음 → 갈림길 선택 대상 */
 export const isGuideForkReady = (char: Character): boolean =>
   !!char.guide && !char.guide.path && (char.level || 0) >= GUIDE_FORK_LEVEL;
 

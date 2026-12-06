@@ -1,44 +1,52 @@
 /**
- * 엘라의 신탁 대화창 — 길잡이 2단계 (docs/GUIDE_DESIGN.md)
- * - mode 'dialogue': 막 시작 대사를 한 줄씩 넘겨 보고, 끝나면 현재 목표를 보여준다.
- * - mode 'archive' : 지난 대사 다시 보기 + 막별 목표 현황.
+ * 엘라의 신탁 대화창 — 길잡이 2·3단계 (docs/GUIDE_DESIGN.md)
+ * - 자동 팝업(dialogueId 있음): 대사를 한 줄씩 넘겨 보고, 끝나면 목표를 보여준다.
+ * - 다시 보기(dialogueId 없음): 지난 대사 + 막별 목표 현황.
+ * - 갈림길(fork_choice): 대사 뒤 신계/마계 선택 → 확인 → 엘라의 반응 대사 + 길 목표.
  */
 import React from 'react';
-import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText } from 'lucide-react';
-import { Character, GuideAct } from '../types';
-import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL } from '../services/guideService';
+import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle } from 'lucide-react';
+import { Character, GuideAct, GuidePath } from '../types';
+import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL, GUIDE_PATH_OBJECTIVES, GUIDE_PATH_LABEL, GuideObjective } from '../services/guideService';
 import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine } from '../services/guideScript';
 
 interface Props {
   character: Character;
   /** 자동 팝업으로 띄운 대사 id. 없으면 다시 보기(archive) 모드 */
   dialogueId?: string;
-  onClose: (seenDialogueId?: string) => void;
+  /** 닫을 때 본 것으로 기록할 대사 id 목록 */
+  onClose: (seenDialogueIds?: string[]) => void;
+  /** 갈림길에서 길을 확정 */
+  onChoosePath?: (path: GuidePath) => void;
 }
 
-const ObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ character, act }) => {
+const ObjectiveRows: React.FC<{ objectives: GuideObjective[]; done: Set<string>; coreId?: string }> = ({ objectives, done, coreId }) => (
+  <>
+    {objectives.map(o => {
+      const isDone = done.has(o.id);
+      return (
+        <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-slate-950/60 border-slate-800'}`}>
+          {isDone ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <Circle size={14} className="text-slate-500 shrink-0 mt-0.5" />}
+          <div className="min-w-0">
+            <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}`}>
+              {o.id === coreId && <span className="text-amber-400 mr-1" title="다음 막으로 넘어가는 핵심 목표">★</span>}
+              {o.title}
+            </div>
+            {!isDone && <div className="text-[11px] text-slate-400 mt-0.5">{o.hint}</div>}
+          </div>
+        </div>
+      );
+    })}
+  </>
+);
+
+const ActObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ character, act }) => {
   const done = new Set(character.guide?.completedObjectives || []);
   const info = GUIDE_ACTS[act - 1];
-  const objectives = GUIDE_OBJECTIVES.filter(o => o.act === act);
   const next = GUIDE_ACTS[act];
   return (
     <div className="space-y-1.5">
-      {objectives.map(o => {
-        const isDone = done.has(o.id);
-        const isCore = o.id === info.coreObjectiveId;
-        return (
-          <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-slate-950/60 border-slate-800'}`}>
-            {isDone ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <Circle size={14} className="text-slate-500 shrink-0 mt-0.5" />}
-            <div className="min-w-0">
-              <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}`}>
-                {isCore && <span className="text-amber-400 mr-1" title="다음 막으로 넘어가는 핵심 목표">★</span>}
-                {o.title}
-              </div>
-              {!isDone && <div className="text-[11px] text-slate-400 mt-0.5">{o.hint}</div>}
-            </div>
-          </div>
-        );
-      })}
+      <ObjectiveRows objectives={GUIDE_OBJECTIVES.filter(o => o.act === act)} done={done} coreId={info.coreObjectiveId} />
       <div className="text-[10px] text-slate-500 pt-1">
         {next
           ? `★ 목표를 이루고 Lv${next.minLevel}에 닿으면 ${next.act}막 「${next.title}」이 열립니다.`
@@ -49,13 +57,20 @@ const ObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ char
   );
 };
 
-export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClose }) => {
+const PATH_CARDS: { path: GuidePath; desc: string; guideName: string }[] = [
+  { path: 'light', guideName: '내 신력 계통의 신의 사자', desc: '신의 사자가 되어 엘라의 자리를 잇거나(계승) 빼앗는다(찬탈).' },
+  { path: 'dark', guideName: '마신 임페리얼', desc: '마계 제너럴·마신이 되어 엘라를 쓰러뜨린다. 임페리얼에게 충성하거나 배신한다.' },
+];
+
+export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClose, onChoosePath }) => {
   const guide = character.guide;
   const currentAct: GuideAct = guide?.act || 1;
   const unlocked = getUnlockedGuideDialogues(character);
-  const initialId = dialogueId || `act${currentAct}_start`;
+  const initialId = dialogueId || unlocked[unlocked.length - 1]?.id || `act${currentAct}_start`;
   const [selectedId, setSelectedId] = React.useState(initialId);
   const [lineIdx, setLineIdx] = React.useState(0);
+  const [pendingChoice, setPendingChoice] = React.useState<GuidePath | null>(null);
+  const [justChose, setJustChose] = React.useState<GuidePath | null>(null);
   const isDialogueMode = !!dialogueId;
 
   const dialogue = getGuideDialogue(selectedId) || unlocked[unlocked.length - 1];
@@ -64,17 +79,35 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   // 다시 보기 모드에서는 대사를 한꺼번에 보여 준다
   const showAll = !isDialogueMode;
   const finished = showAll || lineIdx >= lines.length - 1;
+  const isForkChoice = dialogue.id === 'fork_choice' && !guide?.path;
+  const isPathDialogue = dialogue.id === 'fork_light' || dialogue.id === 'fork_dark';
   const objectiveAct: GuideAct = dialogue.act || currentAct;
+  const done = new Set(guide?.completedObjectives || []);
 
-  const close = () => onClose(isDialogueMode ? dialogueId : undefined);
+  const close = () => {
+    const seen: string[] = [];
+    if (isDialogueMode && dialogueId) seen.push(dialogueId);
+    if (justChose) seen.push('fork_choice', `fork_${justChose}`);
+    onClose(seen.length > 0 ? Array.from(new Set(seen)) : undefined);
+  };
   const advance = () => {
     if (!finished) setLineIdx(i => i + 1);
   };
+  const confirmChoice = () => {
+    if (!pendingChoice || !onChoosePath) return;
+    onChoosePath(pendingChoice);
+    setJustChose(pendingChoice);
+    setPendingChoice(null);
+    setSelectedId(`fork_${pendingChoice}`);
+    setLineIdx(0);
+  };
+
+  const isDark = dialogue.id === 'fork_dark';
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="w-full max-w-lg bg-slate-900 border border-amber-400/40 rounded-3xl shadow-[0_0_60px_rgba(251,191,36,0.15)] flex flex-col max-h-[88vh] overflow-hidden text-slate-100"
+        className={`w-full max-w-lg bg-slate-900 border rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? 'border-red-500/40 shadow-[0_0_60px_rgba(220,38,38,0.2)]' : 'border-amber-400/40 shadow-[0_0_60px_rgba(251,191,36,0.15)]'}`}
         onClick={e => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -85,7 +118,10 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             </div>
             <div>
               <h3 className="text-base font-black text-amber-300 tracking-wide">엘라의 신탁</h3>
-              <p className="text-[11px] text-slate-400">{dialogue.title}</p>
+              <p className="text-[11px] text-slate-400">
+                {dialogue.title}
+                {guide?.path && dialogue.title !== GUIDE_PATH_LABEL[guide.path] && <span className={`ml-1.5 font-bold ${guide.path === 'dark' ? 'text-red-400' : 'text-amber-300'}`}>· {GUIDE_PATH_LABEL[guide.path]}</span>}
+              </p>
             </div>
           </div>
           <button onClick={close} className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors" title="닫기">
@@ -93,13 +129,13 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
           </button>
         </div>
 
-        {/* 다시 보기: 막 선택 */}
+        {/* 다시 보기: 대사 선택 */}
         {!isDialogueMode && unlocked.length > 1 && (
           <div className="px-4 pt-3 flex gap-1.5 flex-wrap shrink-0">
             {unlocked.map(d => (
               <button
                 key={d.id}
-                onClick={() => { setSelectedId(d.id); setLineIdx(0); }}
+                onClick={() => { setSelectedId(d.id); setLineIdx(0); setPendingChoice(null); }}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'}`}
               >
                 {d.title}
@@ -123,26 +159,85 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             )}
           </div>
 
+          {/* 갈림길 선택 */}
+          {finished && isForkChoice && (
+            <div className="space-y-2 animate-in fade-in duration-300">
+              {!pendingChoice ? (
+                PATH_CARDS.map(card => (
+                  <button
+                    key={card.path}
+                    onClick={() => setPendingChoice(card.path)}
+                    disabled={!onChoosePath}
+                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.path === 'light' ? 'bg-amber-950/30 border-amber-500/40 hover:bg-amber-900/40' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
+                  >
+                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.path === 'light' ? 'text-amber-300' : 'text-red-300'}`}>
+                      {card.path === 'light' ? <Sun size={15} /> : <Skull size={15} />}
+                      {GUIDE_PATH_LABEL[card.path]}
+                    </div>
+                    <div className="text-[11px] text-slate-300 mt-1">{card.desc}</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">안내자: {card.guideName}</div>
+                  </button>
+                ))
+              ) : (
+                <div className="p-3 rounded-2xl border border-rose-500/40 bg-rose-950/30 space-y-2.5">
+                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-200">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-400" />
+                    <span>
+                      「{GUIDE_PATH_LABEL[pendingChoice]}」을 선택하면 되돌릴 수 없습니다.
+                      {pendingChoice === 'light'
+                        ? ' 당신과 모든 동료는 앞으로 마계 제너럴·마신이 될 수 없습니다.'
+                        : ' 당신과 모든 동료는 앞으로 신의 사자가 될 수 없습니다.'}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button onClick={() => setPendingChoice(null)} className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button
+                      onClick={confirmChoice}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingChoice === 'light' ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
+                    >
+                      {GUIDE_PATH_LABEL[pendingChoice]}로 확정
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 목표 */}
-          {finished && !guide?.path && (
+          {finished && guide?.path && (isPathDialogue || !dialogue.act) && (
+            <div className="space-y-2 animate-in fade-in duration-300">
+              <div className="flex items-center gap-1.5 text-[12px] font-black text-slate-200">
+                <ScrollText size={14} className="text-amber-400" />
+                {GUIDE_PATH_LABEL[guide.path]} 목표
+              </div>
+              <div className="space-y-1.5">
+                <ObjectiveRows objectives={GUIDE_PATH_OBJECTIVES.filter(o => o.path === guide.path)} done={done} />
+              </div>
+            </div>
+          )}
+          {finished && !isForkChoice && dialogue.act && (
             <div className="space-y-2 animate-in fade-in duration-300">
               <div className="flex items-center gap-1.5 text-[12px] font-black text-slate-200">
                 <ScrollText size={14} className="text-amber-400" />
                 {objectiveAct}막 「{GUIDE_ACTS[objectiveAct - 1].title}」 목표
               </div>
-              <ObjectiveList character={character} act={objectiveAct} />
+              <ActObjectiveList character={character} act={objectiveAct} />
             </div>
           )}
         </div>
 
         <div className="px-4 py-3 border-t border-slate-800 flex justify-end shrink-0">
-          {finished ? (
-            <button onClick={close} className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
-              신탁을 받든다
-            </button>
-          ) : (
+          {!finished ? (
             <button onClick={advance} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
               다음 <ChevronRight size={14} />
+            </button>
+          ) : isForkChoice ? (
+            <button onClick={close} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors">
+              나중에 정하기
+            </button>
+          ) : (
+            <button onClick={close} className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
+              신탁을 받든다
             </button>
           )}
         </div>

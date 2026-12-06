@@ -172,6 +172,11 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             <Sparkles className="text-indigo-400 mx-auto mb-2 animate-pulse" />
                                             <p className="text-sm font-bold text-white">제너럴의 빈 자리가 확인되었습니다.</p>
                                             <p className="text-[10px] text-slate-500 mt-1">의식 개시 시 대상의 모든 능력치가 폭발적으로 상승합니다.</p>
+                                            {!character.guide?.path && (
+                                                <p className="text-[11px] text-rose-300 font-bold mt-2">
+                                                    ⚠ 각성하면 일행의 길이 「마계의 길」로 영구 확정됩니다. 이후 일행 누구도 신의 사자가 될 수 없습니다.
+                                                </p>
+                                            )}
                                         </div>
                                         <button 
                                             onClick={handleAwaken}
