@@ -24,7 +24,7 @@ import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
 import {
   applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE,
-  applyLoyalEnding, applyBetrayalEnding, generateImperialBattleEnemies, getImperialChoiceStatus, IMPERIAL_BATTLE_TYPE
+  applyLoyalEnding, LOYAL_STAT_BONUS, applyBetrayalEnding, generateImperialBattleEnemies, getImperialChoiceStatus, IMPERIAL_BATTLE_TYPE
 } from './services/guideEndingService';
 import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
@@ -367,7 +367,7 @@ const App: React.FC = () => {
     if (!getImperialChoiceStatus(character).available) return;
     if (choice === 'loyal') {
       setCharacter(prev => applyLoyalEnding(prev));
-      addToLog(`⚔️ [충성 엔딩] 마신 임페리얼에게 충성을 맹세했습니다. 당신은 이제 마계의 대장군입니다.`);
+      addToLog(`⚔️ [충성 엔딩] 마신 임페리얼에게 충성을 맹세했습니다. 당신은 이제 마계의 대장군입니다. (전 능력치 +${LOYAL_STAT_BONUS.toLocaleString()})`);
       return;
     }
     setGuideOracle(null);

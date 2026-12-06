@@ -26,7 +26,7 @@ interface Props {
 type DarkEndingChoice = 'loyal' | 'betrayal';
 
 const DARK_ENDING_CARDS: { choice: DarkEndingChoice; label: string; desc: string; confirm: string }[] = [
-  { choice: 'loyal', label: '충성을 맹세한다', desc: '임페리얼이 신좌에 오르고, 당신은 마계의 대장군이 된다. 지금 직위는 그대로.',
+  { choice: 'loyal', label: '충성을 맹세한다', desc: '임페리얼이 신좌에 오르고, 당신은 마계의 대장군이 된다. 지금 직위는 그대로, 전 능력치 +10만.',
     confirm: '충성을 맹세하면 결말이 확정됩니다. 신좌는 임페리얼의 것이 됩니다.' },
   { choice: 'betrayal', label: '칼을 뽑는다', desc: '마신 임페리얼과 결전을 벌인다. 이기면 신계와 마계를 모두 손에 쥔 유일신(마신)이 된다.',
     confirm: '임페리얼과의 결전이 바로 시작됩니다. 지더라도 추방되지 않고, "신탁"에서 다시 도전할 수 있습니다.' },

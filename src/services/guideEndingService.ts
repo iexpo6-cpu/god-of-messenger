@@ -97,11 +97,23 @@ export const generateImperialBattleEnemies = (): Enemy[] => {
 const addEndingMemory = (char: Character, text: string) =>
   [...(char.memories || []), `[${char.currentDate || ''}] ${text}`];
 
-/** 충성 엔딩: 지금 직위 그대로, 마계의 대장군으로 기록 */
+/** 충성 엔딩 능력치 보너스 — 계승 엔딩과 같게 맞춘다 */
+export const LOYAL_STAT_BONUS = SUCCESSION_STAT_BONUS;
+
+const addAllStats = (stats: Character['stats'], b: number): Character['stats'] => {
+  const s = { ...stats };
+  s.str += b; s.int += b; s.wis += b; s.def += b; s.agi += b; s.ctrl += b;
+  s.maxHp += b * 10; s.maxMp += b * 10;
+  s.hp = s.maxHp; s.mp = s.maxMp;
+  return s;
+};
+
+/** 충성 엔딩: 지금 직위 그대로, 마계의 대장군으로 기록 + 능력치 보너스 */
 export const applyLoyalEnding = (char: Character): Character => {
   const withPath = commitGuidePath(char, 'dark');
   return {
     ...withPath,
+    stats: addAllStats(withPath.stats, LOYAL_STAT_BONUS),
     memories: addEndingMemory(withPath, '천마 대전에서 절대신 엘라를 쓰러뜨리고, 마신 임페리얼에게 충성을 맹세해 마계의 대장군이 됨.'),
     guide: { ...withPath.guide!, ending: 'loyal' },
   };
