@@ -13,6 +13,8 @@ export interface EventSceneActor {
     name: string;
     /** resolveEntityRpgSprite에 그대로 넘길 인물 정보 */
     sprite: { id: string; name: string; gender?: string; [k: string]: any };
+    /** 걷는 스프라이트가 없는 몬스터·결정체 — 그림(visualUrl) 또는 이모지로 그린다 */
+    monster?: { image?: string; icon?: string };
 }
 
 export interface EventSceneScript {

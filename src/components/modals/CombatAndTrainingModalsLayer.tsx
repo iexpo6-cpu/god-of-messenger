@@ -6,6 +6,8 @@ import { ResultData } from '../ActionResultModal';
 import { SuddenEventData } from '../../services/suddenEventService';
 import { TrainingReportData } from '../TrainingReportModal';
 import SceneLoadingFallback from '../SceneLoadingFallback';
+import EventSceneStage from '../EventSceneStage';
+import { buildSuddenEventScene } from '../../services/eventStageScenes';
 import {
   CombatResultModal,
   SuddenEventModal,
@@ -95,6 +97,8 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
   isBestiaryOpen,
   setIsBestiaryOpen
 }) => {
+  // 돌발 이벤트: 먼저 무대 연출(인물·몬스터 등장 대사)을 보여 주고, 끝나면 기존 모달을 띄운다
+  const [suddenSceneDoneId, setSuddenSceneDoneId] = React.useState<string | null>(null);
   return (
     <>
       {sceneType === 'normal' && combatResultData && (
@@ -220,7 +224,17 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
         />
       )}
 
-      {sceneType === 'normal' && activeSuddenEvent && (
+      {sceneType === 'normal' && activeSuddenEvent && suddenSceneDoneId !== activeSuddenEvent.id && (
+        <EventSceneStage
+          key={activeSuddenEvent.id}
+          script={buildSuddenEventScene(character, activeSuddenEvent)}
+          character={character}
+          onDone={() => setSuddenSceneDoneId(activeSuddenEvent.id)}
+          finishLabel="대응하기"
+          approachText="무언가 다가온다…"
+        />
+      )}
+      {sceneType === 'normal' && activeSuddenEvent && suddenSceneDoneId === activeSuddenEvent.id && (
         <SuddenEventModal
           event={activeSuddenEvent}
           character={character}

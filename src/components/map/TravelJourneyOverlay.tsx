@@ -8,6 +8,9 @@ import {
     rollTravelEvent
 } from '../../services/travelEventsService';
 import { Compass, FastForward, Sparkles } from 'lucide-react';
+import EventSceneStage from '../EventSceneStage';
+import type { EventSceneScript } from '../../services/choiceEventScenes';
+import { buildTravelEventScene } from '../../services/eventStageScenes';
 
 interface TravelJourneyOverlayProps {
     origin: Location;
@@ -54,6 +57,8 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
     const [activeEvent, setActiveEvent] = useState<TravelEncounterEvent | null>(null);
     const [eventResultMsg, setEventResultMsg] = useState<string | null>(null);
     const [minutesAdjust, setMinutesAdjust] = useState(0);
+    // 여정 이벤트: 선택 카드 전에 인물·몬스터가 등장하는 무대 연출
+    const [eventScene, setEventScene] = useState<EventSceneScript | null>(null);
     const eventTriggeredRef = useRef(false);
     const completedRef = useRef(false);
 
@@ -79,6 +84,12 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                             character,
                             option.ambushChancePct
                         );
+                        // 습격: 무대에 보여 줄 적을 미리 정해 두고, 싸우면 그 적과 그대로 전투
+                        const fight = evt.kind === 'ambush' ? evt.choices.find(c => c.triggerBattle) : undefined;
+                        if (fight && !(fight.customEnemies && fight.customEnemies.length > 0)) {
+                            fight.customEnemies = generateTravelAmbushEnemies(destination, character);
+                        }
+                        setEventScene(buildTravelEventScene(character, evt, destination.city));
                         setActiveEvent(evt);
                         return 46;
                     }
@@ -284,7 +295,17 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                         </div>
                     )}
 
-                    {activeEvent && (
+                    {activeEvent && eventScene && eventScene.eventId === activeEvent.id && (
+                        <EventSceneStage
+                            key={eventScene.eventId}
+                            script={eventScene}
+                            character={character}
+                            onDone={() => setEventScene(null)}
+                            approachText="길 위에서 무언가 다가온다…"
+                        />
+                    )}
+
+                    {activeEvent && !(eventScene && eventScene.eventId === activeEvent.id) && (
                         <div className="bg-slate-950/90 border border-amber-500/50 rounded-xl p-4 space-y-3">
                             <div className="flex items-start gap-3">
                                 <div className="text-3xl leading-none">{activeEvent.icon}</div>
