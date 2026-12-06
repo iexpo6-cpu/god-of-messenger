@@ -374,6 +374,18 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         pendingAmbush?: any;
     } | null>(null);
     const [campusToast, setCampusToast] = useState<string | null>(null);
+    // 안내 문구는 제목 막대에 늘 두지 않고, 장소가 바뀔 때만 맵 위에 잠깐 띄운다
+    const schoolHint = activeRoom
+        ? '실내 담당 NPC에게 말을 걸어 학사 기능을 이용하세요 (Space).'
+        : activeSchoolTier
+            ? '각 건물(교무실·강의실·도서관·연무장·동아리동·기숙사) 입구로 들어가세요.'
+            : '광장의 학생 NPC들과 대화하거나 초급·중급·고급 학교로 입장하세요.';
+    const [isSchoolHintVisible, setIsSchoolHintVisible] = useState(true);
+    useEffect(() => {
+        setIsSchoolHintVisible(true);
+        const t = window.setTimeout(() => setIsSchoolHintVisible(false), 4500);
+        return () => window.clearTimeout(t);
+    }, [activeSchoolTier, activeRoom]);
     const [aiChatMode, setAiChatMode] = useState(false);
     const [aiChatMessages, setAiChatMessages] = useState<{ role: 'user' | 'model'; text: string }[]>([]);
     const [aiChatInput, setAiChatInput] = useState('');
@@ -2371,57 +2383,45 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     };
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[76px] sm:pt-[84px]">
-            <div className="px-4 py-2 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0 z-20">
-                <div className="flex items-center gap-2.5">
-                    <GraduationCap size={18} className="text-cyan-400" />
-                    <div>
-                        <div className="text-sm font-black text-cyan-200 flex items-center gap-2">
-                            <span>
-                                {activeRoom && activeSchoolTier
-                                    ? `${getSchoolDisplayName(activeSchoolTier)} · ${roomTitleMap[activeRoom]}`
-                                    : activeSchoolTier
-                                        ? getSchoolDisplayName(activeSchoolTier)
-                                        : `${city} 레귤러스 학교 지구`}
-                            </span>
-                            {instructorQuest && (
-                                <span className="text-[10px] px-2 py-0.5 rounded bg-amber-950/90 border border-amber-400/50 text-amber-300">
-                                    📢 파견 교관 임무 진행 중
-                                </span>
-                            )}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                            {activeRoom
-                                ? '실내 담당 NPC에게 말을 걸어 학사 기능을 이용하세요 (Space).'
-                                : activeSchoolTier
-                                    ? '각 건물(교무실·강의실·도서관·연무장·동아리동·기숙사) 입구로 들어가세요.'
-                                    : '광장의 학생 NPC들과 대화하거나 초급·중급·고급 학교로 입장하세요.'}
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    {!activeRoom &&
-                        (['Elementary', 'Middle', 'High'] as SchoolTier[]).map(t => (
-                            <button
-                                key={t}
-                                onClick={() => enterSchoolCampus(t)}
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                    activeSchoolTier === t
-                                        ? 'bg-cyan-600 text-white shadow'
-                                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                                }`}
-                            >
-                                {t === 'Elementary' ? '초급' : t === 'Middle' ? '중급' : '고급'}
-                            </button>
-                        ))}
-                    <button
-                        onClick={activeRoom ? exitRoomToCampus : activeSchoolTier ? exitCampusToPlaza : onExitToCity}
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[46px] sm:pt-[50px]">
+            {/* 학교 제목 막대 — 한 줄: [나가기] 제목 [학교 선택] */}
+            <div className="px-3 py-1.5 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center gap-2 shrink-0 z-20 min-w-0">
+                <button
+                    onClick={activeRoom ? exitRoomToCampus : activeSchoolTier ? exitCampusToPlaza : onExitToCity}
+                    className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 cursor-pointer"
+                    title={activeRoom ? '교정으로 나가기' : activeSchoolTier ? '학교 광장으로 나가기' : '도시로 나가기'}
+                >
+                    {activeSchoolTier ? <ArrowLeft size={13} /> : <DoorOpen size={13} />}
+                    {activeRoom ? '교정' : activeSchoolTier ? '광장' : '도시'}
+                </button>
+                <GraduationCap size={16} className="text-cyan-400 shrink-0" />
+                <span className="text-[13px] font-black text-cyan-200 truncate" title={schoolHint}>
+                    {activeRoom && activeSchoolTier
+                        ? `${getSchoolDisplayName(activeSchoolTier)} · ${roomTitleMap[activeRoom]}`
+                        : activeSchoolTier
+                            ? getSchoolDisplayName(activeSchoolTier)
+                            : `${city} 레귤러스 학교 지구`}
+                </span>
+                {instructorQuest && (
+                    <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/50 text-amber-300" title="파견 교관 임무 진행 중">
+                        📢 교관 임무
+                    </span>
+                )}
+                {!activeRoom && (
+                    <select
+                        value={activeSchoolTier || ''}
+                        onChange={e => {
+                            if (e.target.value) enterSchoolCampus(e.target.value as SchoolTier);
+                        }}
+                        className="ml-auto shrink-0 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer focus:outline-none focus:border-cyan-500"
+                        title="학교 선택"
                     >
-                        {activeSchoolTier ? <ArrowLeft size={14} /> : <DoorOpen size={14} />}
-                        {activeRoom ? '교정으로' : activeSchoolTier ? '학교 광장으로' : '도시로'}
-                    </button>
-                </div>
+                        {!activeSchoolTier && <option value="">학교 선택</option>}
+                        <option value="Elementary">초급 학교</option>
+                        <option value="Middle">중급 학교</option>
+                        <option value="High">고급 학교</option>
+                    </select>
+                )}
             </div>
 
             {campusPeriodNotice && (
@@ -2450,14 +2450,31 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }}
                 />
 
-                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[260px]">
-                    <CanvasCharacterHud character={character} />
-                    {character.job === JobType.STUDENT && character.schoolData && !character.schoolData.isGraduated && (
-                        <div className="px-2 py-1 sm:px-3 sm:py-2 rounded-xl bg-slate-950/88 border border-cyan-500/40 shadow-lg backdrop-blur-sm space-y-0.5 sm:space-y-1">
+                {isSchoolHintVisible && !activeDialogue && (
+                    <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[80%] px-3 py-1.5 rounded-xl bg-slate-950/85 border border-cyan-500/30 text-[11px] text-cyan-100 font-semibold shadow-lg animate-in fade-in duration-300 text-center">
+                        {schoolHint}
+                    </div>
+                )}
+
+                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[280px]">
+                    {(() => {
+                        const sd = character.schoolData;
+                        const isActiveStudent = character.job === JobType.STUDENT && !!sd && !sd.isGraduated;
+                        const tierShort = sd?.tier === 'Elementary' ? '초급' : sd?.tier === 'Middle' ? '중급' : '고급';
+                        return (
+                            <CanvasCharacterHud
+                                character={character}
+                                defaultCollapsed
+                                collapsedExtra={isActiveStudent && sd ? (
+                                    <span className="text-cyan-200 font-black whitespace-nowrap">{tierShort} {sd.grade}-{sd.classNumber}반</span>
+                                ) : undefined}
+                            >
+                    {isActiveStudent && sd && (
+                        <div className="space-y-0.5 sm:space-y-1">
                             <div className="flex items-center gap-1.5 flex-wrap text-[10px] sm:text-[11px] font-black text-cyan-200">
                                 <span>
-                                    {character.schoolData.tier === 'Elementary' ? '초급부' : character.schoolData.tier === 'Middle' ? '중급부' : '고급부'}{' '}
-                                    {character.schoolData.grade}학년 {character.schoolData.classNumber}반
+                                    {sd.tier === 'Elementary' ? '초급부' : sd.tier === 'Middle' ? '중급부' : '고급부'}{' '}
+                                    {sd.grade}학년 {sd.classNumber}반
                                 </span>
                                 <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[9px] sm:text-[10px]">
                                     {(() => {
@@ -2467,25 +2484,25 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 </span>
                             </div>
                             <div className="hidden sm:flex items-center gap-2 text-[10px] text-slate-300 font-semibold flex-wrap">
-                                <span>⭐ 평판 <strong className="text-emerald-300">{character.schoolData.reputation ?? 0}</strong></span>
+                                <span>⭐ 평판 <strong className="text-emerald-300">{sd.reputation ?? 0}</strong></span>
                                 <span>·</span>
                                 <span>
                                     📝 중간{' '}
-                                    <strong className={character.schoolData.midtermPassed ? 'text-emerald-300' : 'text-amber-300'}>
-                                        {character.schoolData.midtermPassed ? '합격' : '미응시'}
+                                    <strong className={sd.midtermPassed ? 'text-emerald-300' : 'text-amber-300'}>
+                                        {sd.midtermPassed ? '합격' : '미응시'}
                                     </strong>
                                 </span>
                                 <span>
                                     / 기말{' '}
-                                    <strong className={character.schoolData.finalPassed ? 'text-emerald-300' : 'text-amber-300'}>
-                                        {character.schoolData.finalPassed ? '합격' : '미응시'}
+                                    <strong className={sd.finalPassed ? 'text-emerald-300' : 'text-amber-300'}>
+                                        {sd.finalPassed ? '합격' : '미응시'}
                                     </strong>
                                 </span>
                             </div>
                             {(() => {
                                 const curMonthKey = (character.currentDate || '').slice(0, 7);
-                                const isClubDone = character.schoolData.lastClubActivityDate === curMonthKey;
-                                const isTrainingDone = character.schoolData.lastTrainingDate === curMonthKey;
+                                const isClubDone = sd.lastClubActivityDate === curMonthKey;
+                                const isTrainingDone = sd.lastTrainingDate === curMonthKey;
                                 return (
                                     <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-slate-300 font-semibold flex-wrap">
                                         <span>
@@ -2504,15 +2521,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     </div>
                                 );
                             })()}
-                            {campusPeriodNotice && (
-                                <div className="pt-0.5">
-                                    <span className="inline-block px-2 py-0.5 rounded-md bg-rose-950/90 border border-rose-400/60 text-rose-200 text-[10px] font-black animate-pulse">
-                                        {campusPeriodNotice.kind === 'exam' ? '🔥 현재 시험 기간입니다! (교무실 응시)' : campusPeriodNotice.badge}
-                                    </span>
-                                </div>
-                            )}
                         </div>
                     )}
+                            </CanvasCharacterHud>
+                        );
+                    })()}
                 </div>
 
                 {accessDeniedMsg && (
@@ -3500,7 +3513,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     onZoomIn={zoomIn}
                     onZoomOut={zoomOut}
                     onReset={resetZoom}
-                    className="top-14 right-2.5 sm:top-16 sm:right-3.5"
+                    // 제목 막대가 얇아져 맵이 위로 올라왔으므로, 오른쪽 위 QUEST 칩과 겹치지 않게 조금 내린다
+                    className="top-20 right-2.5 sm:right-3.5"
                 />
 
                 {showClubVisualModal && (

@@ -694,6 +694,8 @@ const CityMapBoard: React.FC<Props> = ({
                 isOutskirtsCanvasOpen ||
                 isSchoolCanvasOpen)
     );
+    // 학교 화면은 위쪽이 붐비므로 위치 카드를 한 줄로 줄인다
+    const isCompactHeader = isFullCanvasMode && isSchoolCanvasOpen && !activeDistrictCanvas && !activeCompoundCanvas && !isOutskirtsCanvasOpen && !tiledSession;
 
     return (
         <div className={`flex-1 relative overflow-hidden bg-slate-950 flex flex-col justify-between select-none ${isFullCanvasMode ? 'p-0' : 'p-2.5 sm:p-4 md:p-6 lg:p-8'}`}>
@@ -773,6 +775,19 @@ const CityMapBoard: React.FC<Props> = ({
                     className={`bg-slate-950/88 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer px-3 py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md min-w-[240px] max-w-[290px] sm:max-w-xs transition-all group ${isFullCanvasMode ? 'mt-0' : 'mt-1.5 sm:mt-2.5'}`}
                     title="빠른 이동 메뉴 열기"
                 >
+                    {isCompactHeader ? (
+                        /* 학교 화면: 위치·날짜·시간을 한 줄로 (시설 영업 안내는 학교 안에서 필요 없음) */
+                        <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+                            <MapPin size={12} className={`${theme.accentColor} shrink-0`} />
+                            <span className={`${theme.accentColor} font-black truncate`} title={`${loc.nation} / ${loc.city}`}>{loc.city}</span>
+                            <span className="text-slate-600">·</span>
+                            <span className="font-mono text-amber-300 tracking-tight">{(character.currentDate || '2000-03-02').slice(5)}</span>
+                            <span className="font-mono text-indigo-300 tracking-tight">{character.currentTime || '08:00'}</span>
+                            <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold border ${timeAtmosphere.badgeBg} ${timeAtmosphere.badgeColor} ${timeAtmosphere.badgeBorder} shrink-0`}>
+                                {timeAtmosphere.label}
+                            </span>
+                        </div>
+                    ) : (<>
                     {/* Row 1: Location and Capital status */}
                     <div className="flex items-center gap-1.5 min-w-0">
                         <MapPin size={13} className={`${theme.accentColor} shrink-0 group-hover:scale-110 transition-transform`} />
@@ -839,6 +854,7 @@ const CityMapBoard: React.FC<Props> = ({
                             </div>
                         )}
                     </div>
+                    </>)}
 
                     {/* Row 3: If midnight, show clickable quick alert badge inside card */}
                     {isMidnightLabor && (

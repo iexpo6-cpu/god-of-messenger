@@ -7,29 +7,36 @@ import { isRealTimeElixir } from '../services/elixirService';
 interface CanvasCharacterHudProps {
     character: Character;
     className?: string;
+    /** 한 번도 접기/펼치기를 누른 적 없을 때의 기본값 (학교 화면은 접힌 채로 시작) */
+    defaultCollapsed?: boolean;
+    /** 접혔을 때 Lv 옆에 붙는 한 줄 정보 */
+    collapsedExtra?: React.ReactNode;
+    /** 펼쳤을 때 아래에 붙는 화면별 정보 (예: 학급·평판) */
+    children?: React.ReactNode;
 }
 
 // 접힘 상태는 모든 캔버스 화면에서 공유하고 새로고침 뒤에도 유지한다
 const HUD_COLLAPSED_KEY = 'shinryoku_canvas_hud_collapsed';
 const HUD_COLLAPSED_EVENT = 'shinryoku-canvas-hud-collapsed';
 
-const readCollapsed = (): boolean => {
+const readCollapsed = (defaultCollapsed = false): boolean => {
     try {
-        return localStorage.getItem(HUD_COLLAPSED_KEY) === '1';
+        const saved = localStorage.getItem(HUD_COLLAPSED_KEY);
+        return saved === null ? defaultCollapsed : saved === '1';
     } catch {
-        return false;
+        return defaultCollapsed;
     }
 };
 
-const useHudCollapsed = (): [boolean, () => void] => {
-    const [collapsed, setCollapsed] = React.useState(readCollapsed);
+const useHudCollapsed = (defaultCollapsed = false): [boolean, () => void] => {
+    const [collapsed, setCollapsed] = React.useState(() => readCollapsed(defaultCollapsed));
     React.useEffect(() => {
-        const sync = () => setCollapsed(readCollapsed());
+        const sync = () => setCollapsed(readCollapsed(defaultCollapsed));
         window.addEventListener(HUD_COLLAPSED_EVENT, sync);
         return () => window.removeEventListener(HUD_COLLAPSED_EVENT, sync);
-    }, []);
+    }, [defaultCollapsed]);
     const toggle = React.useCallback(() => {
-        const next = !readCollapsed();
+        const next = !readCollapsed(defaultCollapsed);
         try {
             localStorage.setItem(HUD_COLLAPSED_KEY, next ? '1' : '0');
         } catch {
@@ -37,12 +44,12 @@ const useHudCollapsed = (): [boolean, () => void] => {
         }
         setCollapsed(next);
         window.dispatchEvent(new Event(HUD_COLLAPSED_EVENT));
-    }, []);
+    }, [defaultCollapsed]);
     return [collapsed, toggle];
 };
 
-export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(({ character, className = '' }) => {
-    const [collapsed, toggleCollapsed] = useHudCollapsed();
+export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(({ character, className = '', defaultCollapsed = false, collapsedExtra, children }) => {
+    const [collapsed, toggleCollapsed] = useHudCollapsed(defaultCollapsed);
     const { finalStats } = calculateFinalStats(character);
     const hp = Math.max(0, Math.round(character.stats.hp ?? 0));
     const maxHp = Math.max(1, Math.round(finalStats.maxHp || character.stats.maxHp || 100));
@@ -98,6 +105,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                     </div>
                 </div>
                 {debuffCount > 0 && <span className="text-rose-300 font-bold">⚠{debuffCount}</span>}
+                {collapsedExtra}
                 {toggleButton}
             </div>
         );
@@ -198,6 +206,8 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                     })}
                 </div>
             )}
+
+            {children && <div className="pt-1 border-t border-slate-800/80">{children}</div>}
         </div>
     );
 });
