@@ -322,8 +322,8 @@ const DORM_RESIDENT_POOL: Record<'male' | 'female', { ko: string; line: string; 
     male: [
         { ko: '강민재', line: '기숙사 방이 조용해서 혼자 마력 명상하기 좋네.', nightLine: '야간 통금 시간이라 교정에서 방금 돌아왔어. 오늘 하루도 수고했어!' },
         { ko: '서준영', line: '필요하면 침대에서 바로 휴식해! 컨디션 회복이 최고야.', nightLine: '밤에는 다른 건물이 다 잠겨서 기숙사에서 내일을 준비하는 게 제일이야.' },
-        { ko: '김민준', line: '룸메이트가 코를 너무 골아서 어젯밤 한숨도 못 잤어…', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
-        { ko: '박지훈', line: '침대 밑에 숨겨 둔 간식 하나 줄까? 사감님한텐 비밀이야.', nightLine: '야간 자율 훈련 끝! 씻고 바로 자야겠다.' },
+        { ko: '봉재희', line: '룸메이트가 코를 너무 골아서 어젯밤 한숨도 못 잤어…', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
+        { ko: '함승우', line: '침대 밑에 숨겨 둔 간식 하나 줄까? 사감님한텐 비밀이야.', nightLine: '야간 자율 훈련 끝! 씻고 바로 자야겠다.' },
         { ko: '황도겸', line: '창문 열어 두면 연무장 기합 소리가 여기까지 들려.', nightLine: '오늘 대련에서 졌어… 내일은 꼭 이긴다.' },
         { ko: '양시헌', line: '고향에서 편지가 왔어. 동생이 내년에 입학한대!', nightLine: '밤하늘 별자리 과제 하느라 늦었어. 너도 했어?' },
         { ko: '노은찬', line: '방 정리 안 하면 사감님한테 벌점 받으니까 조심해.', nightLine: '매점 문 닫기 직전에 겨우 빵 하나 건졌다!' },
@@ -332,8 +332,8 @@ const DORM_RESIDENT_POOL: Record<'male' | 'female', { ko: string; line: string; 
     female: [
         { ko: '윤채원', line: '기숙사 방이 조용해서 혼자 마력 명상하기 좋네.', nightLine: '야간 통금 시간이라 교정에서 방금 돌아왔어. 오늘 하루도 수고했어!' },
         { ko: '한예지', line: '필요하면 침대에서 바로 휴식해! 컨디션 회복이 최고야.', nightLine: '밤에는 다른 건물이 다 잠겨서 기숙사에서 내일을 준비하는 게 제일이야.' },
-        { ko: '한소희', line: '이불 새로 빨았더니 햇볕 냄새 나서 좋다~', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
-        { ko: '최유진', line: '방에서 몰래 마법 연습하다 커튼 태울 뻔했어. 비밀이야!', nightLine: '야간 자율 학습 끝! 씻고 바로 자야겠다.' },
+        { ko: '예다인', line: '이불 새로 빨았더니 햇볕 냄새 나서 좋다~', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
+        { ko: '편슬기', line: '방에서 몰래 마법 연습하다 커튼 태울 뻔했어. 비밀이야!', nightLine: '야간 자율 학습 끝! 씻고 바로 자야겠다.' },
         { ko: '조아라', line: '고향에서 보내 준 과자 같이 먹을래?', nightLine: '오늘 실기 평가 망쳤어… 내일 다시 연습해야지.' },
         { ko: '설하린', line: '아침 점호 늦으면 큰일 나. 알람 꼭 맞춰 둬.', nightLine: '밤하늘 별자리 과제 하느라 늦었어. 너도 했어?' },
         { ko: '인서영', line: '방 정리 안 하면 사감님한테 벌점 받으니까 조심해.', nightLine: '매점 문 닫기 직전에 겨우 우유 하나 건졌어!' },
@@ -704,6 +704,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         const off = (rotationSlot * 4) % list.length;
         return [...list.slice(off), ...list.slice(0, off)];
     }, [character.schoolData?.classmates, character.companions, character.inactiveCompanions, rotationSlot]);
+    /** 일반 학생 명단에서 실제 학우와 이름이 같은 사람은 뺀다 (같은 이름이 두 사람으로 보이지 않게) */
+    const classmateNameSet = useMemo(
+        () => new Set((character.schoolData?.classmates || []).map(cm => cm?.name).filter(Boolean) as string[]),
+        [character.schoolData?.classmates]
+    );
     /** 명단에서 i번째 학우 (명단이 짧으면 앞으로 감아서, 없으면 undefined) */
     const rosterAt = useCallback(
         (i: number) => (rosterClassmates.length ? rosterClassmates[i % rosterClassmates.length] : undefined),
@@ -768,7 +773,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             { tx: 20.5, ty: 11.2 },
             { tx: 22.8, ty: 14.0 }
         ];
-        const genericActors: SchoolNpcActor[] = pickPool(PLAZA_STUDENT_POOL, plazaSpots.length, 0).map((sp, idx) => ({
+        const plazaPool = PLAZA_STUDENT_POOL.filter(sp => !classmateNameSet.has(sp.ko));
+        const genericActors: SchoolNpcActor[] = pickPool(plazaPool, plazaSpots.length, 0).map((sp, idx) => ({
             id: `stu_plaza_${sp.ko}`,
             npcLevel: sp.level,
             name: isKorean ? sp.ko : generateName(nation),
@@ -801,7 +807,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             })
             .filter((a): a is SchoolNpcActor => !!a);
         return [...rivalPlazaActor, ...genericActors, ...mateActors];
-    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level, rotationSlot, rosterClassmates]);
+    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level, rotationSlot, rosterClassmates, classmateNameSet]);
 
     const campusDims = useMemo(() => {
         if (activeRoom) return { cols: ROOM_COLS, rows: ROOM_ROWS };
@@ -893,10 +899,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             { tx: Math.floor(c * 0.82), ty: Math.floor(r * 0.86) },
             { tx: Math.floor(c * 0.18), ty: Math.floor(r * 0.86) }
         ];
-        const extraStart = ((rotationSlot + 3) * extraSpots.length) % extraPool.length;
+        const extraPoolFree = extraPool.filter(sp => !classmateNameSet.has(sp.ko));
+        const extraStart = ((rotationSlot + 3) * extraSpots.length) % Math.max(1, extraPoolFree.length);
         const extraActors: SchoolNpcActor[] = extraSpots
-            .map((spot, i) => ({ ...extraPool[(extraStart + i) % extraPool.length], ...spot }))
-            .filter(sp => !classActors.some(ca => ca.name === sp.ko))
+            .slice(0, extraPoolFree.length)
+            .map((spot, i) => ({ ...extraPoolFree[(extraStart + i) % extraPoolFree.length], ...spot }))
             .map((sp, idx) => ({
                 id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
                 name: isKorean ? sp.ko : generateName(nation),
@@ -940,7 +947,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         }
 
         return [...classActors, ...extraActors, ...campusRivals];
-    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, rosterClassmates, rotationSlot, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
+    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, rosterClassmates, rotationSlot, classmateNameSet, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
 
     // Level 2: 6 separate campus building gates
     const campusBuildings = useMemo<CampusBuildingGate[]>(() => {
@@ -964,7 +971,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         const teacherName = character.schoolData?.homeroomTeacher?.name || (isKorean ? '김서연' : generateName(nation));
         // 시간대마다 돌아가는 학우 명단 (교정 4명·광장 2명 다음 순번부터 방에 배치)
         const classmates = rosterClassmates;
-        const mate = (i: number) => (classmates.length >= 2 ? rosterAt(i) : classmates[i]);
+        // 학우 한 명은 한 시간대에 한 곳에만 선다: 교정 0~3, 광장 4~5, 강의실 복도 6~7, 과목 교실 8번부터 2명씩.
+        // 명단이 모자란 자리는 감아 쓰지 않고 다른 반 학생(대체 이름)으로 채운다.
+        // 밤에는 내 반 학우가 기숙사로 돌아가 있으므로 강의실엔 다른 반 학생만
+        const mate = (i: number) => (!isSchoolNight && i < classmates.length ? classmates[i] : undefined);
+        /** 대체 이름이 실제 학우 이름과 같으면 쓰지 않는다 */
+        const freeName = (ko: string) => (classmateNameSet.has(ko) ? generateName(nation) : ko);
         const c1Obj = mate(6);
         const c2Obj = mate(7);
         const c1 = c1Obj?.name || (isKorean ? '이하은' : generateName(nation));
@@ -999,7 +1011,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const subjectInstructorMap: Record<string, { name: string; gender: 'male' | 'female' }> = {
                         Combat: { name: isKorean ? '이현석' : generateName(nation), gender: 'male' },
                         Magic: { name: isKorean ? '박세은' : generateName(nation), gender: 'female' },
-                        Control: { name: isKorean ? '조민재' : generateName(nation), gender: 'male' },
+                        // 신력학실(Divine) 담당 — 예전 키 이름(Control)이 맞지 않아 전투학 교관이 대신 서 있었다
+                        Divine: { name: isKorean ? '조민재' : generateName(nation), gender: 'male' },
                         Strategy: { name: isKorean ? '최다혜' : generateName(nation), gender: 'female' },
                         Physical: { name: isKorean ? '김도윤' : generateName(nation), gender: 'male' },
                         Weapon: { name: isKorean ? '윤정아' : generateName(nation), gender: 'female' },
@@ -1046,11 +1059,13 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 ['류현성', '송지은'],
                                 ['임건우', '문하은']
                             ];
-                            const [fb1, fb2] = fallbacks[subjIdx % fallbacks.length];
-                            const s1Obj = mate(8 + subjIdx * 2);
-                            const s2Obj = mate(9 + subjIdx * 2);
-                            const s1Name = s1Obj?.name || (isKorean ? fb1 : generateName(nation));
-                            const s2Name = s2Obj?.name || (isKorean ? fb2 : generateName(nation));
+                            // 교실 순서도 시간대마다 돌려서, 학우가 들어가는 교실과 다른 반 학생이 서는 교실이 바뀌게
+                            const turn = (subjIdx + rotationSlot) % CLASSROOM_SUBJECT_ROOMS.length;
+                            const [fb1, fb2] = fallbacks[(turn + rotationSlot) % fallbacks.length];
+                            const s1Obj = mate(8 + turn * 2);
+                            const s2Obj = mate(9 + turn * 2);
+                            const s1Name = s1Obj?.name || (isKorean ? freeName(fb1) : generateName(nation));
+                            const s2Name = s2Obj?.name || (isKorean ? freeName(fb2) : generateName(nation));
                             const s1Gender: RpgSpriteGenderKey = s1Obj?.gender === '남성' ? 'male' : s1Obj?.gender === '여성' ? 'female' : 'male';
                             const s2Gender: RpgSpriteGenderKey = s2Obj?.gender === '남성' ? 'male' : s2Obj?.gender === '여성' ? 'female' : 'female';
                             const tierFb = activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41;
@@ -1117,7 +1132,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 const readerGrade = isSenior ? Math.min(3, playerGrade + 1) : Math.max(1, playerGrade - 1);
                 const readerAge = baseAge + readerGrade - 1;
                 const relLabel = isSenior ? '선배' : '후배';
-                const readerName = isKorean ? (isSenior ? '서지민' : '윤하늘') : generateName(nation);
+                const readerName = isKorean ? (isSenior ? '서지민' : '모하율') : generateName(nation);
                 return {
                     props: [
                         { key: 'bookshelf', tx: 2.2, ty: 2.0, w: 2, h: 2, interactKind: 'divine_book', bookDef: ACADEMY_DIVINE_BOOKS[0], label: '📘 기초 마법 이론서 열람' },
@@ -1261,9 +1276,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     };
                 }
                 const roomGenderKey: RpgSpriteGenderKey = activeDormRoom.gender === '남성' ? 'male' : 'female';
-                const matchingClassmates = classmates.filter(
-                    cm => (cm.gender === '남성' ? 'male' : 'female') === roomGenderKey
-                );
+                // 낮에는 학우들이 교정·강의실에 나가 있으므로 기숙사엔 사생만.
+                // 밤에는 교정에 남은 4명(0~3번)을 뺀 나머지 학우 중 같은 성별이 방에 돌아와 있다.
+                const matchingClassmates = isSchoolNight
+                    ? classmates.slice(4).filter(cm => (cm.gender === '남성' ? 'male' : 'female') === roomGenderKey)
+                    : [];
                 const roomClassmates = matchingClassmates.slice(0, 4).map((cm, idx) => ({
                     id: cm.id || `dorm_mate_${idx}`,
                     name: cm.name,
@@ -1275,11 +1292,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     canBondAndSpar: true,
                     npcLevel: cm.level || Math.max(3, character.level || 5)
                 }));
-                if (roomClassmates.length === 0) {
+                if (isSchoolNight && roomClassmates.length === 0) {
                     roomClassmates.push(
                         {
                             id: 'dorm_mate_default_1',
-                            name: isKorean ? (roomGenderKey === 'male' ? '이도현' : '김채린') : generateName(nation),
+                            name: isKorean ? (roomGenderKey === 'male' ? '석주원' : '김채린') : generateName(nation),
                             role: `${activeDormRoom.label} 동기`,
                             tx: 3.5,
                             ty: 5.0,
@@ -1304,7 +1321,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 // 기숙사 전용 사생들: 성별 명단에서 시간대마다 2명씩 돌아가며 (교정/강의실 NPC와 겹치지 않음)
                 // 야간에는 그다음 순번 2명이 교정에서 귀가한 학생으로 더 나온다
                 const tierLv = activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41;
-                const residentPool = DORM_RESIDENT_POOL[roomGenderKey === 'male' ? 'male' : 'female'];
+                const residentPool = DORM_RESIDENT_POOL[roomGenderKey === 'male' ? 'male' : 'female'].filter(r => !classmateNameSet.has(r.ko));
                 const resStart = (rotationSlot * 2) % residentPool.length;
                 const resAt = (i: number) => residentPool[(resStart + i) % residentPool.length];
                 const residentSpots = [
@@ -1317,7 +1334,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                           ]
                         : [])
                 ];
-                const dormResidents: SchoolNpcActor[] = residentSpots.map((spot, i) => {
+                const dormResidents: SchoolNpcActor[] = residentSpots.slice(0, residentPool.length).map((spot, i) => {
                     const res = resAt(i);
                     return {
                         id: `dorm_res_${res.ko}`,
@@ -1346,7 +1363,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 };
             }
         }
-    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, rosterClassmates, rosterAt, rotationSlot, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
+    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, rosterClassmates, rosterAt, rotationSlot, classmateNameSet, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
 
     // 이미 동료로 영입한(대기 명단 포함) 인물은 학교 NPC로 돌아다니지 않는다 — 파티 동료는 플레이어를 따라온다
     const recruitedKeys = useMemo(() => {
