@@ -411,8 +411,19 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                 : isFamily
                     ? 'family'
                     : 'general';
-    const isSameGender = Boolean(character.gender && liveComp.gender && character.gender === liveComp.gender);
-    const canConfess = !isSpouse && !isLover && !isSibling && !isFamily && (liveComp.affection || 0) >= 70;
+    // 성별 표기가 '남성'/'male' 등으로 섞여 있어 정규화해서 비교 (동료 상세창과 같은 규칙)
+    const normGender = (g?: string) => {
+        const v = (g || '').toLowerCase();
+        if (['남성', '남자', 'male', 'man'].includes(v)) return 'M';
+        if (['여성', '여자', 'female', 'woman'].includes(v)) return 'F';
+        return 'U';
+    };
+    const pGender = normGender(character.gender);
+    const cGender = normGender(liveComp.gender);
+    const isSameGender = pGender !== 'U' && cGender !== 'U' && pGender === cGender;
+    const isDifferentGender = pGender !== 'U' && cGender !== 'U' && pGender !== cGender;
+    // 고백은 이성 동료에게만 (성별을 알 수 없으면 막음)
+    const canConfess = !isSpouse && !isLover && !isSibling && !isFamily && isDifferentGender && (liveComp.affection || 0) >= 70;
     const isInHousing = facilityType === 'housing';
     const canOfferSleep = isInHousing && (isLover || isSpouse);
 
