@@ -1838,7 +1838,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 <button
                     type="button"
                     onClick={handleInteract}
-                    className="absolute top-2.5 left-1/2 -translate-x-1/2 sm:top-auto sm:bottom-20 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-950/92 hover:bg-amber-950/90 border-2 border-amber-400/80 text-amber-200 text-[11px] sm:text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer z-20 max-w-[72%] sm:max-w-none truncate"
+                    className="absolute top-[88px] left-2.5 max-w-[55%] sm:left-1/2 sm:-translate-x-1/2 sm:top-auto sm:bottom-20 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-950/92 hover:bg-amber-950/90 border-2 border-amber-400/80 text-amber-200 text-[11px] sm:text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer z-20 max-w-[72%] sm:max-w-none truncate"
                 >
                     <Sparkles size={13} className="text-amber-400 shrink-0" />
                     <span className="truncate">{nearbyLabel}</span>
@@ -1891,7 +1891,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             )}
 
             {activeCityTicker && !dialogue && (
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[90vw] pointer-events-auto">
+                // 모바일: 상단 버튼 줄과 겹치지 않게 왼쪽 상태창 아래로
+                <div className="absolute top-[124px] left-2.5 max-w-[52vw] sm:top-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-[90vw] z-30 pointer-events-auto">
                     <button
                         type="button"
                         onClick={() => {
@@ -1902,13 +1903,13 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     >
                         <span>{activeCityTicker.emoji}</span>
                         <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] text-amber-300">{activeCityTicker.badge}</span>
-                        <span className="truncate max-w-[220px] sm:max-w-[360px]">{activeCityTicker.description}</span>
+                        <span className="truncate max-w-[110px] sm:max-w-[360px]">{activeCityTicker.description}</span>
                     </button>
                 </div>
             )}
 
             {cityEvents.length > 0 && !dialogue && (
-                <div className="absolute top-3 right-36 sm:right-48 z-20">
+                <div className="absolute top-[124px] left-2.5 sm:left-auto sm:top-3 sm:right-48 z-20">
                     <button
                         type="button"
                         onClick={() => setShowCityEventDrawer(v => !v)}
@@ -1920,7 +1921,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             )}
 
             {showCityEventDrawer && cityEvents.length > 0 && (
-                <div className="absolute top-12 right-4 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
+                <div className="absolute top-[160px] left-2.5 sm:left-auto sm:top-12 sm:right-4 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
                         <span className="text-xs font-black text-amber-300">📜 최근 도시 · 세계 전보</span>
                         <button
@@ -1959,7 +1960,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         onZoomIn={zoomIn}
                         onZoomOut={zoomOut}
                         onReset={resetZoom}
-                        className="top-[96px] right-2.5 sm:top-[142px] sm:right-3.5"
+                        // 모바일: 상단 버튼 줄 바로 아래 (QUEST 패널은 112px부터라 겹치지 않음)
+                        className="top-14 right-2.5 sm:top-[142px] sm:right-3.5"
                     />
                 </>
             )}

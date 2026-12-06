@@ -772,18 +772,22 @@ const CityMapBoard: React.FC<Props> = ({
                 {/* Header Card: Location, Date, Time & Time-of-Day Badge */}
                 <div 
                     onClick={() => setIsQuickTravelOpen(true)}
-                    className={`bg-slate-950/88 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer px-3 py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md min-w-[240px] max-w-[290px] sm:max-w-xs transition-all group ${isFullCanvasMode ? 'mt-0' : 'mt-1.5 sm:mt-2.5'}`}
+                    className={`bg-slate-950/88 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md transition-all group ${isFullCanvasMode
+                        // 모바일 맵 화면: 오른쪽 위 ★·기능·메뉴 버튼(약 x=160부터)과 겹치지 않게 폭을 줄인다
+                        ? 'mt-0 px-2.5 sm:px-3 min-w-0 max-w-[148px] sm:min-w-[240px] sm:max-w-xs overflow-hidden'
+                        : 'mt-1.5 sm:mt-2.5 px-3 min-w-[240px] max-w-[290px] sm:max-w-xs'}`}
                     title="빠른 이동 메뉴 열기"
                 >
                     {isCompactHeader ? (
                         /* 맵 화면: 위치·날짜·시간을 한 줄로 (시설 영업 안내는 평소와 다를 때만) */
-                        <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+                        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold whitespace-nowrap">
                             <MapPin size={12} className={`${theme.accentColor} shrink-0`} />
                             <span className={`${theme.accentColor} font-black truncate`} title={`${loc.nation} / ${loc.city}`}>{loc.city}</span>
-                            <span className="text-slate-600">·</span>
-                            <span className="font-mono text-amber-300 tracking-tight">{(character.currentDate || '2000-03-02').slice(5)}</span>
-                            <span className="font-mono text-indigo-300 tracking-tight">{character.currentTime || '08:00'}</span>
-                            <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold border ${timeAtmosphere.badgeBg} ${timeAtmosphere.badgeColor} ${timeAtmosphere.badgeBorder} shrink-0`}>
+                            <span className="text-slate-600 shrink-0">·</span>
+                            <span className="font-mono text-amber-300 tracking-tight shrink-0">{(character.currentDate || '2000-03-02').slice(5)}</span>
+                            <span className="font-mono text-indigo-300 tracking-tight shrink-0">{character.currentTime || '08:00'}</span>
+                            {/* 아침·저녁 표시는 모바일에선 자리가 없어 생략 (시간으로 충분) */}
+                            <span className={`hidden sm:inline text-[9px] px-1.5 py-0.5 rounded font-bold border ${timeAtmosphere.badgeBg} ${timeAtmosphere.badgeColor} ${timeAtmosphere.badgeBorder} shrink-0`}>
                                 {timeAtmosphere.label}
                             </span>
                             {!isSchoolCanvasOpen && isNightPrime && (
@@ -931,7 +935,8 @@ const CityMapBoard: React.FC<Props> = ({
                     <button
                         type="button"
                         onClick={onOpenCharacterSheet}
-                        className={`ml-1.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/50 hover:border-amber-400 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl backdrop-blur-md flex items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${isFullCanvasMode ? 'mt-0.5' : 'mt-1 sm:mt-2.5'}`}
+                        // 모바일 맵 화면에선 ★·기능·메뉴 버튼 뒤에 가려지므로 숨김 ('기능 → 내 정보'로 열 수 있음)
+                        className={`ml-1.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/50 hover:border-amber-400 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl backdrop-blur-md items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${isFullCanvasMode ? 'mt-0.5 hidden sm:flex' : 'flex mt-1 sm:mt-2.5'}`}
                         title="캐릭터 정보 / 인벤토리 / 동료 시트 열기"
                     >
                         <Users2 size={12} className="text-amber-400" />
