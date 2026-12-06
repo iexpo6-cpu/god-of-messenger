@@ -8,7 +8,7 @@ import React from 'react';
 import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle } from 'lucide-react';
 import { Character, GuideAct, GuidePath } from '../types';
 import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL, GUIDE_PATH_OBJECTIVES, GUIDE_PATH_LABEL, GuideObjective } from '../services/guideService';
-import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine } from '../services/guideScript';
+import { getGuideDialogue, getUnlockedGuideDialogues, renderGuideLine, ELLA_SPEAKER } from '../services/guideScript';
 
 interface Props {
   character: Character;
@@ -73,7 +73,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   const [justChose, setJustChose] = React.useState<GuidePath | null>(null);
   const isDialogueMode = !!dialogueId;
 
-  const dialogue = getGuideDialogue(selectedId) || unlocked[unlocked.length - 1];
+  const dialogue = getGuideDialogue(selectedId, character) || unlocked[unlocked.length - 1];
   if (!dialogue) return null;
   const lines = dialogue.lines.map(l => renderGuideLine(l, character));
   // 다시 보기 모드에서는 대사를 한꺼번에 보여 준다
@@ -117,10 +117,12 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
               <Sun size={22} />
             </div>
             <div>
-              <h3 className="text-base font-black text-amber-300 tracking-wide">엘라의 신탁</h3>
+              <h3 className="text-base font-black text-amber-300 tracking-wide">
+                {dialogue.speaker === ELLA_SPEAKER ? '엘라의 신탁' : `${dialogue.speaker}의 인도`}
+              </h3>
               <p className="text-[11px] text-slate-400">
                 {dialogue.title}
-                {guide?.path && dialogue.title !== GUIDE_PATH_LABEL[guide.path] && <span className={`ml-1.5 font-bold ${guide.path === 'dark' ? 'text-red-400' : 'text-amber-300'}`}>· {GUIDE_PATH_LABEL[guide.path]}</span>}
+                {guide?.path && !dialogue.title.includes(GUIDE_PATH_LABEL[guide.path]) && <span className={`ml-1.5 font-bold ${guide.path === 'dark' ? 'text-red-400' : 'text-amber-300'}`}>· {GUIDE_PATH_LABEL[guide.path]}</span>}
               </p>
             </div>
           </div>

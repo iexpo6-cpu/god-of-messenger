@@ -3,7 +3,7 @@
  * {name} 은 플레이어 이름으로 바뀐다. AI 색입히기(6단계)는 이 대본 뒤에 한두 문장을 덧붙인다.
  */
 import { Character, GuideAct } from '../types';
-import { isGuideForkReady } from './guideService';
+import { isGuideForkReady, GUIDE_PATH_OBJECTIVES } from './guideService';
 
 export interface GuideDialogue {
   id: string;
@@ -90,8 +90,120 @@ export const GUIDE_DIALOGUES: GuideDialogue[] = [
   },
 ];
 
+// ───────────────────────── 신계의 길: 내 신력 계통의 선대 사자 ─────────────────────────
+
+interface MessengerPersona {
+  title: string;
+  /** 처음 만났을 때 계통의 성격이 드러나는 인사 */
+  intro: string;
+  /** 매 안내 끝에 붙는 한마디 */
+  motto: string;
+}
+
+const MESSENGER_PERSONAS: Record<string, MessengerPersona> = {
+  '태양계': { title: '태양의 사자', intro: '태양은 가장 높은 곳에서, 누구도 가리지 않고 비춘다. 그 자리를 이을 자가 너라니 — 눈이 부시는군.', motto: '빛은 숨지 않는다. 당당히 걸어라.' },
+  '화염계': { title: '화염의 사자', intro: '불꽃은 태우고, 정화하고, 다시 피어난다. 네 안의 불이 꺼지지 않은 걸 보니 마음에 드는군.', motto: '망설임은 불쏘시개만도 못하다.' },
+  '광휘계': { title: '광휘의 사자', intro: '광휘는 어둠을 몰아내는 게 아니라, 어둠 속에서도 길을 보여 주는 빛이다. 잘 왔다.', motto: '네가 빛나면 길을 잃은 자들이 너를 본다.' },
+  '월광계': { title: '월광의 사자', intro: '달은 스스로 빛나지 않지. 받은 빛을 밤에게 돌려줄 뿐이다. 우리 사자도 그렇다.', motto: '고요히, 그러나 끝까지.' },
+  '전격계': { title: '전격의 사자', intro: '번개는 한 번에 떨어진다. 두 번 묻지 않아. 빨리 배우도록.', motto: '결단은 섬광처럼.' },
+  '대지계': { title: '지령의 사자', intro: '대지는 모든 것을 받치고도 불평하지 않는다. 무거운 자리다. 견딜 수 있겠나.', motto: '뿌리 깊은 나무는 흔들리지 않는다.' },
+  '질풍계': { title: '질풍의 사자', intro: '바람은 붙잡을 수 없지만, 방향은 정할 수 있다. 네 바람이 어디로 부는지 보러 왔다.', motto: '멈추지 마라. 바람은 고이면 죽는다.' },
+  '빙결계': { title: '빙결의 사자', intro: '얼음은 차갑지만 투명하다. 거짓이 없지. 너도 그런 자이길 바란다.', motto: '냉정함은 잔인함이 아니다.' },
+  '해수계': { title: '해수의 사자', intro: '바다는 모든 물을 받아들이고도 넘치지 않는다. 품는 법을 배워라.', motto: '밀물이 있으면 썰물도 있다. 서두르지 마라.' },
+  '강철계': { title: '강철의 사자', intro: '강철은 두드려야 단단해진다. 여기까지 오며 꽤 두들겨 맞았겠지. 좋은 일이다.', motto: '부러지지 않는 것이 강한 것이다.' },
+  '암흑계': { title: '암연의 사자', intro: '빛의 편에 선 어둠 — 그게 우리 암연이다. 이상하게 들리겠지만, 그림자 없는 빛은 없다.', motto: '어둠을 아는 자만이 빛을 지킨다.' },
+  '초화계': { title: '초화의 사자', intro: '풀과 꽃은 밟혀도 다시 자란다. 너도 꽤 여러 번 다시 일어섰더군.', motto: '자라는 것은 느리지만 멈추지 않는다.' },
+  '무의사자': { title: '무의 사자', intro: '무(無)는 아무것도 아닌 게 아니다. 무엇이든 될 수 있는 것이다. 네 손과 몸이 그 증거지.', motto: '비워야 채울 수 있다.' },
+};
+
+export const getMessengerPersona = (char: Pick<Character, 'shinryokuType'>): MessengerPersona => {
+  const type = char.shinryokuType || '';
+  if (type === '무기강화계' || type === '신체강화계') return MESSENGER_PERSONAS['무의사자'];
+  return MESSENGER_PERSONAS[type] || MESSENGER_PERSONAS['무의사자'];
+};
+
+/** 신계의 길 목표별 안내 대사 ({title}=사자 직함) */
+const LIGHT_STAGE_LINES: Record<string, { title: string; lines: string[] }> = {
+  l1_messenger: {
+    title: '신계의 길 · 임명',
+    lines: [
+      '나는 선대 {title}. 엘라께서 너를 지켜보라 하셨다, {name}.',
+      '신의 거처의 각성의 제단으로 가라. 파이널 해방을 마치고, 우리 계통의 신화 장비를 모두 몸에 걸치고, 계통의 재료를 바쳐야 한다.',
+      '장비는 신계 곳곳의 보스들이 지니고 있다. 제단에서 무엇이 빠졌는지 알려 줄 것이다.',
+    ],
+  },
+  l2_majesty: {
+    title: '신계의 길 · 성전',
+    lines: [
+      '이제 너도 {title}다. 축하한다 — 그리고 각오해라.',
+      '사자의 힘은 성전의 위엄에서 나온다. 성전을 지키고, 찾아오는 이들을 맞이하고, 다른 성전과 겨뤄 이름을 높여라.',
+      '위엄이 쌓이면 엘라께서도 너를 다시 보실 것이다.',
+    ],
+  },
+  l3_trust: {
+    title: '신계의 길 · 신뢰',
+    lines: [
+      '네 성전의 이름이 신계에 울리고 있다. 이제 엘라의 신뢰를 얻을 차례다.',
+      '신성 관계에서 신앙을 봉헌하거나 예물을 바쳐라. 그분이 너를 믿게 되면 — 계승의 시련이 열린다.',
+      '…솔직히 말하지. 반역을 꿈꾸는 사자도 있었다. 그 길도 막혀 있지는 않다. 다만 돌이킬 수 없을 뿐이다.',
+    ],
+  },
+  l4_ending: {
+    title: '신계의 길 · 결단',
+    lines: [
+      '엘라께서 너를 믿으신다. 이제 선택은 네 몫이다, {name}.',
+      '계승의 시련에 도전하면 그분은 전력으로 너를 시험하실 것이다. 이기면 그분 스스로 자리를 내어 주신다.',
+      '혹은 반역을 선포해 힘으로 빼앗을 수도 있다. 같은 자리, 전혀 다른 세계가 되겠지.',
+      '성전 관리 → 신성 관계 → 절대신 엘라. 그곳에서 결정해라.',
+    ],
+  },
+};
+
+const ENDING_DIALOGUES: Record<string, GuideDialogue> = {
+  ending_succession: {
+    id: 'ending_succession', speaker: ELLA_SPEAKER, title: '엔딩 · 계승',
+    lines: [
+      '…훌륭하다, {name}. 내 빛을 정면으로 받아 내고도 서 있다니.',
+      '나는 오래 이 자리에 있었다. 너무 오래. 이제 쉬어도 되겠구나.',
+      '이 세계를 너에게 맡긴다. 신계도, 인간계도, 그리고 언젠가는 마계까지도 — 네가 원하는 모습으로 빚어라.',
+      '새로운 절대신이여. 너의 시대가 시작된다.',
+    ],
+  },
+  ending_usurpation: {
+    id: 'ending_usurpation', speaker: '신계의 목소리', title: '엔딩 · 찬탈',
+    lines: [
+      '절대신 엘라가 쓰러졌다. 신의 거처를 채우던 빛이 흩어지고, 그 자리에 {name}이(가) 섰다.',
+      '사자들은 침묵했다. 누구는 무릎을 꿇었고, 누구는 등을 돌렸다.',
+      '빼앗은 왕좌는 늘 차갑다. 그러나 이제 이 세계의 질서는 오직 그대의 뜻이다.',
+      '새로운 신이여 — 그대는 어떤 세계를 만들 것인가.',
+    ],
+  },
+};
+
+const buildLightStageDialogue = (objectiveId: string, char: Character): GuideDialogue | undefined => {
+  const stage = LIGHT_STAGE_LINES[objectiveId];
+  if (!stage) return undefined;
+  const persona = getMessengerPersona(char);
+  const lines = stage.lines.map(l => l.replace(/\{title\}/g, persona.title));
+  // 첫 만남(임명 전)에만 계통 인사를 앞에 붙이고, 매번 계통의 한마디로 맺는다
+  if (objectiveId === 'l1_messenger') lines.splice(1, 0, persona.intro);
+  lines.push(persona.motto);
+  return { id: `light_${objectiveId}`, speaker: `선대 ${persona.title}`, title: stage.title, lines };
+};
+
 const DIALOGUE_BY_ID = new Map(GUIDE_DIALOGUES.map(d => [d.id, d]));
-export const getGuideDialogue = (id: string) => DIALOGUE_BY_ID.get(id);
+export const getGuideDialogue = (id: string, char?: Character): GuideDialogue | undefined => {
+  const fixed = DIALOGUE_BY_ID.get(id) || ENDING_DIALOGUES[id];
+  if (fixed) return fixed;
+  if (id.startsWith('light_') && char) return buildLightStageDialogue(id.slice('light_'.length), char);
+  return undefined;
+};
+
+/** 신계의 길에서 지금 안내할 목표 (아직 못 이룬 첫 목표) */
+const getCurrentLightObjectiveId = (char: Character): string | undefined => {
+  const done = new Set(char.guide?.completedObjectives || []);
+  return GUIDE_PATH_OBJECTIVES.find(o => o.path === 'light' && !done.has(o.id))?.id;
+};
 
 export const renderGuideLine = (line: string, char: Pick<Character, 'name'>) =>
   line.replace(/\{name\}/g, char.name || '그대');
@@ -103,7 +215,17 @@ export const renderGuideLine = (line: string, char: Pick<Character, 'name'>) =>
  */
 export const getPendingGuideDialogueId = (char: Character): string | undefined => {
   const guide = char.guide;
-  if (!guide || guide.path) return undefined;
+  if (!guide) return undefined;
+  if (guide.path === 'light') {
+    if (guide.ending) {
+      const endId = `ending_${guide.ending}`;
+      return ENDING_DIALOGUES[endId] && !guide.seenDialogues.includes(endId) ? endId : undefined;
+    }
+    const cur = getCurrentLightObjectiveId(char);
+    const stageId = cur ? `light_${cur}` : undefined;
+    return stageId && !guide.seenDialogues.includes(stageId) ? stageId : undefined;
+  }
+  if (guide.path) return undefined; // 마계의 길 안내는 5단계
   const actId = `act${guide.act}_start`;
   if (DIALOGUE_BY_ID.has(actId) && !guide.seenDialogues.includes(actId)) return actId;
   if (isGuideForkReady(char) && !guide.seenDialogues.includes('fork_choice')) return 'fork_choice';
@@ -115,11 +237,22 @@ export const getUnlockedGuideDialogues = (char: Character): GuideDialogue[] => {
   const guide = char.guide;
   const act = guide?.act || 1;
   const forkOpen = !!guide && (isGuideForkReady(char) || !!guide.path);
-  return GUIDE_DIALOGUES.filter(d => {
+  const list = GUIDE_DIALOGUES.filter(d => {
     if (d.act) return d.act <= act;
     if (d.id === 'fork_choice') return forkOpen;
     if (d.id === 'fork_light') return guide?.path === 'light';
     if (d.id === 'fork_dark') return guide?.path === 'dark';
     return false;
   });
+  if (guide?.path === 'light') {
+    // 이룬 목표의 안내 + 지금 목표의 안내
+    const done = new Set(guide.completedObjectives);
+    for (const o of GUIDE_PATH_OBJECTIVES.filter(p => p.path === 'light')) {
+      const d = buildLightStageDialogue(o.id, char);
+      if (d) list.push(d);
+      if (!done.has(o.id)) break;
+    }
+    if (guide.ending && ENDING_DIALOGUES[`ending_${guide.ending}`]) list.push(ENDING_DIALOGUES[`ending_${guide.ending}`]);
+  }
+  return list;
 };

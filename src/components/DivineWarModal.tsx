@@ -6,6 +6,7 @@ import { DIVINE_WAR_CONSTANTS, generateDivineWarEnemies } from '../divineWarSyst
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { TEMPLE_MESSENGER_MAP, WORLD_GEOGRAPHY } from '../constants';
 import StrategicMapCanvas, { getTempleStrategicPos, StrategicArrow, StrategicNode } from './map/StrategicMapCanvas';
+import { getSuccessionTrialStatus, generateSuccessionTrialEnemies, SUCCESSION_TRIAL_TYPE } from '../services/guideEndingService';
 
 interface Props {
     character: Character;
@@ -119,6 +120,17 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
         
         onUpdateCharacter(newChar, `[${isGod ? '신의 반란' : '성전 침공'}] ${targetName}에 대한 무력 행사를 개시합니다!`);
         onBattle(enemies, combatType, targetName, city, nation);
+        onClose();
+    };
+
+    // 신계의 길: 계승 시련 (엘라의 신뢰를 얻은 사자만)
+    const trialStatus = getSuccessionTrialStatus(character);
+    const isSucceeded = character.guide?.ending === 'succession';
+    const handleStartSuccessionTrial = () => {
+        if (!trialStatus.available) return;
+        if (!window.confirm('절대신 엘라의 계승 시련에 도전합니다.\n이기면 엘라가 신좌를 넘겨주며 신계의 길이 끝납니다(계승 엔딩). 지면 언제든 다시 도전할 수 있습니다.')) return;
+        onUpdateCharacter({ ...character }, '[계승 시련] 절대신 엘라가 당신을 시험하기 위해 신좌에서 내려옵니다.');
+        onBattle(generateSuccessionTrialEnemies(), SUCCESSION_TRIAL_TYPE, '계승 시련', '신의 거처', '신계');
         onClose();
     };
 
@@ -286,6 +298,37 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                             </button>
                         </div>
 
+                        {/* 신계의 길: 계승 시련 */}
+                        {isGod && !trialStatus.hidden && (
+                            <div className="p-4 sm:p-5 rounded-2xl border bg-amber-950/20 border-amber-400/40 space-y-3">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                                        <Crown size={20} />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xs sm:text-sm font-bold text-amber-300">계승 시련</h3>
+                                        <span className="text-[10px] text-slate-400">신계의 길 · 계승 엔딩</span>
+                                    </div>
+                                </div>
+                                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                    "엘라가 자리를 이을 자를 직접 시험합니다. 반역전과 달리 전력을 다하지 않은 본래의 엘라와 싸우며, 이기면 엘라가 스스로 신좌를 넘겨줍니다. 악명은 오르지 않습니다."
+                                </p>
+                                {trialStatus.reasons.length > 0 && (
+                                    <ul className="text-[11px] text-rose-300 space-y-0.5">
+                                        {trialStatus.reasons.map(r => <li key={r}>• {r}</li>)}
+                                    </ul>
+                                )}
+                                <button
+                                    onClick={handleStartSuccessionTrial}
+                                    disabled={!trialStatus.available || isProcessing}
+                                    className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${trialStatus.available ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                >
+                                    <Sparkles size={16} />
+                                    <span>계승 시련에 도전</span>
+                                </button>
+                            </div>
+                        )}
+
                         {/* Hostile Invasion Option */}
                         <div className={`p-4 sm:p-5 rounded-2xl border transition-all space-y-3 ${isGod ? 'bg-red-950/20 border-red-500/40 hover:border-red-500/60' : 'bg-slate-900/90 border-slate-800 hover:border-red-500/40'}`}>
                             <div className="flex justify-between items-start">
@@ -334,9 +377,12 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                                 )}
                             </div>
 
-                            <button 
+                            {isGod && isSucceeded && (
+                                <p className="text-[11px] text-amber-300 font-bold">엘라는 이미 당신에게 신좌를 넘겼습니다. 더 이상 반역할 대상이 없습니다.</p>
+                            )}
+                            <button
                                 onClick={handleStartInvasion}
-                                disabled={isProcessing}
+                                disabled={isProcessing || (isGod && isSucceeded)}
                                 className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98 ${isGod ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-red-900/80 hover:bg-red-800 text-white border border-red-700/50'}`}
                             >
                                 <Skull size={16} />

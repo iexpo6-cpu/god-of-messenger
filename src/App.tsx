@@ -22,6 +22,7 @@ import QuestTracker from './components/QuestTracker';
 import GuideOracleModal from './components/GuideOracleModal';
 import { getPendingGuideDialogueId } from './services/guideScript';
 import { commitGuidePath, GUIDE_PATH_LABEL } from './services/guideService';
+import { applySuccessionEnding, SUCCESSION_STAT_BONUS, SUCCESSION_TRIAL_TYPE } from './services/guideEndingService';
 import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
@@ -2153,6 +2154,31 @@ useEffect(() => {
         }
 
     }
+  }, [sceneType, combatState.isEnded, combatState.type]);
+
+  // 길잡이 신계의 길: 엘라의 계승 시련 종료 처리 (승리 → 계승 엔딩)
+  useEffect(() => {
+      if (!(sceneType === 'normal' && combatState.isEnded && combatState.type === SUCCESSION_TRIAL_TYPE)) return;
+      const isVictory = combatState.enemies.every(e => e.hp <= 0);
+      if (isVictory) {
+          setCharacter(prev => applySuccessionEnding(prev));
+          addToLog(`👑 [계승 엔딩] 절대신 엘라의 시련을 이겨 냈습니다. 엘라가 스스로 신좌를 내려놓고 당신에게 세계를 맡겼습니다.`);
+          setTimeout(() => {
+              setResultModalData({
+                  type: 'levelup',
+                  title: '👑 신좌 계승',
+                  message: '절대신 엘라가 당신을 인정했습니다.\n엘라는 스스로 자리에서 물러나 이 세계를 당신에게 맡겼습니다.',
+                  items: [
+                      { label: '결말', after: '계승 엔딩 (신계의 길)' },
+                      { label: '전 능력치 보너스', after: `+${SUCCESSION_STAT_BONUS.toLocaleString()}` },
+                      { label: '엘라와의 관계', after: '계승' }
+                  ]
+              });
+          }, 300);
+      } else {
+          addToLog(`[계승 시련] "아직이구나. 다시 오너라." — 엘라는 쓰러진 당신을 내려다보며 조용히 신좌로 돌아갔습니다. 언제든 다시 도전할 수 있습니다.`);
+      }
+      setCombatState(prev => ({ ...prev, type: undefined }));
   }, [sceneType, combatState.isEnded, combatState.type]);
 
   // [NEW] 클래스 시련 및 최후의 시련 전투 종료 체크 (플레이어 및 커스텀 동료 1:1 지원 - 퍼스트, 세컨드, 라스트, 파이널)

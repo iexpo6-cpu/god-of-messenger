@@ -75,6 +75,7 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
 
       const titleMap: Record<string, string> = {
         god_rebellion: '절대신 반란전 (BG3 초광활 전선)',
+        ella_succession_trial: '엘라의 계승 시련 (BG3 신좌)',
         temple_invasion: '신계 성전 정벌전 (BG3 초광활 전선)',
         temple_defense: '성전 방어전 (BG3 초광활 전선)',
         divine_invasion: '신성 국가 정벌전 (BG3 초광활 전선)',

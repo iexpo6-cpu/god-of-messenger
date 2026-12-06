@@ -10,6 +10,7 @@
 import { Character, ClassTier, GuideAct, GuidePath, GuideState, JobType } from '../types';
 import { isMessengerJob } from '../messengerofgodvisual';
 import { isMagyeLocation } from '../monsterfield';
+import { TEMPLE_MESSENGER_MAP } from '../constants';
 
 export const GUIDE_FORK_LEVEL = 1000;
 
@@ -107,11 +108,35 @@ export const GUIDE_OBJECTIVES: GuideObjective[] = [
 export const isMagyeJob = (job?: JobType | string) =>
   job === JobType.DEMON_GOD || (typeof job === 'string' && job.startsWith('마계 제') && job.endsWith('제너럴'));
 
-/** 갈림길 이후 첫 목표 (4·5단계에서 이어 붙인다) */
+/** 신계의 길: 계승 시련에 필요한 엘라의 친밀도 / 권장 성전 위엄 */
+export const SUCCESSION_TRUST_REQUIRED = 50;
+export const LIGHT_MAJESTY_GOAL = 3000;
+
+/** 플레이어가 맡은 사자 성전의 위엄 (사자가 아니면 0) */
+export const getOwnTempleMajesty = (char: Character): number => {
+  const temple = Object.entries(TEMPLE_MESSENGER_MAP).find(([, job]) => job === char.job)?.[0];
+  if (!temple) return 0;
+  const personnel = char.base?.templePersonnel || {};
+  return Object.entries(personnel).reduce(
+    (m, [key, p]) => (key === temple || key.endsWith(`_${temple}`) ? Math.max(m, p?.majesty || 0) : m),
+    0
+  );
+};
+
+/** 갈림길 이후 목표 */
 export const GUIDE_PATH_OBJECTIVES: GuideObjective[] = [
   { id: 'l1_messenger', act: 5, path: 'light', title: '신의 사자 임명',
     hint: '신계 신의 거처의 각성의 제단: 파이널 해방 + 계통 신화 장비 착용 + 계통 재료.', rewardGold: ACT_REWARD_GOLD[5],
     check: c => isMessengerJob(c.job) },
+  { id: 'l2_majesty', act: 5, path: 'light', title: `성전의 위엄 ${LIGHT_MAJESTY_GOAL.toLocaleString()}`,
+    hint: '내 성전을 지키고(성전 방어), 손님을 맞이하고(성전 접견), 다른 성전과 겨뤄 위엄을 쌓으세요.', rewardGold: ACT_REWARD_GOLD[5],
+    check: c => getOwnTempleMajesty(c) >= LIGHT_MAJESTY_GOAL },
+  { id: 'l3_trust', act: 5, path: 'light', title: `엘라의 신뢰 (친밀도 ${SUCCESSION_TRUST_REQUIRED})`,
+    hint: '성전 관리 → 신성 관계에서 신앙을 봉헌하거나, 절대신 엘라에게 친선 예물을 바치세요.', rewardGold: ACT_REWARD_GOLD[5],
+    check: c => (c.divineRelations?.god?.affection || 0) >= SUCCESSION_TRUST_REQUIRED },
+  { id: 'l4_ending', act: 5, path: 'light', title: '결말 — 계승 혹은 찬탈',
+    hint: '성전 관리 → 신성 관계 → 절대신 엘라: 신뢰를 얻었다면 계승 시련에, 아니면 반역을 선포할 수도 있습니다.', rewardGold: 0,
+    check: (_c, g) => g.ending === 'succession' || g.ending === 'usurpation' },
   { id: 'd1_general', act: 5, path: 'dark', title: '마계 제11제너럴 각성',
     hint: '마계의 핵 장착 + 철혈왕의 달빛 조각 10개 + 제11제너럴 루나스 처치 후 임페리얼 각성 의식.', rewardGold: ACT_REWARD_GOLD[5],
     check: c => isMagyeJob(c.job) },
@@ -219,6 +244,11 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
     }
   }
 
+  // 기존 찬탈 엔딩(god_rebellion)을 이미 본 신계 세이브 — 목표 판정 전에 기록해 같은 동기화에서 함께 처리
+  if (!guide.ending && guide.path === 'light' && char.isGodDefeated) {
+    edit().ending = 'usurpation';
+  }
+
   // 목표 판정 (막과 무관하게 이룬 건 바로 체크 — 막지 않는 추천형)
   const done = new Set(guide.completedObjectives);
   const newlyCompleted: GuideObjective[] = [];
@@ -247,11 +277,6 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
     enteredActs.push(act);
   }
   if (act !== guide.act) edit().act = act;
-
-  // 기존 찬탈 엔딩(god_rebellion)을 이미 본 신계 세이브
-  if (!guide.ending && guide.path === 'light' && char.isGodDefeated) {
-    edit().ending = 'usurpation';
-  }
 
   return { guide, changed, newlyCompleted, enteredActs, pathDetected };
 };
@@ -297,7 +322,7 @@ export const applyGuideProgress = (char: Character): GuideApplyResult => {
     for (const obj of res.newlyCompleted) {
       gold += obj.rewardGold;
       exp += Math.floor((char.maxExp || 0) * GUIDE_REWARD_EXP_RATIO);
-      logs.push(`📜 [엘라의 신탁] 목표 달성: ${obj.title} (+${obj.rewardGold.toLocaleString()}G)`);
+      logs.push(`📜 [${obj.path === 'light' ? '신계의 길' : obj.path === 'dark' ? '마계의 길' : '엘라의 신탁'}] 목표 달성: ${obj.title}${obj.rewardGold > 0 ? ` (+${obj.rewardGold.toLocaleString()}G)` : ''}`);
     }
     next.money = (next.money || 0) + gold;
     next.currentExp = (next.currentExp || 0) + exp;
