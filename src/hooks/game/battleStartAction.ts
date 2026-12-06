@@ -1,0 +1,259 @@
+/**
+ * 전투 돌입 준비: 사냥·시험·토너먼트·대련·결투 등 행동 문구에 맞는 적 편성과 전투 상태 초기화.
+ * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
+ */
+import { type Character, ClassTier, CombatState, Enemy, SkillType } from '../../types';
+import { getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../../monsterfield';
+import { generateEnemyStats, generateName, generateProceduralEnemy } from '../../utils';
+import { SHINRYOKU_TYPES_LIST } from '../../constants';
+import React from 'react';
+import type { Message } from '../useGame';
+
+export interface RunBattleStartActionContext {
+  setMessages: (action: React.SetStateAction<Message[]>) => void;
+  character: Character;
+  setCharacter: React.Dispatch<React.SetStateAction<Character>>;
+  setSceneType: React.Dispatch<React.SetStateAction<"normal" | "combat" | "creation" | "levelup">>;
+  setCombatState: (action: React.SetStateAction<CombatState>) => void;
+  actionText: string;
+}
+
+export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
+  const {
+    setMessages, character, setCharacter, setSceneType, setCombatState,
+  } = ctx;
+  let actionText = ctx.actionText;
+        let finalEnemies: Enemy[] = [];
+        let battleMsg = "";
+        let isPvP = false;
+        let combatContextType: 'normal' | 'exam_mid' | 'exam_final' | 'tournament' | 'dungeon' | 'arena' | 'war_raid' | 'war_defend' | 'bounty_hunt' | 'temple_defense' | 'wanted_battle' | 'divine_invasion' | 'relation_battle' | 'temple_invasion' | 'god_rebellion' | 'school_demo' | 'instant_dungeon' | 'PVP_battle' | 'magye_revolt' | 'magye_divine_war' | 'magye_rebellion' | 'relation_ambush' | 'magye_temple_invasion' | 'magye_god_slaying' | 'regional_uprising' | 'Coup' | 'emergency_rescue' = 'normal';
+        let rewards: { exp: number, gold: number } | undefined = undefined;
+        let relationTargetId: string | undefined = undefined;
+
+        if (actionText.includes('국가 토벌대') || actionText.includes('현상금 사냥꾼')) {
+             combatContextType = 'wanted_battle';
+             battleMsg = `[긴급 상황] 당신을 체포하기 위한 추격대가 앞을 가로막습니다!`;
+        }
+
+        let pendingHuntingBandId: string | undefined = undefined;
+        if (actionText.includes('사냥터 탐색')) {
+            const bandIdMatch = actionText.match(/지역:\s*(\w+)/);
+            const lvlMatch = actionText.match(/권장레벨:\s*(\d+)/);
+            const bandId = bandIdMatch ? bandIdMatch[1] : 'beginner';
+            const targetLevel = lvlMatch ? parseInt(lvlMatch[1]) : character.level;
+            pendingHuntingBandId = bandId;
+            
+            const nation = character.currentLocation?.nation || character.nation;
+            const city = character.currentLocation?.city || "";
+            
+            const theme = NATION_THEMES[city] || NATION_THEMES[nation] || NATION_THEMES["default"];
+            
+            const monsterPool = getMonsterPoolForBand(theme, bandId);
+            let tempEnemies: Enemy[] = [];
+            const enemyCount = Math.floor(Math.random() * 4) + 1;
+            for(let i=0; i<enemyCount; i++) {
+                const baseEnemy = generateProceduralEnemy(targetLevel);
+                const themedName = monsterPool[Math.floor(Math.random() * monsterPool.length)];
+                const monsterInfo = getMonsterInfo(themedName);
+                baseEnemy.name = monsterInfo.name;
+                baseEnemy.visualUrl = monsterInfo.visualUrl;
+                if (monsterInfo.shinryokuType) {
+                    baseEnemy.shinryokuType = monsterInfo.shinryokuType;
+                }
+                tempEnemies.push(baseEnemy);
+            }
+            const nameCounts: Record<string, number> = {};
+            tempEnemies.forEach(e => { nameCounts[e.name] = (nameCounts[e.name] || 0) + 1; });
+            finalEnemies = tempEnemies.map((e, idx) => {
+                if (nameCounts[e.name] > 1) {
+                    const count = tempEnemies.slice(0, idx + 1).filter(n => n.name === e.name).length;
+                    return { ...e, name: `${e.name} ${String.fromCharCode(64 + count)}` }; 
+                }
+                return e;
+            });
+            battleMsg = `[시스템] ${city || nation}의 ${theme.fieldSuffix}에서 적들과 조우했습니다!`;
+        }
+        else if (actionText.includes('(대련)') || actionText.includes('(결투)')) {
+            isPvP = true;
+            const nameMatch = actionText.match(/\[전투 돌입\]\s*(.+?)\s*\((?:대련|결투)\)/);
+            let opponentName = nameMatch ? nameMatch[1].trim() : "";
+            opponentName = opponentName.replace("라이벌 ", "");
+            const student = character.schoolData?.classmates.find(s => s.name === opponentName);
+            if (student) {
+                if (student.isRival) {
+                    combatContextType = 'relation_battle';
+                    relationTargetId = student.id;
+                }
+                const pLevel = student.level;
+                const growthFactor = Math.max(0, pLevel - 1) * 1.5; 
+                const str = Math.floor((student.stats.str || 10) + growthFactor);
+                const int = Math.floor((student.stats.int || 10) + growthFactor);
+                const def = Math.floor((student.stats.def || 10) + growthFactor);
+                const agi = Math.floor((student.stats.agi || 10) + growthFactor);
+                const wis = Math.floor((student.stats.wis || 10) + growthFactor);
+                const ctrl = Math.floor((student.stats.ctrl || 10) + growthFactor);
+                const calculatedHp = (pLevel * 10) + (def * 3);
+                finalEnemies = [{
+                    name: student.name,
+                    level: pLevel,
+                    hp: calculatedHp,
+                    maxHp: calculatedHp,
+                    stats: { hp: calculatedHp, maxHp: calculatedHp, mp: 100 + (pLevel*10), maxMp: 100 + (pLevel*10), str, int, def, agi, wis, ctrl },
+                    shinryokuType: "무속성", 
+                    skills: [{ name: "강타", type: SkillType.PHYSICAL, tier: ClassTier.FIRST, mpCost: 10, level: 1, maxLevel: 1, currentMastery: 0, effectFormula: "STR*1.3", powerRatio: 130, description: "강하게 때립니다." }], 
+                    statusEffects: [],
+                    description: `당신의 학급 동료인 ${student.name}입니다.`
+                }];
+                battleMsg = `[전투 돌입] ${student.name}와(과)의 대련을 시작합니다!`;
+            } 
+            else {
+                finalEnemies.push(generateProceduralEnemy(character.level));
+                battleMsg = `[전투 돌입] 대련 상대를 찾지 못해 야생 몬스터가 난입했습니다!`;
+            }
+        }
+        
+        else if (actionText.includes('[시범 전투]')) {
+            combatContextType = 'school_demo';
+            const lvlMatch = actionText.match(/Lv\.(\d+)/);
+            const targetLevel = lvlMatch ? parseInt(lvlMatch[1]) : 5;
+            const stats = generateEnemyStats(targetLevel);
+            finalEnemies = [{
+                name: "훈련용 마물",
+                level: targetLevel,
+                hp: stats.hp,
+                maxHp: stats.maxHp,
+                stats: stats,
+                shinryokuType: "강철계",
+                statusEffects: [],
+                skills: [],
+                description: "강의 시범을 위해 소환된 훈련용 마물입니다."
+            }];
+            battleMsg = `[시스템] ${actionText} - 시범 전투를 시작합니다!`;
+        }
+        else if (actionText.includes('[토너먼트]')) {
+            combatContextType = 'tournament';
+            let tLevel = character.level;
+            const isFinal = actionText.includes('결승') || actionText.includes('우승');
+            const isSemiFinal = actionText.includes('준결승') || actionText.includes('4강');
+            const roundMatch = actionText.match(/(\d+)강/);
+            
+            let currentRound = 32;
+            if (isFinal) currentRound = 2;
+            else if (isSemiFinal) currentRound = 4;
+            else if (roundMatch) currentRound = parseInt(roundMatch[1]);
+            else if (character.schoolData?.currentTournament?.currentRound) currentRound = character.schoolData.currentTournament.currentRound;
+
+            if (currentRound === 2) tLevel += 5; 
+            else if (currentRound <= 4) tLevel += 4;
+            else if (currentRound <= 8) tLevel += 3; 
+
+            const bracketOppName = character.schoolData?.currentTournament?.opponentName;
+            const oppGender = Math.random() < 0.5 ? 'male' : 'female';
+            let tName = bracketOppName || generateName(character.currentLocation?.nation || character.nation, oppGender);
+            const stats = generateEnemyStats(tLevel);
+            stats.str = Math.floor(stats.str * 1.2); stats.int = Math.floor(stats.int * 1.2); stats.def = Math.floor(stats.def * 1.2); stats.agi = Math.floor(stats.agi * 1.2); stats.wis = Math.floor(stats.wis * 1.2); stats.ctrl = Math.floor(stats.ctrl * 1.2);
+            
+            const roundDesc = currentRound === 2 ? '결승전 상대입니다.' : currentRound === 4 ? '4강 준결승 상대입니다.' : `${currentRound}강 상대입니다.`;
+            finalEnemies = [{
+                name: tName, level: tLevel, hp: stats.hp, maxHp: stats.maxHp, stats: stats,
+                shinryokuType: SHINRYOKU_TYPES_LIST[Math.floor(Math.random() * SHINRYOKU_TYPES_LIST.length)],
+                statusEffects: [], skills: [], description: roundDesc
+            }];
+            battleMsg = `[시스템] ${actionText} - ${tName} (Lv.${tLevel}) 등장!`;
+            isPvP = true;
+        }
+  else if (actionText.includes('[시험]')) {
+            if (actionText.includes('중간고사')) combatContextType = 'exam_mid';
+            else if (actionText.includes('학말고사')) combatContextType = 'exam_final';
+            else combatContextType = 'exam_mid'; 
+
+            let targetLevel = character.level;
+            let monsterName = "시험용 몬스터";
+
+            if (actionText.includes('간단한')) { targetLevel = 5; monsterName = "훈련용 허수아비 MK-II"; }
+            else if (actionText.includes('강화된')) { targetLevel = 15; monsterName = "강화 훈련 로봇"; }
+            else if (actionText.includes('강력한')) { targetLevel = 25; monsterName = "전투 시뮬레이터 골렘"; }
+            else if (actionText.includes('토너먼트')) {
+                 targetLevel = Math.max(25, character.level);
+                 monsterName = "강력한 전투용 로봇";
+                 isPvP = true;
+                 actionText += "\n[System Context: School Tournament Final. Non-lethal duel.]";
+            }
+
+            const stats = generateEnemyStats(targetLevel);
+            finalEnemies = [{
+                name: monsterName,
+                level: targetLevel,
+                hp: stats.hp,
+                maxHp: stats.maxHp,
+                stats: stats,
+                shinryokuType: isPvP ? "무속성" : "강철계",
+                statusEffects: [],
+                skills: [],
+                description: "시험 통과를 위해 격파해야 할 대상입니다."
+            }];
+            battleMsg = `[시스템] ${actionText} - ${monsterName} (Lv.${targetLevel}) 등장!`;
+        }
+        else {
+            const lvlMatch = actionText.match(/\(Lv\.?\s*(\d+)\)/i) || actionText.match(/Lv\.?\s*(\d+)/i);
+            const targetLevel = lvlMatch ? parseInt(lvlMatch[1]) : character.level;
+            const enemyCount = Math.floor(Math.random() * 3) + 1;
+            
+            for(let i=0; i<enemyCount; i++) {
+                finalEnemies.push(generateProceduralEnemy(targetLevel));
+            }
+            
+            const nameCounts: Record<string, number> = {};
+            finalEnemies.forEach(e => { nameCounts[e.name] = (nameCounts[e.name] || 0) + 1; });
+            finalEnemies = finalEnemies.map((e, idx) => {
+                if (nameCounts[e.name] > 1) {
+                    const count = finalEnemies.slice(0, idx + 1).filter(n => n.name === e.name).length;
+                    return { ...e, name: `${e.name} ${String.fromCharCode(64 + count)}` }; 
+                }
+                return e;
+            });
+            battleMsg = `[전투 돌입] 야생의 몬스터들이 앞을 가로막습니다!`;
+        }
+
+        const newCombatState: CombatState = { 
+            enemies: finalEnemies, 
+            turn: 1, 
+            log: [`[전투 시작] ${finalEnemies.map(e => e.name).join(', ')} 등장!`], 
+            isEnded: false,
+            type: combatContextType,
+            rewards: rewards
+        };
+        
+        if (relationTargetId) {
+            (newCombatState as any).sourceId = relationTargetId; 
+        }
+
+        // [NEW] 전투 진입 시 도감에 조우 기록 + 사냥터 ID 단일 배치 갱신 (이중 리렌더 방지)
+        if (finalEnemies.length > 0 || pendingHuntingBandId) {
+            const cleanNames = Array.from(new Set(
+                finalEnemies.map(e => e.name.replace(/\[.*?\]/g, '').replace(/\s+[A-Z]$/, '').trim()).filter(Boolean)
+            ));
+            setCharacter(prev => {
+                const prevBestiary = prev.bestiary || {};
+                const missing = cleanNames.filter(name => !prevBestiary[name]?.encountered);
+                const needsBandUpdate = Boolean(pendingHuntingBandId && prev.lastHuntingBandId !== pendingHuntingBandId);
+                if (missing.length === 0 && !needsBandUpdate) return prev;
+                const nextBestiary = missing.length > 0 ? { ...prevBestiary } : prevBestiary;
+                missing.forEach(name => {
+                    const existing = nextBestiary[name];
+                    nextBestiary[name] = existing
+                        ? { ...existing, encountered: true }
+                        : { encountered: true, defeatedCount: 0 };
+                });
+                return {
+                    ...prev,
+                    ...(needsBandUpdate ? { lastHuntingBandId: pendingHuntingBandId } : {}),
+                    bestiary: nextBestiary
+                };
+            });
+        }
+        setCombatState(newCombatState); 
+        setSceneType('combat'); 
+        setMessages(prev => [...prev, { role: 'ai', text: battleMsg }]); 
+        return;
+}
