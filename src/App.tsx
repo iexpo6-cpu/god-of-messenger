@@ -68,7 +68,7 @@ import { filterDebuffsForCleanse } from './services/statusCleanseService';
 import { combatStateBridge } from './services/combatStateBridge';
 import { InitialAssetPreloader } from './components/InitialAssetPreloader';
 import { preloadCurrentLocationAssets } from './services/imagePreloadService';
-import { Send, Menu, X,MessageSquare, Save, User as UserIcon,LogOut, Calendar, Home,ShieldAlert, Library,FastForward, Clock,Flag, Sword, Grid, Map as MapIcon, Building2, ScrollText, Users2, Trash2, Radio, Skull, Users, MapPin, Eye, Sparkles, Settings, Flame, Mail, Target, Newspaper, Sun } from 'lucide-react';
+import { Send, Menu, X,MessageSquare, Save, User as UserIcon,LogOut, Calendar, Home,ShieldAlert, Library,FastForward, Clock,Flag, Sword, Grid, Map as MapIcon, Building2, ScrollText, Users2, Trash2, Radio, Skull, Users, MapPin, Eye, Sparkles, Settings, Flame, Mail, Target, Newspaper, Sun, Star } from 'lucide-react';
 import { DANGER_REPUTATION_MULT,MERCENARY_RANK_THRESHOLD } from './mercenaryRankUp';
 import { applyBaseDefenseFailure } from './services/baseDefenseService';
 import { generateEscortAmbushEnemies } from './services/escortAmbushService';
@@ -166,7 +166,13 @@ const App: React.FC = () => {
   const [quantityModal, setQuantityModal] = useState<{ isOpen: boolean, item?: Item, indices: number[], actionType: 'sell' | 'discard' | 'use' | 'deposit' | 'withdraw' }>({ isOpen: false, indices: [], actionType: 'sell' });
   const [isWeaponMasteryOpen, setIsWeaponMasteryOpen] = useState(false);
   const [isEternalRivalOpen, setIsEternalRivalOpen] = useState(false);
-  const [isMobileHeaderCollapsed, setIsMobileHeaderCollapsed] = useState(false);
+  // 즐겨찾기 바로가기 줄 접힘 여부 (기본: 접힘 — 맵·퀘스트 트래커를 가리지 않도록)
+  const [isMobileHeaderCollapsed, setIsMobileHeaderCollapsed] = useState<boolean>(() => {
+      try { return localStorage.getItem('shinryoku_header_shortcuts_open') !== '1'; } catch { return true; }
+  });
+  useEffect(() => {
+      try { localStorage.setItem('shinryoku_header_shortcuts_open', isMobileHeaderCollapsed ? '0' : '1'); } catch { /* ignore */ }
+  }, [isMobileHeaderCollapsed]);
   const [activeSuddenEvent, setActiveSuddenEvent] = useState<SuddenEventData | null>(null);
   const [isCondolenceModalOpen, setIsCondolenceModalOpen] = useState(false);
   const [isTutorialGuideOpen, setIsTutorialGuideOpen] = useState(false);
@@ -7409,20 +7415,21 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
                         <>
                             {/* Unified Top-Right Buttons (기능 & 메뉴 & HeaderShortcuts) */}
                             <div className="absolute top-3 right-2 sm:top-4 sm:right-4 z-[130] flex flex-col items-end gap-1.5 sm:gap-2">
-                                {/* Collapse Toggle for 기능/메뉴/즐찾 (PC & 모바일 공통) */}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setIsMobileHeaderCollapsed(v => !v);
-                                        setIsMobileFunctionsOpen(false);
-                                        setIsMobileMenuOpen(false);
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-900/95 border border-slate-700 text-[11px] font-black text-amber-300 shadow-md active:scale-95 hover:border-amber-500 transition-colors"
-                                >
-                                    {isMobileHeaderCollapsed ? '▼ 메뉴·즐찾 펼치기' : '▲ 상단 메뉴 접기'}
-                                </button>
-                                {/* Top Row: 기능 & 메뉴 버튼 */}
-                                <div className={`${isMobileHeaderCollapsed ? 'hidden' : 'flex'} items-center gap-1.5 sm:gap-2 relative z-[140]`}>
+                                {/* Top Row: 즐찾 토글 & 기능 & 메뉴 버튼 (한 줄) */}
+                                <div className="flex items-center gap-1.5 sm:gap-2 relative z-[140]">
+                                    {/* 0. 즐겨찾기 바로가기 펼치기/접기 */}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsMobileHeaderCollapsed(v => !v);
+                                            setIsMobileFunctionsOpen(false);
+                                        }}
+                                        className={`relative w-10 h-10 sm:w-11 sm:h-11 border rounded-xl flex items-center justify-center shadow-lg transition-all active:scale-95 cursor-pointer select-none ${!isMobileHeaderCollapsed ? 'bg-amber-600/90 border-amber-500 text-slate-950' : 'bg-slate-900/90 border-slate-700 text-amber-400 hover:border-amber-500'}`}
+                                        title={isMobileHeaderCollapsed ? '즐겨찾기 바로가기 펼치기' : '즐겨찾기 바로가기 접기'}
+                                        aria-pressed={!isMobileHeaderCollapsed}
+                                    >
+                                        <Star size={16} className={!isMobileHeaderCollapsed ? 'fill-slate-950' : ''} />
+                                    </button>
                                     {/* 1. 기능 드롭다운 버튼 */}
                                     <div className="relative">
                                     <button 
