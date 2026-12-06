@@ -317,6 +317,30 @@ const PLAZA_STUDENT_POOL: { ko: string; gender: 'male' | 'female'; role: string;
     { ko: '진태민', gender: 'male', role: '고급부 창술 전공', level: 49, line: '실전 과제로 근교 몬스터 토벌에 다녀왔어. 생각보다 만만치 않더라.' }
 ];
 
+/** 기숙사 사생 명단 (성별별, 시간대마다 2명씩 — 야간엔 귀가 학생 2명 추가) */
+const DORM_RESIDENT_POOL: Record<'male' | 'female', { ko: string; line: string; nightLine: string }[]> = {
+    male: [
+        { ko: '강민재', line: '기숙사 방이 조용해서 혼자 마력 명상하기 좋네.', nightLine: '야간 통금 시간이라 교정에서 방금 돌아왔어. 오늘 하루도 수고했어!' },
+        { ko: '서준영', line: '필요하면 침대에서 바로 휴식해! 컨디션 회복이 최고야.', nightLine: '밤에는 다른 건물이 다 잠겨서 기숙사에서 내일을 준비하는 게 제일이야.' },
+        { ko: '김민준', line: '룸메이트가 코를 너무 골아서 어젯밤 한숨도 못 잤어…', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
+        { ko: '박지훈', line: '침대 밑에 숨겨 둔 간식 하나 줄까? 사감님한텐 비밀이야.', nightLine: '야간 자율 훈련 끝! 씻고 바로 자야겠다.' },
+        { ko: '황도겸', line: '창문 열어 두면 연무장 기합 소리가 여기까지 들려.', nightLine: '오늘 대련에서 졌어… 내일은 꼭 이긴다.' },
+        { ko: '양시헌', line: '고향에서 편지가 왔어. 동생이 내년에 입학한대!', nightLine: '밤하늘 별자리 과제 하느라 늦었어. 너도 했어?' },
+        { ko: '노은찬', line: '방 정리 안 하면 사감님한테 벌점 받으니까 조심해.', nightLine: '매점 문 닫기 직전에 겨우 빵 하나 건졌다!' },
+        { ko: '전우석', line: '아침 점호 늦으면 큰일 나. 알람 꼭 맞춰 둬.', nightLine: '선배들 방에서 시험 족보 얻어 왔어. 같이 볼래?' }
+    ],
+    female: [
+        { ko: '윤채원', line: '기숙사 방이 조용해서 혼자 마력 명상하기 좋네.', nightLine: '야간 통금 시간이라 교정에서 방금 돌아왔어. 오늘 하루도 수고했어!' },
+        { ko: '한예지', line: '필요하면 침대에서 바로 휴식해! 컨디션 회복이 최고야.', nightLine: '밤에는 다른 건물이 다 잠겨서 기숙사에서 내일을 준비하는 게 제일이야.' },
+        { ko: '한소희', line: '이불 새로 빨았더니 햇볕 냄새 나서 좋다~', nightLine: '도서관 문 닫을 때까지 버티다 왔어. 눈이 감긴다.' },
+        { ko: '최유진', line: '방에서 몰래 마법 연습하다 커튼 태울 뻔했어. 비밀이야!', nightLine: '야간 자율 학습 끝! 씻고 바로 자야겠다.' },
+        { ko: '조아라', line: '고향에서 보내 준 과자 같이 먹을래?', nightLine: '오늘 실기 평가 망쳤어… 내일 다시 연습해야지.' },
+        { ko: '설하린', line: '아침 점호 늦으면 큰일 나. 알람 꼭 맞춰 둬.', nightLine: '밤하늘 별자리 과제 하느라 늦었어. 너도 했어?' },
+        { ko: '인서영', line: '방 정리 안 하면 사감님한테 벌점 받으니까 조심해.', nightLine: '매점 문 닫기 직전에 겨우 우유 하나 건졌어!' },
+        { ko: '금나래', line: '창가 자리라 아침마다 햇살에 눈이 떠져. 최고야.', nightLine: '선배들 방에서 시험 족보 얻어 왔어. 같이 볼래?' }
+    ]
+};
+
 /** 광장에 나온 같은 반 학우의 한마디 (학우마다·시간대마다 다르게) */
 const CLASSMATE_CASUAL_LINES = [
     '{name}, 여기서 다 보네! 오늘 수업 어땠어?',
@@ -1277,59 +1301,36 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         }
                     );
                 }
-                // 기숙사 전용 사생들 (교정/강의실 NPC와 겹치지 않음) + 야간에는 교정 학생들도 기숙사로 복귀
-                const dormResidents: SchoolNpcActor[] = [
-                    {
-                        id: 'dorm_res_1',
-                        name: isKorean ? (roomGenderKey === 'male' ? '강민재' : '윤채원') : generateName(nation),
-                        role: `${activeDormRoom.label} 기숙사 사생`,
-                        tx: 13.0,
-                        ty: 4.8,
-                        gender: roomGenderKey,
-                        dialogue: isSchoolNight
-                            ? '밤이 늦어서 다들 기숙사로 들어왔어. 내일 수업을 위해 푹 쉬자!'
-                            : '기숙사 방이 조용해서 혼자 마력 명상하기 좋네.',
-                        canBondAndSpar: true,
-                        npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41)
-                    },
-                    {
-                        id: 'dorm_res_2',
-                        name: isKorean ? (roomGenderKey === 'male' ? '서준영' : '한예지') : generateName(nation),
-                        role: `${activeDormRoom.label} 룸메이트`,
-                        tx: 13.0,
-                        ty: 8.0,
-                        gender: roomGenderKey,
-                        dialogue: '필요하면 침대에서 바로 휴식해! 컨디션 회복이 최고야.',
-                        canBondAndSpar: true,
-                        npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3
-                    },
+                // 기숙사 전용 사생들: 성별 명단에서 시간대마다 2명씩 돌아가며 (교정/강의실 NPC와 겹치지 않음)
+                // 야간에는 그다음 순번 2명이 교정에서 귀가한 학생으로 더 나온다
+                const tierLv = activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41;
+                const residentPool = DORM_RESIDENT_POOL[roomGenderKey === 'male' ? 'male' : 'female'];
+                const resStart = (rotationSlot * 2) % residentPool.length;
+                const resAt = (i: number) => residentPool[(resStart + i) % residentPool.length];
+                const residentSpots = [
+                    { tx: 13.0, ty: 4.8, role: `${activeDormRoom.label} 기숙사 사생` },
+                    { tx: 13.0, ty: 8.0, role: `${activeDormRoom.label} 룸메이트` },
                     ...(isSchoolNight
                         ? [
-                              {
-                                  id: 'dorm_night_return_1',
-                                  name: isKorean ? (roomGenderKey === 'male' ? '김민준' : '한소희') : generateName(nation),
-                                  role: '야간 귀가 학우',
-                                  tx: 6.0,
-                                  ty: 8.4,
-                                  gender: roomGenderKey,
-                                  dialogue: '야간 통금 시간이라 교정에서 방금 기숙사로 돌아왔어. 오늘 하루도 수고했어!',
-                                  canBondAndSpar: true,
-                                  npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41)
-                              },
-                              {
-                                  id: 'dorm_night_return_2',
-                                  name: isKorean ? (roomGenderKey === 'male' ? '박지훈' : '최유진') : generateName(nation),
-                                  role: '야간 귀가 학우',
-                                  tx: 10.2,
-                                  ty: 8.4,
-                                  gender: roomGenderKey,
-                                  dialogue: '밤에는 다른 건물들이 전부 잠겨서 기숙사에서 내일을 준비하는 게 제일 좋아.',
-                                  canBondAndSpar: true,
-                                  npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3
-                              }
+                              { tx: 6.0, ty: 8.4, role: '야간 귀가 학우' },
+                              { tx: 10.2, ty: 8.4, role: '야간 귀가 학우' }
                           ]
                         : [])
                 ];
+                const dormResidents: SchoolNpcActor[] = residentSpots.map((spot, i) => {
+                    const res = resAt(i);
+                    return {
+                        id: `dorm_res_${res.ko}`,
+                        name: isKorean ? res.ko : generateName(nation),
+                        role: spot.role,
+                        tx: spot.tx,
+                        ty: spot.ty,
+                        gender: roomGenderKey,
+                        dialogue: i >= 2 ? res.nightLine : res.line,
+                        canBondAndSpar: true,
+                        npcLevel: tierLv + (i % 2) * 3
+                    };
+                });
                 return {
                     props: [
                         { key: 'dorm_bed', tx: 2.5, ty: 2.0, w: 1.9, h: 1.9 },
@@ -1345,7 +1346,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 };
             }
         }
-    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, rosterClassmates, rosterAt, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
+    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, rosterClassmates, rosterAt, rotationSlot, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
 
     // 이미 동료로 영입한(대기 명단 포함) 인물은 학교 NPC로 돌아다니지 않는다 — 파티 동료는 플레이어를 따라온다
     const recruitedKeys = useMemo(() => {
