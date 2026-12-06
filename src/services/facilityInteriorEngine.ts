@@ -12,6 +12,7 @@ import { CityCultureKey, getHousingBuildingUrl, HousingBuildingPart, resolveCity
 import { resolveEntityRpgSprite } from './rpgSpriteManifest';
 import { getCompanionRoutine } from './npcRoutineService';
 import { getTimeOfDay } from './gameTimeService';
+import { HOUSE_FLOOR_MAP, HOUSE_FURNITURE_MAP } from './housingInteriorCatalog';
 
 const isDispatchArrived = (m: any, curDate?: string, curTime?: string): boolean => {
     if (!m) return false;
@@ -696,6 +697,10 @@ export interface FacilityInteriorMapData {
     monsters: BaseFarmMonsterEntity[];
     spawnPos: { x: number; y: number };
     exitGate: { x: number; y: number; w: number; h: number };
+    /** 직접 꾸민 숙소 바닥 그림 (interior_props 이름) */
+    customFloorSprite?: string;
+    /** 지금 보고 있는 주택 (숙소 내부일 때) */
+    activeHouseId?: string;
 }
 
 export const getInteriorRoomDimensions = (
@@ -1130,6 +1135,41 @@ export const generateFacilityInteriorMap = (
                 accentColor: '#10b981'
             });
             occupyRect(hx, hy, 3, 3, true);
+        });
+    } else if (normalizedType === 'housing' && activeHouse?.interiorLayout) {
+        // 플레이어가 직접 꾸민 배치: 놓은 그대로 배치 (침대 = 거주자 잠자리, 가구 옆 = 휴식 자리)
+        // 카펫처럼 밟고 지나가는 것은 먼저 그려 가구 밑에 깔리게
+        const ordered = [...activeHouse.interiorLayout.items].sort(
+            (a, b) => Number(HOUSE_FURNITURE_MAP[a.key]?.solid ?? true) - Number(HOUSE_FURNITURE_MAP[b.key]?.solid ?? true)
+        );
+        ordered.forEach(item => {
+            const def = HOUSE_FURNITURE_MAP[item.key];
+            if (!def) return;
+            if (item.x < 1 || item.y < 1 || item.x + def.w > cols - 1 || item.y + def.h > rows - 1) return;
+            props.push({
+                id: `house_custom_${item.uid}`,
+                kind: 'bed',
+                spriteKey: def.sprite,
+                label: def.isBed ? `${activeHouse.name} 침대` : def.label,
+                subLabel: def.isBed ? '숙소 관리 · 휴식 열기' : undefined,
+                tileX: item.x,
+                tileY: item.y,
+                tileW: def.w,
+                tileH: def.h,
+                solid: def.solid,
+                interactive: Boolean(def.isBed),
+                actionSubModal: def.isBed ? 'housing' : undefined,
+                accentColor: def.isBed ? '#10b981' : undefined
+            });
+            occupyRect(item.x, item.y, def.w, def.h, def.solid);
+            if (def.isBed) bedPositions.push({ x: item.x, y: item.y });
+        });
+        // 휴식 자리는 가구를 모두 놓은 뒤, 막히지 않은 바로 아래 칸으로
+        activeHouse.interiorLayout.items.forEach(item => {
+            const def = HOUSE_FURNITURE_MAP[item.key];
+            if (!def?.bubble) return;
+            const spotY = Math.min(rows - 3, item.y + def.h);
+            if (!solidSet.has(`${item.x},${spotY}`)) socialSpots.push({ x: item.x, y: spotY, bubble: def.bubble });
         });
     } else if (normalizedType === 'housing') {
         const hType = activeHouse?.type;
@@ -1630,6 +1670,8 @@ export const generateFacilityInteriorMap = (
         residents,
         monsters,
         spawnPos: { x: cx, y: rows - 3 },
-        exitGate
+        exitGate,
+        customFloorSprite: activeHouse?.interiorLayout?.floor ? HOUSE_FLOOR_MAP[activeHouse.interiorLayout.floor]?.sprite : undefined,
+        activeHouseId: activeHouse?.id
     };
 };

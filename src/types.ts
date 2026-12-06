@@ -504,6 +504,23 @@ export interface HouseBuilding {
     constructionCompletionDate?: string;
     constructionCompletionTime?: string;
     totalConstructionMinutes?: number;
+
+    /** 직접 꾸민 실내 배치 (없으면 등급별 기본 배치) */
+    interiorLayout?: HouseInteriorLayout;
+}
+
+export interface HouseInteriorItem {
+    uid: string;
+    /** housingInteriorCatalog의 가구 키 */
+    key: string;
+    x: number;
+    y: number;
+}
+
+export interface HouseInteriorLayout {
+    /** housingInteriorCatalog의 바닥 키 (없으면 기본 바닥) */
+    floor?: string;
+    items: HouseInteriorItem[];
 }
 
 export interface RegionalStats {

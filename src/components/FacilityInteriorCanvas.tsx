@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Character } from '../types';
+import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
+import { HOUSE_FLOORS, HOUSE_FURNITURE, HOUSE_FURNITURE_MAP, layoutFromProps, newInteriorItemUid } from '../services/housingInteriorCatalog';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -689,9 +690,137 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
         };
     }, [handleInteract, onExitToBase, selectedResident, selectedMonster]);
 
+    // ───────── 숙소 꾸미기 (타일 단위로 가구 놓기/치우기, 바닥 바꾸기) ─────────
+    const isHousingFacility =
+        facility.facilityType === 'housing' || facility.facilityType === 'home' || facility.facilityType === 'my_home';
+    const decorHouse =
+        isHousingFacility && activeHouseId && mapData.activeHouseId
+            ? (character.base?.houses || []).find(h => h.id === mapData.activeHouseId)
+            : undefined;
+    const [decorMode, setDecorMode] = useState(false);
+    const [decorTool, setDecorTool] = useState<string>('house_bed_single');
+    const [decorMsg, setDecorMsg] = useState<string | null>(null);
+    const decorRef = useRef<{ on: boolean; tool: string; hover: { x: number; y: number } | null }>({ on: false, tool: '', hover: null });
+    decorRef.current.on = decorMode && Boolean(decorHouse);
+    decorRef.current.tool = decorTool;
+    useEffect(() => {
+        if (!decorHouse) setDecorMode(false);
+    }, [decorHouse]);
+    useEffect(() => {
+        if (!decorMode && !mapData.customFloorSprite) return;
+        if (mapData.customFloorSprite) loadCityAssetImage(getInteriorPropSpriteUrl(mapData.customFloorSprite));
+        if (decorMode) {
+            HOUSE_FURNITURE.forEach(f => loadCityAssetImage(getInteriorPropSpriteUrl(f.sprite)));
+            HOUSE_FLOORS.forEach(f => loadCityAssetImage(getInteriorPropSpriteUrl(f.sprite)));
+        }
+    }, [decorMode, mapData.customFloorSprite]);
+
+    const saveHouseLayout = (layout: HouseInteriorLayout | undefined, logMessage = '') => {
+        if (!decorHouse || !onUpdateCharacter || !character.base) return;
+        onUpdateCharacter(
+            {
+                ...character,
+                base: {
+                    ...character.base,
+                    houses: (character.base.houses || []).map(h => (h.id === decorHouse.id ? { ...h, interiorLayout: layout } : h))
+                }
+            },
+            logMessage
+        );
+    };
+
+    const startDecor = () => {
+        if (!decorHouse) return;
+        if (!decorHouse.interiorLayout) saveHouseLayout(layoutFromProps(mapData.props));
+        setSelectedResident(null);
+        setSelectedMonster(null);
+        setDecorMsg('가구를 고르고 바닥 칸을 누르면 놓여요. 놓인 가구를 누르면 치워져요.');
+        setDecorMode(true);
+    };
+
+    /** 이 칸에 놓인 직접 배치 가구 (위에 있는 것 우선) */
+    const findLayoutItemAt = (tx: number, ty: number): HouseInteriorItem | undefined => {
+        const items = decorHouse?.interiorLayout?.items || [];
+        for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            const def = HOUSE_FURNITURE_MAP[it.key];
+            if (!def) continue;
+            if (tx >= it.x && tx < it.x + def.w && ty >= it.y && ty < it.y + def.h) return it;
+        }
+        return undefined;
+    };
+
+    /** 놓을 수 있는지: 벽·출입 통로·작업대·다른 가구·내 캐릭터 자리를 피한다 (카펫은 다른 가구 밑에 깔 수 있음) */
+    const checkPlace = (key: string, tx: number, ty: number): string | null => {
+        const def = HOUSE_FURNITURE_MAP[key];
+        if (!def) return '알 수 없는 가구예요.';
+        if (tx < 1 || ty < 1 || tx + def.w > mapData.cols - 1 || ty + def.h > mapData.rows - 1) return '벽에 걸려서 놓을 수 없어요.';
+        const g = mapData.exitGate;
+        const pTx = Math.floor(playerRef.current.x / BASE_TILE_SIZE);
+        const pTy = Math.floor(playerRef.current.y / BASE_TILE_SIZE);
+        const fixedProps = mapData.props.filter(p => !p.id.startsWith('house_custom_'));
+        for (let y = ty; y < ty + def.h; y++) {
+            for (let x = tx; x < tx + def.w; x++) {
+                if (def.solid && y >= mapData.rows - 3 && x >= g.x - 1 && x <= g.x + g.w) return '출입문 앞 통로는 비워 둬야 해요.';
+                if (def.solid && x === pTx && y === pTy) return '내 캐릭터가 서 있는 칸이에요.';
+                if (fixedProps.some(p => p.solid && x >= p.tileX && x < p.tileX + p.tileW && y >= p.tileY && y < p.tileY + p.tileH))
+                    return '숙소 관리대 자리에는 놓을 수 없어요.';
+                if (def.solid) {
+                    const other = (decorHouse?.interiorLayout?.items || []).find(it => {
+                        const od = HOUSE_FURNITURE_MAP[it.key];
+                        return od?.solid && x >= it.x && x < it.x + od.w && y >= it.y && y < it.y + od.h;
+                    });
+                    if (other) return '다른 가구와 겹쳐요.';
+                }
+            }
+        }
+        return null;
+    };
+
+    const handleDecorClick = (tx: number, ty: number) => {
+        if (!decorHouse) return;
+        const layout: HouseInteriorLayout = decorHouse.interiorLayout || { items: [] };
+        const hit = findLayoutItemAt(tx, ty);
+        if (decorTool === 'erase' || (hit && !(HOUSE_FURNITURE_MAP[decorTool] && !HOUSE_FURNITURE_MAP[decorTool].solid && HOUSE_FURNITURE_MAP[hit.key]?.solid))) {
+            if (!hit) {
+                setDecorMsg('치울 가구가 없는 칸이에요.');
+                return;
+            }
+            saveHouseLayout({ ...layout, items: layout.items.filter(it => it.uid !== hit.uid) });
+            setDecorMsg(`${HOUSE_FURNITURE_MAP[hit.key]?.label || '가구'}를 치웠어요.`);
+            return;
+        }
+        const reason = checkPlace(decorTool, tx, ty);
+        if (reason) {
+            setDecorMsg(reason);
+            return;
+        }
+        saveHouseLayout({ ...layout, items: [...layout.items, { uid: newInteriorItemUid(), key: decorTool, x: tx, y: ty }] });
+        setDecorMsg(`${HOUSE_FURNITURE_MAP[decorTool]?.label}를 놓았어요.`);
+    };
+
+    // 그리기 루프에서 최신 배치 기준으로 미리보기 판정
+    const decorCheckRef = useRef(checkPlace);
+    decorCheckRef.current = checkPlace;
+
+    const eventToTile = (e: React.MouseEvent<HTMLCanvasElement>) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        const zoom = zoomRef.current;
+        const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
+        const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
+        return { x: Math.floor(wx / BASE_TILE_SIZE), y: Math.floor(wy / BASE_TILE_SIZE) };
+    };
+
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
+        if (decorRef.current.on) {
+            const t = eventToTile(e);
+            if (t) handleDecorClick(t.x, t.y);
+            return;
+        }
         const rect = canvas.getBoundingClientRect();
         const zoom = zoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
@@ -965,6 +1094,9 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 const roadImg = getCachedCityAssetImage(getTerrainTileUrl(mapData.cultureKey, 'road'));
                 const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(mapData.cultureKey, 'plaza'));
                 const royalImg = getCachedCityAssetImage(getTerrainTileUrl(mapData.cultureKey, 'royal_road'));
+                const customFloorImg = mapData.customFloorSprite
+                    ? getCachedCityAssetImage(getInteriorPropSpriteUrl(mapData.customFloorSprite))
+                    : null;
 
                 const cx = Math.floor(mapData.cols / 2);
 
@@ -990,7 +1122,10 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
                         const isCenterAisle = Math.abs(c - cx) <= 1 && r >= 2;
                         const activeTile = isCenterAisle && accentDef ? mapData.accentFloorTile : mapData.floorTile;
-                        if (activeTile === 'default' && groundImg?.complete && groundImg.naturalWidth > 0) {
+                        if (customFloorImg?.complete && customFloorImg.naturalWidth > 0) {
+                            // 숙소 꾸미기에서 고른 바닥
+                            ctx.drawImage(customFloorImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                        } else if (activeTile === 'default' && groundImg?.complete && groundImg.naturalWidth > 0) {
                             ctx.drawImage(groundImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
                         } else if (activeTile === 'stone_road' && roadImg?.complete && roadImg.naturalWidth > 0) {
                             ctx.drawImage(roadImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
@@ -1047,6 +1182,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 }
 
                 if (
+                    !mapData.customFloorSprite &&
                     (mapData.floorTile === 'royal_marble' || mapData.accentFloorTile === 'royal_marble') &&
                     plazaImg?.complete &&
                     plazaImg.naturalWidth > 0
@@ -1077,6 +1213,45 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         ctx.fillText(pr.label, cxp, fyp - 5);
                     }
                 });
+
+                // 숙소 꾸미기: 칸 격자 + 놓을 자리 미리보기
+                if (decorRef.current.on) {
+                    ctx.strokeStyle = 'rgba(16,185,129,0.35)';
+                    ctx.lineWidth = 1;
+                    for (let c = 1; c < mapData.cols; c++) {
+                        ctx.beginPath();
+                        ctx.moveTo(c * BASE_TILE_SIZE + 0.5, BASE_TILE_SIZE);
+                        ctx.lineTo(c * BASE_TILE_SIZE + 0.5, (mapData.rows - 1) * BASE_TILE_SIZE);
+                        ctx.stroke();
+                    }
+                    for (let r = 1; r < mapData.rows; r++) {
+                        ctx.beginPath();
+                        ctx.moveTo(BASE_TILE_SIZE, r * BASE_TILE_SIZE + 0.5);
+                        ctx.lineTo((mapData.cols - 1) * BASE_TILE_SIZE, r * BASE_TILE_SIZE + 0.5);
+                        ctx.stroke();
+                    }
+                    const hv = decorRef.current.hover;
+                    if (hv) {
+                        const tool = decorRef.current.tool;
+                        const def = HOUSE_FURNITURE_MAP[tool];
+                        const w = def ? def.w : 1;
+                        const h = def ? def.h : 1;
+                        const ok = tool === 'erase' ? true : decorCheckRef.current(tool, hv.x, hv.y) === null;
+                        ctx.fillStyle = tool === 'erase' ? 'rgba(244,63,94,0.28)' : ok ? 'rgba(16,185,129,0.3)' : 'rgba(244,63,94,0.3)';
+                        ctx.fillRect(hv.x * BASE_TILE_SIZE, hv.y * BASE_TILE_SIZE, w * BASE_TILE_SIZE, h * BASE_TILE_SIZE);
+                        ctx.strokeStyle = tool === 'erase' ? '#f43f5e' : ok ? '#34d399' : '#f43f5e';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(hv.x * BASE_TILE_SIZE + 1, hv.y * BASE_TILE_SIZE + 1, w * BASE_TILE_SIZE - 2, h * BASE_TILE_SIZE - 2);
+                        if (def && ok) {
+                            const img = getCachedCityAssetImage(getInteriorPropSpriteUrl(def.sprite));
+                            if (img?.complete && img.naturalWidth > 0) {
+                                ctx.globalAlpha = 0.6;
+                                ctx.drawImage(img, hv.x * BASE_TILE_SIZE - 4, hv.y * BASE_TILE_SIZE - 8, w * BASE_TILE_SIZE + 8, h * BASE_TILE_SIZE + 10);
+                                ctx.globalAlpha = 1;
+                            }
+                        }
+                    }
+                }
 
                 // Exit Gate label
                 const gx = (mapData.exitGate.x + mapData.exitGate.w / 2) * BASE_TILE_SIZE;
@@ -1219,10 +1394,102 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 width={viewportSize.w}
                 height={viewportSize.h}
                 onClick={handleCanvasClick}
+                onMouseMove={e => {
+                    if (!decorRef.current.on) return;
+                    decorRef.current.hover = eventToTile(e);
+                }}
+                onMouseLeave={() => {
+                    decorRef.current.hover = null;
+                }}
                 {...pinchHandlers}
                 style={{ touchAction: 'none' }}
-                className="block w-full h-full cursor-pointer"
+                className={`block w-full h-full ${decorMode ? 'cursor-crosshair' : 'cursor-pointer'}`}
             />
+
+            {/* 숙소 꾸미기 팔레트 */}
+            {decorMode && decorHouse && (
+                <div className="absolute bottom-2 left-2 right-2 z-40 bg-slate-950/95 border border-emerald-500/60 rounded-2xl shadow-2xl p-2 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-black text-emerald-300">🛠 {decorHouse.name} 꾸미기</span>
+                        <span className="text-[10px] text-slate-400 flex-1 min-w-[160px] truncate">{decorMsg}</span>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!window.confirm('직접 꾸민 배치를 지우고 기본 배치로 되돌릴까요?')) return;
+                                saveHouseLayout(undefined, `[숙소 꾸미기] '${decorHouse.name}'을(를) 기본 배치로 되돌렸습니다.`);
+                                setDecorMode(false);
+                            }}
+                            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200"
+                        >
+                            ↺ 기본 배치로
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setDecorMode(false);
+                                decorRef.current.hover = null;
+                                onUpdateCharacter?.(character, `[숙소 꾸미기] '${decorHouse.name}'의 실내를 새로 꾸몄습니다.`);
+                            }}
+                            className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-black text-white"
+                        >
+                            완료
+                        </button>
+                    </div>
+                    <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:thin] pb-0.5">
+                        <span className="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">바닥</span>
+                        <button
+                            type="button"
+                            onClick={() => saveHouseLayout({ ...(decorHouse.interiorLayout || { items: [] }), floor: undefined })}
+                            className={`shrink-0 px-2 py-1 rounded-lg border text-[10px] font-bold ${
+                                !decorHouse.interiorLayout?.floor ? 'border-emerald-400 bg-emerald-900/60 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'
+                            }`}
+                        >
+                            기본
+                        </button>
+                        {HOUSE_FLOORS.map(f => (
+                            <button
+                                key={f.key}
+                                type="button"
+                                onClick={() => saveHouseLayout({ ...(decorHouse.interiorLayout || { items: [] }), floor: f.key })}
+                                className={`shrink-0 flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-lg border text-[10px] font-bold ${
+                                    decorHouse.interiorLayout?.floor === f.key
+                                        ? 'border-emerald-400 bg-emerald-900/60 text-white'
+                                        : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                                }`}
+                            >
+                                <img src={getInteriorPropSpriteUrl(f.sprite)} alt="" className="w-5 h-5 rounded object-cover" />
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex items-stretch gap-1 overflow-x-auto [scrollbar-width:thin] pb-0.5">
+                        <button
+                            type="button"
+                            onClick={() => setDecorTool('erase')}
+                            className={`shrink-0 w-[64px] flex flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 ${
+                                decorTool === 'erase' ? 'border-rose-400 bg-rose-900/60' : 'border-slate-700 bg-slate-900 hover:border-slate-500'
+                            }`}
+                        >
+                            <span className="text-xl leading-none">🧹</span>
+                            <span className="text-[10px] font-bold text-slate-200">치우기</span>
+                        </button>
+                        {HOUSE_FURNITURE.map(f => (
+                            <button
+                                key={f.key}
+                                type="button"
+                                onClick={() => setDecorTool(f.key)}
+                                title={`${f.label} (${f.w}×${f.h}칸)`}
+                                className={`shrink-0 w-[64px] flex flex-col items-center gap-0.5 rounded-lg border px-1 py-1 ${
+                                    decorTool === f.key ? 'border-emerald-400 bg-emerald-900/60' : 'border-slate-700 bg-slate-900 hover:border-slate-500'
+                                }`}
+                            >
+                                <img src={getInteriorPropSpriteUrl(f.sprite)} alt="" className="w-8 h-8 object-contain" draggable={false} />
+                                <span className="text-[10px] font-bold text-slate-200 leading-tight text-center truncate w-full">{f.label}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             <CanvasPlaceHint topClass="top-[88px]" text="작업대를 클릭하거나 다가가서 [Space]를 누르세요" />
 
@@ -1249,6 +1516,15 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 </div>
 
                 <div className="pointer-events-auto flex items-center gap-1.5">
+                    {decorHouse && onUpdateCharacter && !decorMode && (
+                        <button
+                            type="button"
+                            onClick={startDecor}
+                            className="px-3 py-1.5 rounded-xl text-xs font-black bg-fuchsia-700 hover:bg-fuchsia-600 border border-fuchsia-400/50 text-white flex items-center gap-1.5 shadow-lg"
+                        >
+                            🛠 꾸미기
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => openStationModal(mapData.blueprint.defaultSubModal)}
@@ -1325,7 +1601,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     />
                 )}
 
-            {nearbyLabel && !selectedResident && !selectedMonster && selectedFarmPlot === null && !selectedMineZoneId && (
+            {nearbyLabel && !decorMode && !selectedResident && !selectedMonster && selectedFarmPlot === null && !selectedMineZoneId && (
                 <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
@@ -1338,11 +1614,13 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             )}
 
             {/* 통합 D-Pad + 카메라 줌 컨트롤 */}
-            <UnifiedCanvasDpad
-                dpadDirRef={dpadRef}
-                dpadVectorRef={dpadVectorRef}
-                onInteract={handleInteract}
-            />
+            {!decorMode && (
+                <UnifiedCanvasDpad
+                    dpadDirRef={dpadRef}
+                    dpadVectorRef={dpadVectorRef}
+                    onInteract={handleInteract}
+                />
+            )}
             <CanvasZoomControls
                 zoom={canvasZoom}
                 onZoomIn={zoomIn}
