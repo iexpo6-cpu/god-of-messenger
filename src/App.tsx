@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
+import { useUiPreferences } from './hooks/app/useUiPreferences';
 import { GameProvider } from './context/GameContext';
 import { Character, Companion, Skill, BondSkill, SkillType, BattleRole, DivineDiplomacyStatus, DiplomaticStatus, ClassTier,SimpleStudent, Item, ItemRarity, Stats, WeaponType, CapturedMonster, Location, Enemy, CombatState, MercenaryRank, Quest, JobType, MilitaryRank, RelationType, InterviewData, CombatStyle, TrainerBranch, BaseDefenseReportData } from './types';
 import { FACILITIES_INFO, ENHANCEMENT_CAPS,START_DATE, SELL_PRICES, BASE_LEVEL_CONFIG, INITIAL_BASE, ENHANCEMENT_CONFIG, MAX_STORAGE_SIZE, MAX_PARTY_SIZE, BASE_RESIDENT_LIMIT, FACILITY_UPGRADE_CONFIG, WORLD_GEOGRAPHY, MERCENARY_RANK_SCORE, TEMPLE_MESSENGER_MAP, BASE_MONSTERS, BASE_UPGRADE_COSTS, FACILITY_CONSTRUCTION_COSTS, BASE_GRID_EXPANSION_COSTS, COMBAT_STYLE_CONFIG } from './constants';
@@ -201,32 +202,8 @@ const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   
-  // 전역 UI 테마 및 전투 속도 설정 상태 및 모달 표시 제어
-  const [uiTheme, setUiTheme] = useState<'classic' | 'dark' | 'holy'>(() => {
-    return (localStorage.getItem('ui_theme') as 'classic' | 'dark' | 'holy') || 'classic';
-  });
-  const [combatSpeed, setCombatSpeed] = useState<'fast' | 'normal'>(() => {
-    return (localStorage.getItem('combat_speed') as 'fast' | 'normal') || 'normal';
-  });
-  const [defaultPlayerAuto, setDefaultPlayerAuto] = useState<boolean>(() => {
-    return localStorage.getItem('default_player_auto') === 'true';
-  });
-  const [defaultCompanionAuto, setDefaultCompanionAuto] = useState<boolean>(() => {
-    const val = localStorage.getItem('default_companion_auto');
-    return val !== null ? val === 'true' : true;
-  });
-  const [disableSkillEffects, setDisableSkillEffects] = useState<boolean>(() => {
-    return localStorage.getItem('game_disable_skill_effects') === 'true';
-  });
-  const [disableBackdropBlur, setDisableBackdropBlur] = useState<boolean>(() => {
-    return localStorage.getItem('game_disable_backdrop_blur') === 'true';
-  });
-  const [disableScreenShake, setDisableScreenShake] = useState<boolean>(() => {
-    return localStorage.getItem('game_disable_screen_shake') === 'true';
-  });
-  const [disableCommonCompanionInteraction, setDisableCommonCompanionInteraction] = useState<boolean>(() => {
-    return localStorage.getItem('game_disable_common_companion_interaction') === 'true';
-  });
+  // 전역 UI 테마 및 전투 속도 설정 상태 (hooks/app/useUiPreferences.ts)
+  const { uiTheme, setUiTheme, combatSpeed, setCombatSpeed, defaultPlayerAuto, setDefaultPlayerAuto, defaultCompanionAuto, setDefaultCompanionAuto, disableSkillEffects, setDisableSkillEffects, disableBackdropBlur, setDisableBackdropBlur, disableScreenShake, setDisableScreenShake, disableCommonCompanionInteraction, setDisableCommonCompanionInteraction, handleCombatSpeedChange, handleDefaultPlayerAutoChange, handleDefaultCompanionAutoChange, handleDisableSkillEffectsChange, handleDisableBackdropBlurChange, handleDisableScreenShakeChange, handleDisableCommonCompanionInteractionChange } = useUiPreferences(setCharacter);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDevPasswordModalOpen, setIsDevPasswordModalOpen] = useState(false);
   const [isMobileQuickMenuOpen, setIsMobileQuickMenuOpen] = useState(false);
@@ -400,48 +377,6 @@ const App: React.FC = () => {
     setGuideOracle(null);
     addToLog(`⚔️ [임페리얼 결전] "신좌는 하나뿐이다." — 마신 임페리얼이 옥좌에서 일어섰습니다.`);
     handleBattleTrigger(generateImperialBattleEnemies(), IMPERIAL_BATTLE_TYPE, '임페리얼 결전', '임페리얼', '임페리얼 제국');
-  };
-
-  const handleCombatSpeedChange = (speed: 'fast' | 'normal') => {
-    setCombatSpeed(speed);
-    localStorage.setItem('combat_speed', speed);
-  };
-
-  const handleDefaultPlayerAutoChange = (val: boolean) => {
-    setDefaultPlayerAuto(val);
-    localStorage.setItem('default_player_auto', String(val));
-  };
-
-  const handleDefaultCompanionAutoChange = (val: boolean) => {
-    setDefaultCompanionAuto(val);
-    localStorage.setItem('default_companion_auto', String(val));
-  };
-
-  const handleDisableSkillEffectsChange = (val: boolean) => {
-    setDisableSkillEffects(val);
-    localStorage.setItem('game_disable_skill_effects', String(val));
-  };
-
-  const handleDisableBackdropBlurChange = (val: boolean) => {
-    setDisableBackdropBlur(val);
-    localStorage.setItem('game_disable_backdrop_blur', String(val));
-  };
-
-  const handleDisableScreenShakeChange = (val: boolean) => {
-    setDisableScreenShake(val);
-    localStorage.setItem('game_disable_screen_shake', String(val));
-  };
-
-  const handleDisableCommonCompanionInteractionChange = (val: boolean) => {
-    setDisableCommonCompanionInteraction(val);
-    localStorage.setItem('game_disable_common_companion_interaction', String(val));
-    setCharacter(prev => prev ? {
-      ...prev,
-      systemSettings: {
-        ...prev.systemSettings,
-        disableCommonCompanionInteraction: val
-      }
-    } : prev);
   };
 
   useEffect(() => {
