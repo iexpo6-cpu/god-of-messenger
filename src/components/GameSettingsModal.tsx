@@ -44,6 +44,11 @@ import {
   eventToHotkey,
   RESERVED_MOVEMENT_KEYS,
 } from '../utils/featureHotkeys';
+import {
+  BGM_VOLUME_CHANGED_EVENT,
+  getStoredBgmVolume,
+  setStoredBgmVolume,
+} from '../services/bgmManager';
 
 interface Props {
   isOpen: boolean;
@@ -265,15 +270,25 @@ const GameSettingsModalComponent: React.FC<Props> = ({
     window.dispatchEvent(new Event('mailbox_filter_changed'));
   };
 
-  // Sync BGM volume with localStorage
+  // Sync BGM volume with localStorage and live BgmManager
+  useEffect(() => {
+    const syncExternalVolume = () => {
+      const next = getStoredBgmVolume();
+      setBgmVolume(next);
+      setIsMuted(next === 0);
+      if (next > 0) setLastNonZeroVolume(next);
+    };
+    window.addEventListener(BGM_VOLUME_CHANGED_EVENT, syncExternalVolume);
+    return () => window.removeEventListener(BGM_VOLUME_CHANGED_EVENT, syncExternalVolume);
+  }, []);
+
   const handleVolumeChange = (newVol: number) => {
-    const clamped = Math.max(0, Math.min(100, newVol));
+    const clamped = setStoredBgmVolume(newVol);
     setBgmVolume(clamped);
     setIsMuted(clamped === 0);
     if (clamped > 0) {
       setLastNonZeroVolume(clamped);
     }
-    localStorage.setItem('game_bgm_volume', clamped.toString());
   };
 
   const toggleMute = () => {
@@ -490,7 +505,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 <p className="text-[11px] text-slate-400 leading-tight">
-                  전투 시 플레이어 및 커스텀 동료의 등장 테마 BGM 볼륨을 조절합니다.
+                  게임 배경음악(BGM) 및 전투 시 등장 테마 음량을 실시간으로 조절합니다.
                 </p>
 
                 {/* Volume Control Row */}

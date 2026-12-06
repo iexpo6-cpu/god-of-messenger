@@ -31,6 +31,7 @@ import {
 import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
+import { bgmManager } from './services/bgmManager';
 import { isDevToolsAllowed, checkDevPassword } from './utils/devAccess';
 import type { ResultData } from './components/ActionResultModal';
 import type { TrainingReportData } from './components/TrainingReportModal';
@@ -130,6 +131,14 @@ const App: React.FC = () => {
 
   useElixirTimer(setCharacter, addToLog, view);
   useMonthlyWorldNews(character, view, setCharacter, setWorldNewsList);
+
+  useEffect(() => {
+    if (view === 'game' && sceneType === 'combat') {
+      bgmManager.pause();
+    } else {
+      bgmManager.play('title');
+    }
+  }, [view, sceneType]);
 
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
   const [isCompanionModalOpen, setIsCompanionModalOpen] = useState(false);

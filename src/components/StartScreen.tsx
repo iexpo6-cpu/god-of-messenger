@@ -6,6 +6,7 @@ import { getSaveSlotKey, getSavePrefix } from '../utils';
 import { GameStorage } from '../storage';
 import { User } from 'firebase/auth';
 import { googleSignIn } from '../services/googleDriveService';
+import { BgmVolumeControl } from './common/BgmVolumeControl';
 
 interface Props {
   onNewGame: () => void;
@@ -132,6 +133,10 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, currentUser, onOp
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-slate-950 font-sans relative overflow-hidden text-slate-200">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 animate-pulse"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-slate-900/50 via-transparent to-slate-950 pointer-events-none"></div>
+
+        <div className="absolute top-4 right-4 z-20">
+            <BgmVolumeControl />
+        </div>
 
         <div className="z-10 text-center space-y-8 p-8 max-w-2xl w-full">
             <div className="mb-12 animate-in fade-in slide-in-from-top-10 duration-1000">
