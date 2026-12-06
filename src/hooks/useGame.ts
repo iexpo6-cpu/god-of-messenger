@@ -55,6 +55,7 @@ import { triggerSaveAutoBackup } from '../services/googleDriveAutoBackupService'
 import { TIER_PRIORITY, ALLOWED_STATUS_NAMES, findNationByCityLocal, calculateRequiredExp, createInitialParticipantStates } from './game/gameHelpers';
 import { tombstoneCompanion, getMonthsDiff, isFemale, isMale, processCompanionRelationships, allCompanionsFind, updateRelationship } from './game/companionLifecycle';
 import { useTournamentReward } from './game/useTournamentReward';
+import { useAutoSaveSetting, useAutoSaveEffect } from './game/useAutoSave';
 
 
 
@@ -155,19 +156,7 @@ export const useGame = () => {
   const justLoadedRef = useRef<boolean>(false);
   const isAutoSavingRef = useRef<boolean>(false);
 
-  const [autoSaveEnabled, setAutoSaveEnabled] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('auto_save_enabled') === 'true';
-    }
-    return false;
-  });
-
-  const handleAutoSaveEnabledChange = (val: boolean) => {
-    setAutoSaveEnabled(val);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('auto_save_enabled', String(val));
-    }
-  };
+  const { autoSaveEnabled, handleAutoSaveEnabledChange } = useAutoSaveSetting();
 
   const addMemory = (char: Character, text: string, targets: string[] = ['player']) => {
       safeAddMemory(char, text, targets);
@@ -259,39 +248,7 @@ export const useGame = () => {
   };
 
   // [AUTO SAVE SYSTEM] (전투 진행 중에는 매 턴 저장을 건너뛰고 렉을 원천 차단)
-  useEffect(() => {
-    // 전투 진행 중(combatState 활성화 및 종료 전, 혹은 sceneType이 combat)일 때는 자동 저장을 유예
-    const isActivelyInCombat = sceneType === 'combat' || (combatState && combatState.turn > 0 && !combatState.isEnded);
-    if (view !== 'game' || !autoSaveEnabled || messages.length === 0 || isActivelyInCombat) {
-      return;
-    }
-
-    if (justLoadedRef.current) {
-      justLoadedRef.current = false;
-      return;
-    }
-
-    const triggerAutoSave = async () => {
-      if (isAutoSavingRef.current) return;
-      try {
-        isAutoSavingRef.current = true;
-        const key = getSaveSlotKey(0); // Slot 0 is auto-save
-        const syncedChar = elixirRealtimeService.syncToCharacter(character);
-        const rawSave = { timestamp: new Date().toISOString(), character: syncedChar, messages, choices, sceneType };
-        const saveData = optimizeSaveData(rawSave);
-        await GameStorage.set(key, saveData);
-        console.log("Auto-save completed to Slot 0");
-      } catch (e) {
-        console.error("Auto-save failed", e);
-      } finally {
-        isAutoSavingRef.current = false;
-      }
-    };
-
-    // [최적화] 연속 전투 및 로그 누적 시 메인 스레드 I/O 블로킹 방지를 위해 디바운스를 5초로 최적화
-    const timer = setTimeout(triggerAutoSave, 5000);
-    return () => clearTimeout(timer);
-  }, [messages, autoSaveEnabled, view, sceneType, combatState?.isEnded]);
+  useAutoSaveEffect({ view, autoSaveEnabled, messages, choices, character, sceneType, combatState, justLoadedRef, isAutoSavingRef });
 
   useEffect(() => {
     if (view !== 'game' || !character.schoolData) return;
