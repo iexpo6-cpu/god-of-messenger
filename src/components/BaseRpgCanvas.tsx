@@ -3031,20 +3031,21 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             />
 
             {/* Top HUD */}
-            <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5 mt-[44px]">
+            {/* 오른쪽 위는 공용 ★·기능·메뉴 버튼과 QUEST 패널 자리라 비워 두고, 기지 UI는 왼쪽 위 칩 아래에 세로로 */}
+            <div className="absolute top-2 left-2 right-2 z-20 pointer-events-none">
+                <div className="flex flex-col items-start gap-1 md:gap-1.5 mt-[44px] max-w-full md:max-w-[calc(100%-280px)]">
                     {/* Base Info Badge */}
                     <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Home size={16} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
-                        <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
+                        <div className="text-xs md:text-sm font-black text-amber-200 flex items-center gap-1.5">
                             <span>{loc.city} 내 기지</span>
                             <span className="text-amber-400">Lv.{baseLevel}</span>
-                            <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-600/40">
+                            <span className="hidden md:inline text-[10px] font-mono text-emerald-300 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-600/40">
                                 {mapData.cols}×{mapData.rows} / 최대 {maxSizeForLevel}×{maxSizeForLevel}
                             </span>
                         </div>
-                        <div className="hidden sm:flex text-[10px] text-slate-400 flex-wrap items-center gap-2 mt-0.5">
+                        <div className="hidden md:flex text-[10px] text-slate-400 flex-wrap items-center gap-2 mt-0.5">
                             <span>거주민 {actualHumanResidentCount}명</span>
                             <span>몬스터 {actualMonsterCount}마리</span>
                             <span className="text-amber-300">{(character.money || 0).toLocaleString()} G</span>
@@ -3053,11 +3054,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} defaultCollapsed />
-                </div>
-
-                {/* Mode & Action Buttons */}
-                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+                {/* Mode & Action Buttons — 한 줄, 넘치면 가로 스크롤 */}
+                <div className="pointer-events-auto flex items-center gap-1.5 max-w-full overflow-x-auto no-scrollbar [&>button]:shrink-0 [&>button]:whitespace-nowrap">
                     {(
                         [
                             { id: 'explore', label: '탐험', icon: Footprints, activeCls: 'bg-sky-600 border-sky-400 text-white' },
@@ -3082,7 +3080,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     setSelectedFacility(null);
                                     setFacilityNotice(null);
                                 }}
-                                className={`px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 border shadow-lg transition-all ${
+                                className={`px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black flex items-center gap-1 border shadow-lg transition-all ${
                                     active
                                         ? btn.activeCls
                                         : 'bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800'
@@ -3097,21 +3095,21 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowWarpList(v => !v)}
-                        className="px-2.5 py-1.5 rounded-xl text-xs font-black bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-amber-200 flex items-center gap-1 shadow-lg"
+                        className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-amber-200 flex items-center gap-1 shadow-lg"
                     >
                         <MapPin size={13} /> 빠른이동
                     </button>
                     <button
                         type="button"
                         onClick={() => onOpenBaseModal()}
-                        className="px-2.5 py-1.5 rounded-xl text-xs font-black bg-indigo-700/90 hover:bg-indigo-600 border border-indigo-400/50 text-white flex items-center gap-1 shadow-lg"
+                        className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-indigo-700/90 hover:bg-indigo-600 border border-indigo-400/50 text-white flex items-center gap-1 shadow-lg"
                     >
                         <Settings size={13} /> 통합관리
                     </button>
                     <button
                         type="button"
                         onClick={onExitToCity}
-                        className="px-2.5 py-1.5 rounded-xl text-xs font-black bg-amber-700/90 hover:bg-amber-600 border border-amber-400/50 text-white flex items-center gap-1 shadow-lg"
+                        className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-amber-700/90 hover:bg-amber-600 border border-amber-400/50 text-white flex items-center gap-1 shadow-lg"
                     >
                         <DoorOpen size={13} /> 도시로
                     </button>
@@ -3119,16 +3117,18 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setShowBaseEventDrawer(v => !v)}
-                            className="px-2.5 py-1.5 rounded-xl text-xs font-black bg-rose-900/90 hover:bg-rose-800 border border-rose-400/60 text-rose-100 flex items-center gap-1 shadow-lg animate-pulse"
+                            className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-rose-900/90 hover:bg-rose-800 border border-rose-400/60 text-rose-100 flex items-center gap-1 shadow-lg animate-pulse"
                         >
                             <span>🔔 기지 소식 ({baseEvents.length})</span>
                         </button>
                     )}
                 </div>
+                <CanvasCharacterHud character={character} defaultCollapsed />
+                </div>
             </div>
 
             {showBaseEventDrawer && baseEvents.length > 0 && (
-                <div className="absolute top-16 right-4 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
+                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
                         <span className="text-xs font-black text-amber-300">🔔 최근 기지 이벤트 ({baseEvents.length})</span>
                         <div className="flex items-center gap-1.5">
@@ -3165,7 +3165,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Facility Quick-Warp Dropdown */}
             {showWarpList && (
-                <div className="absolute top-16 right-3 z-30 w-60 max-h-72 overflow-y-auto bg-slate-950/95 border border-amber-500/50 rounded-xl p-2 shadow-2xl custom-scrollbar">
+                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-60 max-h-72 overflow-y-auto bg-slate-950/95 border border-amber-500/50 rounded-xl p-2 shadow-2xl custom-scrollbar">
                     <div className="flex items-center justify-between px-2 py-1 border-b border-slate-800 mb-1">
                         <span className="text-[11px] font-black text-amber-300">📍 시설 빠른 이동</span>
                         <button type="button" onClick={() => setShowWarpList(false)} className="text-slate-400 hover:text-white">
@@ -3195,8 +3195,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 </div>
             )}
 
-            {/* Real-Time Minimap (Top-Right below HUD) */}
-            <div className="absolute top-16 right-2.5 z-20 flex flex-col items-end gap-1">
+            {/* Real-Time Minimap — QUEST 패널(모바일 112px~, md 80px~) 아래 */}
+            <div className="absolute top-[164px] right-2.5 md:top-[172px] md:right-4 z-20 flex flex-col items-end gap-1">
                 <button
                     type="button"
                     onClick={() => setShowMinimap(v => !v)}
@@ -3472,7 +3472,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 onZoomIn={zoomIn}
                 onZoomOut={zoomOut}
                 onReset={resetZoom}
-                className="top-14 right-2.5 sm:top-16 sm:right-3.5"
+                // 모바일: 상단 버튼 줄 바로 아래(QUEST 112px 위), md: QUEST 패널 아래
+                className="top-14 right-2.5 md:top-[136px] md:right-4"
             />
 
             {/* Resident Quick Card */}
