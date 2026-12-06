@@ -4,6 +4,7 @@ import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
 import { useUiPreferences } from './hooks/app/useUiPreferences';
 import { useAuthUser } from './hooks/app/useAuthUser';
+import { useAppModals } from './hooks/app/useAppModals';
 import { GameProvider } from './context/GameContext';
 import { Character, Companion, Skill, BondSkill, SkillType, BattleRole, DivineDiplomacyStatus, DiplomaticStatus, ClassTier,SimpleStudent, Item, ItemRarity, Stats, WeaponType, CapturedMonster, Location, Enemy, CombatState, MercenaryRank, Quest, JobType, MilitaryRank, RelationType, InterviewData, CombatStyle, TrainerBranch, BaseDefenseReportData } from './types';
 import { FACILITIES_INFO, ENHANCEMENT_CAPS,START_DATE, SELL_PRICES, BASE_LEVEL_CONFIG, INITIAL_BASE, ENHANCEMENT_CONFIG, MAX_STORAGE_SIZE, MAX_PARTY_SIZE, BASE_RESIDENT_LIMIT, FACILITY_UPGRADE_CONFIG, WORLD_GEOGRAPHY, MERCENARY_RANK_SCORE, TEMPLE_MESSENGER_MAP, BASE_MONSTERS, BASE_UPGRADE_COSTS, FACILITY_CONSTRUCTION_COSTS, BASE_GRID_EXPANSION_COSTS, COMBAT_STYLE_CONFIG } from './constants';
@@ -143,29 +144,98 @@ const App: React.FC = () => {
     }
   }, [view, sceneType]);
 
-  const [isExitModalOpen, setIsExitModalOpen] = useState(false);
-  const [isCompanionModalOpen, setIsCompanionModalOpen] = useState(false);
+  // 단순 열림/닫힘 모달 상태 (hooks/app/useAppModals.ts)
+  const {
+    isExitModalOpen,
+    setIsExitModalOpen,
+    isCompanionModalOpen,
+    setIsCompanionModalOpen,
+    isMonsterSkillBookOpen,
+    setIsMonsterSkillBookOpen,
+    isMapOpen,
+    setIsMapOpen,
+    isCityOpen,
+    setIsCityOpen,
+    isLogChatOpen,
+    setIsLogChatOpen,
+    isMailboxOpen,
+    setIsMailboxOpen,
+    isMobileFunctionsOpen,
+    setIsMobileFunctionsOpen,
+    isDungeonOpen,
+    setIsDungeonOpen,
+    isTranscendentArenaOpen,
+    setIsTranscendentArenaOpen,
+    isAbyssTowerOpen,
+    setIsAbyssTowerOpen,
+    isQuestLogOpen,
+    setIsQuestLogOpen,
+    isAppointmentListOpen,
+    setIsAppointmentListOpen,
+    isTempleManagementOpen,
+    setIsTempleManagementOpen,
+    isElfCityOpen,
+    setIsElfCityOpen,
+    isBeastCityOpen,
+    setIsBeastCityOpen,
+    isDemonCityOpen,
+    setIsDemonCityOpen,
+    isSocialOpen,
+    setIsSocialOpen,
+    isWeaponMasteryOpen,
+    setIsWeaponMasteryOpen,
+    isEternalRivalOpen,
+    setIsEternalRivalOpen,
+    isCondolenceModalOpen,
+    setIsCondolenceModalOpen,
+    isTutorialGuideOpen,
+    setIsTutorialGuideOpen,
+    isInventoryModalOpen,
+    setIsInventoryModalOpen,
+    isSettingsOpen,
+    setIsSettingsOpen,
+    isDevPasswordModalOpen,
+    setIsDevPasswordModalOpen,
+    isMobileQuickMenuOpen,
+    setIsMobileQuickMenuOpen,
+    isTopMenuOpen,
+    setIsTopMenuOpen,
+    isProfessionMasteryOpen,
+    setIsProfessionMasteryOpen,
+    isChefMasteryOpen,
+    setIsChefMasteryOpen,
+    isBreederMasteryOpen,
+    setIsBreederMasteryOpen,
+    isTacticalTrainingOpen,
+    setIsTacticalTrainingOpen,
+    isTrainingStyleOpen,
+    setIsTrainingStyleOpen,
+    isMountTargetModalOpen,
+    setIsMountTargetModalOpen,
+    isMagyeHeavenWarOpen,
+    setIsMagyeHeavenWarOpen,
+    isCommunicationOpen,
+    setIsCommunicationOpen,
+    isCommunicationBattleOpen,
+    setIsCommunicationBattleOpen,
+    isCommunicationSummonOpen,
+    setIsCommunicationSummonOpen,
+    isCommunicationItemOpen,
+    setIsCommunicationItemOpen,
+    isClassNameModalOpen,
+    setIsClassNameModalOpen,
+    isNameChangeModalOpen,
+    setIsNameChangeModalOpen,
+    isAuthModalOpen,
+    setIsAuthModalOpen,
+    isRestModalOpen,
+    setIsRestModalOpen,
+  } = useAppModals();
   const [baseInitialSubModal, setBaseInitialSubModal] = useState<{ type: string; instanceId?: string } | undefined>(undefined);
   const [activeMapZone, setActiveMapZone] = useState<'city' | 'base'>('city');
 
-  const [isMonsterSkillBookOpen, setIsMonsterSkillBookOpen] = useState(false);
-  const [isMapOpen, setIsMapOpen] = useState(false);
   const [mapMode, setMapMode] = useState<'travel' | 'relocate'>('travel'); 
-  const [isCityOpen, setIsCityOpen] = useState(false); 
-  const [isLogChatOpen, setIsLogChatOpen] = useState(false); 
-  const [isMailboxOpen, setIsMailboxOpen] = useState(false);
-  const [isMobileFunctionsOpen, setIsMobileFunctionsOpen] = useState(false);
   const [cityInitialConfig, setCityInitialConfig] = useState<{ district?: any; openHuntMap?: boolean; initialBandId?: string; openInstantDungeonId?: string } | null>(null); 
-  const [isDungeonOpen, setIsDungeonOpen] = useState(false); 
-  const [isTranscendentArenaOpen, setIsTranscendentArenaOpen] = useState(false);
-  const [isAbyssTowerOpen, setIsAbyssTowerOpen] = useState(false);
-  const [isQuestLogOpen, setIsQuestLogOpen] = useState(false); 
-  const [isAppointmentListOpen, setIsAppointmentListOpen] = useState(false); 
-  const [isTempleManagementOpen, setIsTempleManagementOpen] = useState(false);
-  const [isElfCityOpen, setIsElfCityOpen] = useState(false);
-  const [isBeastCityOpen, setIsBeastCityOpen] = useState(false);
-  const [isDemonCityOpen, setIsDemonCityOpen] = useState(false);
-  const [isSocialOpen, setIsSocialOpen] = useState(false);
   const [requestedCharPanel, setRequestedCharPanel] = useState<{ panel: 'stats' | 'equip' | 'inventory' | 'companion'; nonce: number } | null>(null);
   const [socialInitialSelectedId, setSocialInitialSelectedId] = useState<string | undefined>(undefined);
   const [mapInitialTargetLocationName, setMapInitialTargetLocationName] = useState<string | undefined>(undefined);
@@ -178,8 +248,6 @@ const App: React.FC = () => {
   const [pendingRelationResolution, setPendingRelationResolution] = useState<{ targetId: string, enemy: Enemy } | null>(null);
   const [resultActionContext, setResultActionContext] = useState<{ type: string, args: any[] } | null>(null);
   const [quantityModal, setQuantityModal] = useState<{ isOpen: boolean, item?: Item, indices: number[], actionType: 'sell' | 'discard' | 'use' | 'deposit' | 'withdraw' }>({ isOpen: false, indices: [], actionType: 'sell' });
-  const [isWeaponMasteryOpen, setIsWeaponMasteryOpen] = useState(false);
-  const [isEternalRivalOpen, setIsEternalRivalOpen] = useState(false);
   // 학교 캔버스가 NPC 연출 중인 선택형 이벤트 id (그동안 선택 창을 띄우지 않음)
   const heldChoiceEventId = useHeldChoiceEventId();
   // 즐겨찾기 바로가기 줄 접힘 여부 (기본: 접힘 — 맵·퀘스트 트래커를 가리지 않도록)
@@ -197,16 +265,9 @@ const App: React.FC = () => {
       try { localStorage.setItem('shinryoku_top_buttons_collapsed', isTopButtonsCollapsed ? '1' : '0'); } catch { /* ignore */ }
   }, [isTopButtonsCollapsed]);
   const [activeSuddenEvent, setActiveSuddenEvent] = useState<SuddenEventData | null>(null);
-  const [isCondolenceModalOpen, setIsCondolenceModalOpen] = useState(false);
-  const [isTutorialGuideOpen, setIsTutorialGuideOpen] = useState(false);
-  const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
   
   // 전역 UI 테마 및 전투 속도 설정 상태 (hooks/app/useUiPreferences.ts)
   const { uiTheme, setUiTheme, combatSpeed, setCombatSpeed, defaultPlayerAuto, setDefaultPlayerAuto, defaultCompanionAuto, setDefaultCompanionAuto, disableSkillEffects, setDisableSkillEffects, disableBackdropBlur, setDisableBackdropBlur, disableScreenShake, setDisableScreenShake, disableCommonCompanionInteraction, setDisableCommonCompanionInteraction, handleCombatSpeedChange, handleDefaultPlayerAutoChange, handleDefaultCompanionAutoChange, handleDisableSkillEffectsChange, handleDisableBackdropBlurChange, handleDisableScreenShakeChange, handleDisableCommonCompanionInteractionChange } = useUiPreferences(setCharacter);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isDevPasswordModalOpen, setIsDevPasswordModalOpen] = useState(false);
-  const [isMobileQuickMenuOpen, setIsMobileQuickMenuOpen] = useState(false);
-  const [isTopMenuOpen, setIsTopMenuOpen] = useState(false);
   const combatResultDataRef = useRef<any>(combatResultData);
   const sceneTypeRef = useRef(sceneType);
   const prevSceneTypeRef = useRef(sceneType);
@@ -380,20 +441,9 @@ const App: React.FC = () => {
 
   // 구글 로그인 상태 구독 (hooks/app/useAuthUser.ts)
   const { currentUser, isAuthLoading } = useAuthUser();
-  const [isProfessionMasteryOpen, setIsProfessionMasteryOpen] = useState(false);
-  const [isChefMasteryOpen, setIsChefMasteryOpen] = useState(false);
-  const [isBreederMasteryOpen, setIsBreederMasteryOpen] = useState(false);
-  const [isTacticalTrainingOpen, setIsTacticalTrainingOpen] = useState(false);
-  const [isTrainingStyleOpen, setIsTrainingStyleOpen] = useState(false);
-  const [isMountTargetModalOpen, setIsMountTargetModalOpen] = useState(false);
   const [mountMonsterId, setMountMonsterId] = useState<string | null>(null);
   const [weaponMasteryTarget, setWeaponMasteryTarget] = useState<Character | Companion | null>(null);
-   const [isMagyeHeavenWarOpen, setIsMagyeHeavenWarOpen] = useState(false);
   // Communication States
-  const [isCommunicationOpen, setIsCommunicationOpen] = useState(false);
-  const [isCommunicationBattleOpen, setIsCommunicationBattleOpen] = useState(false);
-  const [isCommunicationSummonOpen, setIsCommunicationSummonOpen] = useState(false);
-  const [isCommunicationItemOpen, setIsCommunicationItemOpen] = useState(false);
   const [unclaimedSettlementCount, setUnclaimedSettlementCount] = useState(0);
 
   useEffect(() => {
@@ -423,8 +473,6 @@ const App: React.FC = () => {
       }
     };
   }, [isCommunicationOpen, isCommunicationItemOpen, isCommunicationSummonOpen]);
-  const [isClassNameModalOpen, setIsClassNameModalOpen] = useState(false);
-  const [isNameChangeModalOpen, setIsNameChangeModalOpen] = useState(false);
   const [nameChangeTargetId, setNameChangeTargetId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [classNameTargetId, setClassNameTargetId] = useState<string | null>(null);
@@ -432,9 +480,7 @@ const App: React.FC = () => {
   const [selectedClassTier, setSelectedClassTier] = useState<ClassTier>(ClassTier.FIRST);
   const [weddingGiftData, setWeddingGiftData] = useState<{ p1: string, p2: string, type: 'companion' | 'npc', outcome: string } | null>(null);
   const [latestRankUp, setLatestRankUp] = useState<{ profession: string, level: number } | null>(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
-  const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [restModalInitialDays, setRestModalInitialDays] = useState(1);
 
   const nationThemeClass = useMemo(() => {
