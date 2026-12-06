@@ -715,12 +715,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         [rosterClassmates]
     );
 
+    // 라이벌은 한 시간대에 한 곳에만: 2시간마다 광장 ↔ 교정을 번갈아 가며 기다린다
+    const rivalAtPlaza = rotationSlot % 2 === 0;
+
     // Diverse student NPCs outside in the School Plaza (distinct from interior room NPCs; at night students return to dorms)
     const isSchoolNight = isNightTime(character.currentTime);
     const rawPlazaStudents = useMemo<SchoolNpcActor[]>(() => {
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
         const rivalPlazaActor: SchoolNpcActor[] = [];
-        if (activeEternalRival) {
+        if (activeEternalRival && rivalAtPlaza) {
             rivalPlazaActor.push({
                 id: activeEternalRival.id || 'school_eternal_rival',
                 name: activeEternalRival.name,
@@ -734,7 +737,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 combatStyle: activeEternalRival.combatStyle || CombatStyle.SWORDSMAN
             });
         }
-        if (schoolClassRival) {
+        if (schoolClassRival && rivalAtPlaza) {
             rivalPlazaActor.push({
                 id: schoolClassRival.id || 'school_class_rival',
                 name: schoolClassRival.name,
@@ -807,7 +810,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             })
             .filter((a): a is SchoolNpcActor => !!a);
         return [...rivalPlazaActor, ...genericActors, ...mateActors];
-    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level, rotationSlot, rosterClassmates, classmateNameSet]);
+    }, [city, nation, isSchoolNight, activeEternalRival, schoolClassRival, character.name, character.level, rotationSlot, rosterClassmates, classmateNameSet, rivalAtPlaza]);
 
     const campusDims = useMemo(() => {
         if (activeRoom) return { cols: ROOM_COLS, rows: ROOM_ROWS };
@@ -917,7 +920,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             }));
 
         const campusRivals: SchoolNpcActor[] = [];
-        if (activeEternalRival && !classActors.some(ca => ca.name === activeEternalRival.name)) {
+        if (activeEternalRival && !rivalAtPlaza && !classActors.some(ca => ca.name === activeEternalRival.name)) {
             campusRivals.push({
                 id: activeEternalRival.id || 'campus_eternal_rival',
                 name: activeEternalRival.name,
@@ -931,7 +934,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 combatStyle: activeEternalRival.combatStyle || CombatStyle.SWORDSMAN
             });
         }
-        if (schoolClassRival && !classActors.some(ca => ca.name === schoolClassRival.name)) {
+        if (schoolClassRival && !rivalAtPlaza && !classActors.some(ca => ca.name === schoolClassRival.name)) {
             campusRivals.push({
                 id: schoolClassRival.id || 'campus_class_rival',
                 name: schoolClassRival.name,
@@ -947,7 +950,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         }
 
         return [...classActors, ...extraActors, ...campusRivals];
-    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, rosterClassmates, rotationSlot, classmateNameSet, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
+    }, [activeSchoolTier, activeRoom, campusDims.cols, campusDims.rows, rosterClassmates, rotationSlot, classmateNameSet, rivalAtPlaza, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.name, nation, activeEternalRival, schoolClassRival]);
 
     // Level 2: 6 separate campus building gates
     const campusBuildings = useMemo<CampusBuildingGate[]>(() => {

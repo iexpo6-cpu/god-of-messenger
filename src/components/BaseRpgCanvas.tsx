@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -42,6 +42,8 @@ import {
     getFacilityConstructionDuration
 } from '../services/baseConstructionService';
 import { getTimeOfDay } from '../services/gameTimeService';
+import { holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
+import { BaseSceneScript, buildBaseEventScene, isBaseChoiceEvent } from '../services/baseEventScenes';
 import FacilityInteriorCanvas from './FacilityInteriorCanvas';
 import ResidentQuickCard from './base/ResidentQuickCard';
 import {
@@ -690,6 +692,128 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
     });
     const exitCooldownRef = useRef<number>(Date.now() + 900);
 
+    // ── 기지 소동 연출: 관련 동료 둘이 걸어와 말풍선·대화창으로 다툰 뒤 선택 창(ChoiceEventModal) ──
+    type BaseSceneActor = {
+        key: 'a' | 'b';
+        name: string;
+        companionId: string;
+        spriteUrl: string;
+        x: number;
+        y: number;
+        tx: number;
+        ty: number;
+        dir: SpriteDirection;
+        walkFrame: number;
+        animTimer: number;
+    };
+    const baseSceneRef = useRef<{
+        script: BaseSceneScript;
+        actors: BaseSceneActor[];
+        phase: 'walk' | 'talk';
+        lineIdx: number;
+        walkTime: number;
+    } | null>(null);
+    const [baseSceneLine, setBaseSceneLine] = useState<{ name: string; text: string; idx: number; total: number } | null>(null);
+    const [baseSceneActive, setBaseSceneActive] = useState(false);
+    // 캔버스를 열기 전에 이미 떠 있던 선택 창은 건드리지 않는다
+    const initialChoiceIdRef = useRef(character.pendingChoiceEvent?.id);
+    const playedBaseSceneIdsRef = useRef<Set<string>>(new Set());
+
+    const showBaseSceneLine = useCallback((idx: number) => {
+        const sc = baseSceneRef.current;
+        if (!sc) return;
+        const line = sc.script.lines[idx];
+        const name = line.speaker === 'narrator' ? '' : sc.actors.find(a => a.key === line.speaker)?.name || '';
+        setBaseSceneLine({ name, text: line.text, idx, total: sc.script.lines.length });
+    }, []);
+    const showBaseSceneLineRef = useRef(showBaseSceneLine);
+    showBaseSceneLineRef.current = showBaseSceneLine;
+
+    const endBaseScene = useCallback(() => {
+        baseSceneRef.current = null;
+        setBaseSceneActive(false);
+        setBaseSceneLine(null);
+        releaseChoiceEvent();
+    }, []);
+
+    const advanceBaseScene = useCallback(() => {
+        const sc = baseSceneRef.current;
+        if (!sc) return;
+        if (sc.phase === 'walk') {
+            sc.actors.forEach(a => { a.x = a.tx; a.y = a.ty; });
+            sc.phase = 'talk';
+            sc.lineIdx = 0;
+            showBaseSceneLine(0);
+            return;
+        }
+        const next = sc.lineIdx + 1;
+        if (next >= sc.script.lines.length) {
+            endBaseScene();
+            return;
+        }
+        sc.lineIdx = next;
+        showBaseSceneLine(next);
+    }, [endBaseScene, showBaseSceneLine]);
+    const advanceBaseSceneRef = useRef(advanceBaseScene);
+    advanceBaseSceneRef.current = advanceBaseScene;
+
+    const startBaseScene = useCallback((script: BaseSceneScript) => {
+        const p = playerRef.current;
+        const m = mapDataRef.current;
+        const ts = BASE_TILE_SIZE;
+        const minX = ts * 1.5;
+        const maxX = (m.cols - 1.5) * ts;
+        const clampX = (x: number) => Math.max(minX, Math.min(maxX, x));
+        const actors: BaseSceneActor[] = script.actors.map((a, i) => {
+            const side = i === 0 ? -1 : 1;
+            // 기지에서 지내는 동료면 지금 있는 자리에서 걸어오고, 아니면 화면 밖 쪽에서 걸어온다
+            const res = residentsRef.current.find(r => r.companionRef?.id === a.id || r.name === a.name);
+            const spriteUrl = res?.spriteUrl || resolveEntityRpgSprite(a.source, loc.region, loc.nation).url;
+            loadRpgSpriteImage(spriteUrl);
+            const tx = clampX(p.x + side * ts * 1.1);
+            const startX = res ? res.px : clampX(p.x + side * ts * 5);
+            const startY = res ? res.py : p.y;
+            const fromFar = Math.hypot(startX - tx, startY - p.y) > ts * 9;
+            return {
+                key: a.key,
+                name: a.name,
+                companionId: a.id,
+                spriteUrl,
+                // 너무 멀리 있으면 가까운 곳에서 등장 (걷는 시간이 너무 길지 않게)
+                x: fromFar ? clampX(p.x + side * ts * 5) : startX,
+                y: fromFar ? p.y : startY,
+                tx,
+                ty: p.y,
+                dir: side < 0 ? 'right' : 'left',
+                walkFrame: 1,
+                animTimer: 0
+            };
+        });
+        p.targetX = null;
+        p.targetY = null;
+        keysRef.current.clear();
+        dpadRef.current = null;
+        dpadVectorRef.current = { vx: 0, vy: 0 };
+        p.dir = 'down';
+        baseSceneRef.current = { script, actors, phase: 'walk', lineIdx: 0, walkTime: 0 };
+        setBaseSceneActive(true);
+        setBaseSceneLine(null);
+    }, [loc.region, loc.nation]);
+
+    // 기지 화면을 보고 있을 때 생긴 기지 소동은 선택 창을 잠시 보류하고 연출부터 (그리기 전에 막아 깜빡임 없음)
+    useLayoutEffect(() => {
+        const ev = character.pendingChoiceEvent;
+        if (!ev || !isBaseChoiceEvent(ev)) return;
+        if (ev.id === initialChoiceIdRef.current || playedBaseSceneIdsRef.current.has(ev.id)) return;
+        if (mode !== 'explore' || activeInteriorFacility || baseSceneRef.current) return;
+        const script = buildBaseEventScene(character, ev);
+        if (!script) return;
+        playedBaseSceneIdsRef.current.add(ev.id);
+        holdChoiceEvent(ev.id);
+        startBaseScene(script);
+    }, [character, mode, activeInteriorFacility, startBaseScene]);
+    useEffect(() => () => releaseChoiceEvent(), []);
+
     // Clamp player inside bounds if map size changes
     useEffect(() => {
         const p = playerRef.current;
@@ -809,6 +933,15 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         const onKeyDown = (e: KeyboardEvent) => {
             const tag = (e.target as HTMLElement)?.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            // 기지 소동 연출 중에는 이동 대신 대사 넘기기만
+            if (baseSceneRef.current) {
+                const sk = e.key.toLowerCase();
+                if (sk === ' ' || sk === 'enter' || sk === 'e' || e.code === 'Space') {
+                    e.preventDefault();
+                    if (!e.repeat) advanceBaseSceneRef.current();
+                }
+                return;
+            }
             const mv = mapMoveKey(e);
             if (mv) {
                 e.preventDefault();
@@ -1481,6 +1614,47 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             if (vx === 0 && vy === 0 && (dpadVectorRef.current.vx !== 0 || dpadVectorRef.current.vy !== 0)) {
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
+            }
+
+            // 기지 소동 연출: 플레이어는 멈추고, 등장 동료들이 곁으로 걸어온다
+            const baseScene = baseSceneRef.current;
+            if (baseScene) {
+                vx = 0;
+                vy = 0;
+                p.targetX = null;
+                p.targetY = null;
+                if (baseScene.phase === 'walk') {
+                    baseScene.walkTime += dt;
+                    let arrived = true;
+                    for (const a of baseScene.actors) {
+                        const dx = a.tx - a.x;
+                        const dy = a.ty - a.y;
+                        const d = Math.hypot(dx, dy);
+                        if (d > 3) {
+                            arrived = false;
+                            const step = Math.min(d, 170 * dt);
+                            a.x += (dx / d) * step;
+                            a.y += (dy / d) * step;
+                            a.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+                            a.animTimer += dt;
+                            if (a.animTimer >= 0.14) {
+                                a.animTimer = 0;
+                                a.walkFrame = (a.walkFrame + 1) % 3;
+                            }
+                        }
+                    }
+                    if (arrived || baseScene.walkTime > 3.5) {
+                        for (const a of baseScene.actors) {
+                            a.x = a.tx;
+                            a.y = a.ty;
+                            a.walkFrame = 1;
+                            a.dir = a.x < p.x ? 'right' : 'left';
+                        }
+                        baseScene.phase = 'talk';
+                        baseScene.lineIdx = 0;
+                        showBaseSceneLineRef.current(0);
+                    }
+                }
             }
 
             const speed = mode === 'explore' ? 210 : 320; // 편집 모드에서는 대형 맵을 더 빠르게 탐색!
@@ -2358,9 +2532,12 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 const rankPool = nameplateRankPoolRef.current;
                 rankPool.length = 0;
 
+                const sceneNow = baseSceneRef.current;
                 for (let i = 0; i < resList.length; i++) {
                     const r = resList[i];
                     if (r.px < vMinX || r.px > vMaxX || r.py < vMinY || r.py > vMaxY) continue;
+                    // 연출에 나오는 동료는 주민 자리 대신 연출 쪽에 그린다 (두 명으로 보이지 않게)
+                    if (sceneNow && sceneNow.actors.some(a => a.companionId === r.companionRef?.id || a.name === r.name)) continue;
                     const isLover = curLoverKeys.has(r.id) || curLoverKeys.has(r.name);
                     const isSelected = Boolean(curSelectedResId && r.id === curSelectedResId);
                     if (isSelected) {
@@ -2422,6 +2599,15 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     }
                 }
 
+                // 기지 소동 연출 등장 동료 (말하는 동료 머리 위에 대사 말풍선)
+                if (sceneNow) {
+                    const talkingLine = sceneNow.phase === 'talk' ? sceneNow.script.lines[sceneNow.lineIdx] : undefined;
+                    for (const a of sceneNow.actors) {
+                        const spoken = talkingLine && talkingLine.speaker === a.key ? talkingLine.text : undefined;
+                        const bubble = spoken ? (spoken.length > 22 ? `${spoken.slice(0, 21)}…` : spoken) : undefined;
+                        pushActorSlot(a.x, a.y, a.dir, a.walkFrame, a.spriteUrl, a.name, bubble, false, false, true, 0);
+                    }
+                }
                 partyTrailRef.current.update(p.x, p.y, p.dir);
                 pushActorSlot(p.x, p.y, p.dir, p.walkFrame, curPlayerSpriteUrl, characterName, undefined, true, false, true, 0);
                 activeActors.sort((a, b) => a.py - b.py);
@@ -3227,7 +3413,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             )}
 
             {/* Nearby Interaction Prompt (Explore Mode) */}
-            {mode === 'explore' && nearbyLabel && !selectedResident && !selectedMonster && !selectedFacility && (
+            {mode === 'explore' && !baseSceneActive && nearbyLabel && !selectedResident && !selectedMonster && !selectedFacility && (
                 <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
@@ -3240,12 +3426,46 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             )}
 
             {/* 통합 D-Pad + 카메라 줌 컨트롤 */}
-            {mode === 'explore' && (
+            {mode === 'explore' && !baseSceneActive && (
                 <UnifiedCanvasDpad
                     dpadDirRef={dpadRef}
                     dpadVectorRef={dpadVectorRef}
                     onInteract={handleInteract}
                 />
+            )}
+
+            {/* 기지 소동 연출 대화창 — 탭/Space로 넘긴다 */}
+            {baseSceneActive && (
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-40 w-[min(560px,calc(100%-24px))]">
+                    <button
+                        type="button"
+                        onClick={endBaseScene}
+                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-600 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
+                        title="연출 건너뛰기"
+                    >
+                        건너뛰기 ⏭
+                    </button>
+                    <button
+                        type="button"
+                        data-base-scene-box
+                        onClick={() => advanceBaseScene()}
+                        className="w-full text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
+                    >
+                        {baseSceneLine ? (
+                            <>
+                                {baseSceneLine.name && (
+                                    <div className="text-[11px] font-black text-amber-300 mb-0.5">{baseSceneLine.name}</div>
+                                )}
+                                <div className={`text-[13px] leading-relaxed ${baseSceneLine.name ? 'text-slate-100' : 'text-slate-300 italic'}`}>{baseSceneLine.text}</div>
+                                <div className="text-right text-[10px] text-amber-400/80 mt-1 animate-pulse">
+                                    ▼ {baseSceneLine.idx + 1 >= baseSceneLine.total ? '선택하기' : '다음'} (탭 / Space)
+                                </div>
+                            </>
+                        ) : (
+                            <div className="text-[12px] text-amber-200 font-bold">🏠 기지 소동! 누군가 다가온다… <span className="text-[10px] text-amber-400/80">(탭하면 바로 대화)</span></div>
+                        )}
+                    </button>
+                </div>
             )}
             <CanvasZoomControls
                 zoom={canvasZoom}
