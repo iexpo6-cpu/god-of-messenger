@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble, getSeasonFromDate } from '../utils/canvasEventVisualizer';
@@ -1360,10 +1361,17 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 className="block w-full h-full cursor-pointer"
             />
 
+            <CanvasPlaceHint
+                topClass="top-[88px]"
+                text={activeZone
+                    ? '필드 몬스터와 접촉하거나 클릭해 전투에 돌입하세요 (처치 시 일정 시간 후 리젠)'
+                    : '사냥할 영역 포탈로 들어가서 몬스터들을 추적하세요 [Space]'}
+            />
+
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5 mt-[82px] sm:mt-[88px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-emerald-500/40 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-xl w-fit">
+                <div className="flex flex-col gap-1.5 mt-[44px]">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-emerald-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     {activeZone ? (
                         <Skull size={15} className="text-rose-400 shrink-0" />
                     ) : (
@@ -1382,14 +1390,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                                 </span>
                             )}
                         </div>
-                        <div className="hidden sm:block text-[10px] text-slate-400">
-                            {activeZone
-                                ? '필드 몬스터와 접촉하거나 클릭해 전투에 돌입하세요 (처치 시 일정 시간 후 리젠)'
-                                : '사냥할 영역 포탈로 들어가서 몬스터들을 추적하세요 [Space]'}
-                        </div>
                     </div>
                     </div>
-                    <CanvasCharacterHud character={character} />
+                    <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
                 <div className="pointer-events-auto flex items-center gap-1.5">
                     {activeZone && (

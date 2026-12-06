@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
@@ -1928,10 +1929,17 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 className="block w-full h-full cursor-pointer"
             />
 
+            <CanvasPlaceHint
+                topClass="top-[88px]"
+                text={activeBuilding
+                    ? '안쪽 담당 NPC에게 말을 걸어 시설을 이용하세요 (남쪽 문으로 나가기)'
+                    : '건물에 들어가거나 지역 주민과 대화해 보세요 [Space]'}
+            />
+
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5 mt-[82px] sm:mt-[88px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-xl w-fit">
+                <div className="flex flex-col gap-1.5 mt-[44px]">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Sparkles size={15} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -1944,14 +1952,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 </span>
                             )}
                         </div>
-                        <div className="hidden sm:block text-[10px] text-slate-400">
-                            {activeBuilding
-                                ? '안쪽 담당 NPC에게 말을 걸어 시설을 이용하세요 (남쪽 문으로 나가기)'
-                                : '건물에 들어가거나 지역 주민과 대화해 보세요 [Space]'}
-                        </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} />
+                <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
                 <div className="pointer-events-auto flex items-center gap-1.5">
                     {activeBuilding && district !== 'RoyalCourt' && (

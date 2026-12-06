@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DoorOpen, Loader2, MapPinned } from 'lucide-react';
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
@@ -700,21 +701,20 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                 className="block w-full h-full cursor-pointer"
             />
 
+            <CanvasPlaceHint topClass="top-[88px]" text="방향키/WASD 이동 · Space 대화·조사 · Esc 나가기" />
+
             {/* 상단 HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5 mt-[82px] sm:mt-[88px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-sky-500/40 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-xl w-fit">
+                <div className="flex flex-col gap-1.5 mt-[44px]">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-sky-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                         <MapPinned size={15} className="text-sky-400 shrink-0" />
                         <div className="leading-tight">
                             <div className="text-xs sm:text-sm font-black text-sky-100">
                                 {city} · {displayName}
                             </div>
-                            <div className="hidden sm:block text-[10px] text-slate-400">
-                                방향키/WASD 이동 · Space 대화·조사 · Esc 나가기
-                            </div>
                         </div>
                     </div>
-                    <CanvasCharacterHud character={character} />
+                    <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
                 <div className="pointer-events-auto flex items-center gap-1.5">
                     <button

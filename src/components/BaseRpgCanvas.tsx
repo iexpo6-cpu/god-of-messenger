@@ -2838,9 +2838,9 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5 mt-[82px] sm:mt-[88px]">
+                <div className="flex flex-col gap-1.5 mt-[44px]">
                     {/* Base Info Badge */}
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Home size={16} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -2859,7 +2859,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} />
+                <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
 
                 {/* Mode & Action Buttons */}

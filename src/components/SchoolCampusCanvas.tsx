@@ -4,10 +4,11 @@ import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { MAX_PARTY_SIZE, SCHOOL_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
-import { addMasteryExp, calculateFinalStats, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
+import { addMasteryExp, calculateFinalStats, generateClassmates, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
 import { processTimeSkip } from '../services/timeEngine';
 import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -295,6 +296,30 @@ const PLAZA_ROWS = 20;
 const ROOM_COLS = 18;
 const ROOM_ROWS = 13;
 
+/** 동아리실 부원 NPC의 한마디 — 성격에 맞춰 고르고, 같은 부원은 늘 같은 말을 한다 */
+const CLUB_MEMBER_LINES: { match: RegExp; lines: string[] }[] = [
+    { match: /활발|명랑|쾌활|외향/, lines: ['{name}! 왔구나, 오늘 활동 같이 하자!', '오늘 동아리실 분위기 최고지? 너만 오면 딱이었어!'] },
+    { match: /냉정|차분|과묵|침착|무뚝뚝/, lines: ['…왔나. 오늘 할 일은 저 책상에 정리해 뒀다.', '조용히 연습 중이야. 필요한 거 있으면 말해.'] },
+    { match: /성실|모범|진지|노력/, lines: ['이번 달 활동 일지는 제가 미리 써 뒀어요. 확인해 주세요, {name}.', '오늘 연습량 채우려면 아직 멀었어요. 같이 해요!'] },
+    { match: /호전|거친|자신만만|오만|도전/, lines: ['어이 {name}, 오늘은 나랑 한 판 붙어 보자고.', '이 동아리에서 제일 센 건 나야. 증명해 볼래?'] },
+    { match: /수줍|소심|내성/, lines: ['아, {name}… 안녕. 오늘도 와 줘서 다행이다.', '저, 저기… 연습 끝나고 조금만 도와줄 수 있어?'] },
+];
+const CLUB_MEMBER_DEFAULT_LINES = [
+    '{name}, 왔어? 이번 달 동아리 활동 같이 준비하자.',
+    '부장님이 다음 대회 준비하자고 하셨어. 너도 나가는 거지?',
+    '동아리실에 오면 마음이 편해져. 너도 그렇지?',
+];
+/** 학생 성격은 보통 MBTI(예: ENFP)로 저장된다 → 외향·내향 × 사고·감정으로 대사 묶음을 고른다 */
+const MBTI_TO_KEYWORD: Record<string, string> = { EF: '활발', ET: '도전', IF: '수줍', IT: '차분' };
+const pickClubMemberLine = (seed: string, personality: string | undefined, playerName: string | undefined): string => {
+    const mbti = (personality || '').trim().toUpperCase().match(/^([EI])[SN]([TF])[JP]$/);
+    const keyword = mbti ? MBTI_TO_KEYWORD[mbti[1] + mbti[2]] : personality;
+    const pool = CLUB_MEMBER_LINES.find(p => keyword && p.match.test(keyword))?.lines || CLUB_MEMBER_DEFAULT_LINES;
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return pool[h % pool.length].replace(/\{name\}/g, playerName || '너');
+};
+
 export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     character,
     region,
@@ -380,12 +405,30 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         : activeSchoolTier
             ? '각 건물(교무실·강의실·도서관·연무장·동아리동·기숙사) 입구로 들어가세요.'
             : '광장의 학생 NPC들과 대화하거나 초급·중급·고급 학교로 입장하세요.';
-    const [isSchoolHintVisible, setIsSchoolHintVisible] = useState(true);
+
+    // 내 동아리실에 들어왔는데 부원 명단이 아직 없으면(동아리 화면의 부원 탭을 안 열어 봄) 같은 방식으로 만들어 둔다
+    // 다른 입장 처리(담임 배정 등)가 같은 순간 캐릭터를 갱신하면 덮어쓰지 않도록, 잠시 뒤 최신 캐릭터로 만든다
+    const latestCharacterRef = useRef(character);
+    latestCharacterRef.current = character;
+    const clubMemberCount = character.clubData?.clubMembers?.length || 0;
     useEffect(() => {
-        setIsSchoolHintVisible(true);
-        const t = window.setTimeout(() => setIsSchoolHintVisible(false), 4500);
+        if (activeRoom !== 'Club' || !activeClubRoom || clubMemberCount > 0) return;
+        const t = window.setTimeout(() => {
+            const cur = latestCharacterRef.current;
+            const club = cur.clubData;
+            if (!club || club.joinedClub !== activeClubRoom || (club.clubMembers?.length || 0) > 0) return;
+            const yearNum = parseInt((cur.currentDate || '2000').substring(0, 4), 10) || 2000;
+            const members = generateClassmates(
+                cur.currentLocation?.nation || cur.nation,
+                8,
+                cur.schoolData?.tier || 'Elementary',
+                undefined, [], 1, undefined, true, yearNum
+            );
+            onUpdateCharacter({ ...cur, clubData: { ...club, clubMembers: members } }, '');
+        }, 400);
         return () => window.clearTimeout(t);
-    }, [activeSchoolTier, activeRoom]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeRoom, activeClubRoom, clubMemberCount]);
     const [aiChatMode, setAiChatMode] = useState(false);
     const [aiChatMessages, setAiChatMessages] = useState<{ role: 'user' | 'model'; text: string }[]>([]);
     const [aiChatInput, setAiChatInput] = useState('');
@@ -1034,6 +1077,27 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             { id: 'npc_club_disc_2', name: isKorean ? '차예린' : generateName(nation), role: '선도부원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '야간 순찰 준비 완료! 교칙 위반자는 용납하지 않아요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SPEARMAN },
                         ],
                     };
+                    // 내가 가입한 동아리실이면 실제 동아리 부원 명단을 방 안에 세운다 (부장·부원 고정 NPC는 그대로)
+                    const clubStyle = clubNpcs[activeClubRoom]?.[0]?.combatStyle;
+                    const memberSpots = [
+                        { tx: 6.6, ty: 6.0 }, { tx: 10.6, ty: 6.2 }, { tx: 15.2, ty: 4.8 },
+                        { tx: 2.4, ty: 5.2 }, { tx: 6.2, ty: 9.4 }, { tx: 15.4, ty: 9.2 }
+                    ];
+                    const memberActors: SchoolNpcActor[] =
+                        activeClubRoom === joinedClub
+                            ? (character.clubData?.clubMembers || []).slice(0, memberSpots.length).map((m, idx) => ({
+                                  id: m.id,
+                                  name: m.name,
+                                  role: `${activeClubRoom} 부원`,
+                                  tx: memberSpots[idx].tx,
+                                  ty: memberSpots[idx].ty,
+                                  gender: m.gender === '여성' ? 'female' : 'male',
+                                  dialogue: pickClubMemberLine(m.id || m.name, m.personality, character.name),
+                                  canBondAndSpar: true,
+                                  npcLevel: m.level || Math.max(3, character.level || 5),
+                                  ...(clubStyle ? { combatStyle: clubStyle } : {})
+                              }))
+                            : [];
                     return {
                         props: [
                             { key: 'bookshelf', tx: 2.2, ty: 1.8, w: 2, h: 2 },
@@ -1042,7 +1106,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             { key: activeClubRoom === ClubType.MELEE || activeClubRoom === ClubType.DISCIPLINARY ? 'dummy_wood' : 'dummy_arcane', tx: 3.5, ty: 7.5, w: 1.8, h: 1.8 },
                             { key: 'student_desk', tx: 12.5, ty: 7.5, w: 1.8, h: 1.6 }
                         ],
-                        npcs: clubNpcs[activeClubRoom] || []
+                        npcs: [...(clubNpcs[activeClubRoom] || []), ...memberActors]
                     };
                 }
                 return {
@@ -1196,7 +1260,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 };
             }
         }
-    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, character.schoolData?.classmates, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, isSchoolNight]);
+    }, [activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, activeSchoolTier, nation, character.schoolData?.homeroomTeacher?.name, character.schoolData?.classmates, character.schoolData?.classNumber, character.schoolData?.grade, character.level, character.clubData?.joinedClub, character.clubData?.clubMembers, character.name, isSchoolNight]);
 
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteUrl);
@@ -2450,11 +2514,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     }}
                 />
 
-                {isSchoolHintVisible && !activeDialogue && (
-                    <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[80%] px-3 py-1.5 rounded-xl bg-slate-950/85 border border-cyan-500/30 text-[11px] text-cyan-100 font-semibold shadow-lg animate-in fade-in duration-300 text-center">
-                        {schoolHint}
-                    </div>
-                )}
+                <CanvasPlaceHint text={schoolHint} hidden={!!activeDialogue} />
 
                 <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex flex-col gap-1 max-w-[280px]">
                     {(() => {
@@ -2637,6 +2697,13 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         newChar.schoolData.classmates[cmIdx].affection = Math.min(100, baseAff + 5);
                                                     }
                                                 }
+                                                if (newChar.clubData?.clubMembers) {
+                                                    const cbIdx = newChar.clubData.clubMembers.findIndex(m => m.id === npcId || m.name === activeDialogue.name);
+                                                    if (cbIdx !== -1) {
+                                                        baseAff = newChar.clubData.clubMembers[cbIdx].affection || 0;
+                                                        newChar.clubData.clubMembers[cbIdx].affection = Math.min(100, baseAff + 5);
+                                                    }
+                                                }
                                                 if (newChar.companions) {
                                                     const cpIdx = newChar.companions.findIndex(c => c.id === npcId || c.name === activeDialogue.name);
                                                     if (cpIdx !== -1) {
@@ -2646,7 +2713,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 }
                                                 const idx = newChar.socialNetwork.findIndex(n => n.id === npcId || n.name === activeDialogue.name);
                                                 let finalAff = Math.min(100, baseAff + 5);
-                                                const matchedCm = newChar.schoolData?.classmates?.find(c => c.id === npcId || c.name === activeDialogue.name);
+                                                const matchedCm =
+                                                    newChar.schoolData?.classmates?.find(c => c.id === npcId || c.name === activeDialogue.name) ||
+                                                    newChar.clubData?.clubMembers?.find(m => m.id === npcId || m.name === activeDialogue.name);
                                                 const matchedHt = activeDialogue.isTeacher ? newChar.schoolData?.homeroomTeacher : undefined;
                                                 const sourcePerson = matchedCm || matchedHt;
                                                 const tierBaseAge = activeSchoolTier === 'Elementary' ? 10 : activeSchoolTier === 'Middle' ? 13 : 16;

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
@@ -1208,10 +1209,12 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 className="block w-full h-full cursor-pointer"
             />
 
+            <CanvasPlaceHint topClass="top-[88px]" text="작업대를 클릭하거나 다가가서 [Space]를 누르세요" />
+
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-                <div className="flex flex-col gap-1.5">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-xl w-fit">
+                <div className="flex flex-col gap-1.5 mt-[44px]">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Sparkles size={16} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -1224,11 +1227,10 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         <div className="hidden sm:flex text-[10px] text-slate-400 items-center gap-2 mt-0.5">
                             <span>배치 인원 {mapData.residents.length}명</span>
                             {mapData.monsters.length > 0 && <span>몬스터 {mapData.monsters.length}마리</span>}
-                            <span>작업대를 클릭하거나 다가가서 [Space]를 누르세요</span>
                         </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} />
+                <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
 
                 <div className="pointer-events-auto flex items-center gap-1.5">

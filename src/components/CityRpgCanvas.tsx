@@ -1829,8 +1829,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             />
 
             {/* 좌상단 캐릭터 HUD */}
-            <div className="pointer-events-none absolute top-[84px] sm:top-[92px] left-2.5 z-20 flex flex-col gap-1.5">
-                <CanvasCharacterHud character={character} />
+            <div className="pointer-events-none absolute top-[48px] left-2.5 z-20 flex flex-col gap-1.5">
+                <CanvasCharacterHud character={character} defaultCollapsed />
             </div>
 
             {/* 근접 상호작용 플로팅 프롬프트 (모바일은 상단 중앙 고정으로 하단 패드/퀵바와 겹침 0%) */}

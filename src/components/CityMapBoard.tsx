@@ -694,8 +694,8 @@ const CityMapBoard: React.FC<Props> = ({
                 isOutskirtsCanvasOpen ||
                 isSchoolCanvasOpen)
     );
-    // 학교 화면은 위쪽이 붐비므로 위치 카드를 한 줄로 줄인다
-    const isCompactHeader = isFullCanvasMode && isSchoolCanvasOpen && !activeDistrictCanvas && !activeCompoundCanvas && !isOutskirtsCanvasOpen && !tiledSession;
+    // 맵(캔버스) 화면은 위쪽이 붐비므로 위치 카드를 한 줄로 줄인다
+    const isCompactHeader = isFullCanvasMode;
 
     return (
         <div className={`flex-1 relative overflow-hidden bg-slate-950 flex flex-col justify-between select-none ${isFullCanvasMode ? 'p-0' : 'p-2.5 sm:p-4 md:p-6 lg:p-8'}`}>
@@ -776,7 +776,7 @@ const CityMapBoard: React.FC<Props> = ({
                     title="빠른 이동 메뉴 열기"
                 >
                     {isCompactHeader ? (
-                        /* 학교 화면: 위치·날짜·시간을 한 줄로 (시설 영업 안내는 학교 안에서 필요 없음) */
+                        /* 맵 화면: 위치·날짜·시간을 한 줄로 (시설 영업 안내는 평소와 다를 때만) */
                         <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-bold whitespace-nowrap">
                             <MapPin size={12} className={`${theme.accentColor} shrink-0`} />
                             <span className={`${theme.accentColor} font-black truncate`} title={`${loc.nation} / ${loc.city}`}>{loc.city}</span>
@@ -786,6 +786,23 @@ const CityMapBoard: React.FC<Props> = ({
                             <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold border ${timeAtmosphere.badgeBg} ${timeAtmosphere.badgeColor} ${timeAtmosphere.badgeBorder} shrink-0`}>
                                 {timeAtmosphere.label}
                             </span>
+                            {!isSchoolCanvasOpen && isNightPrime && (
+                                <span
+                                    onClick={e => {
+                                        e.stopPropagation();
+                                        onEnterCity('Residential');
+                                    }}
+                                    className="text-[9px] px-1.5 py-0.5 rounded font-bold border border-purple-500/50 bg-purple-950/80 text-purple-300 hover:border-purple-400 cursor-pointer shrink-0"
+                                    title="심야 암시장 개장 중 (22:00~04:00) — 뒷골목 바로가기"
+                                >
+                                    💎 암시장
+                                </span>
+                            )}
+                            {!isSchoolCanvasOpen && !isNightPrime && !isDayFacilityOpen && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded font-bold border border-slate-700 bg-slate-900 text-slate-400 shrink-0" title="시설 영업 마감 (22시 암시장 개장)">
+                                    영업 마감
+                                </span>
+                            )}
                         </div>
                     ) : (<>
                     {/* Row 1: Location and Capital status */}
