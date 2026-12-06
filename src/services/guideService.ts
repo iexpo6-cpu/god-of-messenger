@@ -42,8 +42,17 @@ export interface GuideObjective {
   rewardGold: number;
   /** 갈림길 이후 목표: 해당 길을 고른 경우에만 판정·표시 */
   path?: GuidePath;
+  /** true면 이 캐릭터에겐 해당 없는 목표 (표시·판정·보상 모두 제외) */
+  skip?: (char: Character) => boolean;
   check: (char: Character, guide: GuideState) => boolean;
 }
+
+/** 나이 문자열("20세")에서 숫자만 */
+const ageOf = (char: Character) => parseInt(String(char.age || ''), 10) || 0;
+/** 성인(20세 이상)으로 시작해 학교를 다닌 적 없는 캐릭터 */
+const isAdultWithoutSchool = (char: Character) => !char.schoolData && ageOf(char) >= 20;
+
+const isObjectiveRelevant = (obj: GuideObjective, char: Character) => !obj.skip?.(char);
 
 const TIER_RANK: Record<string, number> = {
   [ClassTier.NONE]: 0,
@@ -74,7 +83,7 @@ const GUIDE_REWARD_EXP_RATIO = 0.05;
 export const GUIDE_OBJECTIVES: GuideObjective[] = [
   // 1막 계시
   { id: 'a1_school', act: 1, title: '학교에 입학하기', hint: '도시의 학교에서 입학 시험을 치르세요.', rewardGold: ACT_REWARD_GOLD[1],
-    check: c => !!c.schoolData },
+    skip: isAdultWithoutSchool, check: c => !!c.schoolData },
   { id: 'a1_first_hunt', act: 1, title: '첫 사냥', hint: '도시 밖 사냥터에서 몬스터를 처치하세요.', rewardGold: ACT_REWARD_GOLD[1],
     check: c => hasDefeatedAnyMonster(c) },
   { id: 'a1_first_class', act: 1, title: '1차 해방 (퍼스트 클래스)', hint: '클래스 전직 화면에서 첫 해방에 도전하세요.', rewardGold: ACT_REWARD_GOLD[1],
@@ -274,7 +283,7 @@ export const syncGuideState = (char: Character, base?: GuideState): GuideSyncRes
   const newlyCompleted: GuideObjective[] = [];
   const pathObjectives = guide.path ? GUIDE_PATH_OBJECTIVES.filter(o => o.path === guide.path) : [];
   for (const obj of [...GUIDE_OBJECTIVES, ...pathObjectives]) {
-    if (done.has(obj.id)) continue;
+    if (done.has(obj.id) || !isObjectiveRelevant(obj, char)) continue;
     if (obj.check(char, guide)) {
       edit().completedObjectives.push(obj.id);
       done.add(obj.id);
@@ -309,7 +318,7 @@ export const getActiveGuideObjectives = (char: Character, limit = 3): GuideObjec
   if (guide.path) {
     return GUIDE_PATH_OBJECTIVES.filter(o => o.path === guide.path && !done.has(o.id)).slice(0, limit);
   }
-  return GUIDE_OBJECTIVES.filter(o => o.act === guide.act && !done.has(o.id)).slice(0, limit);
+  return GUIDE_OBJECTIVES.filter(o => o.act === guide.act && !done.has(o.id) && isObjectiveRelevant(o, char)).slice(0, limit);
 };
 
 /** Lv1000에 닿았지만 아직 길을 고르지 않음 → 갈림길 선택 대상 */

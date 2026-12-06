@@ -59,7 +59,7 @@ const ActObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ c
   const next = GUIDE_ACTS[act];
   return (
     <div className="space-y-1.5">
-      <ObjectiveRows objectives={GUIDE_OBJECTIVES.filter(o => o.act === act)} done={done} coreId={info.coreObjectiveId} />
+      <ObjectiveRows objectives={GUIDE_OBJECTIVES.filter(o => o.act === act && !o.skip?.(character))} done={done} coreId={info.coreObjectiveId} />
       <div className="text-[10px] text-slate-500 pt-1">
         {next
           ? `★ 목표를 이루고 Lv${next.minLevel}에 닿으면 ${next.act}막 「${next.title}」이 열립니다.`
