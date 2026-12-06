@@ -16,6 +16,7 @@ import { chatWithStudent } from '../services/geminiService';
 import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
 import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
 import { getHeldChoiceEventId, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
+import { buildSchoolEventScenes } from '../services/schoolEventScenes';
 import {
     getBuildingSpriteUrl,
     getCachedCityAssetImage,
@@ -1356,6 +1357,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         lineIdx: number;
         walkTime: number;
         onDone: () => void;
+        /** 건너뛰기: 연달아 재생 중이면 남은 연출까지 모두 넘긴다 */
+        onSkip?: () => void;
     } | null>(null);
     const [sceneLine, setSceneLine] = useState<{ name: string; text: string; idx: number; total: number } | null>(null);
     const [sceneActive, setSceneActive] = useState(false);
@@ -1375,7 +1378,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const showSceneLineRef = useRef(showSceneLine);
     showSceneLineRef.current = showSceneLine;
 
-    const startScene = (script: CampusSceneScript, onDone: () => void) => {
+    const startScene = (script: CampusSceneScript, onDone: () => void, onSkip?: () => void) => {
         const ts = CITY_TILE_SIZE;
         const p = playerRef.current;
         const minX = ts * 1.6;
@@ -1400,7 +1403,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         p.targetY = null;
         keysRef.current.clear();
         if (actors[0]) p.dir = actors[0].x < p.x ? 'left' : 'right';
-        sceneRef.current = { script, actors, phase: actors.length > 0 ? 'walk' : 'talk', lineIdx: 0, walkTime: 0, onDone };
+        sceneRef.current = { script, actors, phase: actors.length > 0 ? 'walk' : 'talk', lineIdx: 0, walkTime: 0, onDone, onSkip };
         setSceneActive(true);
         if (actors.length === 0) showSceneLine(0);
         else setSceneLine(null);
@@ -1430,6 +1433,25 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const advanceSceneRef = useRef(advanceScene);
     advanceSceneRef.current = advanceScene;
 
+    const skipScene = () => {
+        const sc = sceneRef.current;
+        if (!sc) return;
+        sceneRef.current = null;
+        setSceneActive(false);
+        setSceneLine(null);
+        (sc.onSkip || sc.onDone)();
+    };
+
+    /** 연출 여러 개를 차례로 재생하고 끝나면(또는 건너뛰면) onAllDone */
+    const playSceneQueue = (scripts: CampusSceneScript[], onAllDone: () => void) => {
+        if (scripts.length === 0) {
+            onAllDone();
+            return;
+        }
+        const [first, ...rest] = scripts;
+        startScene(first, () => playSceneQueue(rest, onAllDone), onAllDone);
+    };
+
     /** 보류해 둔 선택형 이벤트가 있으면 NPC 연출을 먼저 보여 주고 선택 창을 연다 */
     const playHeldChoiceScene = (c: Character) => {
         const ev = c.pendingChoiceEvent;
@@ -1454,7 +1476,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (activityProgress || activityEventReport || activeDialogue) return;
         startScene(pendingIncident.scene, () => setIncidentStage('choice'));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pendingIncident, incidentStage, activityProgress, activityEventReport, activeDialogue]);
+    }, [pendingIncident, incidentStage, activityProgress, activityEventReport, activeDialogue, sceneActive]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -3514,13 +3536,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 onUpdateCharacter(libTask.char, `[도서관] '${bookSnap.title}' 정독 (${bookSnap.daysElapsed || 3}일 경과)! (${libGain})${libTask.suffix}`);
                                                 setActivityProgress(null);
                                                 if (libEvents.length > 0) {
-                                                    setActivityEventReport({
-                                                        title: `📚 ${bookSnap.title} 정독 완료`,
-                                                        gainText: libGain,
-                                                        events: libEvents,
-                                                        pendingChoice: timeRes.updatedCharacter.pendingChoiceEvent,
-                                                        pendingAmbush: (timeRes.updatedCharacter as any).pendingAmbushes?.[0]
-                                                    });
+                                                    playSceneQueue(buildSchoolEventScenes(libTask.char, libEvents), () =>
+                                                        setActivityEventReport({
+                                                            title: `📚 ${bookSnap.title} 정독 완료`,
+                                                            gainText: libGain,
+                                                            events: libEvents,
+                                                            pendingChoice: timeRes.updatedCharacter.pendingChoiceEvent,
+                                                            pendingAmbush: (timeRes.updatedCharacter as any).pendingAmbushes?.[0]
+                                                        })
+                                                    );
                                                 } else {
                                                     setCampusToast(`${libGain} (${bookSnap.daysElapsed || 3}일 경과)`);
                                                     setTimeout(() => setCampusToast(null), 2800);
@@ -3742,13 +3766,16 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 holdNewChoiceEvent(character, classTask.char);
                                                 onUpdateCharacter(classTask.char, `[학교 생활] ${subjSnap.title} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}${classTask.suffix}`);
                                                 setActivityProgress(null);
-                                                setActivityEventReport({
-                                                    title: `🏫 ${subjSnap.title} 수업 완료`,
-                                                    gainText,
-                                                    events: visualEvents,
-                                                    pendingChoice: newChar.pendingChoiceEvent,
-                                                    pendingAmbush: (newChar as any).pendingAmbushes?.[0]
-                                                });
+                                                // 기간 중 학교 소식은 NPC 연출로 먼저 보여 주고, 끝나면 결과 창
+                                                playSceneQueue(buildSchoolEventScenes(classTask.char, visualEvents), () =>
+                                                    setActivityEventReport({
+                                                        title: `🏫 ${subjSnap.title} 수업 완료`,
+                                                        gainText,
+                                                        events: visualEvents,
+                                                        pendingChoice: newChar.pendingChoiceEvent,
+                                                        pendingAmbush: (newChar as any).pendingAmbushes?.[0]
+                                                    })
+                                                );
                                             }
                                         }, 280);
                                     }}
@@ -3868,10 +3895,20 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {/* 사건 연출 대화창 — 탭/Space로 넘긴다 */}
                 {sceneActive && (
+                    <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-40 w-[min(560px,calc(100%-24px))]">
                     <button
                         type="button"
+                        onClick={skipScene}
+                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-600 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
+                        title="연출 건너뛰기"
+                    >
+                        건너뛰기 ⏭
+                    </button>
+                    <button
+                        type="button"
+                        data-scene-box
                         onClick={() => advanceScene()}
-                        className="absolute left-1/2 -translate-x-1/2 bottom-3 z-40 w-[min(560px,calc(100%-24px))] text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
+                        className="w-full text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
                     >
                         {sceneLine ? (
                             <>
@@ -3880,13 +3917,14 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 )}
                                 <div className={`text-[13px] leading-relaxed ${sceneLine.name ? 'text-slate-100' : 'text-slate-300 italic'}`}>{sceneLine.text}</div>
                                 <div className="text-right text-[10px] text-amber-400/80 mt-1 animate-pulse">
-                                    ▼ {sceneLine.idx + 1 >= sceneLine.total ? '선택하기' : '다음'} (탭 / Space)
+                                    ▼ {sceneLine.idx + 1 >= sceneLine.total ? '계속' : '다음'} (탭 / Space)
                                 </div>
                             </>
                         ) : (
-                            <div className="text-[12px] text-amber-200 font-bold">누군가 다가온다… <span className="text-[10px] text-amber-400/80">(탭하면 건너뛰기)</span></div>
+                            <div className="text-[12px] text-amber-200 font-bold">누군가 다가온다… <span className="text-[10px] text-amber-400/80">(탭하면 바로 대화)</span></div>
                         )}
                     </button>
+                    </div>
                 )}
 
                 {/* 교내 돌발 사건 — 연출이 끝난 뒤 선택 창 */}
