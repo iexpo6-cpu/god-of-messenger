@@ -31,7 +31,17 @@ export interface RelationVoice {
     call: string;
     /** 서술용 이름 (반말 사이면 '님' 없이) */
     npcRef: string;
+    /** 학교·동아리 사이일 때 상대가 선배/후배/동기인지 */
+    seniority?: 'senior' | 'junior' | 'peer';
 }
+
+/** 나이(출생 연도 우선)로 상대가 나보다 몇 살 많은지 */
+const yearsOlder = (char: Character, npc: any): number => {
+    if (npc?.birthYear && (char as any).birthYear) return (char as any).birthYear - npc.birthYear;
+    const a = parseInt(String(npc?.age ?? ''), 10);
+    const b = parseInt(String(char.age ?? ''), 10);
+    return a && b ? a - b : 0;
+};
 
 const hasBatchim = (word: string) => {
     const ch = (word || '').trim().slice(-1);
@@ -60,9 +70,7 @@ export const getRelationVoice = (char: Character, npc: any): RelationVoice => {
     const id = npc?.id;
     const rt = relType(npc);
     const aff = npc?.affection || 0;
-    const npcAge = Number(npc?.age) || 0;
-    const myAge = Number(char.age) || 0;
-    const ageGap = npcAge && myAge ? npcAge - myAge : 0;
+    const ageGap = yearsOlder(char, npc);
     const originText = `${npc?.origin || ''} ${npc?.originName || ''}`;
 
     let context: RelationContext = 'acquaintance';
@@ -86,6 +94,13 @@ export const getRelationVoice = (char: Character, npc: any): RelationVoice => {
     else if (context === 'acquaintance') speech = aff >= 70 && Math.abs(ageGap) <= 8 ? 'casual' : 'polite';
     if (speech === 'polite' && ageGap >= 20 && context !== 'temple' && context !== 'military') speech = 'elder';
 
+    // 학교·동아리: 나이로 선배/후배/동기를 나눈다. 후배는 '선배'라 부르며 존댓말
+    let seniority: RelationVoice['seniority'];
+    if (context === 'school' || context === 'club') {
+        seniority = ageGap >= 1 ? 'senior' : ageGap <= -1 ? 'junior' : 'peer';
+        speech = seniority === 'junior' ? 'polite' : 'casual';
+    }
+
     const label: Record<RelationContext, string> = {
         spouse: '배우자',
         lover: '연인',
@@ -106,18 +121,30 @@ export const getRelationVoice = (char: Character, npc: any): RelationVoice => {
             ? pick(['여보', '당신'], id)
             : context === 'temple'
             ? '사자님'
+            : seniority === 'junior'
+            ? `${p} 선배`
             : speech === 'casual'
             ? casualCall(p)
             : speech === 'elder'
             ? '자네'
             : `${p}님`;
 
-    return { context, speech, label: label[context], call, npcRef: speech === 'casual' ? npc?.name || '' : `${npc?.name || ''}님` };
+    let relLabel = label[context];
+    if (seniority) {
+        const head = context === 'school' ? '학교' : '동아리';
+        relLabel = seniority === 'senior' ? `${head} 선배` : seniority === 'junior' ? `${head} 후배` : context === 'school' ? '학교 동기' : '동아리 동기';
+    }
+
+    return { context, speech, label: relLabel, call, seniority, npcRef: speech === 'casual' ? npc?.name || '' : `${npc?.name || ''}님` };
 };
 
 /** 말투별로 문장을 고른다 */
 export const bySpeech = (v: RelationVoice, lines: { casual: string; polite: string; elder?: string }) =>
     v.speech === 'casual' ? lines.casual : v.speech === 'elder' ? lines.elder || lines.polite : lines.polite;
+
+/** 학교·동아리 사이: 동기/선배/후배별로 문장을 고른다 */
+const byRank = (v: RelationVoice, lines: { peer: string; senior: string; junior: string }) =>
+    lines[v.seniority || 'peer'];
 
 // ───────────── 거리에서의 우연한 만남 ─────────────
 
@@ -138,11 +165,23 @@ export const encounterGreeting = (char: Character, npc: any, v: RelationVoice): 
         case 'rival':
             return pick([`…${p}. 하필 여기서 보네.`, `또 너야? 이 도시도 좁긴 좁군.`, `흥, 아는 척할 생각은 없어.`]);
         case 'school':
-            return inSchool
-                ? pick([`어? ${c}! 학교 밖에서 보니까 신기하다. 오늘 수업 끝났어?`, `${c}! 너도 이 동네 와? 내일 시험 공부는 했냐?`])
-                : pick([`어? ${c}! 이게 얼마 만이야? 졸업하고 처음이지?`, `${c}! 맞지? 학교 다닐 때랑 똑같네!`]);
+            return byRank(v, {
+                peer: inSchool
+                    ? pick([`어? ${c}! 학교 밖에서 보니까 신기하다. 오늘 수업 끝났어?`, `${c}! 너도 이 동네 와? 내일 시험 공부는 했냐?`])
+                    : pick([`어? ${c}! 이게 얼마 만이야? 졸업하고 처음이지?`, `${c}! 맞지? 학교 다닐 때랑 똑같네!`]),
+                senior: inSchool
+                    ? pick([`오, 후배님! ${c}, 학교 밖에서도 열심히 다니네?`, `${c}! 선배 보고도 그냥 지나가려고 했지? 하하.`])
+                    : pick([`이야, ${c}! 우리 후배 아직 안 잊었다. 졸업하고 잘 지냈어?`, `${c}! 학교 다닐 때 쫄래쫄래 따라다니던 게 엊그제 같은데.`]),
+                junior: inSchool
+                    ? pick([`어, ${c}! 안녕하세요! 학교 밖에서 뵈니까 신기해요.`, `${c}! 저번에 알려 주신 거 덕분에 시험 잘 봤어요!`])
+                    : pick([`${c}! 저 기억나세요? 학교 때 신세 많이 졌던 후배예요!`, `와, ${c}님 맞죠? 졸업하신 뒤로 처음 뵈어요!`]),
+            });
         case 'club':
-            return pick([`${c}! 동아리방 말고 밖에서 보니까 새롭다.`, `오, ${c}! 다음 동아리 활동 때 올 거지? 다들 너 찾더라.`]);
+            return byRank(v, {
+                peer: pick([`${c}! 동아리방 말고 밖에서 보니까 새롭다.`, `오, ${c}! 다음 동아리 활동 때 올 거지? 다들 너 찾더라.`]),
+                senior: pick([`어이, ${c}! 동아리 후배가 여기 있었네. 다음 모임 빠지지 마라?`, `${c}! 요즘 동아리 열심히 나온다며? 선배가 다 듣고 있다.`]),
+                junior: pick([`${c}! 안녕하세요! 동아리방 밖에서 뵈니까 새롭네요.`, `어, ${c}! 다음 동아리 활동 때 오시죠? 다들 기다려요!`]),
+            });
         case 'temple':
             return pick([`사자님! 성전 접견실에서 뵌 뒤로 이렇게 거리에서 뵙다니, 영광입니다.`, `아, 사자님이시군요! 늘 저희를 위해 기도해 주셔서 감사합니다.`]);
         case 'military':
@@ -186,6 +225,13 @@ export const encounterPlayerReply = (npc: any, v: RelationVoice): string => {
             return '평안하셨나요? 성전에서 뵌 분이군요.';
         case 'military':
             return '편하게 하세요. 오늘은 비번이잖아요.';
+        case 'school':
+        case 'club':
+            return byRank(v, {
+                peer: pick([`${casualCall(n)}! 진짜 반갑다.`, '이런 우연이 다 있네. 잠깐 얘기 좀 할까?']),
+                senior: pick(['선배! 안녕하세요, 여기서 뵐 줄은 몰랐어요.', '헉, 선배! 못 알아본 거 아니에요, 진짜로요!']),
+                junior: pick([`어, ${casualCall(n)}! 잘 지냈어? 반갑다.`, '우리 후배 여기서 보네. 잘 지내지?']),
+            });
         default:
             return bySpeech(v, {
                 casual: pick([`${casualCall(n)}! 진짜 오랜만이다.`, '이런 우연이 다 있네. 잠깐 얘기 좀 할까?']),
@@ -211,9 +257,17 @@ export const encounterTalkLine = (char: Character, npc: any, v: RelationVoice): 
         case 'rival':
             return pick(['다음엔 정식으로 붙자. 그때까지 약해지지 마.', '아직 네 실력 인정한 거 아니다.']);
         case 'school':
-            return pick([`그때 기억나? 시험 전날 밤새우다가 둘 다 졸았던 거. 하하!`, `우리 반 애들 요즘 다 뭐 하는지 알아? 나중에 한번 모이자, ${c}.`]);
+            return byRank(v, {
+                peer: pick([`그때 기억나? 시험 전날 밤새우다가 둘 다 졸았던 거. 하하!`, `우리 반 애들 요즘 다 뭐 하는지 알아? 나중에 한번 모이자, ${c}.`]),
+                senior: pick([`모르는 거 있으면 언제든 물어봐. 선배 좋다는 게 뭐냐.`, `너 요즘 학교에서 소문 좋더라, ${c}. 선배로서 뿌듯하다.`]),
+                junior: pick([`${c} 덕분에 학교생활 적응 잘했어요. 언제 밥 한번 사 드릴게요!`, `선배 얘기 후배들 사이에서 유명해요. 저도 선배처럼 되고 싶어요.`]),
+            });
         case 'club':
-            return pick(['동아리방 정리 당번 또 나야. 너도 좀 도와주라!', `요즘 동아리 실력 많이 늘었더라, ${c}. 나도 분발해야겠어.`]);
+            return byRank(v, {
+                peer: pick(['동아리방 정리 당번 또 나야. 너도 좀 도와주라!', `요즘 동아리 실력 많이 늘었더라, ${c}. 나도 분발해야겠어.`]),
+                senior: pick([`요즘 실력 많이 늘었더라, ${c}. 다음 대회 땐 네가 주전이다.`, '동아리방 정리 당번은 후배 몫인 거 알지? 하하, 농담이야.']),
+                junior: pick([`선배, 다음 활동 때 저 좀 봐 주세요! 아직 많이 서툴러서요.`, `${c} 덕분에 동아리가 요즘 활기차요. 다들 그렇게 말해요!`]),
+            });
         case 'temple':
             return pick(['사자님 덕분에 저희 가족이 평안합니다. 언제나 감사드려요.', '다음 예배 때도 꼭 와 주세요. 다들 사자님을 기다립니다.']);
         case 'military':
@@ -245,9 +299,17 @@ export const baseGreetReply = (char: Character, npc: any, v: RelationVoice): str
         case 'ex':
             return `아, ${p}… 같이 지내다 보니 이제 좀 덜 어색하네. 오늘도 수고했어.`;
         case 'school':
-            return `${c}! 학교 다닐 때 같이 놀던 애랑 한 기지에서 일하게 될 줄 누가 알았겠어.`;
+            return byRank(v, {
+                peer: `${c}! 학교 다닐 때 같이 놀던 애랑 한 기지에서 일하게 될 줄 누가 알았겠어.`,
+                senior: `${c}, 후배 기지에서 신세 지게 될 줄이야. 그래도 선배 체면은 지켜야지, 일은 확실히 할게.`,
+                junior: `${c}! 학교 선배님 기지에서 일하게 되다니 영광이에요. 열심히 할게요!`,
+            });
         case 'club':
-            return `${c}, 여기서도 동아리 하는 기분이야. 오늘도 같이 힘내자!`;
+            return byRank(v, {
+                peer: `${c}, 여기서도 동아리 하는 기분이야. 오늘도 같이 힘내자!`,
+                senior: `${c}, 동아리 때처럼 선배가 든든하게 받쳐 줄 테니 걱정 마.`,
+                junior: `${c}, 여기서도 동아리 때처럼 많이 배울게요. 오늘도 힘내세요!`,
+            });
         case 'temple':
             return `사자님, 기지 일은 제게 맡겨 주세요. 성전에서 뵙던 때처럼 늘 기도하고 있습니다.`;
         case 'military':
