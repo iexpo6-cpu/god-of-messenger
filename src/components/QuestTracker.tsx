@@ -47,6 +47,23 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
         });
     };
 
+    // 아예 치우기: 다른 창의 닫기(X) 버튼을 가릴 때 화면 오른쪽 끝의 작은 손잡이로만 남긴다
+    const [isHidden, setIsHidden] = React.useState(() => {
+        try {
+            return typeof window !== 'undefined' && localStorage.getItem('quest_tracker_hidden') === 'true';
+        } catch {
+            return false;
+        }
+    });
+    const setHidden = (next: boolean) => {
+        setIsHidden(next);
+        try {
+            localStorage.setItem('quest_tracker_hidden', String(next));
+        } catch {
+            // Ignore quota error
+        }
+    };
+
     const handleToggleCollapse = () => {
         if (isCombat) return;
         setIsCollapsed(prev => {
@@ -133,11 +150,26 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
         }
     };
 
+    if (isHidden) {
+        return (
+            <button
+                type="button"
+                onClick={() => setHidden(false)}
+                className="fixed top-28 md:top-20 right-0 z-[45] flex items-center gap-1 pl-1.5 pr-1 py-1.5 rounded-l-lg bg-slate-950/80 hover:bg-slate-900 border border-r-0 border-slate-700/70 text-indigo-300 hover:text-indigo-200 shadow-lg transition-colors"
+                title="퀘스트 창 다시 보기"
+            >
+                <ScrollText size={14} />
+                {(hasCompletedQuest || forkReady) && <span className="w-1.5 h-1.5 rounded-full bg-green-500" />}
+            </button>
+        );
+    }
+
     return (
-        <motion.div 
+        <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="fixed top-28 right-2 md:top-20 md:right-4 z-[60] w-auto max-w-[220px] sm:max-w-[240px] md:w-64 pointer-events-none"
+            // 다른 창(대부분 z-50 이상)보다 아래에 두어, 창의 닫기 버튼을 가리지 않게 한다
+            className="fixed top-28 right-2 md:top-20 md:right-4 z-[45] w-auto max-w-[220px] sm:max-w-[240px] md:w-64 pointer-events-none"
         >
             <div className="bg-slate-950/90 border border-slate-800/80 rounded-xl shadow-2xl overflow-hidden pointer-events-auto">
                 {/* Header */}
@@ -177,6 +209,14 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                             {effectiveCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                         </span>
                     )}
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setHidden(true); }}
+                        className="shrink-0 p-0.5 rounded text-slate-500 hover:text-slate-200 hover:bg-slate-800/80"
+                        title="퀘스트 창 치우기 (오른쪽 끝 손잡이로 다시 열 수 있어요)"
+                    >
+                        <X size={13} />
+                    </button>
                 </div>
 
                 <AnimatePresence>
