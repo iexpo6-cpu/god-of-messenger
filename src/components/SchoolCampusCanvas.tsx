@@ -36,6 +36,7 @@ import {
     RpgSpriteRegionKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
+import { SpriteWalker } from './EventSceneStage';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { drawTiledLayers, loadTiledMap, TiledMapRuntime } from '../services/tiledMapLoader';
 import SchoolModal, { SchoolZone } from './SchoolModal';
@@ -3105,12 +3106,27 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg z-30 bg-slate-900/95 border border-cyan-500/50 rounded-2xl p-4 shadow-2xl space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <img
-                                    src={resolveNpcVisual(activeDialogue.id, activeDialogue.name, activeDialogue.gender || 'female', activeDialogue.isTeacher)}
-                                    alt={activeDialogue.name}
-                                    className="w-12 h-12 rounded-xl object-cover border border-cyan-400/60 bg-slate-800 shrink-0"
-                                    onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-                                />
+                                {activeDialogue.isTeacher ? (
+                                    <img
+                                        src={resolveNpcVisual(activeDialogue.id, activeDialogue.name, activeDialogue.gender || 'female', activeDialogue.isTeacher)}
+                                        alt={activeDialogue.name}
+                                        className="w-12 h-12 rounded-xl object-cover border border-cyan-400/60 bg-slate-800 shrink-0"
+                                        onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                                    />
+                                ) : (
+                                    // 학생은 일반 초상화 묶음(나이 구분 없음)에서 노인 얼굴이 뽑히기도 해서,
+                                    // 교정을 걸어 다니는 그 학생의 스프라이트 얼굴로 보여 준다
+                                    <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-cyan-400/60 bg-gradient-to-b from-sky-900/70 to-slate-800 shrink-0" title={activeDialogue.name}>
+                                        <div className="absolute" style={{ left: -24, top: -4 }}>
+                                            <SpriteWalker
+                                                url={resolveEntityRpgSprite({ id: activeDialogue.id, name: activeDialogue.name, gender: activeDialogue.gender || 'female' } as any, region, nation).url}
+                                                dir="down"
+                                                walking={false}
+                                                size={96}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <MessageCircle size={14} className="text-cyan-400" />
