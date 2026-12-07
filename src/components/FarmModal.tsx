@@ -8,6 +8,7 @@ import { advanceGameTime } from '../services/gameTimeService';
 import { getConstructionRemainingTime } from '../services/baseConstructionService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { useActionCooldown } from '../hooks/useActionCooldown';
+import { buildHarvestScene, lootFromResultItems } from '../services/baseLifeStageScenes';
 
 interface Props {
     character: Character;
@@ -385,6 +386,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 type: 'success',
                 title: '자원 수확 완료',
                 message: `농장 주변에서 자원을 수확했습니다.`,
+                stage: buildHarvestScene(character, 'farm', assignees[0] || null, [`식량 +${foodYield}`, `목재 +${totalYield * 2}`, `약초 +${herbYield}`]),
                 items: [
                     { label: '소모 시간', after: minutesToAdvance >= 60 ? `+${Math.floor(minutesToAdvance / 60)}시간${minutesToAdvance % 60 > 0 ? ` ${minutesToAdvance % 60}분` : ''}` : `+${minutesToAdvance}분` },
                     { label: '식량', after: `+${foodYield}` },
@@ -581,6 +583,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 type: 'success',
                 title: '모든 작물 일괄 수확 완료',
                 message: `총 ${readyPlotIndices.length}개의 작물을 모두 수확했습니다.`,
+                stage: buildHarvestScene(character, 'farm', assignees[0] || null, lootFromResultItems(summaryItems)),
                 items: [
                     ...summaryItems,
                     { label: '농사 숙련도 EXP', after: `+${totalExpGain}` },
@@ -674,6 +677,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 type: 'success',
                 title: '모든 농장 일괄 수확 완료',
                 message: `기지 내 ${allFarms.length}개 농장에서 총 ${totalHarvestedPlots}개의 작물을 일괄 수확했습니다.`,
+                stage: buildHarvestScene(character, 'farm', assignees[0] || null, lootFromResultItems(summaryItems)),
                 items: [
                     ...summaryItems,
                     { label: '농사 숙련도 경험치', after: `+${totalExpGain}` },
@@ -742,6 +746,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 type: 'success',
                 title: '모든 농장 자원 일괄 수확 완료',
                 message: `총 ${unharvestedFarms.length}개 농장의 일일 자원을 모두 수확했습니다.`,
+                stage: buildHarvestScene(character, 'farm', assignees[0] || null, [`식량 +${totalFood}`, `목재 +${totalWood}`, `약초 +${totalHerbs}`]),
                 items: [
                     { label: '소모 시간', after: '+1시간 (60분)' },
                     { label: '식량', after: `+${totalFood}` },

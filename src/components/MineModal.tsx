@@ -7,6 +7,7 @@ import { calculateFinalStats, gainProfessionExp, MINER_RANK_CONFIGS } from '../u
 import { advanceGameTime } from '../services/gameTimeService';
 import { getConstructionRemainingTime } from '../services/baseConstructionService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildHarvestScene, lootFromResultItems } from '../services/baseLifeStageScenes';
 import { useActionCooldown } from '../hooks/useActionCooldown';
 
 interface Props {
@@ -237,7 +238,8 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                         { label: '시도 횟수', after: `${actualCount}회` },
                         { label: '상태', after: '전회 실패 (낙반 사고)', color: 'text-red-500' },
                         { label: '소모 시간', after: mineTimeMinutes >= 60 ? `+${Math.floor(mineTimeMinutes / 60)}시간${mineTimeMinutes % 60 > 0 ? ` ${mineTimeMinutes % 60}분` : ''}` : `+${mineTimeMinutes}분` }
-                    ]
+                    ],
+                    stage: buildHarvestScene(character, 'mine', assignees[0] || null, [], { allFailed: true, place: zone.name })
                 });
 
                 onUpdateCharacter(newChar, `[광산] ${zone.name}에서 ${actualCount}회 채굴 실패 (시간 +${mineTimeMinutes}분, 낙반 사고)`, timeRes.dailyReport);
@@ -354,7 +356,9 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                 message: actualCount > 1 
                     ? `${zone.name}에서 ${actualCount}회 채굴을 진행했습니다. (${successCount}회 성공${failureCount > 0 ? `, ${failureCount}회 낙반 사고` : ''})`
                     : `${zone.name}에서 채굴을 무사히 마쳤습니다.`,
-                items: items
+                items: items,
+                // 1회 채굴은 자주 하므로 여러 번 몰아서 캘 때만 장면을 보여 준다
+                stage: actualCount > 1 ? buildHarvestScene(character, 'mine', assignees[0] || null, lootFromResultItems(items), { failures: failureCount, place: zone.name }) : undefined
             });
 
             onUpdateCharacter(newChar, `[광산] ${zone.name}에서 ${actualCount}회 채굴 완료 (성공 ${successCount}회)`, timeRes.dailyReport);
@@ -541,7 +545,8 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                 type: totalSuccess > 0 ? 'success' : 'failure',
                 title: '모든 광산 일괄 채굴 완료',
                 message: `총 ${availableMines.length}개 광산에서 남은 채굴 횟수(${totalMinedTimes}회)를 모두 일괄 채굴했습니다.`,
-                items: resultItems
+                items: resultItems,
+                stage: buildHarvestScene(character, 'mine', assignees[0] || null, lootFromResultItems(resultItems), { allFailed: totalSuccess === 0, failures: totalFailure })
             });
         }, 1500);
     });

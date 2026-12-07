@@ -5,6 +5,7 @@ import { calculateFinalStats, gainProfessionExp, MINER_RANK_CONFIGS } from '../.
 import { advanceGameTime } from '../../services/gameTimeService';
 import { useActionCooldown } from '../../hooks/useActionCooldown';
 import ActionResultModal, { ResultData } from '../ActionResultModal';
+import { buildHarvestScene } from '../../services/baseLifeStageScenes';
 import {
     AlertTriangle,
     ArrowUpCircle,
@@ -296,7 +297,13 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                     { label: '철광석', after: `+${totalIron}` },
                     { label: '마석', after: `+${totalManaStone}` },
                     ...(totalManaCrystal > 0 ? [{ label: '마정석', after: `+${totalManaCrystal}` }] : [])
-                ]
+                ],
+                stage: buildHarvestScene(character, 'mine', assignees[0] || null, [
+                    `석재 +${totalStone}`,
+                    `철광석 +${totalIron}`,
+                    `마석 +${totalManaStone}`,
+                    ...(totalManaCrystal > 0 ? [`마정석 +${totalManaCrystal}`] : []),
+                ])
             });
             onUpdateCharacter(timeRes.updatedCharacter, `[모든 광산] ${totalTimes}회 일괄 채굴 완료`, timeRes.dailyReport);
         }, 900);
