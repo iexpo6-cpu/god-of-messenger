@@ -44,7 +44,7 @@ import {
 import type { GuidePath } from './types';
 import HeaderShortcuts, { ShortcutId } from './components/HeaderShortcuts';
 import { loadFeatureHotkeys, eventToHotkey } from './utils/featureHotkeys';
-import { bgmManager } from './services/bgmManager';
+import { bgmManager, SESSION_TITLE_TRACK } from './services/bgmManager';
 import { isDevToolsAllowed, checkDevPassword } from './utils/devAccess';
 import type { ResultData } from './components/ActionResultModal';
 import type { TrainingReportData } from './components/TrainingReportModal';
@@ -150,13 +150,6 @@ const App: React.FC = () => {
   useMonthlyWorldNews(character, view, setCharacter, setWorldNewsList);
   useConnectionNewsStage(messages, character, view);
 
-  useEffect(() => {
-    if (view === 'game' && sceneType === 'combat') {
-      bgmManager.pause();
-    } else {
-      bgmManager.play('title');
-    }
-  }, [view, sceneType]);
 
   // 단순 열림/닫힘 모달 상태 (hooks/app/useAppModals.ts)
   const {
@@ -247,6 +240,14 @@ const App: React.FC = () => {
   } = useAppModals();
   const [baseInitialSubModal, setBaseInitialSubModal] = useState<{ type: string; instanceId?: string } | undefined>(undefined);
   const [activeMapZone, setActiveMapZone] = useState<'city' | 'base'>('city');
+
+  // 배경 음악: 타이틀(접속마다 두 곡 번갈아) · 전투 · 기지 · 도시
+  useEffect(() => {
+    if (view !== 'game') bgmManager.play(SESSION_TITLE_TRACK);
+    else if (sceneType === 'combat') bgmManager.play('battle');
+    else if (isBaseModalOpen || (!isCityOpen && activeMapZone === 'base')) bgmManager.play('home');
+    else bgmManager.play('town');
+  }, [view, sceneType, isBaseModalOpen, isCityOpen, activeMapZone]);
 
   const [mapMode, setMapMode] = useState<'travel' | 'relocate'>('travel'); 
   const [cityInitialConfig, setCityInitialConfig] = useState<{ district?: any; openHuntMap?: boolean; initialBandId?: string; openInstantDungeonId?: string } | null>(null); 

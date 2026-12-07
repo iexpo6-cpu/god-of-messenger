@@ -1,4 +1,21 @@
-export type BgmTrackId = 'title';
+/**
+ * 배경 음악 (public/assets/audio/*.mp3)
+ * - title / title2: 타이틀·기본 화면 (접속할 때마다 번갈아)
+ * - town: 도시 · home: 기지 · battle: 전투
+ */
+export type BgmTrackId = 'title' | 'title2' | 'town' | 'home' | 'battle';
+
+const TITLE_TURN_KEY = 'bgm_title_turn';
+/** 이번 접속의 타이틀 곡: 지난번과 다른 곡으로 번갈아 고른다 */
+export const SESSION_TITLE_TRACK: BgmTrackId = (() => {
+  try {
+    const next = localStorage.getItem(TITLE_TURN_KEY) === 'title' ? 'title2' : 'title';
+    localStorage.setItem(TITLE_TURN_KEY, next);
+    return next;
+  } catch {
+    return 'title';
+  }
+})();
 
 const BGM_VOLUME_KEY = 'game_bgm_volume';
 export const BGM_VOLUME_CHANGED_EVENT = 'game_bgm_volume_changed';
@@ -38,6 +55,8 @@ class BgmManager {
   private audio: HTMLAudioElement | null = null;
   private currentTrack: BgmTrackId | null = null;
   private shouldPlay = false;
+  /** 전투 중 캐릭터 전용 테마곡이 나오는 동안은 잠시 멈춘다 */
+  private suppressed = false;
   private unlockBound = false;
   private initialized = false;
 
@@ -70,7 +89,7 @@ class BgmManager {
     this.unlockBound = true;
 
     const tryUnlock = () => {
-      if (!this.shouldPlay || !this.audio) return;
+      if (!this.shouldPlay || this.suppressed || !this.audio) return;
       if (this.audio.paused) {
         this.audio.play().then(() => {
           this.unbindAutoplayUnlock();
@@ -114,19 +133,32 @@ class BgmManager {
     }
 
     this.applyVolume(getStoredBgmVolume());
+    this.resume();
+  }
 
-    if (this.audio.paused) {
-      this.audio.play().catch(() => {
-        // 브라우저 자동재생 정책 차단 시 첫 클릭/키 입력에서 자동 재개
-        this.bindAutoplayUnlock();
-      });
-    }
+  private resume() {
+    if (!this.audio || !this.shouldPlay || this.suppressed || !this.audio.paused) return;
+    this.audio.play().catch(() => {
+      // 브라우저 자동재생 정책 차단 시 첫 클릭/키 입력에서 자동 재개
+      this.bindAutoplayUnlock();
+    });
   }
 
   public pause() {
     this.shouldPlay = false;
     if (this.audio && !this.audio.paused) {
       this.audio.pause();
+    }
+  }
+
+  /** 다른 음악(전투 중 캐릭터 테마곡)이 나오는 동안 멈췄다가, 끝나면 이어서 재생한다 */
+  public setSuppressed(on: boolean) {
+    if (this.suppressed === on) return;
+    this.suppressed = on;
+    if (on) {
+      if (this.audio && !this.audio.paused) this.audio.pause();
+    } else {
+      this.resume();
     }
   }
 }

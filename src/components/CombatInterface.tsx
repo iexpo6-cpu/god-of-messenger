@@ -23,6 +23,7 @@ import ReactMarkdown from 'react-markdown';
 import { SHINRYOKU_AFFINITY, STATUS_AILMENTS_LIST, STATUS_AILMENTS_DATA, WEAPON_TYPE_KOREAN, SHINRYOKU_UI_CONFIG, getDefaultSummonImageUrl } from '../constants';
 import { calculateFinalStats, calculateDamage, calculateStatusChance, calculateDerivedStats, calculateDebuffSuccessRate, getWeaponTypeFromItem, calculateBuffSuccessRate, generateLoot, generateDefaultVisualUrl, getEntityAllCombatSkills, getSkillCombatPower, checkSkillWeaponRequirement, formatCompactKorean } from '../utils';
 import * as CombatUtils from '../services/combatUtils';
+import { bgmManager } from '../services/bgmManager';
 import { chooseEnemySkill, isEnemyAoeSkill, adjustEnemyDamageForAoe, getEnemySkillProbability } from '../services/enemyCombatSkillService';
 
 import { checkSkillParticipantsMp, buildSkillActionCommand } from '../services/BondSkillService';
@@ -1076,6 +1077,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                 bgmAudioRef.current.src = '';
                 currentPlayingUrlRef.current = null;
             }
+            bgmManager.setSuppressed(false);
             setActiveTurnBgmName(null);
             return;
         }
@@ -1095,6 +1097,9 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
         // 볼륨 설정 가져오기 (기본값 50%)
         const savedVolume = parseFloat(localStorage.getItem('game_bgm_volume') || '50');
         const normalizedVolume = isNaN(savedVolume) ? 0.5 : Math.max(0, Math.min(1, savedVolume / 100));
+
+        // 캐릭터 테마곡이 나오는 동안은 전투 배경 음악을 잠시 멈춘다
+        bgmManager.setSuppressed(!!targetBgmUrl);
 
         if (targetBgmUrl) {
             if (!bgmAudioRef.current) {
@@ -1132,6 +1137,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                 bgmAudioRef.current = null;
                 currentPlayingUrlRef.current = null;
             }
+            bgmManager.setSuppressed(false);
             combatTurnManager.reset();
             clearCombatStatCache();
         };
