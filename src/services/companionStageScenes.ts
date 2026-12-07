@@ -289,25 +289,37 @@ export const buildCraftScene = (
 };
 
 // ───────────── 대련장 ─────────────
-export const buildSparringScene = (char: Character, a: any, b: any, winnerKey: 'a' | 'b' | 'draw', label = '대련'): EventSceneScript => {
-    const an = a?.name || '도전자';
+/** a에 'player'를 넘기면 플레이어가 직접 대련한다. partnerQuote가 있으면 b의 마지막 말로 쓴다 */
+export const buildSparringScene = (
+    char: Character,
+    a: any | 'player',
+    b: any,
+    winnerKey: 'a' | 'b' | 'draw',
+    label = '대련',
+    partnerQuote?: string
+): EventSceneScript => {
+    const aIsPlayer = a === 'player';
+    const aKey = aIsPlayer ? 'player' : 'a';
+    const an = aIsPlayer ? char.name : a?.name || '도전자';
     const bn = b?.name || '상대';
-    const w = winnerKey === 'b' ? 'b' : 'a';
-    const l = w === 'a' ? 'b' : 'a';
+    const w = winnerKey === 'b' ? 'b' : aKey;
+    const l = w === aKey ? 'b' : aKey;
     const lines: Line[] = [
         { speaker: 'narrator', text: `대련장 한가운데, ${an}과(와) ${bn}이(가) 마주 섰다.`, fx: 'cheer' },
-        { speaker: 'a', text: pick(['봐주지 않을 거야.', '오늘은 이긴다!', '진심으로 와.']) },
+        { speaker: aKey, text: pick(['봐주지 않을 거야.', '오늘은 이긴다!', '진심으로 와.']) },
         { speaker: 'b', text: pick(['그 말, 그대로 돌려주지.', '덤벼!', '후회하게 해 주마.']) },
         { speaker: 'narrator', text: '챙! 챙! 쉴 새 없는 공방이 이어진다.', fx: 'sparks' },
     ];
     if (winnerKey === 'draw') {
         lines.push({ speaker: 'narrator', text: '두 사람 모두 동시에 무릎을 꿇었다. 무승부!' });
-        lines.push({ speaker: 'a', text: '하아… 하아… 제법인데.' });
-        lines.push({ speaker: 'b', text: '너도. 다음엔 결판내자.' });
+        lines.push({ speaker: aKey, text: '하아… 하아… 제법인데.' });
+        lines.push({ speaker: 'b', text: partnerQuote || '너도. 다음엔 결판내자.' });
     } else {
-        lines.push({ speaker: 'narrator', text: `마지막 일격! ${w === 'a' ? an : bn}의 승리!`, fx: 'success' });
+        lines.push({ speaker: 'narrator', text: `마지막 일격! ${w === 'b' ? bn : an}의 승리!`, fx: 'success' });
         lines.push({ speaker: w, text: pick(['좋은 승부였어.', '아직 멀었네!', '휴… 위험했다.']) });
         lines.push({ speaker: l, text: pick(['큭… 다음엔 안 져.', '인정. 많이 늘었네.', '한 판 더 해!']) });
+        if (partnerQuote) lines.push({ speaker: 'b', text: partnerQuote });
     }
-    return script('sparring', '🤺', `${label} — ${an} vs ${bn}`, [person('a', a, an), person('b', b, bn)], lines);
+    const actors = [...(aIsPlayer ? [] : [person('a', a, an)]), person('b', b, bn)];
+    return script('sparring', '🤺', `${label} — ${an} vs ${bn}`, actors, lines);
 };

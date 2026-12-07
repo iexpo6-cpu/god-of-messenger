@@ -64,6 +64,7 @@ export const getCrystalKey = (rarity: ItemRarity): keyof BaseResources => {
     }
 };
 
+import { buildCraftScene } from '../services/companionStageScenes';
 import { getItemImage as getRpgItemImage } from '../services/rpgIconService';
 
 export const getItemImage = (item: Item) => getRpgItemImage(item);
@@ -704,7 +705,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                       { label: '제작자', after: assignee?.name || '대장장이' },
                       ...options.map((opt, i) => ({ label: `옵션 ${i+1}`, after: opt })),
                       ...(expResult.leveledUp ? [{ label: '숙련도 상승!', after: `Lv.${expResult.oldLevel} -> Lv.${expResult.newLevel}`, color: 'text-yellow-400' }] : [])
-                  ]
+                  ],
+                  stage: isGreatSuccess ? buildCraftScene(character, assignee || null, 'workshop', 'great', newItem.name) : null,
               }
           });
           onUpdateCharacter(newChar, `[시스템] ${assignee?.name} 대장장이가 장비 제작에 성공했습니다: ${newItem.name}`);
@@ -715,7 +717,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                   type: 'failure',
                   title: '장비 제작 실패...',
                   message: '제작에 실패하여 자원만 소모되었습니다.',
-                  items: [{ label: '소요 시간', after: `${craftingTime}일` }]
+                  items: [{ label: '소요 시간', after: `${craftingTime}일` }],
+                  stage: buildCraftScene(character, assignee || null, 'workshop', 'fail', `${selectedRarity} 장비`),
               }
           });
           onUpdateCharacter(newChar, `[시스템] ${assignee?.name} 대장장이가 장비 제작에 실패했습니다. 자원만 소모되었습니다. (소요시간: ${craftingTime}일)`);
