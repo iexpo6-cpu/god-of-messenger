@@ -5,6 +5,7 @@
 import React from 'react';
 import { Character, Companion, ClassTier, ItemRarity } from '../../types';
 import { MAX_PARTY_SIZE } from '../../constants';
+import { buildGiftScene, isMonsterCompanion } from '../../services/companionStageScenes';
 import { calculateInventorySize, checkWeaponMasteryEquipRequirement } from '../../utils';
 
 interface Params {
@@ -282,7 +283,9 @@ export const useCompanionHandlers = ({
           type: 'success', 
           title: '선물 성공!', 
           message: `${comp.name}: "세상에, 제게 ${removedCount > 1 ? `${removedCount}개나 ` : ''}주시는 건가요? 정말 감사합니다!"`, 
-          items: [{ label: '선물', after: `${item.name} x${removedCount}` }, { label: '호감도', after: `+${totalGain}` }] 
+          items: [{ label: '선물', after: `${item.name} x${removedCount}` }, { label: '호감도', after: `+${totalGain}` }],
+          // 받는 동료가 관계(형·누나·선후배 등)에 맞는 말투로 반응하는 장면 — 몬스터 동료는 제외
+          stage: isMonsterCompanion(comp) ? null : buildGiftScene(updatedChar, comp, item.name, totalGain >= 20),
       });
   };
 

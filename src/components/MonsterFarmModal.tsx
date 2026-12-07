@@ -10,6 +10,7 @@ import { generateMonsterEvolution, generateMonsterSkills } from '../services/gem
 import { recruitMonster } from '../services/monsterManager';
 import { advanceGameTime } from '../services/gameTimeService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildHatchScene } from '../services/companionStageScenes';
 import MonsterEvolutionModal from './MonsterEvolutionModal';
 import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE } from '../constants';
 import { getMonsterInfo } from '../monsterfield';
@@ -1111,7 +1112,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
           if (breedingLog) logMsg += `\n[시스템] ${breedingLog}`;
 
           onUpdateCharacter(newChar, logMsg);
-          setResultData({ type: 'success', title: '부화 성공!', message: `알을 깨고 ${hatched.name}이(가) 태어났습니다!`, items: [{ label: '등급', after: hatched.rank }] });
+          setResultData({ type: 'success', title: '부화 성공!', message: `알을 깨고 ${hatched.name}이(가) 태어났습니다!`, items: [{ label: '등급', after: hatched.rank }], stage: buildHatchScene(character, hatched, activeBreeders?.[0] || null) });
       } else {
           let rank: any = 'C';
           if (egg.name.includes('SSS등급')) rank = 'SSS';
@@ -1132,7 +1133,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
           if (breedingLog) logMsg += `\n[시스템] ${breedingLog}`;
 
           onUpdateCharacter(newChar, logMsg);
-          setResultData({ type: 'success', title: '부화 성공!', message: `알을 깨고 ${hatched.name}이(가) 태어났습니다!`, items: [{ label: '등급', after: hatched.rank }] });
+          setResultData({ type: 'success', title: '부화 성공!', message: `알을 깨고 ${hatched.name}이(가) 태어났습니다!`, items: [{ label: '등급', after: hatched.rank }], stage: buildHatchScene(character, hatched, activeBreeders?.[0] || null) });
       }
   };
 

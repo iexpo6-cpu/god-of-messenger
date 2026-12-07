@@ -7,6 +7,7 @@ import { WEAPON_TYPE_KOREAN, MAX_PARTY_SIZE, WORLD_GEOGRAPHY, SCHOOL_CONFIG } fr
 import { chatWithStudent } from '../services/geminiService';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildGiftScene } from '../services/companionStageScenes';
 import TournamentModal from './TournamentModal';
 import ClubModal from './ClubModal';
 import LectureModal from './LectureModal';
@@ -870,7 +871,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     ...(target.isRival ? [{ label: '라이벌 긴장 완화', after: `-${tensionLoss}` }] : []),
                     { label: '비용 지출', after: `-${cost} Gold` },
                     { label: '소요 시간', after: '즉시 완료 (시간 소모 없음)' }
-                ]
+                ],
+                stage: buildGiftScene(character, target, '고급 간식 꾸러미', true),
             });
             setShowSocialModal(false);
             if (viewingStudent?.id === target.id) {
