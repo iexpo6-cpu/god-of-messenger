@@ -5,6 +5,7 @@ import { X, Gavel, Coins, Zap, Package, TrendingDown, TrendingUp, AlertTriangle,
 import { calculateVassalResources, VASSAL_DURATION_YEARS } from '../vassalsystem';
 import { getYear } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildVassalScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -69,7 +70,8 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
             type: 'success',
             title: '납세 완료',
             message: '조공을 바쳐 종주국의 진노를 피했습니다.',
-            items: [{ label: '납부 골드', after: totalTaxGold.toLocaleString() + ' G' }]
+            items: [{ label: '납부 골드', after: totalTaxGold.toLocaleString() + ' G' }],
+            stage: buildVassalScene(character, 'tax', targetNation, `${totalTaxGold.toLocaleString()}G`),
         });
     };
 
@@ -96,7 +98,8 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
                 { label: '획득 골드', after: `+${exploit.gold.toLocaleString()} G` },
                 { label: '획득 마정석', after: `+${exploit.manaCrystal}` },
                 { label: '획득 철광석', after: `+${exploit.iron}` }
-            ]
+            ],
+            stage: buildVassalScene(character, 'exploit', targetNation, `${exploit.gold.toLocaleString()}G · 마정석 ${exploit.manaCrystal} · 철광석 ${exploit.iron}`),
         });
     };
 

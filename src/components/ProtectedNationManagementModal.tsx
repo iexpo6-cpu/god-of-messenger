@@ -2,6 +2,7 @@ import React, { useState } from 'react';
     import { Character, Companion, DivineDiplomacyStatus, DivineRelation, JobType, DispatchMission } from '../types';
     import { X, ShieldCheck, UserCheck, Heart, Coins, Zap, Loader2, Sparkles, ChevronRight, Clock, AlertTriangle, UserPlus, Shield, Target, TrendingUp, Handshake } from 'lucide-react';
     import ActionResultModal, { ResultData } from './ActionResultModal';
+    import { buildAllegianceScene } from '../services/lifeMomentStageScenes';
     import { getYear } from '../utils';
     
     interface Props {
@@ -89,7 +90,8 @@ import React, { useState } from 'react';
                     type: 'success',
                     title: '수호기사 파견 완료',
                     message: `${knight.name} 대원이 ${targetNation}의 평화를 지키기 위해 떠났습니다.`,
-                    items: [{ label: '파견 대원', after: knight.name }, { label: '상태', after: '파견 중' }]
+                    items: [{ label: '파견 대원', after: knight.name }, { label: '상태', after: '파견 중' }],
+                    stage: buildAllegianceScene(character, 'knight_depart', { knight, nation: targetNation }),
                 });
                 setIsProcessing(false);
                 setShowKnightSelector(false);
@@ -135,7 +137,8 @@ import React, { useState } from 'react';
                     type: 'info',
                     title: '복귀 완료',
                     message: `${knightName} 대원이 성전으로 복귀했습니다.`,
-                    items: [{ label: '대상', after: knightName }, { label: '상태', after: '대기 중' }]
+                    items: [{ label: '대상', after: knightName }, { label: '상태', after: '대기 중' }],
+                    stage: buildAllegianceScene(character, 'knight_return', { knight: dispatchedKnight || { name: knightName, id: knightId }, nation: targetNation }),
                 });
                 setIsProcessing(false);
             }, 1000);

@@ -7,6 +7,7 @@ import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE, MERCENARY_RANK_SCORE } from '../c
 import { generateCompanionStats, generateLevelByRank, getTierByLevel, generateName, getYear, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
 import { MERCENARY_RANK_THRESHOLD } from '../mercenaryRankUp';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildAllegianceScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -237,7 +238,8 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 { label: '소속', after: group.name },
                 { label: '인연 등록', after: captainName },
                 { label: '인연 등록', after: viceName }
-            ]
+            ],
+            stage: buildAllegianceScene(character, 'faction_join', { faction: group.name, captain: captainBond, vice: viceCaptainBond }),
         });
     };
 

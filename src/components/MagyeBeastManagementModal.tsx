@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Character, CapturedMonster, DominionData, Stats, ItemRarity } from '../types';
 import { X, Skull, Zap, Flame, Shield, Sword, Heart, Activity, Ghost, UserPlus,LogOut, Target,ShieldCheck, RefreshCw, AlertTriangle, CheckCircle, Info, Loader2, Package, TrendingUp } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildMagyeRuleScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -58,7 +59,8 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                 type: 'success',
                 title: '마수 임명 완료',
                 message: `${monster.name}이(가) 지배지의 어둠을 지키는 수호자가 되었습니다.`,
-                items: [{ label: '대상', after: monster.name }, { label: '등급', after: monster.rank }]
+                items: [{ label: '대상', after: monster.name }, { label: '등급', after: monster.rank }],
+                stage: buildMagyeRuleScene(character, 'guardian', city, { monsterName: monster.name }),
             });
             setIsProcessing(false);
             setShowRegistration(false);

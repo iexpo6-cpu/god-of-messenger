@@ -12,6 +12,13 @@ export const playGlobalStage = (s: EventSceneScript | null | undefined) => {
     listeners.forEach(fn => fn(s));
 };
 
+/** 자체 장면이 따로 있는 합류(예: 성전 포로 노예화)는 명단 감시의 '새 동료 합류' 장면을 건너뛴다 */
+const skipJoinIds = new Set<string>();
+export const skipJoinSceneFor = (id: string | undefined) => {
+    if (id) skipJoinIds.add(id);
+};
+export const consumeSkipJoinScene = (id: string): boolean => skipJoinIds.delete(id);
+
 export const subscribeGlobalStage = (fn: Listener) => {
     listeners.add(fn);
     return () => {

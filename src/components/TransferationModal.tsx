@@ -5,6 +5,7 @@ import { X, RefreshCw, Users, Package, Zap, CheckCircle, AlertTriangle, Info, Sh
 import { SHINRYOKU_TYPES_LIST, SHINRYOKU_UI_CONFIG } from '../constants';
 import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineBondScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -109,7 +110,11 @@ const TransferationModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 items: [
                     { label: '변경된 계통', after: targetType },
                     { label: '소모 재료', after: `${requiredItemName} x${requiredCount}` }
-                ]
+                ],
+                stage: buildDivineBondScene(character, 'transfer', {
+                    target: selectedTargetId === 'player' ? null : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === selectedTargetId) || null,
+                    element: targetType,
+                }),
             });
             setIsProcessing(false);
         }, 2000);

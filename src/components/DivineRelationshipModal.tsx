@@ -4,6 +4,7 @@ import { Character, Enemy } from '../types';
 import { X, Crown, Flame, Sparkles, UserCheck, Landmark, Sun, Moon, Droplets, Snowflake, Wind, Mountain, Ghost, Hammer, Leaf, Activity, Sword, CloudSun, Info, Gavel, Smile, Ghost as GhostIcon } from 'lucide-react';
 import { TEMPLE_MESSENGER_MAP, SHINRYOKU_TYPES_LIST, INFAMY_CONFIG } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineBondScene } from '../services/lifeMomentStageScenes';
 import DivineWarModal from './DivineWarModal';
 
 interface Props {
@@ -117,7 +118,8 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                 items: [
                     { label: '악명도', before: prevInfamy, after: nextChar.infamy },
                     { label: '소모 신앙심', after: `-${faithCost}` }
-                ]
+                ],
+                stage: buildDivineBondScene(character, 'repent', { amount: prevInfamy - (nextChar.infamy || 0) }),
             });
             setIsProcessing(false);
             setRepentAmount(0);

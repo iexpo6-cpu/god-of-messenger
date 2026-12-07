@@ -33,6 +33,7 @@ import { isCompanionEligibleForSwitch, switchPlayerAndCompanion } from '../servi
 import { CombatEstimateModal } from './CombatEstimateModal';
 import { getCleanseAilments, getBuffEffectSummaries } from './combat/SkillSelector';
 import { canStartRomance } from '../services/romanceEthicsService';
+import { buildCompanionBondScene } from '../services/lifeMomentStageScenes';
 
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
 
@@ -480,7 +481,8 @@ const handleRenameSubmit = () => {
             type: 'success',
             title: '개명 성공!',
             message: `${oldName}은(는) 이제부터 '${newName}'(이)라는 이름으로 불리길 원합니다.`,
-            items: [{ label: '이전 이름', before: oldName, after: newName }]
+            items: [{ label: '이전 이름', before: oldName, after: newName }],
+            stage: buildCompanionBondScene(character, 'rename', companion, { oldName, newName }),
         });
     } else {
         setResultData({
@@ -1284,7 +1286,8 @@ const handleRenameSubmit = () => {
               type: 'success',
               title: '설득 성공!',
               message: `${companion.name}: ${aiReply}`,
-              items: [{ label: '직업', before: oldJob, after: persuadeJobTarget }]
+              items: [{ label: '직업', before: oldJob, after: persuadeJobTarget }],
+              stage: buildCompanionBondScene(character, 'persuade', companion, { job: persuadeJobTarget, reply: aiReply }),
           });
       } else {
           const cooldownDate = addDays(character.currentDate || "2000-01-01", 7);

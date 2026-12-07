@@ -11,6 +11,8 @@ import { handleDungeonDefeatRecovery } from '../services/dungeonDefeatService';
 import { getMonsterInfo } from '../monsterfield';
 import { RescueGratitudeModal, RescuedPersonInfo } from './RescueGratitudeModal';
 import { createRescuedPersonData } from '../services/rescuePersonService';
+import { playGlobalStage } from '../services/globalStage';
+import { buildDungeonTreasureScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     isOpen: boolean;
@@ -566,6 +568,7 @@ const InstantDungeonModal: React.FC<Props> = ({
         });
 
         onUpdateCharacter(newChar, `[던전 보물] '${node.name}'에서 보물 상자를 열어 ${goldGain.toLocaleString()} 골드 및 마정석 ${manaStoneGain}개를 획득했습니다.`);
+        playGlobalStage(buildDungeonTreasureScene(character, node.name, `${goldGain.toLocaleString()} 골드 · 마정석 ${manaStoneGain}개`));
     };
 
     const handleEventOption = (node: DungeonBranchNode, optionKey: 'A' | 'B') => {

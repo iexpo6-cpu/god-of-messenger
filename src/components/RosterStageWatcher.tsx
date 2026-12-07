@@ -11,7 +11,7 @@ import { Character } from '../types';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 import { buildDepartureScene, buildRecruitScene, isChildCompanion, isMonsterCompanion } from '../services/companionStageScenes';
 import EventSceneStage from './EventSceneStage';
-import { subscribeGlobalStage } from '../services/globalStage';
+import { consumeSkipJoinScene, subscribeGlobalStage } from '../services/globalStage';
 import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
 import { FACILITIES_INFO } from '../constants';
 import { buildCompanionDeathScene } from '../services/lifeMomentStageScenes';
@@ -76,6 +76,7 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
 
         joined.forEach(c => {
             if (isMonsterCompanion(c) || isChildCompanion(c) || c.isTemporary) return;
+            if (consumeSkipJoinScene(c.id)) return;
             const wasPast = social.some((s: any) => s.id === c.id && s.isPastConnection);
             // 반겨 줄 기존 동료: 가장 친한 현역 동료
             const greeter =

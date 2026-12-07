@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Character, Companion, DominionData, Stats, JobType, Item, ItemRarity, CapturedMonster } from '../types';
 import { X, Skull, Flame, TowerControl, ShieldAlert, Zap, TrendingUp,Info,Coins, Sparkles,ChevronRight,CheckCircle, Hammer, Ghost, AlertTriangle, Gavel, Users, UserMinus, ShieldCheck, Gem, Package, Heart, RefreshCw, Loader2, Crown, ScrollText, Utensils, Mountain, Leaf, Sword } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildMagyeRuleScene } from '../services/lifeMomentStageScenes';
 import { calculateFinalStats } from '../utils';
 import { MAGYE_DOMINION_MAP } from '../constants';
 import MagyePersonnelModal from './MagyePersonnelModal';
@@ -181,7 +182,8 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     { label: '획득 마정석', after: `+${crystalGain}` },
                     { label: '마력의 정수', after: essenceGain > 0 ? '+1' : '실패' },
                     { label: '공포도 하락', after: `-${fearLoss} (감독관 리스크)` }
-                ]
+                ],
+                stage: buildMagyeRuleScene(character, 'extract', city, { gain: `마정석 +${crystalGain}${essenceGain > 0 ? ' · 마력의 정수 +1' : ''}` }),
             });
             setIsProcessing(false);
         }, 1200);
@@ -251,7 +253,8 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 type: 'levelup',
                 title: '칙령 집행 성공',
                 message: `지배자의 엄중한 명령이 ${city} 전체에 퍼졌습니다.\n현재 지배자의 서열(${activeDominator?.job})에 따른 보상이 지급되었습니다.`,
-                items: resultItems
+                items: resultItems,
+                stage: buildMagyeRuleScene(character, 'decree', city, { decreeLabel: decree.label }),
             });
             setIsProcessing(false);
         }, 1500);
@@ -392,7 +395,8 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     { label: '소모 마정석', after: `-${crystalCost}` },
                     { label: '소모 종말의 파편', after: `-${fragmentCost}` },
                     { label: '타락도 상승', after: '+30' }
-                ]
+                ],
+                stage: buildMagyeRuleScene(character, 'transform', city, { comp, monsterName: newMonster.name }),
             });
 
             setIsProcessing(false);

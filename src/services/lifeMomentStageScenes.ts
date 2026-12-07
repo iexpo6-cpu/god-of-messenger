@@ -473,6 +473,187 @@ export const buildConnectionNewsScene = (char: Character, news: string[]): Event
     return script('connection_news', bearer.name === '떠돌이 음유시인' ? '🎶' : '📜', '옛 인연의 소식', [b], lines, { ambientFx: sad && !happy ? 'shadow' : undefined });
 };
 
+// ───────────── 성전 정복 후 처분 · 속국 ─────────────
+export const buildConquestScene = (
+    char: Character,
+    kind: 'plunder' | 'enslave' | 'mercy',
+    temple: string,
+    opts: { captive?: any; isMagye?: boolean; loot?: string } = {}
+): EventSceneScript => {
+    const lines: Line[] = [{ speaker: 'narrator', text: `함락된 ${temple}의 성전. 부서진 성상 사이로 연기가 피어오른다.`, fx: 'shadow' }];
+    if (kind === 'plunder') {
+        lines.push({ speaker: 'narrator', text: '보물고의 문이 부서지고, 금화와 마정석이 수레에 실려 나간다.', fx: 'sparks' });
+        lines.push({ speaker: 'player', text: pick(['전부 챙겨. 하나도 남기지 마.', '패자에게 남길 건 없다.']) });
+        lines.push({ speaker: 'narrator', text: `약탈 — ${opts.loot || ''}. 세간의 평판이 바닥으로 떨어진다. (악명 +100)`, fx: 'fail' });
+        return script('conquest_plunder', '💰', `성전 약탈 — ${temple}`, [], lines, { ambientFx: 'shadow' });
+    }
+    if (kind === 'enslave') {
+        const c = person('c', opts.captive, '포로');
+        lines.push({ speaker: 'narrator', text: `쇠사슬에 묶인 ${c.name}이(가) 끌려 나와 무릎 꿇린다.` });
+        lines.push({ speaker: 'c', text: pick(['…원하는 대로 하십시오. 저항하지 않겠습니다.', '…신이시여, 어찌하여…']) });
+        lines.push({ speaker: 'player', text: '오늘부터 넌 내 사람이다.' });
+        lines.push({ speaker: 'narrator', text: `${c.name}이(가) 강제로 복속되었다. (악명 +100)`, fx: 'fail' });
+        return script('conquest_enslave', '⛓️', `노예화 — ${c.name}`, [c], lines, { ambientFx: 'shadow' });
+    }
+    lines.push({ speaker: 'narrator', text: '떨고 있던 백성들 앞에서, 당신은 검을 거두어 칼집에 꽂는다.' });
+    lines.push({ speaker: 'player', text: opts.isMagye ? '…가라. 오늘만은 놓아주지.' : '모두 집으로 돌아가시오. 더 이상 피는 흘리지 않겠소.' });
+    lines.push({ speaker: 'narrator', text: opts.isMagye ? '공포의 대명사가 베푼 뜻밖의 자비에, 백성들이 숨죽여 흐느낀다.' : '백성들이 무릎 꿇고 사자의 자비에 감사 기도를 올린다.', fx: 'holy' });
+    return script('conquest_mercy', '🕊️', opts.isMagye ? '지배자의 관용' : '관용의 사자', [], lines, { ambientFx: 'holy' });
+};
+
+export const buildVassalScene = (char: Character, kind: 'tax' | 'exploit', nation: string, amount: string): EventSceneScript => {
+    if (kind === 'tax') {
+        const envoy = extra('e', `${nation} 징세관`, 'male');
+        return script('vassal_tax', '🪙', `종주국 납세 — ${nation}`, [envoy], [
+            { speaker: 'narrator', text: `${nation}의 징세관이 장부를 펼친 채 거만하게 서 있다.` },
+            { speaker: 'e', text: '올해 몫이 전부 맞는군. 종주국께서도 만족하실 것이오.' },
+            { speaker: 'player', text: pick(['…언젠가 이 장부, 거꾸로 쓰게 해 주지.', '이걸로 올해는 끝이오.']) },
+            { speaker: 'narrator', text: `세금 납부 — ${amount}`, fx: 'success' },
+        ]);
+    }
+    const envoy = extra('e', `${nation} 사절`, 'male');
+    return script('vassal_exploit', '📦', `속국 수탈 — ${nation}`, [envoy], [
+        { speaker: 'narrator', text: `${nation}의 사절이 고개를 조아린 채 창고 열쇠를 내민다.`, fx: 'shadow' },
+        { speaker: 'e', text: '…올해 거둔 물자입니다. 부디 노여움을 거두어 주십시오.' },
+        { speaker: 'player', text: pick(['부족하면 내년엔 더 가져가겠다.', '현명한 선택이다.']) },
+        { speaker: 'narrator', text: `수탈 — ${amount}`, fx: 'success' },
+    ]);
+};
+
+// ───────────── 마계 통치 ─────────────
+export const buildMagyeRuleScene = (
+    char: Character,
+    kind: 'extract' | 'decree' | 'transform' | 'guardian',
+    city: string,
+    opts: { decreeLabel?: string; comp?: any; monsterName?: string; gain?: string } = {}
+): EventSceneScript => {
+    if (kind === 'extract') {
+        return script('magye_extract', '⚗️', `죄악 정제 — ${city}`, [], [
+            { speaker: 'narrator', text: `${city}의 정제소. 거대한 솥 안에서 검붉은 안개가 소용돌이친다.`, fx: 'shadow' },
+            { speaker: 'narrator', text: '주민들의 절망과 타락이 한 방울씩 응결되어 결정으로 떨어진다.', fx: 'sparks' },
+            { speaker: 'player', text: pick(['좋아, 질이 괜찮군.', '절망만큼 값진 연료는 없지.']) },
+            { speaker: 'narrator', text: `정제 완료 — ${opts.gain || ''}`, fx: 'success' },
+        ], { ambientFx: 'shadow' });
+    }
+    if (kind === 'decree') {
+        const herald = extra('h', '칙령 낭독관', 'male');
+        return script('magye_decree', '📜', `칙령 — ${opts.decreeLabel || ''}`, [herald], [
+            { speaker: 'narrator', text: `${city} 광장. 북소리와 함께 해골 깃발이 일제히 올라간다.`, fx: 'march' },
+            { speaker: 'h', text: `지배자의 이름으로 고한다! 오늘부터 '${opts.decreeLabel || ''}'을(를) 시행한다!` },
+            { speaker: 'narrator', text: '군중 사이로 비명 같은 침묵이 번진다. 누구도 고개를 들지 못한다.', fx: 'shadow' },
+            { speaker: 'player', text: pick(['두려워하라. 그것이 질서다.', '거역하는 자는 없겠지.']) },
+            { speaker: 'narrator', text: '칙령 집행 완료.', fx: 'success' },
+        ], { ambientFx: 'shadow' });
+    }
+    if (kind === 'transform') {
+        const c = person('c', opts.comp, '대원');
+        return script('magye_transform', '🧬', `마물 개조 — ${c.name}`, [c], [
+            { speaker: 'narrator', text: '심연의 제단. 종말의 파편이 붉게 빛나며 의식진이 깨어난다.', fx: 'shadow' },
+            { speaker: 'c', text: pick(['…이것이 당신의 뜻이라면.', '크윽… 몸이… 뒤틀린다…!']), fx: 'transform' },
+            { speaker: 'narrator', text: `비명이 포효로 바뀐다. ${c.name}은(는) 더 이상 인간이 아니다.`, fx: 'fail' },
+            { speaker: 'narrator', text: `[${opts.monsterName || '개조된 마물'}] 탄생 — 사육소로 보내졌다.` },
+        ], { ambientFx: 'shadow' });
+    }
+    return script('magye_guardian', '🐉', `수호 마수 임명 — ${opts.monsterName || ''}`, [], [
+        { speaker: 'narrator', text: `${city}의 성문 위로 거대한 그림자가 내려앉는다.`, fx: 'shadow' },
+        { speaker: 'player', text: `오늘부터 이 땅의 어둠은 네가 지킨다, ${opts.monsterName || ''}.` },
+        { speaker: 'narrator', text: '마수가 하늘을 향해 포효한다. 도시 전체가 그 울음에 떤다.', fx: 'success' },
+    ], { ambientFx: 'shadow' });
+};
+
+// ───────────── 신과의 관계 ─────────────
+export const buildDivineBondScene = (
+    char: Character,
+    kind: 'repent' | 'divine_enhance' | 'transfer',
+    opts: { target?: any | null; itemName?: string; level?: number; element?: string; amount?: number } = {}
+): EventSceneScript => {
+    if (kind === 'repent') {
+        return script('divine_repent', '🙏', '죄 사함', [], [
+            { speaker: 'narrator', text: '텅 빈 예배당. 무릎 꿇은 당신의 그림자 위로 스테인드글라스의 빛이 떨어진다.' },
+            { speaker: 'player', text: pick(['…지은 죄를 모두 내려놓겠습니다.', '용서받을 수 있을까요… 이런 저도.']) },
+            { speaker: 'narrator', text: '머리 위로 따스한 빛이 내려와 어깨를 감싼다. 무거웠던 무언가가 씻겨 나간다.', fx: 'holy' },
+            { speaker: 'narrator', text: `악명 -${opts.amount ?? ''}`, fx: 'success' },
+        ], { ambientFx: 'holy' });
+    }
+    if (kind === 'divine_enhance') {
+        return script('divine_enhance', '🔱', `신성 강화 — ${opts.itemName || ''}`, [], [
+            { speaker: 'narrator', text: `성수 위에 놓인 [${opts.itemName || ''}] 위로 신의 숨결이 내려앉는다.`, fx: 'holy' },
+            { speaker: 'narrator', text: '장비가 낮게 울리며 신력과 공명하기 시작한다.', fx: 'transform' },
+            { speaker: 'narrator', text: `신성 레벨 ${opts.level ?? ''} 달성!`, fx: 'success' },
+        ], { ambientFx: 'holy' });
+    }
+    const s = subject(char, opts.target ?? null);
+    return script('divine_transfer', '🌀', `신력 재편 — ${s.name}`, s.actors, [
+        { speaker: 'narrator', text: `${s.name}의 몸을 감싼 마력 회로가 하나씩 풀려 나간다.`, fx: 'transform' },
+        { speaker: s.speaker, text: pick(['…전혀 다른 힘이 흘러들어 와.', '이게… 새로운 나?']) },
+        { speaker: 'narrator', text: `신력 계통이 [${opts.element || ''}](으)로 재편되었다. 지난 전직 기록은 사라졌다.`, fx: 'success' },
+    ], { ambientFx: 'holy' });
+};
+
+// ───────────── 수호기사 파견 · 세력 가입 ─────────────
+export const buildAllegianceScene = (
+    char: Character,
+    kind: 'knight_depart' | 'knight_return' | 'faction_join',
+    opts: { knight?: any; nation?: string; faction?: string; captain?: any; vice?: any } = {}
+): EventSceneScript => {
+    if (kind === 'faction_join') {
+        const cap = person('c', opts.captain, '단장');
+        const vice = opts.vice ? person('v', opts.vice, '부단장') : null;
+        return script('faction_join', '🛡️', `세력 가입 — ${opts.faction || ''}`, vice ? [cap, vice] : [cap], [
+            { speaker: 'narrator', text: `'${opts.faction || ''}'의 본부. 단원들이 술잔을 든 채 새 얼굴을 훑어본다.` },
+            { speaker: 'c', text: pick(['어서 와라. 오늘부터 우린 한솥밥이다.', '등은 우리가 맡지. 대신 배신은 용서 없다.']) },
+            ...(vice ? [{ speaker: 'v', text: pick(['문장 받아. 잃어버리면 곤란해.', '환영한다, 신입!']) }] : []),
+            { speaker: 'narrator', text: '세력의 문장이 가슴에 달린다.', fx: 'cheer' },
+        ]);
+    }
+    const k = person('k', opts.knight, '수호기사');
+    if (kind === 'knight_depart') {
+        return script('knight_depart', '🛡️', `수호기사 파견 — ${opts.nation || ''}`, [k], [
+            { speaker: 'narrator', text: '성전 앞 계단. 은빛 갑옷의 기사가 한쪽 무릎을 꿇는다.', fx: 'holy' },
+            { speaker: 'player', text: `${opts.nation || '그 나라'}의 평화를 너에게 맡긴다.` },
+            { speaker: 'k', text: pick(['검과 이름을 걸고, 반드시 지켜 내겠습니다.', '성전의 빛이 닿지 않는 곳까지, 제가 가겠습니다.']) },
+            { speaker: 'narrator', text: `${k.name}이(가) 말에 올라 먼 길을 떠난다.`, fx: 'march' },
+        ]);
+    }
+    return script('knight_return', '🏰', `수호기사 귀환 — ${k.name}`, [k], [
+        { speaker: 'narrator', text: '흙먼지 묻은 망토를 휘날리며 기사가 성전으로 돌아온다.', fx: 'march' },
+        { speaker: 'k', text: pick([`${opts.nation || ''}에서의 임무를 마치고 돌아왔습니다.`, '부르심을 받고 곧장 달려왔습니다.']) },
+        { speaker: 'player', text: pick(['수고 많았다. 푹 쉬어라.', '돌아와 줘서 다행이야.']) },
+    ]);
+};
+
+// ───────────── 던전 비밀 보물 ─────────────
+export const buildDungeonTreasureScene = (char: Character, place: string, loot: string): EventSceneScript =>
+    script('dungeon_treasure', '🗝️', `비밀 보물 — ${place}`, [], [
+        { speaker: 'narrator', text: `${place}, 무너진 벽 뒤로 숨겨진 방이 드러난다. 먼지 쌓인 궤짝 하나.` },
+        { speaker: 'narrator', text: '덜컥— 자물쇠가 풀리자 황금빛이 쏟아져 나온다!', fx: 'sparks' },
+        { speaker: 'player', text: pick(['찾았다…!', '이런 데 숨겨 두다니.']) },
+        { speaker: 'narrator', text: `획득 — ${loot}`, fx: 'success' },
+    ]);
+
+// ───────────── 동료 설득 · 개명 ─────────────
+export const buildCompanionBondScene = (
+    char: Character,
+    kind: 'rename' | 'persuade',
+    comp: any,
+    opts: { oldName?: string; newName?: string; job?: string; reply?: string } = {}
+): EventSceneScript => {
+    if (kind === 'rename') {
+        const c = person('c', { ...comp, name: opts.newName || comp?.name }, opts.newName);
+        return script('companion_rename', '✍️', `새 이름 — ${opts.newName || ''}`, [c], [
+            { speaker: 'narrator', text: `${opts.oldName || ''}이(가) 새 이름이 적힌 종이를 한참 들여다본다.` },
+            { speaker: 'player', text: `오늘부터 넌 '${opts.newName || ''}'이야.` },
+            { speaker: 'c', text: pick([`${opts.newName || ''}… 좋네요. 마음에 들어요.`, '새 이름으로 불러 주세요. 왠지 새로 태어난 기분이에요.']), fx: 'hearts' },
+        ]);
+    }
+    const c = person('c', comp);
+    return script('companion_persuade', '🤝', `설득 성공 — ${c.name}`, [c], [
+        { speaker: 'narrator', text: `${c.name}이(가) 한참을 고민하더니 천천히 고개를 든다.` },
+        { speaker: 'c', text: (opts.reply || '').trim() || pick(['…알겠어요. 해 볼게요.', '당신이 그렇게까지 말한다면.']) },
+        { speaker: 'narrator', text: `${c.name}의 새 직업 — ${opts.job || ''}`, fx: 'success' },
+    ]);
+};
+
 // ───────────── 기지 파티 · 교류 ─────────────
 export const buildBaseGatheringScene = (char: Character, kind: 'party' | 'interaction', members: any[], choice?: string): EventSceneScript => {
     const actors = members.filter(Boolean).slice(0, kind === 'party' ? 3 : 1).map((m, i) => person(`m${i}`, m));

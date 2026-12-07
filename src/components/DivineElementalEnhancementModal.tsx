@@ -6,6 +6,7 @@ import { X, Star, Sparkles, Gem, Package, Zap, Loader2, Info, AlertTriangle, Shi
 import { SHINRYOKU_UI_CONFIG } from '../constants';
 import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineBondScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -115,7 +116,9 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                     items: [
                         { label: '신성 레벨', before: prevLv, after: updatedItem.divineLevel },
                         { label: '공명 배율', before: `x${(1.5 + prevLv * 0.01).toFixed(2)}`, after: `x${(1.5 + updatedItem.divineLevel * 0.01).toFixed(2)}` }
-                    ]
+                    ],
+                    // 자주 하는 강화라 10단계마다만 장면
+                    stage: updatedItem.divineLevel % 10 === 0 ? buildDivineBondScene(character, 'divine_enhance', { itemName: updatedItem.name, level: updatedItem.divineLevel }) : undefined,
                 });
                 onUpdateCharacter(newChar, `[신성 속성 강화] ${updatedItem.name} 강화 성공 (+${updatedItem.divineLevel})`);
             } else {

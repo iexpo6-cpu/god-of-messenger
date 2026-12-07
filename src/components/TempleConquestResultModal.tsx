@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Character, Companion, JobType } from '../types';
 import { X, Skull, UserPlus, Coins, Zap, ShieldAlert, Heart, Flame, Landmark, Loader2, Crown, Sparkles } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildConquestScene } from '../services/lifeMomentStageScenes';
+import { skipJoinSceneFor } from '../services/globalStage';
 import { generateLootedStaff } from '../divineWarSystem';
 import { assignRandomCombatStyle } from '../utils';
 
@@ -54,7 +56,8 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                     { label: '획득 골드', after: `+${goldGain.toLocaleString()} G` },
                     { label: '획득 마정석', after: `+${crystalGain}` },
                     { label: '악명도 상승', after: '+100' }
-                ]
+                ],
+                stage: buildConquestScene(character, 'plunder', targetTempleName, { loot: `${goldGain.toLocaleString()}G · 마정석 ${crystalGain}개` }),
             });
             setIsProcessing(false);
         }, 1500);
@@ -78,7 +81,9 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
             
             // 악명 상승
             newChar.infamy = (newChar.infamy || 0) + 100;
-            
+
+            // 노예화 장면이 따로 나오므로 '새 동료 합류' 인사 장면은 건너뛴다
+            skipJoinSceneFor(preppedStaff.id);
             onUpdateCharacter(newChar, `[인원 납치] ${targetTempleName}의 숙련된 ${lootedStaff.classType} '${lootedStaff.name}'을(를) 강제로 노예화하여 끌고 왔습니다. (악명 +100)`);
             
             setResultData({
@@ -89,7 +94,8 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                     { label: '납치 인원', after: lootedStaff.name },
                     { label: '역할', after: lootedStaff.classType },
                     { label: '악명도 상승', after: '+100' }
-                ]
+                ],
+                stage: buildConquestScene(character, 'enslave', targetTempleName, { captive: preppedStaff }),
             });
             setIsProcessing(false);
         }, 1500);
@@ -121,7 +127,8 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
             items: [
                 { label: '신앙심 획득', after: '+50' },
                 { label: '악명도 변화', after: isMagyeLeader ? `-${infamyReduction}` : '변동 없음' }
-            ]
+            ],
+            stage: buildConquestScene(character, 'mercy', targetTempleName, { isMagye: isMagyeLeader }),
         });
     };
 
