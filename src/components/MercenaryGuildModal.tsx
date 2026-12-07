@@ -21,6 +21,7 @@ import { generateRegionalBlacklist } from '../criminals';
 import { getMessengerVisualUrl } from '../messengerofgodvisual';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { sanitizeYoungStudents, sanitizeYoungStudent } from '../services/studentMentoringService';
+import { buildPromotionScene } from '../services/companionStageScenes';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props { 
@@ -589,7 +590,13 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                 { label: '이전 등급', after: targetRank },
                 { label: '현재 등급', after: nextRank },
                 { label: '누적 명성', after: `${currentRep.toLocaleString()} 명성도` }
-            ]
+            ],
+            stage: buildPromotionScene(
+                character,
+                target === 'player' ? null : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === target) || null,
+                `${nextRank} 등급 용병`,
+                { announcer: '용병 길드 접수원', announcerGender: 'female', field: '용병 승급', emoji: '⚔️' }
+            ),
         });
     };
 
