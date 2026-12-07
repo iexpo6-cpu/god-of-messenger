@@ -136,7 +136,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
         <div className="fixed inset-0 z-[1250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-            <div className="bg-slate-900 border-2 border-amber-500 w-full max-w-lg rounded-[2.5rem] shadow-[0_0_80px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-lg rounded-[2.5rem] shadow-[0_0_80px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
                 <div className="absolute inset-0 bg-gradient-to-b from-amber-900/10 to-transparent pointer-events-none"></div>
 
                 <div className="p-8 border-b border-amber-900/50 bg-amber-950/20 text-center shrink-0">
@@ -155,7 +155,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                         <button 
                             onClick={handlePlunder}
                             disabled={isProcessing}
-                            className="p-6 bg-slate-800 hover:bg-amber-900/40 border-2 border-slate-700 hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-amber-900/40 border-2 border-amber-200/15 hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
                             <Coins size={32} className="text-amber-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">
@@ -167,7 +167,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                         <button 
                             onClick={handleEnslave}
                             disabled={isProcessing}
-                            className="p-6 bg-slate-800 hover:bg-red-900/40 border-2 border-slate-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
                             <UserPlus size={32} className="text-red-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">
@@ -179,7 +179,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                         <button 
                             onClick={handleMercy}
                             disabled={isProcessing}
-                            className="p-6 bg-slate-800 hover:bg-green-900/40 border-2 border-slate-700 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-green-900/40 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
                             <Sparkles size={32} className="text-green-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">

@@ -144,10 +144,10 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
         <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
-            <div className={`w-full max-w-5xl h-[92vh] sm:h-[85vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden relative transition-all duration-300 ${isGod ? 'bg-slate-950 border-red-500/40' : 'bg-slate-950 border-indigo-500/40'}`}>
+            <div className={`w-full max-w-5xl h-[92vh] sm:h-[85vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden relative transition-all duration-300 ${isGod ? 'bg-[#070b16] border-red-500/40' : 'bg-[#070b16] border-indigo-500/40'}`}>
                 
                 {/* Header */}
-                <div className={`px-4 py-3.5 sm:px-6 sm:py-4 border-b flex justify-between items-center shrink-0 ${isGod ? 'bg-gradient-to-r from-red-950/60 via-slate-900 to-red-950/40 border-red-500/30' : 'bg-gradient-to-r from-indigo-950/60 via-slate-900 to-amber-950/40 border-indigo-500/30'}`}>
+                <div className={`px-4 py-3.5 sm:px-6 sm:py-4 border-b flex justify-between items-center shrink-0 ${isGod ? 'bg-gradient-to-r from-red-950/60 via-[#0c1324] to-red-950/40 border-red-500/30' : 'bg-gradient-to-r from-indigo-950/60 via-[#0c1324] to-amber-950/40 border-indigo-500/30'}`}>
                     <div className="flex items-center gap-3">
                         <div className={`p-2.5 rounded-xl border ${isGod ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400'}`}>
                             {isGod ? <Flame size={20} className="animate-pulse" /> : <Crown size={20} />}
@@ -163,7 +163,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800/80 transition-colors"
+                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a]/80 transition-colors"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -172,7 +172,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
 
                 {/* Body Content: Strategic Map + Command Panel */}
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                    <div className="w-full md:w-[52%] h-[250px] md:h-full border-b md:border-b-0 md:border-r border-slate-800 shrink-0 flex flex-col">
+                    <div className="w-full md:w-[52%] h-[250px] md:h-full border-b md:border-b-0 md:border-r border-white/10 shrink-0 flex flex-col">
                         {(() => {
                             const originCity = character.currentLocation?.city || '내 거점';
                             const templeList = Object.keys(TEMPLE_MESSENGER_MAP);
@@ -237,7 +237,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                     <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto custom-scrollbar">
                     
                     {/* Status Display Card */}
-                    <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-center space-y-2">
+                    <div className="bg-[#0c1324]/90 p-4 rounded-2xl border border-white/10 text-center space-y-2">
                         <span className="text-[11px] text-slate-400 font-medium block">현재 호감도 현황</span>
                         <div className="flex items-center justify-center gap-2">
                             <span className={`text-3xl font-mono font-bold ${relation.affection >= 0 ? 'text-pink-300' : 'text-red-400'}`}>
@@ -246,7 +246,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                             <span className="text-pink-400 text-xl">♥</span>
                         </div>
                         <div>
-                            <span className={`inline-block px-3 py-0.5 rounded-full border text-xs font-bold ${relation.affection >= 50 ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' : relation.affection <= -50 ? 'bg-red-950/60 border-red-500/40 text-red-300' : 'bg-slate-800/80 border-slate-700 text-slate-300'}`}>
+                            <span className={`inline-block px-3 py-0.5 rounded-full border text-xs font-bold ${relation.affection >= 50 ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' : relation.affection <= -50 ? 'bg-red-950/60 border-red-500/40 text-red-300' : 'bg-[#16203a]/80 border-amber-200/15 text-slate-300'}`}>
                                 {relation.status} 상태
                             </span>
                         </div>
@@ -254,7 +254,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
 
                     <div className="space-y-4">
                         {/* Friendly Gift Option */}
-                        <div className="bg-slate-900/90 p-4 sm:p-5 rounded-2xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all space-y-3">
+                        <div className="bg-[#0c1324]/90 p-4 sm:p-5 rounded-2xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all space-y-3">
                             <div className="flex justify-between items-start">
                                 <div className="flex items-center gap-2.5">
                                     <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
@@ -270,19 +270,19 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                                 </span>
                             </div>
 
-                            <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <p className="text-xs text-slate-300 leading-relaxed bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                                 "1,000만 골드의 순금 보화와 고순도 마정석 5,000개로 구성된 최고급 예물 세트를 증정하여 유대를 두텁게 합니다."
                             </p>
 
                             {/* Required Resource Tags */}
                             <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                                <div className={`p-2 rounded-xl border flex items-center justify-between ${userGold >= DIVINE_WAR_CONSTANTS.GIFT_COST_GOLD ? 'bg-slate-950 border-amber-500/30 text-amber-300' : 'bg-red-950/30 border-red-500/30 text-red-400'}`}>
+                                <div className={`p-2 rounded-xl border flex items-center justify-between ${userGold >= DIVINE_WAR_CONSTANTS.GIFT_COST_GOLD ? 'bg-[#070b16] border-amber-500/30 text-amber-300' : 'bg-red-950/30 border-red-500/30 text-red-400'}`}>
                                     <span className="flex items-center gap-1.5 text-[11px]">
                                         <Coins size={14} className="text-amber-400" /> 소모 골드
                                     </span>
                                     <span className="font-mono font-bold text-xs">1,000만 G</span>
                                 </div>
-                                <div className={`p-2 rounded-xl border flex items-center justify-between ${userCrystal >= DIVINE_WAR_CONSTANTS.GIFT_COST_CRYSTAL ? 'bg-slate-950 border-cyan-500/30 text-cyan-300' : 'bg-red-950/30 border-red-500/30 text-red-400'}`}>
+                                <div className={`p-2 rounded-xl border flex items-center justify-between ${userCrystal >= DIVINE_WAR_CONSTANTS.GIFT_COST_CRYSTAL ? 'bg-[#070b16] border-cyan-500/30 text-cyan-300' : 'bg-red-950/30 border-red-500/30 text-red-400'}`}>
                                     <span className="flex items-center gap-1.5 text-[11px]">
                                         <Gem size={14} className="text-cyan-400" /> 소모 마정석
                                     </span>
@@ -293,7 +293,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                             <button 
                                 onClick={handleSendGift}
                                 disabled={isProcessing || !hasEnoughForGift}
-                                className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${hasEnoughForGift ? 'bg-emerald-600 hover:bg-emerald-500 text-white active:scale-98' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${hasEnoughForGift ? 'bg-emerald-600 hover:bg-emerald-500 text-white active:scale-98' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                             >
                                 <Gift size={16} />
                                 <span>친선 예물 세트 전송</span>
@@ -312,7 +312,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                                         <span className="text-[10px] text-slate-400">신계의 길 · 계승 엔딩</span>
                                     </div>
                                 </div>
-                                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                <p className="text-xs text-slate-300 leading-relaxed bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                                     "엘라가 자리를 이을 자를 직접 시험합니다. 반역전과 달리 전력을 다하지 않은 본래의 엘라와 싸우며, 이기면 엘라가 스스로 신좌를 넘겨줍니다. 악명은 오르지 않습니다."
                                 </p>
                                 {trialStatus.reasons.length > 0 && (
@@ -323,7 +323,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                                 <button
                                     onClick={handleStartSuccessionTrial}
                                     disabled={!trialStatus.available || isProcessing}
-                                    className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${trialStatus.available ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                    className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${trialStatus.available ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                 >
                                     <Sparkles size={16} />
                                     <span>계승 시련에 도전</span>
@@ -332,7 +332,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                         )}
 
                         {/* Hostile Invasion Option */}
-                        <div className={`p-4 sm:p-5 rounded-2xl border transition-all space-y-3 ${isGod ? 'bg-red-950/20 border-red-500/40 hover:border-red-500/60' : 'bg-slate-900/90 border-slate-800 hover:border-red-500/40'}`}>
+                        <div className={`p-4 sm:p-5 rounded-2xl border transition-all space-y-3 ${isGod ? 'bg-red-950/20 border-red-500/40 hover:border-red-500/60' : 'bg-[#0c1324]/90 border-white/10 hover:border-red-500/40'}`}>
                             <div className="flex justify-between items-start">
                                 <div className="flex items-center gap-2.5">
                                     <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400">
@@ -350,13 +350,13 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                                 </span>
                             </div>
 
-                            <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <p className="text-xs text-slate-300 leading-relaxed bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                                 {isGod 
                                     ? "신의 권위에 정면으로 도전합니다. 승리 시 창조신의 권능(모든 능력치 +10만)을 차지하지만, 패배 시 성전의 위엄이 실추됩니다." 
                                     : "성전의 사자와 수호수에게 도전합니다. 승리 시 성전 인원을 포섭하고 막대한 위엄을 과시합니다."}
                             </p>
 
-                            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1.5 text-[11px]">
+                            <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 space-y-1.5 text-[11px]">
                                 <div className="flex justify-between items-center text-red-400 font-medium">
                                     <span className="flex items-center gap-1">
                                         <ShieldAlert size={12} /> 예상 악명 상승

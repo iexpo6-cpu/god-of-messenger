@@ -129,7 +129,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
     const getStatusColor = (status: string) => {
         if (status === '동맹' || status === '신뢰') return 'text-emerald-400 bg-emerald-950/60 border-emerald-500/40';
         if (status === '적대') return 'text-red-400 bg-red-950/60 border-red-500/40';
-        return 'text-slate-300 bg-slate-800/60 border-slate-700/50';
+        return 'text-slate-300 bg-[#16203a]/60 border-amber-200/15';
     };
 
     const getInfamyInfo = (val: number) => {
@@ -158,9 +158,9 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                 />
             )}
 
-            <div className="bg-slate-950 border border-amber-500/30 w-full max-w-2xl h-[95vh] sm:h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative text-slate-100">
+            <div className="bg-[#070b16] border border-amber-500/30 w-full max-w-2xl h-[95vh] sm:h-[88vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative text-slate-100">
                 {/* Header */}
-                <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-amber-500/20 bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 flex justify-between items-center shrink-0">
+                <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-amber-500/20 bg-gradient-to-r from-amber-950/40 via-[#0c1324] to-indigo-950/40 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
                         <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
                             <Sparkles size={20} />
@@ -172,7 +172,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800/80 transition-colors"
+                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a]/80 transition-colors"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -197,7 +197,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                         </div>
                         
                         {isGodDefeated ? (
-                            <div className="bg-slate-900/80 p-6 sm:p-8 rounded-2xl border border-red-900/40 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                            <div className="bg-[#0c1324]/80 p-6 sm:p-8 rounded-2xl border border-red-900/40 flex flex-col items-center justify-center text-center relative overflow-hidden">
                                 <GhostIcon size={48} className="text-slate-600 mb-3 animate-pulse" />
                                 <h4 className="text-base font-bold text-slate-400">신은 더 이상 존재하지 않습니다</h4>
                                 <p className="text-xs text-slate-500 mt-1">당신의 반역이 성공하여 신계의 질서가 재편되었습니다.</p>
@@ -205,7 +205,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                         ) : (
                             <div 
                                 onClick={() => setWarTargetId('god')}
-                                className="bg-slate-900/90 p-4 sm:p-6 rounded-2xl border border-amber-500/20 hover:border-amber-400/50 transition-all cursor-pointer space-y-4 group relative overflow-hidden"
+                                className="bg-[#0c1324]/90 p-4 sm:p-6 rounded-2xl border border-amber-500/20 hover:border-amber-400/50 transition-all cursor-pointer space-y-4 group relative overflow-hidden"
                             >
                                 <div className="flex justify-between items-start gap-2">
                                     <div>
@@ -224,7 +224,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
 
                                 {/* Progress Bar */}
                                 <div className="space-y-1">
-                                    <div className="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                    <div className="h-2.5 w-full bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                         <div 
                                             className="h-full bg-gradient-to-r from-amber-700 via-amber-400 to-amber-200 transition-all duration-700"
                                             style={{ width: `${Math.max(0, Math.min(100, (processedRelations.god.affection + 100) / 2))}%` }}
@@ -253,7 +253,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                                     </button>
 
                                     {/* Repentance Control */}
-                                    <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col gap-2">
+                                    <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 flex flex-col gap-2">
                                         <div className="flex justify-between items-center text-[11px]">
                                             <span className="font-bold text-indigo-300 flex items-center gap-1">
                                                 <Smile size={12} /> 천상의 회개
@@ -269,7 +269,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                 value={repentAmount}
                                                 onChange={(e) => setRepentAmount(parseInt(e.target.value))}
                                                 onClick={(e) => e.stopPropagation()}
-                                                className="flex-1 accent-indigo-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                className="flex-1 accent-indigo-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                 disabled={maxPossibleRepent <= 0}
                                             />
                                             <span className={`text-xs font-mono font-bold w-7 text-right ${repentAmount > 0 ? 'text-indigo-400' : 'text-slate-500'}`}>
@@ -280,7 +280,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); handleRepent(); }}
                                             disabled={isProcessing || repentAmount <= 0}
-                                            className={`w-full py-1.5 rounded-lg text-xs font-bold transition-all ${repentAmount > 0 ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                            className={`w-full py-1.5 rounded-lg text-xs font-bold transition-all ${repentAmount > 0 ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                         >
                                             회개 진행 (신앙심 {repentAmount * 10} 소모)
                                         </button>
@@ -324,11 +324,11 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             }
                                             setWarTargetId(templeCityName);
                                         }}
-                                        className={`p-3.5 rounded-2xl border transition-all flex flex-col gap-2.5 ${isAlliance ? 'bg-emerald-950/10 border-emerald-500/40 opacity-95' : 'bg-slate-900/90 border-slate-800 hover:border-indigo-500/50 cursor-pointer'}`}
+                                        className={`p-3.5 rounded-2xl border transition-all flex flex-col gap-2.5 ${isAlliance ? 'bg-emerald-950/10 border-emerald-500/40 opacity-95' : 'bg-[#0c1324]/90 border-white/10 hover:border-indigo-500/50 cursor-pointer'}`}
                                     >
                                         <div className="flex justify-between items-center gap-2">
                                             <div className="flex items-center gap-2.5 min-w-0">
-                                                <div className={`p-2 rounded-xl bg-slate-950 border ${isAlliance ? 'text-emerald-400 border-emerald-500/30' : 'text-slate-400 border-slate-800'}`}>
+                                                <div className={`p-2 rounded-xl bg-[#070b16] border ${isAlliance ? 'text-emerald-400 border-emerald-500/30' : 'text-slate-400 border-white/10'}`}>
                                                     <Icon size={16}/>
                                                 </div>
                                                 <div className="min-w-0">
@@ -359,7 +359,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                     </section>
 
                     {/* Information Callout */}
-                    <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex gap-3 items-start">
+                    <div className="bg-[#0c1324]/60 p-4 rounded-2xl border border-white/10 flex gap-3 items-start">
                         <Info size={16} className="text-indigo-400 shrink-0 mt-0.5" />
                         <div className="space-y-1 text-[11px] text-slate-400 leading-relaxed">
                             <h4 className="font-bold text-slate-300 text-xs">신성 외교 정보</h4>
@@ -372,7 +372,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </div>
 
                 {/* Footer */}
-                <div className="px-4 py-3 sm:px-6 sm:py-4 bg-slate-900/90 border-t border-slate-800 flex justify-between items-center shrink-0">
+                <div className="px-4 py-3 sm:px-6 sm:py-4 bg-[#0c1324]/90 border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-amber-950/40 px-3 py-1.5 rounded-xl border border-amber-800/40">
                         <Flame size={14} className="text-amber-400 animate-pulse" />
                         <span>보유 신앙심: {character.faith || 0}</span>

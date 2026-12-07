@@ -561,7 +561,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-slate-900 w-full max-w-md rounded-2xl border border-slate-700 shadow-2xl p-6 text-center text-slate-100 flex flex-col items-center"
+                    className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6 text-center text-slate-100 flex flex-col items-center"
                 >
                     <div className="w-14 h-14 rounded-2xl bg-amber-950/60 border border-amber-600/60 flex items-center justify-center mb-4 text-amber-400">
                         <Hammer size={28} className="animate-bounce" />
@@ -570,7 +570,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                     <p className="text-xs text-slate-400 mb-4 leading-relaxed">
                         현재 광산 공사가 진행 중입니다.<br />완공 전에는 광산에 입장하거나 채굴 작업을 진행할 수 없습니다.
                     </p>
-                    <div className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 mb-5 space-y-1.5 text-xs">
+                    <div className="w-full bg-[#070b16]/80 border border-white/10 rounded-xl p-3 mb-5 space-y-1.5 text-xs">
                         <div className="flex justify-between text-slate-400">
                             <span>완공 예정 일시</span>
                             <span className="text-amber-200 font-bold">{instance.constructionCompletionDate} {instance.constructionCompletionTime}</span>
@@ -590,7 +590,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             </button>
                             <button
                                 onClick={onClose}
-                                className="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all"
+                                className="py-2.5 px-4 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all"
                             >
                                 닫기
                             </button>
@@ -598,7 +598,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                     ) : (
                         <button
                             onClick={onClose}
-                            className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all"
+                            className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all"
                         >
                             확인 (닫기)
                         </button>
@@ -613,10 +613,10 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
             <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-slate-900 w-full max-w-4xl rounded-2xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+                className="bg-[#0c1324] w-full max-w-4xl rounded-2xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]"
             >
                 {/* Header */}
-                <div className="p-4 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
+                <div className="p-4 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-amber-900/30 rounded-lg border border-amber-500/30">
                             <Pickaxe className="text-amber-400" size={24} />
@@ -653,7 +653,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                 레벨업
                             </button>
                         )}
-                        <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+                        <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
                             <X size={24} />
                         </button>
                     </div>
@@ -661,7 +661,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
 
                 {/* Mine Switch Navigation (여러 광산 보유 시) */}
                 {allMines.length > 1 && (
-                    <div className="bg-slate-950/90 border-b border-slate-800 px-3 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0">
+                    <div className="bg-[#070b16]/90 border-b border-white/10 px-3 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0">
                         <div className="flex items-center gap-1 shrink-0 text-xs font-bold text-amber-400 mr-1">
                             <Pickaxe size={14} />
                             <span>광산 이동</span>
@@ -670,7 +670,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             type="button"
                             disabled={currentMineIdx <= 0}
                             onClick={() => handleSwitchMine(allMines[currentMineIdx - 1].id)}
-                            className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
+                            className="p-1.5 bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
                             title="이전 광산으로 이동"
                         >
                             <ChevronLeft size={14} />
@@ -691,7 +691,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border active:scale-95 ${
                                             isSelected
                                                 ? 'bg-amber-700 text-white border-amber-500 shadow-md shadow-amber-950/40'
-                                                : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800'
+                                                : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:bg-[#16203a]'
                                         }`}
                                     >
                                         <span>제 {idx + 1} 광산</span>
@@ -711,7 +711,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             type="button"
                             disabled={currentMineIdx >= allMines.length - 1}
                             onClick={() => handleSwitchMine(allMines[currentMineIdx + 1].id)}
-                            className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
+                            className="p-1.5 bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
                             title="다음 광산으로 이동"
                         >
                             <ChevronRight size={14} />
@@ -725,7 +725,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                 className={`ml-auto px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-md ${
                                     totalRemainingMiningCount > 0 && !isMining
                                         ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-amber-500/20 active:scale-95 animate-pulse'
-                                        : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                 }`}
                                 title="보유한 모든 광산의 남은 채굴을 일괄 진행합니다."
                             >
@@ -749,14 +749,14 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
-                                className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+                                className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[80vh]"
                             >
-                                <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+                                <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#070b16]">
                                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
                                         <Award className="text-amber-400" size={20} />
                                         광부 숙련도 관리
                                     </h2>
-                                    <button onClick={() => setIsMasteryManagerOpen(false)} className="p-1 hover:bg-slate-800 rounded-full text-slate-400">
+                                    <button onClick={() => setIsMasteryManagerOpen(false)} className="p-1 hover:bg-[#16203a] rounded-full text-slate-400">
                                         <X size={20} />
                                     </button>
                                 </div>
@@ -809,10 +809,10 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                              };
 
                                              return (
-                                                 <div key={idx} className="p-4 bg-slate-950 rounded-2xl border border-slate-800 shadow-lg">
+                                                 <div key={idx} className="p-4 bg-[#070b16] rounded-2xl border border-white/10 shadow-lg">
                                                      <div className="flex justify-between items-start mb-3">
                                                          <div className="flex items-center gap-2">
-                                                             <div className="w-10 h-10 bg-slate-800 border border-slate-700 rounded-lg flex items-center justify-center text-white font-bold">
+                                                             <div className="w-10 h-10 bg-[#16203a] border border-amber-200/15 rounded-lg flex items-center justify-center text-white font-bold">
                                                                  {miner.name[0]}
                                                              </div>
                                                              <div>
@@ -827,7 +827,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                                              <div className="text-[9px] text-slate-500">Exp: {mastery.exp}/{mastery.maxExp}</div>
                                                          </div>
                                                      </div>
-                                                     <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                                     <div className="w-full h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                                                          <motion.div 
                                                              initial={{ width: 0 }}
                                                              animate={{ width: `${progress}%` }}
@@ -835,13 +835,13 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                                          />
                                                      </div>
                                                      <div className="mt-3 grid grid-cols-2 gap-2">
-                                                         <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                                                         <div className="bg-[#0c1324]/50 p-2 rounded-lg border border-white/10">
                                                              <div className="text-[9px] text-slate-500 mb-0.5">STR 스탯 (필요 STR)</div>
                                                              <div className={`text-xs font-bold ${nextRankConfig ? (hasStrReq ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-300'}`}>
                                                                  STR {currentStr} {nextRankConfig ? `/ ${reqStr}` : ''}
                                                              </div>
                                                          </div>
-                                                         <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                                                         <div className="bg-[#0c1324]/50 p-2 rounded-lg border border-white/10">
                                                              <div className="text-[9px] text-slate-500 mb-0.5">상태</div>
                                                              <div className="text-xs font-bold text-slate-300">
                                                                  {character.companions.some(c => c.id === miner.id) ? '파티 참여 중' : (assigneeIds.includes(miner.id) ? '현재 광산 배치 중' : '대기 중')}
@@ -851,7 +851,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
 
                                                      {/* 승급 버튼 및 요구 조건 안내 */}
                                                      {nextRankConfig ? (
-                                                         <div className="mt-3 pt-2 border-t border-slate-900 flex items-center justify-between">
+                                                         <div className="mt-3 pt-2 border-t border-[#0c1324] flex items-center justify-between">
                                                              <div className="text-[10px] text-slate-400">
                                                                  다음: <span className="font-semibold text-amber-300">{nextRankConfig.label}</span>
                                                                  <span className="ml-1 text-slate-500">(Lv.{nextRankConfig.rankLevel}, STR {reqStr} 필요)</span>
@@ -861,7 +861,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                                                                      canPromote 
                                                                          ? 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-md shadow-amber-900/30' 
-                                                                         : 'bg-slate-800 text-slate-500 hover:bg-slate-700 hover:text-slate-300'
+                                                                         : 'bg-[#16203a] text-slate-500 hover:bg-slate-700 hover:text-slate-300'
                                                                  }`}
                                                              >
                                                                  <ArrowUpCircle size={14} />
@@ -869,7 +869,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                                              </button>
                                                          </div>
                                                      ) : (
-                                                         <div className="mt-3 pt-2 border-t border-slate-900 text-center text-[10px] text-amber-400 font-semibold">
+                                                         <div className="mt-3 pt-2 border-t border-[#0c1324] text-center text-[10px] text-amber-400 font-semibold">
                                                              최고 직급 달성 (전설 광부)
                                                          </div>
                                                      )}
@@ -880,7 +880,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                     {[...character.companions, ...(character.inactiveCompanions || [])]
                                         .filter(c => c.job === JobType.MINER || c.job === JobType.SLAVE || (c.job as string) === '노예').length === 0 && (
                                         <div className="py-12 text-center">
-                                            <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-slate-700">
+                                            <div className="w-16 h-16 bg-[#16203a] rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-amber-200/15">
                                                 <User className="text-slate-600" size={32} />
                                             </div>
                                             <p className="text-sm text-slate-500">등록된 광부가 없습니다.</p>
@@ -888,10 +888,10 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         </div>
                                     )}
                                 </div>
-                                <div className="p-4 bg-slate-950 border-t border-slate-800">
+                                <div className="p-4 bg-[#070b16] border-t border-white/10">
                                     <button 
                                         onClick={() => setIsMasteryManagerOpen(false)}
-                                        className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all"
+                                        className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-white font-bold rounded-xl transition-all"
                                     >
                                         닫기
                                     </button>
@@ -902,14 +902,14 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                 </AnimatePresence>
 
                 {/* Main Content */}
-                <div className="flex-1 overflow-y-auto p-6 bg-slate-900/50 relative">
+                <div className="flex-1 overflow-y-auto p-6 bg-[#0c1324]/50 relative">
                     <AnimatePresence>
                         {showSpecMenu && (
                             <motion.div 
                                 initial={{ opacity: 0, y: -20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -20 }}
-                                className="absolute inset-x-6 top-6 z-20 bg-slate-950 border border-indigo-500/50 rounded-2xl p-4 shadow-2xl"
+                                className="absolute inset-x-6 top-6 z-20 bg-[#070b16] border border-indigo-500/50 rounded-2xl p-4 shadow-2xl"
                             >
                                 <div className="flex justify-between items-center mb-4">
                                     <h3 className="text-sm font-bold text-indigo-400 flex items-center gap-2">
@@ -924,7 +924,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         <button
                                             key={spec.id}
                                             onClick={() => handleSetSpecialization(spec.id)}
-                                            className={`p-3 rounded-xl border text-left transition-all ${specializationId === spec.id ? 'bg-indigo-900/30 border-indigo-500' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                            className={`p-3 rounded-xl border text-left transition-all ${specializationId === spec.id ? 'bg-indigo-900/30 border-indigo-500' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div className="text-sm font-bold text-white mb-1">{spec.name}</div>
                                             <div className="text-[10px] text-slate-500">{spec.desc}</div>
@@ -974,7 +974,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
 
                     {/* Stats & Assignee */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                        <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                        <div className="p-4 bg-[#070b16] rounded-2xl border border-white/10">
                             <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
                                 <Clock size={16} className="text-blue-400" /> 오늘의 채굴 현황
                             </h3>
@@ -986,7 +986,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                     </div>
                                     <span className="text-[11px] text-amber-400 font-medium">잔여 {remainingUsage}회 가능</span>
                                 </div>
-                                <div className="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div className="w-32 h-2 bg-[#16203a] rounded-full overflow-hidden">
                                     <div 
                                         className="h-full bg-blue-500 transition-all" 
                                         style={{ width: `${(currentUsage / maxUsage) * 100}%` }}
@@ -995,7 +995,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             </div>
                         </div>
 
-                        <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                        <div className="p-4 bg-[#070b16] rounded-2xl border border-white/10">
                             <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
                                 <TrendingUp size={16} className="text-amber-400" /> 채굴 숙련도
                             </h3>
@@ -1004,7 +1004,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                     <span className="text-3xl font-bold text-white">Lv.{miningMastery.level}</span>
                                     <span className="text-slate-500 ml-1">({Math.floor((miningMastery.exp / miningMastery.maxExp) * 100)}%)</span>
                                 </div>
-                                <div className="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div className="w-32 h-2 bg-[#16203a] rounded-full overflow-hidden">
                                     <div 
                                         className="h-full bg-amber-500 transition-all" 
                                         style={{ width: `${(miningMastery.exp / miningMastery.maxExp) * 100}%` }}
@@ -1013,7 +1013,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             </div>
                         </div>
 
-                        <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                        <div className="p-4 bg-[#070b16] rounded-2xl border border-white/10">
                             <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
                                 <User size={16} className="text-indigo-400" /> 담당자 정보 ({assignees.length})
                             </h3>
@@ -1051,16 +1051,16 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         onClick={() => !isLocked && setSelectedZoneId(zone.id)}
                                         disabled={isLocked || isMining}
                                         className={`p-4 rounded-2xl border-2 transition-all text-left flex items-center justify-between group
-                                            ${isLocked ? 'bg-slate-950/50 border-slate-800 opacity-50 cursor-not-allowed' : 
+                                            ${isLocked ? 'bg-[#070b16]/50 border-white/10 opacity-50 cursor-not-allowed' : 
                                               isSelected ? 'bg-amber-900/20 border-amber-500 shadow-lg shadow-amber-900/20' : 
-                                              'bg-slate-950 border-slate-800 hover:border-slate-600'}
+                                              'bg-[#070b16] border-white/10 hover:border-amber-200/25'}
                                         `}
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-all
-                                                ${isLocked ? 'bg-slate-900 border-slate-800 text-slate-700' : 
+                                                ${isLocked ? 'bg-[#0c1324] border-white/10 text-slate-700' : 
                                                   isSelected ? 'bg-amber-500 border-amber-400 text-slate-900' : 
-                                                  'bg-slate-900 border-slate-800 text-amber-500 group-hover:border-amber-500/50'}
+                                                  'bg-[#0c1324] border-white/10 text-amber-500 group-hover:border-amber-500/50'}
                                             `}>
                                                 {zone.id === 'surface' && <Mountain size={24} />}
                                                 {zone.id === 'tunnel' && <Hammer size={24} />}
@@ -1081,13 +1081,13 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         {!isLocked && (
                                             <div className="text-right">
                                                 <div className="flex flex-wrap gap-1 justify-end mb-1 max-w-[200px]">
-                                                    {zone.yields.stone > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">석재</span>}
-                                                    {zone.yields.iron > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-blue-400">철</span>}
-                                                    {zone.yields.manaStone > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-indigo-400">마석</span>}
-                                                    {zone.yields.manaCrystal > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-purple-400">마정석</span>}
-                                                    {(zone.yields as any).silver_ore > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-200">은</span>}
-                                                    {(zone.yields as any).gold_ore > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-yellow-500">금</span>}
-                                                    {(zone.yields as any).ruby > 0 && <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-red-500">보석</span>}
+                                                    {zone.yields.stone > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-slate-400">석재</span>}
+                                                    {zone.yields.iron > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-blue-400">철</span>}
+                                                    {zone.yields.manaStone > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-indigo-400">마석</span>}
+                                                    {zone.yields.manaCrystal > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-purple-400">마정석</span>}
+                                                    {(zone.yields as any).silver_ore > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-slate-200">은</span>}
+                                                    {(zone.yields as any).gold_ore > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-yellow-500">금</span>}
+                                                    {(zone.yields as any).ruby > 0 && <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-red-500">보석</span>}
                                                     {base.location?.region === "신계" && zone.id === 'abyss' && (
                                                         <span className="text-[9px] bg-yellow-900/40 px-1.5 py-0.5 rounded text-yellow-200 border border-yellow-500/30 animate-pulse">
                                                             신성석
@@ -1110,7 +1110,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                 />
 
                 {/* Footer / Action */}
-                <div className="p-4 sm:p-6 bg-slate-950 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="p-4 sm:p-6 bg-[#070b16] border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="text-xs text-slate-500 max-w-md text-center md:text-left">
                         구역을 선택하고 채굴을 시작하세요. 깊은 곳일수록 더 희귀한 자원을 얻을 수 있지만, 장비가 손상되거나 부상을 입을 위험이 있습니다.
                     </div>
@@ -1118,14 +1118,14 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                     <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto justify-center md:justify-end">
                         {/* 다회 채굴 횟수 조절 컨트롤 (남은 횟수가 2회 이상일 때 표시) */}
                         {remainingUsage > 1 && (
-                            <div className="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl w-full sm:w-auto justify-between sm:justify-start">
+                            <div className="flex items-center gap-1.5 bg-[#0c1324]/90 border border-white/10 px-3 py-1.5 rounded-xl w-full sm:w-auto justify-between sm:justify-start">
                                 <span className="text-xs font-bold text-slate-400 mr-1">채굴 횟수</span>
                                 <div className="flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         onClick={() => setMineCount(Math.max(1, effectiveMineCount - 1))}
                                         disabled={isMining || effectiveMineCount <= 1}
-                                        className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold flex items-center justify-center text-sm transition-colors active:scale-95"
+                                        className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-white font-bold flex items-center justify-center text-sm transition-colors active:scale-95"
                                     >
                                         -
                                     </button>
@@ -1136,7 +1136,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                         type="button"
                                         onClick={() => setMineCount(Math.min(remainingUsage, effectiveMineCount + 1))}
                                         disabled={isMining || effectiveMineCount >= remainingUsage}
-                                        className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold flex items-center justify-center text-sm transition-colors active:scale-95"
+                                        className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-white font-bold flex items-center justify-center text-sm transition-colors active:scale-95"
                                     >
                                         +
                                     </button>
@@ -1150,14 +1150,14 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                     </button>
                                 </div>
                                 {/* 퀵 프리셋 버튼 */}
-                                <div className="hidden sm:flex items-center gap-1 ml-1 pl-2 border-l border-slate-700">
+                                <div className="hidden sm:flex items-center gap-1 ml-1 pl-2 border-l border-amber-200/15">
                                     {[3, 5, 10].filter(n => n <= remainingUsage && n !== effectiveMineCount).map(preset => (
                                         <button
                                             key={preset}
                                             type="button"
                                             onClick={() => setMineCount(preset)}
                                             disabled={isMining}
-                                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-colors active:scale-95"
+                                            className="px-2 py-1 rounded bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-colors active:scale-95"
                                         >
                                             {preset}회
                                         </button>
@@ -1172,7 +1172,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                                 disabled={isMining || totalRemainingMiningCount <= 0 || isLateNight}
                                 className={`px-5 py-3.5 rounded-xl font-bold transition-all flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] ${
                                     isMining || totalRemainingMiningCount <= 0 || isLateNight
-                                        ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                        ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                         : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-lg shadow-amber-500/20 active:scale-95 animate-pulse'
                                 }`}
                                 title="보유한 모든 광산의 남은 채굴 횟수를 일괄 진행합니다."
@@ -1187,7 +1187,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                             disabled={!selectedZoneId || isMining || currentUsage >= maxUsage || isLateNight}
                             className={`px-8 py-3.5 rounded-xl font-bold transition-all flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px]
                                 ${!selectedZoneId || isMining || currentUsage >= maxUsage || isLateNight
-                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed' 
+                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed' 
                                     : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-900/20 active:scale-95'}
                             `}
                         >

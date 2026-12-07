@@ -1319,22 +1319,22 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
   return createPortal(
     <div className={isStandaloneOverland
-        ? 'fixed inset-0 z-[200] flex flex-col bg-slate-950 font-sans animate-in fade-in duration-300'
+        ? 'fixed inset-0 z-[200] flex flex-col bg-[#070b16] font-sans animate-in fade-in duration-300'
         : 'fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300'}>
       <div className={isStandaloneOverland
-          ? 'w-full h-full flex flex-col relative overflow-hidden bg-slate-950'
+          ? 'w-full h-full flex flex-col relative overflow-hidden bg-[#070b16]'
           : `w-full max-w-6xl h-[92vh] max-h-[880px] rounded-2xl border shadow-2xl flex flex-col relative overflow-hidden transition-colors duration-500 ${
-          realm === 'divine' ? 'bg-indigo-950 border-amber-500/50' : 'bg-slate-950 border-slate-700'
+          realm === 'divine' ? 'bg-indigo-950 border-amber-500/50' : 'bg-[#070b16] border-amber-200/15'
       }`}>
 
         {/* TOP HEADER BAR */}
         {!isStandaloneOverland && (
-        <div className="px-4 py-3 bg-slate-900/95 border-b border-slate-800 z-40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div className="px-4 py-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 z-40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             
             {/* Title & Navigation Path */}
             <div className="flex items-center gap-3">
                 {displayMode === 'map' && ((realm === 'mortal' && viewLevel !== 'world') || (realm === 'divine' && viewLevel === 'nation')) && (
-                    <button onClick={handleBack} className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:border-amber-500 transition-all shadow-md active:scale-95">
+                    <button onClick={handleBack} className="p-2 rounded-xl bg-[#16203a] border border-amber-200/15 text-slate-300 hover:text-white hover:border-amber-500 transition-all shadow-md active:scale-95">
                         <ArrowLeft size={18} />
                     </button>
                 )}
@@ -1378,7 +1378,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         </button>
 
                         {isRiftListOpen && (
-                            <div className="absolute top-full right-0 sm:left-0 mt-2 w-72 bg-slate-950/95 border border-fuchsia-500/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                            <div className="absolute top-full right-0 sm:left-0 mt-2 w-72 bg-[#070b16]/95 border border-fuchsia-500/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                                 <div className="text-[11px] font-black text-fuchsia-300 px-2 py-1 border-b border-purple-900/60 flex items-center justify-between">
                                     <span className="flex items-center gap-1">
                                         <Zap size={12} className="text-fuchsia-400" />
@@ -1432,7 +1432,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                                 }}
                                                 className={`w-full p-2 rounded-xl border text-left transition-all flex items-center justify-between group ${
                                                     isLockedDivine 
-                                                        ? 'bg-slate-900/60 border-slate-800 opacity-60 hover:opacity-80' 
+                                                        ? 'bg-[#0c1324]/60 border-white/10 opacity-60 hover:opacity-80' 
                                                         : 'bg-purple-950/40 hover:bg-purple-900/60 border-fuchsia-900/50 hover:border-fuchsia-500/80'
                                                 }`}
                                             >
@@ -1474,7 +1474,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         </button>
 
                         {isInstantDungeonListOpen && (
-                            <div className="absolute top-full right-0 sm:left-0 mt-2 w-72 bg-slate-950/95 border border-cyan-500/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                            <div className="absolute top-full right-0 sm:left-0 mt-2 w-72 bg-[#070b16]/95 border border-cyan-500/80 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                                 <div className="text-[11px] font-black text-cyan-300 px-2 py-1 border-b border-cyan-900/60 flex items-center justify-between">
                                     <span className="flex items-center gap-1">
                                         <Swords size={12} className="text-cyan-400" />
@@ -1525,7 +1525,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                                 }}
                                                 className={`w-full p-2 rounded-xl border text-left transition-all flex items-center justify-between group ${
                                                     isLockedDivine
-                                                        ? 'bg-slate-900/60 border-slate-800 opacity-60 hover:opacity-80'
+                                                        ? 'bg-[#0c1324]/60 border-white/10 opacity-60 hover:opacity-80'
                                                         : 'bg-cyan-950/40 hover:bg-cyan-900/60 border-cyan-900/50 hover:border-cyan-500/80'
                                                 }`}
                                             >
@@ -1586,7 +1586,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                 )}
 
                 {/* Switch View Mode (Map vs List) */}
-                <div className="flex items-center bg-slate-950 p-0.5 rounded-xl border border-slate-800 shadow-inner">
+                <div className="flex items-center bg-[#070b16] p-0.5 rounded-xl border border-white/10 shadow-inner">
                     <button 
                         onClick={() => { setDisplayMode('map'); setIsOverlandMode(false); }} 
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1655,10 +1655,10 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="도시/국가/던전/특별상점 검색..."
-                        className="w-full bg-slate-950 border border-slate-800 text-white text-xs rounded-xl py-1.5 pl-8 pr-3 focus:outline-none focus:border-cyan-500 transition-all placeholder:text-slate-600"
+                        className="w-full bg-[#070b16] border border-white/10 text-white text-xs rounded-xl py-1.5 pl-8 pr-3 focus:outline-none focus:border-cyan-500 transition-all placeholder:text-slate-600"
                     />
                     {searchResults.length > 0 && (
-                        <div className="absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-xl overflow-hidden shadow-2xl z-50 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-[#0c1324] border border-amber-200/15 rounded-xl overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] z-50 max-h-64 overflow-y-auto custom-scrollbar">
                             {searchResults.map((res, idx) => {
                                 const hasRift = !!getRiftForCity(res.city, res.nation);
                                 const dungeons = getInstantDungeonsForCity(res.city, res.nation);
@@ -1667,7 +1667,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                     <button
                                         key={`${res.nation}-${res.city}-${idx}`}
                                         onClick={() => handleSearchResultClick(res)}
-                                        className={`w-full px-3 py-2 text-left hover:bg-slate-800 flex items-center justify-between border-b border-slate-800 last:border-0 transition-colors ${
+                                        className={`w-full px-3 py-2 text-left hover:bg-[#16203a] flex items-center justify-between border-b border-white/10 last:border-0 transition-colors ${
                                             hasRift ? 'bg-purple-950/40 hover:bg-purple-900/50' : bm ? 'bg-amber-950/30 hover:bg-amber-900/40' : dungeons.length > 0 ? 'bg-cyan-950/30 hover:bg-cyan-900/40' : ''
                                         }`}
                                     >
@@ -1713,7 +1713,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             ? realm === 'divine'
                                 ? 'bg-gradient-to-r from-amber-500 to-yellow-500 border-amber-300 text-slate-950 shadow-md shadow-amber-500/30 hover:scale-105'
                                 : 'bg-amber-950/50 border-amber-600/60 text-amber-300 hover:bg-amber-900/70 hover:text-amber-100 hover:scale-105' 
-                            : 'bg-slate-800 border-slate-700 text-slate-600 cursor-not-allowed opacity-60'
+                            : 'bg-[#16203a] border-amber-200/15 text-slate-600 cursor-not-allowed opacity-60'
                         }`}
                         title={character.level < 500 ? "신계 진입 (500레벨 필요)" : (realm === 'divine' ? "인간계(세계 지도)로 전환" : "신계(성역 지도)로 전환")}
                     >
@@ -1730,7 +1730,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                         onClose();
                     }}
-                    className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    className="p-2 rounded-xl bg-[#0c1324] border border-white/10 text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
                 >
                     <X size={18} />
                 </button>
@@ -1741,7 +1741,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
         {/* MAIN CONTENT: MAP MODE VS LIST MODE */}
         {displayMode === 'map' && (
             isOverlandMode ? (
-                <div className={`flex-1 relative overflow-hidden bg-slate-950 flex flex-col ${isStandaloneOverland ? '' : 'p-2'}`}>
+                <div className={`flex-1 relative overflow-hidden bg-[#070b16] flex flex-col ${isStandaloneOverland ? '' : 'p-2'}`}>
                     <OverlandExploreCanvas
                         character={character}
                         region={originLocation.region}
@@ -1804,15 +1804,15 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                     />
                 </div>
             ) : (
-                <div ref={mapContainerRef} className="flex-1 relative overflow-hidden p-2 bg-slate-950 flex flex-col">
-                    <div className="absolute top-4 right-4 z-40 flex flex-col gap-1.5 pointer-events-auto bg-slate-900/90 border border-slate-800 p-1 rounded-xl shadow-2xl backdrop-blur-md">
-                        <button onClick={() => setAtlasZoom(z => Math.min(8, Number((z + 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="확대"><ZoomIn size={16}/></button>
-                        <button onClick={() => setAtlasZoom(z => Math.max(0.7, Number((z - 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="축소"><ZoomOut size={16}/></button>
-                        <div className="h-px bg-slate-800 my-0.5" />
-                        <button onClick={() => { setAtlasZoom(1.08); setAtlasPan({ x: 0, y: 0 }); }} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-slate-800 active:scale-95 transition-all" title="화면 맞춤"><Maximize size={16}/></button>
+                <div ref={mapContainerRef} className="flex-1 relative overflow-hidden p-2 bg-[#070b16] flex flex-col">
+                    <div className="absolute top-4 right-4 z-40 flex flex-col gap-1.5 pointer-events-auto bg-[#0c1324]/90 border border-white/10 p-1 rounded-xl shadow-2xl backdrop-blur-md">
+                        <button onClick={() => setAtlasZoom(z => Math.min(8, Number((z + 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-[#16203a] active:scale-95 transition-all" title="확대"><ZoomIn size={16}/></button>
+                        <button onClick={() => setAtlasZoom(z => Math.max(0.7, Number((z - 0.25).toFixed(2))))} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-[#16203a] active:scale-95 transition-all" title="축소"><ZoomOut size={16}/></button>
+                        <div className="h-px bg-[#16203a] my-0.5" />
+                        <button onClick={() => { setAtlasZoom(1.08); setAtlasPan({ x: 0, y: 0 }); }} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-[#16203a] active:scale-95 transition-all" title="화면 맞춤"><Maximize size={16}/></button>
                     </div>
                     {mode === 'travel' && (stationTransport || fieldFirst) && (
-                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/95 border border-cyan-500/50 shadow-2xl text-xs font-bold text-cyan-100 max-w-[92%]">
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1324]/95 border border-cyan-500/50 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] text-xs font-bold text-cyan-100 max-w-[92%]">
                             <span className="truncate">
                                 {stationTransport === 'ship'
                                     ? '⚓ 대형 범선 항구 — 항해할 목적지를 고르세요'
@@ -1832,7 +1832,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         </div>
                     )}
                     <div className="absolute top-4 left-4 z-30 pointer-events-none">
-                        <div className="px-3 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 shadow-lg">
+                        <div className="px-3 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-xs font-bold text-slate-300 flex items-center gap-1.5 shadow-lg">
                             <Compass size={14} className="text-cyan-400" />
                             <span>{selectedRegion ? selectedRegion : '전체 대륙'}</span>
                             {selectedNation && (
@@ -1873,10 +1873,10 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
         {displayMode === 'list' && (
             /* =================== LIST VIEW (대륙별 리스트로 찾기) =================== */
-            <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-slate-950">
+            <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-[#070b16]">
                 
                 {/* Left Sidebar: Continent Filter Buttons */}
-                <div className="w-full md:w-56 bg-slate-900/90 border-r border-slate-800 p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto shrink-0 custom-scrollbar">
+                <div className="w-full md:w-56 bg-[#0c1324]/90 border-r border-white/10 p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto shrink-0 custom-scrollbar">
                     <div className="hidden md:block text-[10px] font-black text-slate-500 uppercase tracking-widest px-2 py-1">
                         대륙 목록 ({availableRegions.length})
                     </div>
@@ -1885,7 +1885,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         className={`px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap transition-all flex items-center justify-between ${
                             listSelectedRegionFilter === 'ALL'
                                 ? 'bg-cyan-600 text-white shadow-md'
-                                : 'bg-slate-950/60 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800'
+                                : 'bg-[#070b16]/60 hover:bg-[#16203a] text-slate-400 hover:text-slate-200 border border-white/10'
                         }`}
                     >
                         <span>전체 대륙 보기</span>
@@ -1898,7 +1898,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             className={`px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap transition-all flex items-center justify-between ${
                                 listSelectedRegionFilter === region
                                     ? 'bg-cyan-600 text-white shadow-md'
-                                    : 'bg-slate-950/60 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800'
+                                    : 'bg-[#070b16]/60 hover:bg-[#16203a] text-slate-400 hover:text-slate-200 border border-white/10'
                             }`}
                         >
                             <div className="flex items-center gap-1.5 min-w-0">
@@ -1925,12 +1925,12 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             const isRegionExpanded = listExpandedRegions[region] ?? true;
 
                             return (
-                                <div key={region} className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-md">
+                                <div key={region} className="bg-[#0c1324]/60 border border-white/10 rounded-2xl overflow-hidden shadow-md">
                                     
                                     {/* Region Accordion Header */}
                                     <button 
                                         onClick={() => toggleListRegion(region)}
-                                        className="w-full px-4 py-3 bg-gradient-to-r from-slate-900 to-slate-950 hover:from-slate-850 flex items-center justify-between border-b border-slate-800/80 transition-colors"
+                                        className="w-full px-4 py-3 bg-gradient-to-r from-[#0c1324] to-[#070b16] hover:from-slate-850 flex items-center justify-between border-b border-white/10 transition-colors"
                                     >
                                         <div className="flex items-center gap-2.5">
                                             <div className={`p-1.5 rounded-lg ${region === '신계' ? 'bg-amber-950 border border-amber-800 text-amber-400' : 'bg-cyan-950 border border-cyan-800 text-cyan-400'}`}>
@@ -1958,13 +1958,13 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                                         className={`rounded-xl border transition-all ${
                                                             isCurrentNation 
                                                                 ? 'bg-emerald-950/20 border-emerald-700/60' 
-                                                                : 'bg-slate-950/80 border-slate-800/90'
+                                                                : 'bg-[#070b16]/80 border-white/10'
                                                         }`}
                                                     >
                                                         {/* Nation Header */}
                                                         <div 
                                                             onClick={() => toggleListNation(nationName)}
-                                                            className="px-3 py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-900/60 rounded-t-xl transition-colors"
+                                                            className="px-3 py-2.5 flex items-center justify-between cursor-pointer hover:bg-[#0c1324]/60 rounded-t-xl transition-colors"
                                                         >
                                                             <div className="flex items-center gap-2">
                                                                 <Flag size={14} className={isCurrentNation ? 'text-emerald-400' : 'text-slate-400'} />
@@ -1985,7 +1985,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
                                                         {/* City List Pills */}
                                                         {isNationExpanded && (
-                                                            <div className="p-2.5 pt-1 border-t border-slate-900 flex flex-wrap gap-1.5">
+                                                            <div className="p-2.5 pt-1 border-t border-[#0c1324] flex flex-wrap gap-1.5">
                                                                 {nationData.cities.map(cityName => {
                                                                     const isCapital = cityName === nationData.capital;
                                                                     const isCurrentCity = currentLocation.city === cityName && currentLocation.nation === nationName;
@@ -2008,7 +2008,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                                                                     ? 'bg-blue-600 text-white font-bold ring-2 ring-blue-400 shadow-md'
                                                                                     : isCapital
                                                                                     ? 'bg-amber-950/40 border border-amber-700/60 text-amber-300 hover:bg-amber-900/60'
-                                                                                    : 'bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white'
+                                                                                    : 'bg-[#0c1324] hover:bg-[#16203a] border border-white/10 text-slate-300 hover:text-white'
                                                                             }`}
                                                                         >
                                                                             {rift && <Sparkles size={12} className="text-amber-300 animate-spin" />}
@@ -2051,7 +2051,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
         {displayMode === 'favorites' && (
             /* =================== FAVORITES VIEW =================== */
-            <div className="flex-1 overflow-y-auto bg-slate-950 p-4 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto bg-[#070b16] p-4 custom-scrollbar">
                 <div className="max-w-3xl mx-auto">
                     <h2 className="text-xl font-black text-amber-500 mb-4 flex items-center gap-2">
                         <Star size={24} className="fill-amber-500" />
@@ -2059,7 +2059,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                     </h2>
                     
                     {favorites.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center p-12 text-slate-500 bg-slate-900/50 rounded-2xl border border-slate-800">
+                        <div className="flex flex-col items-center justify-center p-12 text-slate-500 bg-[#0c1324]/50 rounded-2xl border border-white/10">
                             <Star size={48} className="mb-4 opacity-20" />
                             <p className="text-sm">즐겨찾는 도시가 없습니다.</p>
                             <p className="text-xs mt-1">도시 선택 화면에서 별표 버튼을 눌러 추가해보세요.</p>
@@ -2102,9 +2102,9 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                                 centerOnPoint(cityPos.x, cityPos.y, 8);
                                             }
                                         }}
-                                        className="relative p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500 hover:bg-slate-800 transition-all text-left flex items-start gap-3 shadow-sm group"
+                                        className="relative p-3 rounded-xl bg-[#0c1324] border border-amber-200/15 hover:border-amber-500 hover:bg-[#16203a] transition-all text-left flex items-start gap-3 shadow-sm group"
                                     >
-                                        <div className={`p-2 rounded-lg shrink-0 ${isCurrent ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-800 text-amber-400 group-hover:bg-amber-500/20'}`}>
+                                        <div className={`p-2 rounded-lg shrink-0 ${isCurrent ? 'bg-cyan-500/20 text-cyan-400' : 'bg-[#16203a] text-amber-400 group-hover:bg-amber-500/20'}`}>
                                             <Star size={16} className={isCurrent ? '' : 'fill-amber-400'} />
                                         </div>
                                         <div className="min-w-0 flex-1">
@@ -2156,7 +2156,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
         {/* BOTTOM TRAVEL PLAN PANEL (When city is selected) */}
         {selectedCity && travelInfo && !isStandaloneOverland && (
-            <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-96 bg-slate-900/95 backdrop-blur-xl border border-slate-700 p-4 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-6 z-50">
+            <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-96 bg-[#0c1324]/95 backdrop-blur-xl border border-amber-200/15 p-4 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-6 z-50">
                 <div className="flex justify-between items-center mb-3">
                     <h3 className="text-sm font-black text-white flex items-center gap-1.5 font-cinzel">
                         <Navigation size={15} className="text-cyan-400"/> 
@@ -2165,19 +2165,19 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                     <div className="flex gap-1">
                         <button 
                             onClick={() => selectedRegion && selectedNation && selectedCity && toggleFavorite(selectedRegion, selectedNation, selectedCity)} 
-                            className={`p-1.5 rounded-lg transition-colors ${isFavorite(selectedCity, selectedNation || undefined) ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20' : 'text-slate-400 hover:text-amber-400 hover:bg-slate-800'}`}
+                            className={`p-1.5 rounded-lg transition-colors ${isFavorite(selectedCity, selectedNation || undefined) ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20' : 'text-slate-400 hover:text-amber-400 hover:bg-[#16203a]'}`}
                             title="즐겨찾기 추가 또는 해제"
                         >
                             <Star size={16} className={isFavorite(selectedCity, selectedNation || undefined) ? 'fill-amber-400' : ''} />
                         </button>
-                        <button onClick={() => setSelectedCity(null)} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                        <button onClick={() => setSelectedCity(null)} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a]">
                             <X size={16}/>
                         </button>
                     </div>
                 </div>
                 
                 {/* Departure -> Destination */}
-                <div className="flex items-center justify-between bg-black/50 p-2.5 rounded-xl border border-slate-800 mb-3">
+                <div className="flex items-center justify-between bg-black/50 p-2.5 rounded-xl border border-white/10 mb-3">
                     <div className="text-center flex-1">
                         <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{mode === 'relocate' ? '기지 출발지' : '출발지'}</div>
                         <div className="text-xs font-black text-slate-200 truncate mt-0.5">{originLocation.city}</div>
@@ -2245,7 +2245,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                         className={`w-full text-left px-2.5 py-2 rounded-xl border transition-all cursor-pointer ${
                                             isChosen
                                                 ? 'bg-cyan-950/60 border-cyan-400 text-white shadow-md'
-                                                : 'bg-slate-950/60 border-slate-800 hover:border-slate-600 text-slate-300'
+                                                : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/25 text-slate-300'
                                         }`}
                                     >
                                         <div className="flex items-center justify-between text-xs font-black">
@@ -2269,11 +2269,11 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                             <div className="text-[9px] text-fuchsia-300/90 mt-1">{opt.note}</div>
                                         )}
                                         {isChosen && contractPrice && !opt.passActive && onUpdateCharacter && (
-                                            <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-slate-800/80">
+                                            <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-white/10">
                                                 <button
                                                     type="button"
                                                     onClick={(e) => handleBuyLicense(e, 'monthly')}
-                                                    className="flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-cyan-300 border border-cyan-500/30 cursor-pointer"
+                                                    className="flex-1 py-1 px-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-[10px] font-bold text-cyan-300 border border-cyan-500/30 cursor-pointer"
                                                 >
                                                     1달 정기계약 ({contractPrice.monthly.toLocaleString()}G)
                                                 </button>
@@ -2295,7 +2295,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
                 {/* Travel Details Table (travel selected option or relocate mode) */}
                 {mode === 'travel' && activeTransportOption && (
-                    <div className="space-y-1 text-xs mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80 font-mono">
+                    <div className="space-y-1 text-xs mb-3 bg-[#070b16]/60 p-2.5 rounded-xl border border-white/10 font-mono">
                         <div className="flex justify-between text-slate-400">
                             <span>선택 수단</span>
                             <span className="text-cyan-300 font-bold">{activeTransportOption.label}</span>
@@ -2314,7 +2314,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                 )}
 
                 {mode === 'relocate' && (
-                    <div className="space-y-1.5 text-xs mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80 font-mono">
+                    <div className="space-y-1.5 text-xs mb-3 bg-[#070b16]/60 p-2.5 rounded-xl border border-white/10 font-mono">
                         <div className="flex justify-between text-slate-400">
                             <span>교통 수단</span> 
                             <span className="text-slate-200 font-bold">{travelInfo.method}</span>
@@ -2420,9 +2420,9 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             disabled={isDivineLocked || needsLeapSkill || needsContract || isNotEnoughMoney}
                             className={`w-full py-2.5 font-black text-xs rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 active:scale-98 ${
                                 isDivineLocked || needsLeapSkill || needsContract
-                                    ? 'bg-slate-800 text-amber-400 cursor-not-allowed border border-amber-800/60'
+                                    ? 'bg-[#16203a] text-amber-400 cursor-not-allowed border border-amber-800/60'
                                     : isNotEnoughMoney
-                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                     : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-cyan-900/30'
                             }`}
                         >

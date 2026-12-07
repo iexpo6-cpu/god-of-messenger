@@ -39,7 +39,7 @@ const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialMode, onSuccess })
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                    className="w-full max-w-md bg-slate-900 border border-slate-700/50 rounded-[2.5rem] overflow-hidden shadow-2xl relative"
+                    className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-[2.5rem] overflow-hidden shadow-2xl relative"
                 >
                     {/* Header Decoration */}
                     <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50"></div>
@@ -96,7 +96,7 @@ const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialMode, onSuccess })
                         )}
                     </div>
 
-                    <div className="bg-slate-950/50 p-6 flex flex-col gap-2 items-center">
+                    <div className="bg-[#070b16]/50 p-6 flex flex-col gap-2 items-center">
                         <p className="text-[11px] text-slate-500 text-center leading-relaxed">
                             로그인 시 사용자님의 게임 진행 상태가 동의 하에 안전하게 개인 구글 드라이브 클라우드 영역에 보관되며, 원하실 때 자유롭게 복구하실 수 있습니다.
                         </p>

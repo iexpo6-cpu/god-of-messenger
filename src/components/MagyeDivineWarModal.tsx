@@ -24,9 +24,9 @@ const MagyeDivineWarModal: React.FC<Props> = ({ character, event, onClose, onBat
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-amber-400 rounded-full blur-[150px] animate-pulse"></div>
             </div>
 
-            <div className={`bg-slate-900 border-4 w-full max-w-2xl rounded-[3rem] shadow-[0_0_150px_rgba(251,191,36,0.4)] flex flex-col overflow-hidden relative ${isElla ? 'border-amber-400' : 'border-indigo-400'}`}>
+            <div className={`bg-[#0c1324] border-4 w-full max-w-2xl rounded-[3rem] shadow-[0_0_150px_rgba(251,191,36,0.4)] flex flex-col overflow-hidden relative ${isElla ? 'border-amber-400' : 'border-indigo-400'}`}>
                 
-                <div className="p-8 border-b border-white/10 bg-gradient-to-r from-amber-950/40 to-slate-900 text-center shrink-0">
+                <div className="p-8 border-b border-white/10 bg-gradient-to-r from-amber-950/40 to-[#0c1324] text-center shrink-0">
                     <div className="flex justify-center mb-4">
                         {isElla ? (
                             <div className="p-4 bg-amber-500 rounded-full shadow-[0_0_30px_rgba(251,191,36,0.6)] animate-bounce-short">
@@ -86,7 +86,7 @@ const MagyeDivineWarModal: React.FC<Props> = ({ character, event, onClose, onBat
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-white/5 text-center">
+                <div className="p-4 bg-[#070b16] border-t border-white/5 text-center">
                     <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.4em] animate-pulse">Sacred vs Demonic War</p>
                 </div>
             </div>

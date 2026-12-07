@@ -698,9 +698,9 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+            <div className="bg-[#0c1324] border border-amber-500/50 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
                 {/* 헤더 */}
-                <div className="p-4 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between shrink-0">
+                <div className="p-4 border-b border-white/10 bg-[#070b16]/70 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
                             <Sparkles size={20} />
@@ -719,7 +719,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -740,7 +740,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                             </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto custom-scrollbar p-1 bg-slate-950/60 rounded-xl border border-slate-800">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto custom-scrollbar p-1 bg-[#070b16]/60 rounded-xl border border-white/10">
                             {availableSkills.length === 0 ? (
                                 <div className="col-span-full text-center py-6 text-slate-500 text-xs">
                                     강화할 수 있는 {currentTierName} 스킬이 없습니다. 먼저 스킬북에서 해당 클래스의 스킬을 습득하세요.
@@ -781,7 +781,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 min-h-[46px] ${
                                             isSelected
                                                 ? 'bg-amber-950/50 border-amber-500 shadow-sm text-amber-200'
-                                                : 'bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <div className="min-w-0 flex-1">
@@ -807,7 +807,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                     {/* 2단계: 특화 강화 효과 선택 */}
                     {selectedSkill && (
-                        <div className="space-y-3 pt-2 border-t border-slate-800 animate-in fade-in duration-200">
+                        <div className="space-y-3 pt-2 border-t border-white/10 animate-in fade-in duration-200">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                                     <span className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[10px] text-amber-400 font-mono">2</span>
@@ -857,7 +857,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowResetConfirm(false)}
-                                                    className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-lg transition-all min-h-[40px]"
+                                                    className="px-4 py-2.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-lg transition-all min-h-[40px]"
                                                 >
                                                     아니오
                                                 </button>
@@ -876,7 +876,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                          className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                              selectedOption === 'scale_breakthrough'
                                                  ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                 : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                          }`}
                                      >
                                          <input
@@ -913,7 +913,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                  if (isNativeAoE) {
                                                      return (
-                                                         <div className="space-y-2 p-2.5 rounded-xl bg-slate-950/80 border border-amber-500/30">
+                                                         <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-amber-500/30">
                                                              <div className="flex items-center justify-between px-1">
                                                                  <span className="text-[11px] font-extrabold text-amber-300">
                                                                      광역 공격 궁극 특화 (택1)
@@ -930,10 +930,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_battlefield_zone'
                                                                          ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -964,10 +964,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_focus_fusion'
                                                                          ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -998,10 +998,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_echo_aftershock'
                                                                          ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -1032,10 +1032,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex flex-col gap-2 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'buff_battlefield_zone'
                                                                          ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                         : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <div className="flex items-start gap-2.5">
@@ -1061,7 +1061,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  </div>
 
                                                                  {selectedOption === 'buff_battlefield_zone' && !alreadyAoESpecial && (
-                                                                     <div className="mt-1 p-2 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                                                                     <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
                                                                          <span className="text-slate-400 font-bold">지속 회복 종류 선택:</span>
                                                                          <div className="flex gap-2">
                                                                              <button
@@ -1070,7 +1070,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                  className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                      extraBuffZoneType === 'HP'
                                                                                          ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200'
-                                                                                         : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                         : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                                  }`}
                                                                              >
                                                                                  매턴 체력 회복
@@ -1081,7 +1081,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                  className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                      extraBuffZoneType === 'MP'
                                                                                          ? 'bg-cyan-900/60 border-cyan-500 text-cyan-200'
-                                                                                         : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                         : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                                  }`}
                                                                              >
                                                                                  매턴 마나 회복
@@ -1101,10 +1101,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                          }}
                                                          className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                              !isUnlocked || isSingleConverted
-                                                                 ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                 ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                  : selectedOption === 'aoe_expand'
                                                                  ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                 : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                          }`}
                                                      >
                                                          <input
@@ -1136,7 +1136,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                  className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                                      selectedOption === 'armor_penetration'
                                                          ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                         : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                         : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                                  }`}
                                              >
                                                  <input
@@ -1167,10 +1167,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                          }}
                                                          className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                              alreadyAdded
-                                                                 ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                 ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                  : selectedOption === 'added_effect'
                                                                  ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                 : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                          }`}
                                                      >
                                                          <div className="flex items-start gap-3">
@@ -1196,7 +1196,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                          </div>
 
                                                          {selectedOption === 'added_effect' && !alreadyAdded && (
-                                                             <div className="mt-1 p-2.5 bg-slate-950 rounded-lg border border-slate-800 space-y-2">
+                                                             <div className="mt-1 p-2.5 bg-[#070b16] rounded-lg border border-white/10 space-y-2">
                                                                  <div className="flex gap-2">
                                                                      <button
                                                                          type="button"
@@ -1204,7 +1204,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                                                                              extraOptionType === 'buff'
                                                                                  ? 'bg-emerald-900/50 border-emerald-500 text-emerald-200'
-                                                                                 : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                 : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                          }`}
                                                                      >
                                                                          버프 슬롯 추가
@@ -1215,7 +1215,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                                                                              extraOptionType === 'debuff'
                                                                                  ? 'bg-purple-900/50 border-purple-500 text-purple-200'
-                                                                                 : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                 : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                          }`}
                                                                      >
                                                                          디버프 슬롯 추가
@@ -1227,7 +1227,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          <select
                                                                              value={extraBuffStat}
                                                                              onChange={(e) => setExtraBuffStat(e.target.value)}
-                                                                             className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                             className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
                                                                          >
                                                                              {BUFF_SLOT_OPTIONS.map(opt => (
                                                                                  <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1240,7 +1240,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          <select
                                                                              value={extraDebuffStat}
                                                                              onChange={(e) => setExtraDebuffStat(e.target.value)}
-                                                                             className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                             className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
                                                                          >
                                                                              {DEBUFF_SLOT_OPTIONS.map(opt => (
                                                                                  <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1262,7 +1262,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                          className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                              selectedOption === 'mp_cost_reduction'
                                                  ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                 : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                          }`}
                                      >
                                          <input
@@ -1304,7 +1304,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all mb-2 ${
                                             selectedOption === 'zone_range_expand'
                                                 ? 'bg-sky-950/50 border-sky-400 text-sky-100'
-                                                : 'bg-slate-950/70 border-sky-800/60 hover:border-sky-600 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-sky-800/60 hover:border-sky-600 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1333,36 +1333,36 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                     <div className="grid grid-cols-2 gap-1.5" onClick={e => e.stopPropagation()}>
                                                         {effZ.zoneType === 'cone' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     Cone 길이 {effZ.coneLength}m → {effZ.coneLength + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneAngle'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneAngle' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneAngle'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneAngle' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     Cone 각도 {effZ.coneAngle}° → {Math.min(220, effZ.coneAngle + zCaps.enhanceStepAngle)}°
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     사정 거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)
                                                                 </button>
                                                             </>
                                                         )}
                                                         {effZ.zoneType === 'square' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareWidth'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareWidth' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareWidth'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareWidth' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     Square 가로 {effZ.squareWidth}m → {effZ.squareWidth + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     Square 세로 {effZ.squareLength}m → {effZ.squareLength + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     사정 거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)
                                                                 </button>
                                                             </>
                                                         )}
                                                         {effZ.zoneType === 'target' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     사거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('areaRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'areaRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('areaRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'areaRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                                                                     적용반경 {effZ.areaRadius}m → {effZ.areaRadius + areaStep}m
                                                                 </button>
                                                             </>
@@ -1383,7 +1383,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'summon_stat_boost'
                                                 ? 'bg-emerald-950/50 border-emerald-400 text-emerald-100'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-emerald-600 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-emerald-600 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1410,7 +1410,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1435,7 +1435,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'teleport_range_expand'
                                                 ? 'bg-purple-950/50 border-purple-400 text-purple-100'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-purple-600 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-purple-600 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1462,7 +1462,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1488,7 +1488,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'buff_scale_increase'
                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1524,7 +1524,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                 if (isNativeAoE) {
                                                     return (
-                                                        <div className="space-y-2 p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30">
+                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-emerald-500/30">
                                                             <div className="flex items-center justify-between px-1">
                                                                 <span className="text-[11px] font-extrabold text-emerald-300">
                                                                     광역 버프 궁극 특화 (택1)
@@ -1541,10 +1541,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex flex-col gap-2 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_battlefield_zone'
                                                                         ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-start gap-2.5">
@@ -1570,7 +1570,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 </div>
 
                                                                 {selectedOption === 'buff_battlefield_zone' && !alreadyAoESpecial && (
-                                                                    <div className="mt-1 p-2 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                                                                    <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
                                                                         <span className="text-slate-400 font-bold">지속 회복 종류 선택:</span>
                                                                         <div className="flex gap-2">
                                                                             <button
@@ -1579,7 +1579,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                 className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                     extraBuffZoneType === 'HP'
                                                                                         ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200'
-                                                                                        : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                        : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                                 }`}
                                                                             >
                                                                                 매턴 체력 회복
@@ -1590,7 +1590,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                 className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                     extraBuffZoneType === 'MP'
                                                                                         ? 'bg-cyan-900/60 border-cyan-500 text-cyan-200'
-                                                                                        : 'bg-slate-900 border-slate-800 text-slate-500'
+                                                                                        : 'bg-[#0c1324] border-white/10 text-slate-500'
                                                                                 }`}
                                                                             >
                                                                                 매턴 마나 회복
@@ -1607,10 +1607,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_mass_cleanse'
                                                                         ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -1641,10 +1641,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_aura_transcend'
                                                                         ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -1678,10 +1678,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             !isUnlocked || isSingleConverted
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'buff_aoe_expand'
                                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1717,10 +1717,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyOverheal
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'overheal_shield'
                                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1756,10 +1756,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             alreadyAdded
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'added_buff_slot'
                                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -1785,12 +1785,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         </div>
 
                                                         {selectedOption === 'added_buff_slot' && !alreadyAdded && (
-                                                            <div className="mt-1 p-2 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
                                                                 <span className="text-slate-400 font-bold">추가할 버프:</span>
                                                                 <select
                                                                     value={extraBuffStat}
                                                                     onChange={(e) => setExtraBuffStat(e.target.value)}
-                                                                    className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     {BUFF_SLOT_OPTIONS.map(opt => (
                                                                         <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1812,10 +1812,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyExtended
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'duration_extend'
                                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1849,7 +1849,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
                                                 ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -1886,7 +1886,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                 className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                                     selectedOption === 'ctrl_success_bonus'
                                                         ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                        : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                                 }`}
                                             >
                                                 <input
@@ -1917,10 +1917,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyChain
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'chain_weakening'
                                                                 ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1956,10 +1956,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyExt
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'debuff_duration_extend'
                                                                 ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1997,7 +1997,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                 if (isNativeAoE) {
                                                     return (
-                                                        <div className="space-y-2 p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/30">
+                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-purple-500/30">
                                                             <div className="flex items-center justify-between px-1">
                                                                 <span className="text-[11px] font-extrabold text-purple-300">
                                                                     광역 디버프 궁극 특화 (택1)
@@ -2014,10 +2014,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_battlefield_zone'
                                                                         ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2048,10 +2048,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_aura_erosion'
                                                                         ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2082,10 +2082,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_defense_shatter'
                                                                         ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2119,10 +2119,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             !isUnlocked || isSingleConverted
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'debuff_aoe_expand'
                                                                 ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -2156,7 +2156,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'debuff_scale_increase'
                                                 ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -2183,7 +2183,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
                                                 ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -2217,7 +2217,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'passive_scale_breakthrough'
                                                 ? 'bg-blue-950/40 border-blue-500 text-blue-200'
-                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         <input
@@ -2252,10 +2252,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_added_combat_slot'
                                                                 ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2281,12 +2281,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         </div>
 
                                                         {selectedOption === 'passive_added_combat_slot' && !isDisabled && (
-                                                            <div className="mt-1 p-2 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
                                                                 <span className="text-slate-400 font-bold">결합할 슬롯:</span>
                                                                 <select
                                                                     value={extraPassiveCombatStat}
                                                                     onChange={(e) => setExtraPassiveCombatStat(e.target.value)}
-                                                                    className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     <option value="치명타율 +5%">치명타율 +5%</option>
                                                                     <option value="치명타 피해량 +15%">치명타 피해량 +15%</option>
@@ -2311,10 +2311,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_elemental_resonance'
                                                                 ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2340,13 +2340,13 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         </div>
 
                                                         {selectedOption === 'passive_elemental_resonance' && !isDisabled && (
-                                                            <div className="mt-1 p-2.5 bg-slate-950 rounded-lg border border-slate-800 space-y-2 text-xs">
+                                                            <div className="mt-1 p-2.5 bg-[#070b16] rounded-lg border border-white/10 space-y-2 text-xs">
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <span className="text-slate-400 font-bold shrink-0">신력 계통:</span>
                                                                     <select
                                                                         value={extraElementalElement}
                                                                         onChange={(e) => setExtraElementalElement(e.target.value)}
-                                                                        className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
+                                                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
                                                                     >
                                                                         <option value="화염계">화염계</option>
                                                                         <option value="빙결계">빙결계</option>
@@ -2370,7 +2370,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     <select
                                                                         value={extraElementalType}
                                                                         onChange={(e) => setExtraElementalType(e.target.value)}
-                                                                        className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
+                                                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
                                                                     >
                                                                         <option value="속성 피해 +10%">속성 피해 +10%</option>
                                                                         <option value="속성 저항 +10%">속성 저항 +10%</option>
@@ -2394,10 +2394,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_conditional_booster'
                                                                 ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2423,12 +2423,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         </div>
 
                                                         {selectedOption === 'passive_conditional_booster' && !isDisabled && (
-                                                            <div className="mt-1 p-2 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
                                                                 <span className="text-slate-400 font-bold">조건부 특화:</span>
                                                                 <select
                                                                     value={extraConditionType}
                                                                     onChange={(e) => setExtraConditionType(e.target.value)}
-                                                                    className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     <option value="체력 50% 이하 시 받는 피해 20% 감소">체력 50% 이하 시 받는 피해 20% 감소</option>
                                                                     <option value="마나 80% 이상 시 공격 피해량 15% 증가">마나 80% 이상 시 공격 피해량 15% 증가</option>
@@ -2451,10 +2451,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-slate-950/40 border-slate-900 text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_aura_share'
                                                                 ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300 cursor-pointer'
+                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -2488,11 +2488,11 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 버튼 (모바일 44px 이상 터치 타겟) */}
-                <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/80 flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16]/80 flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="py-3 px-4 bg-slate-800 hover:bg-slate-750 active:scale-95 text-slate-300 rounded-xl font-bold text-xs transition-all min-h-[46px]"
+                        className="py-3 px-4 bg-[#16203a] hover:bg-slate-750 active:scale-95 text-slate-300 rounded-xl font-bold text-xs transition-all min-h-[46px]"
                     >
                         닫기
                     </button>
@@ -2512,7 +2512,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                         onClick={handleApplyEnhance}
                         className={`flex-1 py-3 px-3 rounded-xl font-extrabold text-xs transition-all active:scale-95 min-h-[46px] shadow-lg flex items-center justify-center gap-1.5 ${
                             !selectedSkill || !selectedOption
-                                ? 'bg-slate-800 text-slate-600 cursor-not-allowed'
+                                ? 'bg-[#16203a] text-slate-600 cursor-not-allowed'
                                 : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
                         }`}
                     >

@@ -80,8 +80,8 @@ export const CombatStatusBadge = memo(({ status, skills }: CombatStatusBadgeProp
         return isDebuff ? <AlertCircle size={10} /> : <ArrowUpCircle size={10} />;
     };
 
-    let border = 'border-slate-700';
-    let bg = 'bg-slate-800/80';
+    let border = 'border-amber-200/15';
+    let bg = 'bg-[#16203a]/80';
     let text = 'text-slate-300';
     
     const isDiminished = Boolean(
@@ -130,14 +130,14 @@ export const CombatStatusBadge = memo(({ status, skills }: CombatStatusBadgeProp
                      </span>
                  )}
                  {durationDisplay && (
-                     <span className="absolute -bottom-0.5 -right-0.5 bg-slate-950/90 text-[7px] md:text-[8px] px-0.5 py-0.2 rounded-tl border-t border-l border-slate-700/80 min-w-[10px] text-center font-mono font-bold leading-none text-amber-300 z-10 shadow">
+                     <span className="absolute -bottom-0.5 -right-0.5 bg-[#070b16]/90 text-[7px] md:text-[8px] px-0.5 py-0.2 rounded-tl border-t border-l border-amber-200/15 min-w-[10px] text-center font-mono font-bold leading-none text-amber-300 z-10 shadow">
                          {durationDisplay}
                      </span>
                  )}
              </button>
              {show && (
-                 <div className={`absolute bottom-full mb-1 w-36 md:w-44 bg-slate-950 p-2 rounded-lg border z-[100] shadow-2xl left-1/2 -translate-x-1/2 ${border}`}>
-                     <div className={`font-bold mb-1 border-b pb-1 ${text} border-slate-800 text-[10px] md:text-xs flex items-center justify-between gap-1`}>
+                 <div className={`absolute bottom-full mb-1 w-36 md:w-44 bg-[#070b16] p-2 rounded-lg border z-[100] shadow-2xl left-1/2 -translate-x-1/2 ${border}`}>
+                     <div className={`font-bold mb-1 border-b pb-1 ${text} border-white/10 text-[10px] md:text-xs flex items-center justify-between gap-1`}>
                           <div className="flex items-center gap-1 min-w-0">
                               {thumbnailImg && <img src={thumbnailImg} alt="" className="w-3.5 h-3.5 rounded object-cover shrink-0" referrerPolicy="no-referrer" />}
                               <span className="truncate">{status.name}</span>

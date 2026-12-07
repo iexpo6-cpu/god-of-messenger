@@ -63,10 +63,10 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-[250] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-amber-500/50 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-slate-100">
+      <div className="bg-[#0c1324] border border-amber-500/50 w-full max-w-md rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh] text-slate-100">
         
         {/* 모달 헤더 */}
-        <div className="p-3 sm:p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3 sm:p-4 bg-[#070b16]/80 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
               <Sparkles size={18} />
@@ -82,21 +82,21 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all active:scale-95"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-[#16203a] transition-all active:scale-95"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* 단계 진행바 (모바일 최적화: 1단계 아군 버프 -> 2단계 적 공격) */}
-        <div className="grid grid-cols-2 gap-1 p-2 bg-slate-950/40 border-b border-slate-800 text-xs font-bold text-center shrink-0">
+        <div className="grid grid-cols-2 gap-1 p-2 bg-[#070b16]/40 border-b border-white/10 text-xs font-bold text-center shrink-0">
           <button
             type="button"
             onClick={() => setStep('ally')}
             className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               step === 'ally'
                 ? 'bg-cyan-950/80 border border-cyan-600/60 text-cyan-300 shadow-lg'
-                : 'bg-slate-900/60 text-slate-400 border border-slate-800'
+                : 'bg-[#0c1324]/60 text-slate-400 border border-white/10'
             }`}
           >
             <Shield size={14} className="text-cyan-400" />
@@ -110,7 +110,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
             className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               step === 'enemy'
                 ? 'bg-rose-950/80 border border-rose-600/60 text-rose-300 shadow-lg'
-                : 'bg-slate-900/60 text-slate-400 border border-slate-800'
+                : 'bg-[#0c1324]/60 text-slate-400 border border-white/10'
             }`}
           >
             <Sword size={14} className="text-rose-400" />
@@ -147,7 +147,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
                       className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.98] ${
                         isSelected
                           ? 'bg-cyan-950/60 border-cyan-500/80 text-cyan-100 shadow-md ring-1 ring-cyan-500/50'
-                          : 'bg-slate-800/40 border-slate-700/60 text-slate-300 hover:bg-slate-800/80'
+                          : 'bg-[#16203a]/40 border-amber-200/15 text-slate-300 hover:bg-[#16203a]/80'
                       }`}
                     >
                       <div className="flex-1 min-w-0 pr-2">
@@ -160,7 +160,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
                           )}
                         </div>
                         {/* HP 게이지 */}
-                        <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2 overflow-hidden border border-slate-800">
+                        <div className="w-full bg-[#0c1324] rounded-full h-1.5 mt-2 overflow-hidden border border-white/10">
                           <div
                             className="bg-emerald-500 h-full rounded-full transition-all duration-300"
                             style={{ width: `${hpPercent}%` }}
@@ -198,7 +198,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
                       className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between active:scale-[0.98] ${
                         isSelected
                           ? 'bg-rose-950/60 border-rose-500/80 text-rose-100 shadow-md ring-1 ring-rose-500/50'
-                          : 'bg-slate-800/40 border-slate-700/60 text-slate-300 hover:bg-slate-800/80'
+                          : 'bg-[#16203a]/40 border-amber-200/15 text-slate-300 hover:bg-[#16203a]/80'
                       }`}
                     >
                       <div className="flex-1 min-w-0 pr-2">
@@ -209,7 +209,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
                           </span>
                         </div>
                         {/* HP 게이지 */}
-                        <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2 overflow-hidden border border-slate-800">
+                        <div className="w-full bg-[#0c1324] rounded-full h-1.5 mt-2 overflow-hidden border border-white/10">
                           <div
                             className="bg-rose-500 h-full rounded-full transition-all duration-300"
                             style={{ width: `${hpPercent}%` }}
@@ -228,7 +228,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
         </div>
 
         {/* 모달 푸터 버튼 */}
-        <div className="p-3 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="p-3 bg-[#070b16]/80 border-t border-white/10 flex items-center justify-between gap-2 shrink-0">
           <div className="text-xs text-slate-400 font-mono truncate">
             버프: <span className="text-cyan-300 font-bold">{selectedAlly}</span> / 공격: <span className="text-rose-300 font-bold">{selectedEnemy}</span>
           </div>
@@ -248,7 +248,7 @@ export const SingleSkillTargetModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setStep('ally')}
-                  className="px-3 py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-xl transition-all flex items-center gap-1"
+                  className="px-3 py-2 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-xl transition-all flex items-center gap-1"
                 >
                   <ArrowLeft size={13} />
                   <span>이전</span>

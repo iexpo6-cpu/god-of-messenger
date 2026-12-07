@@ -37,7 +37,7 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                         const isPlayerMatch = match.id === 1 || (tournament.currentRound <= 16 && match.id === 17) || (tournament.currentRound <= 8 && match.id === 25) || (tournament.currentRound <= 4 && match.id === 29) || (tournament.currentRound <= 2 && match.id === 31);
                         
                         return (
-                            <div key={idx} className={`p-3 rounded-lg border flex justify-between items-center ${isPlayerMatch ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : 'bg-slate-950 border-slate-800 opacity-60'}`}>
+                            <div key={idx} className={`p-3 rounded-lg border flex justify-between items-center ${isPlayerMatch ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : 'bg-[#070b16] border-white/10 opacity-60'}`}>
                                 <div className="text-right flex-1 pr-2 truncate">
                                     <span className={`text-xs font-bold ${isPlayerMatch ? 'text-blue-300' : 'text-slate-400'}`}>{match.p1}</span>
                                 </div>
@@ -58,9 +58,9 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
 
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-4 animate-in fade-in zoom-in-95">
-            <div className="bg-slate-900 border border-amber-500/80 w-full max-w-xl rounded-2xl shadow-[0_0_50px_rgba(245,158,11,0.2)] relative overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-[#0c1324] border border-amber-500/80 w-full max-w-xl rounded-2xl shadow-[0_0_50px_rgba(245,158,11,0.2)] relative overflow-hidden flex flex-col max-h-[90vh]">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-amber-950/60 to-slate-900 p-4 sm:p-5 border-b border-amber-500/30 flex justify-between items-start shrink-0">
+                <div className="bg-gradient-to-r from-amber-950/60 to-[#0c1324] p-4 sm:p-5 border-b border-amber-500/30 flex justify-between items-start shrink-0">
                     <div>
                         <div className="flex items-center gap-2 mb-1">
                             <Trophy className="text-amber-400" size={22}/>
@@ -68,7 +68,7 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                         </div>
                         <p className="text-xs sm:text-sm text-amber-400 font-medium">{tournament.name}</p>
                     </div>
-                    <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors">
                         <X size={20}/>
                     </button>
                 </div>
@@ -85,7 +85,7 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                             </p>
                             <button 
                                 onClick={onClose}
-                                className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold transition-colors text-sm"
+                                className="px-6 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg font-bold transition-colors text-sm"
                             >
                                 닫기
                             </button>
@@ -103,7 +103,7 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                             {/* Bracket Visualization */}
                             {renderBracket()}
 
-                            <div className="w-full bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800 flex items-center justify-between mt-auto">
+                            <div className="w-full bg-[#070b16] p-3 sm:p-4 rounded-xl border border-white/10 flex items-center justify-between mt-auto">
                                 <div className="flex flex-col items-center">
                                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-blue-900/40 border border-blue-500 flex items-center justify-center mb-1.5">
                                         <Users className="text-blue-400" size={18}/>
@@ -137,11 +137,11 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                                 토너먼트 우승을 진심으로 축하합니다!<br/>
                                 <span className="text-xs text-slate-400 mt-2 block">영예로운 승리와 함께 보상이 지급되었습니다.</span>
                             </p>
-                            <div className="flex justify-center gap-3 text-xs sm:text-sm bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800">
+                            <div className="flex justify-center gap-3 text-xs sm:text-sm bg-[#070b16] p-3 sm:p-4 rounded-xl border border-white/10">
                                 <span className="text-green-400 flex items-center"><Medal size={16} className="mr-1"/> 경험치 +{tournament.reward?.exp}</span>
                                 <span className="text-amber-400 flex items-center"><Medal size={16} className="mr-1"/> 골드 +{tournament.reward?.gold}</span>
                             </div>
-                            <button onClick={onClose} className="mt-6 px-6 py-2.5 border border-slate-600 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition-colors text-sm">닫기</button>
+                            <button onClick={onClose} className="mt-6 px-6 py-2.5 border border-amber-200/25 text-slate-300 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors text-sm">닫기</button>
                         </div>
                     )}
                 </div>

@@ -118,11 +118,11 @@ export const RestModal: React.FC<Props> = ({
             onClick={onClose}
         >
             <div 
-                className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                className="bg-[#0c1324] border border-amber-200/15 rounded-2xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[90vh]"
                 onClick={e => e.stopPropagation()}
             >
                 {/* 모달 상단 헤더 */}
-                <div className="p-3.5 sm:p-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between shrink-0">
+                <div className="p-3.5 sm:p-4 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2">
                         <Moon className="w-5 h-5 text-indigo-400 shrink-0" />
                         <div>
@@ -135,7 +135,7 @@ export const RestModal: React.FC<Props> = ({
                     <button 
                         type="button"
                         onClick={onClose}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
                         title="닫기"
                     >
                         <X size={18} />
@@ -143,7 +143,7 @@ export const RestModal: React.FC<Props> = ({
                 </div>
 
                 {/* 휴식 모드 탭 (시간 단위 vs 일 단위) */}
-                <div className="flex border-b border-slate-800 bg-slate-950/60 p-1.5 shrink-0 gap-1">
+                <div className="flex border-b border-white/10 bg-[#070b16]/60 p-1.5 shrink-0 gap-1">
                     <button
                         type="button"
                         onClick={() => setRestMode('hour')}
@@ -193,7 +193,7 @@ export const RestModal: React.FC<Props> = ({
                                     className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all border ${
                                         hours === morningHours
                                             ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
-                                            : 'bg-slate-800 text-amber-300 border-slate-700 hover:bg-slate-700'
+                                            : 'bg-[#16203a] text-amber-300 border-amber-200/15 hover:bg-slate-700'
                                     }`}
                                 >
                                     선택
@@ -214,7 +214,7 @@ export const RestModal: React.FC<Props> = ({
                                             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all border flex flex-col items-center justify-center min-h-[44px] ${
                                                 hours === preset.hours
                                                     ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                                                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white'
+                                                    : 'bg-[#16203a]/80 text-slate-300 border-amber-200/15 hover:bg-slate-700 hover:text-white'
                                             }`}
                                         >
                                             <span>{preset.hours}시간</span>
@@ -225,7 +225,7 @@ export const RestModal: React.FC<Props> = ({
                             </div>
 
                             {/* 시간 직접 조절 */}
-                            <div className="bg-slate-950/70 p-3 sm:p-3.5 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16]/70 p-3 sm:p-3.5 rounded-xl border border-white/10">
                                 <label className="block text-xs font-semibold text-slate-300 mb-2">
                                     휴식할 시간 직접 조절
                                 </label>
@@ -233,14 +233,14 @@ export const RestModal: React.FC<Props> = ({
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustHours(-4)}
-                                        className="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 min-h-[38px]"
+                                        className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-amber-200/15 min-h-[38px]"
                                     >
                                         -4시간
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustHours(-1)}
-                                        className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                                        className="p-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg border border-amber-200/15 min-h-[38px] min-w-[38px] flex items-center justify-center"
                                     >
                                         <Minus size={16} />
                                     </button>
@@ -250,14 +250,14 @@ export const RestModal: React.FC<Props> = ({
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustHours(1)}
-                                        className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                                        className="p-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg border border-amber-200/15 min-h-[38px] min-w-[38px] flex items-center justify-center"
                                     >
                                         <Plus size={16} />
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustHours(4)}
-                                        className="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 min-h-[38px]"
+                                        className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-amber-200/15 min-h-[38px]"
                                     >
                                         +4시간
                                     </button>
@@ -265,7 +265,7 @@ export const RestModal: React.FC<Props> = ({
                             </div>
 
                             {/* 시간 경과 안내 */}
-                            <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 space-y-1 text-xs">
+                            <div className="bg-[#16203a]/60 p-3 rounded-xl border border-amber-200/15 space-y-1 text-xs">
                                 <div className="flex items-center justify-between">
                                     <span className="text-slate-400">현재 시각</span>
                                     <span className="font-bold text-slate-200 font-mono">{currentDate} {currentTime}</span>
@@ -295,7 +295,7 @@ export const RestModal: React.FC<Props> = ({
                                             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all border flex flex-col items-center justify-center min-h-[44px] ${
                                                 days === preset.days
                                                     ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                                                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white'
+                                                    : 'bg-[#16203a]/80 text-slate-300 border-amber-200/15 hover:bg-slate-700 hover:text-white'
                                             }`}
                                         >
                                             <span>{preset.label}</span>
@@ -306,7 +306,7 @@ export const RestModal: React.FC<Props> = ({
                             </div>
 
                             {/* 일수 직접 조절 */}
-                            <div className="bg-slate-950/70 p-3 sm:p-3.5 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16]/70 p-3 sm:p-3.5 rounded-xl border border-white/10">
                                 <label className="block text-xs font-semibold text-slate-300 mb-2">
                                     휴식할 일수 직접 조절
                                 </label>
@@ -314,14 +314,14 @@ export const RestModal: React.FC<Props> = ({
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustDays(-10)}
-                                        className="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 min-h-[38px]"
+                                        className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-amber-200/15 min-h-[38px]"
                                     >
                                         -10
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustDays(-1)}
-                                        className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                                        className="p-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg border border-amber-200/15 min-h-[38px] min-w-[38px] flex items-center justify-center"
                                     >
                                         <Minus size={16} />
                                     </button>
@@ -331,14 +331,14 @@ export const RestModal: React.FC<Props> = ({
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustDays(1)}
-                                        className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                                        className="p-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg border border-amber-200/15 min-h-[38px] min-w-[38px] flex items-center justify-center"
                                     >
                                         <Plus size={16} />
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleAdjustDays(10)}
-                                        className="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 min-h-[38px]"
+                                        className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-amber-200/15 min-h-[38px]"
                                     >
                                         +10
                                     </button>
@@ -346,7 +346,7 @@ export const RestModal: React.FC<Props> = ({
                             </div>
 
                             {/* 일자 경과 안내 */}
-                            <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 space-y-1 text-xs">
+                            <div className="bg-[#16203a]/60 p-3 rounded-xl border border-amber-200/15 space-y-1 text-xs">
                                 <div className="flex items-center justify-between">
                                     <span className="text-slate-400">현재 일자</span>
                                     <span className="font-bold text-slate-200 font-mono">{currentDate}</span>
@@ -412,7 +412,7 @@ export const RestModal: React.FC<Props> = ({
                             <div className={`p-2.5 rounded-xl border text-xs transition-all ${
                                 maintenanceProjection.isShortage 
                                     ? 'bg-red-950/40 border-red-500/50 text-red-200' 
-                                    : 'bg-slate-950/50 border-slate-800 text-slate-300'
+                                    : 'bg-[#070b16]/50 border-white/10 text-slate-300'
                             }`}>
                                 <div className="flex items-center justify-between font-bold text-[11px] mb-1">
                                     <span className="flex items-center gap-1">
@@ -443,11 +443,11 @@ export const RestModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 확인 버튼 */}
-                <div className="p-3.5 sm:p-4 border-t border-slate-800 bg-slate-950 flex items-center gap-3 shrink-0">
+                <div className="p-3.5 sm:p-4 border-t border-white/10 bg-[#070b16] flex items-center gap-3 shrink-0">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-all min-h-[44px]"
+                        className="flex-1 py-3 px-4 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-all min-h-[44px]"
                     >
                         취소
                     </button>

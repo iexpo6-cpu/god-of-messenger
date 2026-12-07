@@ -27,7 +27,7 @@ const MODE_CONFIG: Record<LoadingMode, {
     themeColor: 'text-rose-400',
     borderColor: 'border-rose-500/50',
     barColor: 'from-rose-600 via-amber-500 to-rose-400',
-    bgGradient: 'from-slate-950 via-rose-950/20 to-slate-950',
+    bgGradient: 'from-[#070b16] via-rose-950/20 to-[#070b16]',
     tips: [
       '속성 상성과 스킬 연계를 활용하면 강력한 보스도 수월하게 공략할 수 있습니다.',
       '전열과 후열의 배치에 따라 적의 집중 공격 위험이 달라집니다.',
@@ -41,7 +41,7 @@ const MODE_CONFIG: Record<LoadingMode, {
     themeColor: 'text-amber-400',
     borderColor: 'border-amber-500/50',
     barColor: 'from-amber-600 via-yellow-400 to-amber-500',
-    bgGradient: 'from-slate-950 via-amber-950/20 to-slate-950',
+    bgGradient: 'from-[#070b16] via-amber-950/20 to-[#070b16]',
     tips: [
       '전쟁 중인 국가는 물자 공급이 부족하여 평소보다 비싼 가격에 물품을 매입해 줍니다.',
       '밤 22시부터 새벽 04시 사이에는 뒷골목에 비밀 심야 암시장이 열립니다.',
@@ -55,7 +55,7 @@ const MODE_CONFIG: Record<LoadingMode, {
     themeColor: 'text-cyan-400',
     borderColor: 'border-cyan-500/50',
     barColor: 'from-cyan-600 via-teal-400 to-emerald-400',
-    bgGradient: 'from-slate-950 via-cyan-950/20 to-slate-950',
+    bgGradient: 'from-[#070b16] via-cyan-950/20 to-[#070b16]',
     tips: [
       '거주민의 적성에 맞는 시설에 배치하면 생산 효율과 숙련도가 대폭 증가합니다.',
       '주기적인 기지 방어벽 점검은 불시의 마물 습격 피해를 줄여줍니다.',
@@ -69,7 +69,7 @@ const MODE_CONFIG: Record<LoadingMode, {
     themeColor: 'text-purple-400',
     borderColor: 'border-purple-500/50',
     barColor: 'from-purple-600 via-fuchsia-400 to-indigo-400',
-    bgGradient: 'from-slate-950 via-purple-950/25 to-slate-950',
+    bgGradient: 'from-[#070b16] via-purple-950/25 to-[#070b16]',
     tips: [
       '던전 깊은 층으로 갈수록 희귀한 유물과 강력한 보스가 기다리고 있습니다.',
       '위기 상황에서는 무리한 진행보다 안전한 탈출을 선택하는 것도 지혜입니다.',
@@ -83,7 +83,7 @@ const MODE_CONFIG: Record<LoadingMode, {
     themeColor: 'text-amber-300',
     borderColor: 'border-amber-500/40',
     barColor: 'from-indigo-600 via-purple-500 to-amber-400',
-    bgGradient: 'from-slate-950 via-slate-900 to-slate-950',
+    bgGradient: 'from-[#070b16] via-[#0c1324] to-[#070b16]',
     tips: [
       '신의 사자로서 당신의 선택이 대륙 전역의 정세와 국가 간 세력도를 변화시킵니다.',
       '동료들과의 인연을 깊게 쌓으면 특별한 합동기(Bond Skill)를 사용할 수 있습니다.',
@@ -128,7 +128,7 @@ export const SceneLoadingFallback: React.FC<SceneLoadingFallbackProps> = ({
     <div
       className={`${
         fullScreen ? 'fixed inset-0 z-[99999]' : 'w-full h-full min-h-[380px]'
-      } flex flex-col items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md select-none animate-fadeIn`}
+      } flex flex-col items-center justify-center p-4 bg-[#070b16]/95 backdrop-blur-md select-none animate-fadeIn`}
     >
       <style>{`
         @keyframes shimmerGlow {
@@ -158,13 +158,13 @@ export const SceneLoadingFallback: React.FC<SceneLoadingFallbackProps> = ({
         {/* 중앙 심볼 아이콘 (회전 링 + 메인 아이콘) */}
         <div className="relative mb-5 flex items-center justify-center">
           {/* 외곽 회전 링 */}
-          <div className="absolute w-20 h-20 rounded-full border-2 border-dashed border-slate-700 animate-spin-slow pointer-events-none opacity-60" />
+          <div className="absolute w-20 h-20 rounded-full border-2 border-dashed border-amber-200/15 animate-spin-slow pointer-events-none opacity-60" />
           
           {/* 맥동하는 빛 링 */}
           <div className={`absolute w-16 h-16 rounded-full border ${config.borderColor} animate-pulse-ring pointer-events-none`} />
 
           {/* 중앙 아이콘 서클 */}
-          <div className="w-14 h-14 rounded-full bg-slate-900 border-2 border-slate-800 flex items-center justify-center relative shadow-inner z-10">
+          <div className="w-14 h-14 rounded-full bg-[#0c1324] border-2 border-white/10 flex items-center justify-center relative shadow-inner z-10">
             <Icon size={26} className={`${config.themeColor} animate-pulse`} />
           </div>
         </div>
@@ -187,7 +187,7 @@ export const SceneLoadingFallback: React.FC<SceneLoadingFallbackProps> = ({
             <span className={`${config.themeColor}`}>{progress}%</span>
           </div>
 
-          <div className="w-full bg-slate-900 h-3.5 rounded-full overflow-hidden border border-slate-800 p-0.5 shadow-inner relative">
+          <div className="w-full bg-[#0c1324] h-3.5 rounded-full overflow-hidden border border-white/10 p-0.5 shadow-inner relative">
             <div
               className={`h-full rounded-full bg-gradient-to-r ${config.barColor} animate-shimmer-glow transition-all duration-150 ease-out shadow-sm`}
               style={{ width: `${progress}%` }}
@@ -197,7 +197,7 @@ export const SceneLoadingFallback: React.FC<SceneLoadingFallbackProps> = ({
 
         {/* 하단 유용한 게임 팁 박스 */}
         {currentTip && (
-          <div className="w-full bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 text-left mt-1 backdrop-blur-sm">
+          <div className="w-full bg-[#070b16]/70 border border-white/10 rounded-xl p-3 text-left mt-1 backdrop-blur-sm">
             <div className="flex items-center gap-1.5 text-amber-400 text-[11px] font-bold mb-1">
               <Compass size={12} className="shrink-0 animate-spin-slow" />
               <span>모험 가이드 팁</span>

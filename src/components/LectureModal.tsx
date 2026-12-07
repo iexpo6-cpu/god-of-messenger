@@ -150,7 +150,7 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
 
     return (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-            <div className="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl shadow-amber-500/20">
+            <div className="bg-[#0c1324] border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-amber-500/20">
                 <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center text-amber-400">
                         <BookOpen size={24} className="mr-2"/>
@@ -162,7 +162,7 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
                 </div>
 
                 <div className="mb-8">
-                    <div className="flex items-start gap-3 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                    <div className="flex items-start gap-3 p-4 bg-[#16203a]/50 rounded-xl border border-amber-200/15">
                         <HelpCircle size={20} className="text-amber-500 mt-1 shrink-0"/>
                         <p className="text-lg text-slate-200 font-medium leading-relaxed">
                             {currentQuestion.text}
@@ -175,7 +175,7 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
                         <button
                             key={idx}
                             onClick={() => handleOptionSelect(option.stat, option.value)}
-                            className="w-full p-4 text-left bg-slate-800 hover:bg-amber-900/30 border border-slate-700 hover:border-amber-500/50 rounded-xl text-slate-300 hover:text-amber-200 transition-all group flex items-center"
+                            className="w-full p-4 text-left bg-[#16203a] hover:bg-amber-900/30 border border-amber-200/15 hover:border-amber-500/50 rounded-xl text-slate-300 hover:text-amber-200 transition-all group flex items-center"
                         >
                             <span className="w-8 h-8 rounded-full bg-slate-700 group-hover:bg-amber-700 flex items-center justify-center text-xs font-bold mr-4 shrink-0 transition-colors">
                                 {idx + 1}
@@ -185,7 +185,7 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
                     ))}
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-slate-800">
+                <div className="mt-8 pt-6 border-t border-white/10">
                     <p className="text-xs text-slate-500 text-center italic">
                         당신의 답변은 학생들의 성장 방향에 직접적인 영향을 미칩니다.
                     </p>

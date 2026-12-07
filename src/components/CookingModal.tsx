@@ -65,9 +65,9 @@ export const CookingModal: React.FC<CookingModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className="bg-slate-950 w-full max-w-3xl rounded-2xl sm:rounded-3xl border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]">
+            <div className="bg-[#070b16] w-full max-w-3xl rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]">
                 {/* 상단 헤더 */}
-                <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-950">
+                <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-gradient-to-r from-[#0c1324] via-[#0c1324] to-[#070b16]">
                     <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-orange-600/20 rounded-xl flex items-center justify-center text-orange-400 border border-orange-500/30 shrink-0">
@@ -78,17 +78,17 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                 <div className="flex flex-wrap items-center gap-2 mt-0.5">
                                     <span className="text-[10px] text-slate-400 font-medium">시설: Lv.{facilityLevel}</span>
                                     <span className="text-[10px] text-orange-400 font-bold">숙련도: Lv.{totalCookingLevel} {chefs.length > 0 ? `(담당 요리사 ${chefs.length}명)` : '(플레이어)'}</span>
-                                    <button onClick={onOpenMastery} className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded transition-colors font-medium">숙련도 명부</button>
+                                    <button onClick={onOpenMastery} className="text-[10px] bg-[#16203a] hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded transition-colors font-medium">숙련도 명부</button>
                                 </div>
                             </div>
                         </div>
-                        <button onClick={onClose} className="sm:hidden p-2 hover:bg-slate-800 rounded-full text-slate-400 transition-colors">
+                        <button onClick={onClose} className="sm:hidden p-2 hover:bg-[#16203a] rounded-full text-slate-400 transition-colors">
                             <X size={20} />
                         </button>
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                        <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-800 flex-1 sm:flex-initial justify-center">
+                        <div className="flex bg-[#0c1324] p-1 rounded-lg border border-white/10 flex-1 sm:flex-initial justify-center">
                             <button 
                                 onClick={() => setTab('cook')}
                                 className={`flex-1 sm:flex-none px-4 py-1.5 rounded-md text-xs font-bold transition-all ${tab === 'cook' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
@@ -102,7 +102,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                 조리 도구
                             </button>
                         </div>
-                        <button onClick={onClose} className="hidden sm:block p-2 hover:bg-slate-800 rounded-full text-slate-400 transition-colors">
+                        <button onClick={onClose} className="hidden sm:block p-2 hover:bg-[#16203a] rounded-full text-slate-400 transition-colors">
                             <X size={20} />
                         </button>
                     </div>
@@ -110,9 +110,9 @@ export const CookingModal: React.FC<CookingModalProps> = ({
 
                 {/* 현재 이 주방의 조리 현황 및 타이머 섹션 */}
                 {tab === 'cook' && (
-                    <div className="p-3 sm:p-4 bg-slate-900/60 border-b border-slate-800/80 shrink-0">
+                    <div className="p-3 sm:p-4 bg-[#0c1324]/60 border-b border-white/10 shrink-0">
                         {currentKitchenJob ? (
-                            <div className="bg-slate-900 border-2 border-orange-500/40 rounded-xl p-3 sm:p-4 shadow-lg">
+                            <div className="bg-[#0c1324] border-2 border-orange-500/40 rounded-xl p-3 sm:p-4 shadow-lg">
                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                                     <div className="flex items-center gap-3">
                                         <div className={`p-2.5 rounded-xl border ${remainingInfo.isCompleted ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-400' : 'bg-orange-950/80 border-orange-500/40 text-orange-400 animate-pulse'}`}>
@@ -167,7 +167,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                         <span>조리 진행도</span>
                                         <span className="font-mono text-orange-400 font-bold">{progressPercent}%</span>
                                     </div>
-                                    <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                    <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
                                         <div 
                                             className={`h-full transition-all duration-500 ${remainingInfo.isCompleted ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-orange-500 to-amber-400'}`}
                                             style={{ width: `${progressPercent}%` }}
@@ -176,7 +176,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                            <div className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                                 <Utensils size={15} className="text-slate-500" />
                                 <span>현재 주방이 비어 있습니다. 아래 목록에서 원하는 요리를 선택하여 조리를 시작할 수 있습니다.</span>
                             </div>
@@ -211,7 +211,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                             return (
                                 <div 
                                     key={recipe.id} 
-                                    className={`p-3.5 sm:p-4 rounded-xl border transition-all duration-300 flex flex-col justify-between ${canCook ? 'bg-slate-900 border-slate-700 hover:border-orange-500 shadow-md' : 'bg-slate-900/50 border-slate-800/80 opacity-80'}`}
+                                    className={`p-3.5 sm:p-4 rounded-xl border transition-all duration-300 flex flex-col justify-between ${canCook ? 'bg-[#0c1324] border-amber-200/15 hover:border-orange-500 shadow-md' : 'bg-[#0c1324]/50 border-white/10 opacity-80'}`}
                                 >
                                     <div>
                                         <div className="flex justify-between items-start mb-2">
@@ -222,7 +222,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                             {!isLevelUnlocked ? (
                                                 <Lock size={14} className="text-slate-500 shrink-0" />
                                             ) : (
-                                                <span className="text-[10px] bg-slate-950 border border-slate-800 text-amber-300 px-2 py-0.5 rounded font-mono">
+                                                <span className="text-[10px] bg-[#070b16] border border-white/10 text-amber-300 px-2 py-0.5 rounded font-mono">
                                                     소요: {durationText}
                                                 </span>
                                             )}
@@ -248,7 +248,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                         </div>
                                     </div>
 
-                                    <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between">
+                                    <div className="pt-2 border-t border-white/10 flex items-center justify-between">
                                         <button
                                             disabled={!canCook}
                                             onClick={() => {
@@ -256,7 +256,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                                     onCook(recipe.id);
                                                 }
                                             }}
-                                            className={`w-full py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${canCook ? 'bg-orange-600 hover:bg-orange-500 text-white shadow-md' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                            className={`w-full py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${canCook ? 'bg-orange-600 hover:bg-orange-500 text-white shadow-md' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                         >
                                             {isKitchenBusy ? (
                                                 <>주방 조리 중 (대기 필요)</>
@@ -287,7 +287,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                 return (
                                     <div 
                                         key={tool.id} 
-                                        className={`p-3.5 sm:p-4 rounded-xl border flex justify-between items-center transition-all ${isOwned ? 'bg-emerald-900/20 border-emerald-500/30' : 'bg-slate-900 border-slate-800'}`}
+                                        className={`p-3.5 sm:p-4 rounded-xl border flex justify-between items-center transition-all ${isOwned ? 'bg-emerald-900/20 border-emerald-500/30' : 'bg-[#0c1324] border-white/10'}`}
                                     >
                                         <div>
                                             <h3 className="text-sm font-bold text-white">{tool.name}</h3>
@@ -302,7 +302,7 @@ export const CookingModal: React.FC<CookingModalProps> = ({
                                             <button
                                                 disabled={!isFacilityUnlocked || !canAfford}
                                                 onClick={() => onBuyTool(tool.id)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isFacilityUnlocked && canAfford ? 'bg-orange-600 text-white hover:bg-orange-500' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isFacilityUnlocked && canAfford ? 'bg-orange-600 text-white hover:bg-orange-500' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                             >
                                                 {isFacilityUnlocked ? `${tool.price.toLocaleString()}G 구매` : '시설 레벨 부족'}
                                             </button>

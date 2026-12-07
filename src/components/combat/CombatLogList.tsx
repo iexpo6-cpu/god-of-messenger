@@ -43,7 +43,7 @@ export const CombatLogList = memo(({
     return (
         <div 
             ref={logContainerRef}
-            className="flex-1 bg-black/85 rounded-md md:rounded-lg border border-slate-700/50 p-1.5 md:p-2 overflow-y-auto custom-scrollbar shadow-inner"
+            className="flex-1 bg-black/85 rounded-md md:rounded-lg border border-amber-200/15 p-1.5 md:p-2 overflow-y-auto custom-scrollbar shadow-inner"
         >
             {totalCount > 0 ? (
                 <div className="space-y-0.5 text-[9px] md:text-xs">

@@ -31,7 +31,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
         if (level >= 60) return { label: '장인 사육사', color: 'text-orange-500', bg: 'bg-orange-500/10', border: 'border-orange-500/30' };
         if (level >= 40) return { label: '숙련 사육사', color: 'text-red-500', bg: 'bg-red-500/10', border: 'border-red-500/30' };
         if (level >= 20) return { label: '일반 사육사', color: 'text-blue-500', bg: 'bg-blue-500/10', border: 'border-blue-500/30' };
-        return { label: '견습 사육사', color: 'text-slate-400', bg: 'bg-slate-800/30', border: 'border-slate-700/30' };
+        return { label: '견습 사육사', color: 'text-slate-400', bg: 'bg-[#16203a]/30', border: 'border-amber-200/15' };
     };
 
     return (
@@ -39,10 +39,10 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
             <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-slate-950 w-full max-w-2xl rounded-[2.5rem] border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+                className="bg-[#070b16] w-full max-w-2xl rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
             >
                 {/* Header */}
-                <div className="p-8 border-b border-slate-800/50 flex justify-between items-center bg-slate-900/50 backdrop-blur-xl">
+                <div className="p-8 border-b border-white/10 flex justify-between items-center bg-[#0c1324]/50 backdrop-blur-xl">
                     <div className="flex items-center gap-5">
                         <div className="p-4 bg-gradient-to-br from-red-500 to-amber-600 rounded-2xl text-white shadow-lg shadow-red-500/20">
                             <Dog size={32} />
@@ -53,7 +53,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <button onClick={onClose} className="bg-slate-800/50 hover:bg-slate-800 text-slate-400 p-2.5 rounded-full transition-colors"><X size={20} /></button>
+                        <button onClick={onClose} className="bg-[#16203a]/50 hover:bg-[#16203a] text-slate-400 p-2.5 rounded-full transition-colors"><X size={20} /></button>
                     </div>
                 </div>
                 
@@ -61,7 +61,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                 <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
                     {allBreeders.length === 0 ? (
                         <div className="h-64 flex flex-col items-center justify-center text-slate-600 gap-4">
-                            <div className="p-6 bg-slate-900 rounded-full grayscale opacity-50">
+                            <div className="p-6 bg-[#0c1324] rounded-full grayscale opacity-50">
                                 <Search size={40} />
                             </div>
                             <p className="font-medium">사육사 직업을 가진 동료를 찾을 수 없습니다</p>
@@ -81,15 +81,15 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                                     <motion.div 
                                         key={breeder.id} 
                                         layout
-                                        className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800 hover:border-slate-700 transition-all flex items-center justify-between group"
+                                        className="bg-[#0c1324]/40 p-5 rounded-2xl border border-white/10 hover:border-amber-200/15 transition-all flex items-center justify-between group"
                                     >
                                         <div className="flex items-center gap-5 flex-1">
                                             <div className="relative">
-                                                <div className="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-slate-700 overflow-hidden">
+                                                <div className="w-16 h-16 bg-[#16203a] rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-amber-200/15 overflow-hidden">
                                                     {breeder.visualUrl ? <img src={breeder.visualUrl} alt="" className="w-full h-full object-cover" /> : '👨‍🌾'}
                                                 </div>
                                                 {isAssigned && (
-                                                    <div className="absolute -top-2 -right-2 bg-green-500 w-4 h-4 rounded-full border-2 border-slate-950 shadow-sm" title="배치됨" />
+                                                    <div className="absolute -top-2 -right-2 bg-green-500 w-4 h-4 rounded-full border-2 border-[#070b16] shadow-sm" title="배치됨" />
                                                 )}
                                             </div>
                                             <div className="flex-1">
@@ -108,7 +108,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                                                         <span className="text-slate-400">숙련도 Lv.{level}</span>
                                                         <span className="text-slate-500">{Math.floor(breeding.exp)} / {breeding.maxExp} EXP</span>
                                                     </div>
-                                                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                                                    <div className="h-1.5 w-full bg-[#16203a] rounded-full overflow-hidden border border-amber-200/15">
                                                         <motion.div 
                                                             initial={{ width: 0 }}
                                                             animate={{ width: `${expPercent}%` }}
@@ -126,7 +126,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                                                     <span className="text-[10px] font-black">배치 근무 중</span>
                                                 </div>
                                             ) : (
-                                                <div className="text-[10px] text-slate-500 font-bold px-3 py-1.5 bg-slate-800 rounded-lg">
+                                                <div className="text-[10px] text-slate-500 font-bold px-3 py-1.5 bg-[#16203a] rounded-lg">
                                                     대기 중
                                                 </div>
                                             )}
@@ -139,7 +139,7 @@ const BreederMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, charac
                 </div>
                 
                 {/* Footer Tip */}
-                <div className="p-6 bg-slate-900/80 border-t border-slate-800/50">
+                <div className="p-6 bg-[#0c1324]/80 border-t border-white/10">
                     <p className="text-[10px] text-slate-500 text-center leading-relaxed font-medium">
                         ※ 사육사는 몬스터 사육소 시설에 배치된 상태에서 부화, 관리, 훈련을 수행할 때마다 숙련도(EXP)를 획득합니다.<br/>
                         ※ 사육소 시설 개수(개당 3회) 및 사육사 인원수(최대 10명분)가 합산되어 적용되며, 몬스터 사육소 일일 훈련은 최대 100회로 제한됩니다.

@@ -24,7 +24,7 @@ const ConfirmModal: React.FC<Props> = ({ isOpen, title, message, onConfirm, onCl
 
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
-      <div className={`bg-slate-900 border w-full max-w-sm rounded-xl shadow-2xl overflow-hidden ${theme.border}`}>
+      <div className={`bg-[#0c1324] border w-full max-w-sm rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden ${theme.border}`}>
         <div className={`p-4 border-b flex justify-between items-center ${theme.bg}`}>
           <h3 className={`font-bold flex items-center ${theme.color}`}>
             <Icon size={18} className="mr-2"/> {title}
@@ -39,9 +39,9 @@ const ConfirmModal: React.FC<Props> = ({ isOpen, title, message, onConfirm, onCl
           <p className="text-slate-200 text-sm leading-relaxed">{message}</p>
         </div>
 
-        <div className="p-4 border-t flex gap-3 bg-slate-950/20">
+        <div className="p-4 border-t flex gap-3 bg-[#070b16]/20">
           {!isAlert && (
-            <button onClick={onClose} className="flex-1 py-3 bg-slate-800 text-slate-300 rounded-lg font-bold transition-colors">취소</button>
+            <button onClick={onClose} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-lg font-bold transition-colors">취소</button>
           )}
           <button 
             onClick={() => { onConfirm(); onClose(); }} 

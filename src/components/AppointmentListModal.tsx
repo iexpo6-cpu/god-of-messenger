@@ -114,9 +114,9 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-2xl rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
                 {/* 헤더 */}
-                <div className="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center bg-slate-950/80">
+                <div className="p-4 sm:p-5 border-b border-white/10 flex justify-between items-center bg-[#070b16]/80">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400">
                             <Calendar size={22} />
@@ -135,14 +135,14 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        className="p-2 rounded-full hover:bg-[#16203a] text-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 필터 탭 */}
-                <div className="p-3 bg-slate-950 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
+                <div className="p-3 bg-[#070b16] border-b border-white/10 flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
                     {[
                         { id: 'all', label: '전체', count: appointments.length },
                         { id: 'pending', label: '대기 중', count: appointments.filter(a => a.status === 'pending').length },
@@ -155,12 +155,12 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                             className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                                 filter === tab.id
                                     ? 'bg-indigo-600 text-white shadow-md'
-                                    : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                                    : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 border border-white/10'
                             }`}
                         >
                             <span>{tab.label}</span>
                             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                                filter === tab.id ? 'bg-indigo-900 text-indigo-200' : 'bg-slate-800 text-slate-400'
+                                filter === tab.id ? 'bg-indigo-900 text-indigo-200' : 'bg-[#16203a] text-slate-400'
                             }`}>
                                 {tab.count}
                             </span>
@@ -172,7 +172,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                 <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-3.5">
                     {filteredAppointments.length === 0 ? (
                         <div className="py-12 text-center space-y-3">
-                            <div className="w-12 h-12 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center mx-auto text-slate-500">
+                            <div className="w-12 h-12 rounded-full bg-[#16203a]/80 border border-amber-200/15 flex items-center justify-center mx-auto text-slate-500">
                                 <Calendar size={24} />
                             </div>
                             <p className="text-xs text-slate-400">해당 조건에 일치하는 약속 내역이 없습니다.</p>
@@ -193,18 +193,18 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                     key={appt.id}
                                     className={`p-4 rounded-2xl border transition-all space-y-3 relative overflow-hidden ${
                                         isWaitingPlayerAcceptance
-                                            ? 'bg-gradient-to-r from-indigo-950/80 via-purple-950/60 to-slate-900 border-indigo-400 shadow-lg shadow-indigo-950/50'
+                                            ? 'bg-gradient-to-r from-indigo-950/80 via-purple-950/60 to-[#0c1324] border-indigo-400 shadow-lg shadow-indigo-950/50'
                                             : isPending
-                                            ? 'bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border-indigo-500/50 shadow-md'
+                                            ? 'bg-gradient-to-r from-[#0c1324] via-indigo-950/40 to-[#0c1324] border-indigo-500/50 shadow-md'
                                             : isCompleted
-                                            ? 'bg-slate-950/60 border-slate-800/80 opacity-90'
-                                            : 'bg-slate-950/40 border-rose-900/30 opacity-75'
+                                            ? 'bg-[#070b16]/60 border-white/10 opacity-90'
+                                            : 'bg-[#070b16]/40 border-rose-900/30 opacity-75'
                                     }`}
                                 >
                                     {/* 상단: 인물 정보 & 상태 태그 */}
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-12 h-12 rounded-xl border border-slate-700 bg-slate-900 overflow-hidden flex-shrink-0 flex items-center justify-center text-xl">
+                                            <div className="w-12 h-12 rounded-xl border border-amber-200/15 bg-[#0c1324] overflow-hidden flex-shrink-0 flex items-center justify-center text-xl">
                                                 {appt.targetVisualUrl ? (
                                                     <img src={appt.targetVisualUrl} alt={appt.targetName} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                 ) : (
@@ -214,7 +214,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
                                                     <h4 className="text-sm font-black text-white truncate">{appt.targetName}</h4>
-                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">
+                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#16203a] text-slate-300 shrink-0">
                                                         {appt.targetJob || appt.targetClassType || '인연'}
                                                     </span>
                                                 </div>
@@ -255,7 +255,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                                     <XCircle size={12} /> 거절됨
                                                 </span>
                                             ) : (
-                                                <span className="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 flex items-center gap-1">
+                                                <span className="text-xs font-bold px-2.5 py-1 rounded-xl bg-[#16203a] text-slate-400 flex items-center gap-1">
                                                     취소됨
                                                 </span>
                                             )}
@@ -263,7 +263,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                     </div>
 
                                     {/* 상세 세부 항목 카드 */}
-                                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-950/80 p-3 rounded-xl border border-slate-800/80">
+                                    <div className="grid grid-cols-2 gap-2 text-xs bg-[#070b16]/80 p-3 rounded-xl border border-white/10">
                                         <div className="space-y-1">
                                             <span className="text-[10px] text-slate-500 font-bold block">약속 날짜</span>
                                             <div className="flex items-center gap-1 text-slate-200 font-semibold">
@@ -295,7 +295,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                                 </button>
                                                 <button
                                                     onClick={() => handleDeclineNpcProposal(appt.id, appt.targetId)}
-                                                    className="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500 text-slate-300 hover:text-rose-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                                                    className="flex-1 py-2 rounded-xl bg-[#0c1324] hover:bg-rose-950/80 border border-amber-200/15 hover:border-rose-500 text-slate-300 hover:text-rose-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                                                 >
                                                     <X size={14} /> 거절하기
                                                 </button>
@@ -319,7 +319,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                                         <div className="flex justify-end pt-1">
                                             <button
                                                 onClick={() => handleDeleteRecord(appt.id)}
-                                                className="py-1.5 px-3 rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-300 hover:border-rose-900 text-xs font-bold transition-all flex items-center gap-1 active:scale-95 cursor-pointer shrink-0"
+                                                className="py-1.5 px-3 rounded-xl border border-white/10 bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-rose-300 hover:border-rose-900 text-xs font-bold transition-all flex items-center gap-1 active:scale-95 cursor-pointer shrink-0"
                                             >
                                                 <Trash2 size={13} /> 기록 삭제
                                             </button>
@@ -332,7 +332,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                 </div>
 
                 {/* 푸터 */}
-                <div className="p-3.5 sm:p-4 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between gap-2 flex-wrap">
+                <div className="p-3.5 sm:p-4 border-t border-white/10 bg-[#070b16]/90 flex items-center justify-between gap-2 flex-wrap">
                     {appointments.some(a => a.status !== 'pending') ? (
                         <button
                             onClick={handleDeleteAllHistory}
@@ -346,7 +346,7 @@ const AppointmentListModalComponent: React.FC<AppointmentListModalProps> = ({
                     )}
                     <button
                         onClick={onClose}
-                        className="py-2.5 px-5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer ml-auto"
+                        className="py-2.5 px-5 bg-[#16203a] hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer ml-auto"
                     >
                         닫기
                     </button>

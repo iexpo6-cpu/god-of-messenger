@@ -237,16 +237,16 @@ export const SkillSelector = memo(({
 
     return (
         <div 
-            className="fixed inset-0 bg-slate-950/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden"
+            className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden"
             onClick={onClose}
         >
             <div 
-                className="w-full max-w-md bg-slate-900 border border-indigo-500 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 relative overflow-hidden"
+                className="w-full max-w-md bg-[#0c1324] border border-indigo-500 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 relative overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 
                 {/* Header */}
-                <div className="flex justify-between items-center p-4 border-b border-slate-800 bg-slate-950/50 rounded-t-xl shrink-0">
+                <div className="flex justify-between items-center p-4 border-b border-white/10 bg-[#070b16]/50 rounded-t-xl shrink-0">
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <h3 className="font-bold text-indigo-400 flex items-center text-sm md:text-base">
                             <Zap size={18} className="mr-2 shrink-0 text-amber-400"/> 기술 일람
@@ -265,7 +265,7 @@ export const SkillSelector = memo(({
                             onClose();
                         }} 
                         aria-label="닫기"
-                        className="text-slate-400 hover:text-white hover:bg-slate-800 p-2 rounded-full transition-all cursor-pointer relative z-20 flex items-center justify-center shrink-0 active:scale-95"
+                        className="text-slate-400 hover:text-white hover:bg-[#16203a] p-2 rounded-full transition-all cursor-pointer relative z-20 flex items-center justify-center shrink-0 active:scale-95"
                         style={{ minWidth: '44px', minHeight: '44px' }}
                     >
                         <X size={20}/>
@@ -273,7 +273,7 @@ export const SkillSelector = memo(({
                 </div>
 
                 {/* Tab selector */}
-                <div className="flex bg-slate-950 border-b border-slate-800 overflow-x-auto no-scrollbar shrink-0">
+                <div className="flex bg-[#070b16] border-b border-white/10 overflow-x-auto no-scrollbar shrink-0">
                     {tiers.map(tier => {
                         const Icon = TIER_ICONS[tier] || User;
                         const isActive = activeTier === tier;
@@ -281,7 +281,7 @@ export const SkillSelector = memo(({
                             <button 
                                 key={tier}
                                 onClick={() => setActiveTier(tier)}
-                                className={`flex-1 py-3 px-2 text-[10px] md:text-xs font-bold flex flex-col items-center justify-center transition-all border-b-2 min-w-[3.8rem] md:min-w-[4rem] shrink-0 ${isActive ? 'text-amber-400 border-amber-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-slate-900/50'}`}
+                                className={`flex-1 py-3 px-2 text-[10px] md:text-xs font-bold flex flex-col items-center justify-center transition-all border-b-2 min-w-[3.8rem] md:min-w-[4rem] shrink-0 ${isActive ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-[#0c1324]/50'}`}
                                 style={{ minHeight: '48px' }}
                             >
                                 <Icon size={14} className={`mb-1 ${isActive ? 'text-amber-500' : 'opacity-50'}`}/>
@@ -292,7 +292,7 @@ export const SkillSelector = memo(({
                 </div>
 
                 {/* List contents */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2 bg-slate-900/50">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2 bg-[#0c1324]/50">
                     {filteredSkills.length > 0 ? (
                         filteredSkills.map((skill, idx) => {
                             const isRes = CombatUtils.isResurrectionSkill(skill);
@@ -325,14 +325,14 @@ export const SkillSelector = memo(({
                                     }} 
                                     className={`w-full text-left border p-3 rounded-xl group transition-all shadow-sm ${
                                         !isMpEnough
-                                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-40 cursor-not-allowed'
+                                            ? 'bg-[#070b16]/60 border-white/10 text-slate-500 opacity-40 cursor-not-allowed'
                                             : !isWeaponAllowed 
-                                            ? 'border-red-900/40 bg-slate-950/90 opacity-75' 
+                                            ? 'border-red-900/40 bg-[#070b16]/90 opacity-75' 
                                             : isRes 
-                                            ? 'border-amber-500/50 bg-slate-950 hover:bg-amber-950/20' 
+                                            ? 'border-amber-500/50 bg-[#070b16] hover:bg-amber-950/20' 
                                             : isCombatStyle 
-                                            ? 'border-amber-700/60 hover:border-amber-500 bg-gradient-to-r from-amber-950/20 to-slate-950' 
-                                            : 'bg-slate-950 hover:bg-indigo-900/20 border-slate-800'
+                                            ? 'border-amber-700/60 hover:border-amber-500 bg-gradient-to-r from-amber-950/20 to-[#070b16]' 
+                                            : 'bg-[#070b16] hover:bg-indigo-900/20 border-white/10'
                                     }`}
                                     style={{ minHeight: '56px' }}
                                 >
@@ -340,18 +340,18 @@ export const SkillSelector = memo(({
                                         {/* Skill icon */}
                                         <div className="shrink-0">
                                             {skill.imageUrl ? (
-                                                <div className="w-9 h-9 rounded bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center">
+                                                <div className="w-9 h-9 rounded bg-[#0c1324] border border-white/10 overflow-hidden flex items-center justify-center">
                                                     <img src={skill.imageUrl} alt={skill.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                 </div>
                                             ) : (
-                                                <div className={`w-9 h-9 rounded bg-slate-900 border flex items-center justify-center transition-colors ${
+                                                <div className={`w-9 h-9 rounded bg-[#0c1324] border flex items-center justify-center transition-colors ${
                                                     !isMpEnough
-                                                        ? 'border-slate-800 text-slate-600'
+                                                        ? 'border-white/10 text-slate-600'
                                                         : !isWeaponAllowed 
                                                         ? 'border-red-900/60 text-red-400' 
                                                         : isCombatStyle 
                                                         ? 'border-amber-700 text-amber-400 group-hover:text-amber-300' 
-                                                        : 'border-slate-800 text-slate-400 group-hover:text-amber-400'
+                                                        : 'border-white/10 text-slate-400 group-hover:text-amber-400'
                                                 }`}>
                                                     {(() => {
                                                         const found = BASE_ICONS.find(bi => bi.name === skill.icon);
@@ -493,7 +493,7 @@ export const SkillSelector = memo(({
                 </div>
 
                 {/* Footer close button for mobile optimization */}
-                <div className="p-3 border-t border-slate-800 bg-slate-950/80 shrink-0">
+                <div className="p-3 border-t border-white/10 bg-[#070b16]/80 shrink-0">
                     <button
                         type="button"
                         onClick={(e) => {
@@ -501,7 +501,7 @@ export const SkillSelector = memo(({
                             e.stopPropagation();
                             onClose();
                         }}
-                        className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-200 border border-slate-700 rounded-xl font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                        className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 active:bg-[#0c1324] text-slate-200 border border-amber-200/15 rounded-xl font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
                     >
                         <X size={16} />
                         <span>닫기</span>

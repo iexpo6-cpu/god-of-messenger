@@ -140,8 +140,8 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className={`bg-slate-900 border-2 w-full max-w-4xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative ${uiConfig.border}`}>
-                <div className={`p-6 border-b bg-slate-950 flex justify-between items-center shrink-0 ${uiConfig.border}`}>
+            <div className={`bg-[#0c1324] border-2 w-full max-w-4xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative ${uiConfig.border}`}>
+                <div className={`p-6 border-b bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 ${uiConfig.border}`}>
                     <div className="flex items-center">
                         <Star size={28} className={`${uiConfig.text} mr-4 animate-pulse`} />
                         <div>
@@ -149,12 +149,12 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                             <p className={`text-xs font-bold ${uiConfig.text}`}>{templeElement} 성전: 신성 속성 강화 센터</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
                     {/* Item List */}
-                    <div className="w-full md:w-80 border-r border-slate-800 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30">
+                    <div className="w-full md:w-80 border-r border-white/10 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30">
                         <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 flex items-center">
                             <Package size={14} className="mr-2"/> 강화 가능 장비 ({templeElement})
                         </h3>
@@ -163,7 +163,7 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                                 <button
                                     key={entry.idx}
                                     onClick={() => setSelectedItemIdx(entry.idx)}
-                                    className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                    className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                 >
                                     <div className="flex justify-between items-center w-full">
                                         <span className="font-bold text-sm text-slate-200 truncate">{entry.item.name}</span>
@@ -185,11 +185,11 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                     </div>
 
                     {/* Work Area */}
-                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-slate-900 flex flex-col">
+                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-[#0c1324] flex flex-col">
                         {selectedEntry ? (
                             <div className="max-w-xl mx-auto w-full space-y-8 animate-in slide-in-from-bottom-2">
                                 <div className="text-center">
-                                    <div className={`w-24 h-24 rounded-3xl mx-auto mb-4 border-2 flex items-center justify-center bg-slate-950 shadow-2xl overflow-hidden ${uiConfig.border}`}>
+                                    <div className={`w-24 h-24 rounded-3xl mx-auto mb-4 border-2 flex items-center justify-center bg-[#070b16] shadow-2xl overflow-hidden ${uiConfig.border}`}>
                                         <img src={selectedEntry.imageUrl || "https://i.ibb.co/6RsrXBZW/image.png"} className="w-full h-full object-cover" />
                                     </div>
                                     <h3 className="text-2xl font-bold text-white mb-1">{selectedEntry.name}</h3>
@@ -199,8 +199,8 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-6">
-                                    <div className="bg-slate-900/50 p-4 rounded-2xl border border-indigo-500/20 text-center">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-6">
+                                    <div className="bg-[#0c1324]/50 p-4 rounded-2xl border border-indigo-500/20 text-center">
                                         <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest block mb-2">Resonance Multiplier Effect</span>
                                         <div className="flex items-center justify-center gap-4">
                                             <div className="text-slate-500 text-sm font-mono">x{(1.5 + (selectedEntry.divineLevel || 0) * 0.01).toFixed(2)}</div>
@@ -221,22 +221,22 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                                                 
                                                 return (
                                                     <>
-                                                        <div className="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-2 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Flame size={14} className="text-amber-500 mb-1"/>
                                                             <span className="text-[8px] text-slate-500">신앙심</span>
                                                             <span className={`text-[10px] font-bold ${fCount >= c.faith ? 'text-slate-200' : 'text-red-500'}`}>{c.faith} / {fCount}</span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-2 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Zap size={14} className="text-purple-500 mb-1"/>
                                                             <span className="text-[8px] text-slate-500">마정석</span>
                                                             <span className={`text-[10px] font-bold ${mCount >= c.mana ? 'text-slate-200' : 'text-red-500'}`}>{c.mana} / {mCount}</span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-2 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Gem size={14} className="text-indigo-400 mb-1"/>
                                                             <span className="text-[8px] text-slate-500">조각</span>
                                                             <span className={`text-[10px] font-bold ${sCount >= c.shard ? 'text-slate-200' : 'text-red-500'}`}>{c.shard} / {sCount}</span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-2 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Package size={14} className={`${uiConfig.text} mb-1`}/>
                                                             <span className="text-[8px] text-slate-500">정수</span>
                                                             <span className={`text-[10px] font-bold ${pCount >= c.special ? 'text-slate-200' : 'text-red-500'}`}>{c.special} / {pCount}</span>
@@ -247,7 +247,7 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                                         </div>
                                     </div>
 
-                                    <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+                                    <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10 text-center">
                                         <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Blessing Success Rate</span>
                                         <div className={`text-3xl font-mono font-bold ${getSuccessRate(selectedEntry) > 70 ? 'text-green-400' : getSuccessRate(selectedEntry) > 30 ? 'text-yellow-400' : 'text-red-400'}`}>
                                             {getSuccessRate(selectedEntry)}%
@@ -274,8 +274,8 @@ const DivineElementalEnhancementModal: React.FC<Props> = ({ character, templeEle
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
-                    <button onClick={onClose} className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs">닫기</button>
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-end shrink-0">
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs">닫기</button>
                 </div>
             </div>
         </div>

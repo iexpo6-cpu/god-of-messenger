@@ -66,10 +66,10 @@ export const StudentAdviceModal: React.FC<Props> = ({
         <div id="student-advice-overlay" className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
             <div 
                 id="student-advice-container"
-                className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                className="bg-[#0c1324] border border-amber-200/15 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden animate-in fade-in zoom-in-95 duration-150"
             >
                 {/* 헤더 */}
-                <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-950/60">
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#070b16]/60">
                     <div className="flex items-center space-x-2">
                         {mode === 'advice' && <Compass size={18} className="text-blue-400" />}
                         {mode === 'praise' && <Award size={18} className="text-amber-400" />}
@@ -83,7 +83,7 @@ export const StudentAdviceModal: React.FC<Props> = ({
                     <button
                         id="student-advice-close-btn"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                        className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20} />
                     </button>
@@ -92,8 +92,8 @@ export const StudentAdviceModal: React.FC<Props> = ({
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-slate-300">
                     {/* 상단 학생 요약 바 */}
-                    <div className="flex items-center gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
+                    <div className="flex items-center gap-3 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0">
                             <img
                                 src={student.visualUrl}
                                 alt={student.name}
@@ -141,7 +141,7 @@ export const StudentAdviceModal: React.FC<Props> = ({
                                     <button
                                         key={opt.id}
                                         onClick={() => handleSelectAdvice(opt)}
-                                        className="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/60 hover:bg-slate-800/60 transition-all group flex flex-col gap-1.5"
+                                        className="w-full text-left p-3 rounded-xl bg-[#070b16] border border-white/10 hover:border-blue-500/60 hover:bg-[#16203a]/60 transition-all group flex flex-col gap-1.5"
                                     >
                                         <div className="flex items-center justify-between">
                                             <span className="font-bold text-xs text-blue-300 group-hover:text-blue-200 flex items-center">
@@ -171,7 +171,7 @@ export const StudentAdviceModal: React.FC<Props> = ({
                                     <button
                                         key={opt.id}
                                         onClick={() => handleSelectPraise(opt)}
-                                        className="w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/60 hover:bg-slate-800/60 transition-all group flex flex-col gap-1.5"
+                                        className="w-full text-left p-3 rounded-xl bg-[#070b16] border border-white/10 hover:border-amber-500/60 hover:bg-[#16203a]/60 transition-all group flex flex-col gap-1.5"
                                     >
                                         <div className="flex items-center justify-between">
                                             <span className="font-bold text-xs text-amber-300 group-hover:text-amber-200 flex items-center">
@@ -195,12 +195,12 @@ export const StudentAdviceModal: React.FC<Props> = ({
                     {mode === 'feedback' && feedback && (
                         <div className="space-y-4">
                             {/* 반응 대사 말풍선 */}
-                            <div className="bg-slate-950/80 border border-slate-800 p-4 rounded-2xl relative shadow-inner space-y-2">
+                            <div className="bg-[#070b16]/80 border border-white/10 p-4 rounded-2xl relative shadow-inner space-y-2">
                                 <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
                                     <MessageSquareQuote size={15} />
                                     <span>{student.name}의 반응</span>
                                 </div>
-                                <div className="text-xs sm:text-sm text-slate-100 font-medium leading-relaxed whitespace-pre-line bg-slate-900/90 p-3 rounded-xl border border-slate-800/80">
+                                <div className="text-xs sm:text-sm text-slate-100 font-medium leading-relaxed whitespace-pre-line bg-[#0c1324]/90 p-3 rounded-xl border border-white/10">
                                     {feedback.dialogue}
                                 </div>
                             </div>
@@ -227,7 +227,7 @@ export const StudentAdviceModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 버튼 바 */}
-                <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex justify-end gap-2 shrink-0">
+                <div className="p-4 border-t border-white/10 bg-[#070b16]/80 flex justify-end gap-2 shrink-0">
                     {mode === 'feedback' ? (
                         <button
                             id="student-advice-confirm-btn"
@@ -240,7 +240,7 @@ export const StudentAdviceModal: React.FC<Props> = ({
                         <button
                             id="student-advice-cancel-btn"
                             onClick={onClose}
-                            className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors"
+                            className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors"
                         >
                             닫기
                         </button>

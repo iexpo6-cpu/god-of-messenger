@@ -230,7 +230,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 subtitle: '엘프 숲연합 국립 추모림',
                 icon: Trees,
                 border: 'border-emerald-600/50',
-                headerBg: 'from-emerald-950 via-slate-950 to-teal-950',
+                headerBg: 'from-emerald-950 via-[#070b16] to-teal-950',
                 accentColor: 'text-emerald-400',
                 desc: '피어나는 나뭇잎과 세계수의 품에서 영원한 안식을 얻은 엘프와 숲의 영혼들을 추모합니다.'
             };
@@ -241,7 +241,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 subtitle: '수인 투기국 명예 충혼의 전당',
                 icon: PawPrint,
                 border: 'border-amber-600/50',
-                headerBg: 'from-amber-950 via-slate-950 to-orange-950',
+                headerBg: 'from-amber-950 via-[#070b16] to-orange-950',
                 accentColor: 'text-amber-400',
                 desc: '명예로운 투쟁 끝에 영면에 든 긍지 높은 전사들의 영혼을 기립니다.'
             };
@@ -252,7 +252,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 subtitle: '마인 제국 침묵의 묘비각',
                 icon: Gavel,
                 border: 'border-purple-600/50',
-                headerBg: 'from-purple-950 via-slate-950 to-black',
+                headerBg: 'from-purple-950 via-[#070b16] to-black',
                 accentColor: 'text-purple-400',
                 desc: '모든 계약과 마도의 굴레를 벗어나 깊은 어둠 속 안식을 맞이한 마인들의 넋을 기립니다.'
             };
@@ -263,7 +263,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 subtitle: '신계 사자 충혼 전당',
                 icon: Sun,
                 border: 'border-yellow-500/50',
-                headerBg: 'from-yellow-950 via-slate-950 to-amber-950',
+                headerBg: 'from-yellow-950 via-[#070b16] to-amber-950',
                 accentColor: 'text-yellow-400',
                 desc: '신성한 사명을 완수하고 빛의 품으로 돌아간 영혼들을 위한 신성한 추모원입니다.'
             };
@@ -272,8 +272,8 @@ export const CondolenceModal: React.FC<Props> = ({
             title: `${loc.nation} 국립 추모원`,
             subtitle: `${loc.city} 영혼의 안식처`,
             icon: Landmark,
-            border: 'border-slate-700/80',
-            headerBg: 'from-slate-900 via-slate-950 to-indigo-950',
+            border: 'border-amber-200/15',
+            headerBg: 'from-[#0c1324] via-[#070b16] to-indigo-950',
             accentColor: 'text-indigo-300',
             desc: `${loc.nation} 출신으로 세상을 떠난 소중한 인연들과 영웅들의 넋을 기리고 조문(헌화, 묵념)을 올립니다.`
         };
@@ -467,17 +467,17 @@ export const CondolenceModal: React.FC<Props> = ({
                     approachText="묘비 앞으로 걸어간다…"
                 />
             )}
-            <div className={`w-full max-w-5xl h-[92vh] max-h-[860px] rounded-3xl border ${facilityTheme.border} bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 shadow-2xl flex flex-col overflow-hidden text-slate-100 relative`}>
+            <div className={`w-full max-w-5xl h-[92vh] max-h-[860px] rounded-3xl border ${facilityTheme.border} bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100 relative`}>
                 
                 {/* TOP HEADER */}
-                <div className={`p-5 sm:p-6 border-b border-slate-800 bg-gradient-to-r ${facilityTheme.headerBg} flex items-center justify-between relative`}>
+                <div className={`p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r ${facilityTheme.headerBg} flex items-center justify-between relative`}>
                     <div className="flex items-center gap-4">
-                        <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-700 text-indigo-300 shadow-inner">
+                        <div className="p-3.5 rounded-2xl bg-[#070b16]/80 border border-amber-200/15 text-indigo-300 shadow-inner">
                             {React.createElement(facilityTheme.icon, { size: 28, className: facilityTheme.accentColor })}
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <span className={`text-[11px] font-black uppercase tracking-widest ${facilityTheme.accentColor} px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-800`}>
+                                <span className={`text-[11px] font-black uppercase tracking-widest ${facilityTheme.accentColor} px-2.5 py-0.5 rounded-full bg-[#070b16]/80 border border-white/10`}>
                                     {facilityTheme.subtitle}
                                 </span>
                                 <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
@@ -497,7 +497,7 @@ export const CondolenceModal: React.FC<Props> = ({
                         </div>
                         <button 
                             onClick={onClose}
-                            className="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white transition-colors"
+                            className="p-2.5 rounded-xl bg-[#0c1324]/80 hover:bg-[#16203a] border border-amber-200/15 text-slate-400 hover:text-white transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -505,7 +505,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 </div>
 
                 {/* TAB SELECTOR & SEARCH BAR */}
-                <div className="px-5 py-3 border-b border-slate-800/80 bg-slate-950/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="px-5 py-3 border-b border-white/10 bg-[#070b16]/60 flex flex-col sm:flex-row items-center justify-between gap-3">
                     {/* Tabs */}
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                         <button
@@ -513,7 +513,7 @@ export const CondolenceModal: React.FC<Props> = ({
                             className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border flex items-center justify-center gap-2 ${
                                 selectedTab === 'local'
                                     ? 'bg-indigo-950 border-indigo-500 text-indigo-200 shadow-md shadow-indigo-950/50'
-                                    : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200'
+                                    : 'bg-[#0c1324]/80 border-white/10 text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <Landmark size={15} />
@@ -525,7 +525,7 @@ export const CondolenceModal: React.FC<Props> = ({
                             className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border flex items-center justify-center gap-2 ${
                                 selectedTab === 'world'
                                     ? 'bg-purple-950 border-purple-500 text-purple-200 shadow-md shadow-purple-950/50'
-                                    : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200'
+                                    : 'bg-[#0c1324]/80 border-white/10 text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <Heart size={15} />
@@ -541,7 +541,7 @@ export const CondolenceModal: React.FC<Props> = ({
                             placeholder="고인 이름, 국적, 직업 검색..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                            className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#0c1324] border border-white/10 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                         />
                     </div>
                 </div>
@@ -550,7 +550,7 @@ export const CondolenceModal: React.FC<Props> = ({
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
                     
                     {/* LEFT: DECEASED LIST */}
-                    <div className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/40 p-4 overflow-y-auto custom-scrollbar flex flex-col gap-2.5">
+                    <div className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-white/10 bg-[#070b16]/40 p-4 overflow-y-auto custom-scrollbar flex flex-col gap-2.5">
                         <div className="text-[11px] font-bold text-slate-400 px-1 mb-1 flex items-center justify-between">
                             <span>{selectedTab === 'local' ? `${loc.nation} 안치 영혼 목록` : '전 세계 고인 명단'}</span>
                             <span className="font-mono text-slate-500">{displayList.length}명</span>
@@ -580,19 +580,19 @@ export const CondolenceModal: React.FC<Props> = ({
                                         }}
                                         className={`w-full p-3.5 rounded-2xl text-left transition-all border flex items-center gap-3 relative group ${
                                             isSelected 
-                                                ? 'bg-gradient-to-r from-slate-900 to-indigo-950/80 border-indigo-500/80 shadow-lg' 
-                                                : 'bg-slate-900/60 hover:bg-slate-900 border-slate-800/80 text-slate-400'
+                                                ? 'bg-gradient-to-r from-[#0c1324] to-indigo-950/80 border-indigo-500/80 shadow-lg' 
+                                                : 'bg-[#0c1324]/60 hover:bg-[#0c1324] border-white/10 text-slate-400'
                                         }`}
                                     >
                                         {/* Avatar / Portrait */}
-                                        <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center relative">
+                                        <div className="w-11 h-11 rounded-xl bg-[#070b16] border border-amber-200/15 overflow-hidden shrink-0 flex items-center justify-center relative">
                                             {soul.visualUrl ? (
                                                 <img src={soul.visualUrl} alt={soul.name} className="w-full h-full object-cover filter grayscale contrast-125" referrerPolicy="no-referrer" />
                                             ) : (
                                                 <span className="text-lg opacity-70">👤</span>
                                             )}
                                             {/* Mourning ribbon badge */}
-                                            <div className="absolute top-0 right-0 w-3 h-3 bg-black border-l border-b border-slate-600 rotate-45 transform translate-x-1.5 -translate-y-1.5" />
+                                            <div className="absolute top-0 right-0 w-3 h-3 bg-black border-l border-b border-amber-200/25 rotate-45 transform translate-x-1.5 -translate-y-1.5" />
                                         </div>
 
                                         {/* Info */}
@@ -630,25 +630,25 @@ export const CondolenceModal: React.FC<Props> = ({
                     </div>
 
                     {/* RIGHT: DETAILED MEMORIAL STELE & CONDOLENCE ACTIONS */}
-                    <div className="flex-1 p-5 sm:p-7 overflow-y-auto custom-scrollbar flex flex-col justify-between relative bg-gradient-to-b from-slate-950/80 to-slate-900/40">
+                    <div className="flex-1 p-5 sm:p-7 overflow-y-auto custom-scrollbar flex flex-col justify-between relative bg-gradient-to-b from-[#070b16]/80 to-[#0c1324]/40">
                         {activeSoul ? (
                             <div className="space-y-6 max-w-3xl mx-auto w-full">
                                 
                                 {/* MEMORIAL STELE CARD */}
-                                <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-slate-700/80 shadow-2xl relative overflow-hidden">
+                                <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-[#0c1324] via-[#070b16] to-[#070b16] border-2 border-amber-200/15 shadow-2xl relative overflow-hidden">
                                     
                                     {/* Ethereal background accent */}
                                     <div className="absolute -top-12 -right-12 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
                                     
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border-b border-slate-800 pb-5">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border-b border-white/10 pb-5">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950 border-2 border-slate-600 overflow-hidden shadow-xl shrink-0 flex items-center justify-center relative">
+                                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#070b16] border-2 border-amber-200/25 overflow-hidden shadow-xl shrink-0 flex items-center justify-center relative">
                                                 {activeSoul.visualUrl ? (
                                                     <img src={activeSoul.visualUrl} alt={activeSoul.name} className="w-full h-full object-cover filter grayscale contrast-125" referrerPolicy="no-referrer" />
                                                 ) : (
                                                     <span className="text-3xl opacity-60">👤</span>
                                                 )}
-                                                <div className="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 rounded bg-black/80 border border-slate-700 text-slate-300 font-mono">
+                                                <div className="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 rounded bg-black/80 border border-amber-200/15 text-slate-300 font-mono">
                                                     故
                                                 </div>
                                             </div>
@@ -677,7 +677,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                         </div>
 
                                         {/* Condolence status */}
-                                        <div className="flex flex-col items-start sm:items-end text-xs text-slate-400 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+                                        <div className="flex flex-col items-start sm:items-end text-xs text-slate-400 bg-[#070b16]/80 p-3 rounded-2xl border border-white/10">
                                             <span className="text-indigo-300 font-bold">누적 조문: {activeSoul.condolenceCount || 0}회</span>
                                             <span className="text-[11px] text-slate-500 mt-0.5">
                                                 마지막 조문: {activeSoul.lastCondolenceDate || '기록 없음'}
@@ -687,7 +687,7 @@ export const CondolenceModal: React.FC<Props> = ({
 
                                     {/* EPITAPH & CAUSE OF DEATH */}
                                     <div className="mt-5 space-y-4">
-                                        <div className="p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+                                        <div className="p-4 rounded-2xl bg-[#070b16]/90 border border-white/10">
                                             <div className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                                                 <Skull size={13} className="text-slate-500" />
                                                 <span>별세 사유 및 비문</span>
@@ -698,7 +698,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                         </div>
 
                                         {/* CUSTOM EPITAPH (PLAYER'S INSCRIPTION) */}
-                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-950/40 via-slate-950 to-slate-950 border border-indigo-900/50 relative">
+                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-950/40 via-[#070b16] to-[#070b16] border border-indigo-900/50 relative">
                                             <div className="flex items-center justify-between mb-1.5">
                                                 <div className="text-[11px] font-black text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
                                                     <Edit3 size={13} />
@@ -722,7 +722,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                                         value={epitaphInput}
                                                         onChange={(e) => setEpitaphInput(e.target.value)}
                                                         placeholder="고인을 향한 마지막 헌정의 글귀를 입력하십시오..."
-                                                        className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 resize-none"
+                                                        className="w-full p-2.5 rounded-xl bg-[#0c1324] border border-amber-200/15 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 resize-none"
                                                         maxLength={120}
                                                     />
                                                     <div className="flex justify-end">
@@ -747,7 +747,7 @@ export const CondolenceModal: React.FC<Props> = ({
 
                                         {/* MEMORIES PREVIEW */}
                                         {activeSoul.memories && activeSoul.memories.length > 0 && (
-                                            <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400">
+                                            <div className="p-3.5 rounded-2xl bg-[#070b16]/60 border border-white/10 text-xs text-slate-400">
                                                 <div className="font-bold text-slate-300 mb-1 flex items-center gap-1.5">
                                                     <BookOpen size={13} className="text-amber-400" />
                                                     <span>생전의 소중한 기억들</span>
@@ -764,7 +764,7 @@ export const CondolenceModal: React.FC<Props> = ({
 
                                 {/* ACTION RESULT LOG NOTIFICATION */}
                                 {actionLog && (
-                                    <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-950 to-indigo-950 border border-indigo-500/80 shadow-lg animate-fadeIn flex items-start gap-3">
+                                    <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-950 via-[#070b16] to-indigo-950 border border-indigo-500/80 shadow-lg animate-fadeIn flex items-start gap-3">
                                         <div className="p-2 rounded-xl bg-indigo-900 text-indigo-300 shrink-0">
                                             {actionLog.type === 'flower' && <Flower size={20} />}
                                             {actionLog.type === 'incense' && <Flame size={20} />}
@@ -798,7 +798,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                         {/* 1. 하얀 국화 헌화 */}
                                         <button
                                             onClick={handleFlowerCondolence}
-                                            className="p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/80 border border-slate-800 hover:border-indigo-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
+                                            className="p-4 rounded-2xl bg-[#0c1324]/90 hover:bg-indigo-950/80 border border-white/10 hover:border-indigo-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
                                         >
                                             <div className="flex items-center justify-between mb-2">
                                                 <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 group-hover:scale-105 transition-transform">
@@ -821,7 +821,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                         {/* 2. 향 피우고 묵념 */}
                                         <button
                                             onClick={handleIncenseCondolence}
-                                            className="p-4 rounded-2xl bg-slate-900/90 hover:bg-amber-950/40 border border-slate-800 hover:border-amber-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
+                                            className="p-4 rounded-2xl bg-[#0c1324]/90 hover:bg-amber-950/40 border border-white/10 hover:border-amber-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
                                         >
                                             <div className="flex items-center justify-between mb-2">
                                                 <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 group-hover:scale-105 transition-transform">
@@ -844,7 +844,7 @@ export const CondolenceModal: React.FC<Props> = ({
                                         {/* 3. 추모주 올리기 */}
                                         <button
                                             onClick={handleWineCondolence}
-                                            className="p-4 rounded-2xl bg-slate-900/90 hover:bg-rose-950/40 border border-slate-800 hover:border-rose-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
+                                            className="p-4 rounded-2xl bg-[#0c1324]/90 hover:bg-rose-950/40 border border-white/10 hover:border-rose-500/80 text-left transition-all group shadow-md active:scale-[0.98] flex flex-col justify-between"
                                         >
                                             <div className="flex items-center justify-between mb-2">
                                                 <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 group-hover:scale-105 transition-transform">
@@ -869,7 +869,7 @@ export const CondolenceModal: React.FC<Props> = ({
                             </div>
                         ) : (
                             <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 p-8 space-y-4">
-                                <div className="p-5 rounded-full bg-slate-900 border border-slate-800 text-slate-600">
+                                <div className="p-5 rounded-full bg-[#0c1324] border border-white/10 text-slate-600">
                                     <Heart size={40} />
                                 </div>
                                 <h4 className="text-lg font-bold text-slate-300 font-cinzel">영혼의 안식처</h4>
@@ -883,14 +883,14 @@ export const CondolenceModal: React.FC<Props> = ({
                 </div>
 
                 {/* BOTTOM FOOTER */}
-                <div className="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-between text-xs text-slate-400">
+                <div className="p-4 border-t border-white/10 bg-[#070b16] flex items-center justify-between text-xs text-slate-400">
                     <div className="flex items-center gap-2">
                         <Heart size={14} className="text-pink-400" />
                         <span>생사를 함께했던 모든 인연들의 영원한 평온과 안식을 기원합니다.</span>
                     </div>
                     <button
                         onClick={onClose}
-                        className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition-colors"
+                        className="px-5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white font-bold transition-colors"
                     >
                         나가기
                     </button>

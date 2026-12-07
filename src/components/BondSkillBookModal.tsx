@@ -150,7 +150,7 @@ const BondComboTrainingStage: React.FC<{
     }, [sourceSpriteUrl, partnerSpriteUrl, sourceEntity?.name, partnerEntity?.name, sourceSkillName, partnerSkillName, comboTitle, isSynergy, replaySeed]);
 
     return (
-        <div className="rounded-xl overflow-hidden border border-pink-500/40 bg-slate-950/90">
+        <div className="rounded-xl overflow-hidden border border-pink-500/40 bg-[#070b16]/90">
             <canvas ref={canvasRef} width={440} height={138} className="w-full h-[138px] block" />
         </div>
     );
@@ -1000,9 +1000,9 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
 
     return (
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-pink-500/50 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_40px_rgba(236,72,153,0.3)]">
+            <div className="bg-[#0c1324] border border-pink-500/50 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_40px_rgba(236,72,153,0.3)]">
                 {/* Header */}
-                <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-slate-900 shrink-0">
+                <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-[#0c1324] shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 bg-pink-500/20 border border-pink-500/40 rounded-xl shadow-lg">
                             <Sparkles className="text-pink-400" size={24} />
@@ -1023,18 +1023,18 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                             className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                                 showGuide 
                                     ? 'bg-pink-600/30 border border-pink-500 text-pink-200' 
-                                    : 'bg-slate-800/80 hover:bg-slate-800 border border-pink-500/30 text-pink-300'
+                                    : 'bg-[#16203a]/80 hover:bg-[#16203a] border border-pink-500/30 text-pink-300'
                             }`}
                             title="인연 스킬 조건 및 가이드 펼치기/접기"
                         >
                             <HelpCircle size={16} />
                             <span className="hidden sm:inline">시스템 가이드</span>
-                            <span className="text-[10px] px-1 py-0.2 bg-slate-900/60 rounded">
+                            <span className="text-[10px] px-1 py-0.2 bg-[#0c1324]/60 rounded">
                                 {showGuide ? '접기' : '펼치기'}
                             </span>
                             {showGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </button>
-                        <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors">
+                        <button onClick={onClose} className="p-2 hover:bg-[#16203a] rounded-full text-slate-400 hover:text-white transition-colors">
                             <X size={24} />
                         </button>
                     </div>
@@ -1044,7 +1044,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                     {/* Collapsible Guide Toggle Banner */}
                     <button 
                         onClick={() => setShowGuide(!showGuide)}
-                        className="w-full flex items-center justify-between p-3 bg-gradient-to-r from-pink-950/30 via-purple-950/20 to-slate-900 border border-pink-500/30 hover:border-pink-500/60 rounded-xl text-left transition-all group shadow-sm"
+                        className="w-full flex items-center justify-between p-3 bg-gradient-to-r from-pink-950/30 via-purple-950/20 to-[#0c1324] border border-pink-500/30 hover:border-pink-500/60 rounded-xl text-left transition-all group shadow-sm"
                     >
                         <div className="flex items-center gap-2.5">
                             <div className="p-1.5 bg-pink-500/20 text-pink-400 rounded-lg group-hover:scale-105 transition-transform">
@@ -1062,7 +1062,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 </p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-1 text-pink-400 text-xs font-bold bg-slate-900/80 px-2.5 py-1 rounded-lg border border-pink-500/30 group-hover:border-pink-500/60 shrink-0">
+                        <div className="flex items-center gap-1 text-pink-400 text-xs font-bold bg-[#0c1324]/80 px-2.5 py-1 rounded-lg border border-pink-500/30 group-hover:border-pink-500/60 shrink-0">
                             <span>{showGuide ? '가이드 접기' : '가이드 펼치기'}</span>
                             {showGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </div>
@@ -1070,7 +1070,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
 
                     {/* [COLLAPSIBLE] Comprehensive Condition & System Guide Panel */}
                     {showGuide && (
-                        <div className="bg-gradient-to-br from-slate-950 via-pink-950/20 to-slate-900 border border-pink-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="bg-gradient-to-br from-[#070b16] via-pink-950/20 to-[#0c1324] border border-pink-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
                             <div className="flex items-center justify-between border-b border-pink-900/40 pb-3">
                                 <h3 className="text-sm sm:text-base font-bold text-pink-300 flex items-center gap-2">
                                     <Sparkles size={18} className="text-pink-400 shrink-0" />
@@ -1088,7 +1088,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                             {/* 4 Core Pillars Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                                 {/* 1. Relationship requirement */}
-                                <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-1.5">
+                                <div className="p-3 bg-[#0c1324]/70 border border-white/10 rounded-xl space-y-1.5">
                                     <div className="font-bold text-pink-400 flex items-center gap-1.5">
                                         <Sparkles size={14} /> 1. 관계 및 유대 조건 (택 1 충족)
                                     </div>
@@ -1102,7 +1102,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 </div>
 
                                 {/* 2. Skill requirement */}
-                                <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-1.5">
+                                <div className="p-3 bg-[#0c1324]/70 border border-white/10 rounded-xl space-y-1.5">
                                     <div className="font-bold text-amber-400 flex items-center gap-1.5">
                                         <Sword size={14} /> 2. 기술 융합 조건 (모두 충족)
                                     </div>
@@ -1114,7 +1114,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 </div>
 
                                 {/* 3. Power Formula & Element Synergy */}
-                                <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-1.5 md:col-span-2">
+                                <div className="p-3 bg-[#0c1324]/70 border border-white/10 rounded-xl space-y-1.5 md:col-span-2">
                                     <div className="font-bold text-purple-400 flex items-center gap-1.5">
                                         <Zap size={14} /> 3. 위력 및 신력계통 시너지 규칙
                                     </div>
@@ -1125,7 +1125,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                         <li><strong className="text-emerald-300">신력계통 조각 소모:</strong> 융합 대상 스킬의 최고 등급에 맞춰 조각 소모 (퍼스트: 5개 / 세컨드: 10개 / 라스트: 30개 / 파이널: 100개)</li>
                                     </ul>
 
-                                    <div className="mt-2.5 pt-2 border-t border-slate-800 text-[10px] text-slate-400 space-y-1">
+                                    <div className="mt-2.5 pt-2 border-t border-white/10 text-[10px] text-slate-400 space-y-1">
                                         <div className="font-bold text-slate-300">✨ 주요 신력계통 상호 시너지 조합 목록:</div>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 text-[10px]">
                                             <div>• <strong className="text-amber-300">태양계:</strong> 광휘계, 화염계</div>
@@ -1146,7 +1146,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 </div>
 
                                 {/* 4. Mastery & Growth */}
-                                <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-1.5">
+                                <div className="p-3 bg-[#0c1324]/70 border border-white/10 rounded-xl space-y-1.5">
                                     <div className="font-bold text-emerald-400 flex items-center gap-1.5">
                                         <Flame size={14} /> 4. 성장 및 한계 돌파
                                     </div>
@@ -1161,7 +1161,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                     )}
 
                     {/* Compact Target Relationship Status Bar (Always Visible) */}
-                    <div className="p-3.5 bg-slate-900/90 border border-pink-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-md">
+                    <div className="p-3.5 bg-[#0c1324]/90 border border-pink-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-md">
                         <div className="flex items-center gap-3 flex-wrap">
                             <span className="font-bold text-slate-200 flex items-center gap-2">
                                 <span className="text-sm text-pink-200">{companion.name}</span>
@@ -1172,7 +1172,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 )}
                             </span>
                             {currentSource && (
-                                <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs ${isSpouse ? 'bg-rose-950 text-rose-300 border border-rose-800' : isLover ? 'bg-pink-950 text-pink-300 border border-pink-800' : 'bg-slate-800 text-slate-400 border border-slate-700'}`}>
+                                <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs ${isSpouse ? 'bg-rose-950 text-rose-300 border border-rose-800' : isLover ? 'bg-pink-950 text-pink-300 border border-pink-800' : 'bg-[#16203a] text-slate-400 border border-amber-200/15'}`}>
                                     {currentSource.name}와(과) {isSpouse ? '💖 부부 (최대 2슬롯)' : isLover ? '💘 연인 (최대 1슬롯)' : '🤝 유대 동료'}
                                 </span>
                             )}
@@ -1225,7 +1225,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
 
                     {/* Source Selection (Dropdown when multiple eligible partners exist) */}
                     {eligibleSources.length > 1 && (
-                        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-3.5 sm:p-4 flex items-center gap-4 flex-wrap">
+                        <div className="bg-[#16203a]/50 border border-amber-200/15 rounded-xl p-3.5 sm:p-4 flex items-center gap-4 flex-wrap">
                             <label className="text-sm font-bold text-slate-200 flex items-center gap-1.5">
                                 <Users size={16} className="text-pink-400" /> 융합 파트너 선택:
                             </label>
@@ -1235,7 +1235,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                     setSelectedSourceId(e.target.value);
                                     setSelectedPlayerSkill(null);
                                 }}
-                                className="bg-slate-900 border border-pink-500/40 text-white rounded-lg px-3 py-2 outline-none focus:border-pink-400 text-sm font-medium shadow-inner"
+                                className="bg-[#0c1324] border border-pink-500/40 text-white rounded-lg px-3 py-2 outline-none focus:border-pink-400 text-sm font-medium shadow-inner"
                             >
                                 {eligibleSources.map(s => (
                                     <option key={s.id} value={s.id}>
@@ -1250,7 +1250,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                     )}
 
                     {/* Creation Section */}
-                    <section className="bg-slate-800/50 border border-slate-700 rounded-xl p-5 sm:p-6">
+                    <section className="bg-[#16203a]/50 border border-amber-200/15 rounded-xl p-5 sm:p-6">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-lg font-bold text-white flex items-center gap-2">
                                 <Plus size={20} className="text-pink-400" /> 새로운 인연 스킬 융합 생성
@@ -1264,7 +1264,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                         </div>
                         
                         {eligibleSources.length === 0 ? (
-                            <div className="p-6 bg-slate-900/80 border border-amber-500/40 rounded-xl text-center space-y-3">
+                            <div className="p-6 bg-[#0c1324]/80 border border-amber-500/40 rounded-xl text-center space-y-3">
                                 <div className="inline-flex p-3 bg-amber-500/10 rounded-full text-amber-400 border border-amber-500/30">
                                     <Lock size={28} />
                                 </div>
@@ -1295,7 +1295,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                         </div>
                                         <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto pr-2 custom-scrollbar">
                                             {playerSkills.length === 0 ? (
-                                                <div className="p-4 text-center text-xs text-slate-500 bg-slate-900/40 rounded-lg border border-slate-800">
+                                                <div className="p-4 text-center text-xs text-slate-500 bg-[#0c1324]/40 rounded-lg border border-white/10">
                                                     사용 가능한 액티브 공격 스킬이 없습니다.
                                                 </div>
                                             ) : (
@@ -1311,8 +1311,8 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                                 isSelected
                                                                     ? 'bg-pink-500/20 border-pink-500 text-pink-100 shadow-md'
                                                                     : isLv10
-                                                                    ? 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-slate-500 hover:bg-slate-800/60'
-                                                                    : 'bg-slate-950/40 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                                                                    ? 'bg-[#0c1324]/60 border-amber-200/15 text-slate-300 hover:border-slate-500 hover:bg-[#16203a]/60'
+                                                                    : 'bg-[#070b16]/40 border-white/10 text-slate-500 opacity-60 cursor-not-allowed'
                                                             }`}
                                                         >
                                                             <div className="flex justify-between items-center">
@@ -1321,7 +1321,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${isLv10 ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/60' : 'bg-amber-950/80 text-amber-400 border border-amber-800/60'}`}>
                                                                         Lv.{skill.level || 1}
                                                                     </span>
-                                                                    <span className="text-[10px] px-1.5 py-0.5 bg-slate-800 rounded text-slate-400">{skill.type}</span>
+                                                                    <span className="text-[10px] px-1.5 py-0.5 bg-[#16203a] rounded text-slate-400">{skill.type}</span>
                                                                 </div>
                                                             </div>
                                                             <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1.5">
@@ -1351,7 +1351,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                         </div>
                                         <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto pr-2 custom-scrollbar">
                                             {companionSkills.length === 0 ? (
-                                                <div className="p-4 text-center text-xs text-slate-500 bg-slate-900/40 rounded-lg border border-slate-800">
+                                                <div className="p-4 text-center text-xs text-slate-500 bg-[#0c1324]/40 rounded-lg border border-white/10">
                                                     사용 가능한 액티브 공격 스킬이 없습니다.
                                                 </div>
                                             ) : (
@@ -1367,8 +1367,8 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                                 isSelected
                                                                     ? 'bg-pink-500/20 border-pink-500 text-pink-100 shadow-md'
                                                                     : isLv10
-                                                                    ? 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-slate-500 hover:bg-slate-800/60'
-                                                                    : 'bg-slate-950/40 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                                                                    ? 'bg-[#0c1324]/60 border-amber-200/15 text-slate-300 hover:border-slate-500 hover:bg-[#16203a]/60'
+                                                                    : 'bg-[#070b16]/40 border-white/10 text-slate-500 opacity-60 cursor-not-allowed'
                                                             }`}
                                                         >
                                                             <div className="flex justify-between items-center">
@@ -1377,7 +1377,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${isLv10 ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/60' : 'bg-amber-950/80 text-amber-400 border border-amber-800/60'}`}>
                                                                         Lv.{skill.level || 1}
                                                                     </span>
-                                                                    <span className="text-[10px] px-1.5 py-0.5 bg-slate-800 rounded text-slate-400">{skill.type}</span>
+                                                                    <span className="text-[10px] px-1.5 py-0.5 bg-[#16203a] rounded text-slate-400">{skill.type}</span>
                                                                 </div>
                                                             </div>
                                                             <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1.5">
@@ -1399,7 +1399,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                 </div>
 
                                 {/* Name and Result */}
-                                <div className="mt-6 pt-5 border-t border-slate-700">
+                                <div className="mt-6 pt-5 border-t border-amber-200/15">
                                     <div className="flex flex-col md:flex-row gap-4 items-end">
                                         <div className="flex-1 space-y-2 w-full">
                                             <label className="text-sm font-bold text-slate-300">인연 스킬 명칭</label>
@@ -1408,20 +1408,20 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                 value={skillName}
                                                 onChange={(e) => setSkillName(e.target.value)}
                                                 placeholder="새로운 융합 인연 스킬의 이름을 입력하세요 (예: 백화요란, 진홍의 맹세)"
-                                                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-colors text-sm"
+                                                className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-colors text-sm"
                                             />
                                         </div>
                                          <button
                                             onClick={handleCreateBondSkill}
                                             disabled={!skillName.trim() || !selectedPlayerSkill || !selectedCompanionSkill || isBuffDebuffConflict}
-                                            className="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-pink-900/30 flex items-center justify-center gap-2 shrink-0 active:scale-95"
+                                            className="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-pink-900/30 flex items-center justify-center gap-2 shrink-0 active:scale-95"
                                         >
                                             <Sparkles size={18} /> 스킬 융합 생성하기
                                         </button>
                                     </div>
 
                                      {selectedPlayerSkill && selectedCompanionSkill && (
-                                        <div className="mt-4 p-4 bg-gradient-to-r from-pink-950/30 via-purple-950/20 to-slate-900 border border-pink-500/40 rounded-xl shadow-inner space-y-3">
+                                        <div className="mt-4 p-4 bg-gradient-to-r from-pink-950/30 via-purple-950/20 to-[#0c1324] border border-pink-500/40 rounded-xl shadow-inner space-y-3">
                                             <div className="text-xs text-pink-300 font-bold mb-2 flex items-center gap-1.5">
                                                 <Sparkles size={14} /> 융합 스킬 예상 스펙 ({selectedPlayerSkill.name} + {selectedCompanionSkill.name})
                                             </div>
@@ -1434,7 +1434,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                             ) : (
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
                                                     {/* 1. 융합 위력 / 버프 정도 */}
-                                                    <div className="bg-slate-900/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
+                                                    <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
                                                         <div className="text-slate-400 text-[10px] mb-0.5 flex items-center justify-center gap-1">
                                                             <span>{calculatedSkillType === SkillType.BUFF ? '융합 버프 효과' : calculatedSkillType === SkillType.DEBUFF ? '융합 디버프 효과' : '융합 위력'}</span>
                                                             {(calculatedSkillType === SkillType.BUFF || calculatedSkillType === SkillType.DEBUFF) ? (
@@ -1467,7 +1467,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                     </div>
 
                                                     {/* 2. 총 소모 MP */}
-                                                    <div className="bg-slate-900/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
+                                                    <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
                                                         <div className="text-slate-400 text-[10px] mb-0.5">총 소모 MP</div>
                                                         <div className="text-blue-400 font-black text-base sm:text-lg">
                                                             {(selectedPlayerSkill.mpCost || 0) + (selectedCompanionSkill.mpCost || 0)}
@@ -1475,7 +1475,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                     </div>
 
                                                     {/* 3. 타겟팅 범위 (단일 아군, AOE 아군, 단일 적, AOE 적) */}
-                                                    <div className="bg-slate-900/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
+                                                    <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
                                                         <div className="text-slate-400 text-[10px] mb-0.5">타겟팅 범위</div>
                                                         <div className="text-indigo-300 font-black text-sm sm:text-base">
                                                             {calculatedSkillType === SkillType.BUFF
@@ -1487,7 +1487,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                     </div>
 
                                                     {/* 4. 융합 신력 계통 */}
-                                                    <div className="bg-slate-900/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
+                                                    <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-pink-900/30 flex flex-col justify-center">
                                                         <div className="text-slate-400 text-[10px] mb-0.5">융합 신력 계통</div>
                                                         <div className="text-amber-300 font-black text-sm sm:text-base">
                                                             {calculatedSkillElement || '무속성'}
@@ -1506,7 +1506,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
 
                                              {/* PowerRatio 동율 시 속성 선택 UI */}
                                             {isPowerRatioEqual && (
-                                                <div className="p-3 bg-slate-900/90 border border-amber-500/50 rounded-lg text-xs space-y-2">
+                                                <div className="p-3 bg-[#0c1324]/90 border border-amber-500/50 rounded-lg text-xs space-y-2">
                                                     <div className="text-amber-300 font-bold flex items-center gap-1.5">
                                                         <Info size={14} /> 두 스킬의 위력(PowerRatio)이 동일합니다. 원하는 속성을 선택하세요:
                                                     </div>
@@ -1517,7 +1517,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                             className={`px-3 py-1.5 rounded-md text-xs font-bold border transition-colors ${
                                                                 (calculatedSkillElement === playerSkillEffectiveElem)
                                                                     ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                                                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                                                                    : 'bg-[#16203a] text-slate-300 border-amber-200/15 hover:bg-slate-700'
                                                             }`}
                                                         >
                                                             {selectedPlayerSkill.name} 속성 ({playerSkillEffectiveElem})
@@ -1528,7 +1528,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                             className={`px-3 py-1.5 rounded-md text-xs font-bold border transition-colors ${
                                                                 (calculatedSkillElement === companionSkillEffectiveElem)
                                                                     ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                                                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                                                                    : 'bg-[#16203a] text-slate-300 border-amber-200/15 hover:bg-slate-700'
                                                             }`}
                                                         >
                                                             {selectedCompanionSkill.name} 속성 ({companionSkillEffectiveElem})
@@ -1562,7 +1562,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
 
                                             {/* 신력계통 조각 요구 정보 */}
                                             {calculatedSkillElement && calculatedSkillElement !== '무속성' && (
-                                                <div className="p-3 bg-slate-900/80 border border-slate-700 rounded-lg flex justify-between items-center text-xs">
+                                                <div className="p-3 bg-[#0c1324]/80 border border-amber-200/15 rounded-lg flex justify-between items-center text-xs">
                                                     <span className="text-slate-300">
                                                         필요 신력계통 조각 (<strong className="text-amber-300">{calculatedSkillElement} 조각</strong>):
                                                     </span>
@@ -1590,7 +1590,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                         </div>
                         
                         {existingBondSkills.length === 0 ? (
-                            <div className="text-center py-10 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                            <div className="text-center py-10 bg-[#0c1324]/40 border border-dashed border-white/10 rounded-2xl">
                                 <p className="text-slate-500 text-sm">아직 {companion.name}와(과) 생성된 인연 스킬이 없습니다.</p>
                                 <p className="text-slate-600 text-xs mt-1">조건을 충족하여 새로운 인연 스킬을 창조해보세요.</p>
                             </div>
@@ -1600,7 +1600,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                     const requiredMastery = 20 * (skill.level + 4);
                                     const canLevelUp = skill.currentMastery >= requiredMastery && skill.level < (skill.maxLevel || 10);
                                     return (
-                                        <div key={skill.id} className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 hover:border-pink-500/50 transition-all group shadow-lg">
+                                        <div key={skill.id} className="bg-[#16203a]/80 border border-amber-200/15 rounded-2xl p-4 hover:border-pink-500/50 transition-all group shadow-lg">
                                             <div className="flex justify-between items-start mb-2">
                                                 <div>
                                                     <div className="flex items-center gap-2">
@@ -1610,7 +1610,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                         </span>
                                                     </div>
                                                     <div className="flex gap-2 mt-1">
-                                                        <span className="text-[10px] px-1.5 py-0.5 bg-slate-900 rounded text-slate-400">{skill.type}</span>
+                                                        <span className="text-[10px] px-1.5 py-0.5 bg-[#0c1324] rounded text-slate-400">{skill.type}</span>
                                                         <span className="text-[10px] px-1.5 py-0.5 bg-pink-900/30 rounded text-pink-300 border border-pink-800/40">인연 융합기</span>
                                                     </div>
                                                 </div>
@@ -1625,12 +1625,12 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                             <p className="text-xs text-slate-300 mb-3 line-clamp-2">{skill.description}</p>
                                             
                                             {/* Level & Mastery UI */}
-                                            <div className="mb-3 space-y-1.5 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                                            <div className="mb-3 space-y-1.5 bg-[#0c1324]/60 p-2.5 rounded-xl border border-white/10">
                                                 <div className="flex justify-between items-center text-[10px]">
                                                     <span className="text-slate-400">성장도: <strong className="text-white">Lv.{skill.level} / {skill.maxLevel || 10}</strong></span>
                                                     <span className="text-slate-400">숙련도: <strong className="text-pink-400">{skill.currentMastery} / {requiredMastery}</strong></span>
                                                 </div>
-                                                <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                                <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                                     <div 
                                                         className="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all duration-300" 
                                                         style={{ width: `${Math.min(100, (skill.currentMastery / requiredMastery) * 100)}%` }}
@@ -1647,7 +1647,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                             </div>
 
                                              <div className="grid grid-cols-3 gap-2 text-xs text-center">
-                                                <div className="bg-slate-900/70 p-2 rounded-lg border border-slate-800 flex flex-col justify-center">
+                                                <div className="bg-[#0c1324]/70 p-2 rounded-lg border border-white/10 flex flex-col justify-center">
                                                     <div className="text-slate-500 text-[10px]">범위</div>
                                                     <div className="text-white font-bold text-[11px]">
                                                         {skill.type === SkillType.BUFF
@@ -1657,7 +1657,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                             : (skill.targetType === 'aoe' ? 'AOE 적' : '단일 적')}
                                                     </div>
                                                 </div>
-                                                <div className="bg-slate-900/70 p-2 rounded-lg border border-slate-800 flex flex-col justify-center">
+                                                <div className="bg-[#0c1324]/70 p-2 rounded-lg border border-white/10 flex flex-col justify-center">
                                                     <div className="text-slate-500 text-[10px]">
                                                         {skill.type === SkillType.BUFF ? '버프 효과' : skill.type === SkillType.DEBUFF ? '디버프 효과' : '위력'}
                                                     </div>
@@ -1678,7 +1678,7 @@ const BondSkillBookModal: React.FC<Props> = ({ character, companion, onClose, on
                                                             : `${skill.powerRatio}%`}
                                                     </div>
                                                 </div>
-                                                <div className="bg-slate-900/70 p-2 rounded-lg border border-slate-800 flex flex-col justify-center">
+                                                <div className="bg-[#0c1324]/70 p-2 rounded-lg border border-white/10 flex flex-col justify-center">
                                                     <div className="text-slate-500 text-[10px]">MP 소모</div>
                                                     <div className="text-blue-400 font-bold">{(skill.type === SkillType.PASSIVE || (skill.type as string) === '패시브') ? 0 : (skill.mpCost || 0)}</div>
                                                 </div>

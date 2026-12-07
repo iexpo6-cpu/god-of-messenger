@@ -54,11 +54,11 @@ export const InitialAssetPreloader: React.FC<Props> = ({ onComplete }) => {
         <div 
             className={`
                 fixed inset-0 z-[9999] flex flex-col items-center justify-center 
-                bg-slate-950/95 backdrop-blur-md transition-opacity duration-400
+                bg-[#070b16]/95 backdrop-blur-md transition-opacity duration-400
                 ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}
             `}
         >
-            <div className="w-80 sm:w-96 p-6 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col items-center text-center space-y-4">
+            <div className="w-80 sm:w-96 p-6 bg-[#0c1324] border border-white/10 rounded-2xl shadow-2xl flex flex-col items-center text-center space-y-4">
                 <div className="relative">
                     <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-400 animate-pulse">
                         <Zap size={32} />
@@ -77,7 +77,7 @@ export const InitialAssetPreloader: React.FC<Props> = ({ onComplete }) => {
 
                 {/* 프로그레스 바 */}
                 <div className="w-full space-y-1.5">
-                    <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                    <div className="w-full h-2.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10 p-0.5">
                         <div 
                             className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-200 shadow-[0_0_12px_rgba(245,158,11,0.6)]"
                             style={{ width: `${progress}%` }}

@@ -149,7 +149,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                 {/* 상단 뱃지 및 차수 */}
                 <div className="flex items-center justify-between w-full mb-1">
                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        status.config.tier === 1 ? 'bg-slate-800 text-slate-300' :
+                        status.config.tier === 1 ? 'bg-[#16203a] text-slate-300' :
                         status.config.tier === 2 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/40' :
                         status.config.tier === 3 ? 'bg-indigo-950 text-indigo-300 border border-indigo-800/40' :
                         'bg-purple-950 text-purple-300 border border-purple-800/40'

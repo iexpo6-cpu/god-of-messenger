@@ -119,14 +119,14 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
     <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in duration-300">
       {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-      <div className="bg-slate-900 border-2 border-amber-500 w-full max-w-2xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+      <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-2xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
         
         {/* Background Decor */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute top-0 right-0 p-20"><Mic2 size={200} className="text-amber-500" /></div>
         </div>
 
-        <div className="p-8 border-b border-white/10 bg-slate-950 flex justify-between items-center shrink-0 relative z-10">
+        <div className="p-8 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 relative z-10">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-amber-600 rounded-2xl shadow-lg">
               <Mic2 size={32} className="text-white animate-pulse" />
@@ -158,7 +158,7 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
                     key={i}
                     disabled={isEvaluating}
                     onClick={() => handleSelectOption(i)}
-                    className="w-full p-5 rounded-[1.5rem] bg-slate-950 border border-slate-800 hover:border-amber-500 hover:bg-amber-900/10 text-left transition-all group flex justify-between items-center disabled:opacity-50"
+                    className="w-full p-5 rounded-[1.5rem] bg-[#070b16] border border-white/10 hover:border-amber-500 hover:bg-amber-900/10 text-left transition-all group flex justify-between items-center disabled:opacity-50"
                   >
                     <div className="flex-1 mr-4">
                         <p className="text-sm md:text-base font-bold text-slate-300 group-hover:text-white">
@@ -184,7 +184,7 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
                         onChange={(e) => setCustomInput(e.target.value)}
                         placeholder="기자의 질문에 대해 당신만의 대답을 적어보세요..."
                         disabled={isEvaluating}
-                        className="w-full h-24 bg-slate-950 border border-slate-800 rounded-2xl p-4 text-sm text-slate-200 focus:border-indigo-500 outline-none resize-none transition-all shadow-inner"
+                        className="w-full h-24 bg-[#070b16] border border-white/10 rounded-2xl p-4 text-sm text-slate-200 focus:border-indigo-500 outline-none resize-none transition-all shadow-inner"
                     />
                     <button 
                         onClick={handleCustomSubmit}
@@ -222,7 +222,7 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
           )}
         </div>
 
-        <div className="p-4 bg-slate-950 border-t border-white/5 text-center shrink-0">
+        <div className="p-4 bg-[#070b16] border-t border-white/5 text-center shrink-0">
             <p className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">The voice of the hero echo through the dimensions.</p>
         </div>
       </div>

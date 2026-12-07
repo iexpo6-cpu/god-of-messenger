@@ -104,14 +104,14 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
         <>
             {/* Top Housing Switcher & Schedule HUD */}
             <div className="absolute top-16 left-2 right-2 z-20 flex flex-wrap items-center gap-1.5 pointer-events-none">
-                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-950/95 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 shadow-xl max-w-full overflow-x-auto custom-scrollbar">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-[#070b16]/95 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 shadow-xl max-w-full overflow-x-auto custom-scrollbar">
                     <button
                         type="button"
                         onClick={() => onSelectHouseId('')}
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-black shrink-0 transition-all ${
                             !activeHouse
                                 ? 'bg-emerald-700/90 border-emerald-300 text-white'
-                                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-500/50'
+                                : 'bg-[#0c1324] border-amber-200/15 text-slate-300 hover:border-emerald-500/50'
                         }`}
                     >
                         🏡 숙소 단지 마당
@@ -129,10 +129,10 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
                                 className={`px-2 py-1 rounded-lg border text-left flex items-center gap-1.5 shrink-0 transition-all ${
                                     isSel
                                         ? 'bg-emerald-800/80 border-emerald-400 text-white'
-                                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'
+                                        : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/25'
                                 }`}
                             >
-                                <img src={spriteUrl} alt={h.name} className="w-6 h-6 object-contain rounded bg-slate-950/60" />
+                                <img src={spriteUrl} alt={h.name} className="w-6 h-6 object-contain rounded bg-[#070b16]/60" />
                                 <div className="leading-tight">
                                     <div className="text-[11px] font-black">{h.name}</div>
                                     <div className="text-[9px] text-emerald-300">
@@ -143,7 +143,7 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
                         );
                     })}
 
-                    <div className="h-5 w-px bg-slate-800 mx-0.5" />
+                    <div className="h-5 w-px bg-[#16203a] mx-0.5" />
 
                     <span
                         className={`text-[10px] font-black px-2 py-1 rounded-lg border flex items-center gap-1 shrink-0 ${
@@ -191,7 +191,7 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
                     <button
                         type="button"
                         onClick={onOpenHousingModal}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-black flex items-center gap-1 shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-slate-200 text-[11px] font-black flex items-center gap-1 shrink-0"
                     >
                         <Settings size={12} /> 주택 신축·전체 관리 ({totalAssigned}/{totalCapacity}명)
                     </button>
@@ -200,8 +200,8 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
 
             {/* Inline Resident Assignment Drawer */}
             {showAssignDrawer && activeHouse && (
-                <div className="absolute top-28 left-2 z-30 w-80 max-h-80 bg-slate-950 border border-sky-500/50 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
-                    <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                <div className="absolute top-28 left-2 z-30 w-80 max-h-80 bg-[#070b16] border border-sky-500/50 rounded-2xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                    <div className="px-3 py-2 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                         <span className="text-xs font-black text-sky-300 flex items-center gap-1.5">
                             <Home size={13} /> {activeHouse.name} 거주자 배정 ({residentsOfActive.length}/{activeHouse.capacity})
                         </span>
@@ -224,7 +224,7 @@ const HousingInteriorPanel: React.FC<HousingInteriorPanelProps> = ({
                                     className={`w-full px-2.5 py-1.5 rounded-lg border text-left flex items-center justify-between text-xs ${
                                         inThisHouse
                                             ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-100'
-                                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600 disabled:opacity-40'
+                                            : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/25 disabled:opacity-40'
                                     }`}
                                 >
                                     <div className="min-w-0">

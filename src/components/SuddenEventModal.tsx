@@ -201,7 +201,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
             case 'rift_crystal':
                 return {
                     border: 'border-cyan-500/50 shadow-[0_0_40px_rgba(6,182,212,0.3)]',
-                    headerBg: 'from-cyan-950/90 via-indigo-950/80 to-slate-950',
+                    headerBg: 'from-cyan-950/90 via-indigo-950/80 to-[#070b16]',
                     badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
                     badgeText: '🌌 차원의 균열 돌발 발생',
                     icon: <Sparkles size={24} className="text-cyan-400 animate-spin" style={{ animationDuration: '5s' }} />,
@@ -210,7 +210,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
             case 'rival_ambush':
                 return {
                     border: 'border-rose-500/60 shadow-[0_0_40px_rgba(244,63,94,0.3)]',
-                    headerBg: 'from-rose-950/90 via-red-950/80 to-slate-950',
+                    headerBg: 'from-rose-950/90 via-red-950/80 to-[#070b16]',
                     badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
                     badgeText: '⚔️ 숙적의 기습 난입',
                     icon: <Swords size={24} className="text-rose-400 animate-pulse" />,
@@ -219,7 +219,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
             case 'ancient_blacksmith':
                 return {
                     border: 'border-amber-500/60 shadow-[0_0_40px_rgba(245,158,11,0.3)]',
-                    headerBg: 'from-amber-950/90 via-orange-950/80 to-slate-950',
+                    headerBg: 'from-amber-950/90 via-orange-950/80 to-[#070b16]',
                     badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
                     badgeText: '🔨 신비한 NPC 조우',
                     icon: <Hammer size={24} className="text-amber-400 animate-bounce" />,
@@ -229,7 +229,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
             default:
                 return {
                     border: 'border-orange-500/60 shadow-[0_0_40px_rgba(249,115,22,0.3)]',
-                    headerBg: 'from-orange-950/90 via-red-950/80 to-slate-950',
+                    headerBg: 'from-orange-950/90 via-red-950/80 to-[#070b16]',
                     badgeBg: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
                     badgeText: '🔥 연쇄 토벌 보너스 발생',
                     icon: <Flame size={24} className="text-orange-400 animate-pulse" />,
@@ -248,13 +248,13 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.92, y: 15 }}
                     transition={{ duration: 0.25, ease: 'easeOut' }}
-                    className={`relative w-full max-w-lg bg-slate-950 border-2 ${theme.border} rounded-2xl overflow-hidden flex flex-col max-h-[90vh]`}
+                    className={`relative w-full max-w-lg bg-[#070b16] border-2 ${theme.border} rounded-2xl overflow-hidden flex flex-col max-h-[90vh]`}
                 >
                     {/* 상단 헤더 */}
-                    <div className={`p-5 bg-gradient-to-b ${theme.headerBg} border-b border-slate-800/80 relative`}>
+                    <div className={`p-5 bg-gradient-to-b ${theme.headerBg} border-b border-white/10 relative`}>
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shrink-0 shadow-lg">
+                                <div className="w-12 h-12 rounded-2xl bg-[#0c1324]/90 border border-amber-200/15 flex items-center justify-center shrink-0 shadow-lg">
                                     {theme.icon}
                                 </div>
                                 <div>
@@ -271,7 +271,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[#0c1324]/80 hover:bg-[#16203a] text-slate-400 hover:text-white border border-white/10 transition-colors cursor-pointer"
                             >
                                 <X size={18} />
                             </button>
@@ -281,7 +281,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                     {/* 본문 영역 */}
                     <div className="p-5 overflow-y-auto space-y-4 flex-1 scrollbar-thin">
                         {/* 공통 내러티브 메시지 */}
-                        <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line shadow-inner">
+                        <div className="p-4 rounded-xl bg-[#0c1324]/90 border border-white/10 text-slate-200 text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line shadow-inner">
                             {event.message}
                         </div>
 
@@ -290,7 +290,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                             <div className="space-y-3">
                                 {event.enemies?.[0]?.visualUrl && (
                                     <div className="flex justify-center">
-                                        <div className="relative w-28 h-28 rounded-2xl overflow-hidden border-2 border-cyan-400/50 shadow-lg shadow-cyan-500/20 bg-slate-900">
+                                        <div className="relative w-28 h-28 rounded-2xl overflow-hidden border-2 border-cyan-400/50 shadow-lg shadow-cyan-500/20 bg-[#0c1324]">
                                             <img
                                                 src={event.enemies[0].visualUrl}
                                                 alt={event.enemies[0].name}
@@ -315,7 +315,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                         </span>
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
+                                <div className="p-3 rounded-xl bg-[#0c1324]/60 border border-white/10 text-[11px] text-slate-400 flex items-center gap-2">
                                     <AlertTriangle size={15} className="text-amber-400 shrink-0" />
                                     <span>
                                         <strong className="text-amber-300">[폭주하는 신력 결정체]</strong>는 공격력이 매우 약하지만, 시간이 오래 걸리면 차원 균열 너머로 도망칠 수 있습니다!
@@ -375,7 +375,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                         className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                             blacksmithMode === 'enhance'
                                                 ? 'bg-amber-950/50 border-amber-400 text-amber-200 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                                                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200'
                                         }`}
                                     >
                                         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm">
@@ -391,7 +391,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                         className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                             blacksmithMode === 'teach'
                                                 ? 'bg-indigo-950/50 border-indigo-400 text-indigo-200 shadow-[0_0_15px_rgba(99,102,241,0.25)]'
-                                                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200'
                                         }`}
                                     >
                                         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm">
@@ -405,7 +405,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                 </div>
 
                                 {blacksmithMode === 'enhance' ? (
-                                    <div className="space-y-3 bg-slate-900/50 border border-slate-800 rounded-xl p-3.5">
+                                    <div className="space-y-3 bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5">
                                         <div className="text-xs font-bold text-amber-300 flex items-center justify-between">
                                             <span>🔥 불꽃을 주입할 장착 장비 선택</span>
                                             <span className="text-[10px] text-emerald-400 font-semibold">실패/파괴 확률 0%</span>
@@ -425,11 +425,11 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                             className={`w-full p-2.5 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
                                                                 isSelected
                                                                     ? 'bg-amber-950/40 border-amber-400/80 text-white'
-                                                                    : 'bg-slate-950/70 border-slate-800/80 text-slate-300 hover:border-slate-700'
+                                                                    : 'bg-[#070b16]/70 border-white/10 text-slate-300 hover:border-amber-200/15'
                                                             }`}
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0">
-                                                                <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300 shrink-0">
+                                                                <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-[10px] font-bold text-slate-300 shrink-0">
                                                                     {entry.ownerName} · {entry.slotLabel}
                                                                 </span>
                                                                 <span className="text-xs font-extrabold truncate">
@@ -446,7 +446,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="space-y-3 bg-slate-900/50 border border-slate-800 rounded-xl p-3.5">
+                                    <div className="space-y-3 bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5">
                                         {/* 1. 전수받을 대상 선택 */}
                                         <div className="space-y-1.5">
                                             <label className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
@@ -458,7 +458,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap cursor-pointer transition-all ${
                                                         selectedTargetId === 'player'
                                                             ? 'bg-indigo-600 border-indigo-400 text-white'
-                                                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                            : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                     }`}
                                                 >
                                                     👑 {character.name} (리더)
@@ -470,7 +470,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                         className={`px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap cursor-pointer transition-all ${
                                                             selectedTargetId === comp.id
                                                                 ? 'bg-indigo-600 border-indigo-400 text-white'
-                                                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                                : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                         }`}
                                                     >
                                                         🛡️ {comp.name}
@@ -486,7 +486,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                 className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer transition-all flex items-center justify-center gap-1.5 ${
                                                     teachSubTab === 'skill'
                                                         ? 'bg-emerald-950/60 border-emerald-400 text-emerald-300'
-                                                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                                                        : 'bg-[#070b16] border-white/10 text-slate-400'
                                                 }`}
                                             >
                                                 <BookOpen size={13} /> 원하는 스킬 +1레벨
@@ -496,7 +496,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                 className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer transition-all flex items-center justify-center gap-1.5 ${
                                                     teachSubTab === 'mastery'
                                                         ? 'bg-amber-950/60 border-amber-400 text-amber-300'
-                                                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                                                        : 'bg-[#070b16] border-white/10 text-slate-400'
                                                 }`}
                                             >
                                                 <Swords size={13} /> 원하는 무기숙련도 +1레벨
@@ -518,7 +518,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                             className={`w-full p-2.5 rounded-lg border text-left flex items-center justify-between cursor-pointer transition-all ${
                                                                 selectedSkillIdx === idx
                                                                     ? 'bg-emerald-950/40 border-emerald-400/80 text-white'
-                                                                    : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                                                                    : 'bg-[#070b16]/70 border-white/10 text-slate-300 hover:border-amber-200/15'
                                                             }`}
                                                         >
                                                             <span className="text-xs font-bold truncate">{sk.name}</span>
@@ -542,7 +542,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                                             className={`p-2 rounded-lg border text-left flex items-center justify-between cursor-pointer transition-all ${
                                                                 selectedWeaponType === wType
                                                                     ? 'bg-amber-950/40 border-amber-400/80 text-white'
-                                                                    : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                                                                    : 'bg-[#070b16]/70 border-white/10 text-slate-300 hover:border-amber-200/15'
                                                             } ${curLv >= 100 ? 'opacity-40 cursor-not-allowed' : ''}`}
                                                         >
                                                             <span className="text-xs font-bold">{wName}</span>
@@ -578,7 +578,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                         </span>
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5">
+                                <div className="p-3 rounded-xl bg-[#0c1324]/70 border border-white/10 space-y-1.5">
                                     <div className="text-[11px] font-bold text-orange-300">
                                         출현 광폭화 군락 ({event.enemies?.length || 0}마리)
                                     </div>
@@ -601,7 +601,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                     </div>
 
                     {/* 하단 액션 버튼 */}
-                    <div className="p-4 border-t border-slate-800/80 bg-slate-950/95 flex flex-col sm:flex-row gap-2.5">
+                    <div className="p-4 border-t border-white/10 bg-[#070b16]/95 flex flex-col sm:flex-row gap-2.5">
                         {event.type === 'ancient_blacksmith' ? (
                             <>
                                 {blacksmithMode === 'enhance' ? (
@@ -625,7 +625,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                 )}
                                 <button
                                     onClick={onClose}
-                                    className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all cursor-pointer"
+                                    className="py-3 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all cursor-pointer"
                                 >
                                     정중히 사양한다
                                 </button>
@@ -653,7 +653,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                                 </button>
                                 <button
                                     onClick={onClose}
-                                    className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all cursor-pointer"
+                                    className="py-3 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all cursor-pointer"
                                 >
                                     {event.type === 'rift_crystal' ? '무시하고 지나간다' : '자리를 피한다'}
                                 </button>

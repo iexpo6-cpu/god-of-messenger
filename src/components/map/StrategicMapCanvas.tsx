@@ -408,9 +408,9 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
     };
 
     return (
-        <div className="flex flex-col w-full h-full bg-slate-950 select-none overflow-hidden">
+        <div className="flex flex-col w-full h-full bg-[#070b16] select-none overflow-hidden">
             {/* Top Filter & Zoom Controls */}
-            <div className="px-3 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-3 py-2 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                     {title && <span className="text-[11px] font-black text-slate-300 mr-1 shrink-0">{title}</span>}
                     {regions.length > 1 && (
@@ -420,7 +420,7 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                                 className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer shrink-0 ${
                                     regionFilter === 'ALL'
                                         ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                 }`}
                             >
                                 전체
@@ -432,7 +432,7 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                                     className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer shrink-0 ${
                                         regionFilter === r
                                             ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                     }`}
                                 >
                                     {r}
@@ -445,14 +445,14 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                 <div className="flex items-center gap-1 shrink-0">
                     <button
                         onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.35).toFixed(2))))}
-                        className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
                         title="확대"
                     >
                         <ZoomIn size={13} />
                     </button>
                     <button
                         onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.35).toFixed(2))))}
-                        className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
                         title="축소"
                     >
                         <ZoomOut size={13} />
@@ -463,7 +463,7 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                             setZoom(1);
                             setPan({ x: 0, y: 0 });
                         }}
-                        className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
                         title="초기화"
                     >
                         <RotateCcw size={13} />
@@ -509,14 +509,14 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                     }}
                 />
 
-                <div className="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 border border-slate-800 text-[10px] text-slate-300 pointer-events-none">
+                <div className="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-[10px] text-slate-300 pointer-events-none">
                     국가/성전 노드 클릭 시 작전·외교 실행 · 드래그 이동 / 휠 확대
                 </div>
             </div>
 
             {/* Legend */}
             {legendItems && legendItems.length > 0 && (
-                <div className="px-3 py-1.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center gap-3 text-[10px] text-slate-400 shrink-0">
+                <div className="px-3 py-1.5 bg-[#070b16] border-t border-white/10 flex flex-wrap items-center gap-3 text-[10px] text-slate-400 shrink-0">
                     {legendItems.map((item) => (
                         <div key={item.label} className="flex items-center gap-1.5">
                             <span

@@ -17,10 +17,10 @@ const PrivacyPolicyModal: React.FC<Props> = ({ isOpen, onClose }) => {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl flex flex-col max-h-[85vh] shadow-2xl shadow-indigo-500/10"
+                        className="w-full max-w-lg bg-[#0c1324] border border-amber-200/15 rounded-3xl flex flex-col max-h-[85vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-indigo-500/10"
                     >
                         {/* Header */}
-                        <div className="p-6 border-b border-slate-800 flex items-center justify-between shrink-0">
+                        <div className="p-6 border-b border-white/10 flex items-center justify-between shrink-0">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-indigo-500/10 rounded-xl text-indigo-400 border border-indigo-500/20">
                                     <ShieldCheck size={24} />
@@ -44,7 +44,7 @@ const PrivacyPolicyModal: React.FC<Props> = ({ isOpen, onClose }) => {
                                 <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-widest">
                                     <Info size={14} /> 1. 법적 근거
                                 </div>
-                                <p className="text-xs leading-relaxed text-slate-400 bg-slate-950/50 p-3 rounded-xl border border-slate-800">
+                                <p className="text-xs leading-relaxed text-slate-400 bg-[#070b16]/50 p-3 rounded-xl border border-white/10">
                                     본 동의서는 [개인정보 보호법] 제15조 및 제17조 등 관련 법 조항을 준수하며, 서비스 이용에 필요한 최소한의 개인정보를 수집하는 데 목적이 있습니다.
                                 </p>
                             </section>
@@ -54,8 +54,8 @@ const PrivacyPolicyModal: React.FC<Props> = ({ isOpen, onClose }) => {
                                     <User size={14} /> 2. 개인정보 수집 및 이용 항목
                                 </div>
                                 <div className="grid grid-cols-1 gap-2">
-                                    <div className="p-4 bg-slate-950/50 rounded-2xl border border-slate-800 space-y-2">
-                                        <div className="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
+                                    <div className="p-4 bg-[#070b16]/50 rounded-2xl border border-white/10 space-y-2">
+                                        <div className="flex justify-between items-center border-b border-white/10 pb-2 mb-2">
                                             <span className="text-xs font-bold text-slate-200">수집 항목</span>
                                             <span className="text-[10px] text-indigo-400 font-bold">필수</span>
                                         </div>
@@ -67,8 +67,8 @@ const PrivacyPolicyModal: React.FC<Props> = ({ isOpen, onClose }) => {
                                         </ul>
                                     </div>
 
-                                    <div className="p-4 bg-slate-950/50 rounded-2xl border border-slate-800 space-y-2">
-                                        <div className="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
+                                    <div className="p-4 bg-[#070b16]/50 rounded-2xl border border-white/10 space-y-2">
+                                        <div className="flex justify-between items-center border-b border-white/10 pb-2 mb-2">
                                             <span className="text-xs font-bold text-slate-200">이용 목적</span>
                                         </div>
                                         <ul className="text-xs space-y-1.5 text-slate-400">
@@ -103,7 +103,7 @@ const PrivacyPolicyModal: React.FC<Props> = ({ isOpen, onClose }) => {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 border-t border-slate-800 bg-slate-950/30 shrink-0">
+                        <div className="p-6 border-t border-white/10 bg-[#070b16]/30 shrink-0">
                             <button
                                 onClick={onClose}
                                 className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-900/20 active:scale-[0.98]"

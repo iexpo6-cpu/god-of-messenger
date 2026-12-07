@@ -65,10 +65,10 @@ export const checkMarriageConditions = (companion: Companion, currentDate: strin
 export const DivorceModal: React.FC<DivorceProps> = ({ companion, onClose, onConfirm }) => {
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
-            <div className="bg-slate-900 w-full max-w-md rounded-2xl border border-red-600 shadow-[0_0_50px_rgba(220,38,38,0.4)] flex flex-col relative overflow-hidden">
+            <div className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-red-600 shadow-[0_0_50px_rgba(220,38,38,0.4)] flex flex-col relative overflow-hidden">
                 
                 {/* Header */}
-                <div className="p-6 bg-gradient-to-b from-red-950/80 to-slate-900 text-center shrink-0 border-b border-red-900/50">
+                <div className="p-6 bg-gradient-to-b from-red-950/80 to-[#0c1324] text-center shrink-0 border-b border-red-900/50">
                     <HeartCrack size={64} className="mx-auto text-red-500 mb-4 animate-pulse" />
                     <h2 className="text-2xl font-bold text-red-500 font-cinzel">Divorce Confirmation</h2>
                     <p className="text-red-300 text-sm font-bold mt-2">이혼 합의서</p>
@@ -103,10 +103,10 @@ export const DivorceModal: React.FC<DivorceProps> = ({ companion, onClose, onCon
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-3">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3">
                     <button 
                         onClick={onClose} 
-                        className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold transition-colors border border-slate-700"
+                        className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold transition-colors border border-amber-200/15"
                     >
                         취소 (생각해봄)
                     </button>
@@ -260,9 +260,9 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                     onClose={() => { setResultData(null); onClose(); }} 
                 />
             ) : (
-                <div className="bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-500 shadow-[0_0_50px_rgba(236,72,153,0.3)] flex flex-col relative overflow-hidden max-h-[90vh]">
+                <div className="bg-[#0c1324] w-full max-w-lg rounded-2xl border border-pink-500 shadow-[0_0_50px_rgba(236,72,153,0.3)] flex flex-col relative overflow-hidden max-h-[90vh]">
                     {/* Header */}
-                    <div className="p-6 border-b border-pink-900/50 bg-gradient-to-r from-pink-900/20 to-slate-900 text-center shrink-0">
+                    <div className="p-6 border-b border-pink-900/50 bg-gradient-to-r from-pink-900/20 to-[#0c1324] text-center shrink-0">
                         <Gem size={48} className="mx-auto text-pink-400 mb-2 animate-pulse"/>
                         <h2 className="text-2xl font-bold text-white font-cinzel">Marriage Proposal</h2>
                         <p className="text-pink-300 text-sm font-bold mt-1">To. {targetCompanion.name}</p>
@@ -270,7 +270,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
 
                     <div className="p-6 space-y-6 flex-1 overflow-y-auto custom-scrollbar">
                         {/* Status Check */}
-                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 space-y-2">
                             <div className="flex justify-between text-sm">
                                 <span className="text-slate-400">현재 관계</span>
                                 <span className="text-pink-400 font-bold flex items-center"><Heart size={12} className="mr-1 fill-pink-400"/> 연인 (Lover)</span>
@@ -294,7 +294,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                                 <span className="text-xs text-slate-500">5,000G 당 +1%</span>
                             </div>
                             
-                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-2">
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-2">
                                 <div className="text-center text-2xl font-bold text-amber-300 font-mono mb-2">
                                     {goldInvestment.toLocaleString()} G
                                 </div>
@@ -305,7 +305,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                                     step="5000"
                                     value={goldInvestment}
                                     onChange={(e) => setGoldInvestment(parseInt(e.target.value))}
-                                    className="w-full accent-amber-500 h-2 bg-slate-800 rounded-lg cursor-pointer"
+                                    className="w-full accent-amber-500 h-2 bg-[#16203a] rounded-lg cursor-pointer"
                                 />
                                 <div className="text-right text-xs text-green-400 mt-1">
                                     확률 보너스: +{goldBonus}%
@@ -315,7 +315,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                         </div>
 
                         {/* Total Probability */}
-                        <div className="bg-gradient-to-r from-slate-900 to-slate-800 p-4 rounded-xl border border-slate-700 text-center">
+                        <div className="bg-gradient-to-r from-[#0c1324] to-[#16203a] p-4 rounded-xl border border-amber-200/15 text-center">
                             <span className="text-xs text-slate-400 uppercase tracking-widest block mb-1">Total Success Rate</span>
                             <div className={`text-4xl font-bold font-mono ${totalSuccessRate >= 80 ? 'text-green-400' : totalSuccessRate >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
                                 {totalSuccessRate}%
@@ -323,8 +323,8 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                         </div>
                     </div>
 
-                    <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-3 shrink-0">
-                        <button onClick={onClose} className="flex-1 py-3 text-slate-400 hover:text-white bg-slate-800 rounded-lg font-bold transition-colors">
+                    <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3 shrink-0">
+                        <button onClick={onClose} className="flex-1 py-3 text-slate-400 hover:text-white bg-[#16203a] rounded-lg font-bold transition-colors">
                             취소
                         </button>
                         <button 

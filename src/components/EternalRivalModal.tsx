@@ -43,10 +43,10 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-red-900/80 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="bg-[#0c1324] border border-red-900/80 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
                 
                 {/* 상단 헤더 */}
-                <div className="p-3 sm:p-4 bg-gradient-to-r from-red-950/80 via-slate-900 to-red-950/80 border-b border-red-800/40 flex items-center justify-between">
+                <div className="p-3 sm:p-4 bg-gradient-to-r from-red-950/80 via-[#0c1324] to-red-950/80 border-b border-red-800/40 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-900/40 border border-red-600/50 flex items-center justify-center text-red-400 shadow-inner">
                             <Flame size={20} className="animate-pulse text-red-400" />
@@ -67,7 +67,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                     </div>
                     <button 
                         onClick={onClose}
-                        className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded-lg bg-[#16203a]/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
                         aria-label="닫기"
                     >
                         <X size={18} />
@@ -77,7 +77,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 {/* 1. 영원의 라이벌이 존재하지 않을 때 (미각성) */}
                 {!rival && !isEternalRivalDead && (
                     <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4 my-auto overflow-y-auto">
-                        <div className="w-16 h-16 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500 shadow-inner">
+                        <div className="w-16 h-16 rounded-2xl bg-[#16203a]/80 border border-amber-200/15 flex items-center justify-center text-slate-500 shadow-inner">
                             <Swords size={32} />
                         </div>
                         <div className="space-y-1.5 max-w-md">
@@ -90,7 +90,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                         </div>
 
                         {/* 현재 일반 라이벌 수 안내 카드 */}
-                        <div className="w-full max-w-md p-3.5 bg-slate-800/50 border border-slate-700/60 rounded-xl text-left space-y-2">
+                        <div className="w-full max-w-md p-3.5 bg-[#16203a]/50 border border-amber-200/15 rounded-xl text-left space-y-2">
                             <div className="flex items-center justify-between text-xs text-slate-300">
                                 <span className="flex items-center gap-1.5 font-bold">
                                     <Target size={14} className="text-amber-400" /> 현재 대면 중인 일반 라이벌
@@ -100,7 +100,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                             {normalRivals.length > 0 ? (
                                 <div className="flex flex-wrap gap-1.5 pt-1">
                                     {normalRivals.map(r => (
-                                        <span key={r.id} className="text-[11px] px-2 py-0.5 bg-slate-700/60 border border-slate-600/50 text-slate-200 rounded">
+                                        <span key={r.id} className="text-[11px] px-2 py-0.5 bg-slate-700/60 border border-amber-200/25 text-slate-200 rounded">
                                             {r.name} (Lv.{r.level})
                                         </span>
                                     ))}
@@ -154,12 +154,12 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 {rival && !isEternalRivalDead && (
                     <>
                         {/* 상단 탭 네비게이션 (모바일 가로 스크롤 최적화) */}
-                        <div className="flex border-b border-slate-800 bg-slate-950/50 px-3 pt-2 gap-2 overflow-x-auto no-scrollbar">
+                        <div className="flex border-b border-white/10 bg-[#070b16]/50 px-3 pt-2 gap-2 overflow-x-auto no-scrollbar">
                             <button
                                 onClick={() => setActiveTab('profile')}
                                 className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                                     activeTab === 'profile'
-                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-slate-900'
+                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-[#0c1324]'
                                         : 'text-slate-400 hover:text-slate-200'
                                 }`}
                             >
@@ -169,7 +169,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                 onClick={() => setActiveTab('party')}
                                 className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                                     activeTab === 'party'
-                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-slate-900'
+                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-[#0c1324]'
                                         : 'text-slate-400 hover:text-slate-200'
                                 }`}
                             >
@@ -179,7 +179,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                 onClick={() => setActiveTab('feats')}
                                 className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                                     activeTab === 'feats'
-                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-slate-900'
+                                        ? 'bg-slate-850 text-red-400 border-t-2 border-red-500 bg-[#0c1324]'
                                         : 'text-slate-400 hover:text-slate-200'
                                 }`}
                             >
@@ -194,7 +194,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                             {activeTab === 'profile' && (
                                 <div className="space-y-4">
                                     {/* 라이벌 주요 정보 카드 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-850/80 border border-slate-700/80 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3.5">
+                                    <div className="p-3.5 sm:p-4 bg-slate-850/80 border border-amber-200/15 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3.5">
                                         <div className="relative">
                                             {rival.visualUrl ? (
                                                 <img 
@@ -203,7 +203,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                     className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border-2 border-red-500/80 shadow-md"
                                                 />
                                             ) : (
-                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-800 border-2 border-red-500/80 flex items-center justify-center text-red-400 font-black text-xl">
+                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#16203a] border-2 border-red-500/80 flex items-center justify-center text-red-400 font-black text-xl">
                                                     {rival.name.slice(0, 1)}
                                                 </div>
                                             )}
@@ -275,7 +275,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                         return (
                                             <div className="space-y-2.5">
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                    <div className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-2">
+                                                    <div className="p-3 bg-[#16203a]/60 border border-amber-200/15 rounded-xl space-y-2">
                                                         <div className="text-xs font-bold text-slate-300 flex items-center justify-between">
                                                             <span className="flex items-center gap-1.5">
                                                                 <MapPin size={14} className="text-red-400" /> 현재 위치
@@ -285,7 +285,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                                     현지 체류 중!
                                                                 </span>
                                                             ) : (
-                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700/60 text-slate-400 border border-slate-600/40">
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700/60 text-slate-400 border border-amber-200/25">
                                                                     위치 미상
                                                                 </span>
                                                             )}
@@ -297,7 +297,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                             <div className="pt-0.5">
                                                                 {isAtSameLocation ? (
                                                                     hasFoughtThisMonth ? (
-                                                                        <div className="w-full py-2 px-2.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-bold flex items-center justify-center gap-1.5">
+                                                                        <div className="w-full py-2 px-2.5 rounded-lg bg-[#16203a]/80 border border-amber-200/15 text-slate-400 text-[11px] font-bold flex items-center justify-center gap-1.5">
                                                                             <Swords size={13} className="text-slate-500" /> 이번 달 결투 완료 (다음 달 재도전 가능)
                                                                         </div>
                                                                     ) : (
@@ -310,7 +310,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                                         </button>
                                                                     )
                                                                 ) : (
-                                                                    <div className="w-full py-1.5 px-2 rounded-lg bg-slate-900/60 border border-slate-700/50 text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5">
+                                                                    <div className="w-full py-1.5 px-2 rounded-lg bg-[#0c1324]/60 border border-amber-200/15 text-slate-400 text-[11px] font-medium flex items-center justify-center gap-1.5">
                                                                         <Compass size={13} className="text-slate-500" /> 해당 도시에 직접 도착 시 위치 감지
                                                                     </div>
                                                                 )}
@@ -318,7 +318,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                         )}
                                                     </div>
 
-                                                    <div className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-1">
+                                                    <div className="p-3 bg-[#16203a]/60 border border-amber-200/15 rounded-xl space-y-1">
                                                         <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                                             <Target size={14} className="text-amber-400" /> 숙적의 궁극적 목표
                                                         </div>
@@ -329,7 +329,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                 </div>
 
                                                 {/* influence & alignment status card */}
-                                                <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-2">
+                                                <div className="p-3.5 bg-[#16203a]/60 border border-amber-200/15 rounded-xl space-y-2">
                                                     <div className="text-xs font-bold text-slate-300 flex items-center justify-between">
                                                         <span className="flex items-center gap-1.5">
                                                             <Sparkles size={14} className="text-amber-400" /> 세력 영향력 및 성향 현황
@@ -343,19 +343,19 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                                 🌟 확고한 선의 (선행 전념)
                                                             </span>
                                                         ) : (
-                                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#16203a] text-slate-300 border border-amber-200/15">
                                                                 ⚖️ 행적 탐색 중 (중립)
                                                             </span>
                                                         )}
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-2 text-center pt-1">
-                                                        <div className="p-2.5 bg-slate-900/80 border border-emerald-500/30 rounded-lg">
+                                                        <div className="p-2.5 bg-[#0c1324]/80 border border-emerald-500/30 rounded-lg">
                                                             <div className="text-[10px] text-emerald-400 font-bold">선한 영향력 (명성/선행)</div>
                                                             <div className="text-base font-black text-emerald-300 mt-0.5">
                                                                 {rivalData?.goodWill || 0} <span className="text-[10px] text-slate-500 font-normal">/ 200</span>
                                                             </div>
-                                                            <div className="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                                                            <div className="w-full bg-[#16203a] h-1.5 rounded-full mt-1.5 overflow-hidden">
                                                                 <div 
                                                                     className="bg-emerald-400 h-full rounded-full transition-all duration-300"
                                                                     style={{ width: `${Math.min(100, ((rivalData?.goodWill || 0) / 200) * 100)}%` }}
@@ -363,12 +363,12 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                             </div>
                                                         </div>
 
-                                                        <div className="p-2.5 bg-slate-900/80 border border-red-500/30 rounded-lg">
+                                                        <div className="p-2.5 bg-[#0c1324]/80 border border-red-500/30 rounded-lg">
                                                             <div className="text-[10px] text-red-400 font-bold">악명도 (악행 수치)</div>
                                                             <div className="text-base font-black text-red-300 mt-0.5">
                                                                 {rivalData?.infamy || 0} <span className="text-[10px] text-slate-500 font-normal">/ 200</span>
                                                             </div>
-                                                            <div className="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                                                            <div className="w-full bg-[#16203a] h-1.5 rounded-full mt-1.5 overflow-hidden">
                                                                 <div 
                                                                     className="bg-red-500 h-full rounded-full transition-all duration-300"
                                                                     style={{ width: `${Math.min(100, ((rivalData?.infamy || 0) / 200) * 100)}%` }}
@@ -382,7 +382,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     })()}
 
                                     {/* 현재 실시간 활동 */}
-                                    <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-1.5">
+                                    <div className="p-3.5 bg-[#16203a]/60 border border-amber-200/15 rounded-xl space-y-1.5">
                                         <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                             <Compass size={14} className="text-cyan-400" /> 현재 수행 중인 활동
                                         </div>
@@ -392,7 +392,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     </div>
 
                                     {/* 라이벌 관계 수치 및 심리 상태 */}
-                                    <div className="p-3.5 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-2.5">
+                                    <div className="p-3.5 bg-[#16203a]/60 border border-amber-200/15 rounded-xl space-y-2.5">
                                         <div className="text-xs font-bold text-slate-300 flex items-center justify-between">
                                             <span className="flex items-center gap-1.5">
                                                 <Heart size={14} className="text-rose-400" /> 심리 및 관계 현황
@@ -400,15 +400,15 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                         </div>
 
                                         <div className="grid grid-cols-3 gap-2 text-center">
-                                            <div className="p-2 bg-slate-900/70 border border-slate-800 rounded-lg">
+                                            <div className="p-2 bg-[#0c1324]/70 border border-white/10 rounded-lg">
                                                 <div className="text-[10px] text-slate-400">존중도</div>
                                                 <div className="text-sm font-black text-amber-400">{rival.respect || 0}</div>
                                             </div>
-                                            <div className="p-2 bg-slate-900/70 border border-slate-800 rounded-lg">
+                                            <div className="p-2 bg-[#0c1324]/70 border border-white/10 rounded-lg">
                                                 <div className="text-[10px] text-slate-400">긴장도</div>
                                                 <div className="text-sm font-black text-red-400">{rival.tension || 0}</div>
                                             </div>
-                                            <div className="p-2 bg-slate-900/70 border border-slate-800 rounded-lg">
+                                            <div className="p-2 bg-[#0c1324]/70 border border-white/10 rounded-lg">
                                                 <div className="text-[10px] text-slate-400">호감도</div>
                                                 <div className="text-sm font-black text-slate-200">{rival.affection || 0}</div>
                                             </div>
@@ -426,7 +426,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     </div>
 
                                     {(!rivalData?.partyMembers || rivalData.partyMembers.length === 0) ? (
-                                        <div className="p-8 text-center bg-slate-850/50 border border-slate-800 rounded-xl space-y-2">
+                                        <div className="p-8 text-center bg-slate-850/50 border border-white/10 rounded-xl space-y-2">
                                             <Users size={24} className="mx-auto text-slate-500" />
                                             <p className="text-xs text-slate-400">
                                                 아직 결사대 동료를 꾸리지 않고 홀로 수련 중입니다.
@@ -437,9 +437,9 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                             {rivalData.partyMembers.map((comp: EternalRivalCompanion) => (
                                                 <div 
                                                     key={comp.id}
-                                                    className="p-3 bg-slate-850/90 border border-slate-700/80 rounded-xl flex items-start gap-2.5 shadow-sm"
+                                                    className="p-3 bg-slate-850/90 border border-amber-200/15 rounded-xl flex items-start gap-2.5 shadow-sm"
                                                 >
-                                                    <div className="w-11 h-11 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-slate-300 font-bold text-sm shrink-0 overflow-hidden">
+                                                    <div className="w-11 h-11 rounded-lg bg-[#16203a] border border-amber-200/25 flex items-center justify-center text-slate-300 font-bold text-sm shrink-0 overflow-hidden">
                                                         {comp.visualUrl ? (
                                                             <img src={comp.visualUrl} alt={comp.name} className="w-full h-full object-cover" />
                                                         ) : (
@@ -452,7 +452,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                             <div className="font-bold text-xs text-slate-100 truncate">
                                                                 {comp.name}
                                                             </div>
-                                                            <span className="px-1.5 py-0.2 bg-slate-800 text-slate-300 rounded text-[10px] font-bold shrink-0">
+                                                            <span className="px-1.5 py-0.2 bg-[#16203a] text-slate-300 rounded text-[10px] font-bold shrink-0">
                                                                 Lv.{comp.level}
                                                             </span>
                                                         </div>
@@ -462,7 +462,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                                 {comp.role}
                                                             </span>
                                                             {comp.job && (
-                                                                <span className="px-1.5 py-0.5 bg-slate-800 text-slate-400 text-[9px] rounded">
+                                                                <span className="px-1.5 py-0.5 bg-[#16203a] text-slate-400 text-[9px] rounded">
                                                                     {comp.job}
                                                                 </span>
                                                             )}
@@ -486,20 +486,20 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                             {activeTab === 'feats' && (
                                 <div className="space-y-3">
                                     {/* 역대 전적 카드 */}
-                                    <div className="p-3.5 bg-slate-850/90 border border-slate-700/80 rounded-xl space-y-2">
+                                    <div className="p-3.5 bg-slate-850/90 border border-amber-200/15 rounded-xl space-y-2">
                                         <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                             <Swords size={14} className="text-red-400" /> 역대 결투 전적
                                         </div>
                                         <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                                            <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800">
+                                            <div className="p-2 bg-[#0c1324]/60 rounded-lg border border-white/10">
                                                 <div className="text-[10px] text-slate-400">총 결투 횟수</div>
                                                 <div className="text-sm font-extrabold text-white">{rivalData?.totalDuelsCount || 0}회</div>
                                             </div>
-                                            <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800">
+                                            <div className="p-2 bg-[#0c1324]/60 rounded-lg border border-white/10">
                                                 <div className="text-[10px] text-emerald-400">플레이어 승리</div>
                                                 <div className="text-sm font-extrabold text-emerald-400">{rivalData?.playerWins || 0}회</div>
                                             </div>
-                                            <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800">
+                                            <div className="p-2 bg-[#0c1324]/60 rounded-lg border border-white/10">
                                                 <div className="text-[10px] text-red-400">라이벌 승리</div>
                                                 <div className="text-sm font-extrabold text-red-400">{rivalData?.rivalWins || 0}회</div>
                                             </div>
@@ -512,7 +512,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     </div>
 
                                     {/* 최근 행적 일지 */}
-                                    <div className="p-3.5 bg-slate-850/90 border border-slate-700/80 rounded-xl space-y-2">
+                                    <div className="p-3.5 bg-slate-850/90 border border-amber-200/15 rounded-xl space-y-2">
                                         <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                             <FileText size={14} className="text-amber-400" /> 숙적의 최근 주요 행적
                                         </div>
@@ -524,7 +524,7 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                         ) : (
                                             <ul className="space-y-1.5">
                                                 {rivalData.recentFeats.map((feat: string, idx: number) => (
-                                                    <li key={idx} className="text-xs text-slate-300 flex items-start gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                                                    <li key={idx} className="text-xs text-slate-300 flex items-start gap-2 bg-[#0c1324]/50 p-2 rounded-lg border border-white/10">
                                                         <span className="text-red-400 font-bold shrink-0">•</span>
                                                         <span>{feat}</span>
                                                     </li>
@@ -540,10 +540,10 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 )}
 
                 {/* 하단 닫기 바 */}
-                <div className="p-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <div className="p-3 bg-[#070b16] border-t border-white/10 flex justify-end">
                     <button
                         onClick={onClose}
-                        className="w-full sm:w-auto px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-colors"
+                        className="w-full sm:w-auto px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-colors"
                     >
                         닫기
                     </button>

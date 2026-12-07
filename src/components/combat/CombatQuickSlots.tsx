@@ -68,7 +68,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
     const filledCount = useMemo(() => shortcuts.filter(Boolean).length, [shortcuts]);
 
     return (
-        <div className="max-w-4xl mx-auto mb-1 bg-slate-950/90 p-1 rounded-lg border border-amber-500/30 shadow-md relative">
+        <div className="max-w-4xl mx-auto mb-1 bg-[#070b16]/90 p-1 rounded-lg border border-amber-500/30 shadow-md relative">
             <div className="flex items-center justify-between mb-0.5 px-0.5">
                 <div className="flex items-center gap-1 text-[8px] md:text-xs font-bold text-slate-300">
                     <Zap size={10} className="text-amber-400 fill-amber-400 shrink-0" />
@@ -78,7 +78,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                 <button
                     type="button"
                     onClick={onOpenKeybindModal}
-                    className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] md:text-[10px] font-bold bg-slate-900 hover:bg-slate-850 text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 transition-colors active:scale-95 shadow-sm"
+                    className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] md:text-[10px] font-bold bg-[#0c1324] hover:bg-slate-850 text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 transition-colors active:scale-95 shadow-sm"
                     title="전투 단축키 설정"
                 >
                     <Keyboard size={11} className="text-amber-400 shrink-0" />
@@ -109,11 +109,11 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                     return (
                         <div key={slotIdx} className="relative group">
                             {isHovered && skill && (
-                                <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-44 md:w-52 bg-slate-950 border border-amber-500/60 p-1.5 rounded-lg shadow-2xl z-50 pointer-events-none text-left">
-                                    <div className="flex justify-between items-start mb-0.5 border-b border-slate-800 pb-0.5">
+                                <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-44 md:w-52 bg-[#070b16] border border-amber-500/60 p-1.5 rounded-lg shadow-2xl z-50 pointer-events-none text-left">
+                                    <div className="flex justify-between items-start mb-0.5 border-b border-white/10 pb-0.5">
                                         <h5 className="font-bold text-[10px] text-amber-300 flex items-center gap-1">
                                             <span>{skill.name}</span>
-                                            {skill.tier && <span className="text-[7px] px-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">{skill.tier}</span>}
+                                            {skill.tier && <span className="text-[7px] px-0.5 rounded bg-[#16203a] text-slate-300 border border-amber-200/15">{skill.tier}</span>}
                                         </h5>
                                         <span className="text-[7.5px] font-mono font-bold text-cyan-300 bg-cyan-950 px-1 rounded border border-cyan-800">
                                             MP {skill.mpCost || 0}
@@ -133,7 +133,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                                     )}
                                                     <span className="text-slate-400">대상: {skill.targetType === 'aoe' ? '광역' : skill.targetType === 'ally' ? '아군' : '단일'}</span>
                                                 </div>
-                                                <p className="text-[8px] text-slate-200 leading-tight line-clamp-2 italic bg-slate-900/60 p-1 rounded border border-slate-800 mb-0.5">
+                                                <p className="text-[8px] text-slate-200 leading-tight line-clamp-2 italic bg-[#0c1324]/60 p-1 rounded border border-white/10 mb-0.5">
                                                     "{skill.description}"
                                                 </p>
                                                 {skill.powerRatio && (
@@ -149,11 +149,11 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                             )}
 
                             {isHovered && item && (
-                                <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-44 md:w-52 bg-slate-950 border border-emerald-500/60 p-1.5 rounded-lg shadow-2xl z-50 pointer-events-none text-left">
-                                    <div className="flex justify-between items-start mb-0.5 border-b border-slate-800 pb-0.5">
+                                <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-44 md:w-52 bg-[#070b16] border border-emerald-500/60 p-1.5 rounded-lg shadow-2xl z-50 pointer-events-none text-left">
+                                    <div className="flex justify-between items-start mb-0.5 border-b border-white/10 pb-0.5">
                                         <h5 className="font-bold text-[10px] text-emerald-300 flex items-center gap-1">
                                             <span>{item.name}</span>
-                                            {item.rarity && <span className="text-[7px] px-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">{item.rarity}</span>}
+                                            {item.rarity && <span className="text-[7px] px-0.5 rounded bg-[#16203a] text-slate-300 border border-amber-200/15">{item.rarity}</span>}
                                         </h5>
                                         <span className="text-[7.5px] font-mono font-bold text-amber-300 bg-amber-950 px-1 rounded border border-amber-800">
                                             보유 {itemQty}개
@@ -162,7 +162,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                     <div className="text-[7.5px] text-slate-400 font-mono mb-0.5">
                                         종류: {item.type}
                                     </div>
-                                    <p className="text-[8px] text-slate-200 leading-tight line-clamp-2 italic bg-slate-900/60 p-1 rounded border border-slate-800 mb-0.5">
+                                    <p className="text-[8px] text-slate-200 leading-tight line-clamp-2 italic bg-[#0c1324]/60 p-1 rounded border border-white/10 mb-0.5">
                                         "{item.description}"
                                     </p>
                                 </div>
@@ -192,14 +192,14 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                     className={`w-full h-8 sm:h-10 p-0.5 rounded border flex flex-col items-center justify-center gap-0 transition-colors relative overflow-hidden group ${
                                         skill
                                             ? isUsable
-                                                ? 'bg-gradient-to-b from-indigo-950/80 to-slate-950 border-indigo-500/60 hover:border-amber-400 hover:from-indigo-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'
-                                                : 'bg-slate-950/60 border-slate-800/80 text-slate-600 opacity-50 cursor-not-allowed'
+                                                ? 'bg-gradient-to-b from-indigo-950/80 to-[#070b16] border-indigo-500/60 hover:border-amber-400 hover:from-indigo-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'
+                                                : 'bg-[#070b16]/60 border-white/10 text-slate-600 opacity-50 cursor-not-allowed'
                                             : isItemUsable
-                                                ? 'bg-gradient-to-b from-emerald-950/80 to-slate-950 border-emerald-500/60 hover:border-amber-400 hover:from-emerald-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'
-                                                : 'bg-slate-950/60 border-slate-800/80 text-slate-600 opacity-50 cursor-not-allowed'
+                                                ? 'bg-gradient-to-b from-emerald-950/80 to-[#070b16] border-emerald-500/60 hover:border-amber-400 hover:from-emerald-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'
+                                                : 'bg-[#070b16]/60 border-white/10 text-slate-600 opacity-50 cursor-not-allowed'
                                     }`}
                                 >
-                                    <span className="absolute top-0.5 left-0.5 text-[5px] sm:text-[6.5px] font-mono font-bold text-amber-400/90 z-10 leading-none flex items-center gap-0.5 bg-slate-950/80 px-0.5 rounded border border-amber-500/20" title={`단축키: ${formatKeyDisplay(combatKeybinds[slotIdx])}`}>
+                                    <span className="absolute top-0.5 left-0.5 text-[5px] sm:text-[6.5px] font-mono font-bold text-amber-400/90 z-10 leading-none flex items-center gap-0.5 bg-[#070b16]/80 px-0.5 rounded border border-amber-500/20" title={`단축키: ${formatKeyDisplay(combatKeybinds[slotIdx])}`}>
                                         <span>#{slotIdx + 1}</span>
                                         <span className="text-amber-300 font-black">[{formatKeyDisplay(combatKeybinds[slotIdx])}]</span>
                                     </span>
@@ -216,7 +216,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         </span>
                                     )}
 
-                                    <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded border ${skill ? 'border-indigo-400/30' : 'border-emerald-400/30'} overflow-hidden bg-slate-950 flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
+                                    <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded border ${skill ? 'border-indigo-400/30' : 'border-emerald-400/30'} overflow-hidden bg-[#070b16] flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
                                         {skill ? (
                                             (skill.imageUrl || getRegisteredSkillImage(skill.id) || getRegisteredSkillImage(skill.name)) ? (
                                                 <FastImage src={skill.imageUrl || getRegisteredSkillImage(skill.id) || getRegisteredSkillImage(skill.name)} alt={skill.name} className="w-full h-full object-cover" />
@@ -249,7 +249,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                     })()}
                                 </button>
                             ) : (
-                                <div className="w-full h-8 sm:h-10 p-0.5 rounded border border-dashed border-slate-800/80 bg-slate-950/40 flex flex-col items-center justify-center text-slate-600">
+                                <div className="w-full h-8 sm:h-10 p-0.5 rounded border border-dashed border-white/10 bg-[#070b16]/40 flex flex-col items-center justify-center text-slate-600">
                                     <span className="text-[5px] sm:text-[6.5px] font-mono leading-none text-slate-500">
                                         #{slotIdx + 1} [{formatKeyDisplay(combatKeybinds[slotIdx])}]
                                     </span>

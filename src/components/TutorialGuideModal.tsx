@@ -29,11 +29,11 @@ export const TutorialGuideModal: React.FC<Props> = ({
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-lg bg-slate-900 border border-amber-500/40 rounded-3xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100"
+        className="w-full max-w-lg bg-[#0c1324] border border-amber-500/40 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[88vh] overflow-hidden text-slate-100"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 헤더 */}
-        <div className="px-5 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
               <Compass size={18} />
@@ -50,7 +50,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors"
             title="닫기"
           >
             <X size={18} />
@@ -80,7 +80,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
 
           {/* 신분별 행동 요령 안내 */}
           {isStudent ? (
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#070b16]/70 border border-white/10 rounded-2xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 font-bold text-amber-400 text-xs">
                 <School size={15} />
                 <span>학생 신분 추천 행동 강령</span>
@@ -113,7 +113,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
               </ul>
             </div>
           ) : (
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#070b16]/70 border border-white/10 rounded-2xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 font-bold text-amber-400 text-xs">
                 <Compass size={15} />
                 <span>모험가 추천 첫걸음 강령</span>
@@ -148,13 +148,13 @@ export const TutorialGuideModal: React.FC<Props> = ({
           )}
 
           {/* 공통 모험 팁 */}
-          <div className="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 space-y-2 text-slate-300">
+          <div className="bg-[#070b16]/50 border border-white/10 rounded-2xl p-4 space-y-2 text-slate-300">
             <h4 className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
               <BookOpen size={14} />
               <span>핵심 모험 편의 팁</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px]">
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 rounded-xl bg-[#0c1324] border border-white/10">
                 <div className="font-bold text-slate-200 mb-1 flex items-center gap-1">
                   <Shield size={12} className="text-blue-400" /> 휴식과 회복
                 </div>
@@ -162,7 +162,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
                   체력이나 마력이 소진되면 [휴식] 버튼으로 안전하게 회복하고 시간을 진행할 수 있습니다.
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-2.5 rounded-xl bg-[#0c1324] border border-white/10">
                 <div className="font-bold text-slate-200 mb-1 flex items-center gap-1">
                   <Heart size={12} className="text-pink-400" /> 인연과 동료
                 </div>
@@ -175,10 +175,10 @@ export const TutorialGuideModal: React.FC<Props> = ({
         </div>
 
         {/* 하단 액션 버튼 */}
-        <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center gap-2 shrink-0">
+        <div className="p-4 bg-[#070b16] border-t border-white/10 flex items-center gap-2 shrink-0">
           <button
             onClick={handleCityAction}
-            className="flex-1 py-3 px-3 rounded-2xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center justify-center gap-1.5 active:scale-98 transition-all"
+            className="flex-1 py-3 px-3 rounded-2xl font-bold text-xs bg-[#16203a] hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center justify-center gap-1.5 active:scale-98 transition-all"
           >
             <MapPin size={14} />
             {isStudent ? '도시로 가기' : '도시 둘러보기'}

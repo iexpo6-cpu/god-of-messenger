@@ -411,18 +411,18 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
             case '전담 훈련':
                 return 'bg-emerald-950 text-emerald-400 border border-emerald-800/60';
             case '전투':
-                return 'bg-slate-900 text-rose-400 border border-rose-950';
+                return 'bg-[#0c1324] text-rose-400 border border-rose-950';
             default:
-                return 'bg-slate-900 text-slate-400 border border-slate-800';
+                return 'bg-[#0c1324] text-slate-400 border border-white/10';
         }
     };
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
             {/* Outer Container */}
-            <div className="relative w-full max-w-lg h-[80vh] bg-slate-950 border border-slate-850 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+            <div className="relative w-full max-w-lg h-[80vh] bg-[#070b16] border border-slate-850 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                 {/* Header */}
-                <div className="px-5 py-4 bg-slate-900 border-b border-slate-850 flex items-center justify-between shrink-0">
+                <div className="px-5 py-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-slate-850 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2">
                         <Mail className="w-5 h-5 text-amber-500" />
                         <h2 className="text-sm sm:text-base font-extrabold text-slate-100 font-sans">서신함</h2>
@@ -432,7 +432,7 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-1 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        className="p-1 hover:bg-[#16203a] rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
                         <X size={18} />
                     </button>
@@ -440,10 +440,10 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
 
                 {/* Tabs & Bulk Actions */}
                 {!selectedLetter && activeLetters.length > 0 && (
-                    <div className="px-4 py-2.5 bg-slate-900/80 border-b border-slate-850 flex flex-col gap-2.5 shrink-0">
+                    <div className="px-4 py-2.5 bg-[#0c1324]/80 border-b border-slate-850 flex flex-col gap-2.5 shrink-0">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             {/* Tab Selectors */}
-                            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-850">
+                            <div className="flex bg-[#070b16] p-1 rounded-xl border border-slate-850">
                                 {(['all', 'unread', 'read'] as const).map(tab => {
                                     const label = tab === 'all' ? '전체' : tab === 'unread' ? '안읽음' : '읽음';
                                     const count = tab === 'all' 
@@ -490,7 +490,7 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                 )}
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-4 flex flex-col min-h-0 bg-slate-950/45">
+                <div className="flex-1 overflow-y-auto p-4 flex flex-col min-h-0 bg-[#070b16]/45">
                     {selectedLetter ? (() => {
                         const currentIndex = displayedLetters.findIndex(l => getMessageKey(l) === getMessageKey(selectedLetter));
                         const prevLetter = currentIndex > 0 ? displayedLetters[currentIndex - 1] : null;
@@ -502,7 +502,7 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                                 <div className="mb-3 flex items-center justify-between gap-2 w-full">
                                     <button 
                                         onClick={() => setSelectedLetter(null)}
-                                        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                                        className="px-3 py-1.5 bg-[#0c1324] hover:bg-slate-850 border border-white/10 text-slate-300 hover:text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                                     >
                                         ← 뒤로가기
                                     </button>
@@ -512,8 +512,8 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                                             onClick={() => prevLetter && handleReadLetter(prevLetter)}
                                             className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all ${
                                                 prevLetter
-                                                    ? 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700 cursor-pointer active:scale-95'
-                                                    : 'bg-slate-950 text-slate-600 border-slate-900 opacity-40 cursor-not-allowed'
+                                                    ? 'bg-[#0c1324] hover:bg-[#16203a] text-amber-300 border-amber-200/15 cursor-pointer active:scale-95'
+                                                    : 'bg-[#070b16] text-slate-600 border-[#0c1324] opacity-40 cursor-not-allowed'
                                             }`}
                                         >
                                             ← 이전 서신
@@ -523,8 +523,8 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                                             onClick={() => nextLetter && handleReadLetter(nextLetter)}
                                             className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition-all ${
                                                 nextLetter
-                                                    ? 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700 cursor-pointer active:scale-95'
-                                                    : 'bg-slate-950 text-slate-600 border-slate-900 opacity-40 cursor-not-allowed'
+                                                    ? 'bg-[#0c1324] hover:bg-[#16203a] text-amber-300 border-amber-200/15 cursor-pointer active:scale-95'
+                                                    : 'bg-[#070b16] text-slate-600 border-[#0c1324] opacity-40 cursor-not-allowed'
                                             }`}
                                         >
                                             다음 서신 →
@@ -592,13 +592,13 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                                         return (
                                             <div
                                                 key={letMsg.id || idx}
-                                                className="w-full bg-slate-900/40 hover:bg-slate-900/90 border border-slate-900 hover:border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 transition-all duration-150 group"
+                                                className="w-full bg-[#0c1324]/40 hover:bg-[#0c1324]/90 border border-[#0c1324] hover:border-white/10 rounded-xl p-3 flex items-center justify-between gap-3 transition-all duration-150 group"
                                             >
                                                 <div
                                                     onClick={() => handleReadLetter(letMsg)}
                                                     className="flex-1 text-left flex items-center gap-3 min-w-0 cursor-pointer"
                                                 >
-                                                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${isRead ? 'bg-slate-950 border-slate-850' : 'bg-amber-950/40 border-amber-800/45'}`}>
+                                                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${isRead ? 'bg-[#070b16] border-slate-850' : 'bg-amber-950/40 border-amber-800/45'}`}>
                                                         {isRead ? (
                                                             <MailOpen className="w-4 h-4 text-slate-500 group-hover:text-slate-400" />
                                                         ) : (
@@ -629,7 +629,7 @@ const MailboxModal: React.FC<MailboxModalProps> = ({
                                                 <div className="flex items-center gap-2 shrink-0">
                                                     <button
                                                         onClick={() => handleReadLetter(letMsg)}
-                                                        className="p-1 hover:bg-slate-800 rounded-lg text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+                                                        className="p-1 hover:bg-[#16203a] rounded-lg text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
                                                         title="읽기"
                                                     >
                                                         <ChevronRight size={14} />

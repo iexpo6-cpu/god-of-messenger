@@ -292,7 +292,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                 />
             )}
 
-            <div className="bg-slate-900 border border-purple-500 w-full max-w-lg rounded-xl shadow-[0_0_50px_rgba(168,85,247,0.3)] relative overflow-hidden flex flex-col">
+            <div className="bg-[#0c1324] border border-purple-500 w-full max-w-lg rounded-xl shadow-[0_0_50px_rgba(168,85,247,0.3)] relative overflow-hidden flex flex-col">
                 <div className="p-4 border-b border-purple-900/50 bg-purple-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center text-purple-400 font-bold text-lg">
                         <Gavel className="mr-2"/> 경매장
@@ -308,8 +308,8 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                         </div>
                     ) : auctionItem && (
                         <div className="space-y-6">
-                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center gap-4 relative group">
-                                <div className={`w-16 h-16 rounded-lg border bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 ${auctionItem.rarity === ItemRarity.LEGENDARY ? 'border-amber-500 shadow-amber-500/20' : 'border-purple-500'}`}>
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 flex items-center gap-4 relative group">
+                                <div className={`w-16 h-16 rounded-lg border bg-[#0c1324] overflow-hidden flex items-center justify-center shrink-0 ${auctionItem.rarity === ItemRarity.LEGENDARY ? 'border-amber-500 shadow-amber-500/20' : 'border-purple-500'}`}>
                                     <img src={auctionItem.imageUrl} alt="" className="w-full h-full object-cover" />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -317,13 +317,13 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                                     <p className="text-xs text-slate-500">{auctionItem.rarity} | {auctionItem.type}</p>
                                 </div>
                                 <div className="absolute top-full left-0 z-50 mt-1 hidden group-hover:block w-full">
-                                    <div className="bg-black p-2 rounded border border-slate-700 shadow-xl">
+                                    <div className="bg-black p-2 rounded border border-amber-200/15 shadow-xl">
                                         <ItemTooltip item={auctionItem} character={character} />
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="bg-slate-800/50 p-6 rounded-xl border border-slate-700 text-center relative overflow-hidden">
+                            <div className="bg-[#16203a]/50 p-6 rounded-xl border border-amber-200/15 text-center relative overflow-hidden">
                                 {auctionStatus === 'won' && <div className="absolute inset-0 bg-green-900/80 flex items-center justify-center text-2xl font-bold text-white z-10 animate-in fade-in">낙찰 성공!</div>}
                                 <p className="text-xs text-slate-400 uppercase mb-2">Current Bid</p>
                                 <div className="text-3xl font-mono font-bold text-white mb-2 flex items-center justify-center">
@@ -337,7 +337,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                                 </div>
                             </div>
 
-                            <div className="bg-black/40 p-3 rounded border border-slate-800 h-24 overflow-hidden flex flex-col justify-end">
+                            <div className="bg-black/40 p-3 rounded border border-white/10 h-24 overflow-hidden flex flex-col justify-end">
                                 {log.map((l, i) => (
                                     <div key={i} className={`text-[10px] mb-0.5 ${l.includes('낙찰') ? 'text-green-400 font-bold' : l.includes('플레이어') ? 'text-blue-300' : 'text-red-300'}`}>
                                         {l}
@@ -346,7 +346,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                             </div>
 
                             {auctionStatus === 'active' && (
-                                <div className="bg-slate-950 p-4 rounded-xl border border-purple-500/30 space-y-3">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-purple-500/30 space-y-3">
                                     <label className="text-[10px] text-slate-500 uppercase font-bold block">Your Bid Amount</label>
                                     <div className="flex gap-2">
                                         <div className="relative flex-1">
@@ -354,7 +354,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                                                 type="number"
                                                 value={customBidInput}
                                                 onChange={(e) => setCustomBidInput(e.target.value)}
-                                                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white font-mono focus:border-amber-500 outline-none text-right pr-10"
+                                                className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-3 text-white font-mono focus:border-amber-500 outline-none text-right pr-10"
                                                 min={currentBid + 1}
                                             />
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">G</span>
@@ -362,13 +362,13 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                                         <div className="flex flex-col gap-1 shrink-0">
                                             <button 
                                                 onClick={() => setCustomBidInput((parseInt(customBidInput || '0') + 10000).toString())}
-                                                className="bg-slate-800 hover:bg-slate-700 p-1 rounded text-slate-400 border border-slate-700"
+                                                className="bg-[#16203a] hover:bg-slate-700 p-1 rounded text-slate-400 border border-amber-200/15"
                                             >
                                                 <Plus size={14}/>
                                             </button>
                                             <button 
                                                 onClick={() => setCustomBidInput(Math.max(currentBid + 1, parseInt(customBidInput || '0') - 10000).toString())}
-                                                className="bg-slate-800 hover:bg-slate-700 p-1 rounded text-slate-400 border border-slate-700"
+                                                className="bg-[#16203a] hover:bg-slate-700 p-1 rounded text-slate-400 border border-amber-200/15"
                                             >
                                                 <Minus size={14}/>
                                             </button>
@@ -386,7 +386,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                                     <>
                                         <button 
                                             onClick={handleForfeit}
-                                            className="flex-1 py-4 bg-slate-800 hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500 rounded-lg font-bold transition-all flex items-center justify-center"
+                                            className="flex-1 py-4 bg-[#16203a] hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-amber-200/15 hover:border-red-500 rounded-lg font-bold transition-all flex items-center justify-center"
                                         >
                                             <DoorOpen size={20} className="mr-2"/> 포기
                                         </button>

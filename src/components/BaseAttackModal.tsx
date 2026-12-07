@@ -74,14 +74,14 @@ export const BaseAttackModal: React.FC<BaseAttackModalProps> = ({ character, eve
 
     return (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[200] p-3 sm:p-4 animate-in fade-in">
-            <div className="bg-slate-900 border-2 border-red-600/80 rounded-2xl p-4 sm:p-6 max-w-md w-full shadow-2xl shadow-red-950/80 max-h-[90vh] overflow-y-auto flex flex-col justify-between">
+            <div className="bg-[#0c1324] border-2 border-red-600/80 rounded-2xl p-4 sm:p-6 max-w-md w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-red-950/80 max-h-[90vh] overflow-y-auto flex flex-col justify-between">
                 <div>
                     <h2 className="text-lg sm:text-2xl font-black text-red-500 mb-3 sm:mb-4 flex items-center gap-2">
                         <span>🚨</span> 기지 습격 발생!
                     </h2>
                     <div className="text-slate-200 mb-4 sm:mb-6 space-y-3 text-xs sm:text-sm">
                         <p className="font-semibold leading-relaxed">{event.log}</p>
-                        <div className="bg-slate-950/80 p-3 sm:p-4 rounded-xl border border-slate-800 space-y-2">
+                        <div className="bg-[#070b16]/80 p-3 sm:p-4 rounded-xl border border-white/10 space-y-2">
                             <div className="flex justify-between items-center text-xs sm:text-sm">
                                 <span className="text-slate-400">적 추정 전투력:</span>
                                 <span className="text-red-400 font-mono font-bold">{event.enemyPower?.toLocaleString()}</span>
@@ -97,7 +97,7 @@ export const BaseAttackModal: React.FC<BaseAttackModalProps> = ({ character, eve
                     </div>
                 </div>
                 
-                <div className="flex flex-col gap-2 pt-2 border-t border-slate-800">
+                <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
                     <button
                         onClick={handleDelegate}
                         className="w-full py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 active:scale-98 text-white rounded-xl font-bold transition-all text-xs sm:text-sm shadow-md shadow-indigo-950"
@@ -111,7 +111,7 @@ export const BaseAttackModal: React.FC<BaseAttackModalProps> = ({ character, eve
                         className={`w-full py-2.5 sm:py-3 rounded-xl font-bold transition-all text-xs sm:text-sm active:scale-98 ${
                             isAtBase 
                                 ? 'bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-950' 
-                                : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                         }`}
                         title={!isAtBase ? "현재 위치가 기지가 아니어서 직접 전투할 수 없습니다." : ""}
                     >

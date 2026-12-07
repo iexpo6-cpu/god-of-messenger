@@ -206,9 +206,9 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className={`bg-slate-900 border w-full max-w-5xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative ${uiConfig.border}`}>
+            <div className={`bg-[#0c1324] border w-full max-w-5xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative ${uiConfig.border}`}>
                 
-                <div className={`p-6 border-b bg-slate-950 flex justify-between items-center shrink-0 ${uiConfig.border}`}>
+                <div className={`p-6 border-b bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 ${uiConfig.border}`}>
                     <div className="flex items-center">
                         <Crown size={28} className={`${uiConfig.text} mr-4 animate-pulse`} />
                         <div>
@@ -216,12 +216,12 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                             <p className={`text-xs font-bold ${uiConfig.text}`}>{templeElement} 성전: 신화 장비 축복 센터</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
                     {/* Item List */}
-                    <div className="w-full md:w-80 border-r border-slate-800 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30">
+                    <div className="w-full md:w-80 border-r border-white/10 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30">
                         <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 flex items-center">
                             <Package size={14} className="mr-2"/> 대상 신화 장비 ({templeElement})
                         </h3>
@@ -230,7 +230,7 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                                 <button
                                     key={entry.idx}
                                     onClick={() => setSelectedItemIdx(entry.idx)}
-                                    className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                    className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                 >
                                     <div className="flex justify-between items-center w-full">
                                         <span className="font-bold text-sm text-slate-200 truncate">{entry.item.name}</span>
@@ -249,27 +249,27 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                     </div>
 
                     {/* Work Area */}
-                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-slate-900 flex flex-col">
+                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-[#0c1324] flex flex-col">
                         {selectedEntry ? (
                             <div className="max-w-xl mx-auto w-full space-y-8 animate-in slide-in-from-bottom-2">
                                 <div className="text-center">
-                                    <div className={`w-24 h-24 rounded-3xl mx-auto mb-4 border-2 flex items-center justify-center bg-slate-950 shadow-2xl overflow-hidden ${uiConfig.border}`}>
+                                    <div className={`w-24 h-24 rounded-3xl mx-auto mb-4 border-2 flex items-center justify-center bg-[#070b16] shadow-2xl overflow-hidden ${uiConfig.border}`}>
                                         <img src={selectedEntry.imageUrl || "https://i.ibb.co/6RsrXBZW/image.png"} className="w-full h-full object-cover" />
                                     </div>
                                     <h3 className="text-2xl font-bold text-white mb-1">{selectedEntry.name} <span className={uiConfig.text}>+{selectedEntry.enhancement || 0}</span></h3>
                                     <p className="text-xs text-slate-500">Maximum Enhancement: +{selectedEntry.maxEnhancement || ENHANCEMENT_CAPS[ItemRarity.MYTHTIC]}</p>
                                 </div>
 
-                                <div className="flex space-x-2 bg-slate-950/50 p-1 rounded-xl border border-slate-800">
+                                <div className="flex space-x-2 bg-[#070b16]/50 p-1 rounded-xl border border-white/10">
                                     <button onClick={() => setActiveSubTab('enhance')} className={`flex-1 py-3 text-xs font-bold rounded-lg transition-all ${activeSubTab === 'enhance' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>신화 강화 (Blessing)</button>
                                     <button onClick={() => setActiveSubTab('transcend')} className={`flex-1 py-3 text-xs font-bold rounded-lg transition-all ${activeSubTab === 'transcend' ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>한계 초월 (Transcend)</button>
                                     <button onClick={() => setActiveSubTab('special')} className={`flex-1 py-3 text-xs font-bold rounded-lg transition-all ${activeSubTab === 'special' ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}>특별 옵션 (Special)</button>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-6">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-6">
                                     {activeSubTab === 'special' ? (
                                         <div className="space-y-6">
-                                            <div className="text-center p-8 bg-slate-900 rounded-2xl border border-slate-800">
+                                            <div className="text-center p-8 bg-[#0c1324] rounded-2xl border border-white/10">
                                                 <Sparkles size={48} className="mx-auto mb-4 text-amber-500 animate-pulse" />
                                                 <h4 className="text-lg font-bold text-white mb-2">신화 특별 옵션 무작위 부여</h4>
                                                 <p className="text-xs text-slate-500 mb-6">
@@ -279,7 +279,7 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                                                 
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-left mb-8">
                                                     {Object.values(MythicOptionType).map((opt, optIdx) => (
-                                                        <div key={`${opt}-${optIdx}`} className="p-2 bg-slate-950 rounded border border-slate-800 flex flex-col gap-1">
+                                                        <div key={`${opt}-${optIdx}`} className="p-2 bg-[#070b16] rounded border border-white/10 flex flex-col gap-1">
                                                             <div className="flex items-center gap-2">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
                                                                 <span className="text-[10px] text-slate-300 font-bold">{opt}</span>
@@ -314,17 +314,17 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                                                     return (
                                                         <>
                                                             <div className="flex flex-col items-center">
-                                                                <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${pCount >= c.primordial ? 'border-amber-500 text-amber-400' : 'border-red-900 text-red-900'}`}><Sparkles size={16}/></div>
+                                                                <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${pCount >= c.primordial ? 'border-amber-500 text-amber-400' : 'border-red-900 text-red-900'}`}><Sparkles size={16}/></div>
                                                                 <span className="text-[9px] text-slate-500">태초의 빛</span>
                                                                 <span className={`text-xs font-mono font-bold ${pCount >= c.primordial ? 'text-slate-200' : 'text-red-500'}`}>{c.primordial} / {pCount}</span>
                                                             </div>
                                                             <div className="flex flex-col items-center">
-                                                                <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${shardCount >= c.shard ? 'border-indigo-500 text-indigo-400' : 'border-red-900 text-red-900'}`}><Gem size={16}/></div>
+                                                                <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${shardCount >= c.shard ? 'border-indigo-500 text-indigo-400' : 'border-red-900 text-red-900'}`}><Gem size={16}/></div>
                                                                 <span className="text-[9px] text-slate-500">{templeElement.replace('계','')} 조각</span>
                                                                 <span className={`text-xs font-mono font-bold ${shardCount >= c.shard ? 'text-slate-200' : 'text-red-500'}`}>{c.shard} / {shardCount}</span>
                                                             </div>
                                                             <div className="flex flex-col items-center">
-                                                                <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${sCount >= c.special ? `border-${uiConfig.text.split('-')[1]}-500 ${uiConfig.text}` : 'border-red-900 text-red-900'}`}><Target size={16}/></div>
+                                                                <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${sCount >= c.special ? `border-${uiConfig.text.split('-')[1]}-500 ${uiConfig.text}` : 'border-red-900 text-red-900'}`}><Target size={16}/></div>
                                                                 <span className="text-[9px] text-slate-500">{materialName}</span>
                                                                 <span className={`text-xs font-mono font-bold ${sCount >= c.special ? 'text-slate-200' : 'text-red-500'}`}>{c.special} / {sCount}</span>
                                                             </div>
@@ -347,17 +347,17 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                                                         return (
                                                             <>
                                                                 <div className="flex flex-col items-center">
-                                                                    <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${pCount >= c.primordial ? 'border-amber-500 text-amber-400' : 'border-red-900 text-red-900'}`}><Sparkles size={16}/></div>
+                                                                    <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${pCount >= c.primordial ? 'border-amber-500 text-amber-400' : 'border-red-900 text-red-900'}`}><Sparkles size={16}/></div>
                                                                     <span className="text-[9px] text-slate-500">태초의 빛</span>
                                                                     <span className={`text-xs font-mono font-bold ${pCount >= c.primordial ? 'text-slate-200' : 'text-red-500'}`}>{c.primordial} / {pCount}</span>
                                                                 </div>
                                                                 <div className="flex flex-col items-center">
-                                                                    <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${shardCount >= c.shard ? 'border-indigo-500 text-indigo-400' : 'border-red-900 text-red-900'}`}><Gem size={16}/></div>
+                                                                    <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${shardCount >= c.shard ? 'border-indigo-500 text-indigo-400' : 'border-red-900 text-red-900'}`}><Gem size={16}/></div>
                                                                     <span className="text-[9px] text-slate-500">{templeElement.replace('계','')} 조각</span>
                                                                     <span className={`text-xs font-mono font-bold ${shardCount >= c.shard ? 'text-slate-200' : 'text-red-500'}`}>{c.shard} / {shardCount}</span>
                                                                 </div>
                                                                 <div className="flex flex-col items-center">
-                                                                    <div className={`w-10 h-10 rounded-full bg-slate-900 border flex items-center justify-center mb-1 ${sCount >= c.special ? `border-${uiConfig.text.split('-')[1]}-500 ${uiConfig.text}` : 'border-red-900 text-red-900'}`}><Target size={16}/></div>
+                                                                    <div className={`w-10 h-10 rounded-full bg-[#0c1324] border flex items-center justify-center mb-1 ${sCount >= c.special ? `border-${uiConfig.text.split('-')[1]}-500 ${uiConfig.text}` : 'border-red-900 text-red-900'}`}><Target size={16}/></div>
                                                                     <span className="text-[9px] text-slate-500">{materialName}</span>
                                                                     <span className={`text-xs font-mono font-bold ${sCount >= c.special ? 'text-slate-200' : 'text-red-500'}`}>{c.special} / {sCount}</span>
                                                                 </div>
@@ -367,7 +367,7 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                                                 </div>
                                             </div>
 
-                                            <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+                                            <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10 text-center">
                                                 <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Success Probability</span>
                                                 <div className={`text-3xl font-mono font-bold ${activeSubTab === 'enhance' ? 'text-indigo-400' : 'text-purple-400'}`}>
                                                     {activeSubTab === 'enhance' ? getEnhanceRate(selectedEntry) : getTranscendRate(selectedEntry)}%
@@ -399,7 +399,7 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                 </div>
 
                 {/* Footer */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex gap-4">
                         <div className="flex items-center text-xs text-amber-500 font-mono">
                             <Sparkles size={14} className="mr-1.5"/> 태초의 빛: {character.inventory.filter(i => i.name === "태초의 빛").length}
@@ -408,7 +408,7 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                             <Gem size={14} className="mr-1.5"/> {templeElement}: {character.base?.elementalShards?.[templeElement] || 0}
                         </div>
                     </div>
-                    <button onClick={onClose} className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs">닫기</button>
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs">닫기</button>
                 </div>
             </div>
         </div>

@@ -283,7 +283,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
 
             {showEnvoySelector && (
                 <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 p-4 animate-in zoom-in-95">
-                    <div className="bg-slate-900 border border-indigo-500 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+                    <div className="bg-[#0c1324] border border-indigo-500 rounded-3xl w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[80vh]">
                         <div className="p-6 bg-indigo-950/20 border-b border-indigo-900/50 flex justify-between items-center">
                             <h3 className="text-xl font-bold text-white flex items-center gap-2"><UserCheck className="text-indigo-400"/> 휴전 사절단 편성</h3>
                             <button onClick={() => setShowEnvoySelector(false)} className="text-slate-500 hover:text-white"><X/></button>
@@ -300,7 +300,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                 key={comp.id}
                                                 onClick={() => handleTruceEnvoyDispatch(comp)}
                                                 disabled={isProcessing}
-                                                className="w-full p-4 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-2xl text-left transition-all group flex justify-between items-center"
+                                                className="w-full p-4 bg-[#070b16] border border-white/10 hover:border-indigo-500 rounded-2xl text-left transition-all group flex justify-between items-center"
                                             >
                                                 <div>
                                                     <div className="font-bold text-white group-hover:text-indigo-300">{comp.name}</div>
@@ -326,7 +326,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                 </div>
             )}
 
-            <div className="bg-slate-900 border border-blue-500/50 w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-xl md:rounded-3xl shadow-[0_0_80px_rgba(37,99,235,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-blue-500/50 w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-xl md:rounded-3xl shadow-[0_0_80px_rgba(37,99,235,0.2)] flex flex-col overflow-hidden relative">
                 <div className="p-4 md:p-6 border-b border-blue-900/50 bg-blue-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <div className="p-2 md:p-3 bg-blue-900/30 rounded-2xl border border-blue-500/50 mr-3 md:mr-4 shadow-lg">
@@ -337,12 +337,12 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                             <p className="text-[10px] md:text-xs text-blue-300 font-bold">실시간 국가 외교 상황 및 첩보 시스템</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
-                    <div className="w-full md:w-80 h-1/3 md:h-full border-b md:border-b-0 md:border-r border-slate-800 p-2 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30 flex flex-col">
-                        <div className="p-2 md:p-4 border-b border-slate-800 flex justify-between items-center bg-black/20 sticky top-0 z-10 backdrop-blur-sm">
+                    <div className="w-full md:w-80 h-1/3 md:h-full border-b md:border-b-0 md:border-r border-white/10 p-2 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30 flex flex-col">
+                        <div className="p-2 md:p-4 border-b border-white/10 flex justify-between items-center bg-black/20 sticky top-0 z-10 backdrop-blur-sm">
                             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                 <ShieldAlert size={14} className="text-red-500"/> 위험도 순위
                             </h3>
@@ -355,14 +355,14 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                     <button
                                         key={`${name}-${idx}`}
                                         onClick={() => setSelectedNation(name)}
-                                        className={`w-full p-3 rounded-xl md:rounded-2xl border text-left transition-all flex flex-col gap-2 ${selectedNation === name ? 'bg-blue-900/30 border-blue-500 shadow-lg' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}
+                                        className={`w-full p-3 rounded-xl md:rounded-2xl border text-left transition-all flex flex-col gap-2 ${selectedNation === name ? 'bg-blue-900/30 border-blue-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
                                     >
                                         <div className="flex justify-between items-center w-full">
                                             <span className="font-bold text-sm text-slate-200 truncate">{name}</span>
                                             <span className={`text-[10px] font-bold ${style.color}`}>{rel.status}</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <div className="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">
+                                            <div className="flex-1 h-1 bg-[#16203a] rounded-full overflow-hidden">
                                                 <div className={`h-full ${rel.tension > 80 ? 'bg-red-500' : rel.tension > 40 ? 'bg-yellow-500' : 'bg-blue-500'}`} style={{ width: `${rel.tension}%` }}></div>
                                             </div>
                                             <span className="text-[10px] font-mono text-slate-500">{rel.tension}%</span>
@@ -373,7 +373,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                         </div>
                     </div>
 
-                    <div className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar bg-slate-900/50 flex flex-col h-2/3 md:h-full">
+                    <div className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar bg-[#0c1324]/50 flex flex-col h-2/3 md:h-full">
                         {selectedNation ? (
                             <div className="space-y-4 md:space-y-8 animate-in slide-in-from-right-4 pb-20 md:pb-0">
                                 {(() => {
@@ -456,7 +456,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                             <div className="mt-3 md:mt-4 pt-3 md:pt-4 border-t border-white/10">
                                                                 <p className="text-[10px] text-red-400 font-bold uppercase mb-2">Global War Progress (NPC Simulation)</p>
                                                                 <div className="flex items-center gap-3">
-                                                                    <div className="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                                                                    <div className="flex-1 h-1.5 bg-[#0c1324] rounded-full overflow-hidden">
                                                                         <div className="h-full bg-red-600 animate-pulse" style={{ width: `${Math.abs(npcWarProgress)}%` }}></div>
                                                                     </div>
                                                                     <span className="text-xs font-mono text-red-500 font-bold">{Math.abs(npcWarProgress)}%</span>
@@ -479,7 +479,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                                     D-{daysLeft}일 ({Math.ceil(daysLeft/30)}개월)
                                                                 </span>
                                                             </div>
-                                                            <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                                            <div className="h-1.5 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                                 <div 
                                                                     className="h-full bg-gradient-to-r from-blue-900 to-blue-400 transition-all duration-1000"
                                                                     style={{ width: `${progressPercent}%` }}
@@ -495,33 +495,33 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                             </div>
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4">
+                                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-4">
                                                     <h4 className="text-sm font-bold text-amber-500 uppercase tracking-widest flex items-center gap-2">
                                                         <Gift size={16} /> 친선 예물 구성 (Required Resources)
                                                     </h4>
                                                     <div className="grid grid-cols-2 gap-3">
-                                                        <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Coins size={14} className="text-amber-400 mb-1"/>
                                                             <span className="text-[10px] text-slate-500">골드</span>
                                                             <span className={`text-xs font-bold ${character.money >= DIPLOMACY_GIFT_COST.gold ? 'text-green-400' : 'text-red-400'}`}>
                                                                 {DIPLOMACY_GIFT_COST.gold.toLocaleString()}
                                                             </span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Package size={14} className="text-orange-600 mb-1"/>
                                                             <span className="text-[10px] text-slate-500">목재</span>
                                                             <span className={`text-xs font-bold ${res && res.wood >= DIPLOMACY_GIFT_COST.wood ? 'text-green-400' : 'text-red-400'}`}>
                                                                 {DIPLOMACY_GIFT_COST.wood}
                                                             </span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Package size={14} className="text-blue-400 mb-1"/>
                                                             <span className="text-[10px] text-slate-500">철광석</span>
                                                             <span className={`text-xs font-bold ${res && res.iron >= DIPLOMACY_GIFT_COST.iron ? 'text-green-400' : 'text-red-400'}`}>
                                                                 {DIPLOMACY_GIFT_COST.iron}
                                                             </span>
                                                         </div>
-                                                        <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                                             <Zap size={14} className="text-purple-400 mb-1"/>
                                                             <span className="text-[10px] text-slate-500">마정석</span>
                                                             <span className={`text-xs font-bold ${res && res.manaCrystal >= DIPLOMACY_GIFT_COST.manaCrystal ? 'text-green-400' : 'text-red-400'}`}>
@@ -531,7 +531,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                     </div>
                                                 </div>
 
-                                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4">
+                                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-4">
                                                     <h4 className="text-sm font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                                                         <TowerControl size={16} className="text-blue-400"/> 외교 및 군사 행동
                                                     </h4>
@@ -547,7 +547,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                             <button
                                                                 onClick={() => setShowEnvoySelector(true)}
                                                                 disabled={!canNegotiateTruce}
-                                                                className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md group ${canNegotiateTruce ? 'bg-indigo-900/40 hover:bg-indigo-800 text-indigo-300 border border-indigo-700' : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'}`}
+                                                                className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md group ${canNegotiateTruce ? 'bg-indigo-900/40 hover:bg-indigo-800 text-indigo-300 border border-indigo-700' : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'}`}
                                                             >
                                                                 {canNegotiateTruce ? <MessageSquare size={16} className="group-hover:scale-110 transition-transform"/> : <Lock size={16}/>}
                                                                 {canNegotiateTruce ? '휴전 협상 사절 파견' : '대령 이상 또는 지배자만 가능'}
@@ -558,14 +558,14 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                              <button
                                                                 onClick={() => handleDeescalate(selectedNation)}
                                                                 disabled={!isGeneral || !hasResources()}
-                                                                className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isGeneral && hasResources() ? 'bg-amber-700 hover:bg-amber-600 text-white' : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'}`}
+                                                                className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isGeneral && hasResources() ? 'bg-amber-700 hover:bg-amber-600 text-white' : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'}`}
                                                             >
                                                                 <Gift size={16}/>
                                                                 친선 예물 보내기
                                                             </button>
                                                             <button
                                                                 onClick={() => requestDeclareWar(selectedNation)}
-                                                                className={`w-full py-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isLGPlus ? 'bg-red-700 hover:bg-red-600 text-white animate-pulse' : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'}`}
+                                                                className={`w-full py-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isLGPlus ? 'bg-red-700 hover:bg-red-600 text-white animate-pulse' : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'}`}
                                                             >
                                                                 <Flame size={18}/> 선전포고 (Declare War)
                                                             </button>
@@ -575,7 +575,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                             onClick={() => setIsVassalModalOpen(true)}
                                                             disabled={!isBGPlus}
                                                             className={`w-full py-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${
-                                                                !isBGPlus ? 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed' :
+                                                                !isBGPlus ? 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed' :
                                                                 rel.status === DiplomaticStatus.VASSAL_OWNER ? 'bg-amber-600 hover:bg-amber-500' : 'bg-red-700 hover:bg-red-600'
                                                             } text-white`}
                                                         >
@@ -586,7 +586,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                                         <button
                                                             onClick={() => handleDeescalate(selectedNation)}
                                                             disabled={!isGeneral || !hasResources()}
-                                                            className={`w-full py-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isGeneral && hasResources() ? 'bg-amber-700 hover:bg-amber-600 text-white' : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'}`}
+                                                            className={`w-full py-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg ${isGeneral && hasResources() ? 'bg-amber-700 hover:bg-amber-600 text-white' : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'}`}
                                                             >
                                                             <Gift size={16}/>
                                                             {isGeneral ? '친선 예물 보내기' : '장성급 권한 필요'}
@@ -614,7 +614,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex gap-6 items-center">
                          <div className="flex items-center text-xs text-amber-400 font-mono bg-amber-900/10 px-3 py-1 rounded-full border border-amber-500/20">
                             <Coins size={14} className="mr-2"/> 보유 골드: {(character.money || 0).toLocaleString()}G
@@ -623,7 +623,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                             <Medal size={14} className="mr-2"/> 내 공훈: {character.militaryData?.merit || 0}
                          </div>
                     </div>
-                    <button onClick={onClose} className="px-8 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-slate-700 transition-colors">상황 종료</button>
+                    <button onClick={onClose} className="px-8 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors">상황 종료</button>
                 </div>
             </div>
         </div>

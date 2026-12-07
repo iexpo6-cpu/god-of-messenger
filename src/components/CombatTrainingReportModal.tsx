@@ -61,10 +61,10 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
 
     return (
         <div className="fixed inset-0 z-[1200] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="w-full max-w-lg bg-slate-950 border border-cyan-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] my-auto animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-lg bg-[#070b16] border border-cyan-500/40 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] my-auto animate-in zoom-in-95 duration-200">
                 
                 {/* 헤더 */}
-                <div className="p-4 sm:p-5 bg-gradient-to-b from-cyan-950/80 via-slate-900 to-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div className="p-4 sm:p-5 bg-gradient-to-b from-cyan-950/80 via-[#0c1324] to-[#070b16] border-b border-white/10 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-11 h-11 rounded-2xl bg-cyan-900/40 border border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-inner">
                             <Sword size={24} />
@@ -86,7 +86,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
 
                     <button
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="p-2 text-slate-400 hover:text-white hover:bg-[#16203a]/80 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -94,30 +94,30 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                 </div>
 
                 {/* 요약 현황 바 */}
-                <div className="grid grid-cols-3 gap-2 p-3 bg-slate-900/60 border-b border-slate-800/80 text-center shrink-0">
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+                <div className="grid grid-cols-3 gap-2 p-3 bg-[#0c1324]/60 border-b border-white/10 text-center shrink-0">
+                    <div className="bg-[#070b16]/60 p-2 rounded-xl border border-white/10">
                         <div className="text-[10px] text-slate-400 font-medium">{facilityCount > 1 ? '최고 레벨' : '시설 레벨'}</div>
                         <div className="text-sm font-bold text-white">{facilityLevel}단계</div>
                     </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+                    <div className="bg-[#070b16]/60 p-2 rounded-xl border border-white/10">
                         <div className="text-[10px] text-amber-400 font-medium">관리자 보너스</div>
                         <div className="text-sm font-bold text-amber-300">
                             {manager ? `+${trainerInfo.bonusPercent}%` : '없음'}
                         </div>
                     </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+                    <div className="bg-[#070b16]/60 p-2 rounded-xl border border-white/10">
                         <div className="text-[10px] text-cyan-400 font-medium">일일 기본 점수</div>
                         <div className="text-sm font-bold text-cyan-300">{dailyPoint}점</div>
                     </div>
                 </div>
 
                 {/* 탭 전환 버튼 */}
-                <div className="flex border-b border-slate-800 bg-slate-950 px-4 pt-2 gap-2 shrink-0">
+                <div className="flex border-b border-white/10 bg-[#070b16] px-4 pt-2 gap-2 shrink-0">
                     <button
                         onClick={() => setSelectedTab('trainees')}
                         className={`flex-1 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center justify-center gap-1.5 border-t border-x ${
                             selectedTab === 'trainees'
-                                ? 'bg-slate-900 text-cyan-300 border-cyan-500/50 shadow-sm'
+                                ? 'bg-[#0c1324] text-cyan-300 border-cyan-500/50 shadow-sm'
                                 : 'bg-transparent text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -128,7 +128,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                         onClick={() => setSelectedTab('history')}
                         className={`flex-1 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center justify-center gap-1.5 border-t border-x ${
                             selectedTab === 'history'
-                                ? 'bg-slate-900 text-cyan-300 border-cyan-500/50 shadow-sm'
+                                ? 'bg-[#0c1324] text-cyan-300 border-cyan-500/50 shadow-sm'
                                 : 'bg-transparent text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -142,8 +142,8 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                     {selectedTab === 'trainees' && (
                         <>
                             {trainees.length === 0 ? (
-                                <div className="py-12 text-center border-2 border-dashed border-slate-800 rounded-2xl p-6 space-y-2">
-                                    <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 mx-auto">
+                                <div className="py-12 text-center border-2 border-dashed border-white/10 rounded-2xl p-6 space-y-2">
+                                    <div className="w-12 h-12 rounded-full bg-[#0c1324] border border-white/10 flex items-center justify-center text-slate-500 mx-auto">
                                         <User size={24} />
                                     </div>
                                     <p className="text-sm font-bold text-slate-300">현재 등록된 훈련 대원이 없습니다.</p>
@@ -188,18 +188,18 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                         return (
                                             <div
                                                 key={idx}
-                                                className="bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md"
+                                                className="bg-[#0c1324]/90 border border-white/10 hover:border-cyan-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md"
                                             >
                                                 {/* 상단 프로필 및 목표 */}
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2.5">
-                                                        <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200 font-bold text-xs">
+                                                        <div className="w-9 h-9 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-200 font-bold text-xs">
                                                             {comp.name.charAt(0)}
                                                         </div>
                                                         <div>
                                                             <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
                                                                 <span>{comp.name}</span>
-                                                                <span className="text-[10px] px-1.5 py-0.2 bg-slate-800 text-amber-400 rounded border border-slate-700">
+                                                                <span className="text-[10px] px-1.5 py-0.2 bg-[#16203a] text-amber-400 rounded border border-amber-200/15">
                                                                     Lv.{comp.level}
                                                                 </span>
                                                             </div>
@@ -216,14 +216,14 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
 
                                                 {/* 진행 상태 바 or 수치 */}
                                                 {isExp ? (
-                                                    <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+                                                    <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 space-y-1">
                                                         <div className="flex justify-between text-[11px]">
                                                             <span className="text-slate-400">경험치 진행도</span>
                                                             <span className="font-bold text-cyan-300">
                                                                 {comp.currentExp.toLocaleString()} / {comp.maxExp.toLocaleString()} ({expPct}%)
                                                             </span>
                                                         </div>
-                                                        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                        <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden">
                                                             <div
                                                                 className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500"
                                                                 style={{ width: `${expPct}%` }}
@@ -231,14 +231,14 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                                         </div>
                                                     </div>
                                                 ) : isWeapon ? (
-                                                    <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+                                                    <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 space-y-1">
                                                         <div className="flex justify-between text-[11px]">
                                                             <span className="text-orange-400 font-bold">[{currentWeaponName}] 숙련도 Lv.{weaponMasteryInfo.level}</span>
                                                             <span className="font-bold text-orange-300">
                                                                 {weaponMasteryInfo.currentExp} / {weaponReqExp} EXP ({weaponPct}%)
                                                             </span>
                                                         </div>
-                                                        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                        <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden">
                                                             <div
                                                                 className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500"
                                                                 style={{ width: `${weaponPct}%` }}
@@ -247,14 +247,14 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                                     </div>
                                                 ) : isSkill ? (
                                                     currentSkill ? (
-                                                        <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+                                                        <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 space-y-1">
                                                             <div className="flex justify-between text-[11px]">
                                                                 <span className="text-violet-400 font-bold truncate max-w-[130px]">[{currentSkill.name}] Lv.{currentSkill.level}</span>
                                                                 <span className="font-bold text-violet-300">
                                                                     {currentSkill.currentMastery || 0} / {skillReqMastery} ({skillPct}%)
                                                                 </span>
                                                             </div>
-                                                            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                            <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden">
                                                                 <div
                                                                     className="h-full bg-gradient-to-r from-purple-500 to-violet-500 transition-all duration-500"
                                                                     style={{ width: `${skillPct}%` }}
@@ -262,12 +262,12 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 text-[11px] text-slate-500">
+                                                        <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 text-[11px] text-slate-500">
                                                             습득한 스킬이 없습니다.
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 flex items-center justify-between">
+                                                    <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
                                                         <span className="text-[11px] text-slate-400">현재 {targetLabel} 능력치</span>
                                                         <span className="text-xs font-bold text-emerald-400">
                                                             {currentStatVal !== null ? currentStatVal : '-'}
@@ -276,7 +276,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                                 )}
 
                                                 {/* [NEW] 누적 훈련 시간 게이지 (12시간 달성 시 능력치 상승) */}
-                                                <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+                                                <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 space-y-1">
                                                     <div className="flex justify-between items-center text-[11px]">
                                                         <span className="text-amber-400 font-bold flex items-center gap-1">
                                                             <Clock size={11} className="text-amber-400 shrink-0" />
@@ -287,7 +287,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                                             {Math.floor((t.accumulatedMinutes || 0) / 60)}시간 {(t.accumulatedMinutes || 0) % 60}분 / 12시간 ({Math.min(100, Math.round(((t.accumulatedMinutes || 0) / 720) * 100))}%)
                                                         </span>
                                                     </div>
-                                                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-800">
+                                                    <div className="w-full h-1.5 bg-[#16203a] rounded-full overflow-hidden border border-white/10">
                                                         <div
                                                             className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300"
                                                             style={{ width: `${Math.min(100, Math.round(((t.accumulatedMinutes || 0) / 720) * 100))}%` }}
@@ -297,13 +297,13 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
 
                                                 {/* 성과 요약 배지 */}
                                                 <div className="grid grid-cols-2 gap-2 pt-1">
-                                                    <div className="bg-slate-950/50 p-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                                                    <div className="bg-[#070b16]/50 p-2 rounded-lg border border-white/10 flex items-center justify-between">
                                                         <span className="text-[10px] text-slate-400">최근 1회 획득</span>
                                                         <span className="text-xs font-bold text-cyan-400">
                                                             {t.lastGain ? `+${t.lastGain.toLocaleString()} ${gainUnit}`.trim() : '대기 중'}
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-950/50 p-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                                                    <div className="bg-[#070b16]/50 p-2 rounded-lg border border-white/10 flex items-center justify-between">
                                                         <span className="text-[10px] text-slate-400">누적 총 획득</span>
                                                         <span className="text-xs font-bold text-amber-300">
                                                             {t.accumulatedGain ? `+${t.accumulatedGain.toLocaleString()} ${gainUnit}`.trim() : '0'}
@@ -321,7 +321,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                     {selectedTab === 'history' && (
                         <>
                             {recentReports.length === 0 ? (
-                                <div className="py-12 text-center border-2 border-dashed border-slate-800 rounded-2xl p-6 space-y-2">
+                                <div className="py-12 text-center border-2 border-dashed border-white/10 rounded-2xl p-6 space-y-2">
                                     <Clock size={24} className="text-slate-500 mx-auto" />
                                     <p className="text-sm font-bold text-slate-300">아직 기록된 일일 훈련 내역이 없습니다.</p>
                                     <p className="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
@@ -335,10 +335,10 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                                         return (
                                             <div
                                                 key={idx}
-                                                className="bg-slate-900/80 border border-slate-800/90 rounded-xl p-3 flex items-center justify-between gap-2 hover:border-slate-700 transition-all text-xs"
+                                                className="bg-[#0c1324]/80 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2 hover:border-amber-200/15 transition-all text-xs"
                                             >
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 shrink-0">
+                                                    <div className="w-7 h-7 rounded-lg bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-cyan-400 shrink-0">
                                                         {report.leveledUp ? <Sparkles size={14} className="text-amber-400 animate-pulse" /> : <Award size={14} />}
                                                     </div>
                                                     <div className="min-w-0">
@@ -375,7 +375,7 @@ export const CombatTrainingReportModal: React.FC<CombatTrainingReportModalProps>
                 </div>
 
                 {/* 하단 닫기 버튼 */}
-                <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 shrink-0">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 shrink-0">
                     <button
                         onClick={onClose}
                         className="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md active:scale-98 transition-all min-h-[44px] flex items-center justify-center"

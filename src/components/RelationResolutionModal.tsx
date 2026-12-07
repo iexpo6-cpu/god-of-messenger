@@ -35,9 +35,9 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
     if (!targetNpc) {
         return (
             <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
-                <div className="bg-slate-900 border border-slate-700 p-6 rounded-xl text-center">
+                <div className="bg-[#0c1324] border border-amber-200/15 p-6 rounded-xl text-center">
                     <p className="text-slate-400">데이터를 찾을 수 없습니다.</p>
-                    <button onClick={onClose} className="mt-4 px-4 py-2 bg-slate-800 rounded">닫기</button>
+                    <button onClick={onClose} className="mt-4 px-4 py-2 bg-[#16203a] rounded">닫기</button>
                 </div>
             </div>
         );
@@ -260,8 +260,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-            <div className={`bg-slate-900 border-2 w-full max-w-lg rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative ${isEnemy ? 'border-red-600' : 'border-red-900/50'}`}>
-                <div className={`p-8 border-b bg-red-950/20 flex flex-col items-center text-center gap-2 ${isEnemy ? 'border-red-900/50' : 'border-slate-800'}`}>
+            <div className={`bg-[#0c1324] border-2 w-full max-w-lg rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative ${isEnemy ? 'border-red-600' : 'border-red-900/50'}`}>
+                <div className={`p-8 border-b bg-red-950/20 flex flex-col items-center text-center gap-2 ${isEnemy ? 'border-red-900/50' : 'border-white/10'}`}>
                     {isEnemy ? <Skull size={48} className="text-red-500 animate-pulse" /> : <AlertTriangle size={48} className="text-orange-500" />}
                     <h2 className="text-2xl font-bold text-white font-cinzel">Relation Resolution</h2>
                     <p className="text-xs text-slate-400">전투 승리 - 대상의 처분을 결정하십시오.</p>
@@ -280,7 +280,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleSpareRival}
-                                    className="p-6 bg-slate-800 hover:bg-blue-900/30 border-2 border-slate-700 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-blue-900/30 border-2 border-amber-200/15 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -290,7 +290,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                                 </button>
                                 <button 
                                     onClick={handleHumiliateRival}
-                                    className="p-6 bg-slate-800 hover:bg-red-900/40 border-2 border-slate-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -323,7 +323,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                                 </button>
                                 <button 
                                     onClick={handleSpare}
-                                    className="p-6 bg-slate-800 hover:bg-green-900/30 border-2 border-slate-700 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-green-900/30 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <HeartCrack size={32} className="text-green-500 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -336,7 +336,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleSpareRival}
-                                    className="p-6 bg-slate-800 hover:bg-blue-900/30 border-2 border-slate-700 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-blue-900/30 border-2 border-amber-200/15 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -346,7 +346,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                                 </button>
                                 <button 
                                     onClick={handleHumiliateRival}
-                                    className="p-6 bg-slate-800 hover:bg-red-900/40 border-2 border-slate-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -359,7 +359,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleWorsenConflict}
-                                    className="p-6 bg-slate-800 hover:bg-red-900/40 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -369,7 +369,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                                 </button>
                                 <button 
                                     onClick={handleSpare}
-                                    className="p-6 bg-slate-800 hover:bg-green-900/30 border-2 border-slate-700 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#16203a] hover:bg-green-900/30 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
                                     <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
@@ -382,7 +382,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                     </div>
                 </div>
 
-                <div className="p-8 bg-slate-950 border-t border-slate-800 text-center">
+                <div className="p-8 bg-[#070b16] border-t border-white/10 text-center">
                     <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">Moral Choice System v1.1</p>
                 </div>
             </div>

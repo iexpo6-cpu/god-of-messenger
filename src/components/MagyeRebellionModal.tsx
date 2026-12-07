@@ -54,7 +54,7 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} onContinue={confirmRebellion} />}
 
-            <div className="bg-slate-950 border-4 border-red-600 w-full max-w-2xl h-[80vh] rounded-[3rem] shadow-[0_0_150px_rgba(220,38,38,0.6)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#070b16] border-4 border-red-600 w-full max-w-2xl h-[80vh] rounded-[3rem] shadow-[0_0_150px_rgba(220,38,38,0.6)] flex flex-col overflow-hidden relative">
                 
                 {/* Visual Background */}
                 <div className="absolute inset-0 opacity-30 pointer-events-none">
@@ -91,7 +91,7 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <span className="text-[10px] text-amber-500 font-bold mb-1">목표 위계</span>
                                 <span className="text-base font-bold text-amber-400">마신</span>
                             </div>
-                            <div className="bg-slate-900/80 border border-slate-700 px-5 py-3.5 rounded-3xl flex flex-col items-center">
+                            <div className="bg-[#0c1324]/80 border border-amber-200/15 px-5 py-3.5 rounded-3xl flex flex-col items-center">
                                 <span className="text-[10px] text-slate-400 font-bold mb-1">필수 조건: 파이널 클래스</span>
                                 {(() => {
                                     const isFinalLiberated =
@@ -137,7 +137,7 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-red-900/50 text-center shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-red-900/50 text-center shrink-0">
                     <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.5em] animate-pulse">Ascension Through Chaos</p>
                 </div>
             </div>

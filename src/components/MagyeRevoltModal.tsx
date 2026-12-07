@@ -104,7 +104,7 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if (resultData.type !== 'failure') onClose(); }} />}
 
-            <div className="bg-slate-900 border-2 border-red-600 w-full max-w-2xl rounded-[2.5rem] shadow-[0_0_150px_rgba(220,38,38,0.5)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-red-600 w-full max-w-2xl rounded-[2.5rem] shadow-[0_0_150px_rgba(220,38,38,0.5)] flex flex-col overflow-hidden relative">
                 {/* Cracks Effect Background */}
                 <div className="absolute inset-0 opacity-20 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cracked-dirt.png')]"></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-red-950/40 via-transparent to-black/80 pointer-events-none"></div>
@@ -135,13 +135,13 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
                         </p>
                         <div className="flex justify-center gap-4 mt-4">
                             <span className="bg-red-955 text-red-400 px-3 py-1 rounded-full border border-red-900 text-xs font-bold uppercase">{revolt.rebelJob}</span>
-                            <span className="bg-slate-900 text-slate-400 px-3 py-1 rounded-full border border-slate-800 text-xs font-bold uppercase">Target: {revolt.city}</span>
+                            <span className="bg-[#0c1324] text-slate-400 px-3 py-1 rounded-full border border-white/10 text-xs font-bold uppercase">Target: {revolt.city}</span>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Entrust Option */}
-                        <div className="bg-slate-950 p-6 rounded-3xl border border-indigo-500/30 shadow-lg flex flex-col group hover:border-indigo-500 transition-all">
+                        <div className="bg-[#070b16] p-6 rounded-3xl border border-indigo-500/30 shadow-lg flex flex-col group hover:border-indigo-500 transition-all">
                             <div className="flex justify-between items-start mb-4">
                                 <Users size={32} className="text-indigo-400 group-hover:scale-110 transition-transform" />
                                 <div className="text-right">
@@ -168,7 +168,7 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
                         </div>
 
                         {/* Direct Battle Option */}
-                        <div className="bg-slate-950 p-6 rounded-3xl border border-red-500/30 shadow-lg flex flex-col group hover:border-red-500 transition-all">
+                        <div className="bg-[#070b16] p-6 rounded-3xl border border-red-500/30 shadow-lg flex flex-col group hover:border-red-500 transition-all">
                             <div className="flex justify-between items-start mb-4">
                                 <Sword size={32} className="text-red-600 group-hover:scale-110 transition-transform" />
                                 <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest bg-red-950/50 px-2 py-0.5 rounded border border-red-900">Direct Execution</span>

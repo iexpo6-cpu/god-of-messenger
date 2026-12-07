@@ -55,7 +55,7 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
 
     return (
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
-            <div className="bg-slate-900 border border-sky-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(14,165,233,0.25)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-sky-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(14,165,233,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}
                 <div className="p-4 sm:p-5 border-b border-sky-900/40 bg-sky-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
@@ -67,7 +67,7 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20}/>
                     </button>
@@ -76,14 +76,14 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                 {/* 본문 */}
                 <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar space-y-4 sm:space-y-5 overscroll-contain">
                     {/* 불안감 게이지 */}
-                    <div className="text-center space-y-2.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                    <div className="text-center space-y-2.5 bg-[#070b16]/60 p-4 rounded-2xl border border-white/10">
                         <div className="flex justify-between items-end mb-1">
                             <span className="text-xs text-slate-400 font-bold tracking-wide">성전 불안도</span>
                             <span className={`text-xl font-mono font-bold ${anxiety > 50 ? 'text-rose-500' : anxiety > 20 ? 'text-amber-400' : 'text-emerald-400'}`}>
                                 {anxiety.toFixed(1)}%
                             </span>
                         </div>
-                        <div className="h-3 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                        <div className="h-3 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10 p-0.5">
                             <div 
                                 className={`h-full rounded-full transition-all duration-700 ${anxiety > 50 ? 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]' : anxiety > 20 ? 'bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]'}`}
                                 style={{ width: `${anxiety}%` }}
@@ -98,8 +98,8 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                     </div>
 
                     {/* 방어력 점수 & 기여도 */}
-                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3.5">
-                        <div className="flex justify-between items-center border-b border-slate-800/80 pb-2.5">
+                    <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 space-y-3.5">
+                        <div className="flex justify-between items-center border-b border-white/10 pb-2.5">
                             <span className="text-xs text-slate-400 font-bold">방어력 점수</span>
                             <div className="text-right">
                                 <span className="text-base sm:text-lg font-bold text-sky-400 font-mono">{Math.floor(currentDefense).toLocaleString()}</span>
@@ -112,7 +112,7 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                             {contributors.length > 0 ? (
                                 <div className="space-y-2">
                                     {contributors.map((c, i) => (
-                                        <div key={i} className="flex justify-between items-center p-2.5 bg-slate-900/70 rounded-xl border border-slate-800/80">
+                                        <div key={i} className="flex justify-between items-center p-2.5 bg-[#0c1324]/70 rounded-xl border border-white/10">
                                             <div>
                                                 <div className="text-xs font-bold text-slate-200">{c.name}</div>
                                                 <div className="text-[10px] text-slate-400 mt-0.5">{c.role} • {c.stats}</div>
@@ -125,7 +125,7 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                                     ))}
                                 </div>
                             ) : (
-                                <div className="py-6 text-center text-slate-500 bg-slate-900/40 rounded-xl border border-dashed border-slate-800">
+                                <div className="py-6 text-center text-slate-500 bg-[#0c1324]/40 rounded-xl border border-dashed border-white/10">
                                     <ShieldAlert size={28} className="mx-auto mb-1.5 text-slate-600"/>
                                     <p className="text-xs">배치된 안보 인력이 없습니다.</p>
                                 </div>
@@ -149,7 +149,7 @@ const TempleDefenseModal: React.FC<Props> = ({ character, templeCity, templeLeve
                 </div>
 
                 {/* 하단 바 */}
-                <div className="p-3.5 sm:p-4 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
+                <div className="p-3.5 sm:p-4 bg-[#070b16] border-t border-white/10 flex justify-end shrink-0">
                     <button 
                         onClick={onClose} 
                         className="w-full sm:w-auto px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-98 min-h-[40px]"

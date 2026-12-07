@@ -1360,7 +1360,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     ]);
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
@@ -1381,7 +1381,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-emerald-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-emerald-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     {activeZone ? (
                         <Skull size={15} className="text-rose-400 shrink-0" />
                     ) : (
@@ -1429,7 +1429,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-emerald-400/70 text-emerald-200 text-xs font-black shadow-2xl"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-emerald-400/70 text-emerald-200 text-xs font-black shadow-2xl"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -1441,7 +1441,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowExploreEventDrawer(v => !v)}
-                        className="px-2.5 py-1 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-amber-500/50 text-amber-200 text-[11px] font-black shadow-lg"
+                        className="px-2.5 py-1 rounded-xl bg-[#070b16]/90 hover:bg-[#0c1324] border border-amber-500/50 text-amber-200 text-[11px] font-black shadow-lg"
                     >
                         ⚡ 외곽 경보 ({exploreEvents.length})
                     </button>
@@ -1449,23 +1449,23 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             )}
 
             {showExploreEventDrawer && exploreEvents.length > 0 && (
-                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <span className="text-xs font-black text-amber-300">⚡ 외곽 위험 · 라이벌 경보</span>
                         <button
                             type="button"
                             onClick={() => setShowExploreEventDrawer(false)}
-                            className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300"
+                            className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[10px] font-bold text-slate-300"
                         >
                             닫기
                         </button>
                     </div>
                     <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
                         {exploreEvents.map(ev => (
-                            <div key={ev.id} className="p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-0.5">
+                            <div key={ev.id} className="p-2 rounded-xl bg-[#0c1324]/80 border border-white/10 text-[11px] space-y-0.5">
                                 <div className="flex items-center gap-1.5 font-bold text-white">
                                     <span>{ev.emoji}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] text-amber-300">{ev.badge}</span>
+                                    <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-[9px] text-amber-300">{ev.badge}</span>
                                     <span className="truncate">{ev.title}</span>
                                 </div>
                                 <p className="text-[10px] text-slate-300 leading-snug">{ev.description}</p>
@@ -1491,7 +1491,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
             {/* Selected Hunt Zone Entry Card */}
             {selectedZone && !activeZone && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-emerald-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-emerald-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-2">
                         <div>
                             <div className="text-sm font-black text-white flex items-center gap-1.5">
@@ -1501,7 +1501,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                                     Lv.{selectedZone.zone.levelRange[0]}~{selectedZone.zone.levelRange[1]}
                                 </span>
                             </div>
-                            <p className="text-xs text-slate-300 mt-2 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 leading-relaxed">
+                            <p className="text-xs text-slate-300 mt-2 bg-[#0c1324] px-3 py-2 rounded-lg border border-white/10 leading-relaxed">
                                 {selectedZone.zone.description} (난이도: {selectedZone.zone.difficulty})
                             </p>
                         </div>
@@ -1520,7 +1520,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedZone(null)}
-                            className="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                            className="px-4 py-2.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                         >
                             닫기
                         </button>

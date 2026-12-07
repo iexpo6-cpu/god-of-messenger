@@ -193,13 +193,13 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
-            <div className="bg-slate-900 border border-amber-500 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
                 <div className="p-6 border-b border-amber-900/50 bg-amber-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <Sparkles size={24} className="text-amber-400 mr-2 animate-pulse" />
                         <h2 className="text-xl font-bold text-white font-cinzel">성전 자원 관리</h2>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={20} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={20} /></button>
                 </div>
 
                 <div className="p-6 overflow-y-auto custom-scrollbar space-y-6">
@@ -213,20 +213,20 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
                         </div>
                     )}
 
-                    <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+                    <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
                         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center">
                             <TrendingUp size={14} className="mr-2"/> 이번 달 예상 기대치 ({currentMonth})
                         </h3>
                         
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center relative overflow-hidden">
+                            <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 text-center relative overflow-hidden">
                                 <div className="absolute top-1 right-1 opacity-20"><Sun size={24} className="text-amber-500"/></div>
                                 <Heart size={20} className="text-pink-500 mx-auto mb-1"/>
                                 <span className="text-[10px] text-slate-500 block">신앙심 증가</span>
                                 <span className="text-xl font-bold text-white">+{production.faith}</span>
                                 <span className="text-[8px] text-amber-500 font-bold block">제단 보너스 {production.altarMult}배</span>
                             </div>
-                            <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center relative overflow-hidden">
+                            <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 text-center relative overflow-hidden">
                                 <div className="absolute top-1 right-1 opacity-20"><FlaskConical size={24} className="text-purple-500"/></div>
                                 <Package size={20} className="text-amber-500 mx-auto mb-1"/>
                                 <span className="text-[10px] text-slate-500 block">{materialInfo.name.replace('의 ','')} 확률</span>
@@ -236,7 +236,7 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
                         </div>
 
                         <div className="grid grid-cols-1 gap-3">
-                            <div className="bg-slate-900 p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
+                            <div className="bg-[#0c1324] p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
                                 <div className="flex items-center text-xs font-bold text-indigo-300">
                                     <Gem size={14} className="mr-2 text-indigo-400"/> {templeElement} 조각 정제
                                 </div>
@@ -245,7 +245,7 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
                                     {production.shardSource && <p className="text-[8px] text-slate-500 mt-0.5">from: {production.shardSource}</p>}
                                 </div>
                             </div>
-                            <div className="bg-slate-900 p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
+                            <div className="bg-[#0c1324] p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
                                 <div className="flex items-center text-xs font-bold text-indigo-300">
                                     <Star size={14} className="mr-2 fill-indigo-500/20"/> 태초의 빛 추출 확률
                                 </div>
@@ -258,7 +258,7 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
                         <h4 className="text-xs font-bold text-slate-400 uppercase px-1">배치 인원 기여도</h4>
                         {production.details.length > 0 ? (
                             production.details.map((d, i) => (
-                                <div key={i} className="flex justify-between items-center p-3 bg-slate-950/50 rounded-xl border border-slate-800 text-xs">
+                                <div key={i} className="flex justify-between items-center p-3 bg-[#070b16]/50 rounded-xl border border-white/10 text-xs">
                                     <div className="flex items-center gap-2">
                                         <span className="bg-indigo-900/30 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-800 text-[9px] font-bold">{d.role}</span>
                                         <span className="text-slate-200 font-bold">{d.name}</span>
@@ -298,11 +298,11 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
                     )}
                 </div>
 
-                <div className="p-6 bg-slate-950 border-t border-slate-800">
+                <div className="p-6 bg-[#070b16] border-t border-white/10">
                     <button
                         onClick={handleCollect}
                         disabled={!isReady || production.details.length === 0}
-                        className={`w-full py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isReady && production.details.length > 0 ? 'bg-amber-600 hover:bg-amber-500 text-white transform hover:scale-[1.02] active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                        className={`w-full py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isReady && production.details.length > 0 ? 'bg-amber-600 hover:bg-amber-500 text-white transform hover:scale-[1.02] active:scale-95' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                     >
                         <Flame size={18}/>
                         <span>이번 달 자원 수령하기</span>

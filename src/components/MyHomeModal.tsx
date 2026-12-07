@@ -657,28 +657,28 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
     };
 
     const timeOfDay = getTimeOfDay(character.currentTime);
-    let bgGradientHeader = 'bg-gradient-to-r from-rose-955/30 via-slate-900 to-amber-955/20';
+    let bgGradientHeader = 'bg-gradient-to-r from-rose-955/30 via-[#0c1324] to-amber-955/20';
     let bgGradientBorder = 'border-rose-955/40';
     let containerBorder = 'border-rose-500/40';
 
     if (timeOfDay.period === 'dawn') {
-        bgGradientHeader = 'bg-gradient-to-r from-indigo-950/80 via-slate-950/95 to-slate-900/90';
+        bgGradientHeader = 'bg-gradient-to-r from-indigo-950/80 via-[#070b16]/95 to-[#0c1324]/90';
         bgGradientBorder = 'border-indigo-950/80';
         containerBorder = 'border-indigo-500/40';
     } else if (timeOfDay.period === 'morning') {
-        bgGradientHeader = 'bg-gradient-to-r from-cyan-950/40 via-slate-900/95 to-amber-950/10';
+        bgGradientHeader = 'bg-gradient-to-r from-cyan-950/40 via-[#0c1324]/95 to-amber-950/10';
         bgGradientBorder = 'border-cyan-950/50';
         containerBorder = 'border-cyan-500/40';
     } else if (timeOfDay.period === 'afternoon') {
-        bgGradientHeader = 'bg-gradient-to-r from-amber-950/30 via-slate-900/95 to-amber-900/10';
+        bgGradientHeader = 'bg-gradient-to-r from-amber-950/30 via-[#0c1324]/95 to-amber-900/10';
         bgGradientBorder = 'border-amber-950/60';
         containerBorder = 'border-amber-500/40';
     } else if (timeOfDay.period === 'sunset') {
-        bgGradientHeader = 'bg-gradient-to-r from-rose-950/40 via-slate-900/95 to-orange-950/20';
+        bgGradientHeader = 'bg-gradient-to-r from-rose-950/40 via-[#0c1324]/95 to-orange-950/20';
         bgGradientBorder = 'border-rose-950/60';
         containerBorder = 'border-rose-500/40';
     } else if (timeOfDay.period === 'night') {
-        bgGradientHeader = 'bg-gradient-to-r from-purple-950/50 via-slate-900/95 to-indigo-950/30';
+        bgGradientHeader = 'bg-gradient-to-r from-purple-950/50 via-[#0c1324]/95 to-indigo-950/30';
         bgGradientBorder = 'border-purple-950/60';
         containerBorder = 'border-purple-500/40';
     }
@@ -705,7 +705,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
             {birthEvent && (
                 <div className="absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
-                    <div className="bg-slate-900 border-2 border-rose-500 rounded-2xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_40px_rgba(244,63,94,0.4)] text-center animate-bounce-in">
+                    <div className="bg-[#0c1324] border-2 border-rose-500 rounded-2xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_40px_rgba(244,63,94,0.4)] text-center animate-bounce-in">
                         <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto mb-3 text-rose-400">
                             <Baby size={36} className="animate-pulse"/>
                         </div>
@@ -715,11 +715,11 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                             <span className="font-bold text-rose-400 text-sm sm:text-base">{birthEvent.childGender}</span> 아이가 태어났습니다!
                         </p>
                         
-                        <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-5 text-left">
+                        <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 mb-5 text-left">
                             <label className="block text-xs text-slate-400 mb-1.5 font-medium">아이의 이름 정하기</label>
                             <input 
                                 type="text" 
-                                className="w-full bg-slate-900 border border-rose-500/50 rounded-lg p-2.5 text-white text-center font-bold focus:border-rose-400 outline-none transition-colors"
+                                className="w-full bg-[#0c1324] border border-rose-500/50 rounded-lg p-2.5 text-white text-center font-bold focus:border-rose-400 outline-none transition-colors"
                                 value={babyName}
                                 onChange={(e) => setBabyName(e.target.value)}
                                 placeholder={birthEvent.defaultName}
@@ -738,12 +738,12 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
             {isMatchmakingOpen && (
                 <div className="absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
-                    <div className="bg-slate-900 border border-indigo-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-2xl flex flex-col max-h-[85vh]">
+                    <div className="bg-[#0c1324] border border-indigo-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh]">
                         <div className="flex justify-between items-center mb-4 sm:mb-6">
                             <h3 className="text-base sm:text-xl font-bold text-white flex items-center gap-2">
                                 <Sparkles className="text-indigo-400" size={20}/> 동료 인연 주선하기
                             </h3>
-                            <button onClick={() => setIsMatchmakingOpen(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"><X size={20}/></button>
+                            <button onClick={() => setIsMatchmakingOpen(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a] transition-colors"><X size={20}/></button>
                         </div>
                         
                         <p className="text-xs sm:text-sm text-slate-400 mb-4 text-center">연인이 없는 두 명의 동료를 서로에게 소개해줍니다. (이성 매칭 전용)</p>
@@ -752,7 +752,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-xs text-slate-400 font-bold block px-1">후보 1</label>
-                                    <div className="bg-slate-950 rounded-xl border border-slate-800 p-2 space-y-1 max-h-48 overflow-y-auto custom-scrollbar">
+                                    <div className="bg-[#070b16] rounded-xl border border-white/10 p-2 space-y-1 max-h-48 overflow-y-auto custom-scrollbar">
                                         {singles.map(s => {
                                             const isMatchingFlag = matchSlot2 && s.gender === matchSlot2.gender;
                                             const isDisabled = matchSlot2?.id === s.id || isMatchingFlag;
@@ -761,7 +761,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                                     key={`s1-${s.id}`}
                                                     onClick={() => setMatchSlot1(s)}
                                                     disabled={isDisabled}
-                                                    className={`w-full p-2 text-left text-xs rounded-lg border transition-all ${matchSlot1?.id === s.id ? 'bg-indigo-950/60 border-indigo-500 text-indigo-200 font-bold' : 'bg-slate-900 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-850'} ${isDisabled ? 'opacity-25 grayscale cursor-not-allowed' : ''}`}
+                                                    className={`w-full p-2 text-left text-xs rounded-lg border transition-all ${matchSlot1?.id === s.id ? 'bg-indigo-950/60 border-indigo-500 text-indigo-200 font-bold' : 'bg-[#0c1324] border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-850'} ${isDisabled ? 'opacity-25 grayscale cursor-not-allowed' : ''}`}
                                                 >
                                                     {s.name} ({s.gender})
                                                 </button>
@@ -774,7 +774,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-xs text-slate-400 font-bold block px-1">후보 2</label>
-                                    <div className="bg-slate-950 rounded-xl border border-slate-800 p-2 space-y-1 max-h-48 overflow-y-auto custom-scrollbar">
+                                    <div className="bg-[#070b16] rounded-xl border border-white/10 p-2 space-y-1 max-h-48 overflow-y-auto custom-scrollbar">
                                         {singles.map(s => {
                                             const isMatchingFlag = matchSlot1 && s.gender === matchSlot1.gender;
                                             const isDisabled = matchSlot1?.id === s.id || isMatchingFlag;
@@ -783,7 +783,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                                     key={`s2-${s.id}`}
                                                     onClick={() => setMatchSlot2(s)}
                                                     disabled={isDisabled}
-                                                    className={`w-full p-2 text-left text-xs rounded-lg border transition-all ${matchSlot2?.id === s.id ? 'bg-indigo-950/60 border-indigo-500 text-indigo-200 font-bold' : 'bg-slate-900 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-850'} ${isDisabled ? 'opacity-25 grayscale cursor-not-allowed' : ''}`}
+                                                    className={`w-full p-2 text-left text-xs rounded-lg border transition-all ${matchSlot2?.id === s.id ? 'bg-indigo-950/60 border-indigo-500 text-indigo-200 font-bold' : 'bg-[#0c1324] border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-850'} ${isDisabled ? 'opacity-25 grayscale cursor-not-allowed' : ''}`}
                                                 >
                                                     {s.name} ({s.gender})
                                                 </button>
@@ -800,25 +800,25 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                         {matchSlot1 && matchSlot2 ? (
                             <div className="bg-indigo-950/40 border border-indigo-500/40 p-3.5 rounded-2xl flex items-center justify-between mb-4 animate-in zoom-in-95">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center border border-indigo-500/40 mb-1 text-sm">👤</div>
+                                    <div className="w-10 h-10 rounded-full bg-[#16203a] flex items-center justify-center border border-indigo-500/40 mb-1 text-sm">👤</div>
                                     <span className="text-xs font-bold text-white">{matchSlot1.name}</span>
                                     <span className="text-[10px] text-slate-400">{matchSlot1.gender}</span>
                                 </div>
                                 <Heart size={28} className="text-indigo-400 animate-pulse"/>
                                 <div className="flex flex-col items-center">
-                                    <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center border border-indigo-500/40 mb-1 text-sm">👤</div>
+                                    <div className="w-10 h-10 rounded-full bg-[#16203a] flex items-center justify-center border border-indigo-500/40 mb-1 text-sm">👤</div>
                                     <span className="text-xs font-bold text-white">{matchSlot2.name}</span>
                                     <span className="text-[10px] text-slate-400">{matchSlot2.gender}</span>
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center text-slate-500 text-xs mb-4">소개할 서로 다른 성별의 두 동료를 선택하세요.</div>
+                            <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-center text-slate-500 text-xs mb-4">소개할 서로 다른 성별의 두 동료를 선택하세요.</div>
                         )}
 
                         <button 
                             onClick={handleMatchmaking}
                             disabled={!matchSlot1 || !matchSlot2}
-                            className="w-full py-3 sm:py-3.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 text-xs sm:text-sm"
+                            className="w-full py-3 sm:py-3.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 text-xs sm:text-sm"
                         >
                             만남의 자리 마련하기 (1시간 소요)
                         </button>
@@ -826,7 +826,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                 </div>
             )}
 
-            <div className={`bg-slate-900 w-full max-w-4xl max-h-[92vh] h-[92vh] sm:h-[85vh] rounded-2xl sm:rounded-3xl border ${containerBorder} shadow-2xl flex flex-col overflow-hidden relative`}>
+            <div className={`bg-[#0c1324] w-full max-w-4xl max-h-[92vh] h-[92vh] sm:h-[85vh] rounded-2xl sm:rounded-3xl border ${containerBorder} shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative`}>
                 
                 <div className={`p-3.5 sm:p-5 border-b ${bgGradientBorder} ${bgGradientHeader} flex justify-between items-center shrink-0`}>
                     <div className="flex items-center min-w-0">
@@ -852,16 +852,16 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                 <Baby size={13} className="mr-1 text-rose-400"/> <span>임신 중</span>
                             </div>
                         )}
-                        <button onClick={onClose} className="text-slate-400 hover:text-white p-1.5 sm:p-2 rounded-xl hover:bg-slate-800 transition-colors">
+                        <button onClick={onClose} className="text-slate-400 hover:text-white p-1.5 sm:p-2 rounded-xl hover:bg-[#16203a] transition-colors">
                             <X size={20} />
                         </button>
                     </div>
                 </div>
 
                 <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-                    <div className="w-full md:w-80 bg-slate-950/70 border-b md:border-b-0 md:border-r border-slate-800 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 max-h-[35vh] md:max-h-full flex flex-col justify-between">
+                    <div className="w-full md:w-80 bg-[#070b16]/70 border-b md:border-b-0 md:border-r border-white/10 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 max-h-[35vh] md:max-h-full flex flex-col justify-between">
                         <div>
-                            <h3 className="text-xs font-bold text-slate-400 mb-3 flex items-center sticky top-0 bg-slate-950/90 backdrop-blur-sm py-1 z-10">
+                            <h3 className="text-xs font-bold text-slate-400 mb-3 flex items-center sticky top-0 bg-[#070b16]/90 backdrop-blur-sm py-1 z-10">
                                 <Heart size={13} className="mr-1.5 text-rose-400"/> 집안 거주민 ({spouses.length + children.length + otherResidents.length}명)
                             </h3>
                             
@@ -874,9 +874,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                                 <button
                                                     key={spouse.id}
                                                     onClick={() => setSelectedMemberId(spouse.id)}
-                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === spouse.id ? 'bg-rose-955/30 border-rose-500 shadow-md ring-1 ring-rose-500/40' : 'bg-slate-900 border-slate-800 hover:border-rose-500/40'}`}
+                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === spouse.id ? 'bg-rose-955/30 border-rose-500 shadow-md ring-1 ring-rose-500/40' : 'bg-[#0c1324] border-white/10 hover:border-rose-500/40'}`}
                                                 >
-                                                    <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center mr-2.5 border border-slate-700 shrink-0 text-base">
+                                                    <div className="w-9 h-9 rounded-lg bg-[#16203a] flex items-center justify-center mr-2.5 border border-amber-200/15 shrink-0 text-base">
                                                         👤
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -893,16 +893,16 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                 )}
 
                                 {children.length > 0 && (
-                                    <div className="pt-2 border-t border-slate-800/80">
+                                    <div className="pt-2 border-t border-white/10">
                                         <div className="text-[11px] font-bold text-emerald-400 mb-1.5 px-1">자녀</div>
                                         <div className="space-y-1.5">
                                             {children.map(child => (
                                                 <button
                                                     key={child.id}
                                                     onClick={() => setSelectedMemberId(child.id)}
-                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === child.id ? 'bg-emerald-955/30 border-emerald-500 shadow-md ring-1 ring-emerald-500/40' : 'bg-slate-900 border-slate-800 hover:border-emerald-500/40'}`}
+                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === child.id ? 'bg-emerald-955/30 border-emerald-500 shadow-md ring-1 ring-emerald-500/40' : 'bg-[#0c1324] border-white/10 hover:border-emerald-500/40'}`}
                                                 >
-                                                    <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center mr-2.5 border border-slate-700 shrink-0 text-base">
+                                                    <div className="w-9 h-9 rounded-lg bg-[#16203a] flex items-center justify-center mr-2.5 border border-amber-200/15 shrink-0 text-base">
                                                         👶
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -918,16 +918,16 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                 )}
 
                                 {otherResidents.length > 0 && (
-                                    <div className="pt-2 border-t border-slate-800/80">
+                                    <div className="pt-2 border-t border-white/10">
                                         <div className="text-[11px] font-bold text-sky-400 mb-1.5 px-1">동거 동료 (식객)</div>
                                         <div className="space-y-1.5">
                                             {otherResidents.map(guest => (
                                                 <button
                                                     key={guest.id}
                                                     onClick={() => setSelectedMemberId(guest.id)}
-                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === guest.id ? 'bg-sky-955/30 border-sky-500 shadow-md ring-1 ring-sky-500/40' : 'bg-slate-900 border-slate-800 hover:border-sky-500/40'}`}
+                                                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center relative overflow-hidden ${selectedMemberId === guest.id ? 'bg-sky-955/30 border-sky-500 shadow-md ring-1 ring-sky-500/40' : 'bg-[#0c1324] border-white/10 hover:border-sky-500/40'}`}
                                                 >
-                                                    <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center mr-2.5 border border-slate-700 shrink-0 text-base">
+                                                    <div className="w-9 h-9 rounded-lg bg-[#16203a] flex items-center justify-center mr-2.5 border border-amber-200/15 shrink-0 text-base">
                                                         🤝
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -951,7 +951,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                             </div>
                         </div>
                         
-                        <div className="mt-4 pt-3 border-t border-slate-800/80">
+                        <div className="mt-4 pt-3 border-t border-white/10">
                             <button 
                                 onClick={() => { setIsMatchmakingOpen(true); setMatchSlot1(null); setMatchSlot2(null); }}
                                 className="w-full py-2.5 bg-indigo-950/40 hover:bg-indigo-900/50 border border-indigo-700/50 text-indigo-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95"
@@ -961,14 +961,14 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                         </div>
                     </div>
 
-                    <div className="flex-1 bg-slate-900 p-4 sm:p-8 flex flex-col items-center justify-center relative overflow-y-auto custom-scrollbar">
+                    <div className="flex-1 bg-[#0c1324] p-4 sm:p-8 flex flex-col items-center justify-center relative overflow-y-auto custom-scrollbar">
                         {selectedMember ? (
                             <div className="w-full max-w-sm space-y-5 sm:space-y-6 z-10 animate-in fade-in py-4">
                                 <div className="text-center relative">
-                                    <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-800 border-2 mx-auto mb-3 flex items-center justify-center shadow-xl relative ${isSelectedChild ? 'border-emerald-500/60' : selectedMember.pregnancy?.isPregnant ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.4)]' : isSpouse ? 'border-rose-500/40' : 'border-sky-500/40'}`}>
+                                    <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#16203a] border-2 mx-auto mb-3 flex items-center justify-center shadow-xl relative ${isSelectedChild ? 'border-emerald-500/60' : selectedMember.pregnancy?.isPregnant ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.4)]' : isSpouse ? 'border-rose-500/40' : 'border-sky-500/40'}`}>
                                         {isSelectedChild ? <Smile size={36} className="text-emerald-400"/> : isSpouse ? <Heart size={36} className="text-rose-400 fill-rose-500/20"/> : <Sparkles size={36} className="text-sky-400"/>}
                                         {selectedMember.pregnancy?.isPregnant && (
-                                            <div className="absolute -bottom-1.5 -right-1.5 bg-slate-900 border-2 border-rose-500 rounded-full p-1.5 shadow-md" title={`출산 예정일: ${selectedMember.pregnancy.dueDate}`}>
+                                            <div className="absolute -bottom-1.5 -right-1.5 bg-[#0c1324] border-2 border-rose-500 rounded-full p-1.5 shadow-md" title={`출산 예정일: ${selectedMember.pregnancy.dueDate}`}>
                                                 <Baby size={16} className="text-rose-400"/>
                                             </div>
                                         )}
@@ -995,7 +995,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                             onClick={() => setIsChildCareOpen(true)}
                                             className="w-full py-3.5 bg-emerald-955/40 hover:bg-emerald-900/50 border border-emerald-500/40 hover:border-emerald-500 rounded-xl flex items-center justify-center group transition-all active:scale-95 shadow-sm"
                                         >
-                                            <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                            <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                 <Baby size={18} className="text-emerald-400"/>
                                             </div>
                                             <div className="text-left">
@@ -1007,9 +1007,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                         <>
                                             <button 
                                                 onClick={() => handleInteraction('talk')}
-                                                className="w-full py-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl flex items-center justify-center group transition-all active:scale-95"
+                                                className="w-full py-3 bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 hover:border-amber-200/15 rounded-xl flex items-center justify-center group transition-all active:scale-95"
                                             >
-                                                <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                                <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                     <MessageCircle size={18} className="text-sky-400"/>
                                                 </div>
                                                 <div className="text-left">
@@ -1020,9 +1020,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
                                             <button 
                                                 onClick={() => handleInteraction('date')}
-                                                className="w-full py-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
+                                                className="w-full py-3 bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 hover:border-amber-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
                                             >
-                                                <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                                <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                     <Coffee size={18} className="text-amber-400"/>
                                                 </div>
                                                 <div className="text-left">
@@ -1050,9 +1050,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                         <>
                                             <button 
                                                 onClick={() => handleInteraction('party')}
-                                                className="w-full py-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
+                                                className="w-full py-3 bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 hover:border-sky-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
                                             >
-                                                <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                                <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                     <Coffee size={18} className="text-sky-400"/>
                                                 </div>
                                                 <div className="text-left">
@@ -1063,9 +1063,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
                                             <button 
                                                 onClick={() => handleInteraction('strategy')}
-                                                className="w-full py-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
+                                                className="w-full py-3 bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 hover:border-indigo-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
                                             >
-                                                <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                                <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                     <MessageCircle size={18} className="text-indigo-400"/>
                                                 </div>
                                                 <div className="text-left">
@@ -1076,9 +1076,9 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
                                             <button 
                                                 onClick={() => handleInteraction('chore')}
-                                                className="w-full py-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
+                                                className="w-full py-3 bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 hover:border-emerald-500/40 rounded-xl flex items-center justify-center group transition-all active:scale-95"
                                             >
-                                                <div className="p-2 bg-slate-900 rounded-lg mr-3 group-hover:scale-105 transition-transform border border-slate-800">
+                                                <div className="p-2 bg-[#0c1324] rounded-lg mr-3 group-hover:scale-105 transition-transform border border-white/10">
                                                     <Sparkles size={18} className="text-emerald-400"/>
                                                 </div>
                                                 <div className="text-left">
@@ -1100,8 +1100,8 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                     <p className="text-xs text-rose-300/75 mt-1">사랑하는 가족과 머무르는 우리 영지의 최고 중심지입니다.</p>
                                 </div>
 
-                                <div className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-4 space-y-4 shadow-xl">
-                                    <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                                <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl p-4 space-y-4 shadow-xl">
+                                    <div className="flex justify-between items-center pb-2 border-b border-white/10">
                                         <div>
                                             <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">현재 등급</span>
                                             <h4 className="text-sm font-bold text-slate-200">{myHomeData.name} (Lv.{myHomeData.level})</h4>
@@ -1116,7 +1116,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                         <div className="space-y-3">
                                             <div className="text-xs text-slate-300">
                                                 <span className="font-semibold text-rose-300">▶ 다음 단계로 증축 시 보너스:</span>
-                                                <div className="grid grid-cols-2 gap-2 mt-1 bg-slate-900/60 p-2 rounded-lg border border-slate-800 text-[11px]">
+                                                <div className="grid grid-cols-2 gap-2 mt-1 bg-[#0c1324]/60 p-2 rounded-lg border border-white/10 text-[11px]">
                                                     <div>등급: <span className="text-slate-100 font-bold">Lv.{myHomeData.level + 1}</span></div>
                                                     <div>수용력: <span className="text-amber-300 font-bold">+{myHomeData.level + 1 >= 3 && myHomeData.type === 'my_home' ? 6 : 2}명</span></div>
                                                     {myHomeData.level + 1 >= 3 && myHomeData.type === 'my_home' && (
@@ -1128,26 +1128,26 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                             <div className="space-y-1.5">
                                                 <span className="text-[10px] text-slate-400 uppercase font-bold">필요 자원</span>
                                                 <div className="grid grid-cols-2 gap-2">
-                                                    <div className="flex justify-between text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                                                    <div className="flex justify-between text-xs bg-[#0c1324] px-2.5 py-1.5 rounded-lg border border-white/10">
                                                         <span className="text-slate-400">금화:</span>
                                                         <span className={character.money >= (10000 * myHomeData.level) ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
                                                             {(10000 * myHomeData.level).toLocaleString()}G
                                                         </span>
                                                     </div>
-                                                    <div className="flex justify-between text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                                                    <div className="flex justify-between text-xs bg-[#0c1324] px-2.5 py-1.5 rounded-lg border border-white/10">
                                                         <span className="text-slate-400">목재:</span>
                                                         <span className={(character.base?.resources?.wood || 0) >= (200 * myHomeData.level) ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
                                                             {200 * myHomeData.level}개
                                                         </span>
                                                     </div>
-                                                    <div className="flex justify-between text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                                                    <div className="flex justify-between text-xs bg-[#0c1324] px-2.5 py-1.5 rounded-lg border border-white/10">
                                                         <span className="text-slate-400">석재:</span>
                                                         <span className={(character.base?.resources?.stone || 0) >= (200 * myHomeData.level) ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
                                                             {200 * myHomeData.level}개
                                                         </span>
                                                     </div>
                                                     {myHomeData.level >= 3 && (
-                                                        <div className="flex justify-between text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                                                        <div className="flex justify-between text-xs bg-[#0c1324] px-2.5 py-1.5 rounded-lg border border-white/10">
                                                             <span className="text-slate-400">마정석:</span>
                                                             <span className={((character.base?.resources as any)?.manaCrystal || 0) >= (100 * (myHomeData.level - 2)) ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
                                                                 {100 * (myHomeData.level - 2)}개
@@ -1172,7 +1172,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                     )}
                                 </div>
 
-                                <div className="p-3 bg-slate-950/40 border border-slate-800/60 rounded-xl text-[11px] text-slate-400 space-y-1">
+                                <div className="p-3 bg-[#070b16]/40 border border-white/10 rounded-xl text-[11px] text-slate-400 space-y-1">
                                     <p className="font-bold text-slate-300">💡 나의 집 특징</p>
                                     <p>• 나의 집은 주택 신축으로 개수를 늘릴 수 없으며, 오직 증축으로만 업그레이드됩니다.</p>
                                     <p>• 초기 4인 거주가 보장되며, <strong>Lv.3 이상 증축 시 '초호화 대저택'</strong>으로 승격되어 거주 가족들의 충성도와 호감도가 더욱 대폭 늘어납니다.</p>

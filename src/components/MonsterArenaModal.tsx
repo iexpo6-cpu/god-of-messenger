@@ -192,10 +192,10 @@ export const MonsterArenaModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-slate-950 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-red-500/30 shadow-2xl flex flex-col overflow-hidden text-slate-100">
+      <div className="bg-[#070b16] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-red-500/30 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100">
         
         {/* 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/80 flex justify-between items-center shrink-0">
+        <div className="p-4 sm:p-5 border-b border-white/10 bg-[#0c1324]/80 flex justify-between items-center shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2.5 sm:p-3 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400">
               <Swords className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -206,7 +206,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                 <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-red-950/80 text-red-400 border border-red-700/50 font-bold">
                   Lv.{facilityLevel}
                 </span>
-                <span className={`text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-bold border ${remainingCount <= 0 ? 'bg-red-950 text-red-400 border-red-800' : 'bg-slate-800 text-amber-300 border-slate-700'}`}>
+                <span className={`text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-bold border ${remainingCount <= 0 ? 'bg-red-950 text-red-400 border-red-800' : 'bg-[#16203a] text-amber-300 border-amber-200/15'}`}>
                   일일 수련 횟수: {todayCount} / {dailyLimit}회 (남은 횟수: {remainingCount}회)
                 </span>
               </div>
@@ -228,7 +228,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
             >
               <X size={20} />
             </button>
@@ -280,9 +280,9 @@ export const MonsterArenaModal: React.FC<Props> = ({
           )}
 
           {/* 전담 지도 사육사 정보 배너 (해당 시설에 직접 배치된 사육사만 표시) */}
-          <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#0c1324]/90 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl overflow-hidden shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-xl overflow-hidden shrink-0">
                 <UserCheck className={instructorBreeder ? "text-red-400" : "text-slate-600"} size={24} />
               </div>
               <div>
@@ -305,7 +305,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
           </div>
 
           {availableMonsters.length === 0 ? (
-            <div className="p-12 text-center text-slate-500 text-xs rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+            <div className="p-12 text-center text-slate-500 text-xs rounded-2xl bg-[#0c1324] border border-white/10 space-y-2">
               <Dog className="w-10 h-10 mx-auto text-slate-600 mb-1" />
               <p className="font-bold text-sm text-slate-400">사육소에 수련할 수 있는 성장한 몬스터가 없습니다.</p>
               <p>몬스터 사육소에서 알을 부화시키거나 야생 몬스터를 포획해 보세요.</p>
@@ -317,7 +317,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* 몬스터 A (청코너) */}
-                <div className="p-4 rounded-2xl bg-slate-900/70 border border-blue-500/40 space-y-3">
+                <div className="p-4 rounded-2xl bg-[#0c1324]/70 border border-blue-500/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
                       <Shield size={14} />
@@ -331,7 +331,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   {monsterA ? (
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl overflow-hidden shrink-0">
                           {monsterA.visualUrl ? <img src={monsterA.visualUrl} alt="" className="w-full h-full object-cover" /> : '🐾'}
                         </div>
                         <div>
@@ -339,7 +339,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                           <div className="text-xs text-slate-400">Lv.{monsterA.level || 1} · 랭크 {monsterA.rank || 'C'} · 포만감 {monsterA.hunger || 0}%</div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#070b16] p-2.5 rounded-xl border border-white/10">
                         <div>근력: <span className="font-bold text-red-400">{monsterA.stats?.str || 10}</span></div>
                         <div>방어: <span className="font-bold text-blue-400">{monsterA.stats?.def || 10}</span></div>
                         <div>체력: <span className="font-bold text-emerald-400">{monsterA.stats?.maxHp || 100}</span></div>
@@ -353,7 +353,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   <select
                     value={selectedMonsterAId || monsterA?.id || ''}
                     onChange={(e) => setSelectedMonsterAId(e.target.value)}
-                    className="w-full text-xs p-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+                    className="w-full text-xs p-2 rounded-xl bg-[#070b16] border border-amber-200/15 text-slate-200"
                   >
                     {availableMonsters.map(m => (
                       <option key={m.id} value={m.id}>
@@ -364,7 +364,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                 </div>
 
                 {/* 몬스터 B (홍코너 또는 환영 훈련마수) */}
-                <div className="p-4 rounded-2xl bg-slate-900/70 border border-red-500/40 space-y-3">
+                <div className="p-4 rounded-2xl bg-[#0c1324]/70 border border-red-500/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-red-400 flex items-center gap-1.5">
                       <Swords size={14} />
@@ -378,7 +378,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   {monsterB ? (
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl overflow-hidden shrink-0">
                           {monsterB.visualUrl ? <img src={monsterB.visualUrl} alt="" className="w-full h-full object-cover" /> : '🐺'}
                         </div>
                         <div>
@@ -386,7 +386,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                           <div className="text-xs text-slate-400">Lv.{monsterB.level || 1} · 랭크 {monsterB.rank || 'C'} · 포만감 {monsterB.hunger || 0}%</div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#070b16] p-2.5 rounded-xl border border-white/10">
                         <div>근력: <span className="font-bold text-red-400">{monsterB.stats?.str || 10}</span></div>
                         <div>방어: <span className="font-bold text-blue-400">{monsterB.stats?.def || 10}</span></div>
                         <div>체력: <span className="font-bold text-emerald-400">{monsterB.stats?.maxHp || 100}</span></div>
@@ -395,7 +395,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   ) : (
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl text-slate-500">
+                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl text-slate-500">
                           👻
                         </div>
                         <div>
@@ -410,7 +410,7 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   <select
                     value={selectedMonsterBId || (monsterB?.id || '')}
                     onChange={(e) => setSelectedMonsterBId(e.target.value)}
-                    className="w-full text-xs p-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+                    className="w-full text-xs p-2 rounded-xl bg-[#070b16] border border-amber-200/15 text-slate-200"
                   >
                     <option value="">-- 투기장 환영 마수 (1인 모의전) --</option>
                     {availableMonsters.filter(m => m.id !== monsterA?.id).map(m => (
@@ -431,9 +431,9 @@ export const MonsterArenaModal: React.FC<Props> = ({
                   disabled={!monsterA || !instructorBreeder || remainingCount <= 0}
                   className={`w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base shadow-xl transition-all flex items-center justify-center gap-2 active:scale-98 ${
                     !instructorBreeder
-                      ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                      ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                       : remainingCount <= 0
-                      ? 'bg-slate-800 text-red-400 border border-red-900 cursor-not-allowed'
+                      ? 'bg-[#16203a] text-red-400 border border-red-900 cursor-not-allowed'
                       : 'bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white shadow-red-950/50 cursor-pointer'
                   }`}
                 >
@@ -454,12 +454,12 @@ export const MonsterArenaModal: React.FC<Props> = ({
         </div>
 
         {/* 하단 푸터 */}
-        <div className="p-4 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+        <div className="p-4 bg-[#0c1324] border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
           <span>※ 투기장 시설 레벨과 시설 개수에 비례하여 일일 수련 횟수가 증가합니다. 이 시설에는 사육사만 배치 가능하며, 직접 배치된 사육사만 지도를 수행합니다. (1회당 포만감 -10% 소모)</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto"
+            className="px-4 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto"
           >
             닫기
           </button>

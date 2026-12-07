@@ -68,7 +68,7 @@ export const CombatAlliesGrid = memo(({
     return (
         <div 
             data-combat-area="allies" 
-            className="order-2 md:order-1 flex flex-col gap-1 pb-1 px-1 md:px-2 shrink-0 relative z-10 w-full md:w-[370px] lg:w-[430px] overflow-y-auto max-h-[38vh] md:max-h-none no-scrollbar bg-slate-950/40 p-1 md:p-1.5 rounded-lg border border-white/5 shadow-2xl self-center md:self-stretch justify-center"
+            className="order-2 md:order-1 flex flex-col gap-1 pb-1 px-1 md:px-2 shrink-0 relative z-10 w-full md:w-[370px] lg:w-[430px] overflow-y-auto max-h-[38vh] md:max-h-none no-scrollbar bg-[#070b16]/40 p-1 md:p-1.5 rounded-lg border border-white/5 shadow-2xl self-center md:self-stretch justify-center"
         >
             <div className="grid grid-cols-3 gap-1 md:gap-1.5 w-full">
                 {[0, 1, 2].map(row => (
@@ -133,7 +133,7 @@ export const CombatAlliesGrid = memo(({
                                             />
                                         </div>
                                     ) : (
-                                        <div className="w-full h-full min-h-[76px] sm:min-h-[84px] md:min-h-[94px] border border-slate-800/25 border-dashed rounded-lg md:rounded-xl flex items-center justify-center bg-slate-900/10">
+                                        <div className="w-full h-full min-h-[76px] sm:min-h-[84px] md:min-h-[94px] border border-white/10 border-dashed rounded-lg md:rounded-xl flex items-center justify-center bg-[#0c1324]/10">
                                             <span className="text-[6.5px] md:text-[8px] text-slate-700 font-bold opacity-30 uppercase font-mono">{row === 0 ? 'F' : row === 1 ? 'M' : 'B'}{col+1}</span>
                                         </div>
                                     )}

@@ -32,9 +32,9 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 xs:p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-slate-950 border-2 border-indigo-500/40 rounded-3xl shadow-[0_0_50px_rgba(30,27,75,0.7)] flex flex-col overflow-hidden text-slate-100">
+            <div className="w-full max-w-md bg-[#070b16] border-2 border-indigo-500/40 rounded-3xl shadow-[0_0_50px_rgba(30,27,75,0.7)] flex flex-col overflow-hidden text-slate-100">
                 {/* 상단 헤더 */}
-                <div className="relative p-5 bg-gradient-to-r from-slate-900 via-indigo-950/80 to-slate-900 border-b border-indigo-500/30 flex items-center justify-between">
+                <div className="relative p-5 bg-gradient-to-r from-[#0c1324] via-indigo-950/80 to-[#0c1324] border-b border-indigo-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-indigo-900/60 border border-indigo-400/50 flex items-center justify-center text-indigo-300 shadow-inner">
                             <Moon size={22} className="animate-pulse" />
@@ -50,7 +50,7 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+                        className="w-8 h-8 rounded-full bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
                         aria-label="닫기"
                     >
                         <X size={18} />
@@ -60,23 +60,23 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
                 {/* 본문 안내 */}
                 <div className="p-5 space-y-4 text-xs sm:text-sm">
                     {/* 시간 현황 카드 */}
-                    <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                    <div className="p-3.5 rounded-2xl bg-[#0c1324]/80 border border-white/10 flex items-center justify-between">
                         <div className="flex items-center gap-2 text-slate-300 font-semibold">
                             <Clock size={16} className="text-amber-400" />
                             <span>현재 시각</span>
                         </div>
-                        <span className="font-mono font-black text-amber-300 text-sm bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+                        <span className="font-mono font-black text-amber-300 text-sm bg-[#070b16] px-2.5 py-1 rounded-lg border border-white/10">
                             {currentTime || '22:00'}
                         </span>
                     </div>
 
                     {/* 영업 시간 비교 배너 */}
-                    <div className="p-3.5 rounded-2xl bg-slate-900/50 border border-slate-850 space-y-2">
+                    <div className="p-3.5 rounded-2xl bg-[#0c1324]/50 border border-slate-850 space-y-2">
                         <div className="flex items-center justify-between text-[11px] sm:text-xs">
                             <span className="text-slate-400 font-medium">주간 정규 영업 시간</span>
                             <span className="font-bold text-emerald-400">08:00 ~ 20:00 (정상 영업)</span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] sm:text-xs pt-1.5 border-t border-slate-800/80">
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs pt-1.5 border-t border-white/10">
                             <span className="text-slate-400 font-medium">심야 폐쇄 시간대</span>
                             <span className="font-bold text-rose-400">22:00 ~ 04:00 (시설 마감)</span>
                         </div>
@@ -92,7 +92,7 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
 
                     {/* 심야 암시장 추천 배너 */}
                     {state.isNightPrime && (
-                        <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-950/60 via-slate-900 to-red-950/40 border border-purple-500/40 space-y-2">
+                        <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-950/60 via-[#0c1324] to-red-950/40 border border-purple-500/40 space-y-2">
                             <div className="flex items-center gap-2">
                                 <Sparkles size={16} className="text-amber-300 animate-spin" />
                                 <span className="font-black text-white text-xs sm:text-sm">
@@ -107,7 +107,7 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
                 </div>
 
                 {/* 하단 버튼 그룹 */}
-                <div className="p-4 bg-slate-900/90 border-t border-slate-800/80 flex flex-col sm:flex-row gap-2">
+                <div className="p-4 bg-[#0c1324]/90 border-t border-white/10 flex flex-col sm:flex-row gap-2">
                     {state.isNightPrime && onGoToBackAlley && (
                         <button
                             onClick={() => {
@@ -122,7 +122,7 @@ export const FacilityClosedModal: React.FC<FacilityClosedModalProps> = ({
                     )}
                     <button
                         onClick={onClose}
-                        className="py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs sm:text-sm transition-colors"
+                        className="py-3 px-5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs sm:text-sm transition-colors"
                     >
                         확인
                     </button>

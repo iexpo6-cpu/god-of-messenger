@@ -466,14 +466,14 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
         <>
             {/* Top-Left Farm Quick Controls Bar */}
             <div className="absolute top-16 left-2 right-2 z-20 flex flex-wrap items-center gap-1.5 pointer-events-none">
-                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-950/95 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 shadow-xl">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-[#070b16]/95 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 shadow-xl">
                     {allFarms.length > 1 && (
                         <div className="flex items-center gap-1 mr-1">
                             <button
                                 type="button"
                                 disabled={currentFarmIdx <= 0}
                                 onClick={() => onSwitchFarmInstance(allFarms[currentFarmIdx - 1].id)}
-                                className="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-white"
+                                className="p-1 rounded bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 text-white"
                             >
                                 <ChevronLeft size={13} />
                             </button>
@@ -484,7 +484,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                 type="button"
                                 disabled={currentFarmIdx >= allFarms.length - 1}
                                 onClick={() => onSwitchFarmInstance(allFarms[currentFarmIdx + 1].id)}
-                                className="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-white"
+                                className="p-1 rounded bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 text-white"
                             >
                                 <ChevronRight size={13} />
                             </button>
@@ -495,7 +495,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                         type="button"
                         disabled={isHarvestedToday || isLateNight}
                         onClick={handleResourceHarvest}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-white text-[11px] font-black flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-[11px] font-black flex items-center gap-1"
                         title={`식량 +${foodYield}, 목재 +${totalYield * 2}, 약초 +${herbYield}`}
                     >
                         <Leaf size={12} />
@@ -507,7 +507,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                             type="button"
                             disabled={isLateNight}
                             onClick={handleHarvestAll}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 text-slate-950 text-[11px] font-black flex items-center gap-1 animate-pulse"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-[#16203a] text-slate-950 text-[11px] font-black flex items-center gap-1 animate-pulse"
                         >
                             <Sparkles size={12} /> 작물 일괄 수확 ({readyCountHere})
                         </button>
@@ -517,7 +517,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                         <button
                             type="button"
                             onClick={() => setShowAutoPlant(v => !v)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-[11px] font-black flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-[11px] font-black flex items-center gap-1"
                         >
                             <ShoppingCart size={12} /> 자동재배 {autoPlantCropId ? 'ON' : '설정'}
                         </button>
@@ -541,7 +541,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
 
             {/* Auto-Plant Dropdown */}
             {showAutoPlant && assignees.length > 0 && (
-                <div className="absolute top-28 left-2 z-30 w-80 bg-slate-950 border border-amber-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
+                <div className="absolute top-28 left-2 z-30 w-80 bg-[#070b16] border border-amber-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-amber-300">🌾 담당 농부 자동 재배 지시</span>
                         <button type="button" onClick={() => setShowAutoPlant(false)} className="text-slate-400 hover:text-white">
@@ -557,7 +557,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                 className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
                                     autoPlantCropId === crop.id
                                         ? 'bg-amber-600 border-amber-400 text-white'
-                                        : 'bg-slate-900 border-slate-700 text-slate-300'
+                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                                 }`}
                             >
                                 {crop.name} ({crop.seedPrice}G)
@@ -578,7 +578,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
 
             {/* Selected Plot Action Card (Bottom) */}
             {selectedPlot !== null && selectedPlotObj && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-slate-950 border border-emerald-500/60 rounded-2xl p-4 shadow-2xl space-y-3">
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-[#070b16] border border-emerald-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                     <div className="flex items-start justify-between">
                         <div>
                             <div className="text-sm font-black text-emerald-200 flex items-center gap-2">
@@ -634,11 +634,11 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                         type="button"
                                         disabled={selectedPlotObj.isWatered}
                                         onClick={() => handleWater(selectedPlot)}
-                                        className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-1.5"
+                                        className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-1.5"
                                     >
                                         <Droplets size={15} /> {selectedPlotObj.isWatered ? '물 공급 완료' : '물 주기 (+5%)'}
                                     </button>
-                                    <span className="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 text-xs font-bold flex items-center gap-1">
+                                    <span className="px-3 py-2.5 rounded-xl bg-[#0c1324] border border-white/10 text-slate-400 text-xs font-bold flex items-center gap-1">
                                         <Clock size={14} /> 성장 대기
                                     </span>
                                 </>
@@ -649,7 +649,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                     type="button"
                                     disabled={isLateNight}
                                     onClick={() => handleHarvest(selectedPlot)}
-                                    className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
+                                    className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-[#16203a] disabled:text-slate-500 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
                                 >
                                     <CheckCircle2 size={15} /> {isLateNight ? '심야 시간 수확 불가' : '작물 수확하기'}
                                 </button>
@@ -666,7 +666,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                         type="button"
                                         disabled={locked || !affordable}
                                         onClick={() => handlePlant(selectedPlot, crop.id)}
-                                        className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500 disabled:opacity-40 flex items-center justify-between text-left"
+                                        className="w-full p-2.5 rounded-xl bg-[#0c1324] border border-white/10 hover:border-emerald-500 disabled:opacity-40 flex items-center justify-between text-left"
                                     >
                                         <div>
                                             <div className="text-xs font-black text-white flex items-center gap-1.5">
@@ -692,8 +692,8 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
             {/* Farmer Mastery Modal */}
             {isMasteryManagerOpen && (
                 <div className="absolute inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
-                    <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden flex flex-col max-h-[80vh]">
-                        <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-2xl overflow-hidden flex flex-col max-h-[80vh]">
+                        <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                             <span className="text-sm font-black text-white flex items-center gap-2">
                                 <Award size={16} className="text-amber-400" /> 농부 숙련도 관리
                             </span>
@@ -714,7 +714,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                     const str = calculateFinalStats(farmer).finalStats.str || 0;
                                     const canProm = Boolean(nextCfg && mastery.level >= nextCfg.rankLevel && str >= (nextCfg.reqStr || 0));
                                     return (
-                                        <div key={farmer.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                                        <div key={farmer.id} className="p-3 rounded-xl bg-[#070b16] border border-white/10 space-y-2">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <span className="text-xs font-black text-white">{farmer.name}</span>{' '}
@@ -747,7 +747,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
                                                                 nextChar.inactiveCompanions = nextChar.inactiveCompanions.map(applyProm);
                                                             onUpdateCharacter(nextChar, `[농부 승급] ${farmer.name}이(가) ${nextCfg.label}(으)로 승급했습니다!`);
                                                         }}
-                                                        className="px-2 py-1 rounded bg-amber-600 disabled:bg-slate-800 text-white font-bold flex items-center gap-1"
+                                                        className="px-2 py-1 rounded bg-amber-600 disabled:bg-[#16203a] text-white font-bold flex items-center gap-1"
                                                     >
                                                         <ArrowUpCircle size={12} /> 승급
                                                     </button>

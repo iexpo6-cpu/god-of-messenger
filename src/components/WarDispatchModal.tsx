@@ -270,7 +270,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-300">
             {resultData && <ActionResultModal data={resultData} onClose={handleResultClose} />}
 
-            <div className="bg-slate-950 border border-red-500 w-full max-w-4xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#070b16] border border-red-500 w-full max-w-4xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 <div className="p-6 border-b border-red-900/30 bg-red-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <Flame size={32} className="text-red-500 mr-4 animate-pulse" />
@@ -279,14 +279,14 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                             <p className="text-xs text-red-400 font-bold uppercase tracking-widest">전쟁 병력 파견 관리</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
-                <div className="flex border-b border-slate-800 bg-slate-900 shrink-0">
-                    <button onClick={() => setActiveTab('new')} className={`flex-1 py-4 text-sm font-bold flex items-center justify-center transition-all ${activeTab === 'new' ? 'text-red-400 border-b-2 border-red-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}>
+                <div className="flex border-b border-white/10 bg-[#0c1324] shrink-0">
+                    <button onClick={() => setActiveTab('new')} className={`flex-1 py-4 text-sm font-bold flex items-center justify-center transition-all ${activeTab === 'new' ? 'text-red-400 border-b-2 border-red-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}>
                         <Sword size={18} className="mr-2"/> 신규 침공 파견
                     </button>
-                    <button onClick={() => setActiveTab('status')} className={`flex-1 py-4 text-sm font-bold flex items-center justify-center transition-all ${activeTab === 'status' ? 'text-red-400 border-b-2 border-red-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}>
+                    <button onClick={() => setActiveTab('status')} className={`flex-1 py-4 text-sm font-bold flex items-center justify-center transition-all ${activeTab === 'status' ? 'text-red-400 border-b-2 border-red-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}>
                         <Clock size={18} className="mr-2"/> 파견 및 보고 ({activeWarMissions.length})
                     </button>
                 </div>
@@ -294,7 +294,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                 <div className="flex-1 overflow-hidden">
                     {activeTab === 'new' ? (
                         <div className="flex flex-col md:flex-row h-full">
-                            <div className="w-full md:w-80 border-r border-slate-800 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-900/50">
+                            <div className="w-full md:w-80 border-r border-white/10 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#0c1324]/50">
                                 <div className="flex justify-between items-center mb-4">
                                     <h3 className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2"><Users size={14}/> 대원 선택</h3>
                                     <span className="text-[10px] text-red-500 font-bold">{selectedMemberIds.length}/10</span>
@@ -307,7 +307,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                                 if (selectedMemberIds.includes(m.id)) setSelectedMemberIds(prev => prev.filter(id => id !== m.id));
                                                 else if (selectedMemberIds.length < 10) setSelectedMemberIds(prev => [...prev, m.id]);
                                             }}
-                                            className={`w-full p-3 rounded-2xl border text-left transition-all ${selectedMemberIds.includes(m.id) ? 'bg-red-900/30 border-red-500' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}
+                                            className={`w-full p-3 rounded-2xl border text-left transition-all ${selectedMemberIds.includes(m.id) ? 'bg-red-900/30 border-red-500' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div className="font-bold text-sm text-slate-200">{m.name}</div>
                                             <div className="text-[9px] text-slate-500 uppercase">{m.mercenaryRank || m.militaryRank} Rank • Lv.{m.level}</div>
@@ -321,14 +321,14 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                     )}
                                 </div>
                             </div>
-                            <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-slate-900/80 flex flex-col items-center justify-center">
+                            <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-[#0c1324]/80 flex flex-col items-center justify-center">
                                 <div className="max-w-md w-full space-y-8">
-                                    <div className="bg-slate-950 p-6 rounded-3xl border border-red-900/30 space-y-6">
+                                    <div className="bg-[#070b16] p-6 rounded-3xl border border-red-900/30 space-y-6">
                                         <h4 className="text-sm font-bold text-red-400 uppercase tracking-widest flex items-center gap-2">
                                             <Target size={18} /> 침공 목표 도시
                                         </h4>
                                         <select 
-                                            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-4 text-white text-lg font-bold outline-none focus:border-red-500 transition-all"
+                                            className="w-full bg-[#0c1324] border border-white/10 rounded-xl p-4 text-white text-lg font-bold outline-none focus:border-red-500 transition-all"
                                             value={selectedCity}
                                             onChange={e => setSelectedCity(e.target.value)}
                                         >
@@ -337,11 +337,11 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                         </select>
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center">
+                                        <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 text-center">
                                             <span className="text-[10px] text-slate-500 uppercase block mb-1">Success Rate</span>
                                             <div className={`text-2xl font-mono font-bold ${currentRate >= 80 ? 'text-green-400' : currentRate >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>{currentRate}%</div>
                                         </div>
-                                        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center">
+                                        <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 text-center">
                                             <span className="text-[10px] text-slate-500 uppercase block mb-1">Time</span>
                                             <div className="text-2xl font-mono font-bold text-blue-400">30 Days</div>
                                         </div>
@@ -349,7 +349,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                     <button
                                         onClick={handleDispatch}
                                         disabled={selectedMemberIds.length === 0 || !selectedCity || isProcessing}
-                                        className="w-full py-5 bg-red-800 hover:bg-red-700 disabled:bg-slate-800 text-white font-bold rounded-2xl shadow-xl flex items-center justify-center gap-3 transition-all"
+                                        className="w-full py-5 bg-red-800 hover:bg-red-700 disabled:bg-[#16203a] text-white font-bold rounded-2xl shadow-xl flex items-center justify-center gap-3 transition-all"
                                     >
                                         {isProcessing ? <Loader2 className="animate-spin" /> : <Send size={20}/>}
                                         침공 부대 파견
@@ -368,10 +368,10 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                     const participantList = (meta.participants || []).map((id: string) => allPossibleComps.find(c => c.id === id)?.name).filter(Boolean);
 
                                     return (
-                                        <div key={mission.id} className={`p-5 rounded-2xl border-2 transition-all ${isDone ? 'border-amber-500 bg-amber-950/20 shadow-lg' : 'border-slate-800 bg-slate-950'}`}>
+                                        <div key={mission.id} className={`p-5 rounded-2xl border-2 transition-all ${isDone ? 'border-amber-500 bg-amber-950/20 shadow-lg' : 'border-white/10 bg-[#070b16]'}`}>
                                             <div className="flex justify-between items-start mb-4">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+                                                    <div className="w-10 h-10 rounded-full bg-[#0c1324] border border-amber-200/15 flex items-center justify-center shrink-0">
                                                         <Users size={20} className="text-red-500"/>
                                                     </div>
                                                     <div className="min-w-0">
@@ -399,7 +399,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                                     <div className="text-[9px] text-slate-600 font-bold uppercase mb-1">Participants</div>
                                                     <div className="flex flex-wrap gap-1">
                                                         {participantList.map((name: string, i: number) => (
-                                                            <span key={i} className="text-[9px] bg-slate-900 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800">{name}</span>
+                                                            <span key={i} className="text-[9px] bg-[#0c1324] text-slate-400 px-1.5 py-0.5 rounded border border-white/10">{name}</span>
                                                         ))}
                                                     </div>
                                                 </div>
@@ -408,7 +408,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                                             <button 
                                                 onClick={() => handleCompleteInvasion(mission)} 
                                                 disabled={!isDone || isProcessing}
-                                                className={`w-full py-3 rounded-xl font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                                                className={`w-full py-3 rounded-xl font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                                             >
                                                 {isProcessing ? <Loader2 size={16} className="animate-spin" /> : '작전 보고 수령'}
                                             </button>

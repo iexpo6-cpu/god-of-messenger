@@ -277,9 +277,9 @@ const RandomEncounterModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+            <div className="w-full max-w-lg bg-[#0c1324] border border-amber-200/15 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
                 {/* 헤더 */}
-                <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 border-b border-slate-800 flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950 via-[#0c1324] to-purple-950 border-b border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 bg-indigo-500/20 border border-indigo-500/40 rounded-xl text-indigo-400 shrink-0">
                             <Sparkles size={22} />
@@ -291,7 +291,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-lg transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-white bg-[#16203a]/80 hover:bg-slate-700 rounded-lg transition-colors"
                     >
                         <X size={18} />
                     </button>
@@ -300,8 +300,8 @@ const RandomEncounterModal: React.FC<Props> = ({
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 sm:space-y-5 flex-1">
                     {/* 프로필 카드 */}
-                    <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 flex items-center gap-4">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-indigo-500 overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center">
+                    <div className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3.5 sm:p-4 flex items-center gap-4">
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-indigo-500 overflow-hidden bg-[#16203a] shrink-0 flex items-center justify-center">
                             <span className="text-2xl sm:text-3xl">👤</span>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -331,7 +331,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                     </div>
 
                     {/* 대화 및 로그 창 */}
-                    <div className="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[90px] whitespace-pre-line flex flex-col justify-center">
+                    <div className="bg-[#070b16]/90 border border-white/10 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[90px] whitespace-pre-line flex flex-col justify-center">
                         {logText}
                     </div>
 
@@ -351,7 +351,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                             disabled={talkedToday}
                             className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
                                 talkedToday 
-                                    ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-indigo-950/40 border-indigo-800/80 hover:border-indigo-500 text-indigo-200 hover:bg-indigo-900/50 active:scale-[0.98]'
                             }`}
                         >
@@ -370,7 +370,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                             disabled={treatedToday}
                             className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
                                 treatedToday 
-                                    ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-purple-950/40 border-purple-800/80 hover:border-purple-500 text-purple-200 hover:bg-purple-900/50 active:scale-[0.98]'
                             }`}
                         >
@@ -391,8 +391,8 @@ const RandomEncounterModal: React.FC<Props> = ({
                                 isBadRelation ? 'col-span-1' : 'col-span-1 sm:col-span-2'
                             } ${
                                 askedIntroToday 
-                                    ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-emerald-950/50 via-slate-900 to-indigo-950/50 border-emerald-800/80 hover:border-emerald-500 text-emerald-200 hover:bg-emerald-900/40 active:scale-[0.98]'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-emerald-950/50 via-[#0c1324] to-indigo-950/50 border-emerald-800/80 hover:border-emerald-500 text-emerald-200 hover:bg-emerald-900/40 active:scale-[0.98]'
                             }`}
                         >
                             <div className="p-2 bg-emerald-900/60 rounded-lg text-emerald-400 shrink-0">
@@ -423,10 +423,10 @@ const RandomEncounterModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 작별 인사 */}
-                <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 shrink-0 flex justify-end">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 shrink-0 flex justify-end">
                     <button
                         onClick={handleFarewell}
-                        className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
                     >
                         작별 인사하고 떠나기
                     </button>

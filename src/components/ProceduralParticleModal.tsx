@@ -555,10 +555,10 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[300] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-            <div className="w-full max-w-2xl rounded-2xl bg-slate-900 border border-purple-500/50 p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[95vh] overflow-y-auto custom-scrollbar">
+        <div className="fixed inset-0 z-[300] bg-[#070b16]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-2xl bg-[#0c1324] border border-purple-500/50 p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 my-auto max-h-[95vh] overflow-y-auto custom-scrollbar">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-purple-950/80 border border-purple-500/50 flex items-center justify-center text-purple-400">
                             <Wand2 size={18} />
@@ -575,14 +575,14 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+                        className="p-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white"
                     >
                         <X size={16} />
                     </button>
                 </div>
 
                 {/* Mode Switcher */}
-                <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <div className="grid grid-cols-2 gap-2 bg-[#070b16] p-1.5 rounded-xl border border-white/10">
                     <button
                         type="button"
                         onClick={() => setTabMode('procedural')}
@@ -625,8 +625,8 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                                     onClick={() => setSelectedElement(elem)}
                                     className={`py-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center gap-1 ${
                                         isSel
-                                            ? 'bg-slate-800 border-purple-400 shadow-md scale-105'
-                                            : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-400'
+                                            ? 'bg-[#16203a] border-purple-400 shadow-md scale-105'
+                                            : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15 text-slate-400'
                                     }`}
                                 >
                                     <div
@@ -658,7 +658,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                                         className={`p-2 rounded-xl text-left border transition-all ${
                                             isSel
                                                 ? 'bg-purple-950/60 border-purple-400 shadow-md'
-                                                : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                                                : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15'
                                         }`}
                                     >
                                         <div className="text-xs font-bold text-white flex items-center justify-between">
@@ -672,7 +672,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                         </div>
                     </div>
                 ) : (
-                    <div className="space-y-3 bg-slate-950/60 p-3 rounded-xl border border-pink-500/30">
+                    <div className="space-y-3 bg-[#070b16]/60 p-3 rounded-xl border border-pink-500/30">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <span className="text-xs font-bold text-pink-300 flex items-center gap-1.5">
                                 <Layers size={14} />
@@ -710,7 +710,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                             value={customImageUrl}
                             onChange={(e) => setCustomImageUrl(e.target.value)}
                             placeholder="https://... 캐릭터 일러스트, 무기, 스킬 아이콘 URL을 붙여넣거나 파일을 업로드하세요"
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"
+                            className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"
                         />
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                             {(Object.keys(ILLUST_MODE_NAMES) as IllustSynthMode[]).map((m) => {
@@ -724,7 +724,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                                         className={`p-2 rounded-xl text-left border transition-all ${
                                             isSel
                                                 ? 'bg-pink-950/60 border-pink-400 shadow-md'
-                                                : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                                                : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15'
                                         }`}
                                     >
                                         <div className="text-xs font-bold text-white flex items-center justify-between">
@@ -740,7 +740,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                 )}
 
                 {/* 3. Sliders & Fine Tuning */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#070b16]/70 p-3 rounded-xl border border-white/10 text-xs">
                     <div className="space-y-1">
                         <div className="flex justify-between text-slate-300 font-bold">
                             <span>프레임 수</span>
@@ -752,7 +752,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                             max={16}
                             value={frameCount}
                             onChange={(e) => setFrameCount(Number(e.target.value))}
-                            className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg"
+                            className="w-full accent-purple-500 h-1.5 bg-[#16203a] rounded-lg"
                         />
                     </div>
 
@@ -768,7 +768,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                             step={5}
                             value={frameDuration}
                             onChange={(e) => setFrameDuration(Number(e.target.value))}
-                            className="w-full accent-amber-500 h-1.5 bg-slate-800 rounded-lg"
+                            className="w-full accent-amber-500 h-1.5 bg-[#16203a] rounded-lg"
                         />
                     </div>
 
@@ -784,13 +784,13 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                             step={0.1}
                             value={intensity}
                             onChange={(e) => setIntensity(Number(e.target.value))}
-                            className="w-full accent-cyan-500 h-1.5 bg-slate-800 rounded-lg"
+                            className="w-full accent-cyan-500 h-1.5 bg-[#16203a] rounded-lg"
                         />
                     </div>
                 </div>
 
                 {/* 4. Live Preview Area */}
-                <div className="space-y-2 pt-1 border-t border-slate-800">
+                <div className="space-y-2 pt-1 border-t border-white/10">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                             <Sparkles size={13} className="text-purple-400" />
@@ -799,14 +799,14 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={generateProceduralFrames}
-                                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1"
+                                className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1"
                             >
                                 <RefreshCw size={11} className={isGenerating ? 'animate-spin' : ''} />
                                 <span>재생성</span>
                             </button>
                             <button
                                 onClick={() => setIsPlaying(!isPlaying)}
-                                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1"
+                                className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1"
                             >
                                 <Play size={11} />
                                 <span>{isPlaying ? '일시정지' : '재생'}</span>
@@ -814,7 +814,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                         </div>
                     </div>
 
-                    <div className="w-full h-44 rounded-xl border border-purple-500/40 bg-slate-950 flex items-center justify-center relative overflow-hidden shadow-inner">
+                    <div className="w-full h-44 rounded-xl border border-purple-500/40 bg-[#070b16] flex items-center justify-center relative overflow-hidden shadow-inner">
                         <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px] opacity-30 pointer-events-none" />
                         {generatedFrames[previewIndex] && (
                             <img
@@ -834,8 +834,8 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                                     setPreviewIndex(i);
                                     setIsPlaying(false);
                                 }}
-                                className={`w-11 h-11 shrink-0 rounded-lg border cursor-pointer p-0.5 bg-slate-950 flex items-center justify-center transition-all ${
-                                    previewIndex === i ? 'border-purple-400 bg-purple-950/60 scale-105' : 'border-slate-800 hover:border-slate-600 opacity-70'
+                                className={`w-11 h-11 shrink-0 rounded-lg border cursor-pointer p-0.5 bg-[#070b16] flex items-center justify-center transition-all ${
+                                    previewIndex === i ? 'border-purple-400 bg-purple-950/60 scale-105' : 'border-white/10 hover:border-amber-200/25 opacity-70'
                                 }`}
                             >
                                 <img src={url} alt={`f_${i}`} className="max-w-full max-h-full object-contain" />
@@ -845,10 +845,10 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+                        className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold"
                     >
                         닫기
                     </button>

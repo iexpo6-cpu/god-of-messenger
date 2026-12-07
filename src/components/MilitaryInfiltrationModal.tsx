@@ -141,9 +141,9 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+            <div className="bg-[#0c1324] border border-amber-500/60 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
                 {/* 헤더 */}
-                <div className="p-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
+                <div className="p-4 border-b border-white/10 bg-[#070b16]/80 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
                             <Eye size={20} />
@@ -160,7 +160,7 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -187,7 +187,7 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
                     ) : (
                         <>
                             {/* 작전 개요 카드 */}
-                            <div className="bg-slate-950/90 border border-slate-800 p-3 rounded-xl space-y-1.5 shadow-sm">
+                            <div className="bg-[#070b16]/90 border border-white/10 p-3 rounded-xl space-y-1.5 shadow-sm">
                                 <div className="flex items-center justify-between">
                                     <span className="font-bold text-amber-300 text-xs">{quest.title}</span>
                                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
@@ -231,14 +231,14 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
 
                             {/* 소요 시간 및 위험도 안내 카드 */}
                             <div className="grid grid-cols-2 gap-2">
-                                <div className="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl flex flex-col justify-center">
+                                <div className="bg-[#070b16]/80 border border-white/10 p-2.5 rounded-xl flex flex-col justify-center">
                                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                                         <Clock size={11} className="text-blue-400" />
                                         소요 시간
                                     </span>
                                     <span className="font-bold text-slate-200 mt-0.5">4시간 소요</span>
                                 </div>
-                                <div className="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl flex flex-col justify-center">
+                                <div className="bg-[#070b16]/80 border border-white/10 p-2.5 rounded-xl flex flex-col justify-center">
                                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                                         <Swords size={11} className="text-rose-400" />
                                         발각 위험도
@@ -248,7 +248,7 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
                             </div>
 
                             {/* 완료 보상 안내 */}
-                            <div className="bg-slate-950/60 border border-slate-800/80 p-3 rounded-xl space-y-1">
+                            <div className="bg-[#070b16]/60 border border-white/10 p-3 rounded-xl space-y-1">
                                 <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1">
                                     <Award size={13} className="text-amber-400" />
                                     작전 완수 시 기대 보상
@@ -271,11 +271,11 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
 
                 {/* 하단 버튼 영역 */}
                 {!actionMessage && (
-                    <div className="p-4 border-t border-slate-800 bg-slate-950/90 flex gap-2 shrink-0">
+                    <div className="p-4 border-t border-white/10 bg-[#070b16]/90 flex gap-2 shrink-0">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-xl transition-all min-h-[44px]"
+                            className="px-4 py-3 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-xl transition-all min-h-[44px]"
                         >
                             닫기
                         </button>
@@ -286,7 +286,7 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
                             className={`flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition-all active:scale-95 shadow-lg flex items-center justify-center gap-1.5 min-h-[44px] ${
                                 isAtTargetLocation && !isExecuting
                                     ? 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-amber-500/20'
-                                    : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'
+                                    : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'
                             }`}
                         >
                             <Eye size={16} />

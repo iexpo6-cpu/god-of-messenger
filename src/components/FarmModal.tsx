@@ -782,7 +782,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-slate-900 w-full max-w-md rounded-2xl border border-slate-700 shadow-2xl p-6 text-center text-slate-100 flex flex-col items-center"
+                    className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6 text-center text-slate-100 flex flex-col items-center"
                 >
                     <div className="w-14 h-14 rounded-2xl bg-amber-950/60 border border-amber-600/60 flex items-center justify-center mb-4 text-amber-400">
                         <Hammer size={28} className="animate-bounce" />
@@ -791,7 +791,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                     <p className="text-xs text-slate-400 mb-4 leading-relaxed">
                         현재 농장 공사가 진행 중입니다.<br />완공 전에는 농장에 입장하거나 작물을 재배할 수 없습니다.
                     </p>
-                    <div className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 mb-5 space-y-1.5 text-xs">
+                    <div className="w-full bg-[#070b16]/80 border border-white/10 rounded-xl p-3 mb-5 space-y-1.5 text-xs">
                         <div className="flex justify-between text-slate-400">
                             <span>완공 예정 일시</span>
                             <span className="text-amber-200 font-bold">{instance.constructionCompletionDate} {instance.constructionCompletionTime}</span>
@@ -811,7 +811,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                             </button>
                             <button
                                 onClick={onClose}
-                                className="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all"
+                                className="py-2.5 px-4 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all"
                             >
                                 닫기
                             </button>
@@ -819,7 +819,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                     ) : (
                         <button
                             onClick={onClose}
-                            className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all"
+                            className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all"
                         >
                             확인 (닫기)
                         </button>
@@ -834,10 +834,10 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
             <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-slate-900 w-full max-w-4xl rounded-2xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+                className="bg-[#0c1324] w-full max-w-4xl rounded-2xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]"
             >
                 {/* Header */}
-                <div className="p-4 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
+                <div className="p-4 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-green-900/30 rounded-lg border border-green-500/30">
                             <Sprout className="text-green-400" size={24} />
@@ -859,7 +859,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-md ${
                                     allFarmsReadyCount > 0
                                         ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-amber-500/20 active:scale-95 animate-pulse'
-                                        : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                 }`}
                                 title="보유한 모든 농장의 준비된 작물을 일괄 수확합니다."
                             >
@@ -883,7 +883,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 레벨업
                             </button>
                         )}
-                        <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+                        <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
                             <X size={24} />
                         </button>
                     </div>
@@ -891,7 +891,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
 
                 {/* Farm Switch Navigation (여러 농장 보유 시) */}
                 {allFarms.length > 1 && (
-                    <div className="bg-slate-950/90 border-b border-slate-800 px-3 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0">
+                    <div className="bg-[#070b16]/90 border-b border-white/10 px-3 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0">
                         <div className="flex items-center gap-1 shrink-0 text-xs font-bold text-green-400 mr-1">
                             <Sprout size={14} />
                             <span>농장 이동</span>
@@ -900,7 +900,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                             type="button"
                             disabled={currentFarmIdx <= 0}
                             onClick={() => handleSwitchFarm(allFarms[currentFarmIdx - 1].id)}
-                            className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
+                            className="p-1.5 bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
                             title="이전 농장으로 이동"
                         >
                             <ChevronLeft size={14} />
@@ -919,7 +919,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                         className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border active:scale-95 ${
                                             isSelected
                                                 ? 'bg-green-700 text-white border-green-500 shadow-md shadow-green-950/40'
-                                                : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800'
+                                                : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:bg-[#16203a]'
                                         }`}
                                     >
                                         <span>제 {idx + 1} 농장</span>
@@ -937,7 +937,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                             type="button"
                             disabled={currentFarmIdx >= allFarms.length - 1}
                             onClick={() => handleSwitchFarm(allFarms[currentFarmIdx + 1].id)}
-                            className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
+                            className="p-1.5 bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded text-xs transition-colors shrink-0 flex items-center"
                             title="다음 농장으로 이동"
                         >
                             <ChevronRight size={14} />
@@ -951,7 +951,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 className={`ml-auto px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-md ${
                                     allFarmsReadyCount > 0
                                         ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-amber-500/20 active:scale-95 animate-pulse'
-                                        : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                 }`}
                                 title="보유한 모든 농장의 준비된 작물을 일괄 수확합니다."
                             >
@@ -975,14 +975,14 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
-                                className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+                                className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[80vh]"
                             >
-                                <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+                                <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#070b16]">
                                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
                                         <Award className="text-amber-400" size={20} />
                                         농부 숙련도 관리
                                     </h2>
-                                    <button onClick={() => setIsMasteryManagerOpen(false)} className="p-1 hover:bg-slate-800 rounded-full text-slate-400">
+                                    <button onClick={() => setIsMasteryManagerOpen(false)} className="p-1 hover:bg-[#16203a] rounded-full text-slate-400">
                                         <X size={20} />
                                     </button>
                                 </div>
@@ -1035,10 +1035,10 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                             };
 
                                             return (
-                                                <div key={idx} className="p-4 bg-slate-950 rounded-2xl border border-slate-800 shadow-lg">
+                                                <div key={idx} className="p-4 bg-[#070b16] rounded-2xl border border-white/10 shadow-lg">
                                                     <div className="flex justify-between items-start mb-3">
                                                         <div className="flex items-center gap-2">
-                                                            <div className="w-10 h-10 bg-slate-800 border border-slate-700 rounded-lg flex items-center justify-center text-white font-bold">
+                                                            <div className="w-10 h-10 bg-[#16203a] border border-amber-200/15 rounded-lg flex items-center justify-center text-white font-bold">
                                                                 {farmer.name[0]}
                                                             </div>
                                                             <div>
@@ -1053,7 +1053,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                             <div className="text-[9px] text-slate-500">Exp: {mastery.exp}/{mastery.maxExp}</div>
                                                         </div>
                                                     </div>
-                                                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                                    <div className="w-full h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                                                         <motion.div 
                                                             initial={{ width: 0 }}
                                                             animate={{ width: `${progress}%` }}
@@ -1061,11 +1061,11 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                         />
                                                     </div>
                                                     <div className="mt-3 grid grid-cols-2 gap-2">
-                                                        <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                                                        <div className="bg-[#0c1324]/50 p-2 rounded-lg border border-white/10">
                                                             <div className="text-[9px] text-slate-500 mb-0.5">자원 수확량 보너스</div>
                                                             <div className="text-xs font-bold text-green-400">+{Math.floor((mastery.level - 1) * 0.5)}</div>
                                                         </div>
-                                                        <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                                                        <div className="bg-[#0c1324]/50 p-2 rounded-lg border border-white/10">
                                                             <div className="text-[9px] text-slate-500 mb-0.5">STR 스탯 (필요 STR)</div>
                                                             <div className={`text-xs font-bold ${nextRankConfig ? (hasStrReq ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-300'}`}>
                                                                 STR {currentStr} {nextRankConfig ? `/ ${reqStr}` : ''}
@@ -1075,7 +1075,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
 
                                                     {/* 승급 버튼 및 요구 조건 안내 */}
                                                     {nextRankConfig ? (
-                                                        <div className="mt-3 pt-2 border-t border-slate-900 flex items-center justify-between">
+                                                        <div className="mt-3 pt-2 border-t border-[#0c1324] flex items-center justify-between">
                                                             <div className="text-[10px] text-slate-400">
                                                                 다음: <span className="font-semibold text-amber-300">{nextRankConfig.label}</span>
                                                                 <span className="ml-1 text-slate-500">(Lv.{nextRankConfig.rankLevel}, STR {reqStr} 필요)</span>
@@ -1085,7 +1085,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                                                                     canPromote 
                                                                         ? 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-md shadow-amber-900/30' 
-                                                                        : 'bg-slate-800 text-slate-500 hover:bg-slate-700 hover:text-slate-300'
+                                                                        : 'bg-[#16203a] text-slate-500 hover:bg-slate-700 hover:text-slate-300'
                                                                 }`}
                                                             >
                                                                 <ArrowUpCircle size={14} />
@@ -1093,7 +1093,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <div className="mt-3 pt-2 border-t border-slate-900 text-center text-[10px] text-amber-400 font-semibold">
+                                                        <div className="mt-3 pt-2 border-t border-[#0c1324] text-center text-[10px] text-amber-400 font-semibold">
                                                             최고 직급 달성 (전설 농부)
                                                         </div>
                                                     )}
@@ -1104,7 +1104,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                     {[...character.companions, ...(character.inactiveCompanions || [])]
                                         .filter(c => c.job === JobType.FARMER || c.job === JobType.SLAVE || (c.job as string) === '노예').length === 0 && (
                                         <div className="py-12 text-center">
-                                            <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-slate-700">
+                                            <div className="w-16 h-16 bg-[#16203a] rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-amber-200/15">
                                                 <User className="text-slate-600" size={32} />
                                             </div>
                                             <p className="text-sm text-slate-500">등록된 농부가 없습니다.</p>
@@ -1112,10 +1112,10 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                         </div>
                                     )}
                                 </div>
-                                <div className="p-4 bg-slate-950 border-t border-slate-800">
+                                <div className="p-4 bg-[#070b16] border-t border-white/10">
                                     <button 
                                         onClick={() => setIsMasteryManagerOpen(false)}
-                                        className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all"
+                                        className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-white font-bold rounded-xl transition-all"
                                     >
                                         닫기
                                     </button>
@@ -1126,7 +1126,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 </AnimatePresence>
 
                 {/* Main Content */}
-                <div className="flex-1 overflow-y-auto p-6 bg-slate-900/50">
+                <div className="flex-1 overflow-y-auto p-6 bg-[#0c1324]/50">
                     {/* Late Night Notice Banner */}
                     {isLateNight && (
                         <div className="mb-6 bg-amber-950/80 border border-amber-500/40 rounded-2xl p-4 flex items-center gap-3 text-xs sm:text-sm text-amber-300 font-bold shadow-lg">
@@ -1139,9 +1139,9 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                     )}
 
                     {/* Resource Harvest Section */}
-                    <div className="mb-8 p-4 bg-slate-950 rounded-2xl border border-green-900/30 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="mb-8 p-4 bg-[#070b16] rounded-2xl border border-green-900/30 flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className={`p-3 rounded-xl border transition-all ${isHarvestedToday ? 'bg-slate-900 border-slate-800 text-slate-600' : 'bg-green-900/20 border-green-500/30 text-green-400'}`}>
+                            <div className={`p-3 rounded-xl border transition-all ${isHarvestedToday ? 'bg-[#0c1324] border-white/10 text-slate-600' : 'bg-green-900/20 border-green-500/30 text-green-400'}`}>
                                 <Leaf size={24} />
                             </div>
                             <div>
@@ -1160,7 +1160,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 disabled={isHarvestedToday || isLateNight}
                                 className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all ${
                                     isHarvestedToday || isLateNight
-                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700' 
+                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15' 
                                     : 'bg-green-700 hover:bg-green-600 text-white shadow-lg shadow-green-900/20 active:scale-95'
                                 }`}
                             >
@@ -1173,7 +1173,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                     className={`px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 ${
                                         unharvestedFarmsCount > 0 && !isLateNight
                                         ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-900/20 active:scale-95'
-                                        : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                     }`}
                                     title="아직 일일 자원을 수확하지 않은 모든 농장의 자원을 한 번에 채집합니다."
                                 >
@@ -1209,7 +1209,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                             </div>
 
                             {/* Auto-Plant Configuration */}
-                            <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                            <div className="p-4 bg-[#070b16] rounded-2xl border border-white/10">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex items-center gap-2">
                                         <ShoppingCart className="text-amber-500" size={18} />
@@ -1233,7 +1233,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                                                 autoPlantCropId === crop.id
                                                 ? 'bg-amber-600 border-amber-400 text-white'
-                                                : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                                                : 'bg-[#0c1324] border-amber-200/15 text-slate-400 hover:border-slate-500'
                                             }`}
                                         >
                                             {crop.name}
@@ -1272,7 +1272,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                     disabled={isLateNight}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-lg active:scale-95 ${
                                         isLateNight
-                                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                            ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                             : 'bg-green-600 hover:bg-green-500 text-white shadow-green-600/20'
                                     }`}
                                 >
@@ -1286,7 +1286,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                     disabled={isLateNight}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-black rounded-lg transition-all shadow-lg active:scale-95 ${
                                         isLateNight
-                                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                            ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                             : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/20'
                                     }`}
                                     title="보유한 모든 농장의 작물을 일괄 수확합니다."
@@ -1309,7 +1309,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 key={plot.id}
                                 onClick={() => setSelectedPlot(plot.id)}
                                 className={`aspect-square rounded-xl border-2 transition-all flex flex-col items-center justify-center relative overflow-hidden group
-                                    ${selectedPlot === plot.id ? 'border-amber-500 bg-amber-900/20 shadow-lg shadow-amber-500/20' : 'border-slate-800 bg-slate-950 hover:border-slate-600'}
+                                    ${selectedPlot === plot.id ? 'border-amber-500 bg-amber-900/20 shadow-lg shadow-amber-500/20' : 'border-white/10 bg-[#070b16] hover:border-amber-200/25'}
                                 `}
                             >
                                 {plot.status === 'empty' && (
@@ -1329,7 +1329,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 {plot.status === 'planted' && (
                                     <div className="flex flex-col items-center w-full px-2">
                                         <Sprout size={gridDimension > 4 ? 24 : 32} className={plot.growthProgress >= 100 ? 'text-amber-400' : 'text-green-500'} />
-                                        <div className="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                                        <div className="w-full bg-[#16203a] h-1 rounded-full mt-2 overflow-hidden">
                                             <div 
                                                 className="bg-green-500 h-full transition-all duration-500" 
                                                 style={{ width: `${plot.growthProgress}%` }}
@@ -1344,7 +1344,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                     <div className="flex flex-col items-center">
                                         <div className="relative">
                                             <Sprout size={gridDimension > 4 ? 28 : 40} className="text-amber-400 animate-bounce" />
-                                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-slate-950" />
+                                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-[#070b16]" />
                                         </div>
                                         <span className={`${gridDimension > 4 ? 'text-[8px]' : 'text-[10px]'} font-bold mt-1 text-amber-400`}>수확 가능!</span>
                                     </div>
@@ -1366,7 +1366,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 20 }}
-                                className="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl"
+                                className="bg-[#070b16] p-6 rounded-2xl border border-white/10 shadow-xl"
                             >
                                 <div className="flex justify-between items-start mb-6">
                                     <div>
@@ -1408,7 +1408,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                 disabled={plots[selectedPlot].isWatered}
                                                 className={`py-4 font-bold rounded-xl flex items-center justify-center gap-2 transition-all ${
                                                     plots[selectedPlot].isWatered 
-                                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed' 
+                                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed' 
                                                     : 'bg-blue-700 hover:bg-blue-600 text-white'
                                                 }`}
                                             >
@@ -1416,7 +1416,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                             </button>
                                             <button 
                                                 disabled
-                                                className="py-4 bg-slate-800 text-slate-500 font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
+                                                className="py-4 bg-[#16203a] text-slate-500 font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
                                             >
                                                 <Clock size={20} /> 성장 대기
                                             </button>
@@ -1429,7 +1429,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                             disabled={isLateNight}
                                             className={`col-span-2 py-4 font-bold rounded-xl flex items-center justify-center gap-2 transition-all ${
                                                 isLateNight
-                                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                     : 'bg-amber-500 hover:bg-amber-400 text-slate-900 active:scale-95'
                                             }`}
                                         >
@@ -1453,13 +1453,13 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                                         key={crop.id}
                                                         onClick={() => !isLevelLocked && handlePlant(selectedPlot, crop.id)}
                                                         disabled={isLevelLocked || !isAffordable}
-                                                        className={`flex items-center justify-between p-3 bg-slate-900 border rounded-xl transition-all group 
-                                                            ${isLevelLocked ? 'opacity-40 cursor-not-allowed border-slate-800' : 'border-slate-800 hover:border-green-500'}
+                                                        className={`flex items-center justify-between p-3 bg-[#0c1324] border rounded-xl transition-all group 
+                                                            ${isLevelLocked ? 'opacity-40 cursor-not-allowed border-white/10' : 'border-white/10 hover:border-green-500'}
                                                             ${!isAffordable && !isLevelLocked ? 'opacity-60 grayscale' : ''}
                                                         `}
                                                     >
                                                         <div className="flex items-center gap-3">
-                                                            <div className={`w-10 h-10 rounded-lg bg-slate-950 flex items-center justify-center ${isLevelLocked ? 'text-slate-600' : 'text-green-500'}`}>
+                                                            <div className={`w-10 h-10 rounded-lg bg-[#070b16] flex items-center justify-center ${isLevelLocked ? 'text-slate-600' : 'text-green-500'}`}>
                                                                 {isLevelLocked ? <Lock size={20} /> : <Sprout size={20} />}
                                                             </div>
                                                             <div className="text-left">
@@ -1490,7 +1490,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                                 )}
                             </motion.div>
                         ) : (
-                            <div className="bg-slate-950/30 p-8 rounded-2xl border border-dashed border-slate-800 text-center">
+                            <div className="bg-[#070b16]/30 p-8 rounded-2xl border border-dashed border-white/10 text-center">
                                 <Info size={32} className="mx-auto text-slate-700 mb-3" />
                                 <p className="text-sm text-slate-500">관리할 밭을 선택해주세요.</p>
                             </div>
@@ -1499,7 +1499,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                 </div>
 
                 {/* Footer Info */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex flex-wrap justify-between items-center gap-3 text-xs">
                     <div className="flex flex-wrap gap-3 items-center">
                         <div className="flex items-center gap-1.5 text-slate-400">
                             <div className="w-2 h-2 rounded-full bg-amber-700" /> 밭 갈기
@@ -1510,7 +1510,7 @@ const FarmModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateBa
                         <div className="flex items-center gap-1.5 text-slate-400">
                             <div className="w-2 h-2 rounded-full bg-blue-700" /> 물 주기
                         </div>
-                        <div className="hidden sm:block h-4 w-px bg-slate-800" />
+                        <div className="hidden sm:block h-4 w-px bg-[#16203a]" />
                         <div className="flex items-center gap-2 text-green-400 font-bold bg-green-950/40 px-2.5 py-1 rounded-lg border border-green-800/40">
                             <TrendingUp size={14} />
                             농사 숙련도 Lv.{character.professions?.farming?.level || 1} ({character.professions?.farming?.exp || 0} / {character.professions?.farming?.maxExp || 100})

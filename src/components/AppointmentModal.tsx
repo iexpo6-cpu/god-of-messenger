@@ -277,9 +277,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh]">
                 {/* 헤더 */}
-                <div className="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center bg-slate-950/80">
+                <div className="p-4 sm:p-5 border-b border-white/10 flex justify-between items-center bg-[#070b16]/80">
                     <div className="flex items-center gap-2.5">
                         <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400">
                             <Calendar size={20} />
@@ -291,7 +291,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        className="p-2 rounded-full hover:bg-[#16203a] text-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
                         <X size={20} />
                     </button>
@@ -300,8 +300,8 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-5">
                     {/* 대상 인물 기본 정보 카드 */}
-                    <div className="bg-slate-950/70 border border-slate-800 p-4 rounded-2xl flex items-center gap-4">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 flex-shrink-0 flex items-center justify-center text-2xl">
+                    <div className="bg-[#070b16]/70 border border-white/10 p-4 rounded-2xl flex items-center gap-4">
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border border-amber-200/15 bg-[#0c1324] flex-shrink-0 flex items-center justify-center text-2xl">
                             {target.visualUrl ? (
                                 <img src={target.visualUrl} alt={target.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                             ) : (
@@ -326,7 +326,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
                     {/* 1. 동료인 경우 약속 잡기 불가 */}
                     {isCompanion ? (
-                        <div className="bg-slate-950/80 border border-slate-800 p-5 rounded-2xl text-center space-y-3">
+                        <div className="bg-[#070b16]/80 border border-white/10 p-5 rounded-2xl text-center space-y-3">
                             <div className="w-12 h-12 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mx-auto text-indigo-400">
                                 <AlertCircle size={24} />
                             </div>
@@ -339,19 +339,19 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                             </div>
                             <button
                                 onClick={onClose}
-                                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                                className="w-full py-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
                             >
                                 닫기
                             </button>
                         </div>
                     ) : existingAppointment && resultState.status === 'idle' ? (
                         /* 2. 기존 예약이 이미 대기 중인 경우 */
-                        <div className="bg-gradient-to-br from-indigo-950/40 via-slate-950 to-slate-900 border-2 border-indigo-500/50 p-4 sm:p-5 rounded-2xl space-y-3">
+                        <div className="bg-gradient-to-br from-indigo-950/40 via-[#070b16] to-[#0c1324] border-2 border-indigo-500/50 p-4 sm:p-5 rounded-2xl space-y-3">
                             <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
                                 <CheckCircle2 size={18} className="text-indigo-400" />
                                 <span>이미 약속이 잡혀 있습니다</span>
                             </div>
-                            <div className="text-xs text-slate-300 space-y-1 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div className="text-xs text-slate-300 space-y-1 bg-[#0c1324]/90 p-3 rounded-xl border border-white/10">
                                 <p><strong className="text-slate-400">약속 장소:</strong> {existingAppointment.location.nation} {existingAppointment.location.city} 거주구역</p>
                                 <p><strong className="text-slate-400">약속 날짜:</strong> {existingAppointment.appointmentDate}</p>
                                 <p><strong className="text-slate-400">약속 목적:</strong> {existingAppointment.type === 'duel' ? '실력 겨루기 (결투)' : '차와 담소 (일반 만남)'}</p>
@@ -369,7 +369,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                         </div>
                     ) : !existingAppointment && hasAppointedThisMonth && resultState.status === 'idle' ? (
                         /* 3. 이번 달에 이미 약속을 진행하여 완료한 경우 */
-                        <div className="bg-slate-950/80 border border-amber-500/30 p-5 rounded-2xl text-center space-y-3">
+                        <div className="bg-[#070b16]/80 border border-amber-500/30 p-5 rounded-2xl text-center space-y-3">
                             <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
                                 <Calendar size={24} />
                             </div>
@@ -386,7 +386,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                             </div>
                             <button
                                 onClick={onClose}
-                                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                                className="w-full py-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
                             >
                                 닫기
                             </button>
@@ -396,7 +396,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                         <div className="space-y-4">
                             {!hasAskedLocation ? (
                                 /* 장소 물어보기 전 단계 */
-                                <div className="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl space-y-4 text-center">
+                                <div className="bg-[#070b16]/60 border border-white/10 p-5 rounded-2xl space-y-4 text-center">
                                     <div className="w-12 h-12 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mx-auto text-indigo-400">
                                         <MessageCircle size={24} />
                                     </div>
@@ -417,7 +417,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                 /* 장소 확인 후 단계 */
                                 <div className="space-y-4 animate-in fade-in duration-200">
                                     {/* 상대방의 체류 장소 답변 대사 */}
-                                    <div className="bg-slate-950/80 border border-indigo-500/40 p-4 rounded-2xl space-y-2">
+                                    <div className="bg-[#070b16]/80 border border-indigo-500/40 p-4 rounded-2xl space-y-2">
                                         <div className="flex items-center justify-between text-xs text-indigo-300 font-bold">
                                             <div className="flex items-center gap-1.5">
                                                 <MapPin size={14} className="text-indigo-400" />
@@ -450,10 +450,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                 className={`w-full p-3 rounded-2xl border text-left transition-all flex items-start gap-3 active:scale-98 cursor-pointer ${
                                                     selectedLocationType === 'inyeon'
                                                         ? 'bg-pink-950/40 border-pink-500 text-white shadow-lg shadow-pink-950/30'
-                                                        : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                        : 'bg-[#070b16]/50 border-white/10 text-slate-400 hover:border-amber-200/15'
                                                 }`}
                                             >
-                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'inyeon' ? 'bg-pink-500 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'inyeon' ? 'bg-pink-500 text-slate-950' : 'bg-[#0c1324] text-slate-400'}`}>
                                                     <MapPin size={16} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
@@ -461,7 +461,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                         <h5 className="text-xs font-black text-slate-100 truncate">인연의 현재 위치</h5>
                                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                                                             isSameLocation 
-                                                                ? 'text-slate-400 bg-slate-900 border-slate-800' 
+                                                                ? 'text-slate-400 bg-[#0c1324] border-white/10' 
                                                                 : 'text-pink-400 bg-pink-950/80 border-pink-800/60'
                                                         }`}>
                                                             {isSameLocation ? '호감도 보너스 없음 (+0)' : '호감도 보너스 (+8)'}
@@ -483,10 +483,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                 className={`w-full p-3 rounded-2xl border text-left transition-all flex items-start gap-3 active:scale-98 cursor-pointer ${
                                                     selectedLocationType === 'midpoint'
                                                         ? 'bg-indigo-950/40 border-indigo-500 text-white shadow-lg shadow-indigo-950/30'
-                                                        : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                        : 'bg-[#070b16]/50 border-white/10 text-slate-400 hover:border-amber-200/15'
                                                 }`}
                                             >
-                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'midpoint' ? 'bg-indigo-500 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'midpoint' ? 'bg-indigo-500 text-slate-950' : 'bg-[#0c1324] text-slate-400'}`}>
                                                     <MapPin size={16} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
@@ -494,7 +494,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                         <h5 className="text-xs font-black text-slate-100 truncate">중간 지점</h5>
                                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                                                             isSameLocation 
-                                                                ? 'text-slate-400 bg-slate-900 border-slate-800' 
+                                                                ? 'text-slate-400 bg-[#0c1324] border-white/10' 
                                                                 : 'text-indigo-400 bg-indigo-950/80 border-indigo-800/60'
                                                         }`}>
                                                             {isSameLocation ? '호감도 보너스 없음 (+0)' : '호감도 보너스 (+5)'}
@@ -516,10 +516,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                 className={`w-full p-3 rounded-2xl border text-left transition-all flex items-start gap-3 active:scale-98 cursor-pointer ${
                                                     selectedLocationType === 'player'
                                                         ? 'bg-amber-950/40 border-amber-500 text-white shadow-lg shadow-amber-950/30'
-                                                        : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                        : 'bg-[#070b16]/50 border-white/10 text-slate-400 hover:border-amber-200/15'
                                                 }`}
                                             >
-                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'player' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${selectedLocationType === 'player' ? 'bg-amber-500 text-slate-950' : 'bg-[#0c1324] text-slate-400'}`}>
                                                     <MapPin size={16} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
@@ -527,7 +527,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                         <h5 className="text-xs font-black text-slate-100 truncate">자신의 현재 위치</h5>
                                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                                                             isSameLocation 
-                                                                ? 'text-slate-400 bg-slate-900 border-slate-800' 
+                                                                ? 'text-slate-400 bg-[#0c1324] border-white/10' 
                                                                 : 'text-amber-400 bg-amber-950/80 border-amber-800/60'
                                                         }`}>
                                                             {isSameLocation ? '호감도 보너스 없음 (+0)' : '호감도 보너스 (+2)'}
@@ -570,7 +570,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                     className={`py-2 px-1.5 rounded-xl border text-center transition-all text-xs font-bold active:scale-95 cursor-pointer ${
                                                         !customDateInput && selectedDaysOffset === item.days
                                                             ? 'bg-indigo-600 border-indigo-400 text-white shadow-md'
-                                                            : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                            : 'bg-[#070b16]/60 border-white/10 text-slate-400 hover:text-slate-200'
                                                     }`}
                                                 >
                                                     {item.label}
@@ -580,13 +580,13 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
                                         {/* 직접 날짜 입력 선택기 */}
                                         <div className="pt-1">
-                                            <div className="flex items-center gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                                            <div className="flex items-center gap-2 bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10">
                                                 <span className="text-[11px] text-slate-400 font-bold shrink-0">날짜 직접 지정:</span>
                                                 <input
                                                     type="date"
                                                     value={customDateInput}
                                                     onChange={(e) => setCustomDateInput(e.target.value)}
-                                                    className="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1 flex-1 focus:outline-none focus:border-indigo-500"
+                                                    className="bg-[#0c1324] border border-amber-200/15 text-white text-xs rounded-lg px-2.5 py-1 flex-1 focus:outline-none focus:border-indigo-500"
                                                 />
                                             </div>
                                         </div>
@@ -621,7 +621,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                     className={`py-3 px-2 rounded-2xl border text-center transition-all text-xs font-bold active:scale-95 cursor-pointer ${
                                                         selectedTime === item.time
                                                             ? 'bg-indigo-600 border-indigo-400 text-white shadow-md'
-                                                            : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                            : 'bg-[#070b16]/60 border-white/10 text-slate-400 hover:text-slate-200'
                                                     }`}
                                                 >
                                                     <div className="text-[11px]">{item.label}</div>
@@ -641,10 +641,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                 className={`p-3 rounded-2xl border text-left transition-all flex items-start gap-3 active:scale-98 cursor-pointer ${
                                                     appointmentType === 'meet'
                                                         ? 'bg-amber-950/40 border-amber-500 text-white shadow-lg shadow-amber-950/40'
-                                                        : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                        : 'bg-[#070b16]/50 border-white/10 text-slate-400 hover:border-amber-200/15'
                                                 }`}
                                             >
-                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${appointmentType === 'meet' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${appointmentType === 'meet' ? 'bg-amber-500 text-slate-950' : 'bg-[#0c1324] text-slate-400'}`}>
                                                     <Coffee size={16} />
                                                 </div>
                                                 <div>
@@ -659,10 +659,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                                 className={`p-3 rounded-2xl border text-left transition-all flex items-start gap-3 active:scale-98 cursor-pointer ${
                                                     appointmentType === 'duel'
                                                         ? 'bg-rose-950/40 border-rose-500 text-white shadow-lg shadow-rose-950/40'
-                                                        : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                        : 'bg-[#070b16]/50 border-white/10 text-slate-400 hover:border-amber-200/15'
                                                 }`}
                                             >
-                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${appointmentType === 'duel' ? 'bg-rose-500 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                                                <div className={`p-2 rounded-xl mt-0.5 shrink-0 ${appointmentType === 'duel' ? 'bg-rose-500 text-slate-950' : 'bg-[#0c1324] text-slate-400'}`}>
                                                     <Swords size={16} />
                                                 </div>
                                                 <div>
@@ -674,7 +674,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                                     </div>
 
                                     {/* 안내 및 주의사항 */}
-                                    <div className="bg-slate-950/50 border border-slate-800/80 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-slate-400">
+                                    <div className="bg-[#070b16]/50 border border-white/10 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-slate-400">
                                         <AlertCircle size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
                                         <div className="space-y-1 leading-relaxed text-[11px]">
                                             <p>지정한 날짜까지 해당 장소에 방문하지 않으면 <strong>약속이 파기되어 호감도가 하락</strong>합니다.</p>
@@ -741,7 +741,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
                             <button
                                 onClick={onClose}
-                                className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                                className="w-full py-3 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
                             >
                                 확인
                             </button>

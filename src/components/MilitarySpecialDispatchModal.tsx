@@ -193,9 +193,9 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-slate-900 border border-slate-700/80 w-full max-w-4xl max-h-[92vh] rounded-2xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-4xl max-h-[92vh] rounded-2xl md:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/70 flex justify-between items-center shrink-0">
+                <div className="px-5 py-4 border-b border-white/10 bg-[#070b16]/70 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-rose-950/60 border border-rose-800/60 flex items-center justify-center text-rose-400">
                             <ShieldAlert size={20} />
@@ -205,24 +205,24 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                             <p className="text-xs text-slate-400">정예 및 친위 대원 전용 국가 기밀 작전 하달</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors">
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 탭 네비게이션 */}
-                <div className="flex border-b border-slate-800 bg-slate-950/90 shrink-0">
+                <div className="flex border-b border-white/10 bg-[#070b16]/90 shrink-0">
                     <button 
                         type="button"
                         onClick={() => setActiveTab('new')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-rose-400 border-b-2 border-rose-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <Send size={15}/> 작전 하달
                     </button>
                     <button 
                         type="button"
                         onClick={() => setActiveTab('status')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-rose-400 border-b-2 border-rose-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <Clock size={15}/> 진행 현황 ({activeSpecialDispatches.length})
                     </button>
@@ -233,7 +233,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                     {activeTab === 'new' ? (
                         <>
                             {/* 좌측: 특수 대원 선택 */}
-                            <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/40 p-4 overflow-y-auto shrink-0">
+                            <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-[#070b16]/40 p-4 overflow-y-auto shrink-0">
                                 <h3 className="text-xs font-bold text-slate-300 mb-3 flex items-center gap-1.5">
                                     <Users size={14} className="text-rose-400"/> 가용 특수 대원
                                 </h3>
@@ -246,7 +246,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                 key={m.id} 
                                                 type="button"
                                                 onClick={() => setSelectedMemberId(m.id)} 
-                                                className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'}`}
+                                                className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
                                             >
                                                 <div>
                                                     <div className="font-bold text-xs md:text-sm text-slate-200">{m.name}</div>
@@ -262,7 +262,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                         );
                                     })}
                                     {specialMembers.length === 0 && (
-                                        <div className="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-800 rounded-xl">
+                                        <div className="text-xs text-slate-500 text-center py-8 border border-dashed border-white/10 rounded-xl">
                                             가용 특수 대원이 없습니다.
                                         </div>
                                     )}
@@ -288,11 +288,11 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                     type="button"
                                                     disabled={!canTake} 
                                                     onClick={() => setSelectedMissionKey(m.id)} 
-                                                    className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden ${!canTake ? 'opacity-40 cursor-not-allowed border-slate-800 bg-slate-950/30' : isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'}`}
+                                                    className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden ${!canTake ? 'opacity-40 cursor-not-allowed border-white/10 bg-[#070b16]/30' : isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
                                                 >
                                                     <div className="flex justify-between items-start mb-2">
                                                         <div className="flex items-center gap-3">
-                                                            <div className={`p-2 rounded-lg ${isSelected ? 'bg-rose-600 text-white' : 'bg-slate-900 border border-slate-800 text-rose-400'}`}>
+                                                            <div className={`p-2 rounded-lg ${isSelected ? 'bg-rose-600 text-white' : 'bg-[#0c1324] border border-white/10 text-rose-400'}`}>
                                                                 <Icon size={18}/>
                                                             </div>
                                                             <div>
@@ -308,7 +308,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                         </div>
                                                     </div>
                                                     <p className="text-xs text-slate-400 mb-3">{m.desc}</p>
-                                                    <div className="flex flex-wrap items-center gap-3 border-t border-slate-800/70 pt-2.5 text-xs">
+                                                    <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-2.5 text-xs">
                                                         <span className="text-amber-400 font-bold font-mono">+{m.gold.toLocaleString()} 골드</span>
                                                         <span className="text-sky-400 font-bold font-mono">+{m.merit} 공적치</span>
                                                         <span className="text-slate-400 ml-auto font-mono">{m.days}일 소요</span>
@@ -318,7 +318,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="h-48 md:h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-slate-800 rounded-2xl">
+                                    <div className="h-48 md:h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-white/10 rounded-2xl">
                                         <Users size={36} className="mb-2 opacity-40"/>
                                         <p className="text-xs">먼저 좌측에서 투입할 특수 대원을 선택하십시오.</p>
                                     </div>
@@ -336,7 +336,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                         const comp = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === m.companionId);
                                         const isDone = character.currentDate! >= m.expectedReturnDate;
                                         return (
-                                            <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-amber-500/70 bg-amber-950/20' : 'border-slate-800 bg-slate-950/80'}`}>
+                                            <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-amber-500/70 bg-amber-950/20' : 'border-white/10 bg-[#070b16]/80'}`}>
                                                 <div className="flex justify-between items-start mb-3">
                                                     <div>
                                                         <div className="font-bold text-slate-200 text-xs md:text-sm">{comp?.name || '대원'}</div>
@@ -347,12 +347,12 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                             작전 완료
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
+                                                        <span className="text-[10px] text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
                                                             복귀 예정: {m.expectedReturnDate}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800/80 mb-3 flex justify-between text-xs text-slate-300">
+                                                <div className="bg-[#0c1324]/60 p-3 rounded-lg border border-white/10 mb-3 flex justify-between text-xs text-slate-300">
                                                     <span className="text-slate-400">예상 보상</span>
                                                     <span className="font-bold text-amber-400 font-mono">{m.rewards?.gold.toLocaleString()} 골드 / +{m.rewards?.merit} 공적치</span>
                                                 </div>
@@ -360,7 +360,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                     type="button"
                                                     onClick={() => handleCompleteSpecialMission(m)} 
                                                     disabled={!isDone} 
-                                                    className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-slate-950 shadow-md' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                                    className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-slate-950 shadow-md' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                                 >
                                                     {isDone ? '작전 결과 보고 수령' : '작전 완료 대기 중'}
                                                 </button>
@@ -369,7 +369,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                     })}
                                 </div>
                             ) : (
-                                <div className="text-center py-16 text-slate-500 border border-dashed border-slate-800 rounded-2xl">
+                                <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl">
                                     <ShieldAlert size={40} className="mx-auto mb-3 opacity-30 text-slate-400"/>
                                     <p className="text-xs">현재 진행 중인 기밀 특수 작전이 없습니다.</p>
                                 </div>
@@ -380,12 +380,12 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
 
                 {/* 하단 작전 투입 버튼 */}
                 {activeTab === 'new' && (
-                    <div className="p-4 bg-slate-950 border-t border-slate-800">
+                    <div className="p-4 bg-[#070b16] border-t border-white/10">
                         <button 
                             type="button"
                             onClick={handleDispatch} 
                             disabled={!selectedMemberId || !selectedMissionKey} 
-                            className="w-full py-3.5 bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm flex items-center justify-center gap-2"
+                            className="w-full py-3.5 bg-rose-600 hover:bg-rose-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm flex items-center justify-center gap-2"
                         >
                             <Send size={16}/> 기밀 작전 투입 명령
                         </button>

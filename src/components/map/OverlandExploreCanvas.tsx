@@ -1701,8 +1701,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const supplyCost = Math.max(150, character.level * 25);
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden rounded-xl border border-slate-800">
-            <div className="px-4 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="relative flex-1 flex flex-col w-full h-full bg-[#070b16] overflow-hidden rounded-xl border border-white/10">
+            <div className="px-4 py-2.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2.5">
                     <Compass size={18} className="text-emerald-400" />
                     <div>
@@ -1725,7 +1725,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 </div>
                 <button
                     onClick={onExitToAtlas}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
                 >
                     <ArrowLeft size={14} />
                     세계지도로
@@ -1768,7 +1768,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
                 {borderNotice && (
                     <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 pointer-events-none animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className={`min-w-[240px] px-5 py-3 rounded-2xl bg-slate-950/95 border shadow-2xl text-center space-y-1 ${borderNotice.hostile ? 'border-red-500/80' : 'border-amber-400/60'}`}>
+                        <div className={`min-w-[240px] px-5 py-3 rounded-2xl bg-[#070b16]/95 border shadow-2xl text-center space-y-1 ${borderNotice.hostile ? 'border-red-500/80' : 'border-amber-400/60'}`}>
                             <div className={`text-[11px] font-bold tracking-wide ${borderNotice.hostile ? 'text-red-400' : 'text-amber-300'}`}>
                                 {borderNotice.hostile ? '⚔️ 전선 돌파 — 적국 영토 진입' : '🚩 국경 통과'}
                             </div>
@@ -1791,8 +1791,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 )}
 
                 {merchantOpen && (
-                    <div className="absolute inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
-                        <div className="w-full max-w-md bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 space-y-3 shadow-2xl">
+                    <div className="absolute inset-0 z-40 bg-[#070b16]/75 flex items-center justify-center p-4">
+                        <div className="w-full max-w-md bg-[#0c1324] border border-emerald-500/40 rounded-2xl p-4 space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
                                 <h4 className="text-sm font-black text-emerald-300 flex items-center gap-2">
                                     <ShoppingBag size={16} />
@@ -1817,7 +1817,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                                     showToast('🧪 야외 보급 완료 (HP/MP +50%)');
                                     setMerchantOpen(false);
                                 }}
-                                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-black text-xs cursor-pointer"
+                                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-black text-xs cursor-pointer"
                             >
                                 여정 보급 비약 구매 (-{supplyCost.toLocaleString()}G · HP/MP +50%)
                             </button>

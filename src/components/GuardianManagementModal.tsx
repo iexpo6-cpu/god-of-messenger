@@ -258,7 +258,7 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-slate-900 border-2 border-indigo-500 w-full max-w-5xl h-[90vh] md:h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-indigo-500 w-full max-w-5xl h-[90vh] md:h-[88vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 <div className="p-4 sm:p-6 border-b border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center min-w-0">
                         <Target size={28} className="text-indigo-400 mr-3 shrink-0 animate-pulse" />
@@ -269,28 +269,28 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0"><X size={24} /></button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 bg-slate-900 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 bg-[#0c1324] custom-scrollbar">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         
                         <div className="lg:col-span-1 space-y-5">
                             <div className="aspect-square rounded-2xl overflow-hidden border-2 border-indigo-500/30 shadow-2xl relative group max-w-sm mx-auto lg:max-w-none">
                                 <img src={bossData.visualUrl} alt="Guardian" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#070b16]/80 to-transparent"></div>
                                 <div className="absolute bottom-4 left-4 right-4">
                                     <span className="text-[10px] text-indigo-400 font-bold bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800">레벨 {localGuardian.level}</span>
                                     <h3 className="text-lg sm:text-xl font-bold text-white mt-1 truncate">{bossData.name}</h3>
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/30 space-y-3">
+                            <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/30 space-y-3">
                                 <div className="flex justify-between items-center">
                                     <span className="text-xs text-indigo-400 font-bold">성장 진행도</span>
                                     <span className="text-xs font-mono text-white">{trainCount} / {MAX_TRAIN_COUNT}</span>
                                 </div>
-                                <div className="h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div className="h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                     <div className="h-full bg-indigo-500 transition-all duration-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]" style={{ width: `${(trainCount / MAX_TRAIN_COUNT) * 100}%` }}></div>
                                 </div>
                                 <div className="flex justify-between items-center pt-1">
@@ -299,12 +299,12 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 shadow-inner">
+                            <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 space-y-3 shadow-inner">
                                 <div className="flex justify-between items-center">
                                     <span className="text-xs text-slate-400 font-bold">친밀도</span>
                                     <span className="text-sm font-bold text-pink-400">{localGuardian.affection} / 200</span>
                                 </div>
-                                <div className="h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div className="h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                     <div className="h-full bg-pink-600 transition-all duration-500 shadow-[0_0_10px_rgba(219,39,119,0.5)]" style={{ width: `${(localGuardian.affection / 200) * 100}%` }}></div>
                                 </div>
                             </div>
@@ -312,7 +312,7 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                             <button 
                                 onClick={handleRecruit}
                                 disabled={isProcessing || localGuardian.affection < 150 || isRecruited}
-                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${isRecruited ? 'bg-green-900/40 text-green-300 border border-green-700/50 cursor-default' : localGuardian.affection >= 150 ? 'bg-gradient-to-r from-amber-700 to-amber-500 text-white hover:scale-105 active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${isRecruited ? 'bg-green-900/40 text-green-300 border border-green-700/50 cursor-default' : localGuardian.affection >= 150 ? 'bg-gradient-to-r from-amber-700 to-amber-500 text-white hover:scale-105 active:scale-95' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                             >
                                 {isProcessing ? <Loader2 size={18} className="animate-spin"/> : isRecruited ? <CheckCircle size={18}/> : <UserPlus size={18}/>}
                                 {isRecruited ? "이미 합류한 상태" : "정식 동료로 영입"}
@@ -321,12 +321,12 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
 
                         <div className="lg:col-span-2 space-y-6">
                             {/* 8개 능력치 모두 표시되는 성장 훈련 섹션 */}
-                            <div className={`bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-800 space-y-4 relative ${isRecruited ? 'opacity-50' : ''}`}>
-                                <div className="flex justify-between items-center border-b border-slate-800 pb-3 flex-wrap gap-2">
+                            <div className={`bg-[#070b16] p-4 sm:p-6 rounded-2xl border border-white/10 space-y-4 relative ${isRecruited ? 'opacity-50' : ''}`}>
+                                <div className="flex justify-between items-center border-b border-white/10 pb-3 flex-wrap gap-2">
                                     <h4 className="font-bold text-slate-200 flex items-center text-sm sm:text-base">
                                         <Activity size={18} className="mr-2 text-indigo-400"/> 수호수 성장 훈련 (모든 능력치)
                                     </h4>
-                                    <div className="flex items-center gap-3 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800 text-[10px] text-slate-400 font-bold">
+                                    <div className="flex items-center gap-3 bg-[#0c1324] px-3 py-1 rounded-lg border border-white/10 text-[10px] text-slate-400 font-bold">
                                         <span>필요 자원:</span>
                                         <div className="flex items-center text-purple-400"><Gem size={10} className="mr-0.5"/>50</div>
                                         <div className="flex items-center text-amber-500"><Package size={10} className="mr-0.5"/>1</div>
@@ -337,7 +337,7 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                                     {allStatsList.map(s => {
                                         const currentVal = (localGuardian.stats[s.k as keyof Stats] || 0);
                                         return (
-                                            <div key={s.k} className="flex justify-between items-center p-2.5 bg-slate-900 rounded-xl border border-slate-800 group hover:border-indigo-500/30 transition-all">
+                                            <div key={s.k} className="flex justify-between items-center p-2.5 bg-[#0c1324] rounded-xl border border-white/10 group hover:border-indigo-500/30 transition-all">
                                                 <div className="flex items-center min-w-0 pr-2">
                                                     <s.i size={16} className={`${s.c} mr-2 shrink-0`}/>
                                                     <div className="flex flex-col min-w-0">
@@ -350,7 +350,7 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                                                 <button 
                                                     onClick={() => handleTrainStat(s.k as keyof Stats)}
                                                     disabled={trainCount >= MAX_TRAIN_COUNT || isRecruited}
-                                                    className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-colors shrink-0 ${trainCount >= MAX_TRAIN_COUNT || isRecruited ? 'bg-slate-950 text-slate-700 border-slate-900 cursor-not-allowed' : 'bg-indigo-900/50 hover:bg-indigo-800 text-indigo-200 border-indigo-700/60 shadow-sm'}`}
+                                                    className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-colors shrink-0 ${trainCount >= MAX_TRAIN_COUNT || isRecruited ? 'bg-[#070b16] text-slate-700 border-[#0c1324] cursor-not-allowed' : 'bg-indigo-900/50 hover:bg-indigo-800 text-indigo-200 border-indigo-700/60 shadow-sm'}`}
                                                 >
                                                     {trainCount >= MAX_TRAIN_COUNT ? "한도 도달" : "성장 시도"}
                                                 </button>
@@ -361,7 +361,7 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
 
                                 {isRecruited && (
                                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-2xl backdrop-blur-[1px]">
-                                        <div className="bg-slate-900 border border-amber-500/50 p-3 rounded-lg flex items-center gap-2">
+                                        <div className="bg-[#0c1324] border border-amber-500/50 p-3 rounded-lg flex items-center gap-2">
                                             <Info size={14} className="text-amber-400" />
                                             <span className="text-[10px] text-slate-200 font-bold">동료 상태에서는 파티 메뉴에서 성장시키세요.</span>
                                         </div>
@@ -371,8 +371,8 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                             </div>
 
                             {/* 교감 섹션 (신의 사자와의 교감) */}
-                            <div className={`bg-slate-950 p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-4 relative ${isRecruited ? 'opacity-50' : ''}`}>
-                                <h4 className="font-bold text-slate-200 flex items-center border-b border-slate-800 pb-2 text-sm sm:text-base">
+                            <div className={`bg-[#070b16] p-5 sm:p-6 rounded-2xl border border-white/10 space-y-4 relative ${isRecruited ? 'opacity-50' : ''}`}>
+                                <h4 className="font-bold text-slate-200 flex items-center border-b border-white/10 pb-2 text-sm sm:text-base">
                                     <Heart size={18} className="mr-2 text-pink-500"/> 
                                     {messengerName ? `신의 사자 (${messengerName})와의 교감` : '신의 사자와의 교감'}
                                 </h4>
@@ -384,14 +384,14 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                                     <button 
                                         onClick={handleCommunion}
                                         disabled={isRecruited}
-                                        className={`px-8 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md ${isRecruited ? 'bg-slate-800 text-slate-600 border-slate-700 cursor-not-allowed' : 'bg-pink-900/40 hover:bg-pink-800 text-pink-200 border border-pink-700/50 active:scale-95'}`}
+                                        className={`px-8 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md ${isRecruited ? 'bg-[#16203a] text-slate-600 border-amber-200/15 cursor-not-allowed' : 'bg-pink-900/40 hover:bg-pink-800 text-pink-200 border border-pink-700/50 active:scale-95'}`}
                                     >
                                         정신적 교감 수행 (신앙심 10 소모)
                                     </button>
                                 </div>
                                 {isRecruited && (
                                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-2xl backdrop-blur-[1px]">
-                                        <div className="bg-slate-900 border border-pink-500/50 p-3 rounded-lg flex items-center gap-2">
+                                        <div className="bg-[#0c1324] border border-pink-500/50 p-3 rounded-lg flex items-center gap-2">
                                             <Heart size={14} className="text-pink-400" />
                                             <span className="text-[10px] text-slate-200 font-bold">합류한 동료와는 대화로 교감하세요.</span>
                                         </div>
@@ -400,13 +400,13 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                             </div>
 
                             {/* 전체 능력치 오버뷰 */}
-                            <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-indigo-900/30">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-indigo-900/30">
                                 <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3 flex items-center">
                                     <Brain size={14} className="mr-2"/> 수호수 전체 능력치 개요
                                 </h4>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                                     {allStatsList.map(s => (
-                                        <div key={s.k} className="p-2.5 bg-slate-900 rounded-xl border border-slate-800 text-center">
+                                        <div key={s.k} className="p-2.5 bg-[#0c1324] rounded-xl border border-white/10 text-center">
                                             <span className="text-[10px] text-slate-400 block font-bold">{s.l.split(' ')[0]}</span>
                                             <span className="text-xs font-bold text-indigo-200 font-mono">
                                                 {(localGuardian.stats[s.k as keyof Stats] || 0).toLocaleString()}
@@ -419,19 +419,19 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                     </div>
                 </div>
 
-                <div className="p-4 border-t border-slate-800 bg-slate-950 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <div className="p-4 border-t border-white/10 bg-[#070b16] flex flex-wrap justify-between items-center gap-3 shrink-0">
                     <div className="flex flex-wrap gap-2.5 items-center">
-                        <div className="flex items-center text-xs text-purple-300 font-mono bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+                        <div className="flex items-center text-xs text-purple-300 font-mono bg-[#0c1324] px-3 py-1.5 rounded-full border border-white/10">
                             <Gem size={14} className="mr-1.5"/> 마정석: {(character.base?.resources?.manaCrystal || 0).toLocaleString()}
                         </div>
-                        <div className="flex items-center text-xs text-orange-300 font-mono bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+                        <div className="flex items-center text-xs text-orange-300 font-mono bg-[#0c1324] px-3 py-1.5 rounded-full border border-white/10">
                             <Package size={14} className="mr-1.5"/> {materialName || '사자의 정수'}: {character.inventory.filter(i => i.name === materialName).length}
                         </div>
-                        <div className="flex items-center text-xs text-amber-300 font-mono bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+                        <div className="flex items-center text-xs text-amber-300 font-mono bg-[#0c1324] px-3 py-1.5 rounded-full border border-white/10">
                             <Flame size={14} className="mr-1.5"/> 신앙심: {(character.faith || 0).toLocaleString()}
                         </div>
                     </div>
-                    <button onClick={onClose} className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs transition-colors">닫기</button>
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs transition-colors">닫기</button>
                 </div>
             </div>
         </div>

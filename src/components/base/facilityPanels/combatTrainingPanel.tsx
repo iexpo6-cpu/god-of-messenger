@@ -272,13 +272,13 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                 });
 
             return (
-                <div className="flex flex-col h-full bg-slate-950 overflow-hidden">
+                <div className="flex flex-col h-full bg-[#070b16] overflow-hidden">
                     {renderHeader()}
                     
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
                         <>
                                 {/* [NEW] 전투 훈련소 통합 운영 안내 배너 */}
-                                <div className="bg-gradient-to-r from-rose-950/60 via-slate-900 to-indigo-950/60 border border-rose-500/40 rounded-xl p-3.5 shadow-md flex items-center justify-between gap-3">
+                                <div className="bg-gradient-to-r from-rose-950/60 via-[#0c1324] to-indigo-950/60 border border-rose-500/40 rounded-xl p-3.5 shadow-md flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
                                             <Target size={20} />
@@ -297,7 +297,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="text-right shrink-0 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
+                                    <div className="text-right shrink-0 bg-[#070b16]/60 px-3 py-1.5 rounded-lg border border-white/10">
                                         <div className="text-[9px] text-slate-400">총 훈련 정원</div>
                                         <div className="text-sm font-bold text-rose-300 font-mono">
                                             {trainees.length} / {maxTrainees}명
@@ -306,20 +306,20 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                 </div>
 
                                 {/* Manager Information Section (Read-only representation of facility assignee) */}
-                                <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg shadow-black/20">
+                                <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-4 shadow-lg shadow-black/20">
                                     <h4 className="text-sm font-bold text-amber-500 flex items-center gap-1.5 uppercase tracking-wider mb-3">
                                         <UserCheck size={16} className="text-amber-400"/> 시설 관리자
                                     </h4>
                                     
                                     {manager ? (
-                                        <div className="flex items-center gap-3 bg-slate-950/50 p-3 rounded-lg border border-slate-800 animate-in fade-in slide-in-from-left-2 transition-all">
+                                        <div className="flex items-center gap-3 bg-[#070b16]/50 p-3 rounded-lg border border-white/10 animate-in fade-in slide-in-from-left-2 transition-all">
                                             <div className="w-10 h-10 rounded-full bg-amber-900/30 border border-amber-700/50 flex items-center justify-center text-amber-500">
                                                 <User size={20}/>
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
                                                     {manager.name}
-                                                    <span className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-amber-400 border border-slate-700">Lv.{manager.level}</span>
+                                                    <span className="text-[10px] bg-[#16203a] px-1.5 py-0.5 rounded text-amber-400 border border-amber-200/15">Lv.{manager.level}</span>
                                                     <span className="text-[10px] bg-indigo-900/60 text-indigo-300 border border-indigo-700/60 px-1.5 py-0.5 rounded font-bold">{trainerInfo.label}</span>
                                                     <span className="text-[10px] bg-amber-950/80 text-amber-300 border border-amber-600/60 px-1.5 py-0.5 rounded font-mono font-bold">
                                                         전투력 {getCompanionCP(manager).toLocaleString()} <span className="text-emerald-400 font-semibold">(순수 {getCompanionPureCP(manager).toLocaleString()})</span>
@@ -331,7 +331,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="text-center py-6 border-2 border-dashed border-slate-800 rounded-lg">
+                                        <div className="text-center py-6 border-2 border-dashed border-white/10 rounded-lg">
                                             <p className="text-[10px] text-slate-500 mb-2 leading-relaxed">
                                                 상단 [인원 배치]를 통해 트레이너를 담당자로 지정하면<br/>트레이너 등급에 따라 훈련 효율이 추가 상승합니다.
                                             </p>
@@ -340,7 +340,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                 </div>
 
                                 {/* Efficiency Summary Card */}
-                                <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg shadow-black/20">
+                                <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-4 shadow-lg shadow-black/20">
                                     <div className="flex items-center justify-between mb-3">
                                         <h4 className="text-sm font-bold text-indigo-400 flex items-center gap-1.5 uppercase tracking-wider">
                                             <TrendingUp size={16} className="text-indigo-400"/> 훈련 효율 보고서
@@ -354,11 +354,11 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                         </button>
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                                        <div className="bg-[#070b16] p-3 rounded-lg border border-white/10">
                                             <div className="text-[9px] text-slate-400 uppercase font-bold mb-1">기본 효율 ({effectiveLevel}단계)</div>
                                             <div className="text-lg font-bold text-slate-200">{baseGain} <span className="text-[10px] text-slate-400 font-normal">포인트</span></div>
                                         </div>
-                                        <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                                        <div className="bg-[#070b16] p-3 rounded-lg border border-white/10">
                                             <div className="text-[9px] text-amber-400 uppercase font-bold mb-1">담당자 보너스</div>
                                             <div className="text-lg font-bold text-amber-400 flex items-baseline gap-1">
                                                 +{trainerInfo.bonusPercent}%
@@ -375,7 +375,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                     <div className="text-[9px] text-slate-400 mb-0.5">일일 경험치</div>
                                                     <div className="text-sm font-bold text-cyan-400">+{expDaily.toLocaleString()} <span className="text-[10px] text-slate-400">/ 일</span></div>
                                                 </div>
-                                                <div className="w-px h-8 bg-slate-800"></div>
+                                                <div className="w-px h-8 bg-[#16203a]"></div>
                                                 <div className="flex-1">
                                                     <div className="text-[9px] text-slate-400 mb-0.5">집중 능력치</div>
                                                     <div className="text-sm font-bold text-emerald-400">+{statDaily.toFixed(2)} <span className="text-[10px] text-slate-400">/ 일</span></div>
@@ -386,7 +386,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                 </div>
 
                                 {/* Recent Training Activity Feed (최근 훈련 진행 결과 보고) */}
-                                <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg shadow-black/20">
+                                <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-4 shadow-lg shadow-black/20">
                                     <div className="flex items-center justify-between mb-2.5">
                                         <h4 className="text-sm font-bold text-cyan-400 flex items-center gap-1.5 uppercase tracking-wider">
                                             <Activity size={16} className="text-cyan-400"/> 최근 훈련 진행 결과 보고
@@ -401,7 +401,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                     {trainingData.recentReports && trainingData.recentReports.length > 0 ? (
                                         <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                                             {trainingData.recentReports.slice(0, 5).map((rep, rIdx) => (
-                                                <div key={rIdx} className="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2 flex items-center justify-between gap-2 text-xs">
+                                                <div key={rIdx} className="bg-[#070b16]/80 border border-white/10 rounded-lg p-2 flex items-center justify-between gap-2 text-xs">
                                                     <div className="flex items-center gap-2 min-w-0">
                                                         <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 animate-pulse"></span>
                                                         <div className="flex flex-col min-w-0">
@@ -431,7 +431,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-3.5 text-center text-slate-400 text-xs">
+                                        <div className="bg-[#070b16]/60 border border-white/10 rounded-lg p-3.5 text-center text-slate-400 text-xs">
                                             <p className="text-slate-400 font-medium">아직 일일 훈련 결과가 기록되지 않았습니다.</p>
                                             <p className="text-[11px] text-slate-500 mt-1">대원을 훈련에 배치하면 주간 시간(06:00 ~ 22:00) 동안 훈련 시간이 누적되며, 12시간을 채울 때마다 능력치가 상승하고 가문 서신이 발송됩니다.</p>
                                         </div>
@@ -439,7 +439,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                 </div>
 
                                 {/* Trainees List Section */}
-                                <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg shadow-black/20 flex flex-col">
+                                <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-4 shadow-lg shadow-black/20 flex flex-col">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                         <div className="flex items-center gap-2">
                                             <h4 className="text-sm font-bold text-cyan-400 flex items-center gap-1.5 uppercase tracking-wider">
@@ -451,7 +451,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="h-1.5 flex-1 max-w-xs sm:mx-3 bg-slate-800 rounded-full overflow-hidden self-stretch sm:self-auto">
+                                        <div className="h-1.5 flex-1 max-w-xs sm:mx-3 bg-[#16203a] rounded-full overflow-hidden self-stretch sm:self-auto">
                                             <div 
                                                 className="h-full bg-cyan-500 transition-all duration-500" 
                                                 style={{ width: `${(trainees.length / maxTrainees) * 100}%` }}
@@ -461,7 +461,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
 
                                     {/* 훈련 대원 정렬 및 검색, 필터 컨트롤러 */}
                                     {trainees.length > 0 && (
-                                        <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 mb-3.5 space-y-2">
+                                        <div className="bg-[#070b16]/90 border border-white/10 rounded-xl p-2.5 mb-3.5 space-y-2">
                                             {/* 상단: 필터 탭 (전체, 경험치, 무기 숙련, 스킬 숙련, 능력치) */}
                                             <div className="flex items-center gap-1 overflow-x-auto pb-1 custom-scrollbar text-[11px]">
                                                 <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1 shrink-0 mr-1">
@@ -480,7 +480,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         className={`px-2.5 py-1 rounded-lg font-bold shrink-0 transition-colors ${
                                                             traineeTargetFilter === tab.id
                                                                 ? 'bg-cyan-600 text-white shadow-sm'
-                                                                : 'bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                                                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
                                                         }`}
                                                     >
                                                         {tab.label}
@@ -497,7 +497,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         placeholder="훈련 대원 이름 또는 집중 목표 검색"
                                                         value={traineeSearchQuery}
                                                         onChange={(e) => setTraineeSearchQuery(e.target.value)}
-                                                        className="w-full bg-slate-900 border border-slate-700/80 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                                                        className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
                                                     />
                                                     {traineeSearchQuery && (
                                                         <button
@@ -515,7 +515,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         value={traineeSortOption}
                                                         onChange={(e) => setTraineeSortOption(e.target.value as any)}
                                                         aria-label="훈련 대원 정렬 기준"
-                                                        className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
+                                                        className="bg-[#0c1324] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
                                                     >
                                                         <option value="default">기본 순</option>
                                                         <option value="name">이름 순</option>
@@ -556,7 +556,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                             const gainUnit = (isExp || isWeapon) ? 'EXP' : isSkill ? '숙련도' : '';
 
                                             return (
-                                                <div key={tc.companionId} className="bg-slate-950 p-3 rounded-xl border border-slate-800 hover:border-cyan-500/30 transition-all group space-y-2.5">
+                                                <div key={tc.companionId} className="bg-[#070b16] p-3 rounded-xl border border-white/10 hover:border-cyan-500/30 transition-all group space-y-2.5">
                                                     <div className="flex justify-between items-start">
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-9 h-9 rounded-lg bg-cyan-900/20 border border-cyan-800/30 flex items-center justify-center text-cyan-400 font-bold text-xs">
@@ -565,7 +565,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                             <div>
                                                                 <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5 flex-wrap">
                                                                     <span>{comp?.name}</span>
-                                                                    <span className="text-[10px] px-1.5 py-0.2 bg-slate-800 text-amber-400 rounded border border-slate-700">
+                                                                    <span className="text-[10px] px-1.5 py-0.2 bg-[#16203a] text-amber-400 rounded border border-amber-200/15">
                                                                         Lv.{comp?.level}
                                                                     </span>
                                                                     <span className="text-[10px] px-1.5 py-0.2 bg-amber-950/80 text-amber-300 rounded border border-amber-600/60 font-mono font-bold flex items-center gap-1 shadow-sm">
@@ -590,7 +590,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
 
                                                     {/* 실시간 훈련 성과 게이지 및 수치 */}
                                                     {comp && (
-                                                        <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800 text-[11px] space-y-1.5">
+                                                        <div className="bg-[#0c1324]/80 p-2 rounded-lg border border-white/10 text-[11px] space-y-1.5">
                                                             {isExp ? (
                                                                 <>
                                                                     <div className="flex justify-between items-center text-slate-300">
@@ -599,7 +599,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                             {comp.currentExp.toLocaleString()} / {comp.maxExp.toLocaleString()} EXP ({expPct}%)
                                                                         </span>
                                                                     </div>
-                                                                    <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                                                                    <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden">
                                                                         <div
                                                                             className="h-full bg-cyan-400 transition-all duration-300"
                                                                             style={{ width: `${expPct}%` }}
@@ -617,7 +617,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                             {weaponMasteryInfo.currentExp} / {weaponReqExp} EXP ({weaponPct}%)
                                                                         </span>
                                                                     </div>
-                                                                    <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                                                                    <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden">
                                                                         <div
                                                                             className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300"
                                                                             style={{ width: `${weaponPct}%` }}
@@ -636,7 +636,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                                 {currentSkill.currentMastery || 0} / {skillReqMastery} ({skillPct}%)
                                                                             </span>
                                                                         </div>
-                                                                        <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                                                                        <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden">
                                                                             <div
                                                                                 className="h-full bg-gradient-to-r from-purple-500 to-violet-500 transition-all duration-300"
                                                                                 style={{ width: `${skillPct}%` }}
@@ -668,7 +668,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                 const endLabel = formatAbsMinutesToDateTime(estEndAbs);
                                                                 const pct = Math.min(100, Math.round((liveTotalAcc / 720) * 100));
                                                                 return (
-                                                                    <div className="bg-slate-950/70 p-2 rounded-lg border border-slate-800/80 text-[11px] space-y-1">
+                                                                    <div className="bg-[#070b16]/70 p-2 rounded-lg border border-white/10 text-[11px] space-y-1">
                                                                         <div className="flex justify-between items-center text-slate-300">
                                                                             <span className="text-[10px] text-amber-400 font-bold flex items-center gap-1">
                                                                                 <Clock size={11} className="text-amber-400 shrink-0" />
@@ -679,7 +679,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                                 {Math.floor(liveTotalAcc / 60)}시간 {liveTotalAcc % 60}분 / 12시간 ({pct}%)
                                                                             </span>
                                                                         </div>
-                                                                        <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                                                                        <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                                                             <div
                                                                                 className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300"
                                                                                 style={{ width: `${pct}%` }}
@@ -694,13 +694,13 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                             })()}
 
                                                             <div className="grid grid-cols-2 gap-1.5 pt-0.5 text-[10px]">
-                                                                <div className="bg-slate-950/60 px-2 py-1 rounded border border-slate-800/80 flex justify-between">
+                                                                <div className="bg-[#070b16]/60 px-2 py-1 rounded border border-white/10 flex justify-between">
                                                                     <span className="text-slate-400">최근 1회</span>
                                                                     <span className="font-bold text-cyan-400">
                                                                         {tc.lastGain ? `+${tc.lastGain.toLocaleString()} ${gainUnit}`.trim() : '대기 중'}
                                                                     </span>
                                                                 </div>
-                                                                <div className="bg-slate-950/60 px-2 py-1 rounded border border-slate-800/80 flex justify-between">
+                                                                <div className="bg-[#070b16]/60 px-2 py-1 rounded border border-white/10 flex justify-between">
                                                                     <span className="text-slate-400">누적 총합</span>
                                                                     <span className="font-bold text-amber-300">
                                                                         {tc.accumulatedGain ? `+${tc.accumulatedGain.toLocaleString()} ${gainUnit}`.trim() : '0'}
@@ -710,7 +710,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         </div>
                                                     )}
                                                     
-                                                    <div className="flex flex-col gap-2 p-2 bg-slate-900/50 rounded border border-slate-800/50">
+                                                    <div className="flex flex-col gap-2 p-2 bg-[#0c1324]/50 rounded border border-white/10">
                                                         <span className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">훈련 집중 목표</span>
                                                         <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-11 gap-1">
                                                             {(['exp', 'str', 'int', 'agi', 'wis', 'def', 'ctrl', 'maxHp', 'maxMp', 'weapon', 'skill'] as const).map(stat => {
@@ -723,7 +723,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                                     <button 
                                                                         key={stat}
                                                                         onClick={() => updateTraineeTarget(tc.companionId, stat)}
-                                                                        className={`text-[9px] py-1 rounded-md border font-bold transition-all ${isSelected ? activeClass : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'}`}
+                                                                        className={`text-[9px] py-1 rounded-md border font-bold transition-all ${isSelected ? activeClass : 'bg-[#070b16] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'}`}
                                                                     >
                                                                         {TRAINING_STAT_LABELS[stat] || stat}
                                                                     </button>
@@ -733,12 +733,12 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
 
                                                         {/* [NEW] 무기 훈련 시 지정 무기 선택 셀렉터 */}
                                                         {isWeapon && (
-                                                            <div className="flex items-center gap-2 pt-1.5 border-t border-slate-800/80">
+                                                            <div className="flex items-center gap-2 pt-1.5 border-t border-white/10">
                                                                 <span className="text-[10px] font-bold text-orange-400 shrink-0">지정 무기:</span>
                                                                 <select
                                                                     value={currentWeaponType}
                                                                     onChange={(e) => updateTraineeWeapon(tc.companionId, e.target.value as WeaponType)}
-                                                                    className="flex-1 bg-slate-950 border border-orange-500/40 text-orange-200 text-[11px] rounded px-2 py-1 focus:outline-none focus:border-orange-400"
+                                                                    className="flex-1 bg-[#070b16] border border-orange-500/40 text-orange-200 text-[11px] rounded px-2 py-1 focus:outline-none focus:border-orange-400"
                                                                 >
                                                                     {Object.entries(WEAPON_TYPE_KOREAN).map(([wKey, wLabel]) => {
                                                                         const lv = comp?.weaponMastery?.[wKey as WeaponType]?.level || 0;
@@ -754,13 +754,13 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
 
                                                         {/* [NEW] 스킬 훈련 시 지정 스킬 선택 셀렉터 */}
                                                         {isSkill && (
-                                                            <div className="flex items-center gap-2 pt-1.5 border-t border-slate-800/80">
+                                                            <div className="flex items-center gap-2 pt-1.5 border-t border-white/10">
                                                                 <span className="text-[10px] font-bold text-violet-400 shrink-0">지정 스킬:</span>
                                                                 {compSkills.length > 0 ? (
                                                                     <select
                                                                         value={currentSkill?.name || ''}
                                                                         onChange={(e) => updateTraineeSkill(tc.companionId, e.target.value)}
-                                                                        className="flex-1 bg-slate-950 border border-violet-500/40 text-violet-200 text-[11px] rounded px-2 py-1 focus:outline-none focus:border-violet-400"
+                                                                        className="flex-1 bg-[#070b16] border border-violet-500/40 text-violet-200 text-[11px] rounded px-2 py-1 focus:outline-none focus:border-violet-400"
                                                                     >
                                                                         {compSkills.map((s, sIdx) => (
                                                                             <option key={sIdx} value={s.name}>
@@ -779,21 +779,21 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                         })}
 
                                         {trainees.length > 0 && filteredAndSortedTrainees.length === 0 && (
-                                            <div className="py-8 text-center bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+                                            <div className="py-8 text-center bg-[#070b16]/60 rounded-xl border border-white/10 space-y-2">
                                                 <p className="text-xs text-slate-400 font-medium">검색 및 분류 조건에 일치하는 훈련 대원이 없습니다.</p>
                                                 <button
                                                     onClick={() => {
                                                         setTraineeSearchQuery('');
                                                         setTraineeTargetFilter('all');
                                                     }}
-                                                    className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded-lg text-xs font-bold transition-colors"
+                                                    className="px-3 py-1 bg-[#16203a] hover:bg-slate-700 text-cyan-300 rounded-lg text-xs font-bold transition-colors"
                                                 >
                                                     필터 초기화
                                                 </button>
                                             </div>
                                         )}
                                         {trainees.length === 0 && (
-                                            <div className="py-8 text-center bg-slate-950/40 rounded-xl border border-dashed border-slate-800">
+                                            <div className="py-8 text-center bg-[#070b16]/40 rounded-xl border border-dashed border-white/10">
                                                 <p className="text-xs text-slate-500 font-medium">현재 훈련 중인 대원이 없습니다.</p>
                                                 <p className="text-[11px] text-slate-600 mt-1">하단의 추가 훈련 가능 목록에서 대원을 등록하여 성장을 시작하세요.</p>
                                             </div>
@@ -801,7 +801,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
 
                                         {/* Add Trainee Slot */}
                                         {trainees.length < maxTrainees && (
-                                            <div className="mt-4 pt-4 border-t border-slate-800 animate-in fade-in slide-in-from-bottom-2">
+                                            <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-bottom-2">
                                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
                                                     <h5 className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1 shrink-0">
                                                         <Target size={12}/> 추가 훈련 가능 ({maxTrainees - trainees.length}자리 남음)
@@ -815,13 +815,13 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                             placeholder="이름 검색"
                                                             value={trainingSearchQuery}
                                                             onChange={(e) => setTrainingSearchQuery(e.target.value)}
-                                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[10px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-full sm:w-28"
+                                                            className="bg-[#0c1324] border border-amber-200/15 rounded px-2 py-1 text-[10px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-full sm:w-28"
                                                         />
                                                         {/* 정렬 셀렉터 */}
                                                         <select
                                                             value={trainingSortOption}
                                                             onChange={(e) => setTrainingSortOption(e.target.value as any)}
-                                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[10px] text-slate-300 focus:outline-none focus:border-cyan-500 shrink-0 cursor-pointer"
+                                                            className="bg-[#0c1324] border border-amber-200/15 rounded px-2 py-1 text-[10px] text-slate-300 focus:outline-none focus:border-cyan-500 shrink-0 cursor-pointer"
                                                         >
                                                             <option value="custom">기본 순</option>
                                                             <option value="cp">전투력 순</option>
@@ -839,12 +839,12 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         <button 
                                                             key={c.id} 
                                                             onClick={() => addTrainee(c.id)}
-                                                            className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-800/40 hover:bg-cyan-900/20 text-xs border border-slate-700 hover:border-cyan-500/50 transition-all group"
+                                                            className="w-full flex items-center justify-between p-2.5 rounded-lg bg-[#16203a]/40 hover:bg-cyan-900/20 text-xs border border-amber-200/15 hover:border-cyan-500/50 transition-all group"
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0 flex-wrap">
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-700 group-hover:bg-cyan-400 group-hover:animate-pulse transition-all shrink-0"></span>
                                                                 <span className="text-slate-300 font-medium truncate">{c.name}</span>
-                                                                <span className="text-[9px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-400 font-mono shrink-0">Lv.{c.level}</span>
+                                                                <span className="text-[9px] bg-[#0c1324] px-1.5 py-0.5 rounded text-slate-400 font-mono shrink-0">Lv.{c.level}</span>
                                                                 <span className="text-[9px] bg-amber-950/60 text-amber-300 px-1.5 py-0.5 rounded border border-amber-800/40 font-mono font-bold flex items-center gap-1 shrink-0">
                                                                     <Swords size={10} className="text-amber-400" />
                                                                     <span>전투력 {getCompanionCP(c).toLocaleString()}</span>
@@ -861,7 +861,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                                         </button>
                                                     ))}
                                                     {filteredAndSortedCandidates.length === 0 && (
-                                                        <div className="py-8 text-center bg-slate-900/30 rounded-lg border border-slate-800">
+                                                        <div className="py-8 text-center bg-[#0c1324]/30 rounded-lg border border-white/10">
                                                             <p className="text-[10px] text-slate-500">
                                                                 {trainingSearchQuery ? "검색 결과가 없습니다." : "등록 가능한 유휴 동료가 없습니다."}
                                                             </p>
@@ -872,7 +872,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                                         )}
                                         
                                         {trainees.length >= maxTrainees && (
-                                            <div className="mt-2 text-center p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+                                            <div className="mt-2 text-center p-3 rounded-lg bg-[#0c1324]/50 border border-white/10">
                                                 <p className="text-[10px] text-slate-500 flex items-center justify-center gap-1">
                                                     <Lock size={10}/> 훈련 슬롯이 가득 찼습니다. 시설을 업그레이드하여 슬롯을 늘리세요.
                                                 </p>

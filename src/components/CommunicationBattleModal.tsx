@@ -288,7 +288,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
 
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
-            <div className="bg-slate-900 border-2 border-red-600 w-full max-w-lg rounded-2xl sm:rounded-[2rem] shadow-[0_0_50px_rgba(220,38,38,0.3)] flex flex-col relative overflow-hidden max-h-[92vh]">
+            <div className="bg-[#0c1324] border-2 border-red-600 w-full max-w-lg rounded-2xl sm:rounded-[2rem] shadow-[0_0_50px_rgba(220,38,38,0.3)] flex flex-col relative overflow-hidden max-h-[92vh]">
                 {/* Header */}
                 <div className="p-3 sm:p-5 border-b border-red-900/50 bg-red-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5 sm:gap-3">
@@ -300,33 +300,33 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                             <p className="text-[9px] sm:text-[10px] text-red-400 font-bold uppercase tracking-widest">차원 드라이브 & 결투 연동</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={18} className="sm:w-5 sm:h-5"/>
                     </button>
                 </div>
 
                 {/* Google Drive Auth Panel inside modal header area */}
-                <div className="p-3 bg-slate-950 border-b border-slate-850 shrink-0">
+                <div className="p-3 bg-[#070b16] border-b border-slate-850 shrink-0">
                     <GoogleDriveAuthPanel onAuthChange={(token) => setDriveToken(token)} />
                 </div>
 
                 {/* Tabs */}
-                <div className="flex bg-slate-950 border-b border-slate-800 shrink-0">
+                <div className="flex bg-[#070b16] border-b border-white/10 shrink-0">
                     <button 
                         onClick={() => setActiveTab('rosters')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'rosters' ? 'text-rose-400 border-rose-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'rosters' ? 'text-rose-400 border-rose-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Users size={14}/> 배틀 목록
                     </button>
                     <button 
                         onClick={() => setActiveTab('export')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'export' ? 'text-amber-400 border-amber-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'export' ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Zap size={14}/> 배틀코드 발급
                     </button>
                     <button 
                         onClick={() => setActiveTab('import')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'import' ? 'text-red-400 border-red-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'import' ? 'text-red-400 border-red-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Sword size={14}/> 코드 결투
                     </button>
@@ -345,7 +345,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     </div>
                                 </div>
                             )}
-                            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10">
                                 <button
                                     onClick={handleRegisterMyRoster}
                                     disabled={!supabaseReady || rostersLoading}
@@ -356,7 +356,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 <button
                                     onClick={loadRosters}
                                     disabled={!supabaseReady || rostersLoading}
-                                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1 disabled:opacity-40"
+                                    className="px-2.5 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1 disabled:opacity-40"
                                 >
                                     <RefreshCw size={12} className={rostersLoading ? 'animate-spin' : ''} /> 새로고침
                                 </button>
@@ -366,7 +366,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 value={rosterSearch}
                                 onChange={(e) => setRosterSearch(e.target.value)}
                                 placeholder="도전자 이름 또는 신력 속성 검색..."
-                                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-rose-500"
+                                className="w-full bg-[#070b16] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-rose-500"
                             />
                             <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-1">
                                 {rostersLoading ? (
@@ -375,7 +375,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         <span>차원 배틀 도전자 목록을 불러오는 중...</span>
                                     </div>
                                 ) : rosters.filter(r => !rosterSearch.trim() || r.challenger_name.toLowerCase().includes(rosterSearch.toLowerCase()) || r.shinryoku_type.toLowerCase().includes(rosterSearch.toLowerCase())).length === 0 ? (
-                                    <div className="py-10 text-center bg-slate-950/50 rounded-xl border border-slate-800 text-xs text-slate-500">
+                                    <div className="py-10 text-center bg-[#070b16]/50 rounded-xl border border-white/10 text-xs text-slate-500">
                                         등록된 차원 배틀 도전자가 없습니다.
                                     </div>
                                 ) : (
@@ -384,12 +384,12 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         .map(r => {
                                             const isMine = r.owner_uid === currentUid;
                                             return (
-                                                <div key={r.id} className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                                                <div key={r.id} className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-1.5">
                                                             <span className="text-xs font-bold text-white truncate">{r.challenger_name}</span>
-                                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-rose-300 font-bold">Lv.{r.level}</span>
-                                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold">{r.shinryoku_type}</span>
+                                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-rose-300 font-bold">Lv.{r.level}</span>
+                                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-cyan-300 font-bold">{r.shinryoku_type}</span>
                                                         </div>
                                                         <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-400">
                                                             <span className="text-amber-300 font-bold">전투력 {Number(r.combat_power).toLocaleString()}</span>
@@ -397,7 +397,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                                         </div>
                                                     </div>
                                                     {isMine ? (
-                                                        <span className="text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-bold shrink-0">내 파티</span>
+                                                        <span className="text-[10px] px-2.5 py-1.5 rounded-lg bg-[#16203a] text-slate-400 font-bold shrink-0">내 파티</span>
                                                     ) : (
                                                         <button
                                                             onClick={() => handleChallengeRoster(r)}
@@ -424,7 +424,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                             
                             {!battleCode ? (
                                 <div className="space-y-3">
-                                    <div className="bg-slate-950 p-3 sm:p-4 rounded-xl border border-amber-900/30">
+                                    <div className="bg-[#070b16] p-3 sm:p-4 rounded-xl border border-amber-900/30">
                                         <div className="flex justify-between text-xs">
                                             <span className="text-slate-400">발급 소모 마정석 (Lv * 1)</span>
                                             <span className={(character.base?.resources.manaCrystal || 0) >= EXPORT_CRYSTAL_COST ? 'text-purple-400 font-bold' : 'text-red-500 font-bold'}>
@@ -436,7 +436,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     <button 
                                         onClick={handleGenerate} 
                                         disabled={isProcessing} 
-                                        className="w-full py-6 sm:py-8 bg-slate-950 border-2 border-dashed border-red-900/50 rounded-2xl flex flex-col items-center justify-center group hover:border-red-500 transition-all cursor-pointer"
+                                        className="w-full py-6 sm:py-8 bg-[#070b16] border-2 border-dashed border-red-900/50 rounded-2xl flex flex-col items-center justify-center group hover:border-red-500 transition-all cursor-pointer"
                                     >
                                         {isProcessing ? (
                                             <>
@@ -458,11 +458,11 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 <div className="space-y-3 animate-in zoom-in-95">
                                     {/* 구글 드라이브 링크가 생성된 경우 */}
                                     {driveShareLink && (
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/50 text-center space-y-2">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/50 text-center space-y-2">
                                             <div className="flex items-center justify-center gap-1.5 text-[10px] text-indigo-400 font-black">
                                                 <Link size={12} /> 구글 드라이브 공유 링크
                                             </div>
-                                            <div className="text-xs font-mono text-indigo-300 break-all select-all py-1.5 px-2 bg-slate-900 rounded-lg border border-slate-800">
+                                            <div className="text-xs font-mono text-indigo-300 break-all select-all py-1.5 px-2 bg-[#0c1324] rounded-lg border border-white/10">
                                                 {driveShareLink}
                                             </div>
                                             <button 
@@ -477,7 +477,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
 
                                     {/* 숏코드 박스 */}
                                     {isShortCode && (
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-red-500/50 text-center space-y-2">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-red-500/50 text-center space-y-2">
                                             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">간편 배틀 숏코드</span>
                                             <div className="text-2xl sm:text-3xl font-mono font-bold text-amber-400 tracking-widest select-all py-1">
                                                 {battleCode}
@@ -499,7 +499,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
 
                                     {/* 기존 전체 코드(Base64) 토글 아코디언 */}
                                     {rawFullCode && (
-                                        <div className="bg-slate-950/80 rounded-xl border border-slate-800 p-3 space-y-2">
+                                        <div className="bg-[#070b16]/80 rounded-xl border border-white/10 p-3 space-y-2">
                                             <button 
                                                 onClick={() => setShowFullCode(!showFullCode)} 
                                                 className="w-full flex justify-between items-center text-xs font-bold text-slate-300 hover:text-white"
@@ -512,11 +512,11 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                                     <textarea 
                                                         readOnly 
                                                         value={rawFullCode} 
-                                                        className="w-full h-20 bg-slate-900 border border-slate-800 rounded-lg p-2 text-[10px] text-slate-400 font-mono resize-none focus:outline-none"
+                                                        className="w-full h-20 bg-[#0c1324] border border-white/10 rounded-lg p-2 text-[10px] text-slate-400 font-mono resize-none focus:outline-none"
                                                     />
                                                     <button 
                                                         onClick={handleCopyFull} 
-                                                        className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                                                        className="w-full py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
                                                     >
                                                         {fullCopyFeedback ? <CheckCircle size={14} className="text-green-400"/> : <Copy size={14}/>}
                                                         {fullCopyFeedback ? '전체 코드 복사 완료!' : '기존 전체 코드 복사'}
@@ -543,23 +543,23 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     value={importInput} 
                                     onChange={(e) => setImportInput(e.target.value)} 
                                     placeholder="상대방의 구글드라이브 공유 링크, 숏코드, 또는 전체 코드를 입력..." 
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-red-300 font-mono focus:border-red-500 outline-none transition-all shadow-inner" 
+                                    className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-red-300 font-mono focus:border-red-500 outline-none transition-all shadow-inner" 
                                 />
                                 <ClipboardPaste size={16} className="absolute right-3.5 top-3.5 text-slate-600" />
                             </div>
                             
-                            <div className="bg-slate-950 p-3 rounded-xl border border-blue-900/30 shadow-inner">
+                            <div className="bg-[#070b16] p-3 rounded-xl border border-blue-900/30 shadow-inner">
                                 <h4 className="text-[10px] text-blue-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1.5">
                                     <Zap size={11}/> 결투 입장 비용
                                 </h4>
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="bg-slate-900 p-2 rounded-lg border border-slate-800 text-center">
+                                    <div className="bg-[#0c1324] p-2 rounded-lg border border-white/10 text-center">
                                         <span className="text-[9px] text-slate-500 block">골드</span>
                                         <span className={`text-xs font-bold ${character.money >= BATTLE_GOLD_COST ? 'text-amber-400' : 'text-red-500'}`}>
                                             {BATTLE_GOLD_COST.toLocaleString()} G
                                         </span>
                                     </div>
-                                    <div className="bg-slate-900 p-2 rounded-lg border border-slate-800 text-center">
+                                    <div className="bg-[#0c1324] p-2 rounded-lg border border-white/10 text-center">
                                         <span className="text-[9px] text-slate-500 block">마정석</span>
                                         <span className={`text-xs font-bold ${(character.base?.resources.manaCrystal || 0) >= BATTLE_CRYSTAL_COST ? 'text-purple-400' : 'text-red-500'}`}>
                                             {BATTLE_CRYSTAL_COST}개
@@ -588,7 +588,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                 </div>
 
                 {/* Footer */}
-                <div className="p-2.5 sm:p-3 bg-slate-950 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-500 font-bold px-4 shrink-0">
+                <div className="p-2.5 sm:p-3 bg-[#070b16] border-t border-white/10 flex justify-between items-center text-[10px] text-slate-500 font-bold px-4 shrink-0">
                     <div className="flex gap-3">
                         <span className="flex items-center gap-1"><Coins size={11} className="text-amber-500"/> {character.money.toLocaleString()} G</span>
                         <span className="flex items-center gap-1"><Zap size={11} className="text-purple-500"/> {character.base?.resources.manaCrystal || 0}개</span>

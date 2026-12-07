@@ -56,7 +56,7 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
-            <div className="bg-slate-950 border-2 border-red-600 w-full max-w-4xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#070b16] border-2 border-red-600 w-full max-w-4xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative">
                 
                 {/* Visual Backdrop */}
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
@@ -74,14 +74,14 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <p className="text-sm text-red-400 font-bold uppercase tracking-widest">제11제너럴 각성 의식</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={28} />
                     </button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row z-10">
                     {/* Left: Target Selection */}
-                    <div className="w-full md:w-72 border-r border-slate-800 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30">
+                    <div className="w-full md:w-72 border-r border-white/10 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30">
                         <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 flex items-center gap-2">
                             <Users size={14} className="mr-2"/> 각성 대상 선택
                         </h3>
@@ -93,7 +93,7 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         key={p.id}
                                         onClick={() => setSelectedTargetId(p.id)}
                                         disabled={isGeneral}
-                                        className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedTargetId === p.id ? 'bg-red-900/40 border-red-500 shadow-lg' : isGeneral ? 'opacity-40 border-amber-900/50 grayscale' : 'bg-slate-900 border-slate-800 hover:border-slate-600'}`}
+                                        className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedTargetId === p.id ? 'bg-red-900/40 border-red-500 shadow-lg' : isGeneral ? 'opacity-40 border-amber-900/50 grayscale' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/25'}`}
                                     >
                                         <div className="flex justify-between items-center w-full">
                                             <span className="font-bold text-sm text-slate-200">{p.name}</span>
@@ -118,7 +118,7 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     <p className="text-sm text-slate-400 italic">"마신 임페리얼의 그늘 아래 새로운 지배자로 거듭나겠습니까?"</p>
                                 </div>
 
-                                <div className="bg-slate-900/80 p-6 rounded-3xl border border-red-900/30 space-y-4 shadow-inner">
+                                <div className="bg-[#0c1324]/80 p-6 rounded-3xl border border-red-900/30 space-y-4 shadow-inner">
                                     <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2">
                                         <Zap size={16}/> Trial Requirements
                                     </h4>
@@ -195,7 +195,7 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-white/5 text-center shrink-0 relative z-10">
+                <div className="p-4 bg-[#070b16] border-t border-white/5 text-center shrink-0 relative z-10">
                     <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.3em]">Imperial Sanctum of the Demon God</p>
                 </div>
             </div>

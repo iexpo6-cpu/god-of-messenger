@@ -295,12 +295,12 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                         placeholder="이름 검색"
                         value={targetSearchQuery}
                         onChange={(e) => setTargetSearchQuery(e.target.value)}
-                        className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-[10px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-full sm:w-32"
+                        className="bg-[#0c1324] border border-amber-200/15 rounded px-2.5 py-1 text-[10px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-full sm:w-32"
                     />
                     <select
                         value={targetSortOption}
                         onChange={(e) => setTargetSortOption(e.target.value as any)}
-                        className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[10px] text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0 cursor-pointer"
+                        className="bg-[#0c1324] border border-amber-200/15 rounded px-2 py-1 text-[10px] text-slate-300 focus:outline-none focus:border-indigo-500 shrink-0 cursor-pointer"
                     >
                         <option value="default">기본 순</option>
                         <option value="isCustom">커스텀 순</option>
@@ -320,9 +320,9 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                         <button
                             key={t.id}
                             onClick={() => setTargetId(t.id)}
-                            className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-xl border transition-all text-left ${targetId === t.id ? 'bg-indigo-600/20 border-indigo-500 text-indigo-100' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600'}`}
+                            className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-xl border transition-all text-left ${targetId === t.id ? 'bg-indigo-600/20 border-indigo-500 text-indigo-100' : 'bg-[#0c1324] border-white/10 text-slate-400 hover:border-amber-200/25'}`}
                         >
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] shrink-0 ${targetId === t.id ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-500'}`}>
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] shrink-0 ${targetId === t.id ? 'bg-indigo-500 text-white' : 'bg-[#16203a] text-slate-500'}`}>
                                 {t.id === 'player' ? <User size={14}/> : <Users size={14}/>}
                             </div>
                             <div className="min-w-0 flex-1">
@@ -343,7 +343,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                     );
                 })}
                 {filteredAndSortedTargets.length === 0 && (
-                    <div className="col-span-full py-6 text-center bg-slate-900/30 rounded-xl border border-slate-800/60 text-[11px] text-slate-500">
+                    <div className="col-span-full py-6 text-center bg-[#0c1324]/30 rounded-xl border border-white/10 text-[11px] text-slate-500">
                         일치하는 동료가 없습니다.
                     </div>
                 )}
@@ -369,7 +369,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
         const timeProgressPct = Math.min(100, Math.round((accMins / 720) * 100));
 
         return (
-            <div className="mb-4 bg-slate-900/90 border border-amber-500/40 rounded-xl p-3 space-y-1.5 shadow-md">
+            <div className="mb-4 bg-[#0c1324]/90 border border-amber-500/40 rounded-xl p-3 space-y-1.5 shadow-md">
                 <div className="flex items-center justify-between text-xs">
                     <span className="text-amber-400 font-bold flex items-center gap-1.5">
                         <Clock size={13} className="text-amber-400 shrink-0" />
@@ -379,7 +379,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                         {hours}시간 {mins}분 / 12시간 ({timeProgressPct}%)
                     </span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                     <div
                         className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300"
                         style={{ width: `${timeProgressPct}%` }}
@@ -397,7 +397,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
         const currentTotalLimit = currentLimitInfo.totalLimit;
 
         return (
-            <div className="mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+            <div className="mb-6 bg-[#0c1324]/50 p-4 rounded-xl border border-white/10">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
                     <span className="text-xs font-bold text-slate-300">훈련 횟수 설정</span>
                     <div className="flex flex-col sm:items-end">
@@ -412,15 +412,15 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={() => setTrainingAmount(Math.max(1, trainingAmount - 1))}
-                        className="w-11 h-11 bg-slate-800 rounded-lg border border-slate-700 flex items-center justify-center text-white text-lg font-bold hover:bg-slate-700 active:scale-95 transition-all"
+                        className="w-11 h-11 bg-[#16203a] rounded-lg border border-amber-200/15 flex items-center justify-center text-white text-lg font-bold hover:bg-slate-700 active:scale-95 transition-all"
                     >-</button>
-                    <div className="flex-1 bg-slate-950 border border-slate-700 rounded-lg text-center py-2">
+                    <div className="flex-1 bg-[#070b16] border border-amber-200/15 rounded-lg text-center py-2">
                         <span className="text-xl font-bold font-mono text-indigo-400">{trainingAmount}</span>
                         <span className="text-xs text-slate-500 ml-1">회</span>
                     </div>
                     <button 
                         onClick={() => setTrainingAmount(Math.max(1, Math.min(remaining, trainingAmount + 1)))}
-                        className="w-11 h-11 bg-slate-800 rounded-lg border border-slate-700 flex items-center justify-center text-white text-lg font-bold hover:bg-slate-700 active:scale-95 transition-all"
+                        className="w-11 h-11 bg-[#16203a] rounded-lg border border-amber-200/15 flex items-center justify-center text-white text-lg font-bold hover:bg-slate-700 active:scale-95 transition-all"
                     >+</button>
                 </div>
                 <div className="mt-3 flex gap-1.5 overflow-x-auto">
@@ -428,7 +428,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                         <button 
                             key={v}
                             onClick={() => setTrainingAmount(v)}
-                            className={`flex-1 min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-bold border transition-all ${trainingAmount === v ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'}`}
+                            className={`flex-1 min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-bold border transition-all ${trainingAmount === v ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:bg-slate-700'}`}
                         >
                             {v === remaining ? '최대' : `${v}회`}
                         </button>
@@ -442,7 +442,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
         const borderColor = theme === 'indigo' ? 'border-indigo-500/30' : theme === 'amber' ? 'border-amber-500/30' : 'border-red-500/30';
         
         return (
-            <div className={`mb-4 bg-slate-900/90 border ${borderColor} rounded-2xl p-3.5 space-y-2.5`}>
+            <div className={`mb-4 bg-[#0c1324]/90 border ${borderColor} rounded-2xl p-3.5 space-y-2.5`}>
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <GraduationCap size={15} className="text-emerald-400" />
@@ -453,16 +453,16 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                     </span>
                 </div>
                 
-                <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800">
-                    <div className="bg-slate-950/80 rounded-xl p-2 text-center border border-slate-800/80">
+                <div className="grid grid-cols-3 gap-2 pt-1 border-t border-white/10">
+                    <div className="bg-[#070b16]/80 rounded-xl p-2 text-center border border-white/10">
                         <div className="text-[10px] text-emerald-400 font-bold mb-0.5">대성공</div>
                         <div className="text-xs font-black text-white">{Math.round(rates.greatSuccessRate * 100)}%</div>
                     </div>
-                    <div className="bg-slate-950/80 rounded-xl p-2 text-center border border-slate-800/80">
+                    <div className="bg-[#070b16]/80 rounded-xl p-2 text-center border border-white/10">
                         <div className="text-[10px] text-blue-400 font-bold mb-0.5">성공</div>
                         <div className="text-xs font-black text-white">{Math.round(rates.successRate * 100)}%</div>
                     </div>
-                    <div className="bg-slate-950/80 rounded-xl p-2 text-center border border-slate-800/80">
+                    <div className="bg-[#070b16]/80 rounded-xl p-2 text-center border border-white/10">
                         <div className="text-[10px] text-red-400 font-bold mb-0.5">실패</div>
                         <div className="text-xs font-black text-white">{Math.round(rates.failRate * 100)}%</div>
                     </div>
@@ -481,9 +481,9 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-            <div className="bg-slate-950 w-full max-w-2xl rounded-3xl border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] my-auto">
+            <div className="bg-[#070b16] w-full max-w-2xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] my-auto">
                 {/* Header */}
-                <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center bg-gradient-to-r from-slate-900 to-slate-950 shrink-0">
+                <div className="p-4 sm:p-6 border-b border-white/10 flex justify-between items-center bg-gradient-to-r from-[#0c1324] to-[#070b16] shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-indigo-600/20 rounded-xl flex items-center justify-center text-indigo-400 border border-indigo-500/30">
                             <Star size={24} />
@@ -493,13 +493,13 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                             <p className="text-[10px] sm:text-xs text-slate-400 font-medium">기지 시설과 전담 트레이너를 통해 능력을 향상시킵니다.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full text-slate-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center">
+                    <button onClick={onClose} className="p-2 hover:bg-[#16203a] rounded-full text-slate-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center">
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-slate-800 bg-slate-900/30 overflow-x-auto custom-scrollbar shrink-0 whitespace-nowrap">
+                <div className="flex border-b border-white/10 bg-[#0c1324]/30 overflow-x-auto custom-scrollbar shrink-0 whitespace-nowrap">
                     <button 
                         disabled={!hasExpFacility}
                         onClick={() => { setActiveTab('exp'); setTrainingAmount(1); }}
@@ -544,7 +544,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                             {!hasExpFacility ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center text-slate-600 mb-4 border border-slate-800">
+                                    <div className="w-16 h-16 bg-[#0c1324] rounded-full flex items-center justify-center text-slate-600 mb-4 border border-white/10">
                                         <Lock size={32} />
                                     </div>
                                     <h3 className="text-lg font-bold text-slate-400 mb-2">경험 훈련장 미건설</h3>
@@ -578,7 +578,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                                     {renderRatesWidget(expRates, 'indigo')}
 
-                                    <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800 mb-6 space-y-2">
+                                    <div className="bg-[#0c1324]/50 rounded-xl p-4 border border-white/10 mb-6 space-y-2">
                                         <div className="flex items-center justify-between text-xs text-slate-400">
                                             <span>훈련 대상</span>
                                             <span className="text-slate-200 font-bold">{currentTarget.name} (Lv.{currentTarget.level})</span>
@@ -611,7 +611,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                     <button
                                         onClick={() => onExpTraining(trainingAmount, targetId)}
                                         disabled={expRemaining <= 0 || trainingAmount <= 0 || isCompanionTrainingBlocked}
-                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${expRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-indigo-600 hover:bg-indigo-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${expRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-indigo-600 hover:bg-indigo-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                     >
                                         <ArrowUpCircle size={18} /> {isCompanionTrainingBlocked ? '심야 시간 동료 훈련 불가' : '경험치 훈련 시작'}
                                     </button>
@@ -638,7 +638,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                             {!hasStatFacility ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center text-slate-600 mb-4 border border-slate-800">
+                                    <div className="w-16 h-16 bg-[#0c1324] rounded-full flex items-center justify-center text-slate-600 mb-4 border border-white/10">
                                         <Lock size={32} />
                                     </div>
                                     <h3 className="text-lg font-bold text-slate-400 mb-2">스탯 훈련장 미건설</h3>
@@ -668,7 +668,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                 <button
                                                     key={stat.key}
                                                     onClick={() => setSelectedStat(stat.key)}
-                                                    className={`flex flex-col items-center justify-center p-3 min-h-[44px] rounded-xl border transition-all ${selectedStat === stat.key ? 'bg-amber-600/20 border-amber-500 text-amber-100' : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600'}`}
+                                                    className={`flex flex-col items-center justify-center p-3 min-h-[44px] rounded-xl border transition-all ${selectedStat === stat.key ? 'bg-amber-600/20 border-amber-500 text-amber-100' : 'bg-[#0c1324] border-white/10 text-slate-500 hover:border-amber-200/25'}`}
                                                 >
                                                     <div className={`${stat.color} mb-1`}>{stat.icon}</div>
                                                     <span className="text-xs font-bold">{stat.label}</span>
@@ -681,7 +681,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                                     {renderRatesWidget(statRates, 'amber')}
 
-                                    <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800 mb-6 space-y-2">
+                                    <div className="bg-[#0c1324]/50 rounded-xl p-4 border border-white/10 mb-6 space-y-2">
                                         <div className="flex items-center justify-between text-xs text-slate-400">
                                             <span>훈련 대상</span>
                                             <span className="text-slate-200 font-bold">{currentTarget.name} (Lv.{currentTarget.level})</span>
@@ -710,7 +710,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                     <button
                                         onClick={() => onStatTraining(selectedStat, targetId, trainingAmount)}
                                         disabled={statRemaining <= 0 || trainingAmount <= 0 || isCompanionTrainingBlocked}
-                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${statRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-amber-600 hover:bg-amber-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${statRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-amber-600 hover:bg-amber-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                     >
                                         <Activity size={18} /> {isCompanionTrainingBlocked ? '심야 시간 동료 훈련 불가' : '스탯 훈련 시작'}
                                     </button>
@@ -737,7 +737,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                             {!hasMasteryFacility ? (
                                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center text-slate-600 mb-4 border border-slate-800">
+                                    <div className="w-16 h-16 bg-[#0c1324] rounded-full flex items-center justify-center text-slate-600 mb-4 border border-white/10">
                                         <Lock size={32} />
                                     </div>
                                     <h3 className="text-lg font-bold text-slate-400 mb-2">무기 숙련도 훈련장 미건설</h3>
@@ -762,7 +762,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                 <button
                                                     key={w}
                                                     onClick={() => setSelectedWeapon(w)}
-                                                    className={`p-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all ${selectedWeapon === w ? 'bg-red-600/20 border-red-500 text-red-100' : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600'}`}
+                                                    className={`p-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all ${selectedWeapon === w ? 'bg-red-600/20 border-red-500 text-red-100' : 'bg-[#0c1324] border-white/10 text-slate-500 hover:border-amber-200/25'}`}
                                                 >
                                                     {w}
                                                 </button>
@@ -774,7 +774,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
 
                                     {renderRatesWidget(masteryRates, 'red')}
 
-                                    <div className="bg-slate-900/50 rounded-xl p-4 border border-slate-800 mb-6 space-y-2">
+                                    <div className="bg-[#0c1324]/50 rounded-xl p-4 border border-white/10 mb-6 space-y-2">
                                         <div className="flex items-center justify-between text-xs text-slate-400">
                                             <span>훈련 대상</span>
                                             <span className="text-slate-200 font-bold">{currentTarget.name} (Lv.{currentTarget.level})</span>
@@ -806,7 +806,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                     <button
                                         onClick={() => onWeaponTraining(selectedWeapon, targetId, trainingAmount)}
                                         disabled={masteryRemaining <= 0 || trainingAmount <= 0 || isCompanionTrainingBlocked}
-                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${masteryRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-red-600 hover:bg-red-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                        className={`w-full py-4 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px] ${masteryRemaining > 0 && !isCompanionTrainingBlocked ? 'bg-red-600 hover:bg-red-500 text-white hover:scale-[1.01] active:scale-95' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                     >
                                         <Sword size={18} /> {isCompanionTrainingBlocked ? '심야 시간 동료 훈련 불가' : '무기 숙련도 훈련 시작'}
                                     </button>
@@ -819,7 +819,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                     {activeTab === 'trainer' && (
                         <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-6">
                             {/* Top Summary Banner */}
-                            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-inner">
+                            <div className="bg-[#0c1324]/80 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-inner">
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
                                         <GraduationCap size={18} />
@@ -839,12 +839,12 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                         <div 
                                             key={b.branch} 
                                             className={`p-2.5 rounded-xl border text-center flex flex-col items-center justify-center transition-all ${
-                                                b.active ? 'bg-emerald-950/40 border-emerald-500/60 text-emerald-300' : 'bg-slate-950 border-slate-800/80 text-slate-500'
+                                                b.active ? 'bg-emerald-950/40 border-emerald-500/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-500'
                                             }`}
                                         >
                                             <span className="text-[10px] font-bold mb-1">{b.label}</span>
                                             <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                                                b.active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-600'
+                                                b.active ? 'bg-emerald-500 text-slate-950' : 'bg-[#16203a] text-slate-600'
                                             }`}>
                                                 {b.active ? `${b.mult}배 활성` : '미적용'}
                                             </span>
@@ -865,7 +865,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                 </h3>
 
                                 {trainers.length === 0 ? (
-                                    <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-8 text-center">
+                                    <div className="bg-[#0c1324]/40 border border-white/10 rounded-2xl p-8 text-center">
                                         <Users size={32} className="mx-auto text-slate-600 mb-2" />
                                         <p className="text-xs text-slate-400 font-bold">임명된 트레이너가 없습니다.</p>
                                         <p className="text-[10px] text-slate-500 mt-1">아래 [트레이너 신규 임명] 메뉴에서 무직 동료에게 트레이너 직업을 부여하세요.</p>
@@ -889,7 +889,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                             const isSkilledOrHigher = rankCfg.order >= 5;
 
                                             return (
-                                                <div key={t.entityId} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 shadow-md hover:border-slate-700 transition-all">
+                                                <div key={t.entityId} className="bg-[#0c1324] border border-white/10 rounded-2xl p-4 flex flex-col justify-between space-y-3 shadow-md hover:border-amber-200/15 transition-all">
                                                     <div>
                                                         <div className="flex items-center justify-between mb-2">
                                                             <div className="flex items-center gap-2">
@@ -899,7 +899,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                                 <div>
                                                                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
                                                                         <span>{t.name}</span>
-                                                                        <span className={`text-[9px] px-1.5 py-0.2 rounded font-normal ${t.isCustom ? 'bg-indigo-900/60 text-indigo-300' : 'bg-slate-800 text-slate-400'}`}>
+                                                                        <span className={`text-[9px] px-1.5 py-0.2 rounded font-normal ${t.isCustom ? 'bg-indigo-900/60 text-indigo-300' : 'bg-[#16203a] text-slate-400'}`}>
                                                                             {t.isCustom ? '커스텀' : '일반'}
                                                                         </span>
                                                                     </div>
@@ -923,7 +923,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                                     {currentLevel >= 100 ? '최대 레벨 달성' : `${currentExp.toLocaleString()} / ${reqExp.toLocaleString()} (${Math.floor((currentExp / reqExp) * 100)}%)`}
                                                                 </span>
                                                             </div>
-                                                            <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                                            <div className="w-full h-1.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                                                 <div 
                                                                     className="h-full bg-emerald-500 transition-all duration-300"
                                                                     style={{ width: `${currentLevel >= 100 ? 100 : Math.min(100, (currentExp / reqExp) * 100)}%` }}
@@ -940,7 +940,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                                         <span>{nextRankCfg.label} 승급 가능 (요구 숙련 레벨 {nextRankCfg.reqLevel} 달성)</span>
                                                                     </div>
                                                                 ) : (
-                                                                    <div className="text-[10px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-lg py-1.5 px-2.5 flex flex-col gap-1">
+                                                                    <div className="text-[10px] text-slate-400 bg-[#070b16]/60 border border-white/10 rounded-lg py-1.5 px-2.5 flex flex-col gap-1">
                                                                         <div className="flex justify-between items-center">
                                                                             <span className="text-slate-500">다음 승급 조건:</span>
                                                                             <span className="font-semibold text-amber-400">{nextRankCfg.label} (숙련 레벨 {nextRankCfg.reqLevel} 필요)</span>
@@ -960,7 +960,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                         </div>
 
                                                          {/* Branch selection for SKILLED or higher */}
-                                                        <div className="mt-3 pt-2 border-t border-slate-800/80">
+                                                        <div className="mt-3 pt-2 border-t border-white/10">
                                                             <div className="flex items-center justify-between text-[10px] mb-1.5">
                                                                 <span className="text-slate-400 font-bold">담당 분과:</span>
                                                                 {isSkilledOrHigher ? (
@@ -997,7 +997,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                                                             </div>
                                                                         )
                                                                     ) : (
-                                                                        <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-2 text-center text-[10px]">
+                                                                        <div className="bg-[#0c1324]/80 border border-white/10 rounded-lg p-2 text-center text-[10px]">
                                                                             <span className="text-amber-400 font-bold">담당 분과: {t.trainerBranch || '랜덤 배정 완료'}</span>
                                                                             <span className="text-slate-500 block text-[9px] mt-0.5">(랜덤 결정 - 고정됨)</span>
                                                                         </div>
@@ -1024,7 +1024,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                             </div>
 
                             {/* Appoint Trainer Section */}
-                            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                            <div className="bg-[#0c1324]/40 border border-white/10 rounded-2xl p-4 sm:p-5">
                                 <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-2">
                                     <UserPlus size={16} className="text-indigo-400" />
                                     <span>트레이너 신규 임명 (무직 동료 전용)</span>
@@ -1035,7 +1035,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                 </p>
 
                                 {nonTrainers.length === 0 ? (
-                                    <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 text-center">
+                                    <div className="bg-[#070b16]/60 border border-white/10 rounded-xl p-4 text-center">
                                         <p className="text-xs text-slate-400 font-bold">임명 가능한 무직 동료가 없습니다.</p>
                                         <p className="text-[10px] text-slate-500 mt-1">새로운 동료를 영입하거나 무직 상태인 동료가 있을 때 임명할 수 있습니다.</p>
                                     </div>
@@ -1045,7 +1045,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                                             <button
                                                 key={actor.entityId}
                                                 onClick={() => handleAppointTrainer(actor.entityId)}
-                                                className="p-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/50 rounded-xl flex items-center justify-between text-left transition-all min-h-[44px]"
+                                                className="p-2.5 bg-[#0c1324] hover:bg-[#16203a] border border-white/10 hover:border-indigo-500/50 rounded-xl flex items-center justify-between text-left transition-all min-h-[44px]"
                                             >
                                                 <div className="min-w-0 pr-1">
                                                     <div className="text-xs font-bold text-slate-200 truncate">{actor.name}</div>
@@ -1063,7 +1063,7 @@ const TrainingModal: React.FC<TrainingModalProps> = ({
                     )}
                 </div>
 
-                <div className="p-4 bg-slate-900/50 border-t border-slate-800 flex items-center gap-2 shrink-0">
+                <div className="p-4 bg-[#0c1324]/50 border-t border-white/10 flex items-center gap-2 shrink-0">
                     <Info size={14} className="text-indigo-400 shrink-0" />
                     <p className="text-[10px] text-slate-400 leading-tight">
                         훈련소 시설 및 트레이너 배치는 거주민 전체의 육성을 지원합니다. 모바일 환경에 최적화된 레이아웃을 제공합니다.

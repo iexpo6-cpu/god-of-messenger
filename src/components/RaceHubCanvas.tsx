@@ -607,19 +607,19 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
     };
 
     return (
-        <div className="relative w-full h-full bg-slate-950 overflow-hidden select-none">
+        <div className="relative w-full h-full bg-[#070b16] overflow-hidden select-none">
             <canvas ref={canvasRef} onClick={handleCanvasClick} className="w-full h-full block cursor-pointer" />
 
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex items-center gap-2 pointer-events-auto">
-                <div className="bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2 shadow-xl">
+                <div className="bg-[#070b16]/90 border border-amber-200/15 rounded-xl px-3.5 py-2 shadow-xl">
                     <div className="text-xs font-black text-white">{theme.title}</div>
                     <div className="text-[10px] text-slate-400">{nation} · {city}</div>
                 </div>
                 <button
                     onClick={onExitToCity}
-                    className="bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg"
+                    className="bg-[#0c1324]/90 hover:bg-[#16203a] border border-amber-200/25 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg"
                 >
                     <DoorOpen size={14} /> 광장으로
                 </button>
@@ -640,7 +640,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
             {selectedNpc && (
                 <div className="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
-                    <div className="bg-slate-900 border-2 border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+                    <div className="bg-[#0c1324] border-2 border-amber-200/15 rounded-2xl max-w-lg w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                         <div className="flex justify-between items-start">
                             <div>
                                 <div className="text-xs text-amber-400 font-bold">{selectedNpc.role}</div>
@@ -651,7 +651,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                             </div>
                             <button onClick={() => setSelectedNpc(null)} className="text-slate-400 hover:text-white"><X size={18} /></button>
                         </div>
-                        <p className="text-sm text-slate-200 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">"{selectedNpc.dialogue}"</p>
+                        <p className="text-sm text-slate-200 bg-[#070b16]/70 p-3.5 rounded-xl border border-white/10">"{selectedNpc.dialogue}"</p>
                         <div className="flex justify-end gap-2">
                             {selectedNpc.tab && (
                                 <button
@@ -665,7 +665,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                                     바로 열기
                                 </button>
                             )}
-                            <button onClick={() => setSelectedNpc(null)} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">닫기</button>
+                            <button onClick={() => setSelectedNpc(null)} className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs">닫기</button>
                         </div>
                     </div>
                 </div>

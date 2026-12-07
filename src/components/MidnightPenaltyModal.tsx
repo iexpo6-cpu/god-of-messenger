@@ -22,11 +22,11 @@ export const MidnightPenaltyModal: React.FC<Props> = ({
             onClick={onClose}
         >
             <div 
-                className="bg-slate-900 border border-red-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+                className="bg-[#0c1324] border border-red-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
                 onClick={e => e.stopPropagation()}
             >
                 {/* 헤더 */}
-                <div className="p-3.5 sm:p-4 border-b border-red-500/30 bg-gradient-to-r from-red-950/80 via-slate-950 to-indigo-950/80 flex items-center justify-between shrink-0">
+                <div className="p-3.5 sm:p-4 border-b border-red-500/30 bg-gradient-to-r from-red-950/80 via-[#070b16] to-indigo-950/80 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
                         <div className="p-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400">
                             <AlertTriangle size={20} className="animate-pulse" />
@@ -46,7 +46,7 @@ export const MidnightPenaltyModal: React.FC<Props> = ({
                     <button 
                         type="button"
                         onClick={onClose}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
                         title="닫기"
                     >
                         <X size={18} />
@@ -68,10 +68,10 @@ export const MidnightPenaltyModal: React.FC<Props> = ({
                     </div>
 
                     {/* 주요 영향 및 패널티 상세 */}
-                    <div className="space-y-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                    <div className="space-y-2 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                         <div className="text-[11px] font-bold text-slate-400">심야 시간대 규칙 비교</div>
                         
-                        <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800/80">
+                        <div className="flex items-center justify-between p-2 rounded-lg bg-[#0c1324] border border-white/10">
                             <div className="flex items-center gap-2">
                                 <Clock size={14} className="text-amber-400" />
                                 <span className="text-slate-300">주간 일반 활동 (06:00 ~ 24:00)</span>
@@ -112,7 +112,7 @@ export const MidnightPenaltyModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 닫기 버튼 */}
-                <div className="p-3 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
+                <div className="p-3 bg-[#070b16] border-t border-white/10 flex justify-end shrink-0">
                     <button
                         type="button"
                         onClick={onClose}

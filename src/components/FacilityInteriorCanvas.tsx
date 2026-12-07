@@ -1388,7 +1388,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     }, [mapData, viewportSize, playerSpriteUrl, character.name, findNearestInteractable, onExitToBase]);
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
@@ -1408,7 +1408,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
             {/* 숙소 꾸미기 팔레트 */}
             {decorMode && decorHouse && (
-                <div className="absolute bottom-2 left-2 right-2 z-40 bg-slate-950/95 border border-emerald-500/60 rounded-2xl shadow-2xl p-2 space-y-1.5">
+                <div className="absolute bottom-2 left-2 right-2 z-40 bg-[#070b16]/95 border border-emerald-500/60 rounded-2xl shadow-2xl p-2 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-black text-emerald-300">🛠 {decorHouse.name} 꾸미기</span>
                         <span className="text-[10px] text-slate-400 flex-1 min-w-[160px] truncate">{decorMsg}</span>
@@ -1419,7 +1419,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                                 saveHouseLayout(undefined, `[숙소 꾸미기] '${decorHouse.name}'을(를) 기본 배치로 되돌렸습니다.`);
                                 setDecorMode(false);
                             }}
-                            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200"
+                            className="px-2 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-[11px] font-bold text-slate-200"
                         >
                             ↺ 기본 배치로
                         </button>
@@ -1441,7 +1441,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             type="button"
                             onClick={() => saveHouseLayout({ ...(decorHouse.interiorLayout || { items: [] }), floor: undefined })}
                             className={`shrink-0 px-2 py-1 rounded-lg border text-[10px] font-bold ${
-                                !decorHouse.interiorLayout?.floor ? 'border-emerald-400 bg-emerald-900/60 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'
+                                !decorHouse.interiorLayout?.floor ? 'border-emerald-400 bg-emerald-900/60 text-white' : 'border-amber-200/15 bg-[#0c1324] text-slate-300'
                             }`}
                         >
                             기본
@@ -1454,7 +1454,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                                 className={`shrink-0 flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-lg border text-[10px] font-bold ${
                                     decorHouse.interiorLayout?.floor === f.key
                                         ? 'border-emerald-400 bg-emerald-900/60 text-white'
-                                        : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                                        : 'border-amber-200/15 bg-[#0c1324] text-slate-300 hover:border-slate-500'
                                 }`}
                             >
                                 <img src={getInteriorPropSpriteUrl(f.sprite)} alt="" className="w-5 h-5 rounded object-cover" />
@@ -1467,7 +1467,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             type="button"
                             onClick={() => setDecorTool('erase')}
                             className={`shrink-0 w-[64px] flex flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 ${
-                                decorTool === 'erase' ? 'border-rose-400 bg-rose-900/60' : 'border-slate-700 bg-slate-900 hover:border-slate-500'
+                                decorTool === 'erase' ? 'border-rose-400 bg-rose-900/60' : 'border-amber-200/15 bg-[#0c1324] hover:border-slate-500'
                             }`}
                         >
                             <span className="text-xl leading-none">🧹</span>
@@ -1480,7 +1480,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                                 onClick={() => setDecorTool(f.key)}
                                 title={`${f.label} (${f.w}×${f.h}칸)`}
                                 className={`shrink-0 w-[64px] flex flex-col items-center gap-0.5 rounded-lg border px-1 py-1 ${
-                                    decorTool === f.key ? 'border-emerald-400 bg-emerald-900/60' : 'border-slate-700 bg-slate-900 hover:border-slate-500'
+                                    decorTool === f.key ? 'border-emerald-400 bg-emerald-900/60' : 'border-amber-200/15 bg-[#0c1324] hover:border-slate-500'
                                 }`}
                             >
                                 <img src={getInteriorPropSpriteUrl(f.sprite)} alt="" className="w-8 h-8 object-contain" draggable={false} />
@@ -1496,7 +1496,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Sparkles size={16} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -1606,7 +1606,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl hover:bg-amber-950/80 transition-all"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl hover:bg-amber-950/80 transition-all"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -1679,7 +1679,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             )}
 
             {selectedMonster && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-emerald-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-emerald-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
                             {selectedMonster.visualUrl && (
@@ -1719,7 +1719,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedMonster(null)}
-                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                            className="px-4 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                         >
                             닫기
                         </button>

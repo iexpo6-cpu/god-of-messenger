@@ -98,7 +98,7 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
     };
 
     return (
-        <div className="bg-slate-950/75 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+        <div className="bg-[#070b16]/75 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="text-xs font-black text-cyan-300 flex items-center gap-1.5">
                     <Palette size={13} /> 색상 변경 (머리·옷 등 원하는 색만 바꾸기)
@@ -110,7 +110,7 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                             onChange([]);
                             setSelectedFrom('');
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1"
                     >
                         <RotateCcw size={11} /> 원래 색으로
                     </button>
@@ -125,7 +125,7 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                         <canvas
                             ref={pickerRef}
                             onClick={handlePick}
-                            className="w-24 h-24 rounded-lg bg-slate-900 border border-slate-700 cursor-crosshair"
+                            className="w-24 h-24 rounded-lg bg-[#0c1324] border border-amber-200/15 cursor-crosshair"
                             style={{ imageRendering: 'pixelated' }}
                             title="바꾸고 싶은 부분을 클릭하면 그 색이 선택됩니다"
                         />
@@ -148,12 +148,12 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                                             onClick={() => selectFrom(c.hex)}
                                             title={c.hex}
                                             className={`w-7 h-7 rounded-md border-2 relative ${
-                                                active ? 'border-amber-400 scale-110' : 'border-slate-700 hover:border-slate-400'
+                                                active ? 'border-amber-400 scale-110' : 'border-amber-200/15 hover:border-slate-400'
                                             }`}
                                             style={{ backgroundColor: c.hex }}
                                         >
                                             {hasRule && (
-                                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-slate-950" />
+                                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-[#070b16]" />
                                             )}
                                         </button>
                                     );
@@ -162,8 +162,8 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                         </div>
 
                         {selectedFrom && (
-                            <div className="flex items-center gap-2 flex-wrap bg-slate-900/90 border border-slate-700 rounded-xl p-2 text-[11px]">
-                                <span className="w-6 h-6 rounded border border-slate-600" style={{ backgroundColor: selectedFrom }} />
+                            <div className="flex items-center gap-2 flex-wrap bg-[#0c1324]/90 border border-amber-200/15 rounded-xl p-2 text-[11px]">
+                                <span className="w-6 h-6 rounded border border-amber-200/25" style={{ backgroundColor: selectedFrom }} />
                                 <ArrowRight size={12} className="text-slate-400" />
                                 <input
                                     type="color"
@@ -172,7 +172,7 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                                         setDraftTo(e.target.value);
                                         if (existingRule) upsertRule({ to: e.target.value });
                                     }}
-                                    className="w-7 h-7 rounded border border-slate-600 bg-transparent cursor-pointer"
+                                    className="w-7 h-7 rounded border border-amber-200/25 bg-transparent cursor-pointer"
                                 />
                                 <label className="flex items-center gap-1.5 text-slate-300 font-bold">
                                     비슷한 색 범위
@@ -211,12 +211,12 @@ const SpriteRecolorSection: React.FC<Props> = ({ baseUrl, rules, onChange }) => 
                                 {rules.map(rule => (
                                     <div
                                         key={rule.from}
-                                        className="flex items-center gap-2 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-1"
+                                        className="flex items-center gap-2 text-[11px] bg-[#0c1324]/70 border border-white/10 rounded-lg px-2 py-1"
                                     >
                                         <button type="button" onClick={() => selectFrom(rule.from)} className="flex items-center gap-1.5">
-                                            <span className="w-5 h-5 rounded border border-slate-600" style={{ backgroundColor: rule.from }} />
+                                            <span className="w-5 h-5 rounded border border-amber-200/25" style={{ backgroundColor: rule.from }} />
                                             <ArrowRight size={11} className="text-slate-500" />
-                                            <span className="w-5 h-5 rounded border border-slate-600" style={{ backgroundColor: rule.to }} />
+                                            <span className="w-5 h-5 rounded border border-amber-200/25" style={{ backgroundColor: rule.to }} />
                                         </button>
                                         <span className="text-slate-400">범위 {rule.tolerance}</span>
                                         <button

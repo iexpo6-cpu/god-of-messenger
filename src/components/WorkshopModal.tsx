@@ -1769,15 +1769,15 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
   const renderItemCombatPowerCard = (targetItem: Item) => {
       const cpInfo = calculateItemCombatPowerContribution(targetItem, character);
       return (
-          <div className="bg-slate-950 p-3.5 rounded-xl border border-purple-500/25 mb-3.5 space-y-2.5">
+          <div className="bg-[#070b16] p-3.5 rounded-xl border border-purple-500/25 mb-3.5 space-y-2.5">
               <div className="flex items-center justify-between group relative">
                   <ItemTooltip item={targetItem} character={character} />
                   <div className="flex items-center gap-2.5 cursor-pointer">
-                      <div className={`w-9 h-9 rounded-lg bg-slate-900 border flex items-center justify-center p-1 shrink-0 ${
+                      <div className={`w-9 h-9 rounded-lg bg-[#0c1324] border flex items-center justify-center p-1 shrink-0 ${
                           targetItem.rarity === ItemRarity.MYTHTIC ? 'border-amber-400' :
                           targetItem.rarity === ItemRarity.LEGENDARY ? 'border-yellow-500' :
                           targetItem.rarity === ItemRarity.EPIC ? 'border-purple-500' :
-                          targetItem.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-slate-800'
+                          targetItem.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-white/10'
                       }`}>
                           <img src={getItemImage(targetItem)} alt={targetItem.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                       </div>
@@ -1818,7 +1818,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                       </span>
                   </div>
               ) : (
-                  <div className="text-xs bg-slate-900/90 px-3 py-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                  <div className="text-xs bg-[#0c1324]/90 px-3 py-2.5 rounded-lg border border-white/10 space-y-1.5">
                       <div className="flex items-center justify-between">
                           <span className="text-amber-400 font-bold flex items-center gap-1.5 text-[11px]">
                               <span className="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -1828,7 +1828,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                               {cpInfo.equippedItem ? `기존 착용: ${cpInfo.equippedItem.name}` : '기존 슬롯 비어있음'}
                           </span>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-800/60 font-mono text-xs">
+                      <div className="flex items-center justify-between pt-1 border-t border-white/10 font-mono text-xs">
                           <span className="text-slate-400 text-[11px]">장착 시 예상 총 전투력</span>
                           <div className="flex items-center gap-1.5 font-bold">
                               <span className="text-slate-400">{cpInfo.currentCP?.toLocaleString()}</span>
@@ -1857,11 +1857,11 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               onUpdateCharacter={onUpdateCharacter} 
           />
       )}
-      <div className="bg-slate-950 w-full max-w-5xl h-[95vh] sm:h-[85vh] rounded-2xl border border-amber-600/30 shadow-2xl flex flex-col overflow-hidden relative">
+      <div className="bg-[#070b16] w-full max-w-5xl h-[95vh] sm:h-[85vh] rounded-2xl border border-amber-600/30 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
         
-        <div className="bg-slate-900 border-b border-slate-800 p-2 flex justify-between items-center text-xs font-mono overflow-x-auto no-scrollbar">
+        <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 p-2 flex justify-between items-center text-xs font-mono overflow-x-auto no-scrollbar">
             <div className="flex items-center text-slate-400">
-                <span className="bg-slate-800 px-2 py-0.5 rounded border border-slate-700 mr-2 text-amber-500">제작소 Lv.{workshopLevel}</span>
+                <span className="bg-[#16203a] px-2 py-0.5 rounded border border-amber-200/15 mr-2 text-amber-500">제작소 Lv.{workshopLevel}</span>
                 {assignedBlacksmiths.length > 0 ? (
                     <span className="text-green-400 flex items-center gap-1">
                         <Hammer size={12} className="inline text-amber-400" />
@@ -1875,11 +1875,11 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 <div className="flex items-center text-amber-400 shrink-0"><DollarSign size={12} className="mr-1"/> {character.money.toLocaleString()} G</div>
                 <div className="flex items-center text-blue-400 shrink-0"><Package size={12} className="mr-1"/> 철: {character.base?.resources.iron || 0}</div>
                 <div className="flex items-center text-purple-400 shrink-0"><Zap size={12} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
-                <div className="flex items-center gap-2 text-blue-400 font-bold border-l border-slate-700 pl-4 shrink-0">
+                <div className="flex items-center gap-2 text-blue-400 font-bold border-l border-amber-200/15 pl-4 shrink-0">
                     <Hammer size={14} />
                     {craftingRankLabel} (Lv.{craftingLevel}) : {craftingExp} / {craftingMaxExp}
                 </div>
-                <div className="flex items-center space-x-2 border-l border-slate-700 pl-4 shrink-0">
+                <div className="flex items-center space-x-2 border-l border-amber-200/15 pl-4 shrink-0">
                     <div className="flex items-center text-slate-400" title="노말 결정"><Gem size={10} className="mr-1"/> {character.base?.resources.normalCrystal || 0}</div>
                     <div className="flex items-center text-blue-400" title="마법 결정"><Gem size={10} className="mr-1"/> {character.base?.resources.magicCrystal || 0}</div>
                     <div className="flex items-center text-yellow-400" title="레어 결정"><Gem size={10} className="mr-1"/> {character.base?.resources.rareCrystal || 0}</div>
@@ -1890,7 +1890,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
             </div>
         </div>
 
-        <div className="p-4 border-b border-slate-800 bg-slate-900 flex justify-between items-center shrink-0">
+        <div className="p-4 border-b border-white/10 bg-[#0c1324] flex justify-between items-center shrink-0">
             <div className="flex items-center gap-4">
                 <h2 className="text-xl font-bold text-amber-500 font-cinzel flex items-center">
                     <Hammer className="mr-2"/> 기지 제작소
@@ -1904,19 +1904,19 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     </button>
                 )}
             </div>
-            <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+            <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
                 <X size={24} />
             </button>
         </div>
 
-        <div className="flex border-b border-slate-800 bg-slate-900/50 shrink-0">
-            <button onClick={() => setActiveTab('craft')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-colors ${activeTab === 'craft' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}>
+        <div className="flex border-b border-white/10 bg-[#0c1324]/50 shrink-0">
+            <button onClick={() => setActiveTab('craft')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-colors ${activeTab === 'craft' ? 'text-amber-400 border-b-2 border-amber-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}>
                 <Anchor size={16} className="mr-2" /> 장비 제작 의뢰
             </button>
-            <button onClick={() => setActiveTab('refine')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'refine' ? 'text-purple-400 border-b-2 border-purple-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('refine')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'refine' ? 'text-purple-400 border-b-2 border-purple-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}>
                 <Sparkles size={16} className="mr-2" /> 장비 개조/재련
             </button>
-            <button onClick={() => setActiveTab('dismantle')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-colors ${activeTab === 'dismantle' ? 'text-green-400 border-b-2 border-green-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('dismantle')} className={`flex-1 py-3 text-sm font-bold flex items-center justify-center transition-colors ${activeTab === 'dismantle' ? 'text-green-400 border-b-2 border-green-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}>
                 <Recycle size={16} className="mr-2" /> 분해
             </button>
         </div>
@@ -1932,8 +1932,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
             {activeTab === 'craft' && (
                 <div className="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
-                    <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-r border-slate-800 p-3 sm:p-4 overflow-y-auto custom-scrollbar bg-slate-900/50 max-h-[35vh] xs:max-h-[40vh] md:max-h-none shrink-0">
-                        <div className="mb-6 bg-slate-950 p-4 rounded-xl border border-amber-500/30">
+                    <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-r border-white/10 p-3 sm:p-4 overflow-y-auto custom-scrollbar bg-[#0c1324]/50 max-h-[35vh] xs:max-h-[40vh] md:max-h-none shrink-0">
+                        <div className="mb-6 bg-[#070b16] p-4 rounded-xl border border-amber-500/30">
                             <div className="flex items-center justify-between mb-3">
                                 <h4 className="text-xs font-bold text-amber-500 uppercase flex items-center gap-2">
                                     <Users size={14}/> 담당 대장장이 의뢰
@@ -1951,7 +1951,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     {assignedBlacksmiths.map(smith => {
                                         const rankCfg = BS_RANK_CONFIG[smith.blacksmithRank || BlacksmithRank.BEGINNER];
                                         return (
-                                            <div key={smith.id} className="p-2.5 bg-slate-900/90 border border-amber-700/40 rounded-lg flex items-center justify-between gap-2 hover:border-amber-500 transition-colors">
+                                            <div key={smith.id} className="p-2.5 bg-[#0c1324]/90 border border-amber-700/40 rounded-lg flex items-center justify-between gap-2 hover:border-amber-500 transition-colors">
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-1.5">
                                                         <span className="text-xs font-bold text-slate-200 truncate">{smith.name}</span>
@@ -1977,7 +1977,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     })}
                                 </div>
                             ) : (
-                                <div className="p-3 bg-slate-900/50 rounded-lg border border-slate-800 text-[11px] text-slate-500 mb-3 text-center">
+                                <div className="p-3 bg-[#0c1324]/50 rounded-lg border border-white/10 text-[11px] text-slate-500 mb-3 text-center">
                                     배치된 대장장이가 없습니다.<br/>기지에서 대장장이 동료를 제작소에 배치해주세요.
                                 </div>
                             )}
@@ -1987,7 +1987,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     setSelectedSmithForModal(assignedBlacksmiths[0]?.id || null);
                                     setIsBlacksmithModalOpen(true);
                                 }}
-                                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
+                                className="w-full py-2.5 bg-[#0c1324] hover:bg-[#16203a] text-amber-300 border border-amber-200/15 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
                             >
                                 <Hammer size={13}/> 전체 대장장이 의뢰 창 열기
                             </button>
@@ -2006,7 +2006,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             if(cat === 'Armor') { setSelectedMainType(ARMOR_TYPES[0].label); setSelectedSubType(ARMOR_TYPES[0].subTypes[0]); }
                                             if(cat === 'Accessory') { setSelectedMainType(ACCESSORY_TYPES[0].label); setSelectedSubType(ACCESSORY_TYPES[0].subTypes[0]); }
                                         }}
-                                        className={`py-2 px-3 text-xs rounded border transition-colors ${selectedCategory === cat ? 'bg-amber-900/50 border-amber-500 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-400'}`}
+                                        className={`py-2 px-3 text-xs rounded border transition-colors ${selectedCategory === cat ? 'bg-amber-900/50 border-amber-500 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-400'}`}
                                     >
                                         {cat}
                                     </button>
@@ -2021,7 +2021,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     <button 
                                         key={`${t.label}-${tIdx}`} 
                                         onClick={() => { setSelectedMainType(t.label); setSelectedSubType(t.subTypes[0]); }}
-                                        className={`w-full text-left py-2 px-3 text-xs rounded transition-colors ${selectedMainType === t.label ? 'bg-slate-800 text-white font-bold' : 'text-slate-500 hover:bg-slate-800/50'}`}
+                                        className={`w-full text-left py-2 px-3 text-xs rounded transition-colors ${selectedMainType === t.label ? 'bg-[#16203a] text-white font-bold' : 'text-slate-500 hover:bg-[#16203a]/50'}`}
                                     >
                                         {t.label}
                                     </button>
@@ -2036,7 +2036,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     <button 
                                         key={`${sub}-${subIdx}`} 
                                         onClick={() => setSelectedSubType(sub)}
-                                        className={`py-1 px-3 text-xs rounded border transition-colors ${selectedSubType === sub ? 'bg-indigo-900/50 border-indigo-500 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500'}`}
+                                        className={`py-1 px-3 text-xs rounded border transition-colors ${selectedSubType === sub ? 'bg-indigo-900/50 border-indigo-500 text-indigo-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}
                                     >
                                         {sub}
                                     </button>
@@ -2045,7 +2045,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                         </div>
                     </div>
 
-                    <div className="flex-1 p-6 flex flex-col overflow-y-auto bg-slate-900">
+                    <div className="flex-1 p-6 flex flex-col overflow-y-auto bg-[#0c1324]">
                         <h3 className="text-lg font-bold text-amber-500 mb-6 flex items-center">
                             <Anchor size={20} className="mr-2"/> 장비 제작 설정
                         </h3>
@@ -2060,7 +2060,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         )}
                         
-                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
+                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-6">
                             <div className="flex justify-between items-center mb-4">
                                 <span className="text-sm font-bold text-slate-300">제작할 아이템</span>
                                 <span className="text-xs text-slate-500">{selectedCategory} / {selectedSubType}</span>
@@ -2070,7 +2070,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                 <div>
                                     <label className="text-xs text-slate-500 uppercase block mb-1">장비 단계</label>
                                     <select 
-                                        className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:border-amber-500 outline-none"
+                                        className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm text-slate-200 focus:border-amber-500 outline-none"
                                         value={selectedRarity}
                                         onChange={(e) => setSelectedRarity(e.target.value as ItemRarity)}
                                     >
@@ -2094,13 +2094,13 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                 </div>
                                 <div>
                                     <label className="text-xs text-slate-500 uppercase block mb-1">성공률</label>
-                                    <div className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-green-400 font-mono">
+                                    <div className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm text-green-400 font-mono">
                                         {Math.min(100, Math.round((RARITY_CONFIG[selectedRarity].success + bonusRate) * 10) / 10)}%
                                     </div>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
                                     <label className="text-xs text-slate-500 uppercase block mb-1">소요 기간</label>
-                                    <div className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-amber-400 font-mono flex items-center justify-between">
+                                    <div className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm text-amber-400 font-mono flex items-center justify-between">
                                         <span>{currentCraftingTime}일</span>
                                         {masteryTimeReduction > 0 && (
                                             <span className="text-[10px] text-emerald-400 font-sans font-bold">
@@ -2115,7 +2115,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                 <label className="text-xs text-slate-500 uppercase block mb-1">이름 설정 (선택 사항)</label>
                                 <input 
                                     type="text" 
-                                    className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:border-amber-500 outline-none"
+                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm text-slate-200 focus:border-amber-500 outline-none"
                                     placeholder={`${selectedRarity} ${selectedSubType}`}
                                     value={customName}
                                     onChange={(e) => setCustomName(e.target.value)}
@@ -2123,7 +2123,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
 
-                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
+                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-6">
                             <h4 className="text-xs font-bold text-slate-500 uppercase mb-3">필요 자원</h4>
                             <div className="grid grid-cols-3 gap-3 text-xs">
                                 {(() => {
@@ -2133,25 +2133,25 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     
                                     return (
                                         <>
-                                            <div className="flex justify-between items-center bg-slate-900 p-2 rounded">
+                                            <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded">
                                                 <span className="text-blue-400">철광석</span>
                                                 <span className={(res?.iron || 0) >= cost.iron ? 'text-white' : 'text-red-500'}>{cost.iron}</span>
                                             </div>
-                                            <div className="flex justify-between items-center bg-slate-900 p-2 rounded">
+                                            <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded">
                                                 <span className="text-green-400">목재</span>
                                                 <span className={(res?.wood || 0) >= cost.wood ? 'text-white' : 'text-red-500'}>{cost.wood}</span>
                                             </div>
-                                            <div className="flex justify-between items-center bg-slate-900 p-2 rounded">
+                                            <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded">
                                                 <span className="text-amber-400">골드</span>
                                                 <span className={character.money >= cost.gold ? 'text-white' : 'text-red-500'}>{cost.gold.toLocaleString()}</span>
                                             </div>
                                                    {cost.mana > 0 && (
-                                                <div className="flex justify-between items-center bg-slate-900 p-2 rounded">
+                                                <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded">
                                                     <span className="text-purple-400">마정석</span>
                                                     <span className={(res?.manaCrystal || 0) >= cost.mana ? 'text-white' : 'text-red-500'}>{cost.mana}</span>
                                                 </div>
                                             )}
-                                            <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-2">
+                                            <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-2">
                                                 <span className="text-pink-400 flex items-center">{getCrystalIcon(selectedRarity)} <span className="ml-1">{selectedRarity === ItemRarity.MYTHTIC ? '전설' : selectedRarity} 결정</span></span>
                                                 <span className={(res?.[crystalKey] || 0) >= cost.crystal ? 'text-white' : 'text-red-500'}>{cost.crystal}</span>
                                             </div>
@@ -2165,47 +2165,47 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                       {cost.holyStone > 0 && <div className="flex justify-between items-center text-xs"><span className="text-yellow-200">신성석</span><span className={((res as any)?.holy_stone || 0) >= cost.holyStone ? 'text-white' : 'text-red-500'}>{cost.holyStone}</span></div>}
                                       
                                       {cost.essence > 0 && (
-                                                <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                     <span className="text-purple-300">마력의 정수</span>
                                                     <span className={character.inventory.filter(i => i.name === '마력의 정수').length >= cost.essence ? 'text-white' : 'text-red-500'}>{cost.essence}</span>
                                                 </div>
                                             )}
                                             {cost.beastLeather > 0 && (
-                                                <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                     <span className="text-orange-300">수인족의 가죽</span>
                                                     <span className={character.inventory.filter(i => i.name === '수인족의 가죽').length >= cost.beastLeather ? 'text-white' : 'text-red-500'}>{cost.beastLeather}</span>
                                                 </div>
                                             )}
                                             {cost.sanctuaryBranch > 0 && (
-                                                <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                     <span className="text-emerald-300">성역의 나뭇가지</span>
                                                     <span className={character.inventory.filter(i => i.name === '성역의 나뭇가지').length >= cost.sanctuaryBranch ? 'text-white' : 'text-red-500'}>{cost.sanctuaryBranch}</span>
                                                 </div>
                                             )}
                                             {selectedRarity === ItemRarity.MYTHTIC && (
                                                 <>
-                                                    <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                    <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                         <span className="text-amber-400">태초의 빛</span>
                                                         <span className={character.inventory.filter(i => i.name === '태초의 빛').length >= cost.primordial ? 'text-white' : 'text-red-500'}>{cost.primordial}</span>
                                                     </div>
-                                                    <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                    <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                         <span className="text-emerald-400">세계수의 정수</span>
                                                         <span className={character.inventory.filter(i => i.name === '세계수의 정수').length >= cost.worldTree ? 'text-white' : 'text-red-500'}>{cost.worldTree}</span>
                                                     </div>
                                                     {cost.divineTear > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-blue-300">신의 눈물 결정</span>
                                                             <span className={character.inventory.filter(i => i.name === '신의 눈물 결정').length >= cost.divineTear ? 'text-white' : 'text-red-500'}>{cost.divineTear}</span>
                                                         </div>
                                                     )}
                                                     {cost.divineCrown > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-amber-500">천상의 면류관 조각</span>
                                                             <span className={character.inventory.filter(i => i.name === '천상의 면류관 조각').length >= cost.divineCrown ? 'text-white' : 'text-red-500'}>{cost.divineCrown}</span>
                                                         </div>
                                                     )}
                                                     {cost.divineWing > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-green-300">천사의 날개깃</span>
                                                             <span className={character.inventory.filter(i => i.name === '천사의 날개깃').length >= cost.divineWing ? 'text-white' : 'text-red-500'}>{cost.divineWing}</span>
                                                         </div>
@@ -2213,31 +2213,31 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     
                                                     {/* [NEW] 수확 작물 및 광석 UI */}
                                                     {cost.worldTreeBranch > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-emerald-400">세계수의 가지</span>
                                                             <span className={((res as any)?.world_tree_branch || 0) >= cost.worldTreeBranch ? 'text-white' : 'text-red-500'}>{cost.worldTreeBranch}</span>
                                                         </div>
                                                     )}
                                                     {cost.shinryokuFlower > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-pink-400">신력 꽃</span>
                                                             <span className={((res as any)?.shinryoku_flower || 0) >= cost.shinryokuFlower ? 'text-white' : 'text-red-500'}>{cost.shinryokuFlower}</span>
                                                         </div>
                                                     )}
                                                     {cost.goldOre > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-yellow-500">금광석</span>
                                                             <span className={((res as any)?.gold_ore || 0) >= cost.goldOre ? 'text-white' : 'text-red-500'}>{cost.goldOre}</span>
                                                         </div>
                                                     )}
                                                     {cost.silverOre > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-slate-300">은광석</span>
                                                             <span className={((res as any)?.silver_ore || 0) >= cost.silverOre ? 'text-white' : 'text-red-500'}>{cost.silverOre}</span>
                                                         </div>
                                                     )}
                                                     {cost.diamond > 0 && (
-                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                             <span className="text-cyan-300">다이아몬드</span>
                                                             <span className={((res as any)?.diamond || 0) >= cost.diamond ? 'text-white' : 'text-red-500'}>{cost.diamond}</span>
                                                         </div>
@@ -2268,12 +2268,12 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
             {activeTab === 'refine' && (
                 <div className="flex-1 flex flex-col h-full">
-                    <div className="flex border-b border-slate-800 bg-slate-900 shrink-0">
+                    <div className="flex border-b border-white/10 bg-[#0c1324] shrink-0">
                         {getRefinementTabs().map(tab => (
                             <button 
                                 key={tab.id}
                                 onClick={() => setRefineSubTab(tab.id as any)}
-                                className={`flex-1 py-3 text-xs font-bold transition-colors ${refineSubTab === tab.id ? 'text-purple-400 bg-slate-800 border-b-2 border-purple-500' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 py-3 text-xs font-bold transition-colors ${refineSubTab === tab.id ? 'text-purple-400 bg-[#16203a] border-b-2 border-purple-500' : 'text-slate-500 hover:text-slate-300'}`}
                             >
                                 {tab.label}
                             </button>
@@ -2281,7 +2281,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     </div>
 
                     <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                        <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-slate-800 p-2.5 sm:p-3 overflow-y-auto custom-scrollbar bg-slate-950/60 shrink-0 max-h-[35vh] xs:max-h-[40vh] md:max-h-none flex flex-col">
+                        <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-white/10 p-2.5 sm:p-3 overflow-y-auto custom-scrollbar bg-[#070b16]/60 shrink-0 max-h-[35vh] xs:max-h-[40vh] md:max-h-none flex flex-col">
                             <div className="text-[11px] font-bold text-purple-400 mb-2 flex items-center justify-between px-1 flex-wrap gap-1">
                                 <span>개조/재련 대상 장비 ({getSortedRefineEquipments().length}개)</span>
                                 <div className="flex items-center gap-1.5">
@@ -2289,7 +2289,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     <select
                                         value={refineSort}
                                         onChange={(e) => setRefineSort(e.target.value as any)}
-                                        className="bg-slate-900 border border-slate-700 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-0.5 outline-none focus:border-purple-500 cursor-pointer"
+                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-0.5 outline-none focus:border-purple-500 cursor-pointer"
                                     >
                                         <option value="rarity_desc">등급 높은 순</option>
                                         <option value="rarity_asc">등급 낮은 순</option>
@@ -2310,15 +2310,15 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             className={`group relative p-2 rounded-xl border cursor-pointer transition-all flex items-center gap-2.5 ${
                                                 isSelected 
                                                     ? 'bg-purple-950/60 border-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.25)]' 
-                                                    : 'bg-slate-900/80 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+                                                    : 'bg-[#0c1324]/80 border-white/10 hover:bg-[#0c1324] hover:border-amber-200/15'
                                             }`}
                                         >
                                             <ItemTooltip item={item} character={character} />
-                                            <div className={`w-10 h-10 rounded-lg bg-slate-950 border shrink-0 overflow-hidden flex items-center justify-center p-1 relative ${
+                                            <div className={`w-10 h-10 rounded-lg bg-[#070b16] border shrink-0 overflow-hidden flex items-center justify-center p-1 relative ${
                                                 item.rarity === ItemRarity.MYTHTIC ? 'border-amber-400' :
                                                 item.rarity === ItemRarity.LEGENDARY ? 'border-yellow-500' :
                                                 item.rarity === ItemRarity.EPIC ? 'border-purple-500' :
-                                                item.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-slate-800'
+                                                item.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-white/10'
                                             }`}>
                                                 <img src={getItemImage(item)} alt={item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                             </div>
@@ -2356,7 +2356,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
 
-                        <div className="flex-1 p-4 sm:p-6 bg-slate-900 overflow-y-auto custom-scrollbar">
+                        <div className="flex-1 p-4 sm:p-6 bg-[#0c1324] overflow-y-auto custom-scrollbar">
                             {selectedItemIdx !== null && character.inventory[selectedItemIdx] ? (
                                 (() => {
                                     const item = character.inventory[selectedItemIdx];
@@ -2377,7 +2377,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-5 animate-in fade-in duration-300">
                                                 {/* BLACKSMITH ENHANCEMENT FORGE CARD */}
-                                                <div className={`relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 rounded-2xl border p-4 sm:p-6 shadow-2xl overflow-hidden transition-all duration-300 ${
+                                                <div className={`relative bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16] rounded-2xl border p-4 sm:p-6 shadow-2xl overflow-hidden transition-all duration-300 ${
                                                     enhanceFx === 'success' 
                                                         ? 'border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.4)]' 
                                                         : enhanceFx === 'failure' 
@@ -2406,7 +2406,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                                     {/* ANIMATION OVERLAY */}
                                                     {isEnhancing && (
-                                                        <div className="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 rounded-2xl animate-in fade-in duration-200">
+                                                        <div className="absolute inset-0 z-30 bg-[#070b16]/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 rounded-2xl animate-in fade-in duration-200">
                                                             <div className="relative mb-3">
                                                                 <div className="absolute -inset-4 rounded-full bg-purple-500/30 animate-ping" />
                                                                 <div className="w-16 h-16 rounded-full bg-purple-900/80 border-2 border-purple-400 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)]">
@@ -2422,11 +2422,11 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6">
                                                         <div className="relative shrink-0 group cursor-pointer">
                                                             <ItemTooltip item={item} character={character} />
-                                                            <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-950 border-2 p-2 flex items-center justify-center overflow-hidden transition-all shadow-inner ${
+                                                            <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#070b16] border-2 p-2 flex items-center justify-center overflow-hidden transition-all shadow-inner ${
                                                                 item.rarity === ItemRarity.MYTHTIC ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.3)]' :
                                                                 item.rarity === ItemRarity.LEGENDARY ? 'border-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.25)]' :
                                                                 item.rarity === ItemRarity.EPIC ? 'border-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.25)]' :
-                                                                item.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-slate-800'
+                                                                item.rarity === ItemRarity.RARE ? 'border-blue-500' : 'border-white/10'
                                                             }`}>
                                                                 <img 
                                                                     src={getItemImage(item)} 
@@ -2459,7 +2459,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             <h3 className="text-lg sm:text-xl font-bold text-white truncate mt-0.5">{item.name}</h3>
                                                             
                                                             {/* STAT PREVIEW */}
-                                                            <div className="mt-3 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                                                            <div className="mt-3 bg-[#070b16]/70 p-3 rounded-xl border border-white/10">
                                                                 <div className="text-[10px] font-bold text-slate-400 uppercase mb-1.5 flex items-center justify-between">
                                                                     <span>능력치 수치</span>
                                                                     <span className="text-amber-400">강화 한도: +{maxEnh}</span>
@@ -2470,7 +2470,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                         const nextVal = getEnhancedStatValue(Number(v), currentEnh + 1, k);
                                                                         const diff = nextVal - curVal;
                                                                         return (
-                                                                            <div key={`${k}-${sIdx}`} className="bg-slate-900/80 p-1.5 rounded-lg border border-slate-800 flex justify-between items-center">
+                                                                            <div key={`${k}-${sIdx}`} className="bg-[#0c1324]/80 p-1.5 rounded-lg border border-white/10 flex justify-between items-center">
                                                                                 <span className="text-slate-400 uppercase font-bold text-[10px]">{k}</span>
                                                                                 <div className="flex items-center gap-1 font-mono">
                                                                                     <span className="text-slate-300">{curVal}</span>
@@ -2492,7 +2492,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                     const cpDelta = calculateItemCPDelta(item, nextPreviewItem, character);
                                                                     const cpInfo = calculateItemCombatPowerContribution(item, character);
                                                                     return (
-                                                                        <div className="mt-2.5 pt-2 border-t border-slate-800 space-y-1">
+                                                                        <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1">
                                                                             <div className="flex items-center justify-between">
                                                                                 <span className="text-[11px] font-bold text-indigo-300 flex items-center gap-1">
                                                                                     <Sword size={12} className="text-amber-400" />
@@ -2523,7 +2523,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     </div>
 
                                                     {/* SUCCESS RATE GAUGE */}
-                                                    <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/80 mb-4">
+                                                    <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10 mb-4">
                                                         <div className="flex justify-between items-center mb-1.5 text-xs">
                                                             <span className="font-bold text-slate-300 flex items-center gap-1"><Sparkles size={13} className="text-amber-400" /> 강화 성공 확률</span>
                                                             <span className={`font-mono font-bold text-sm ${rate > 70 ? 'text-green-400' : rate > 40 ? 'text-amber-400' : 'text-red-400'}`}>
@@ -2531,7 +2531,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             </span>
                                                         </div>
                                                         {!isMax && (
-                                                            <div className="w-full bg-slate-900 rounded-full h-2.5 border border-slate-800 overflow-hidden p-0.5">
+                                                            <div className="w-full bg-[#0c1324] rounded-full h-2.5 border border-white/10 overflow-hidden p-0.5">
                                                                 <div 
                                                                     className={`h-full rounded-full transition-all duration-500 ${
                                                                         rate > 70 ? 'bg-gradient-to-r from-emerald-500 to-green-400' :
@@ -2545,7 +2545,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     </div>
 
                                                     {/* RESOURCE REQUIREMENT CHECKLIST */}
-                                                    <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/80 mb-5">
+                                                    <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10 mb-5">
                                                         <span className="text-[11px] font-bold text-slate-400 block mb-2">필요 재료</span>
                                                         <div className="grid grid-cols-3 gap-2 text-xs">
                                                             <div className={`p-2 rounded-lg border flex flex-col items-center justify-center text-center ${hasIron ? 'bg-emerald-950/30 border-emerald-800/60 text-emerald-300' : 'bg-red-950/30 border-red-800/60 text-red-400'}`}>
@@ -2570,10 +2570,10 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             disabled={isEnhancing || isMax}
                                                             className={`flex-1 py-3.5 sm:py-4 rounded-xl font-black text-white text-sm sm:text-base shadow-lg transition-all active:scale-98 flex items-center justify-center gap-2 ${
                                                                 isMax
-                                                                    ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                                    ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                                     : canAfford 
                                                                     ? 'bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 shadow-purple-900/30 border border-purple-400/30' 
-                                                                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                                                                    : 'bg-[#16203a] hover:bg-slate-700 text-slate-300 border border-amber-200/15'
                                                             }`}
                                                         >
                                                             <Hammer size={18} className={isEnhancing ? 'animate-bounce' : ''} />
@@ -2618,7 +2618,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-5 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="absolute inset-0 bg-[#070b16]/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-purple-500/20 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-2xl shadow-purple-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -2641,7 +2641,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 {/* ITEM COMBAT POWER INDICATOR */}
                                                 {renderItemCombatPowerCard(item)}
 
-                                                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-4">
+                                                <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-4">
                                                     <div className="flex justify-between items-center mb-3">
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <h4 className="text-xs text-slate-400 font-bold uppercase">현재 옵션 목록</h4>
@@ -2687,7 +2687,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                             ? 'bg-amber-950/20 border-amber-800/40'
                                                                             : isUserFixed
                                                                             ? 'bg-purple-950/40 border-purple-500/60 cursor-pointer shadow-sm'
-                                                                            : 'bg-slate-900 border-slate-800 hover:border-slate-700 cursor-pointer'
+                                                                            : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15 cursor-pointer'
                                                                     }`}
                                                                 >
                                                                     <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0 pr-2">
@@ -2712,7 +2712,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                             <button 
                                                                                 type="button"
                                                                                 onClick={(e) => { e.stopPropagation(); toggleLock(i); }}
-                                                                                className="flex items-center gap-1 text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-400 px-2 py-0.5 rounded border border-slate-700"
+                                                                                className="flex items-center gap-1 text-[10px] bg-[#16203a] hover:bg-slate-700 text-slate-400 px-2 py-0.5 rounded border border-amber-200/15"
                                                                             >
                                                                                 고정하기
                                                                             </button>
@@ -2724,7 +2724,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     </div>
                                                 </div>
 
-                                                <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/80 space-y-2 text-xs">
+                                                <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10 space-y-2 text-xs">
                                                     <div className="flex justify-between items-center text-slate-400">
                                                         <span>기본 재설정 비용 ({optionCount}개 옵션)</span>
                                                         <span className="font-mono text-purple-300">{baseManaCost} 마정석</span>
@@ -2735,7 +2735,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             <span className="font-mono text-purple-300">+{userLockCount * lockCostPerOption} 마정석</span>
                                                         </div>
                                                     )}
-                                                    <div className="pt-2 border-t border-slate-800 flex justify-between items-center font-bold">
+                                                    <div className="pt-2 border-t border-white/10 flex justify-between items-center font-bold">
                                                         <span className="text-slate-200">총 소모 마정석</span>
                                                         <span className={`font-mono text-sm ${hasEnoughMana ? 'text-amber-400' : 'text-red-400'}`}>
                                                             {totalManaCost}개 <span className="text-xs font-normal text-slate-400">(보유: {ownedManaCrystals}개)</span>
@@ -2758,7 +2758,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-4 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="absolute inset-0 bg-[#070b16]/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-purple-500/20 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-2xl shadow-purple-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -2826,7 +2826,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                         }
 
                                                         return (
-                                                            <div key={i} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center hover:border-purple-500/30 transition-colors">
+                                                            <div key={i} className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 flex justify-between items-center hover:border-purple-500/30 transition-colors">
                                                                 <div className="space-y-1">
                                                                     <div className="text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
                                                                         <span>{opt}</span>
@@ -2858,10 +2858,10 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                             disabled={isMax || isRefining || !canAfford}
                                                                             className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1 ${
                                                                                 isMax 
-                                                                                    ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                                                    ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                                                     : canAfford 
                                                                                     ? 'bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-purple-100 border border-purple-500/40 shadow-md shadow-purple-900/20' 
-                                                                                    : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
+                                                                                    : 'bg-[#16203a] text-slate-400 border border-amber-200/15 cursor-not-allowed'
                                                                             }`}
                                                                         >
                                                                             {isMax ? 'MAX' : `1회 강화 (${successRate}%)`}
@@ -2898,7 +2898,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-5 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="absolute inset-0 bg-[#070b16]/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-amber-500/20 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 via-orange-600 to-yellow-500 flex items-center justify-center shadow-2xl shadow-amber-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -2929,18 +2929,18 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                                 {renderItemCombatPowerCard(item)}
 
-                                                <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
-                                                    <div className="flex items-center justify-around bg-slate-900/80 p-4 rounded-xl border border-slate-800/80">
+                                                <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
+                                                    <div className="flex items-center justify-around bg-[#0c1324]/80 p-4 rounded-xl border border-white/10">
                                                         <div className="text-center space-y-1">
                                                             <span className="text-[10px] text-slate-500 uppercase block">현재 등급</span>
-                                                            <span className="text-sm font-black px-3 py-1 rounded bg-slate-950 border border-slate-700 text-slate-200">
+                                                            <span className="text-sm font-black px-3 py-1 rounded bg-[#070b16] border border-amber-200/15 text-slate-200">
                                                                 {item.rarity}
                                                             </span>
                                                         </div>
                                                         <ArrowRight size={24} className="text-amber-500 animate-pulse" />
                                                         <div className="text-center space-y-1">
                                                             <span className="text-[10px] text-amber-500 uppercase block font-bold">승급 등급</span>
-                                                            <span className={`text-sm font-black px-3 py-1 rounded border shadow-lg ${isLegendary ? 'bg-slate-950 text-slate-500 border-slate-800' : 'bg-amber-950/80 text-amber-300 border-amber-500/50 shadow-amber-900/30'}`}>
+                                                            <span className={`text-sm font-black px-3 py-1 rounded border shadow-lg ${isLegendary ? 'bg-[#070b16] text-slate-500 border-white/10' : 'bg-amber-950/80 text-amber-300 border-amber-500/50 shadow-amber-900/30'}`}>
                                                                 {promoConfig?.next || 'MAX'}
                                                             </span>
                                                         </div>
@@ -2952,7 +2952,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             <div className="text-slate-400 text-[11px]">장비 승급은 아이템당 최대 1회만 가능합니다.</div>
                                                         </div>
                                                     ) : isLegendary ? (
-                                                        <div className="text-center py-4 text-xs text-slate-500 bg-slate-900/40 rounded-xl border border-slate-800">
+                                                        <div className="text-center py-4 text-xs text-slate-500 bg-[#0c1324]/40 rounded-xl border border-white/10">
                                                             이 장비는 이미 최고 승급 단계(전설/신화)에 도달했습니다.
                                                         </div>
                                                     ) : (
@@ -3027,7 +3027,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-4 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="absolute inset-0 bg-[#070b16]/90 backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-amber-500/20 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 via-orange-600 to-yellow-500 flex items-center justify-center shadow-2xl shadow-amber-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -3072,7 +3072,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                         const successRate = Math.min(95, Math.max(5, Math.round(baseRate + bonusRate + craftingBonusRate)));
 
                                                         return (
-                                                            <div key={i} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center hover:border-amber-500/30 transition-colors flex-wrap sm:flex-nowrap gap-2">
+                                                            <div key={i} className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 flex justify-between items-center hover:border-amber-500/30 transition-colors flex-wrap sm:flex-nowrap gap-2">
                                                                 <div className="space-y-1">
                                                                     <div className="text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
                                                                         <span>{opt}</span>
@@ -3101,7 +3101,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                         개방 시도 (Lv.{nextMaxLevel})
                                                                     </button>
                                                                 ) : (
-                                                                    <span className="text-xs font-bold text-slate-500 bg-slate-900 px-3 py-1 rounded border border-slate-800 shrink-0">최대 레벨 (Lv.10)</span>
+                                                                    <span className="text-xs font-bold text-slate-500 bg-[#0c1324] px-3 py-1 rounded border border-white/10 shrink-0">최대 레벨 (Lv.10)</span>
                                                                 )}
                                                             </div>
                                                         );
@@ -3122,12 +3122,12 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
             {activeTab === 'dismantle' && (
                 <div className="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
-                    <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-slate-800 p-2.5 sm:p-3 overflow-y-auto custom-scrollbar bg-slate-950/60 shrink-0 max-h-[35vh] xs:max-h-[40vh] md:max-h-none flex flex-col">
+                    <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-white/10 p-2.5 sm:p-3 overflow-y-auto custom-scrollbar bg-[#070b16]/60 shrink-0 max-h-[35vh] xs:max-h-[40vh] md:max-h-none flex flex-col">
                         {/* 탭 및 정렬 상단 컨트롤 바 */}
-                        <div className="flex flex-col gap-2 mb-2.5 pb-2.5 border-b border-slate-800 shrink-0">
+                        <div className="flex flex-col gap-2 mb-2.5 pb-2.5 border-b border-white/10 shrink-0">
                             <div className="flex items-center justify-between gap-1.5 flex-wrap">
                                 {/* 품목 탭 (장비, 기타) */}
-                                <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800 shrink-0">
+                                <div className="flex items-center gap-1 bg-[#0c1324]/90 p-1 rounded-lg border border-white/10 shrink-0">
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -3178,7 +3178,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     <select
                                         value={dismantleSort}
                                         onChange={(e) => setDismantleSort(e.target.value as any)}
-                                        className="bg-slate-900 border border-slate-700 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-1 outline-none focus:border-red-500 cursor-pointer"
+                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-1 outline-none focus:border-red-500 cursor-pointer"
                                     >
                                         <option value="rarity_desc">등급 높은 순</option>
                                         <option value="rarity_asc">등급 낮은 순</option>
@@ -3199,11 +3199,11 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         className={`group relative p-2.5 rounded-xl border cursor-pointer transition-all flex items-center gap-2.5 ${
                                             isSelected 
                                                 ? 'bg-red-950/60 border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.25)]' 
-                                                : 'bg-slate-900/80 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+                                                : 'bg-[#0c1324]/80 border-white/10 hover:bg-[#0c1324] hover:border-amber-200/15'
                                         }`}
                                     >
                                         <ItemTooltip item={group.item} character={character} />
-                                        <div className="w-10 h-10 rounded-lg bg-slate-950 border border-slate-800 shrink-0 overflow-hidden flex items-center justify-center p-1">
+                                        <div className="w-10 h-10 rounded-lg bg-[#070b16] border border-white/10 shrink-0 overflow-hidden flex items-center justify-center p-1">
                                             <img src={getItemImage(group.item)} alt={group.item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                         </div>
                                         <div className="min-w-0 flex-1">
@@ -3220,7 +3220,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="text-[11px] font-bold bg-slate-800 text-slate-300 px-2 py-0.5 rounded-lg border border-slate-700 shrink-0">
+                                        <div className="text-[11px] font-bold bg-[#16203a] text-slate-300 px-2 py-0.5 rounded-lg border border-amber-200/15 shrink-0">
                                             x{group.indices.length}
                                         </div>
                                     </div>
@@ -3234,17 +3234,17 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                         </div>
                     </div>
 
-                    <div className="flex-1 p-4 sm:p-6 bg-slate-900 overflow-y-auto custom-scrollbar flex flex-col items-center justify-center">
+                    <div className="flex-1 p-4 sm:p-6 bg-[#0c1324] overflow-y-auto custom-scrollbar flex flex-col items-center justify-center">
                         {selectedDismantleGroup ? (
                             <div className="w-full max-w-sm text-center">
-                                <div className="w-20 h-20 mx-auto rounded-2xl bg-slate-950 border-2 border-red-500/50 p-2 flex items-center justify-center mb-3 shadow-[0_0_15px_rgba(239,68,68,0.2)] group relative cursor-pointer">
+                                <div className="w-20 h-20 mx-auto rounded-2xl bg-[#070b16] border-2 border-red-500/50 p-2 flex items-center justify-center mb-3 shadow-[0_0_15px_rgba(239,68,68,0.2)] group relative cursor-pointer">
                                     <ItemTooltip item={selectedDismantleGroup.item} character={character} />
                                     <img src={getItemImage(selectedDismantleGroup.item)} alt={selectedDismantleGroup.item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                 </div>
                                 <h3 className="text-xl font-bold text-white mb-1">{selectedDismantleGroup.item.name}</h3>
                                 <p className="text-xs text-slate-400 mb-5">이 아이템을 분해하여 마정석을 추출합니다.</p>
                                 
-                                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-6">
                                     <div className="flex justify-between items-center mb-4">
                                         <span className="text-xs text-slate-500 font-bold uppercase">수량</span>
                                         <span className="text-sm font-mono text-white">{dismantleAmount} / {selectedDismantleGroup.indices.length}</span>
@@ -3258,7 +3258,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-red-500"
                                     />
                                     
-                                    <div className="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center">
+                                    <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center">
                                         <span className="text-xs text-slate-500">예상 생산량</span>
                                         <span className="text-sm font-bold text-amber-400 flex items-center">
                                             {getCrystalIcon(selectedDismantleGroup.item.rarity)} 

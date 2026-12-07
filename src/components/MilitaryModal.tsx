@@ -785,7 +785,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
     const enlistmentCandidates = getEnlistmentCandidates();
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
             {resultData && <ActionResultResultModal data={resultData} onClose={handleModalClose} onContinue={confirmAction ? () => { confirmAction(); } : undefined} />}
             {isFacilityOpen && <MilitaryFacilityModal character={character} onClose={() => setIsFacilityOpen(false)} onUpdateCharacter={onUpdateCharacter} effectiveCommander={commander!} />}
             {isTrainingOpen && <MilitaryTrainingModal character={character} onClose={() => setIsTrainingOpen(false)} onUpdateCharacter={onUpdateCharacter} effectiveCommander={commander!} />}
@@ -816,29 +816,29 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
             {/* 작전 브리핑 팝업 */}
             {selectedMission && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in zoom-in-95">
-                    <div className="bg-slate-900 border border-sky-500/40 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-                        <div className="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+                    <div className="bg-[#0c1324] border border-sky-500/40 rounded-2xl w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+                        <div className="p-4 sm:p-5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex justify-between items-center">
                             <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                                 <FileText className="text-sky-400" size={20}/> 작전 명령 브리핑
                             </h3>
-                            <button onClick={() => setSelectedMission(null)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                            <button onClick={() => setSelectedMission(null)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a] transition-colors">
                                 <X size={18}/>
                             </button>
                         </div>
                         <div className="p-4 sm:p-6 space-y-4">
-                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
                                 <span className="text-[10px] text-sky-400 font-bold uppercase tracking-wider block mb-1">작전명</span>
                                 <h4 className="text-sm sm:text-base font-bold text-slate-100 mb-2">{selectedMission.title}</h4>
                                 <p className="text-xs text-slate-300 leading-relaxed italic">"{selectedMission.details}"</p>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10">
                                     <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">작전 위험도</span>
                                     <span className={`text-xs font-bold ${selectedMission.danger === 'Extreme' ? 'text-rose-400' : 'text-sky-400'}`}>
                                         {selectedMission.danger === 'Extreme' ? '최고 위험' : (selectedMission.danger as string) === 'Hard' || selectedMission.danger === 'High' ? '위험' : (selectedMission.danger as string) === 'Normal' || selectedMission.danger === 'Mid' ? '보통' : '안전'}
                                     </span>
                                 </div>
-                                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10">
                                     <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">보상</span>
                                     <div className="text-xs font-bold text-amber-400 font-mono">
                                         +{selectedMission.rewardExp} 경험치
@@ -849,8 +849,8 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 </div>
                             </div>
                         </div>
-                        <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-3">
-                            <button onClick={() => setSelectedMission(null)} className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors">
+                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3">
+                            <button onClick={() => setSelectedMission(null)} className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors">
                                 보류
                             </button>
                             <button onClick={() => handleAcceptMission(selectedMission)} className="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs shadow-lg shadow-sky-900/30 transition-colors">
@@ -862,10 +862,10 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
             )}
 
             {/* 메인 모달 프레임 */}
-            <div className="bg-slate-900 border border-slate-700/60 w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 
                 {/* 헤더 바 */}
-                <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-5 border-b border-white/10 bg-[#070b16]/80 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-950/60 border border-sky-600/40 flex items-center justify-center text-sky-400 shadow-inner">
                             <Shield size={22} />
@@ -886,19 +886,19 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     <div className="flex items-center gap-2 sm:gap-4">
                         {isEnlistedInParty && (
                             <div className="flex items-center gap-2 sm:gap-3">
-                                <div className="bg-slate-900 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-slate-800 flex items-center gap-3">
+                                <div className="bg-[#0c1324] px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-white/10 flex items-center gap-3">
                                     <div className="text-center">
                                         <p className="text-[9px] text-slate-400 uppercase font-bold">지휘관</p>
                                         <p className="text-xs font-bold text-sky-400">{commander.name}</p>
                                     </div>
-                                    <div className="w-px h-5 bg-slate-800"></div>
+                                    <div className="w-px h-5 bg-[#16203a]"></div>
                                     <div className="text-center">
                                         <p className="text-[9px] text-slate-400 uppercase font-bold">계급</p>
                                         <p className="text-xs font-bold text-amber-400 font-mono">{currentRank}</p>
                                     </div>
                                     {isPlayerSoldier && (
                                         <>
-                                            <div className="w-px h-5 bg-slate-800 hidden sm:block"></div>
+                                            <div className="w-px h-5 bg-[#16203a] hidden sm:block"></div>
                                             <div className="text-center hidden sm:block">
                                                 <p className="text-[9px] text-slate-400 uppercase font-bold">공적치</p>
                                                 <p className="text-xs font-bold text-amber-400 font-mono">
@@ -911,7 +911,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 {isPlayerSoldier && (
                                     <button 
                                         onClick={handleDischargeRequest} 
-                                        className="p-2 sm:px-3 sm:py-2 bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-800/60 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-bold" 
+                                        className="p-2 sm:px-3 sm:py-2 bg-[#0c1324] hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-800/60 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-bold" 
                                         title="전역 신청"
                                     >
                                         <LogOut size={15} />
@@ -922,7 +922,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                         )}
                         <button 
                             onClick={onClose} 
-                            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors"
+                            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -931,11 +931,11 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                 {/* 탭 내비게이션 */}
                 {!singleTabMode && (
-                <div className="flex border-b border-slate-800 bg-slate-950 shrink-0 overflow-x-auto no-scrollbar">
+                <div className="flex border-b border-white/10 bg-[#070b16] shrink-0 overflow-x-auto no-scrollbar">
                     {!isPlayerSoldier && (
                         <button 
                             onClick={() => setActiveTab('enlist')} 
-                            className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'enlist' ? 'text-sky-400 border-b-2 border-sky-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                            className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'enlist' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                         >
                             <UserPlus size={15}/> 입대 안내
                         </button>
@@ -944,13 +944,13 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                         <>
                             <button 
                                 onClick={() => setActiveTab('duty')} 
-                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'duty' ? 'text-sky-400 border-b-2 border-sky-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'duty' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 <Sword size={15}/> 작전 게시판
                             </button>
                             <button 
                                 onClick={() => setActiveTab('war')} 
-                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 relative ${activeTab === 'war' ? 'text-rose-400 border-b-2 border-rose-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 relative ${activeTab === 'war' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 <Flame size={15}/> 전선 상황 
                                 {pendingInvasions.length > 0 && (
@@ -959,19 +959,19 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                             </button>
                             <button 
                                 onClick={() => setActiveTab('promotion')} 
-                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'promotion' ? 'text-sky-400 border-b-2 border-sky-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'promotion' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 <Award size={15}/> 인사 및 승급
                             </button>
                             <button 
                                 onClick={() => setActiveTab('recruit')} 
-                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'recruit' ? 'text-sky-400 border-b-2 border-sky-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'recruit' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 <Users size={15}/> 부대원 충원
                             </button>
                             <button 
                                 onClick={() => setActiveTab('command')} 
-                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'command' ? 'text-sky-400 border-b-2 border-sky-500 bg-slate-900/80' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`flex-1 min-w-[90px] py-3 text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap gap-1.5 ${activeTab === 'command' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 <Crown size={15}/> 지휘 통제
                             </button>
@@ -981,7 +981,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                 )}
 
                 {/* 탭 본문 영역 */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#0c1324] custom-scrollbar">
                     
                     {/* 외교 사절단 호위 작전 진행 중일 때 상시 배너 */}
                     {(() => {
@@ -995,7 +995,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                         const isEscortStarted = Boolean(activeDiplomatic.isEscortStarted);
 
                         return (
-                            <div className="mb-4 p-3.5 sm:p-4 bg-gradient-to-r from-sky-950/90 via-slate-900/90 to-indigo-950/90 border border-sky-500/50 rounded-2xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+                            <div className="mb-4 p-3.5 sm:p-4 bg-gradient-to-r from-sky-950/90 via-[#0c1324]/90 to-indigo-950/90 border border-sky-500/50 rounded-2xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2.5 rounded-xl bg-sky-900/60 border border-sky-400/40 text-sky-300 shrink-0">
                                         <Truck size={20} className={isAtDest ? "text-emerald-400" : isEscortStarted ? "animate-pulse text-amber-300" : "text-sky-300"} />
@@ -1040,7 +1040,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     {/* 1. 입대 안내 탭 */}
                     {activeTab === 'enlist' && (
                         <div className="max-w-2xl mx-auto space-y-6 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="text-center bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                            <div className="text-center bg-[#070b16] p-6 rounded-2xl border border-white/10">
                                 <div className="w-16 h-16 rounded-2xl bg-sky-950/60 border border-sky-600/40 flex items-center justify-center mx-auto mb-3 shadow-inner">
                                     <UserPlus size={30} className="text-sky-400" />
                                 </div>
@@ -1058,7 +1058,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 </div>
 
                                 {/* 필터, 검색, 정렬 컨트롤 바 */}
-                                <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 space-y-2.5">
+                                <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 space-y-2.5">
                                     <div className="flex flex-col sm:flex-row gap-2">
                                         {/* 검색창 */}
                                         <div className="relative flex-1">
@@ -1068,7 +1068,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 value={enlistSearch}
                                                 onChange={(e) => setEnlistSearch(e.target.value)}
                                                 placeholder="이름, 직업 검색..."
-                                                className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-colors"
+                                                className="w-full bg-[#0c1324] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-colors"
                                             />
                                             {enlistSearch && (
                                                 <button
@@ -1087,7 +1087,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                             <select
                                                 value={enlistSort}
                                                 onChange={(e) => setEnlistSort(e.target.value as any)}
-                                                className="bg-slate-900 border border-slate-800 text-sky-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500 cursor-pointer font-medium"
+                                                className="bg-[#0c1324] border border-white/10 text-sky-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500 cursor-pointer font-medium"
                                             >
                                                 <option value="eligibleFirst">입대가능 우선</option>
                                                 <option value="playerFirst">플레이어 우선</option>
@@ -1117,7 +1117,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition-colors border ${
                                                     enlistFilter === f.id
                                                         ? 'bg-sky-600/30 text-sky-300 border-sky-500/50'
-                                                        : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800/60'
+                                                        : 'bg-[#0c1324]/80 text-slate-400 border-white/10 hover:text-slate-200 hover:bg-[#16203a]/60'
                                                 }`}
                                             >
                                                 {f.label}
@@ -1174,13 +1174,13 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                                     if (processedCandidates.length === 0) {
                                         return (
-                                            <div className="p-8 text-center bg-slate-950/60 border border-slate-800 rounded-2xl">
+                                            <div className="p-8 text-center bg-[#070b16]/60 border border-white/10 rounded-2xl">
                                                 <Users size={32} className="mx-auto text-slate-600 mb-2 opacity-60" />
                                                 <p className="text-xs text-slate-400 font-medium">검색 또는 필터 조건에 일치하는 인원이 없습니다.</p>
                                                 <button
                                                     type="button"
                                                     onClick={() => { setEnlistSearch(''); setEnlistFilter('all'); }}
-                                                    className="mt-3 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs rounded-lg transition-colors"
+                                                    className="mt-3 px-3 py-1 bg-[#16203a] hover:bg-slate-700 text-sky-400 text-xs rounded-lg transition-colors"
                                                 >
                                                     필터 초기화
                                                 </button>
@@ -1195,7 +1195,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                     key={can.id}
                                                     type="button"
                                                     onClick={() => setSelectedEnlisteeId(can.id)}
-                                                    className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col gap-2 relative overflow-hidden ${selectedEnlisteeId === can.id ? 'bg-sky-950/40 border-sky-500 shadow-md ring-1 ring-sky-500/50' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
+                                                    className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col gap-2 relative overflow-hidden ${selectedEnlisteeId === can.id ? 'bg-sky-950/40 border-sky-500 shadow-md ring-1 ring-sky-500/50' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'}`}
                                                 >
                                                     <div className="flex justify-between items-start">
                                                         <div className="flex items-center gap-2 min-w-0">
@@ -1216,7 +1216,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                         <span className="text-amber-400/90 font-mono font-semibold">{can.cp.toLocaleString()} CP</span>
                                                     </div>
 
-                                                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs mt-0.5 pt-1.5 border-t border-slate-800/80">
+                                                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs mt-0.5 pt-1.5 border-t border-white/10">
                                                         <div className="flex justify-between"><span className="text-slate-500">나이</span> <span className={can.hasAge ? 'text-emerald-400' : 'text-rose-400'}>{can.age} ({can.hasAge ? '성인' : '미성년'})</span></div>
                                                         <div className="flex justify-between"><span className="text-slate-500">직업</span> <span className={can.isUnemployed ? 'text-emerald-400' : 'text-rose-400'}>{can.job}</span></div>
                                                         <div className="flex justify-between col-span-2"><span className="text-slate-500">국적</span> <span className={can.isNationMatch ? 'text-emerald-400' : 'text-rose-400'}>{can.nation} {can.isNationMatch ? '(일치)' : '(불일치)'}</span></div>
@@ -1235,7 +1235,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 })()}
                             </div>
 
-                            <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3">
+                            <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-3">
                                 <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                                     <Info size={15}/> 군 복무 안내 사항
                                 </h4>
@@ -1250,7 +1250,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                             <button 
                                 onClick={handleEnlist} 
                                 disabled={!selectedEnlisteeId || !enlistmentCandidates.find(c => c.id === selectedEnlisteeId)?.isEligible}
-                                className="w-full py-3.5 bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm"
+                                className="w-full py-3.5 bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm"
                             >
                                 <Sword size={18}/>
                                 {selectedEnlisteeId === 'player' ? '본인 입대 신청서 제출' : `${enlistmentCandidates.find(c => c.id === selectedEnlisteeId)?.name} 대원 입대 신청`}
@@ -1261,7 +1261,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     {/* 2. 작전 게시판 탭 */}
                     {activeTab === 'duty' && isEnlistedInParty && (
                         <div className="space-y-5 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#070b16] p-4 rounded-2xl border border-white/10">
                                 <div>
                                     <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                         <Target size={18} className="text-rose-400"/> 군사 작전 명령서
@@ -1278,7 +1278,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                     <button 
                                         onClick={() => handleRefreshMissions(false)} 
                                         disabled={isGeneratingMissions || character.militaryData?.lastRefreshDate === currentMonth} 
-                                        className={`text-xs px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors font-bold ${character.militaryData?.lastRefreshDate === currentMonth ? 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 shadow-sm'}`}
+                                        className={`text-xs px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors font-bold ${character.militaryData?.lastRefreshDate === currentMonth ? 'bg-[#0c1324] text-slate-500 border-white/10 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border-amber-200/15 shadow-sm'}`}
                                     >
                                         {isGeneratingMissions ? <Loader2 size={13} className="animate-spin"/> : <RefreshCw size={13} />} 
                                         작전 갱신
@@ -1292,7 +1292,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 if (activeMissions.length === 0) return null;
 
                                 return (
-                                    <div className="space-y-3 bg-slate-950/70 p-4 rounded-2xl border border-sky-900/40">
+                                    <div className="space-y-3 bg-[#070b16]/70 p-4 rounded-2xl border border-sky-900/40">
                                         <div className="flex items-center justify-between">
                                             <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                                                 <Sword size={14} className="text-sky-400"/> 현재 수행 중인 작전 ({activeMissions.length}/2)
@@ -1311,7 +1311,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 );
 
                                                 return (
-                                                    <div key={m.id} className="bg-slate-900/90 p-4 rounded-xl border border-sky-800/50 flex flex-col justify-between gap-3 shadow-md">
+                                                    <div key={m.id} className="bg-[#0c1324]/90 p-4 rounded-xl border border-sky-800/50 flex flex-col justify-between gap-3 shadow-md">
                                                         <div>
                                                             <div className="flex justify-between items-start mb-2">
                                                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">
@@ -1325,7 +1325,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                             <p className="text-xs text-slate-300 leading-relaxed italic mb-2">"{m.goal}"</p>
                                                             
                                                             {isDiplomatic && (
-                                                                <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-xs space-y-1">
+                                                                <div className="p-2.5 bg-[#070b16] rounded-lg border border-white/10 text-xs space-y-1">
                                                                     <div className="flex justify-between text-slate-400">
                                                                         <span>호위 목적지:</span>
                                                                         <span className="font-bold text-sky-300">{m.destination?.nation} {m.destination?.city}</span>
@@ -1334,7 +1334,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                                         <span>현재 위치:</span>
                                                                         <span className="font-bold text-slate-300">{loc.nation} {loc.city}</span>
                                                                     </div>
-                                                                    <div className="flex justify-between items-center text-slate-400 pt-1 border-t border-slate-800">
+                                                                    <div className="flex justify-between items-center text-slate-400 pt-1 border-t border-white/10">
                                                                         <span>호위 상태:</span>
                                                                         <span className={isAtDest ? "text-emerald-400 font-bold" : isEscortStarted ? "text-amber-400 font-bold" : "text-slate-400"}>
                                                                             {isAtDest ? "목적지 도착 완료 (완료 보고 가능)" : isEscortStarted ? "호위 이동 진행 중" : "호위 출발 대기"}
@@ -1346,7 +1346,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                                                         {/* 외교 사절단 호위 전용 버튼 */}
                                                         {isDiplomatic && (
-                                                            <div className="pt-2 border-t border-slate-800">
+                                                            <div className="pt-2 border-t border-white/10">
                                                                 {isAtDest ? (
                                                                     <button
                                                                         onClick={() => handleCompleteDiplomaticEscort(m)}
@@ -1362,7 +1362,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                                         <Truck size={14}/> 외교 사절단 호위 출발
                                                                     </button>
                                                                 ) : (
-                                                                    <div className="text-center py-2 bg-slate-950/80 rounded-xl border border-slate-800 text-[11px] text-amber-300 font-medium">
+                                                                    <div className="text-center py-2 bg-[#070b16]/80 rounded-xl border border-white/10 text-[11px] text-amber-300 font-medium">
                                                                         사절단 대열 호위 중 ({m.destination?.city}(으)로 이동하십시오)
                                                                     </div>
                                                                 )}
@@ -1393,11 +1393,11 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         <button 
                                             key={mission.id} 
                                             onClick={() => setSelectedMission(mission)} 
-                                            className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 hover:border-sky-500/60 transition-all text-left group flex flex-col justify-between"
+                                            className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 hover:border-sky-500/60 transition-all text-left group flex flex-col justify-between"
                                         >
                                             <div>
                                                 <div className="flex justify-between items-start mb-3">
-                                                    <div className="p-2 bg-slate-900 rounded-xl border border-slate-800 group-hover:border-sky-500/40 transition-colors">
+                                                    <div className="p-2 bg-[#0c1324] rounded-xl border border-white/10 group-hover:border-sky-500/40 transition-colors">
                                                         <MissionIcon type={mission.type} />
                                                     </div>
                                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${mission.danger === 'Extreme' ? 'bg-rose-950/60 text-rose-300 border-rose-800/60' : 'bg-sky-950/60 text-sky-300 border-sky-800/60'}`}>
@@ -1412,7 +1412,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 </p>
                                             </div>
                                             
-                                            <div className="pt-3 border-t border-slate-900 flex justify-between items-center">
+                                            <div className="pt-3 border-t border-[#0c1324] flex justify-between items-center">
                                                 <span className="text-[10px] text-slate-500 font-bold uppercase">보상</span>
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-sky-400 font-mono font-bold text-xs">+{mission.rewardExp} EXP</span>
@@ -1429,7 +1429,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     {/* 3. 전선 상황 탭 */}
                     {activeTab === 'war' && isEnlistedInParty && (
                         <div className="space-y-5 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="flex justify-between items-center bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <div className="flex justify-between items-center bg-[#070b16] p-4 rounded-2xl border border-white/10">
                                 <div>
                                     <h3 className="text-sm sm:text-base font-bold text-rose-400 flex items-center gap-2">
                                         <ShieldAlert size={18}/> 긴급 침공 및 방어 작전
@@ -1445,7 +1445,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                             <div className="grid grid-cols-1 gap-3">
                                 {pendingInvasions.length > 0 ? pendingInvasions.map(nationName => (
-                                    <div key={nationName} className="bg-slate-950 border border-rose-600/40 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-4 hover:border-rose-500 transition-all shadow-lg">
+                                    <div key={nationName} className="bg-[#070b16] border border-rose-600/40 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-4 hover:border-rose-500 transition-all shadow-lg">
                                         <div className="flex items-center gap-4 w-full md:w-auto">
                                             <div className="p-3.5 bg-rose-950/60 rounded-2xl border border-rose-600/50 shrink-0 text-rose-400">
                                                 <Skull size={28} className="animate-pulse"/>
@@ -1463,13 +1463,13 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
                                             <button 
                                                 onClick={() => handleIgnoreInvasion(nationName)}
-                                                className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors"
+                                                className="px-3 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors"
                                             >
                                                 방치
                                             </button>
                                             <button 
                                                 onClick={() => handleDefendInvasion(nationName)}
-                                                className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                                                className="px-3 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 border border-amber-200/15 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
                                             >
                                                 <Sword size={13}/> 일반 출격
                                             </button>
@@ -1482,7 +1482,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         </div>
                                     </div>
                                 )) : (
-                                    <div className="py-16 text-center text-slate-500 border border-dashed border-slate-800 rounded-2xl bg-slate-950/40">
+                                    <div className="py-16 text-center text-slate-500 border border-dashed border-white/10 rounded-2xl bg-[#070b16]/40">
                                         <ShieldCheck size={48} className="mx-auto mb-3 text-slate-600"/>
                                         <p className="text-sm font-bold text-slate-300">전선 이상 없음</p>
                                         <p className="text-xs text-slate-500 mt-1">현재 감지된 적국의 대규모 침공 시도가 없습니다.</p>
@@ -1497,7 +1497,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                         <div className="space-y-6 max-w-3xl mx-auto animate-in slide-in-from-bottom-3 duration-200">
                             
                             {/* 기준표 카드 */}
-                            <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10">
                                 <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                                     <Info size={15}/> 계급별 진급 기준 및 월 급여표
                                 </h4>
@@ -1509,7 +1509,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         return (
                                             <div 
                                                 key={rank} 
-                                                className={`p-2.5 rounded-xl border text-center ${isCurrent ? 'bg-sky-950/60 border-sky-500 shadow-sm' : 'bg-slate-900 border-slate-800/80'}`}
+                                                className={`p-2.5 rounded-xl border text-center ${isCurrent ? 'bg-sky-950/60 border-sky-500 shadow-sm' : 'bg-[#0c1324] border-white/10'}`}
                                             >
                                                 <div className="text-xs font-bold text-slate-100 flex items-center justify-center gap-1">
                                                     {rank}
@@ -1532,7 +1532,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">승급 심사 대상자</h4>
                                 
                                 {isPlayerSoldier && (
-                                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                    <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                                         <div className="flex items-center gap-3">
                                             <div className="w-11 h-11 rounded-xl bg-sky-950/60 border border-sky-600/40 flex items-center justify-center text-sky-400">
                                                 <Users size={20}/>
@@ -1569,9 +1569,9 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                     const canPromo = nextRank && merit >= threshold;
 
                                     return (
-                                        <div key={merc.id} className="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                        <div key={merc.id} className="bg-[#070b16] p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
+                                                <div className="w-11 h-11 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                                                     {merc.visualUrl ? (
                                                         <img src={merc.visualUrl} alt={merc.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     ) : (
@@ -1599,7 +1599,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 )}
                                                 <button 
                                                     onClick={() => handlePromoteEntity(merc.id)} 
-                                                    className="px-5 py-2 bg-slate-800 hover:bg-sky-900/50 text-slate-200 hover:text-sky-200 border border-slate-700 hover:border-sky-600 rounded-xl font-bold text-xs transition-colors"
+                                                    className="px-5 py-2 bg-[#16203a] hover:bg-sky-900/50 text-slate-200 hover:text-sky-200 border border-amber-200/15 hover:border-sky-600 rounded-xl font-bold text-xs transition-colors"
                                                 >
                                                     진급 심사
                                                 </button>
@@ -1614,7 +1614,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     {/* 5. 부대원 충원 탭 */}
                     {activeTab === 'recruit' && isEnlistedInParty && (
                         <div className="space-y-5 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#070b16] p-4 rounded-2xl border border-white/10">
                                 <div>
                                     <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                         <Users size={18} className="text-sky-400"/> 병력 충원 센터
@@ -1627,7 +1627,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                     <button 
                                         onClick={handleRefreshRecruits} 
                                         disabled={isRecruitLoading} 
-                                        className="text-xs px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 font-bold flex items-center gap-1.5 transition-colors"
+                                        className="text-xs px-3.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 font-bold flex items-center gap-1.5 transition-colors"
                                     >
                                         {isRecruitLoading ? <Loader2 size={13} className="animate-spin"/> : <RefreshCw size={13}/>} 
                                         명단 갱신
@@ -1660,12 +1660,12 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 key={merc.id} 
                                                 className={`p-4 rounded-2xl border flex flex-col justify-between transition-all ${
                                                     cannotRecruit 
-                                                        ? 'bg-slate-950/80 border-rose-900/40' 
-                                                        : 'bg-slate-950 border-slate-800 hover:border-sky-500/40'
+                                                        ? 'bg-[#070b16]/80 border-rose-900/40' 
+                                                        : 'bg-[#070b16] border-white/10 hover:border-sky-500/40'
                                                 }`}
                                             >
                                                 <div className="flex gap-3 items-start mb-3">
-                                                    <div className="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
+                                                    <div className="w-14 h-14 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
                                                         {merc.visualUrl ? (
                                                             <img src={merc.visualUrl} alt={merc.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                         ) : (
@@ -1710,7 +1710,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                     disabled={cannotRecruit}
                                                     className={`w-full py-2 rounded-xl border text-xs font-bold transition-colors ${
                                                         cannotRecruit
-                                                            ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+                                                            ? 'bg-[#16203a] text-slate-500 border-amber-200/15 cursor-not-allowed'
                                                             : 'bg-sky-950/60 hover:bg-sky-700 text-sky-200 hover:text-white border-sky-800/60'
                                                     }`}
                                                 >
@@ -1721,7 +1721,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                     })}
                                 </div>
                             ) : (
-                                <div className="text-center py-16 text-slate-500 border border-dashed border-slate-800 rounded-2xl bg-slate-950/30">
+                                <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl bg-[#070b16]/30">
                                     <Users size={40} className="mx-auto mb-2 text-slate-600"/>
                                     <p className="text-xs font-bold text-slate-400">현재 충원 대기 중인 인원이 없습니다.</p>
                                     <p className="text-[11px] text-slate-500 mt-0.5">상단의 [명단 갱신] 버튼을 눌러 인원을 선발하십시오.</p>
@@ -1733,7 +1733,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     {/* 6. 지휘 통제 탭 */}
                     {activeTab === 'command' && isEnlistedInParty && (
                         <div className="max-w-2xl mx-auto py-6 space-y-6 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="text-center bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                            <div className="text-center bg-[#070b16] p-6 rounded-2xl border border-white/10">
                                 <div className="w-16 h-16 rounded-2xl bg-sky-950/60 border border-sky-600/40 flex items-center justify-center mx-auto mb-3 shadow-inner">
                                     <Crown size={30} className="text-sky-400" />
                                 </div>
@@ -1745,10 +1745,10 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 {!isOfficer ? (
-                                    <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center col-span-1 sm:col-span-2 space-y-3">
+                                    <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 text-center col-span-1 sm:col-span-2 space-y-3">
                                         <button 
                                             onClick={() => setIsDiplomacyOpen(true)}
-                                            className="w-full p-5 bg-slate-900 hover:bg-slate-850 border border-slate-700 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
+                                            className="w-full p-5 bg-[#0c1324] hover:bg-slate-850 border border-amber-200/15 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
                                         >
                                             <Globe size={28} className="text-sky-400"/>
                                             <div>
@@ -1756,7 +1756,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                 <div className="text-[11px] text-slate-400 font-normal mt-0.5">세계 정세 및 국가 관계 확인</div>
                                             </div>
                                         </button>
-                                        <div className="flex items-center gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800 text-left">
+                                        <div className="flex items-center gap-2 bg-[#0c1324]/60 p-3 rounded-xl border border-white/10 text-left">
                                             <Lock size={15} className="text-slate-500 shrink-0" />
                                             <p className="text-xs text-slate-400">
                                                 부대 시설 관리 및 합동 훈련 권한은 <span className="text-sky-400 font-bold">소위</span> 이상의 장교만 접근할 수 있습니다. (현재: {commander.rank})
@@ -1767,7 +1767,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                     <>
                                         <button 
                                             onClick={() => setIsFacilityOpen(true)} 
-                                            className="p-5 bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
+                                            className="p-5 bg-[#070b16] hover:bg-slate-850 border border-white/10 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
                                         >
                                             <Building2 size={28} className="text-sky-400"/>
                                             <div className="text-center">
@@ -1777,7 +1777,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         </button>
                                         <button 
                                             onClick={() => setIsTrainingOpen(true)} 
-                                            className="p-5 bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
+                                            className="p-5 bg-[#070b16] hover:bg-slate-850 border border-white/10 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all"
                                         >
                                             <Dumbbell size={28} className="text-indigo-400"/>
                                             <div className="text-center">
@@ -1787,7 +1787,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         </button>
                                         <button 
                                             onClick={() => setIsDiplomacyOpen(true)}
-                                            className="p-5 bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all col-span-1 sm:col-span-2"
+                                            className="p-5 bg-[#070b16] hover:bg-slate-850 border border-white/10 hover:border-sky-500/50 text-white font-bold rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2.5 transition-all col-span-1 sm:col-span-2"
                                         >
                                             <Globe size={28} className="text-emerald-400"/>
                                             <div className="text-center">

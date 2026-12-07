@@ -1872,7 +1872,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
     }, [qtePrompt]);
 
     let typeLabel = "NORMAL BATTLE";
-    let typeColor = "text-slate-500 border-slate-600";
+    let typeColor = "text-slate-500 border-amber-200/25";
     let TypeIcon = Sword;
 
     if (combatState.type === 'dungeon') {
@@ -2444,7 +2444,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
     );
 
     return (
-        <div className="flex flex-col h-full bg-slate-900 relative overflow-hidden">
+        <div className="flex flex-col h-full bg-[#0c1324] relative overflow-hidden">
             {/* Bond Skills Panel */}
             <BondGaugesPanel activeBondSkills={activeBondSkills} player={player} />
 
@@ -2522,7 +2522,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                             );
                         })()}
                     </div>
-                    <button onClick={() => { setSelectionMode(null); setPendingSkill(null); setPendingAttack(false); setPendingCompanionAttack(null); setPendingCompanionSkill(null); setPendingItem(null); }} className="ml-4 text-xs bg-slate-800 px-2 py-1 rounded text-slate-300 border border-slate-700 hover:bg-slate-700">취소</button>
+                    <button onClick={() => { setSelectionMode(null); setPendingSkill(null); setPendingAttack(false); setPendingCompanionAttack(null); setPendingCompanionSkill(null); setPendingItem(null); }} className="ml-4 text-xs bg-[#16203a] px-2 py-1 rounded text-slate-300 border border-amber-200/15 hover:bg-slate-700">취소</button>
                 </div>
             )}
 
@@ -2546,8 +2546,8 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             )}
 
             {/* Top Bar with Turn and Initiative Timeline */}
-            <div className="bg-slate-900 border-b border-slate-800 flex flex-col z-10 shadow-md shrink-0">
-                <div className="p-1.5 px-2 md:p-2.5 md:px-3 flex justify-between items-center border-b border-slate-800/60">
+            <div className="bg-[#0c1324] border-b border-white/10 flex flex-col z-10 shadow-md shrink-0">
+                <div className="p-1.5 px-2 md:p-2.5 md:px-3 flex justify-between items-center border-b border-white/10">
                     <div className="flex items-center space-x-1.5 sm:space-x-3">
                         <div className="flex items-center text-amber-500 font-bold font-cinzel text-xs sm:text-sm md:text-base whitespace-nowrap">
                             <Sword size={14} className="mr-1 md:size-[18px]" /> TURN {combatState.turn || 1}
@@ -2575,7 +2575,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                             className={`px-1.5 py-0.5 sm:px-2 sm:py-1 md:px-2.5 md:py-1 rounded text-[8.5px] sm:text-[10px] md:text-xs font-bold flex items-center transition-all border ${
                                 isCompanionAuto 
                                 ? 'bg-indigo-950/80 border-indigo-500/80 text-indigo-300 shadow-[0_0_8px_rgba(99,102,241,0.3)]' 
-                                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                                : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:text-slate-200'
                             }`}
                             title="동료가 턴마다 자동으로 전술에 맞게 스킬 및 공격을 수행합니다."
                         >
@@ -2600,7 +2600,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                             className={`px-1.5 py-0.5 sm:px-2 sm:py-1 md:px-2.5 md:py-1 rounded text-[8.5px] sm:text-[10px] md:text-xs font-bold flex items-center transition-all border ${
                                 isAutoBattle 
                                 ? 'bg-amber-950/80 border-amber-500/80 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.3)]' 
-                                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                                : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:text-slate-200'
                             }`}
                             title="플레이어를 포함한 모든 아군이 자동으로 전투합니다."
                         >
@@ -2618,7 +2618,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                             className={`px-1.5 py-0.5 sm:px-2 sm:py-1 md:px-2 md:py-1 rounded text-[8.5px] sm:text-[10px] md:text-xs font-bold flex items-center transition-all border ${
                                 combatSpeed === 'fast'
                                 ? 'bg-emerald-950/80 border-emerald-500/80 text-emerald-300'
-                                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                                : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <FastForward size={11} className="mr-0.5 md:mr-1 md:size-[13px]" />
@@ -2636,7 +2636,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                             className={`px-1.5 py-0.5 sm:px-2 sm:py-1 md:px-2 md:py-1 rounded text-[8.5px] sm:text-[10px] md:text-xs font-bold flex items-center transition-all border cursor-pointer ${
                                 isQteEnabled
                                 ? 'bg-amber-950/80 border-amber-500/80 text-amber-300'
-                                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                                : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <Zap size={11} className="mr-0.5 md:mr-1 md:size-[13px]" />
@@ -2647,7 +2647,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                 </div>
 
                 {/* Initiative Timeline Bar (행동 순서 게이지) */}
-                <div className="bg-slate-950/90 px-2 py-1 md:px-3 md:py-1.5 flex items-center overflow-x-auto custom-scrollbar gap-1.5 md:gap-2 text-xs">
+                <div className="bg-[#070b16]/90 px-2 py-1 md:px-3 md:py-1.5 flex items-center overflow-x-auto custom-scrollbar gap-1.5 md:gap-2 text-xs">
                     <span className="text-[8.5px] sm:text-[10px] font-bold text-slate-400 tracking-wider shrink-0 flex items-center" title="민첩과 지능의 합산으로 결정되는 행동 순서입니다.">
                         <Activity size={10} className="mr-0.5 text-amber-500 md:size-[12px] md:mr-1" />
                         <span>행동 순서:</span>
@@ -2676,7 +2676,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                                     title={`행동 수치: ${unit.agility} (민첩 + 지능)`}
                                     className={`flex items-center space-x-1 md:space-x-1.5 px-1.5 py-0.5 md:px-2 md:py-1 rounded border text-[9px] md:text-[11px] font-semibold shrink-0 transition-all ${bgStyle} ${isCurrent ? 'scale-105' : 'opacity-80'}`}
                                 >
-                                    <span className={`text-[8px] md:text-[9px] font-mono font-bold px-0.5 md:px-1 rounded ${isCurrent ? 'bg-amber-500 text-black' : 'bg-slate-800 text-slate-400'}`}>
+                                    <span className={`text-[8px] md:text-[9px] font-mono font-bold px-0.5 md:px-1 rounded ${isCurrent ? 'bg-amber-500 text-black' : 'bg-[#16203a] text-slate-400'}`}>
                                         {idx + 1}
                                     </span>
                                     {unit.visualUrl ? (
@@ -2702,7 +2702,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             className={`flex-1 p-1 md:p-4 flex flex-col md:flex-row gap-1.5 md:gap-4 justify-between relative bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] overflow-hidden items-stretch ${shake && !isShakeDisabled() ? 'animate-shake' : ''}`}
         >
             <div className={`absolute inset-0 transition-opacity duration-1000 ${isResurrectionModeActive ? 'bg-amber-500/10' : 'bg-transparent'} pointer-events-none`}></div>
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-transparent to-slate-900/80 pointer-events-none text-center"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1324]/50 via-transparent to-[#0c1324]/80 pointer-events-none text-center"></div>
             
             {/* Effect Overlay & Shinryoku Combat VFX */}
             {effectOverlay && (
@@ -2766,7 +2766,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
         </div>
 
             {/* Action Bar (Turn-based Player/Companion controls) */}
-            <div className="p-1.5 sm:p-2 md:p-3 bg-slate-900 border-t border-slate-800 z-20 shrink-0 shadow-[0_-5px_15px_rgba(0,0,0,0.3)]">
+            <div className="p-1.5 sm:p-2 md:p-3 bg-[#0c1324] border-t border-white/10 z-20 shrink-0 shadow-[0_-5px_15px_rgba(0,0,0,0.3)]">
                 {/* 퀵 숏컷 단축버튼 패널 (최대 10개) */}
                 {(() => {
                     const isPlayerTurn = activeUnit?.unitType === 'player';
@@ -2957,7 +2957,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                         </button>
                     </div>
                 ) : activeUnit?.unitType === 'enemy' ? (
-                    <div className="max-w-4xl mx-auto flex items-center justify-center py-3 bg-slate-950/60 rounded-xl border border-red-500/20">
+                    <div className="max-w-4xl mx-auto flex items-center justify-center py-3 bg-[#070b16]/60 rounded-xl border border-red-500/20">
                         <Skull size={18} className="text-red-400 mr-2" />
                         <span className="text-xs text-red-300 font-bold">{activeUnit.name}의 행동을 처리하는 중...</span>
                     </div>
@@ -2968,7 +2968,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                         <button onClick={initiateDefense} disabled={isLoading || (activeUnit?.unitType !== 'player' && !isAutoBattle)} className="py-1.5 md:py-2.5 bg-gradient-to-b from-emerald-800 to-emerald-950 hover:from-emerald-700 hover:to-emerald-800 text-emerald-100 rounded-lg md:rounded-xl border border-emerald-700/50 hover:border-emerald-500 font-bold flex flex-col items-center justify-center transition-all disabled:opacity-40 shadow-lg active:scale-95 group"><Shield size={16} className="mb-0.5 group-hover:scale-110 transition-transform md:size-5" /><span className="text-[8.5px] md:text-xs tracking-wider uppercase">방어</span></button>
                         <button onClick={() => setIsSkillModalOpen(true)} disabled={isLoading || (activeUnit?.unitType !== 'player' && !isAutoBattle)} className="py-1.5 md:py-2.5 bg-gradient-to-b from-indigo-900 to-indigo-950 hover:from-indigo-800 hover:to-indigo-900 text-indigo-100 rounded-lg md:rounded-xl border border-indigo-700/50 hover:border-indigo-500 font-bold flex flex-col items-center justify-center transition-all disabled:opacity-40 shadow-lg active:scale-95 group"><Zap size={16} className="mb-0.5 group-hover:scale-110 transition-transform md:size-5" /><span className="text-[8.5px] md:text-xs tracking-wider uppercase">스킬</span></button>
                         <button onClick={() => setIsItemModalOpen(true)} disabled={isLoading || (combatState as any).hasUsedItem || (activeUnit?.unitType !== 'player' && !isAutoBattle)} className="py-1.5 md:py-2.5 bg-gradient-to-b from-green-900 to-green-950 hover:from-green-800 hover:to-green-900 text-green-100 rounded-lg md:rounded-xl border border-green-700/50 hover:border-green-500 font-bold flex flex-col items-center justify-center transition-all disabled:opacity-40 shadow-lg active:scale-95 group"><Heart size={16} className="mb-0.5 group-hover:scale-110 transition-transform md:size-5" /><span className="text-[8.5px] md:text-xs tracking-wider uppercase">아이템</span></button>
-                        <button onClick={() => { onAction('도망친다'); advanceTurn(); }} disabled={isLoading || (activeUnit?.unitType !== 'player' && !isAutoBattle)} className="py-1.5 md:py-2.5 bg-gradient-to-b from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-slate-300 rounded-lg md:rounded-xl border border-slate-600 hover:border-slate-400 font-bold flex flex-col items-center justify-center transition-all disabled:opacity-40 shadow-lg active:scale-95 group"><Wind size={16} className="mb-0.5 group-hover:scale-110 transition-transform md:size-5" /><span className="text-[8.5px] md:text-xs tracking-wider uppercase">도망</span></button>
+                        <button onClick={() => { onAction('도망친다'); advanceTurn(); }} disabled={isLoading || (activeUnit?.unitType !== 'player' && !isAutoBattle)} className="py-1.5 md:py-2.5 bg-gradient-to-b from-[#16203a] to-[#0c1324] hover:from-slate-700 hover:to-[#16203a] text-slate-300 rounded-lg md:rounded-xl border border-amber-200/25 hover:border-slate-400 font-bold flex flex-col items-center justify-center transition-all disabled:opacity-40 shadow-lg active:scale-95 group"><Wind size={16} className="mb-0.5 group-hover:scale-110 transition-transform md:size-5" /><span className="text-[8.5px] md:text-xs tracking-wider uppercase">도망</span></button>
                     </div>
                 )}
             </div>
@@ -3099,14 +3099,14 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
                                     ? 'border-amber-400 bg-amber-500/30 shadow-[0_0_30px_rgba(251,191,36,0.9)] scale-105'
                                     : qtePrompt.progress >= 0.40 && qtePrompt.progress <= 0.92
                                         ? 'border-cyan-400 bg-cyan-500/15'
-                                        : 'border-slate-500/70 bg-slate-900/70'
+                                        : 'border-slate-500/70 bg-[#0c1324]/70'
                             }`}
                         >
                             <span className="text-xs sm:text-sm font-black text-amber-200 tracking-wider">JUST!</span>
                             <span className="text-[10px] text-white/80 font-bold mt-0.5">터치 / SPACE</span>
                         </div>
                     </div>
-                    <div className="mt-3 w-56 sm:w-64 h-3 bg-slate-900/95 border border-slate-700 rounded-full overflow-hidden relative">
+                    <div className="mt-3 w-56 sm:w-64 h-3 bg-[#0c1324]/95 border border-amber-200/15 rounded-full overflow-hidden relative">
                         {/* GOOD zone (40% ~ 92%) */}
                         <div className="absolute inset-y-0 bg-cyan-500/35" style={{ left: '40%', width: '52%' }} />
                         {/* JUST zone (60% ~ 80%) */}

@@ -1321,9 +1321,9 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
     const forecastDefender = forecastTargetId ? units.find(u => u.id === forecastTargetId) : null;
 
     return (
-        <div className="flex flex-col w-full h-full bg-slate-950 text-slate-100 rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl relative select-none">
+        <div className="flex flex-col w-full h-full bg-[#070b16] text-slate-100 rounded-2xl overflow-hidden border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative select-none">
             {/* 상단 헤더 + BG3 이니셔티브 초상화 순서바 (AGI + WIS 순) */}
-            <div className="px-2.5 py-1.5 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+            <div className="px-2.5 py-1.5 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-[#070b16] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
                 <div className="flex items-center gap-2 min-w-0">
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[10.5px] font-black shrink-0">
                         R{roundCount}
@@ -1356,7 +1356,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                         : isSharedAlly
                                             ? 'bg-sky-900/90 text-sky-200 border-sky-400 hover:bg-sky-800 cursor-pointer'
                                             : u.team === 'ally'
-                                                ? 'bg-slate-900 text-sky-300 border-sky-800/70 opacity-80'
+                                                ? 'bg-[#0c1324] text-sky-300 border-sky-800/70 opacity-80'
                                                 : 'bg-rose-950/80 text-rose-300 border-rose-800/70 opacity-85'
                                 }`}
                                 title={`${u.name} (이니셔티브 AGI+WIS: ${u.initiative})`}
@@ -1374,7 +1374,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                         type="button"
                         onClick={() => setFastMode(v => !v)}
                         className={`px-2 py-1 rounded-lg text-[10px] font-black border flex items-center gap-1 ${
-                            fastMode ? 'bg-amber-500/20 text-amber-300 border-amber-400' : 'bg-slate-900 text-slate-400 border-slate-700'
+                            fastMode ? 'bg-amber-500/20 text-amber-300 border-amber-400' : 'bg-[#0c1324] text-slate-400 border-amber-200/15'
                         }`}
                     >
                         <FastForward size={11} /> 고속
@@ -1383,13 +1383,13 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                         type="button"
                         onClick={() => setAutoBattle(v => !v)}
                         className={`px-2 py-1 rounded-lg text-[10px] font-black border flex items-center gap-1 ${
-                            autoBattle ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-700'
+                            autoBattle ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-[#0c1324] text-slate-300 border-amber-200/15'
                         }`}
                     >
                         <Bot size={11} /> {autoBattle ? '자동 ON' : '자동'}
                     </button>
                     {onRetreat && !isEnded && (
-                        <button type="button" onClick={onRetreat} className="p-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white" title="퇴각">
+                        <button type="button" onClick={onRetreat} className="p-1 rounded-lg bg-[#0c1324] border border-amber-200/15 text-slate-400 hover:text-white" title="퇴각">
                             <X size={13} />
                         </button>
                     )}
@@ -1397,17 +1397,17 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
             </div>
 
             {/* 전황 배너 + 지형 정보 */}
-            <div className="px-3 py-1 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between gap-2 text-[10.5px] shrink-0 z-20">
+            <div className="px-3 py-1 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between gap-2 text-[10.5px] shrink-0 z-20">
                 <span className="font-bold text-emerald-300 truncate">{bannerText}</span>
                 {hoverTerrain && (
-                    <span className="text-[9.5px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-700 shrink-0">
+                    <span className="text-[9.5px] font-mono text-slate-300 bg-[#070b16] px-2 py-0.5 rounded border border-amber-200/15 shrink-0">
                         {hoverTerrain.label} · 방어+{hoverTerrain.defBonus}% · 회피+{hoverTerrain.evaBonus}%
                     </span>
                 )}
             </div>
 
             {/* 중앙 100% 풀뷰포트 2D 전장 캔버스 */}
-            <div ref={viewportRef} className="relative flex-1 min-h-[320px] w-full overflow-hidden bg-slate-950">
+            <div ref={viewportRef} className="relative flex-1 min-h-[320px] w-full overflow-hidden bg-[#070b16]">
                 <img
                     src={resolvedBgUrl}
                     alt="전장 배경"
@@ -1426,13 +1426,13 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
 
                 {/* 전투 예측창 (Combat Forecast) */}
                 {activeForecast && selectedUnit && forecastDefender && !clash && (
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-[460px] rounded-2xl bg-slate-950/95 border-2 border-amber-400/85 p-3 shadow-[0_0_35px_rgba(0,0,0,0.92)] backdrop-blur-md">
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-[460px] rounded-2xl bg-[#070b16]/95 border-2 border-amber-400/85 p-3 shadow-[0_0_35px_rgba(0,0,0,0.92)] backdrop-blur-md">
                         <div className="flex items-center justify-between text-xs font-black mb-2">
                             <span className="text-sky-300">{selectedUnit.name}</span>
                             <span className="text-amber-300 text-[11px]">[{activeForecast.skillName}]</span>
                             <span className="text-rose-300">{forecastDefender.name}</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-2 text-center text-[11px] bg-slate-900/90 rounded-xl p-2 border border-slate-800 mb-2">
+                        <div className="grid grid-cols-3 gap-2 text-center text-[11px] bg-[#0c1324]/90 rounded-xl p-2 border border-white/10 mb-2">
                             <div>
                                 <div className="text-slate-400 text-[10px]">예상 피해</div>
                                 <div className="font-black text-amber-300 text-sm">
@@ -1441,7 +1441,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 </div>
                                 <div className="text-[9.5px] text-slate-400">명중 {activeForecast.atkHit}% · 치명 {activeForecast.atkCrit}%</div>
                             </div>
-                            <div className="flex flex-col justify-center items-center border-x border-slate-800">
+                            <div className="flex flex-col justify-center items-center border-x border-white/10">
                                 <span className="text-[10px] text-slate-400">HP 예측</span>
                                 <span className="text-rose-300 font-mono font-bold text-[10.5px]">
                                     {forecastDefender.hp.toLocaleString()} → {Math.max(0, forecastDefender.hp - activeForecast.atkDamage * (activeForecast.atkDoubles ? 2 : 1)).toLocaleString()}
@@ -1458,7 +1458,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                             </div>
                         </div>
                         <div className="flex justify-end gap-2">
-                            <button type="button" onClick={() => setForecastTargetId(null)} className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">
+                            <button type="button" onClick={() => setForecastTargetId(null)} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-xs font-bold text-slate-300">
                                 취소
                             </button>
                             <button
@@ -1474,8 +1474,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
 
                 {/* 파이어 엠블렘 2D 교전 컷인 오버레이 */}
                 {clash && (
-                    <div className="absolute inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
-                        <div className="w-full max-w-[500px] rounded-2xl border-2 border-amber-400/80 bg-slate-950 p-4 shadow-[0_0_50px_rgba(251,191,36,0.35)]">
+                    <div className="absolute inset-0 z-40 bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-3">
+                        <div className="w-full max-w-[500px] rounded-2xl border-2 border-amber-400/80 bg-[#070b16] p-4 shadow-[0_0_50px_rgba(251,191,36,0.35)]">
                             <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs font-black text-sky-300">{clash.attacker.name}</span>
                                 <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[11px] font-black">
@@ -1483,8 +1483,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 </span>
                                 <span className="text-xs font-black text-rose-300">{clash.defender.name}</span>
                             </div>
-                            <div className="h-24 rounded-xl bg-gradient-to-r from-sky-950/50 via-slate-900 to-rose-950/50 border border-slate-800 flex items-center justify-around">
-                                <div className={`w-14 h-14 rounded-xl bg-slate-900 border-2 border-sky-400 overflow-hidden flex items-center justify-center transition-transform ${clash.steps[clash.currentStepIdx]?.actorSide === 'attacker' ? 'translate-x-6 scale-110' : ''}`}>
+                            <div className="h-24 rounded-xl bg-gradient-to-r from-sky-950/50 via-[#0c1324] to-rose-950/50 border border-white/10 flex items-center justify-around">
+                                <div className={`w-14 h-14 rounded-xl bg-[#0c1324] border-2 border-sky-400 overflow-hidden flex items-center justify-center transition-transform ${clash.steps[clash.currentStepIdx]?.actorSide === 'attacker' ? 'translate-x-6 scale-110' : ''}`}>
                                     {clash.attacker.visualUrl ? <img src={clash.attacker.visualUrl} alt="" className="w-full h-full object-cover" /> : <Sword size={24} className="text-sky-400" />}
                                 </div>
                                 <div className="text-center">
@@ -1500,7 +1500,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                         );
                                     })()}
                                 </div>
-                                <div className={`w-14 h-14 rounded-xl bg-slate-900 border-2 border-rose-500 overflow-hidden flex items-center justify-center transition-transform ${clash.steps[clash.currentStepIdx]?.actorSide === 'defender' ? '-translate-x-6 scale-110' : ''}`}>
+                                <div className={`w-14 h-14 rounded-xl bg-[#0c1324] border-2 border-rose-500 overflow-hidden flex items-center justify-center transition-transform ${clash.steps[clash.currentStepIdx]?.actorSide === 'defender' ? '-translate-x-6 scale-110' : ''}`}>
                                     {clash.defender.visualUrl ? <img src={clash.defender.visualUrl} alt="" className="w-full h-full object-cover" /> : <Crown size={24} className="text-rose-400" />}
                                 </div>
                             </div>
@@ -1510,7 +1510,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
             </div>
 
             {/* 하단 BG3 전술 핫바 (이동 게이지 · 🟢주행동 · 🟠보조행동 · 🟣리액션 · 📖전체 스킬창) */}
-            <div className="px-3 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+            <div className="px-3 py-2 bg-[#0c1324]/95 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
                 {selectedUnit && isAllyTurn ? (
                     <>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1521,13 +1521,13 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                             <span className="text-[10px] font-mono text-sky-300 bg-sky-950/70 px-1.5 py-0.5 rounded border border-sky-700/50">
                                 🔵 이동 {selectedUnit.remainingMov}/{selectedUnit.mov}
                             </span>
-                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasAction ? 'bg-emerald-600/25 text-emerald-300 border-emerald-400' : 'bg-slate-950 text-slate-600 border-slate-800'}`}>
+                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasAction ? 'bg-emerald-600/25 text-emerald-300 border-emerald-400' : 'bg-[#070b16] text-slate-600 border-white/10'}`}>
                                 🟢 주행동
                             </span>
-                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasBonusAction ? 'bg-amber-600/25 text-amber-300 border-amber-400' : 'bg-slate-950 text-slate-600 border-slate-800'}`}>
+                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasBonusAction ? 'bg-amber-600/25 text-amber-300 border-amber-400' : 'bg-[#070b16] text-slate-600 border-white/10'}`}>
                                 🟠 보조행동
                             </span>
-                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasReaction ? 'bg-purple-600/25 text-purple-300 border-purple-400' : 'bg-slate-950 text-slate-600 border-slate-800'}`}>
+                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${selectedUnit.hasReaction ? 'bg-purple-600/25 text-purple-300 border-purple-400' : 'bg-[#070b16] text-slate-600 border-white/10'}`}>
                                 🟣 리액션
                             </span>
                             {(selectedUnit.activeBuffs?.length || 0) > 0 && (
@@ -1546,7 +1546,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-black border flex items-center gap-1 shrink-0 ${
                                     selectedUnit.hasAction
                                         ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-indigo-400 shadow'
-                                        : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'
+                                        : 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed'
                                 }`}
                             >
                                 <BookOpen size={12} />
@@ -1557,7 +1557,7 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedSkill(null)}
-                                    className="px-2 py-1 rounded-lg bg-slate-800 text-[10.5px] font-bold text-slate-300 border border-slate-600 shrink-0"
+                                    className="px-2 py-1 rounded-lg bg-[#16203a] text-[10.5px] font-bold text-slate-300 border border-amber-200/25 shrink-0"
                                 >
                                     일반공격
                                 </button>
@@ -1572,8 +1572,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                     actionMode === 'shove'
                                         ? 'bg-orange-500 text-slate-950 border-orange-300'
                                         : selectedUnit.hasBonusAction
-                                            ? 'bg-slate-950 text-orange-300 border-orange-600/60 hover:bg-orange-950/50'
-                                            : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'
+                                            ? 'bg-[#070b16] text-orange-300 border-orange-600/60 hover:bg-orange-950/50'
+                                            : 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed'
                                 }`}
                             >
                                 💥 밀치기
@@ -1587,8 +1587,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                     actionMode === 'jump'
                                         ? 'bg-amber-500 text-slate-950 border-amber-300'
                                         : selectedUnit.hasBonusAction
-                                            ? 'bg-slate-950 text-amber-300 border-amber-600/60 hover:bg-amber-950/50'
-                                            : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'
+                                            ? 'bg-[#070b16] text-amber-300 border-amber-600/60 hover:bg-amber-950/50'
+                                            : 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed'
                                 }`}
                             >
                                 🦘 도약
@@ -1618,8 +1618,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 }}
                                 className={`px-2 py-1 rounded-lg text-[10.5px] font-black border shrink-0 ${
                                     selectedUnit.hasBonusAction
-                                        ? 'bg-slate-950 text-emerald-300 border-emerald-600/60 hover:bg-emerald-950/50'
-                                        : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'
+                                        ? 'bg-[#070b16] text-emerald-300 border-emerald-600/60 hover:bg-emerald-950/50'
+                                        : 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed'
                                 }`}
                             >
                                 🧪 포션/고양
@@ -1642,8 +1642,8 @@ const SrpgBattleCanvas: React.FC<SrpgBattleCanvasProps> = ({
                                 }}
                                 className={`px-2 py-1 rounded-lg text-[10.5px] font-black border shrink-0 ${
                                     selectedUnit.hasAction
-                                        ? 'bg-slate-950 text-sky-300 border-sky-600/60 hover:bg-sky-950/50'
-                                        : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'
+                                        ? 'bg-[#070b16] text-sky-300 border-sky-600/60 hover:bg-sky-950/50'
+                                        : 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed'
                                 }`}
                             >
                                 💨 대시

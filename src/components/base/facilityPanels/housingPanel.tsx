@@ -43,7 +43,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                     {renderHeader()}
                     
                     {/* Top Control Banner */}
-                    <div className="p-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 rounded-2xl border border-amber-900/50 shadow-lg flex flex-wrap justify-between items-center gap-3">
+                    <div className="p-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 rounded-2xl border border-amber-900/50 shadow-lg flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <div className="flex items-center gap-2 mb-1">
                                 <h3 className="text-base font-bold text-amber-200 flex items-center gap-1.5">
@@ -82,21 +82,21 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                     </div>
 
                     {/* Residents Search, Filter & Sort Bar */}
-                    <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 space-y-2.5">
+                    <div className="bg-[#070b16] p-3 rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex flex-col sm:flex-row items-center gap-2">
                             <input
                                 type="text"
                                 value={residentSearchQuery}
                                 onChange={(e) => setResidentSearchQuery(e.target.value)}
                                 placeholder="거주민/몬스터 이름, 직업 검색..."
-                                className="flex-1 w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500 placeholder:text-slate-600"
+                                className="flex-1 w-full bg-[#0c1324] border border-amber-200/15 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500 placeholder:text-slate-600"
                             />
                             <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
                                 <span className="text-[11px] text-slate-400 font-bold shrink-0">정렬:</span>
                                 <select
                                     value={residentSortOption}
                                     onChange={(e) => setResidentSortOption(e.target.value as any)}
-                                    className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                    className="bg-[#0c1324] border border-amber-200/15 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                                 >
                                     <option value="name">이름순</option>
                                     <option value="custom">커스텀순</option>
@@ -114,7 +114,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'all'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 전체 ({character.inactiveCompanions?.length || 0})
@@ -124,7 +124,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'human'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 인간 동료 ({character.inactiveCompanions?.filter(c => !c.isMonster && !c.isCustomMonster && c.race !== '몬스터').length || 0})
@@ -134,7 +134,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'monster'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 몬스터 ({character.inactiveCompanions?.filter(c => c.isMonster || c.isCustomMonster || c.race === '몬스터').length || 0})
@@ -144,7 +144,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'custom'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 커스텀 ({character.inactiveCompanions?.filter(c => c.isCustom).length || 0})
@@ -193,7 +193,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                     : '미배치 (노숙)';
 
                                 return (
-                                    <div key={comp.id || idx} className={`bg-slate-950/90 p-3 rounded-2xl border flex justify-between items-center group transition-all ${isBusy ? 'border-amber-900/30 opacity-60' : 'border-slate-800 hover:border-amber-500/50'}`}>
+                                    <div key={comp.id || idx} className={`bg-[#070b16]/90 p-3 rounded-2xl border flex justify-between items-center group transition-all ${isBusy ? 'border-amber-900/30 opacity-60' : 'border-white/10 hover:border-amber-500/50'}`}>
                                         <div className="flex-1 mr-2 min-w-0">
                                             <div className="text-sm font-bold text-slate-200 flex items-center gap-1 truncate">
                                                 <span className="truncate">{comp.name}</span>
@@ -204,7 +204,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                                 {(() => {
                                                     const routine = getCompanionRoutine(character, comp.id);
                                                     if (routine.statusText === '취침 중') {
-                                                        return <span className="text-[9px] bg-slate-900 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800 flex items-center ml-1 shrink-0">🛌 취침 중</span>;
+                                                        return <span className="text-[9px] bg-[#0c1324] text-slate-400 px-1.5 py-0.5 rounded border border-white/10 flex items-center ml-1 shrink-0">🛌 취침 중</span>;
                                                     }
                                                     if (routine.statusText === '식사 중') {
                                                         return <span className="text-[9px] bg-amber-950/40 text-amber-400 px-1.5 py-0.5 rounded border border-amber-900/40 flex items-center ml-1 shrink-0">🥣 식사 중</span>;
@@ -224,7 +224,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                         <button 
                                           onClick={() => handleInteractClick(comp)}
                                           disabled={isBusy}
-                                          className={`p-2 rounded-xl border transition-colors shrink-0 ${isBusy ? 'bg-slate-950 text-slate-800 border-slate-900 cursor-not-allowed' : 'bg-slate-900 hover:bg-amber-900/40 text-slate-400 hover:text-amber-300 border-slate-800 hover:border-amber-600'}`}
+                                          className={`p-2 rounded-xl border transition-colors shrink-0 ${isBusy ? 'bg-[#070b16] text-slate-800 border-[#0c1324] cursor-not-allowed' : 'bg-[#0c1324] hover:bg-amber-900/40 text-slate-400 hover:text-amber-300 border-white/10 hover:border-amber-600'}`}
                                           title={isBusy ? "업무 중에는 교류할 수 없습니다." : "교류하기"}
                                         >
                                             <MessageCircle size={16}/>

@@ -373,7 +373,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
         <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if (resultData.type !== 'failure') onClose(); }} />}
             
-            <div className="bg-slate-900 border border-indigo-500 rounded-3xl w-full max-md h-[80vh] shadow-2xl flex flex-col overflow-hidden">
+            <div className="bg-[#0c1324] border border-indigo-500 rounded-3xl w-full max-md h-[80vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                 {/* Header */}
                 <div className="p-4 border-b border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
@@ -400,7 +400,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                 {/* Chat Display */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
                     <div className="text-center py-4">
-                        <div className="inline-block px-3 py-1 bg-slate-800/50 rounded-full text-[10px] text-slate-500 border border-slate-700">
+                        <div className="inline-block px-3 py-1 bg-[#16203a]/50 rounded-full text-[10px] text-slate-500 border border-amber-200/15">
                             {npc.originName}에서 맺은 인연과 대화를 시작합니다.
                         </div>
                     </div>
@@ -409,7 +409,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                         const isUser = msg.role === 'user';
                         return (
                             <div key={i} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-                                <div className={`max-w-[85%] p-3 rounded-2xl text-sm shadow-md ${isUser ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-none'}`}>
+                                <div className={`max-w-[85%] p-3 rounded-2xl text-sm shadow-md ${isUser ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'}`}>
                                     {msg.text}
                                 </div>
                             </div>
@@ -419,7 +419,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                 </div>
 
                 {/* Actions & Input */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 space-y-3">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 space-y-3">
                     <div className="flex justify-between items-center px-1">
                         <div className="flex items-center gap-4">
                             <div className={`flex items-center ${npc.affection < 0 ? 'text-red-500' : 'text-pink-400'} font-bold text-xs`}>
@@ -464,7 +464,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                             onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                             placeholder={isChatting ? "반응을 살피는 중..." : "답장을 입력하세요..."}
                             disabled={isChatting}
-                            className="flex-1 bg-slate-900 border border-slate-700 rounded-full py-3 px-6 text-sm text-white outline-none focus:border-indigo-500 shadow-inner"
+                            className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-full py-3 px-6 text-sm text-white outline-none focus:border-indigo-500 shadow-inner"
                         />
                         <button 
                             onClick={handleSendMessage}

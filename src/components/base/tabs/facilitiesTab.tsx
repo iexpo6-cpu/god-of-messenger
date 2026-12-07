@@ -45,14 +45,14 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                 </div>
                                 {assigningInstanceId && (
                                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-700 rounded-lg p-6 max-w-sm w-full">
+                                        <div className="bg-[#0c1324] border border-amber-200/15 rounded-lg p-6 max-w-sm w-full">
                                             <h3 className="font-bold text-amber-500 mb-4">
                                                 담당자 배치 ({FACILITIES_INFO.find(f => f.id === (character.base?.layout?.find(inst => inst.id === assigningInstanceId)?.type))?.name})
                                             </h3>
                                             <div className="space-y-2 max-h-60 overflow-y-auto">
                                                 <button 
                                                     onClick={() => { onAssignCompanion("", assigningInstanceId); setAssigningInstanceId(null); }} 
-                                                    className="w-full p-2 bg-slate-800 hover:bg-red-900/30 text-slate-400 hover:text-red-400 rounded text-sm mb-2"
+                                                    className="w-full p-2 bg-[#16203a] hover:bg-red-900/30 text-slate-400 hover:text-red-400 rounded text-sm mb-2"
                                                 >
                                                     [배치 해제]
                                                 </button>
@@ -88,7 +88,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                             key={i} 
                                                             disabled={isLocked}
                                                             onClick={() => { onAssignCompanion(c.id, assigningInstanceId!); setAssigningInstanceId(null); }} 
-                                                            className={`w-full p-2 rounded text-left flex justify-between items-center group mb-1 ${isLocked ? 'bg-slate-900/50 text-slate-600 cursor-not-allowed grayscale' : isAlreadyAssigned ? 'bg-indigo-900/40 border border-indigo-500 text-indigo-200' : 'bg-slate-950 hover:bg-indigo-900/50 border border-slate-800 hover:border-indigo-500 text-slate-200 group-hover:text-indigo-300'}`}
+                                                            className={`w-full p-2 rounded text-left flex justify-between items-center group mb-1 ${isLocked ? 'bg-[#0c1324]/50 text-slate-600 cursor-not-allowed grayscale' : isAlreadyAssigned ? 'bg-indigo-900/40 border border-indigo-500 text-indigo-200' : 'bg-[#070b16] hover:bg-indigo-900/50 border border-white/10 hover:border-indigo-500 text-slate-200 group-hover:text-indigo-300'}`}
                                                         >
                                                             <div className="flex items-center gap-2">
                                                                 <span>{c.name} {isChefLockedByHousing ? (
@@ -110,7 +110,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                     <p className="text-xs text-slate-500 text-center">배치 가능한 거주민이 없습니다.</p>
                                                 )}
                                             </div>
-                                            <button onClick={() => setAssigningInstanceId(null)} className="mt-4 w-full py-2 bg-slate-800 text-slate-400 rounded">취소</button>
+                                            <button onClick={() => setAssigningInstanceId(null)} className="mt-4 w-full py-2 bg-[#16203a] text-slate-400 rounded">취소</button>
                                         </div>
                                     </div>
                                 )}
@@ -132,11 +132,11 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                         const facilityLevel = instance.level || 1; 
                                         
                                         return (
-                                            <div key={instance.id} className={`p-3 sm:p-4 rounded-xl border flex flex-col justify-between gap-2.5 sm:gap-3 transition-all ${isUnlocked ? 'bg-slate-900 border-slate-800 hover:border-slate-700 shadow-md' : 'bg-slate-950 border-slate-900 opacity-60'}`}>
+                                            <div key={instance.id} className={`p-3 sm:p-4 rounded-xl border flex flex-col justify-between gap-2.5 sm:gap-3 transition-all ${isUnlocked ? 'bg-[#0c1324] border-white/10 hover:border-amber-200/15 shadow-md' : 'bg-[#070b16] border-[#0c1324] opacity-60'}`}>
                                                 <div className="flex flex-col flex-1 w-full min-w-0">
                                                     <div className="flex items-start justify-between mb-1.5 sm:mb-2">
                                                         <div className="flex items-center min-w-0">
-                                                            <div className={`p-1.5 sm:p-2 rounded-lg mr-2 shrink-0 ${isUnlocked ? 'bg-indigo-950 text-indigo-400 border border-indigo-900/40' : 'bg-slate-950 text-slate-600'}`}>
+                                                            <div className={`p-1.5 sm:p-2 rounded-lg mr-2 shrink-0 ${isUnlocked ? 'bg-indigo-950 text-indigo-400 border border-indigo-900/40' : 'bg-[#070b16] text-slate-600'}`}>
                                                                 {isUnlocked ? <Briefcase size={15}/> : <Lock size={15}/>}
                                                             </div>
                                                             <div className="min-w-0">
@@ -148,7 +148,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                                                 <Hammer size={10} className="text-amber-400" /> 공사 중 (Lv.{instance.targetLevel || 1} 목표)
                                                                             </span>
                                                                         ) : (
-                                                                            <span className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-amber-400 font-mono shrink-0">Lv.{facilityLevel}</span>
+                                                                            <span className="text-[9px] bg-[#16203a] px-1.5 py-0.5 rounded text-amber-400 font-mono shrink-0">Lv.{facilityLevel}</span>
                                                                         )
                                                                     )}
                                                                 </h4>
@@ -167,7 +167,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                     <p className="text-[11px] text-slate-400 mb-1.5 sm:mb-2 leading-relaxed min-h-0 sm:min-h-[30px] line-clamp-2">{facility.desc}</p>
                                                     
                                                     {isUnlocked && (
-                                                        <div className="bg-slate-950/80 p-2 rounded-lg border border-slate-850 text-[10px] space-y-0.5 sm:space-y-1 my-1.5">
+                                                        <div className="bg-[#070b16]/80 p-2 rounded-lg border border-slate-850 text-[10px] space-y-0.5 sm:space-y-1 my-1.5">
                                                             {getFacilityBonusText(facility.id, mainAssignee, assignedComps)}
                                                         </div>
                                                     )}
@@ -181,7 +181,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                                     <span>공사 진행률 ({progress}%)</span>
                                                                     <span>남은 시간: {rem.text}</span>
                                                                 </div>
-                                                                <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                                                                <div className="w-full bg-[#070b16] rounded-full h-1.5 overflow-hidden">
                                                                     <div className="bg-gradient-to-r from-amber-500 to-yellow-400 h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
                                                                 </div>
                                                             </div>
@@ -192,7 +192,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                 {isUnlocked && (
                                                     <div className="space-y-2 mt-auto border-t border-slate-850 pt-2.5 sm:pt-3">
                                                         {/* 담당자 배정 위젯 */}
-                                                        <div className="flex items-center justify-between bg-slate-950/70 p-2 rounded-lg border border-slate-850">
+                                                        <div className="flex items-center justify-between bg-[#070b16]/70 p-2 rounded-lg border border-slate-850">
                                                             <div className="text-[10px] flex flex-col min-w-0 mr-2">
                                                                 <span className="text-slate-500 uppercase text-[8px] font-bold">{isMulti ? '배치인원' : '담당자'}</span>
                                                                 <span className={`font-extrabold truncate max-w-[120px] text-[11px] sm:text-xs ${assignedComps.length > 0 ? 'text-indigo-400' : 'text-slate-500'}`}>
@@ -218,7 +218,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                                         {isMulti && assignedComps.length > 0 && (
                                                             <div className="flex flex-wrap gap-1 max-h-[48px] overflow-y-auto custom-scrollbar">
                                                                 {assignedComps.map(c => (
-                                                                    <div key={c.id} className="flex items-center gap-1 bg-slate-950 px-2 py-0.5 rounded border border-slate-800 text-[10px] text-slate-300">
+                                                                    <div key={c.id} className="flex items-center gap-1 bg-[#070b16] px-2 py-0.5 rounded border border-white/10 text-[10px] text-slate-300">
                                                                         <span className="truncate max-w-[65px]">{c.name}</span>
                                                                         <button 
                                                                             onClick={(e) => {

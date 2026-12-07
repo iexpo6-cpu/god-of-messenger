@@ -93,7 +93,7 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
       const srpgTitle = titleMap[cType] || (isBoss ? (hasMythicBoss ? `신화 보스 결전 — ${primaryEnemyName}` : `보스 전술 결전 — ${primaryEnemyName}`) : `일반 사냥 교전 — ${primaryEnemyName}`);
 
       return (
-        <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden isolate p-1 sm:p-2 bg-slate-950">
+        <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden isolate p-1 sm:p-2 bg-[#070b16]">
           <Bg3ArenaCanvas
             character={player}
             enemies={combatState.enemies}

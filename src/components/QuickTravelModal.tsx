@@ -113,11 +113,11 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
             onClick={onClose}
         >
             <div 
-                className="relative w-full max-w-sm bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+                className="relative w-full max-w-sm bg-[#070b16] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[90vh] overflow-hidden"
                 onClick={e => e.stopPropagation()}
             >
                 {/* 헤더 */}
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
                     <div className="flex items-center gap-2">
                         <Navigation size={18} className="text-amber-400" />
                         <div>
@@ -129,7 +129,7 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 hover:bg-slate-900 rounded-xl text-slate-400 hover:text-white transition-colors"
+                        className="p-1.5 hover:bg-[#0c1324] rounded-xl text-slate-400 hover:text-white transition-colors"
                         title="닫기"
                     >
                         <X size={18} />
@@ -145,8 +145,8 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
                             isAtBase 
                                 ? 'bg-emerald-950/30 border-emerald-600/60 text-emerald-300' 
                                 : baseLoc 
-                                ? 'bg-slate-900/80 border-slate-800 hover:border-emerald-500/60 hover:bg-emerald-950/20 text-slate-200' 
-                                : 'bg-slate-900/50 border-slate-850 text-slate-400 hover:border-slate-700'
+                                ? 'bg-[#0c1324]/80 border-white/10 hover:border-emerald-500/60 hover:bg-emerald-950/20 text-slate-200' 
+                                : 'bg-[#0c1324]/50 border-slate-850 text-slate-400 hover:border-amber-200/15'
                         }`}
                     >
                         <div className="flex items-center gap-3 min-w-0">
@@ -184,7 +184,7 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
                 <div className="mt-3 pt-3 border-t border-slate-850">
                     <button
                         onClick={onClose}
-                        className="w-full py-2 bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-300 font-bold text-xs rounded-xl transition-all active:scale-95 text-center"
+                        className="w-full py-2 bg-[#0c1324] hover:bg-slate-850 border border-white/10 text-slate-300 font-bold text-xs rounded-xl transition-all active:scale-95 text-center"
                     >
                         닫기
                     </button>

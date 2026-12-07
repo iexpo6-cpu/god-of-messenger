@@ -128,12 +128,12 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 animate-in fade-in">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md p-4 sm:p-6 shadow-2xl flex flex-col relative overflow-hidden">
+      <div className="bg-[#0c1324] border border-amber-200/15 rounded-2xl w-full max-w-md p-4 sm:p-6 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col relative overflow-hidden">
         {/* 상단 띠 장식 */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-amber-500 to-indigo-500" />
 
         {/* 헤더 */}
-        <div className="flex items-center justify-between mb-4 mt-1 border-b border-slate-800 pb-3">
+        <div className="flex items-center justify-between mb-4 mt-1 border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
@@ -152,15 +152,15 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
         {phase === 'choice' && (
           <div className="flex flex-col gap-4">
             {/* 상대방 프로필 카드 */}
-            <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex items-center gap-3.5">
+            <div className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3.5 flex items-center gap-3.5">
               <div className="relative shrink-0">
                 <img
                   src={opponentVisual}
                   alt={cleanName}
                   referrerPolicy="no-referrer"
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-700 shadow-md bg-slate-900"
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-amber-200/15 shadow-md bg-[#0c1324]"
                 />
-                <span className="absolute -bottom-1 -right-1 text-[9px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-bold">
+                <span className="absolute -bottom-1 -right-1 text-[9px] px-1.5 py-0.5 rounded bg-[#0c1324] border border-amber-200/15 text-amber-300 font-bold">
                   Lv.{data.opponent.level}
                 </span>
               </div>
@@ -180,7 +180,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
             </div>
 
             {/* 설명 텍스트 */}
-            <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <div className="bg-[#16203a]/50 border border-amber-200/15 rounded-xl p-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
               <p className="text-slate-200 font-medium mb-1">
                 치열한 경기 끝에 승리하였습니다.
               </p>
@@ -202,7 +202,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handlePass}
-                className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-300 hover:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-slate-700 transition-all cursor-pointer"
+                className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 active:scale-[0.98] text-slate-300 hover:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-amber-200/15 transition-all cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
                 <span>그냥 지나간다</span>
@@ -215,20 +215,20 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
         {phase === 'talk_result' && (
           <div className="flex flex-col gap-4">
             {/* 상대방 대사 박스 */}
-            <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+            <div className="bg-[#070b16]/90 border border-white/10 rounded-xl p-4 flex flex-col gap-3">
               <div className="flex items-center gap-3">
                 <img
                   src={opponentVisual}
                   alt={cleanName}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-slate-700"
+                  className="w-10 h-10 rounded-full object-cover border border-amber-200/15"
                 />
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">{cleanName}</h4>
                   <span className="text-[10px] text-slate-400">경기 후 반응</span>
                 </div>
               </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs sm:text-sm text-slate-200 italic leading-relaxed">
+              <div className="bg-[#0c1324] border border-white/10 rounded-lg p-3 text-xs sm:text-sm text-slate-200 italic leading-relaxed">
                 "{dialogueQuote}"
               </div>
             </div>
@@ -272,11 +272,11 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
         {/* 3단계: 그냥 지나감 결과 화면 */}
         {phase === 'pass_result' && (
           <div className="flex flex-col gap-4">
-            <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-center">
+            <div className="bg-[#070b16]/90 border border-white/10 rounded-xl p-4 text-center">
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-2">
                 상대에게 말을 걸지 않고 조용히 경기장을 빠져나왔습니다.
               </p>
-              <span className="inline-block text-[11px] sm:text-xs text-slate-500 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">
+              <span className="inline-block text-[11px] sm:text-xs text-slate-500 bg-[#0c1324] border border-white/10 px-3 py-1 rounded-full">
                 인연 목록에 등록되지 않았습니다.
               </span>
             </div>
@@ -284,7 +284,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleConfirmPass}
-              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-slate-700 transition-all cursor-pointer mt-1"
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-amber-200/15 transition-all cursor-pointer mt-1"
             >
               <Check className="w-4 h-4" />
               <span>확인</span>

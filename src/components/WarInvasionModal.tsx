@@ -128,9 +128,9 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
           }}
         />
       )}
-      <div className="relative w-full max-w-md bg-slate-900 border-2 border-red-600/80 rounded-2xl shadow-2xl shadow-red-950/80 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-md bg-[#0c1324] border-2 border-red-600/80 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-red-950/80 overflow-hidden flex flex-col max-h-[90vh]">
         {/* 상단 붉은 헤더 */}
-        <div className="p-4 bg-gradient-to-r from-red-950 via-slate-900 to-red-950 border-b border-red-800/50 flex items-center justify-between shrink-0">
+        <div className="p-4 bg-gradient-to-r from-red-950 via-[#0c1324] to-red-950 border-b border-red-800/50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 animate-pulse">
               <ShieldAlert size={22} />
@@ -146,7 +146,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-[#16203a] text-slate-400 hover:text-white transition-colors"
           >
             <X size={18} />
           </button>
@@ -164,7 +164,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 ${
                     activeNation === nat
                       ? 'bg-red-600 text-white shadow-md shadow-red-950'
-                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                      : 'bg-[#16203a] text-slate-400 hover:bg-slate-700'
                   }`}
                 >
                   <Flame size={12} className="text-amber-400" />
@@ -175,8 +175,8 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
           )}
 
           {/* 침공 정보 카드 */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-red-900/50 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div className="p-4 rounded-xl bg-[#070b16]/80 border border-red-900/50 space-y-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="text-xs text-slate-400 font-medium">침공 대상 세력</span>
               <span className="text-sm font-black text-red-400 flex items-center gap-1">
                 <Flame size={14} className="text-red-500 animate-bounce" />
@@ -213,7 +213,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
             {/* 직접 참전 버튼 (일반 턴제) */}
             <button
               onClick={() => handleDirectBattle(activeNation)}
-              className="w-full min-h-[40px] py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-xs transition-all flex items-center justify-center gap-2"
+              className="w-full min-h-[40px] py-2 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-300 font-bold text-xs transition-all flex items-center justify-center gap-2"
             >
               <Sword size={15} />
               <span>일반 턴제 출전</span>
@@ -222,7 +222,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
             {/* 방어 포기 / 후퇴 버튼 */}
             <button
               onClick={() => handleDelegateOrRetreat(activeNation)}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
             >
               <Shield size={15} className="text-slate-400" />
               <span>방어 포기 (점유율 10% 하락 후퇴)</span>
@@ -231,10 +231,10 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
         </div>
 
         {/* 하단 닫기 */}
-        <div className="p-3 bg-slate-950 border-t border-slate-800 text-right shrink-0">
+        <div className="p-3 bg-[#070b16] border-t border-white/10 text-right shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-medium transition-colors"
+            className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-400 text-xs font-medium transition-colors"
           >
             나중에 대응 (창 닫기)
           </button>

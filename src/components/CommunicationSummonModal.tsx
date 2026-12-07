@@ -414,7 +414,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className="bg-slate-900 border-2 border-indigo-500 w-full max-w-lg rounded-2xl sm:rounded-[2rem] shadow-[0_0_80px_rgba(99,102,241,0.3)] flex flex-col overflow-hidden relative max-h-[92vh]">
+            <div className="bg-[#0c1324] border-2 border-indigo-500 w-full max-w-lg rounded-2xl sm:rounded-[2rem] shadow-[0_0_80px_rgba(99,102,241,0.3)] flex flex-col overflow-hidden relative max-h-[92vh]">
                 
                 {/* Header */}
                 <div className="p-3 sm:p-5 border-b border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
@@ -427,33 +427,33 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                             <p className="text-[9px] sm:text-[10px] text-indigo-400 font-bold uppercase tracking-widest">차원 드라이브 & 영웅 소환</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={18} className="sm:w-5 sm:h-5"/>
                     </button>
                 </div>
 
                 {/* Google Drive Control Panel */}
-                <div className="p-3 bg-slate-950 border-b border-slate-850 shrink-0">
+                <div className="p-3 bg-[#070b16] border-b border-slate-850 shrink-0">
                     <GoogleDriveAuthPanel onAuthChange={(token) => setDriveToken(token)} />
                 </div>
 
                 {/* Tabs */}
-                <div className="flex bg-slate-950 border-b border-slate-800 shrink-0">
+                <div className="flex bg-[#070b16] border-b border-white/10 shrink-0">
                     <button 
                         onClick={() => setActiveTab('market')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'market' ? 'text-indigo-400 border-indigo-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'market' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Store size={14}/> 차원 영입소
                     </button>
                     <button 
                         onClick={() => setActiveTab('export')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'export' ? 'text-amber-400 border-amber-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'export' ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Sparkles size={14}/> 코드 발급
                     </button>
                     <button 
                         onClick={() => setActiveTab('import')} 
-                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'import' ? 'text-indigo-400 border-indigo-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                        className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${activeTab === 'import' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                     >
                         <Globe size={14}/> 코드 소환
                     </button>
@@ -470,7 +470,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                         />
                     ) : activeTab === 'export' ? (
                         <div className="space-y-4 animate-in slide-in-from-left-2">
-                            <div className="bg-slate-950/50 p-3 sm:p-4 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16]/50 p-3 sm:p-4 rounded-xl border border-white/10">
                                 <h3 className="text-xs font-bold text-slate-400 uppercase mb-2.5 flex items-center gap-1.5">
                                     <Users size={14}/> 소환 대상 캐릭터 선택
                                 </h3>
@@ -479,7 +479,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         <button 
                                             key={p.id}
                                             onClick={() => { setSelectedTargetId(p.id); setSummonCode(''); setRawFullCode(''); setDriveShareLink(''); setSuccessorId(null); }}
-                                            className={`w-full p-2.5 rounded-xl border text-left flex justify-between items-center transition-all ${selectedTargetId === p.id ? 'bg-amber-900/40 border-amber-500 shadow-md' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                            className={`w-full p-2.5 rounded-xl border text-left flex justify-between items-center transition-all ${selectedTargetId === p.id ? 'bg-amber-900/40 border-amber-500 shadow-md' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div className="min-w-0">
                                                 <div className="font-bold text-white truncate text-xs sm:text-sm">{p.name}</div>
@@ -502,7 +502,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                             <button 
                                                 key={`successor-${c.id}`}
                                                 onClick={() => setSuccessorId(c.id)}
-                                                className={`w-full p-2.5 rounded-xl border text-left flex justify-between items-center transition-all ${successorId === c.id ? 'bg-red-900/30 border-red-500 shadow-md' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
+                                                className={`w-full p-2.5 rounded-xl border text-left flex justify-between items-center transition-all ${successorId === c.id ? 'bg-red-900/30 border-red-500 shadow-md' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'}`}
                                             >
                                                 <div className="min-w-0">
                                                     <div className="font-bold text-white truncate text-xs">{c.name}</div>
@@ -517,7 +517,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
 
                             {!summonCode ? (
                                 <div className="space-y-3">
-                                    <div className="bg-slate-950 p-3 rounded-xl border border-amber-900/30">
+                                    <div className="bg-[#070b16] p-3 rounded-xl border border-amber-900/30">
                                         <div className="flex justify-between text-xs">
                                             <span className="text-slate-400">마정석 (Lv * 10)</span>
                                             <span className={(character.base?.resources.manaCrystal || 0) >= crystalCost ? 'text-purple-400 font-bold' : 'text-red-500 font-bold'}>
@@ -528,7 +528,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     <button 
                                         onClick={handleGenerate} 
                                         disabled={isProcessing || !hasResources || (selectedTargetId === 'player' && !successorId)}
-                                        className="w-full py-4 bg-slate-800 hover:bg-amber-900/30 border border-slate-700 hover:border-amber-500 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg disabled:opacity-30 cursor-pointer"
+                                        className="w-full py-4 bg-[#16203a] hover:bg-amber-900/30 border border-amber-200/15 hover:border-amber-500 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg disabled:opacity-30 cursor-pointer"
                                     >
                                         {isProcessing ? <Loader2 size={18} className="animate-spin text-amber-400" /> : <Sparkles size={18} className="text-amber-400"/>}
                                         <span className="font-bold text-xs sm:text-sm text-slate-200">
@@ -540,11 +540,11 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 <div className="space-y-3 animate-in zoom-in-95">
                                     {/* 구글 드라이브 링크 출력 영역 */}
                                     {driveShareLink && (
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/50 text-center space-y-2">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/50 text-center space-y-2">
                                             <div className="flex items-center justify-center gap-1.5 text-[10px] text-indigo-400 font-black">
                                                 <Link size={12} /> 구글 드라이브 공유 링크
                                             </div>
-                                            <div className="text-xs font-mono text-indigo-300 break-all select-all py-1.5 px-2 bg-slate-900 rounded-lg border border-slate-800">
+                                            <div className="text-xs font-mono text-indigo-300 break-all select-all py-1.5 px-2 bg-[#0c1324] rounded-lg border border-white/10">
                                                 {driveShareLink}
                                             </div>
                                             <button 
@@ -559,7 +559,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
 
                                     {/* 기존 전체 코드 토글 아코디언 */}
                                     {rawFullCode && (
-                                        <div className="bg-slate-950/80 rounded-xl border border-slate-800 p-3 space-y-2">
+                                        <div className="bg-[#070b16]/80 rounded-xl border border-white/10 p-3 space-y-2">
                                             <button 
                                                 onClick={() => setShowFullCode(!showFullCode)} 
                                                 className="w-full flex justify-between items-center text-xs font-bold text-slate-300 hover:text-white"
@@ -572,11 +572,11 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                                     <textarea 
                                                         readOnly 
                                                         value={rawFullCode} 
-                                                        className="w-full h-20 bg-slate-900 border border-slate-800 rounded-lg p-2 text-[10px] text-slate-400 font-mono resize-none focus:outline-none"
+                                                        className="w-full h-20 bg-[#0c1324] border border-white/10 rounded-lg p-2 text-[10px] text-slate-400 font-mono resize-none focus:outline-none"
                                                     />
                                                     <button 
                                                         onClick={handleCopyFull} 
-                                                        className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                                                        className="w-full py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all"
                                                     >
                                                         {fullCopyFeedback ? <CheckCircle size={14} className="text-green-400"/> : <Copy size={14}/>}
                                                         {fullCopyFeedback ? '전체 코드 복사 완료!' : '기존 전체 코드 복사'}
@@ -605,7 +605,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                             value={importInput} 
                                             onChange={(e) => setImportInput(e.target.value)} 
                                             placeholder="상대방의 구글 드라이브 공유 링크를 입력..." 
-                                            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-indigo-300 font-mono focus:border-indigo-500 outline-none transition-all shadow-inner" 
+                                            className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-indigo-300 font-mono focus:border-indigo-500 outline-none transition-all shadow-inner" 
                                         />
                                         <ClipboardPaste size={16} className="absolute right-3.5 top-3.5 text-slate-600" />
                                     </div>
@@ -620,9 +620,9 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 </div>
                             ) : (
                                 <div className="space-y-4 animate-in zoom-in-95">
-                                    <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/40">
+                                    <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/40">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-xl bg-slate-900 border border-indigo-500/50 flex items-center justify-center shrink-0">
+                                            <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-indigo-500/50 flex items-center justify-center shrink-0">
                                                 <User size={24} className="text-indigo-400"/>
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -635,16 +635,16 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         </div>
 
                                         {/* Status preview */}
-                                        <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-slate-800/80 text-center">
-                                            <div className="bg-slate-900/60 p-1.5 rounded-lg border border-slate-800">
+                                        <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-white/10 text-center">
+                                            <div className="bg-[#0c1324]/60 p-1.5 rounded-lg border border-white/10">
                                                 <span className="text-[9px] text-slate-500 block">근력</span>
                                                 <span className="text-xs font-bold text-slate-200">{previewTarget.stats?.str || 10}</span>
                                             </div>
-                                            <div className="bg-slate-900/60 p-1.5 rounded-lg border border-slate-800">
+                                            <div className="bg-[#0c1324]/60 p-1.5 rounded-lg border border-white/10">
                                                 <span className="text-[9px] text-slate-500 block">민첩</span>
                                                 <span className="text-xs font-bold text-slate-200">{previewTarget.stats?.agi || 10}</span>
                                             </div>
-                                            <div className="bg-slate-900/60 p-1.5 rounded-lg border border-slate-800">
+                                            <div className="bg-[#0c1324]/60 p-1.5 rounded-lg border border-white/10">
                                                 <span className="text-[9px] text-slate-500 block">지능</span>
                                                 <span className="text-xs font-bold text-slate-200">{previewTarget.stats?.wis || 10}</span>
                                             </div>
@@ -653,7 +653,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
 
                                     {!summonedTarget ? (
                                         <div className="space-y-3">
-                                            <div className="bg-slate-950 p-3 rounded-xl border border-indigo-900/40 text-xs flex justify-between items-center">
+                                            <div className="bg-[#070b16] p-3 rounded-xl border border-indigo-900/40 text-xs flex justify-between items-center">
                                                 <span className="text-slate-400">소환 소모 자원</span>
                                                 <span className="font-bold text-amber-400">
                                                     {(2000 * previewTarget.level).toLocaleString()} G / 마정석 {10 * previewTarget.level}개
@@ -662,7 +662,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                                             <div className="flex gap-2">
                                                 <button 
                                                     onClick={() => { setPreviewTarget(null); setPreviewId(null); }}
-                                                    className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-all"
+                                                    className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-all"
                                                 >
                                                     취소
                                                 </button>
@@ -698,7 +698,7 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                 </div>
 
                 {/* Footer */}
-                <div className="p-2.5 sm:p-3 bg-slate-950 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-500 font-bold px-4 shrink-0">
+                <div className="p-2.5 sm:p-3 bg-[#070b16] border-t border-white/10 flex justify-between items-center text-[10px] text-slate-500 font-bold px-4 shrink-0">
                     <div className="flex gap-3">
                         <span className="flex items-center gap-1"><Coins size={11} className="text-amber-500"/> {character.money.toLocaleString()} G</span>
                         <span className="flex items-center gap-1"><Zap size={11} className="text-purple-500"/> {character.base?.resources.manaCrystal || 0}개</span>

@@ -55,13 +55,13 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
         isPlayer = false, isSpouse = false, isSibling = false, siblingBadge = '', isPurged = false 
     }: any) => (
         <div className={`p-3 sm:p-4 rounded-2xl border-2 flex flex-col items-center text-center transition-all min-w-[110px] sm:min-w-[130px] max-w-[150px] shadow-lg shrink-0 
-            ${isPurged ? 'bg-slate-900 border-slate-700 opacity-60 grayscale' : 
+            ${isPurged ? 'bg-[#0c1324] border-amber-200/15 opacity-60 grayscale' : 
               isPlayer ? 'bg-amber-900/20 border-amber-500 shadow-amber-500/10' : 
               isSpouse ? 'bg-pink-900/20 border-pink-500 shadow-pink-500/10' : 
               isSibling ? 'bg-emerald-900/20 border-emerald-500 shadow-emerald-500/10' :
               'bg-green-900/10 border-green-700/50 shadow-green-900/10'}`}>
             <div className={`w-12 h-12 rounded-full mb-2 flex items-center justify-center border overflow-hidden
-                ${isPurged ? 'bg-slate-950 border-slate-800' :
+                ${isPurged ? 'bg-[#070b16] border-white/10' :
                   isPlayer ? 'bg-amber-950 border-amber-400' : 
                   isSpouse ? 'bg-pink-950 border-pink-400' : 
                   isSibling ? 'bg-emerald-950 border-emerald-400' :
@@ -97,7 +97,7 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
     const renderFamilyContent = () => (
         <div className="min-w-max flex flex-col items-center py-4">
             {/* 계보 표시 설정 옵션 스위치 */}
-            <div className="w-full max-w-2xl mx-auto mb-6 bg-slate-900/90 p-3 sm:p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-md">
+            <div className="w-full max-w-2xl mx-auto mb-6 bg-[#0c1324]/90 p-3 sm:p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-md">
                 <div className="flex items-center gap-2">
                     <Users size={18} className="text-emerald-400" />
                     <span className="text-xs sm:text-sm font-bold text-slate-200">계보 표기 옵션</span>
@@ -108,7 +108,7 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
                         showSiblings 
                             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
-                            : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+                            : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-slate-200'
                     }`}
                 >
                     <Users size={14} />
@@ -172,7 +172,7 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
                                 <div className="flex flex-col items-center justify-center px-1 relative">
                                     <div className="flex items-center">
                                         <div className="w-6 sm:w-12 h-0.5 bg-gradient-to-r from-amber-500 to-pink-500"></div>
-                                        <div className="w-8 h-8 rounded-full bg-slate-900 border border-pink-500/60 flex items-center justify-center shadow-lg z-10 shrink-0">
+                                        <div className="w-8 h-8 rounded-full bg-[#0c1324] border border-pink-500/60 flex items-center justify-center shadow-lg z-10 shrink-0">
                                             <Heart size={14} className="text-pink-400 fill-pink-500/40 animate-pulse" />
                                         </div>
                                         <div className="w-6 sm:w-12 h-0.5 bg-gradient-to-r from-pink-500 to-amber-500"></div>
@@ -286,8 +286,8 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
 
             {/* 부모 정보가 불명확한 기타 자손 (방계) */}
             {soloChildren.length > 0 && families.length > 0 && (
-                <div className="flex flex-col items-center mt-12 pt-8 border-t border-slate-800/60 w-full">
-                    <div className="mb-6 px-3 py-1.5 rounded-xl border border-dashed border-slate-700 bg-slate-900/50 text-slate-400 text-xs font-bold">
+                <div className="flex flex-col items-center mt-12 pt-8 border-t border-white/10 w-full">
+                    <div className="mb-6 px-3 py-1.5 rounded-xl border border-dashed border-amber-200/15 bg-[#0c1324]/50 text-slate-400 text-xs font-bold">
                         기타 자손 (방계)
                     </div>
                     <div className="flex gap-4 sm:gap-6 flex-wrap justify-center">
@@ -326,13 +326,13 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
 
     if (embedded) {
         return (
-            <div className="w-full h-full flex flex-col bg-slate-950/70 border border-slate-800 rounded-2xl overflow-hidden relative">
+            <div className="w-full h-full flex flex-col bg-[#070b16]/70 border border-white/10 rounded-2xl overflow-hidden relative">
                 <div className="flex-1 overflow-auto custom-scrollbar p-4 sm:p-8 relative">
                     {renderFamilyContent()}
                 </div>
 
                 {/* Footer Info */}
-                <div className="p-3 bg-slate-950/80 border-t border-slate-800 text-center shrink-0">
+                <div className="p-3 bg-[#070b16]/80 border-t border-white/10 text-center shrink-0">
                     <p className="text-[10px] text-slate-400 font-bold tracking-widest">{character.name} 가문의 가계 계보 • 신성력 {currentYear}년</p>
                 </div>
             </div>
@@ -341,9 +341,9 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
 
     return (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-300">
-            <div className="bg-slate-900 border border-amber-500/30 w-full max-w-6xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500/30 w-full max-w-6xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 {/* Header */}
-                <div className="p-4 sm:p-6 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <div className="p-2 bg-amber-900/20 rounded-lg border border-amber-500/30 mr-3">
                             <GitBranch size={22} className="text-amber-500" />
@@ -353,7 +353,7 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
                             <p className="text-xs text-slate-500">당신의 혈통과 인연이 기록된 가문의 계보입니다.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={22} />
                     </button>
                 </div>
@@ -363,7 +363,7 @@ const FamilyTreeModal: React.FC<Props> = ({ character, onClose, embedded = false
                 </div>
 
                 {/* Footer Info */}
-                <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 text-center shrink-0">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 text-center shrink-0">
                     <p className="text-[10px] text-slate-500 tracking-widest font-bold">{character.name} 가문의 가계 계보 • 신성력 {currentYear}년</p>
                 </div>
             </div>

@@ -40,11 +40,11 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
             onClick={onClose}
         >
             <div 
-                className="bg-slate-900 border border-amber-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+                className="bg-[#0c1324] border border-amber-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[92vh]"
                 onClick={e => e.stopPropagation()}
             >
                 {/* 헤더 */}
-                <div className="p-3.5 sm:p-4 bg-gradient-to-r from-red-950/80 via-amber-950/60 to-slate-900 border-b border-amber-500/30 flex items-center justify-between shrink-0">
+                <div className="p-3.5 sm:p-4 bg-gradient-to-r from-red-950/80 via-amber-950/60 to-[#0c1324] border-b border-amber-500/30 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
                             <AlertTriangle size={20} className="animate-pulse" />
@@ -61,7 +61,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                     <button 
                         type="button"
                         onClick={onClose}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                         title="닫기"
                     >
                         <X size={18} />
@@ -93,7 +93,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                     </div>
 
                     {/* 건너뛰는 기간 및 포함 정산일 */}
-                    <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl space-y-2">
+                    <div className="p-3 bg-[#070b16]/70 border border-white/10 rounded-xl space-y-2">
                         <div className="flex items-center justify-between text-[11px]">
                             <span className="text-slate-400 flex items-center gap-1">
                                 <Calendar size={13} className="text-indigo-400" /> 경과 예정 기간
@@ -126,7 +126,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                         </span>
 
                         {totalSoldiers > 0 && (
-                            <div className="p-2.5 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between">
+                            <div className="p-2.5 bg-[#16203a]/60 border border-amber-200/15 rounded-xl flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Users size={14} className="text-blue-400" />
                                     <div>
@@ -143,7 +143,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                         )}
 
                         {passedFirstDays.length > 0 && totalBaseFee > 0 && (
-                            <div className="p-2.5 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between">
+                            <div className="p-2.5 bg-[#16203a]/60 border border-amber-200/15 rounded-xl flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Home size={14} className="text-emerald-400" />
                                     <div>
@@ -197,7 +197,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 버튼 (모바일 터치 최적화) */}
-                <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row gap-2 shrink-0">
+                <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16] flex flex-col sm:flex-row gap-2 shrink-0">
                     <button
                         type="button"
                         onClick={onClose}
@@ -211,7 +211,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
                             onClose();
                             onConfirm();
                         }}
-                        className="py-2.5 px-4 rounded-xl font-bold bg-slate-800 hover:bg-red-950/80 hover:text-red-300 text-slate-400 border border-slate-700 hover:border-red-500/50 transition-colors min-h-[44px] flex items-center justify-center gap-1.5 text-xs order-2 sm:order-1"
+                        className="py-2.5 px-4 rounded-xl font-bold bg-[#16203a] hover:bg-red-950/80 hover:text-red-300 text-slate-400 border border-amber-200/15 hover:border-red-500/50 transition-colors min-h-[44px] flex items-center justify-center gap-1.5 text-xs order-2 sm:order-1"
                     >
                         그래도 계속 진행하기
                     </button>

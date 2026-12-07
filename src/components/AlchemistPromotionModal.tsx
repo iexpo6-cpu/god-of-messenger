@@ -68,9 +68,9 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
-            <div className="bg-slate-900 border border-purple-500/50 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl shadow-purple-950/50 overflow-hidden">
+            <div className="bg-[#0c1324] border border-purple-500/50 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-purple-950/50 overflow-hidden">
                 {/* 헤더 */}
-                <div className="flex items-center justify-between p-3.5 sm:p-4 bg-slate-950 border-b border-purple-500/30 shrink-0">
+                <div className="flex items-center justify-between p-3.5 sm:p-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-purple-500/30 shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
                         <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-950/80 border border-purple-500/60 flex items-center justify-center text-purple-300 shrink-0 shadow-md">
                             <Sparkles size={18} />
@@ -90,7 +90,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                     <button
                         type="button"
                         onClick={onClose}
-                        className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-white hover:bg-[#16203a] rounded-xl transition-colors"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -131,7 +131,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                             className={`px-3 py-2 rounded-xl border text-left transition-all shrink-0 flex items-center gap-2 ${
                                                 isSelected
                                                     ? 'bg-purple-900/60 border-purple-400 text-white shadow-md shadow-purple-900/30'
-                                                    : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                                                    : 'bg-[#070b16]/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                             }`}
                                         >
                                             <div className="w-6 h-6 rounded-full bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-[10px] font-bold text-purple-300">
@@ -160,7 +160,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                             {activeStatus && (
                                 <div className="space-y-4">
                                     {/* 기본 정보 카드 */}
-                                    <div className="bg-slate-950/80 border border-purple-500/30 rounded-xl p-3.5 sm:p-4 space-y-3">
+                                    <div className="bg-[#070b16]/80 border border-purple-500/30 rounded-xl p-3.5 sm:p-4 space-y-3">
                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-12 h-12 rounded-xl bg-purple-950/70 border border-purple-500/40 flex items-center justify-center text-purple-300 text-lg font-bold shadow-inner">
@@ -174,7 +174,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-900/60 border border-purple-500/50 text-purple-200">
                                                             {activeStatus.currentConfig.label}
                                                         </span>
-                                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
+                                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#16203a] text-amber-300 border border-amber-200/15">
                                                             연금 Lv.{activeStatus.currentLevel}
                                                         </span>
                                                     </div>
@@ -201,7 +201,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                     {activeStatus.currentExp} / {activeStatus.maxExp} EXP ({Math.min(100, Math.round((activeStatus.currentExp / (activeStatus.maxExp || 100)) * 100))}%)
                                                 </span>
                                             </div>
-                                            <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                            <div className="w-full h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                 <div
                                                     className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 transition-all duration-300"
                                                     style={{ width: `${Math.min(100, (activeStatus.currentExp / (activeStatus.maxExp || 100)) * 100)}%` }}
@@ -211,7 +211,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                     </div>
 
                                     {/* 승급 심사 조건 카드 */}
-                                    <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+                                    <div className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                                         <div className="flex items-center justify-between">
                                             <h5 className="text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
                                                 <Award size={16} />
@@ -234,7 +234,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                 <div className={`p-3 rounded-xl border flex flex-col justify-between gap-1 transition-all ${
                                                     activeStatus.isLevelMet
                                                         ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
-                                                        : 'bg-slate-900/80 border-slate-800 text-slate-300'
+                                                        : 'bg-[#0c1324]/80 border-white/10 text-slate-300'
                                                 }`}>
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-[11px] font-bold">1. 연금술 레벨</span>
@@ -260,7 +260,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                 <div className={`p-3 rounded-xl border flex flex-col justify-between gap-1 transition-all ${
                                                     activeStatus.isCtrlMet
                                                         ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
-                                                        : 'bg-slate-900/80 border-slate-800 text-slate-300'
+                                                        : 'bg-[#0c1324]/80 border-white/10 text-slate-300'
                                                 }`}>
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-[11px] font-bold">2. 제어 (CTRL)</span>
@@ -286,7 +286,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                 <div className={`p-3 rounded-xl border flex flex-col justify-between gap-1 transition-all ${
                                                     activeStatus.isWisMet
                                                         ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
-                                                        : 'bg-slate-900/80 border-slate-800 text-slate-300'
+                                                        : 'bg-[#0c1324]/80 border-white/10 text-slate-300'
                                                 }`}>
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-[11px] font-bold">3. 지혜 (WIS)</span>
@@ -357,7 +357,7 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                                                             setActionNotice(`승급 조건을 먼저 충족해야 합니다: ${reasons.join(', ')}`);
                                                             setTimeout(() => setActionNotice(null), 3500);
                                                         }}
-                                                        className="w-full py-3 px-4 bg-slate-800/80 border border-slate-700 text-slate-400 font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
+                                                        className="w-full py-3 px-4 bg-[#16203a]/80 border border-amber-200/15 text-slate-400 font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-[#16203a] transition-colors"
                                                     >
                                                         <ShieldAlert size={16} className="text-amber-400" />
                                                         <span>승급 심사 조건 미달성 (상세 조건 확인)</span>
@@ -373,11 +373,11 @@ export const AlchemistPromotionModal: React.FC<AlchemistPromotionModalProps> = (
                 </div>
 
                 {/* 모바일 최적화 하단 닫기 바 */}
-                <div className="p-3 bg-slate-950 border-t border-purple-500/20 flex justify-end shrink-0">
+                <div className="p-3 bg-[#070b16] border-t border-purple-500/20 flex justify-end shrink-0">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold rounded-xl transition-colors text-center"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold rounded-xl transition-colors text-center"
                     >
                         닫기
                     </button>

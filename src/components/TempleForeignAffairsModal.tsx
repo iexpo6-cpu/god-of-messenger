@@ -259,9 +259,9 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                 />
             )}
             
-            <div className={`bg-slate-900 border-2 w-full max-w-5xl h-[92vh] md:h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative ${uiConfig.border}`}>
+            <div className={`bg-[#0c1324] border-2 w-full max-w-5xl h-[92vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative ${uiConfig.border}`}>
                 
-                <div className={`p-4 md:p-6 border-b bg-slate-950 flex justify-between items-center shrink-0 ${uiConfig.border}`}>
+                <div className={`p-4 md:p-6 border-b bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 ${uiConfig.border}`}>
                     <div className="flex items-center">
                         <Globe size={24} className={`${uiConfig.text} mr-3 md:mr-4 animate-spin-slow`} />
                         <div>
@@ -269,11 +269,11 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                             <p className={`text-[10px] md:text-xs font-bold ${uiConfig.text}`}>{templeElement} 성전: 사자의 신성 외교 상황실</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 md:p-2 rounded-full hover:bg-slate-800 transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 md:p-2 rounded-full hover:bg-[#16203a] transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
                 </div>
 
                 <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
-                    <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-slate-800 shrink-0 bg-slate-950/30 flex flex-col ${selectedNation ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
+                    <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-white/10 shrink-0 bg-[#070b16]/30 flex flex-col ${selectedNation ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
                         {(() => {
                             const originNation = character.currentLocation?.nation || character.nation || '대한민국';
                             const originPos = getNationRegionAndPos(originNation);
@@ -331,7 +331,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                         })()}
                     </div>
 
-                    <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-slate-900 flex flex-col overscroll-contain">
+                    <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324] flex flex-col overscroll-contain">
                         {selectedNation ? (
                             <div className="max-w-2xl mx-auto w-full space-y-8 animate-in slide-in-from-right-4 pb-10">
                                 {(() => {
@@ -359,13 +359,13 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                 <div className="relative z-10">
                                                     <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
                                                         <div>
-                                                            <span className={`text-xs font-bold px-3 py-1 rounded-full border ${style.border} ${style.color} bg-slate-950/80 shadow-sm`}>
+                                                            <span className={`text-xs font-bold px-3 py-1 rounded-full border ${style.border} ${style.color} bg-[#070b16]/80 shadow-sm`}>
                                                                 {style.label} (성역 상태)
                                                             </span>
                                                             <h3 className="text-2xl md:text-3xl font-bold text-white mt-3 font-cinzel">{selectedNation}</h3>
                                                             <p className="text-xs text-slate-400 mt-1">해당 국가 내 신성 영향력 및 포교 현황 보고</p>
                                                         </div>
-                                                        <div className="text-left md:text-right bg-slate-950/60 p-3.5 rounded-2xl border border-white/5">
+                                                        <div className="text-left md:text-right bg-[#070b16]/60 p-3.5 rounded-2xl border border-white/5">
                                                             <div className="text-[11px] text-slate-400 font-bold mb-1">보유 신앙심</div>
                                                             <div className={`text-xl md:text-3xl font-mono font-bold ${rel.faithPoints > 500 ? 'text-green-400' : rel.faithPoints > 200 ? 'text-blue-400' : 'text-slate-400'}`}>
                                                                 {rel.faithPoints.toLocaleString()}
@@ -373,7 +373,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                         </div>
                                                     </div>
 
-                                                    <div className="bg-slate-950/70 p-4 md:p-5 rounded-2xl border border-white/10 grid grid-cols-2 gap-4">
+                                                    <div className="bg-[#070b16]/70 p-4 md:p-5 rounded-2xl border border-white/10 grid grid-cols-2 gap-4">
                                                         <div className="text-center border-r border-white/10 pr-2">
                                                             <div className="text-[11px] text-slate-400 font-bold mb-1">성전 영향력</div>
                                                             <div className="text-lg md:text-xl font-bold text-indigo-300 font-mono">{rel.influence}%</div>
@@ -385,7 +385,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                     </div>
 
                                                     {(isBlessed || isSubjugated) && (
-                                                        <div className="mt-5 space-y-2.5 bg-slate-950/80 p-4 rounded-2xl border border-white/10 shadow-lg animate-in fade-in">
+                                                        <div className="mt-5 space-y-2.5 bg-[#070b16]/80 p-4 rounded-2xl border border-white/10 shadow-lg animate-in fade-in">
                                                             <div className="flex justify-between items-center flex-wrap gap-2">
                                                                 <div className="flex items-center gap-2">
                                                                     <Clock size={16} className="text-blue-400" />
@@ -397,7 +397,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                                     남은 기간 {daysLeft}일 ({Math.ceil(daysLeft/30)}개월)
                                                                 </span>
                                                             </div>
-                                                            <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                                            <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                                 <div 
                                                                     className={`h-full transition-all duration-1000 ${isBlessed ? 'bg-gradient-to-r from-green-900 to-green-400' : 'bg-gradient-to-r from-indigo-900 to-indigo-400'}`}
                                                                     style={{ width: `${progressPercent}%` }}
@@ -414,7 +414,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 {/* 신의 비호 카드 */}
-                                                <div className={`bg-slate-950 p-6 rounded-3xl border border-indigo-500/40 flex flex-col group hover:border-indigo-400 transition-all shadow-xl relative overflow-hidden ${isSubjugated ? 'opacity-50 grayscale' : ''}`}>
+                                                <div className={`bg-[#070b16] p-6 rounded-3xl border border-indigo-500/40 flex flex-col group hover:border-indigo-400 transition-all shadow-xl relative overflow-hidden ${isSubjugated ? 'opacity-50 grayscale' : ''}`}>
                                                     <div className="flex items-center justify-between mb-3">
                                                         <div className="flex items-center gap-2">
                                                             <Sparkles size={28} className="text-indigo-400 group-hover:scale-110 transition-transform" />
@@ -450,7 +450,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                             <button 
                                                                 onClick={() => handleAction('Protect')}
                                                                 disabled={isProcessing || isSubjugated}
-                                                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all active:scale-95 ${isSubjugated ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700' : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50'} flex items-center justify-center gap-2`}
+                                                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all active:scale-95 ${isSubjugated ? 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15' : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50'} flex items-center justify-center gap-2`}
                                                             >
                                                                 {isSubjugated ? <><Lock size={18}/> 굴복 중으로 의식 불가</> : <><Handshake size={18}/> 비호 의식 거행 (신앙심 50,000 소모)</>}
                                                             </button>
@@ -459,7 +459,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                 </div>
 
                                                 {/* 신성 정벌 카드 */}
-                                                <div className={`bg-slate-950 p-6 rounded-3xl border border-red-900/40 flex flex-col group hover:border-red-600 transition-all shadow-xl relative overflow-hidden ${isBlessed ? 'opacity-50 grayscale' : ''}`}>
+                                                <div className={`bg-[#070b16] p-6 rounded-3xl border border-red-900/40 flex flex-col group hover:border-red-600 transition-all shadow-xl relative overflow-hidden ${isBlessed ? 'opacity-50 grayscale' : ''}`}>
                                                     <div className="flex items-center justify-between mb-3">
                                                         <div className="flex items-center gap-2">
                                                             <Skull size={28} className="text-red-500 group-hover:scale-110 transition-transform" />
@@ -495,7 +495,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                             <button 
                                                                 onClick={() => handleAction('Invade')}
                                                                 disabled={isProcessing || isSubjugated || isBlessed || currentMajesty < 2000}
-                                                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all active:scale-95 ${isSubjugated || isBlessed || currentMajesty < 2000 ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700' : 'bg-red-800 hover:bg-red-700 text-white border border-red-500/50'} flex items-center justify-center gap-2`}
+                                                                className={`w-full py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all active:scale-95 ${isSubjugated || isBlessed || currentMajesty < 2000 ? 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15' : 'bg-red-800 hover:bg-red-700 text-white border border-red-500/50'} flex items-center justify-center gap-2`}
                                                             >
                                                                 {isSubjugated ? <><Crown size={18}/> 이미 굴복함</> : isBlessed ? <><ShieldCheck size={18}/> 비호 중 정벌 불가</> : currentMajesty < 2000 ? '위엄도 부족 (2,000 필요)' : <><Sword size={18}/> 신성 정벌 개시 (신앙심 100 소모)</>}
                                                             </button>
@@ -504,13 +504,13 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                                                 </div>
                                             </div>
 
-                                            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex justify-between items-center">
+                                            <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 flex justify-between items-center">
                                                 <div className="flex items-center gap-2">
                                                     <ShieldAlert size={16} className="text-red-500" />
                                                     <span className="text-xs text-slate-300 font-bold">성전 긴장도</span>
                                                 </div>
                                                 <div className="flex items-center gap-3 flex-1 max-w-[200px] ml-4">
-                                                    <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                                                    <div className="h-1.5 flex-1 bg-[#16203a] rounded-full overflow-hidden">
                                                         <div className="h-full bg-red-600 transition-all duration-500" style={{ width: `${rel.tension || 0}%` }}></div>
                                                     </div>
                                                     <span className="text-xs font-mono font-bold text-red-400">{rel.tension || 0}%</span>
@@ -541,16 +541,16 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                     </div>
                 </div>
 
-                <div className="p-3 md:p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <div className="p-3 md:p-4 bg-[#070b16] border-t border-white/10 flex flex-wrap justify-between items-center gap-3 shrink-0">
                     <div className="flex flex-wrap gap-3 sm:gap-6 items-center">
-                        <div className="flex items-center text-xs text-amber-300 font-mono bg-slate-900 px-3.5 py-1.5 rounded-full border border-amber-500/30">
+                        <div className="flex items-center text-xs text-amber-300 font-mono bg-[#0c1324] px-3.5 py-1.5 rounded-full border border-amber-500/30">
                             <Crown size={14} className="mr-2 text-amber-400"/> 위엄도: {Math.floor(currentMajesty).toLocaleString()}
                         </div>
-                        <div className="flex items-center text-xs text-pink-300 font-mono bg-slate-900 px-3.5 py-1.5 rounded-full border border-pink-500/30">
+                        <div className="flex items-center text-xs text-pink-300 font-mono bg-[#0c1324] px-3.5 py-1.5 rounded-full border border-pink-500/30">
                             <Zap size={14} className="mr-2 text-pink-400"/> 신앙심: {Number(character.faith || 0).toLocaleString()}
                         </div>
                     </div>
-                    <button onClick={onClose} className="px-8 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-slate-700 transition-colors">닫기</button>
+                    <button onClick={onClose} className="px-8 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors">닫기</button>
                 </div>
 
                 {isProcessing && (

@@ -722,8 +722,8 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                 />
             )}
 
-            <div className="bg-slate-900 border-2 border-red-900/50 w-full max-w-3xl h-[90vh] xs:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-red-950/20 via-transparent to-slate-900 pointer-events-none"></div>
+            <div className="bg-[#0c1324] border-2 border-red-900/50 w-full max-w-3xl h-[90vh] xs:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-red-950/20 via-transparent to-[#0c1324] pointer-events-none"></div>
 
                 <div className="p-4 xs:p-6 border-b border-red-900/30 bg-red-950/20 flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center gap-3">
@@ -738,7 +738,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         심야 활성화 (22:00~04:00)
                                     </span>
                                 ) : (
-                                    <span className="text-[10px] font-bold text-slate-400 bg-slate-950 px-2 py-0.5 rounded-full border border-slate-800">
+                                    <span className="text-[10px] font-bold text-slate-400 bg-[#070b16] px-2 py-0.5 rounded-full border border-white/10">
                                         주간 한산함
                                     </span>
                                 )}
@@ -746,10 +746,10 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             <p className="text-xs text-slate-400">{loc.city}의 은밀한 암시장, 첩보 및 세탁 구역</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors" aria-label="닫기"><X size={20}/></button>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors" aria-label="닫기"><X size={20}/></button>
                 </div>
 
-                <div className="flex bg-slate-950 shrink-0 border-b border-slate-800 z-10 overflow-x-auto no-scrollbar">
+                <div className="flex bg-[#070b16] shrink-0 border-b border-white/10 z-10 overflow-x-auto no-scrollbar">
                     <button 
                         onClick={() => setActiveMode('night_market')} 
                         className={`py-3 px-3.5 xs:px-4 text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
@@ -772,7 +772,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     {/* [NEW] 심야 암시장 탭 */}
                     {activeMode === 'night_market' && (
                         <div className="space-y-6 animate-in fade-in">
-                            <div className="bg-gradient-to-r from-purple-950/80 via-slate-950 to-red-950/70 p-5 xs:p-6 rounded-3xl border border-purple-500/40 relative overflow-hidden">
+                            <div className="bg-gradient-to-r from-purple-950/80 via-[#070b16] to-red-950/70 p-5 xs:p-6 rounded-3xl border border-purple-500/40 relative overflow-hidden">
                                 <div className="flex items-start justify-between">
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2 flex-wrap">
@@ -796,7 +796,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             </div>
 
                             {!isNight ? (
-                                <div className="py-14 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-3xl p-6 space-y-3">
+                                <div className="py-14 text-center text-slate-500 border-2 border-dashed border-white/10 rounded-3xl p-6 space-y-3">
                                     <Clock size={48} className="mx-auto text-slate-600" />
                                     <h4 className="text-base font-bold text-slate-300">현재는 주간 시간대입니다</h4>
                                     <p className="text-xs text-slate-400 leading-relaxed max-w-md mx-auto">
@@ -808,7 +808,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     {nightMarketStock.map(item => (
                                         <div 
                                             key={item.id}
-                                            className="p-4 rounded-2xl bg-slate-950/90 border border-purple-900/50 hover:border-purple-500/70 transition-all flex flex-col justify-between space-y-3 shadow-lg hover:shadow-purple-950/40"
+                                            className="p-4 rounded-2xl bg-[#070b16]/90 border border-purple-900/50 hover:border-purple-500/70 transition-all flex flex-col justify-between space-y-3 shadow-lg hover:shadow-purple-950/40"
                                         >
                                             <div className="space-y-2">
                                                 <div className="flex items-center justify-between">
@@ -821,7 +821,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                                 </div>
 
                                                 <div className="flex items-start gap-3 pt-1">
-                                                    <div className="w-12 h-12 rounded-xl bg-slate-900 border border-purple-800/60 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                                                    <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-purple-800/60 overflow-hidden flex items-center justify-center shrink-0 p-1">
                                                         {item.item.imageUrl ? (
                                                             <img src={item.item.imageUrl} alt={item.item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                                         ) : (
@@ -843,7 +843,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                                 </p>
                                             </div>
 
-                                            <div className="pt-2 border-t border-slate-900 flex items-center justify-between gap-2">
+                                            <div className="pt-2 border-t border-[#0c1324] flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-1.5 text-amber-400 font-mono font-black text-sm">
                                                     <Coins size={14} />
                                                     <span>{item.price.toLocaleString()} G</span>
@@ -851,7 +851,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                                 <button
                                                     onClick={() => handleBuyNightMarketItem(item)}
                                                     disabled={item.stock <= 0 || (character.money || 0) < item.price}
-                                                    className="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold text-xs transition-all active:scale-95 shadow-md flex items-center gap-1.5 shrink-0"
+                                                    className="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-bold text-xs transition-all active:scale-95 shadow-md flex items-center gap-1.5 shrink-0"
                                                 >
                                                     <Sparkles size={13} />
                                                     <span>구매하기</span>
@@ -867,7 +867,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     {/* [NEW] 주점 뜬소문 추적 탭 */}
                     {activeMode === 'rumor' && (
                         <div className="space-y-6 animate-in fade-in">
-                            <div className="bg-slate-950/80 p-6 rounded-3xl border border-amber-500/30 text-center relative overflow-hidden group">
+                            <div className="bg-[#070b16]/80 p-6 rounded-3xl border border-amber-500/30 text-center relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-20 transition-all"><MessageCircle size={100} className="text-amber-500"/></div>
                                 <Sparkles size={40} className="mx-auto text-amber-500 mb-3 animate-pulse" />
                                 <h3 className="text-xl font-bold text-white mb-2">특별 뜬소문 추적</h3>
@@ -878,10 +878,10 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             </div>
 
                             {activeRumor ? (
-                                <div className={`p-6 rounded-[2rem] border-2 transition-all ${isRumorCity ? 'bg-amber-900/10 border-amber-500 shadow-xl' : 'bg-slate-950 border-slate-800 opacity-60'}`}>
+                                <div className={`p-6 rounded-[2rem] border-2 transition-all ${isRumorCity ? 'bg-amber-900/10 border-amber-500 shadow-xl' : 'bg-[#070b16] border-white/10 opacity-60'}`}>
                                     <div className="flex justify-between items-start mb-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-amber-500/50 flex items-center justify-center shrink-0">
+                                            <div className="w-14 h-14 rounded-2xl bg-[#0c1324] border border-amber-500/50 flex items-center justify-center shrink-0">
                                                 <Package size={28} className="text-amber-400" />
                                             </div>
                                             <div>
@@ -918,7 +918,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     )}
                                 </div>
                             ) : (
-                                <div className="py-20 text-center text-slate-700 border-2 border-dashed border-slate-800 rounded-[2.5rem]">
+                                <div className="py-20 text-center text-slate-700 border-2 border-dashed border-white/10 rounded-[2.5rem]">
                                     <Clock size={64} className="mx-auto mb-4 opacity-10" />
                                     <p className="text-lg font-bold">활성화된 소문 없음</p>
                                     <p className="text-xs mt-1">주점(시간 경과)에서 새로운 뜬소문을 들을 때까지 기다리십시오.</p>
@@ -930,7 +930,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     {activeMode === 'investigate' && (
                         !trackedCriminal ? (
                             <div className="space-y-6 animate-in fade-in">
-                                <div className="bg-slate-950/80 p-5 rounded-2xl border border-slate-800 text-center">
+                                <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 text-center">
                                     <Compass size={40} className="mx-auto text-red-900 mb-2" />
                                     <h3 className="font-bold text-slate-200">범죄자 행방 추적</h3>
                                     <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -943,7 +943,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                             <button 
                                                 key={fee}
                                                 onClick={() => setInvestigationFee(fee)}
-                                                className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${investigationFee === fee ? 'bg-red-900/40 border-red-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-700'}`}
+                                                className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${investigationFee === fee ? 'bg-red-900/40 border-red-500 text-white' : 'bg-[#0c1324] border-white/10 text-slate-500 hover:border-amber-200/15'}`}
                                             >
                                                 {fee.toLocaleString()} G
                                                 <div className="opacity-50 font-normal">{fee === 5000 ? '기본' : fee === 15000 ? '전문' : '극비'}</div>
@@ -955,8 +955,8 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1 flex items-center gap-2"><ShieldAlert size={14} className="text-indigo-400"/> 수배 중인 의뢰 대상 ({activeBountyCriminals.length})</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         {activeBountyCriminals.map((criminal, idx) => (
-                                            <button key={`${criminal.id}-${idx}`} onClick={() => setFocusedCriminalId(focusedCriminalId === criminal.id ? null : criminal.id)} className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${focusedCriminalId === criminal.id ? 'bg-indigo-900/30 border-indigo-500 shadow-md' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}>
-                                                <div className="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
+                                            <button key={`${criminal.id}-${idx}`} onClick={() => setFocusedCriminalId(focusedCriminalId === criminal.id ? null : criminal.id)} className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${focusedCriminalId === criminal.id ? 'bg-indigo-900/30 border-indigo-500 shadow-md' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}>
+                                                <div className="w-10 h-10 rounded-lg bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
                                                     {criminal.visualUrl ? <img src={criminal.visualUrl} className="w-full h-full object-cover opacity-70" alt=""/> : <User size={20} className="text-slate-600" />}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
@@ -969,7 +969,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <button onClick={handleInvestigate} disabled={isInvestigating || isGreatInvestigating} className="py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl font-bold shadow-lg transition-all flex flex-col items-center justify-center gap-1">
+                                    <button onClick={handleInvestigate} disabled={isInvestigating || isGreatInvestigating} className="py-4 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-200 rounded-xl font-bold shadow-lg transition-all flex flex-col items-center justify-center gap-1">
                                         <div className="flex items-center gap-2">
                                             {isInvestigating ? <Loader2 size={18} className="animate-spin"/> : <Search size={18} className="text-amber-500"/>} 
                                             <span>수배범 추적 개시</span>
@@ -1009,9 +1009,9 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     {activeMode === 'contact' && (
                         contactingNpc ? (
                             <div className="h-full flex flex-col overflow-hidden animate-in slide-in-from-bottom-4">
-                                <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 mb-4 flex justify-between items-center">
+                                <div className="p-4 bg-[#070b16] rounded-2xl border border-white/10 mb-4 flex justify-between items-center">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 rounded-full bg-slate-900 border border-green-500/50 flex items-center justify-center text-2xl">👤</div>
+                                        <div className="w-12 h-12 rounded-full bg-[#0c1324] border border-green-500/50 flex items-center justify-center text-2xl">👤</div>
                                         <div>
                                             <h4 className="font-bold text-white">{contactingNpc.name}</h4>
                                             <p className="text-[10px] text-green-400 font-bold uppercase">{contactingNpc.classType} • Lv.{contactingNpc.level}</p>
@@ -1021,14 +1021,14 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         <button onClick={handleTryRecruit} className="px-4 py-2 bg-green-700 hover:bg-green-600 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2">
                                             <UserPlus size={14}/> 영입 제의
                                         </button>
-                                        <button onClick={() => setContactingNpc(null)} className="p-2 bg-slate-800 text-slate-400 rounded-xl"><X size={16}/></button>
+                                        <button onClick={() => setContactingNpc(null)} className="p-2 bg-[#16203a] text-slate-400 rounded-xl"><X size={16}/></button>
                                     </div>
                                 </div>
 
                                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4 mb-4 bg-black/20 p-4 rounded-3xl border border-white/5">
                                     {contactingNpc.chatHistory?.map((msg, i) => (
                                         <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                                            <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-indigo-700 text-white' : 'bg-slate-800 text-slate-200 border border-slate-700'}`}>
+                                            <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-indigo-700 text-white' : 'bg-[#16203a] text-slate-200 border border-amber-200/15'}`}>
                                                 {msg.text}
                                             </div>
                                         </div>
@@ -1043,7 +1043,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                                         placeholder={isChatting ? "반응을 살피는 중..." : "설득할 말을 입력하세요..."}
                                         disabled={isChatting}
-                                        className="w-full bg-slate-950 border border-slate-700 rounded-full py-3 px-6 text-sm text-white outline-none focus:border-green-500 shadow-inner"
+                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-full py-3 px-6 text-sm text-white outline-none focus:border-green-500 shadow-inner"
                                     />
                                     <button 
                                         onClick={handleSendMessage}
@@ -1056,7 +1056,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             </div>
                         ) : (
                             <div className="space-y-6 animate-in fade-in">
-                                <div className="bg-slate-950/80 p-5 rounded-2xl border border-slate-800 text-center">
+                                <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 text-center">
                                     <Users size={40} className="mx-auto text-green-700 mb-2" />
                                     <h3 className="font-bold text-slate-200">인물 접선 (Meet Contact)</h3>
                                     <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -1070,10 +1070,10 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         <button 
                                             key={`${rumor.id}-${idx}`}
                                             onClick={() => handleInitContact(rumor)}
-                                            className="w-full p-4 bg-slate-950 border border-slate-800 hover:border-green-500 rounded-2xl text-left transition-all group flex justify-between items-center"
+                                            className="w-full p-4 bg-[#070b16] border border-white/10 hover:border-green-500 rounded-2xl text-left transition-all group flex justify-between items-center"
                                         >
                                             <div className="flex items-center gap-4">
-                                                <div className="p-3 bg-slate-900 rounded-full border border-slate-800 group-hover:border-green-500/50">
+                                                <div className="p-3 bg-[#0c1324] rounded-full border border-white/10 group-hover:border-green-500/50">
                                                     <User className="text-slate-500 group-hover:text-green-400" size={24}/>
                                                 </div>
                                                 <div>
@@ -1085,7 +1085,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         </button>
                                     ))}
                                     {rumoredContacts.length === 0 && (
-                                        <div className="py-20 text-center text-slate-700 border-2 border-dashed border-slate-800 rounded-3xl">
+                                        <div className="py-20 text-center text-slate-700 border-2 border-dashed border-white/10 rounded-3xl">
                                             <Sparkles size={48} className="mx-auto mb-2 opacity-10"/>
                                             <p className="text-sm italic">현재 접선 대기 중인 인물이 없습니다.</p>
                                             <p className="text-[10px] mt-1 text-slate-500">'세상의 소리'에서 구인 게시물을 저장한 뒤 방문하십시오.</p>
@@ -1110,7 +1110,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest px-1">대상 캐릭터 선택</label>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     {laundryPotentials.map(p => (
-                                        <button key={p.id} onClick={() => { setLaundryTargetId(p.id); setLaundryAmount(1); }} className={`p-4 rounded-2xl border text-left transition-all flex justify-between items-center ${laundryTargetId === p.id ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}>
+                                        <button key={p.id} onClick={() => { setLaundryTargetId(p.id); setLaundryAmount(1); }} className={`p-4 rounded-2xl border text-left transition-all flex justify-between items-center ${laundryTargetId === p.id ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}>
                                             <div className="min-w-0">
                                                 <div className="font-bold text-white truncate">{p.name}</div>
                                                 <div className="flex gap-2 mt-1">
@@ -1126,7 +1126,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             </div>
 
                             {currentLaundryTarget && currentLaundryTarget.infamy > 0 && (
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-6 animate-in slide-in-from-bottom-2">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-6 animate-in slide-in-from-bottom-2">
                                     <div className="flex justify-between items-center mb-2">
                                         <span className="text-xs text-slate-500 font-bold uppercase tracking-widest">Laundering Amount (세탁량)</span>
                                         <span className="text-xl font-mono font-bold text-indigo-400">{laundryAmount}</span>
@@ -1138,16 +1138,16 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         max={Math.min(currentLaundryTarget.infamy, Math.floor((laundryCurrency === 'RP' ? currentLaundryTarget.rp : currentLaundryTarget.merit) / 10))} 
                                         value={laundryAmount} 
                                         onChange={(e) => setLaundryAmount(parseInt(e.target.value))}
-                                        className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                                        className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-indigo-500"
                                         disabled={(laundryCurrency === 'RP' ? currentLaundryTarget.rp : currentLaundryTarget.merit) < 10}
                                     />
 
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setLaundryCurrency('RP'); setLaundryAmount(1); }} className={`flex-1 py-2 text-[10px] font-bold rounded-lg border transition-all ${laundryCurrency === 'RP' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}><Award size={12} className="inline mr-1"/> Use RP (명성)</button>
-                                        <button onClick={() => { setLaundryCurrency('Merit'); setLaundryAmount(1); }} className={`flex-1 py-2 text-[10px] font-bold rounded-lg border transition-all ${laundryCurrency === 'Merit' ? 'bg-blue-900/40 border-blue-500 text-blue-200' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}><Medal size={12} className="inline mr-1"/> Use Merit (공훈)</button>
+                                        <button onClick={() => { setLaundryCurrency('RP'); setLaundryAmount(1); }} className={`flex-1 py-2 text-[10px] font-bold rounded-lg border transition-all ${laundryCurrency === 'RP' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}><Award size={12} className="inline mr-1"/> Use RP (명성)</button>
+                                        <button onClick={() => { setLaundryCurrency('Merit'); setLaundryAmount(1); }} className={`flex-1 py-2 text-[10px] font-bold rounded-lg border transition-all ${laundryCurrency === 'Merit' ? 'bg-blue-900/40 border-blue-500 text-blue-200' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}><Medal size={12} className="inline mr-1"/> Use Merit (공훈)</button>
                                     </div>
 
-                                    <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex justify-between items-center">
+                                    <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10 flex justify-between items-center">
                                         <div>
                                             <div className="text-[10px] text-slate-500 uppercase">Cost ({laundryCurrency})</div>
                                             <div className="text-lg font-bold text-white font-mono">{laundryAmount * 10}</div>
@@ -1159,7 +1159,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         </div>
                                     </div>
 
-                                    <button onClick={handleLaundry} disabled={laundryAmount <= 0} className="w-full py-4 bg-indigo-700 hover:bg-indigo-600 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2">
+                                    <button onClick={handleLaundry} disabled={laundryAmount <= 0} className="w-full py-4 bg-indigo-700 hover:bg-indigo-600 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-bold rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2">
                                         <TrendingDown size={20}/> 기록 말소 수행
                                     </button>
                                 </div>
@@ -1175,7 +1175,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                     )}
                 </div>
 
-                <div className="p-4 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400 font-bold px-4 xs:px-8 shrink-0">
+                <div className="p-4 bg-[#070b16]/80 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold px-4 xs:px-8 shrink-0">
                     <div className="flex items-center gap-2"><ShieldAlert size={12} className="text-red-400"/><span>뒷골목 단말기 접속 중</span></div>
                     <div className="flex items-center gap-1 text-amber-400"><Coins size={12}/> {(character.money || 0).toLocaleString()} G</div>
                 </div>

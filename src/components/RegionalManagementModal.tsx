@@ -876,10 +876,10 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
         <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className="bg-slate-950 border border-blue-500/40 rounded-2xl sm:rounded-3xl w-full max-w-4xl h-[92vh] sm:h-[85vh] shadow-2xl flex flex-col overflow-hidden relative text-slate-200">
+            <div className="bg-[#070b16] border border-blue-500/40 rounded-2xl sm:rounded-3xl w-full max-w-4xl h-[92vh] sm:h-[85vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative text-slate-200">
                 
                 {/* 헤더 (어디 지역인지, 담당자가 누구인지 명확히 표시) */}
-                <div className="p-4 sm:p-5 border-b border-blue-900/40 bg-slate-900/90 flex flex-col sm:flex-row justify-between sm:items-center gap-3 shrink-0">
+                <div className="p-4 sm:p-5 border-b border-blue-900/40 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex flex-col sm:flex-row justify-between sm:items-center gap-3 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 rounded-xl bg-blue-950 border border-blue-500/30 text-blue-400 shrink-0">
                             <TowerControl size={26} />
@@ -899,7 +899,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-800">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-white/10">
                         <div className="text-right">
                             <span className="text-[10px] text-slate-400 block font-medium">내 통치 권한</span>
                             <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full inline-block mt-0.5 ${
@@ -907,14 +907,14 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                     ? 'bg-amber-950/80 text-amber-300 border border-amber-600/50' 
                                     : authorityLevel === 1 
                                     ? 'bg-blue-950/80 text-blue-300 border border-blue-600/50' 
-                                    : 'bg-slate-900 text-slate-400 border border-slate-700'
+                                    : 'bg-[#0c1324] text-slate-400 border border-amber-200/15'
                             }`}>
                                 {authorityLevel === 2 ? '지역대장 (최고 권한)' : authorityLevel === 1 ? '지역부대장 (행정 권한)' : '권한 없음 (열람)'}
                             </span>
                         </div>
                         <button 
                             onClick={onClose} 
-                            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors"
+                            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"
                             title="닫기"
                         >
                             <X size={20}/>
@@ -923,8 +923,8 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </div>
 
                 {/* 담당 지역 관리자 현황 바너 (지역대장 & 지역부대장 명시) */}
-                <div className="bg-slate-900/60 border-b border-slate-800 px-4 py-2.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
-                    <div className="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-amber-500/20">
+                <div className="bg-[#0c1324]/60 border-b border-white/10 px-4 py-2.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+                    <div className="flex items-center gap-2 bg-[#070b16]/80 px-3 py-1.5 rounded-lg border border-amber-500/20">
                         <Crown size={14} className="text-amber-400 shrink-0" />
                         <span className="text-slate-400 text-[11px]">지역대장:</span>
                         <span className="font-bold text-white truncate">{commanderInfo.name}</span>
@@ -932,7 +932,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                             {commanderInfo.rank}
                         </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-blue-500/20">
+                    <div className="flex items-center gap-2 bg-[#070b16]/80 px-3 py-1.5 rounded-lg border border-blue-500/20">
                         <UserCheck size={14} className="text-blue-400 shrink-0" />
                         <span className="text-slate-400 text-[11px]">지역부대장:</span>
                         <span className="font-bold text-white truncate">{viceCommanderInfo.name}</span>
@@ -943,12 +943,12 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </div>
 
                 {/* 탭 네비게이션 */}
-                <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
+                <div className="flex border-b border-white/10 bg-[#070b16] shrink-0">
                     <button 
                         onClick={() => setActiveTab('overview')} 
                         className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                             activeTab === 'overview' 
-                                ? 'text-blue-400 border-blue-500 bg-slate-900/80' 
+                                ? 'text-blue-400 border-blue-500 bg-[#0c1324]/80' 
                                 : 'text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -959,7 +959,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                         onClick={() => setActiveTab('dispatch')} 
                         className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                             activeTab === 'dispatch' 
-                                ? 'text-blue-400 border-blue-500 bg-slate-900/80' 
+                                ? 'text-blue-400 border-blue-500 bg-[#0c1324]/80' 
                                 : 'text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -970,7 +970,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                         onClick={() => setActiveTab('status')} 
                         className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 relative flex items-center justify-center gap-1.5 ${
                             activeTab === 'status' 
-                                ? 'text-blue-400 border-blue-500 bg-slate-900/80' 
+                                ? 'text-blue-400 border-blue-500 bg-[#0c1324]/80' 
                                 : 'text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -984,7 +984,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                         onClick={() => setActiveTab('defense')} 
                         className={`flex-1 py-3 sm:py-3.5 text-xs font-bold transition-all border-b-2 relative flex items-center justify-center gap-1.5 ${
                             activeTab === 'defense' 
-                                ? 'text-amber-400 border-amber-500 bg-slate-900/80' 
+                                ? 'text-amber-400 border-amber-500 bg-[#0c1324]/80' 
                                 : 'text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                     >
@@ -997,7 +997,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </div>
 
                 {/* 모달 본문 바디 (모바일 터치 및 스크롤 최적화) */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900/40 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#0c1324]/40 custom-scrollbar">
                     
                     {/* 1. 통치 개요 및 세율/예산 탭 */}
                     {activeTab === 'overview' && (
@@ -1005,7 +1005,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                             
                             {/* 3대 통치 지표 수치 카드 */}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                                <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-amber-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
+                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-amber-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
                                     <div className="flex items-center gap-2 sm:block sm:mb-2">
                                         <Coins size={24} className="text-amber-400 sm:mx-auto" />
                                         <span className="text-xs text-slate-400 font-bold">지역 보유 예산</span>
@@ -1015,7 +1015,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-blue-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
+                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-blue-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
                                     <div className="flex items-center gap-2 sm:block sm:mb-2">
                                         <Shield size={24} className="text-blue-400 sm:mx-auto" />
                                         <span className="text-xs text-slate-400 font-bold">치안 확립 지수</span>
@@ -1025,7 +1025,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-pink-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
+                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-pink-500/30 flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center shadow-md">
                                     <div className="flex items-center gap-2 sm:block sm:mb-2">
                                         <Heart size={24} className="text-pink-400 sm:mx-auto" />
                                         <span className="text-xs text-slate-400 font-bold">주민 민심 지수</span>
@@ -1040,8 +1040,8 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                 
                                 {/* 세율 조정 패널 */}
-                                <div className={`bg-slate-950 p-5 rounded-2xl border border-blue-900/40 space-y-4 ${authorityLevel < 2 ? 'opacity-50 pointer-events-none' : ''}`}>
-                                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                <div className={`bg-[#070b16] p-5 rounded-2xl border border-blue-900/40 space-y-4 ${authorityLevel < 2 ? 'opacity-50 pointer-events-none' : ''}`}>
+                                    <div className="flex justify-between items-center border-b border-white/10 pb-3">
                                         <h4 className="text-sm font-bold text-blue-300 flex items-center gap-2">
                                             <Gavel size={16} /> 조세 및 세율 정책
                                         </h4>
@@ -1062,10 +1062,10 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             type="range" min="5" max="50" step="1" 
                                             value={localTaxRate} 
                                             onChange={(e) => setLocalTaxRate(parseInt(e.target.value))}
-                                            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                                            className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-blue-500"
                                         />
 
-                                        <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                                        <div className="p-3 bg-[#0c1324]/80 rounded-xl border border-white/10 text-[11px] text-slate-400 space-y-1">
                                             <p className="flex items-start gap-1">
                                                 <Info size={14} className="text-blue-400 shrink-0 mt-0.5"/>
                                                 <span>세율이 높을수록 예산 축적 속도가 빨라지지만, **15% 초과 시 초과 비율에 따라 주민 민심이 즉시 하락**합니다.</span>
@@ -1075,7 +1075,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         <button 
                                             onClick={handleApplyTaxRate}
                                             disabled={localTaxRate === stats.taxRate || authorityLevel < 2}
-                                            className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                                            className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
                                         >
                                             <CheckCircle size={14}/> 세율 정책 공포
                                         </button>
@@ -1083,8 +1083,8 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                 </div>
 
                                 {/* 예산 인출 패널 */}
-                                <div className={`bg-slate-950 p-5 rounded-2xl border border-amber-900/40 space-y-4 ${authorityLevel < 2 ? 'opacity-50 pointer-events-none' : ''}`}>
-                                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                <div className={`bg-[#070b16] p-5 rounded-2xl border border-amber-900/40 space-y-4 ${authorityLevel < 2 ? 'opacity-50 pointer-events-none' : ''}`}>
+                                    <div className="flex justify-between items-center border-b border-white/10 pb-3">
                                         <h4 className="text-sm font-bold text-amber-400 flex items-center gap-2">
                                             <HandCoins size={16} /> 지역 예산 인출
                                         </h4>
@@ -1105,14 +1105,14 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             type="range" min="0" max={stats.budget} step="5000" 
                                             value={withdrawAmount} 
                                             onChange={(e) => setWithdrawAmount(parseInt(e.target.value))}
-                                            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                                            className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-amber-500"
                                         />
 
                                         <div className="grid grid-cols-4 gap-1.5">
-                                            <button onClick={() => setWithdrawAmount(0)} className="py-1 bg-slate-900 text-[10px] text-slate-400 rounded border border-slate-800 font-bold hover:text-white">초기화</button>
-                                            <button onClick={() => setWithdrawAmount(Math.floor(stats.budget * 0.25))} className="py-1 bg-slate-900 text-[10px] text-slate-400 rounded border border-slate-800 font-bold hover:text-white">25%</button>
-                                            <button onClick={() => setWithdrawAmount(Math.floor(stats.budget * 0.5))} className="py-1 bg-slate-900 text-[10px] text-slate-400 rounded border border-slate-800 font-bold hover:text-white">50%</button>
-                                            <button onClick={() => setWithdrawAmount(stats.budget)} className="py-1 bg-slate-900 text-[10px] text-slate-400 rounded border border-slate-800 font-bold hover:text-white">전액</button>
+                                            <button onClick={() => setWithdrawAmount(0)} className="py-1 bg-[#0c1324] text-[10px] text-slate-400 rounded border border-white/10 font-bold hover:text-white">초기화</button>
+                                            <button onClick={() => setWithdrawAmount(Math.floor(stats.budget * 0.25))} className="py-1 bg-[#0c1324] text-[10px] text-slate-400 rounded border border-white/10 font-bold hover:text-white">25%</button>
+                                            <button onClick={() => setWithdrawAmount(Math.floor(stats.budget * 0.5))} className="py-1 bg-[#0c1324] text-[10px] text-slate-400 rounded border border-white/10 font-bold hover:text-white">50%</button>
+                                            <button onClick={() => setWithdrawAmount(stats.budget)} className="py-1 bg-[#0c1324] text-[10px] text-slate-400 rounded border border-white/10 font-bold hover:text-white">전액</button>
                                         </div>
 
                                         <div className="p-3 bg-red-950/30 rounded-xl border border-red-900/40 text-[11px] text-red-300">
@@ -1125,7 +1125,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         <button 
                                             onClick={handleWithdrawBudget}
                                             disabled={withdrawAmount <= 0 || authorityLevel < 2}
-                                            className="w-full py-3 bg-amber-700 hover:bg-amber-600 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                                            className="w-full py-3 bg-amber-700 hover:bg-amber-600 disabled:bg-[#16203a] disabled:text-slate-600 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
                                         >
                                             <ArrowDown size={14}/> 개인 금고로 인출
                                         </button>
@@ -1152,7 +1152,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         </span>
                                     </div>
 
-                                    <div className="p-2 bg-slate-950/50 rounded-xl border border-slate-800 text-[11px] text-slate-400 flex items-center gap-1.5">
+                                    <div className="p-2 bg-[#070b16]/50 rounded-xl border border-white/10 text-[11px] text-slate-400 flex items-center gap-1.5">
                                         <Info size={13} className="text-blue-400 shrink-0"/>
                                         <span>해당 지역 및 다른 지역의 지역대장/부대장은 임무 하달 대상에서 자동 제외됩니다.</span>
                                     </div>
@@ -1165,12 +1165,12 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                 className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between group ${
                                                     selectedMemberId === m.id 
                                                         ? 'bg-blue-950/80 border-blue-500 ring-1 ring-blue-500 shadow-lg' 
-                                                        : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                                                        : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs ${
-                                                        selectedMemberId === m.id ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400 border border-slate-800'
+                                                        selectedMemberId === m.id ? 'bg-blue-600 text-white' : 'bg-[#0c1324] text-slate-400 border border-white/10'
                                                     }`}>
                                                         {m.name.charAt(0)}
                                                     </div>
@@ -1188,7 +1188,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         ))}
 
                                         {availableSoldiers.length === 0 && (
-                                            <div className="py-12 text-center text-slate-500 px-4 border border-dashed border-slate-800 rounded-xl bg-slate-950/40">
+                                            <div className="py-12 text-center text-slate-500 px-4 border border-dashed border-white/10 rounded-xl bg-[#070b16]/40">
                                                 <Users size={28} className="mx-auto mb-2 opacity-30"/>
                                                 <p className="text-xs font-bold text-slate-400">임무에 하달 가능한 부대원이 없습니다.</p>
                                                 <p className="text-[11px] text-slate-500 mt-1">
@@ -1215,15 +1215,15 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                     onClick={() => handleDispatch(key)}
                                                     className={`w-full p-4 rounded-xl border text-left transition-all flex flex-col gap-2.5 ${
                                                         isLocked 
-                                                            ? 'bg-slate-950 border-slate-900 opacity-40 grayscale' 
+                                                            ? 'bg-[#070b16] border-[#0c1324] opacity-40 grayscale' 
                                                             : !selectedMemberId 
-                                                            ? 'bg-slate-950 border-slate-800 opacity-60' 
-                                                            : 'bg-slate-950 border-slate-800 hover:border-blue-500 shadow-md active:scale-[0.99]'
+                                                            ? 'bg-[#070b16] border-white/10 opacity-60' 
+                                                            : 'bg-[#070b16] border-white/10 hover:border-blue-500 shadow-md active:scale-[0.99]'
                                                     }`}
                                                 >
                                                     <div className="flex justify-between items-center">
                                                         <div className="flex items-center gap-2.5">
-                                                            <div className={`p-2 rounded-lg bg-slate-900 ${isLocked ? 'text-slate-600' : cfg.color}`}>
+                                                            <div className={`p-2 rounded-lg bg-[#0c1324] ${isLocked ? 'text-slate-600' : cfg.color}`}>
                                                                 <cfg.icon size={18}/>
                                                             </div>
                                                             <span className={`font-bold text-sm ${isLocked ? 'text-slate-500' : 'text-white'}`}>
@@ -1243,7 +1243,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         {cfg.desc}
                                                     </p>
 
-                                                    <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+                                                    <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
                                                         <span className="text-amber-400 font-bold flex items-center gap-1">
                                                             <Coins size={12}/> 소모 예산: {cfg.cost.toLocaleString()} G
                                                         </span>
@@ -1285,12 +1285,12 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             className={`p-4 rounded-xl border transition-all ${
                                                 isDone 
                                                     ? 'border-blue-500/60 bg-blue-950/30 shadow-md' 
-                                                    : 'border-slate-800 bg-slate-950'
+                                                    : 'border-white/10 bg-[#070b16]'
                                             }`}
                                         >
                                             <div className="flex justify-between items-start mb-3">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className={`p-2 rounded-lg bg-slate-900 border border-slate-800 ${config.color}`}>
+                                                    <div className={`p-2 rounded-lg bg-[#0c1324] border border-white/10 ${config.color}`}>
                                                         <config.icon size={18}/>
                                                     </div>
                                                     <div>
@@ -1307,7 +1307,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         복귀 완료
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800 flex items-center gap-1">
+                                                    <span className="text-[10px] text-slate-400 bg-[#0c1324] px-2 py-0.5 rounded border border-white/10 flex items-center gap-1">
                                                         <Clock size={10} /> 진행 중 ({m.expectedReturnDate} 복귀)
                                                     </span>
                                                 )}
@@ -1319,7 +1319,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                 className={`w-full py-2.5 rounded-xl font-bold text-xs transition-all shadow-md flex items-center justify-center gap-1.5 ${
                                                     isDone 
                                                         ? 'bg-blue-600 hover:bg-blue-500 text-white active:scale-[0.98]' 
-                                                        : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                                                        : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'
                                                 }`}
                                             >
                                                 {isProcessing ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={15}/>}
@@ -1330,7 +1330,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                 })}
 
                                 {activeRegionalDispatches.length === 0 && (
-                                    <div className="col-span-full py-16 text-center text-slate-500 bg-slate-950/40 border border-dashed border-slate-800 rounded-xl">
+                                    <div className="col-span-full py-16 text-center text-slate-500 bg-[#070b16]/40 border border-dashed border-white/10 rounded-xl">
                                         <Clock size={36} className="mx-auto mb-2 opacity-20"/>
                                         <p className="text-xs text-slate-400 font-bold">진행 중인 지역 관리 시정 파견이 없습니다.</p>
                                     </div>
@@ -1345,7 +1345,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                             
                             {/* 권한 부족 시 잠금 안내 화면 */}
                             {!defenseAuthority.canCommand ? (
-                                <div className="bg-slate-950 border border-amber-600/30 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-xl">
+                                <div className="bg-[#070b16] border border-amber-600/30 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-xl">
                                     <div className="w-16 h-16 rounded-2xl bg-amber-950/50 border border-amber-600/40 flex items-center justify-center mx-auto text-amber-400 shadow-lg">
                                         <Lock size={32} />
                                     </div>
@@ -1357,12 +1357,12 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             {defenseAuthority.reason || '영지 방어 최고 지휘권은 지역대장 급 이상에게만 부여됩니다.'}
                                         </p>
                                     </div>
-                                    <div className="max-w-md mx-auto bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-left text-xs text-slate-300 space-y-2">
-                                        <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                                    <div className="max-w-md mx-auto bg-[#0c1324]/80 p-4 rounded-xl border border-white/10 text-left text-xs text-slate-300 space-y-2">
+                                        <div className="flex justify-between items-center pb-2 border-b border-white/10">
                                             <span className="text-slate-400 font-medium">현재 내 계급</span>
                                             <span className="font-bold text-white">{character.militaryRank || '일반 군인'}</span>
                                         </div>
-                                        <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                                        <div className="flex justify-between items-center pb-2 border-b border-white/10">
                                             <span className="text-slate-400 font-medium">필요 지휘권</span>
                                             <span className="font-bold text-amber-400">지역대장 임명 또는 대령 이상</span>
                                         </div>
@@ -1375,7 +1375,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                 <>
                                     {/* 상단 4대 방어 지표 카드 */}
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-                                        <div className="bg-slate-950 p-3 sm:p-4 rounded-xl border border-blue-500/30 flex flex-col justify-between shadow-md">
+                                        <div className="bg-[#070b16] p-3 sm:p-4 rounded-xl border border-blue-500/30 flex flex-col justify-between shadow-md">
                                             <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-bold">
                                                 <Shield size={14} className="text-blue-400" />
                                                 <span>총 방어력</span>
@@ -1390,7 +1390,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </span>
                                         </div>
 
-                                        <div className="bg-slate-950 p-3 sm:p-4 rounded-xl border border-rose-500/30 flex flex-col justify-between shadow-md">
+                                        <div className="bg-[#070b16] p-3 sm:p-4 rounded-xl border border-rose-500/30 flex flex-col justify-between shadow-md">
                                             <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-bold">
                                                 <AlertTriangle size={14} className="text-rose-400" />
                                                 <span>도시 위협도</span>
@@ -1400,7 +1400,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                     {defenseData.threatLevel}%
                                                 </span>
                                             </div>
-                                            <div className="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+                                            <div className="w-full bg-[#0c1324] rounded-full h-1.5 overflow-hidden">
                                                 <div 
                                                     className={`h-full transition-all duration-300 ${
                                                         defenseData.threatLevel >= 70 ? 'bg-rose-500' :
@@ -1411,7 +1411,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </div>
                                         </div>
 
-                                        <div className="bg-slate-950 p-3 sm:p-4 rounded-xl border border-amber-500/30 flex flex-col justify-between shadow-md">
+                                        <div className="bg-[#070b16] p-3 sm:p-4 rounded-xl border border-amber-500/30 flex flex-col justify-between shadow-md">
                                             <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-bold">
                                                 <Castle size={14} className="text-amber-400" />
                                                 <span>방어 진지</span>
@@ -1426,7 +1426,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </span>
                                         </div>
 
-                                        <div className="bg-slate-950 p-3 sm:p-4 rounded-xl border border-emerald-500/30 flex flex-col justify-between shadow-md">
+                                        <div className="bg-[#070b16] p-3 sm:p-4 rounded-xl border border-emerald-500/30 flex flex-col justify-between shadow-md">
                                             <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-bold">
                                                 <Users size={14} className="text-emerald-400" />
                                                 <span>주둔 병력</span>
@@ -1444,7 +1444,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
 
                                     {/* 비상 요격 작전 카드: 파견 진행 중 / 사태 발생 / 평온 상태 3단계 분기 */}
                                     {defenseData.activeDispatch ? (
-                                        <div className="bg-gradient-to-r from-amber-950/80 via-slate-900 to-indigo-950/80 border-2 border-amber-500/80 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in duration-200">
+                                        <div className="bg-gradient-to-r from-amber-950/80 via-[#0c1324] to-indigo-950/80 border-2 border-amber-500/80 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in duration-200">
                                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-amber-500/30">
                                                 <div className="flex items-center gap-2.5">
                                                     <div className="p-2 rounded-xl bg-amber-900/60 border border-amber-500/60 text-amber-300 animate-pulse">
@@ -1475,7 +1475,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </div>
 
                                             {/* 일정 및 진척도 게이지 바 */}
-                                            <div className="bg-slate-950/80 p-3.5 rounded-xl border border-amber-500/30 space-y-3">
+                                            <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-amber-500/30 space-y-3">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
                                                     <div className="flex items-center gap-2 text-slate-300">
                                                         <Clock size={14} className="text-amber-400 shrink-0" />
@@ -1500,7 +1500,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         <span>작전 완수 진척도</span>
                                                         <span className="font-mono text-amber-300 font-bold">{dispatchInfo?.progressPercent || 0}%</span>
                                                     </div>
-                                                    <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                                                    <div className="w-full bg-[#0c1324] h-2.5 rounded-full overflow-hidden border border-white/10">
                                                         <div 
                                                             className={`h-full transition-all duration-500 rounded-full ${
                                                                 dispatchInfo?.isCompleted 
@@ -1514,30 +1514,30 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </div>
 
                                             {/* 파견 보상 미리보기 카드 */}
-                                            <div className="bg-black/40 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                                            <div className="bg-black/40 p-3 rounded-xl border border-white/10 space-y-1.5">
                                                 <span className="text-[11px] text-slate-400 font-bold block">
                                                     토벌 완수 시 획득 파견 보상
                                                 </span>
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                                                    <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                                                    <div className="bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
                                                         <span className="text-[10px] text-slate-400 block">개인 소지금</span>
                                                         <span className="font-mono font-bold text-amber-400">
                                                             +{defenseData.activeDispatch.rewardGold.toLocaleString()} 골드
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                                                    <div className="bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
                                                         <span className="text-[10px] text-slate-400 block">영지 예산 지원</span>
                                                         <span className="font-mono font-bold text-emerald-400">
                                                             +{defenseData.activeDispatch.rewardBudget.toLocaleString()} G
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                                                    <div className="bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
                                                         <span className="text-[10px] text-slate-400 block">사령관 군공</span>
                                                         <span className="font-mono font-bold text-blue-400">
                                                             +{defenseData.activeDispatch.rewardMerit}점
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                                                    <div className="bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
                                                         <span className="text-[10px] text-slate-400 block">파견 대원 군공</span>
                                                         <span className="font-mono font-bold text-teal-400 block truncate">
                                                             각자 +{defenseData.activeDispatch.memberMerit || defenseData.activeDispatch.rewardMerit}점
@@ -1564,7 +1564,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                 ) : (
                                                     <button
                                                         disabled={true}
-                                                        className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs bg-slate-900 text-amber-300 border border-amber-600/40 cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
+                                                        className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs bg-[#0c1324] text-amber-300 border border-amber-600/40 cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
                                                     >
                                                         <Clock size={15} className="animate-spin text-amber-400" />
                                                         <span>전방 작전 수행 중 ({dispatchInfo?.text || '복귀 대기'})</span>
@@ -1573,7 +1573,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </div>
                                         </div>
                                     ) : defenseData.activeThreatEvent ? (
-                                        <div className="bg-gradient-to-r from-red-950/80 via-slate-900 to-rose-950/70 border-2 border-red-500/70 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in duration-200">
+                                        <div className="bg-gradient-to-r from-red-950/80 via-[#0c1324] to-rose-950/70 border-2 border-red-500/70 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 animate-in fade-in duration-200">
                                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-red-500/30">
                                                 <div className="flex items-center gap-2.5">
                                                     <div className="p-2 rounded-xl bg-red-900/60 border border-red-500/60 text-red-300 animate-pulse">
@@ -1668,7 +1668,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                     className={`w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-xl flex items-center justify-center gap-2 shrink-0 ${
                                                         defenseData.garrisonIds.length > 0 && !isProcessing
                                                             ? 'bg-rose-600 hover:bg-rose-500 text-white active:scale-95 shadow-red-950/50'
-                                                            : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                     }`}
                                                 >
                                                     {isProcessing ? <Loader2 size={16} className="animate-spin" /> : <Swords size={16} />}
@@ -1677,7 +1677,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                                        <div className="bg-[#0c1324]/60 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
                                             <div className="space-y-1 text-center sm:text-left">
                                                 <div className="flex items-center justify-center sm:justify-start gap-2">
                                                     <Shield size={18} className="text-emerald-400" />
@@ -1703,8 +1703,8 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                             disabled={isProcessing || isScoutedThisMonth}
                                                             className={`w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                                                                 isScoutedThisMonth
-                                                                    ? 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed'
-                                                                    : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 active:scale-95'
+                                                                    ? 'bg-[#0c1324] text-slate-500 border-white/10 cursor-not-allowed'
+                                                                    : 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border-amber-200/15 active:scale-95'
                                                             }`}
                                                             title={isScoutedThisMonth ? '이번 달 척후 수색을 이미 완료했습니다. (다음 달에 다시 가능)' : '도시 외곽에 잠복한 마물이나 도적 무리를 척후대를 통해 정찰 및 수색합니다. (월 1회 가능)'}
                                                         >
@@ -1715,7 +1715,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                 })()}
                                                 <button
                                                     disabled={true}
-                                                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-slate-950 text-slate-600 border border-slate-800 cursor-not-allowed flex items-center justify-center gap-1.5"
+                                                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-[#070b16] text-slate-600 border border-white/10 cursor-not-allowed flex items-center justify-center gap-1.5"
                                                 >
                                                     <Swords size={14} />
                                                     <span>출동 대기 (사태 없음)</span>
@@ -1728,14 +1728,14 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
                                         
                                         {/* 방어 진지 보강 패널 (시간 소요, 시작 시간, 남은 시간 계산) */}
-                                        <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4 lg:col-span-1 shadow-md">
-                                            <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
+                                        <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-4 lg:col-span-1 shadow-md">
+                                            <div className="flex items-center gap-2 pb-2 border-b border-white/10">
                                                 <Castle size={18} className="text-amber-400" />
                                                 <h4 className="text-sm font-bold text-white">방어 진지 구축 및 보강</h4>
                                             </div>
 
                                             <div className="space-y-3">
-                                                <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                                                <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10">
                                                     <span className="text-[11px] text-slate-400 block font-medium">현재 진지</span>
                                                     <span className="text-xs font-bold text-amber-300 mt-0.5 block">
                                                         {FORTIFICATION_CONFIG[defenseData.fortificationLevel]?.label}
@@ -1747,7 +1747,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
 
                                                 {/* 진행 중인 보강 공사가 있는 경우 */}
                                                 {defenseData.construction ? (
-                                                    <div className="bg-slate-900/90 p-3.5 rounded-xl border border-amber-500/40 space-y-2.5">
+                                                    <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-amber-500/40 space-y-2.5">
                                                         <div className="flex justify-between items-center text-xs">
                                                             <span className="font-bold text-amber-300 flex items-center gap-1">
                                                                 <Clock size={13} className="text-amber-400 animate-spin" />
@@ -1764,7 +1764,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                                 <span>공사 진척도</span>
                                                                 <span className="font-mono text-amber-300 font-bold">{constructionInfo?.progressPercent || 0}%</span>
                                                             </div>
-                                                            <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                                                            <div className="w-full bg-[#070b16] h-2 rounded-full overflow-hidden border border-white/10">
                                                                 <div 
                                                                     className="bg-gradient-to-r from-amber-600 to-amber-400 h-full transition-all duration-500 rounded-full"
                                                                     style={{ width: `${constructionInfo?.progressPercent || 0}%` }}
@@ -1773,7 +1773,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         </div>
 
                                                         {/* 시작 시간 및 완공 시간 */}
-                                                        <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 space-y-1 text-[11px]">
+                                                        <div className="bg-[#070b16]/70 p-2.5 rounded-lg border border-white/10 space-y-1 text-[11px]">
                                                             <div className="flex justify-between text-slate-400">
                                                                 <span>시작 시간</span>
                                                                 <span className="font-mono text-slate-200">
@@ -1786,7 +1786,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                                     {defenseData.construction.completionDate} {defenseData.construction.completionTime}
                                                                 </span>
                                                             </div>
-                                                            <div className="flex justify-between font-bold pt-1 border-t border-slate-800/80">
+                                                            <div className="flex justify-between font-bold pt-1 border-t border-white/10">
                                                                 <span className="text-amber-400">남은 시간</span>
                                                                 <span className={`font-mono ${constructionInfo?.isCompleted ? 'text-emerald-400' : 'text-amber-300'}`}>
                                                                     {constructionInfo?.text || '계산 중'}
@@ -1807,7 +1807,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         ) : (
                                                             <button
                                                                 disabled={true}
-                                                                className="w-full py-2 rounded-xl font-medium text-xs bg-slate-950 text-slate-500 border border-slate-800 cursor-not-allowed flex items-center justify-center gap-1.5"
+                                                                className="w-full py-2 rounded-xl font-medium text-xs bg-[#070b16] text-slate-500 border border-white/10 cursor-not-allowed flex items-center justify-center gap-1.5"
                                                             >
                                                                 <Clock size={13} />
                                                                 <span>시공 진행 중 ({constructionInfo?.text})</span>
@@ -1815,7 +1815,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         )}
                                                     </div>
                                                 ) : defenseData.fortificationLevel < 5 ? (
-                                                    <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-2">
+                                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 space-y-2">
                                                         <div className="flex justify-between items-center text-xs">
                                                             <span className="text-slate-400">다음 등급</span>
                                                             <span className="font-bold text-white">
@@ -1847,7 +1847,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                             className={`w-full py-2.5 rounded-xl font-bold text-xs mt-2 transition-all flex items-center justify-center gap-1.5 ${
                                                                 stats.budget >= FORTIFICATION_CONFIG[defenseData.fortificationLevel + 1]?.cost && !isProcessing
                                                                     ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-95'
-                                                                    : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                                    : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                             }`}
                                                         >
                                                             {isProcessing ? <Loader2 size={14} className="animate-spin" /> : <Castle size={14} />}
@@ -1863,8 +1863,8 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                         </div>
 
                                         {/* 주둔 방어군 편성 및 대원 배치 패널 */}
-                                        <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4 lg:col-span-2 shadow-md">
-                                            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+                                        <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-4 lg:col-span-2 shadow-md">
+                                            <div className="flex items-center justify-between pb-2 border-b border-white/10">
                                                 <div className="flex items-center gap-2">
                                                     <ShieldAlert size={18} className="text-blue-400" />
                                                     <h4 className="text-sm font-bold text-white">주둔 방어군 편성</h4>
@@ -1896,7 +1896,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         return (
                                                             <div 
                                                                 key={`garrison_slot_${slotIdx}`}
-                                                                className={`bg-slate-900 p-3 rounded-xl border flex items-center justify-between gap-3 ${
+                                                                className={`bg-[#0c1324] p-3 rounded-xl border flex items-center justify-between gap-3 ${
                                                                     isMemberDispatched ? 'border-amber-500/50 shadow-amber-950/20' : 'border-blue-500/40'
                                                                 }`}
                                                             >
@@ -1924,7 +1924,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                                     onClick={() => handleToggleGarrison(member.id)}
                                                                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                                                                         defenseData.activeDispatch
-                                                                            ? 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                                                                            ? 'bg-[#0c1324] text-slate-500 border border-white/10 cursor-not-allowed'
                                                                             : 'bg-rose-950/60 hover:bg-rose-900 border border-rose-700/60 text-rose-300 active:scale-95'
                                                                     }`}
                                                                 >
@@ -1937,7 +1937,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                     return (
                                                         <div 
                                                             key={`garrison_slot_empty_${slotIdx}`}
-                                                            className="bg-slate-900/40 p-3 rounded-xl border border-dashed border-slate-800 flex items-center justify-center text-slate-500 text-xs"
+                                                            className="bg-[#0c1324]/40 p-3 rounded-xl border border-dashed border-white/10 flex items-center justify-center text-slate-500 text-xs"
                                                         >
                                                             <span>빈 주둔 슬롯 (편성 가능)</span>
                                                         </div>
@@ -1960,14 +1960,14 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                         return (
                                                             <div 
                                                                 key={`avail_soldier_${soldier.id}`}
-                                                                className="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between gap-2"
+                                                                className="bg-[#0c1324]/60 p-2.5 rounded-xl border border-white/10 flex items-center justify-between gap-2"
                                                             >
                                                                 <div className="min-w-0">
                                                                     <div className="flex items-center gap-1.5">
                                                                         <span className="font-bold text-white text-xs truncate">
                                                                             {soldier.name}
                                                                         </span>
-                                                                        <span className="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-300">
+                                                                        <span className="text-[9px] px-1 py-0.2 rounded bg-[#16203a] text-slate-300">
                                                                             {soldier.job}
                                                                         </span>
                                                                     </div>
@@ -1981,11 +1981,11 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                                                                     onClick={() => handleToggleGarrison(soldier.id)}
                                                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 active:scale-95 ${
                                                                         isDispatched
-                                                                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                                            ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                                             : isAssigned
                                                                             ? 'bg-rose-950/70 border border-rose-700/60 text-rose-300 hover:bg-rose-900'
                                                                             : defenseData.garrisonIds.length >= 4
-                                                                            ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
+                                                                            ? 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'
                                                                             : 'bg-blue-600 hover:bg-blue-500 text-white'
                                                                     }`}
                                                                 >
@@ -2011,7 +2011,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </div>
 
                 {/* 하단 푸터 바 */}
-                <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
                     <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start text-xs">
                         <div className="flex items-center text-amber-400 font-mono bg-amber-950/30 px-3 py-1.5 rounded-lg border border-amber-600/30">
                             <Coins size={13} className="mr-1.5"/> 예산: {stats.budget.toLocaleString()} G
@@ -2022,7 +2022,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="w-full sm:w-auto px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold text-xs border border-slate-700 transition-colors"
+                        className="w-full sm:w-auto px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors"
                     >
                         닫기
                     </button>

@@ -38,7 +38,7 @@ const ObjectiveRows: React.FC<{ objectives: GuideObjective[]; done: Set<string>;
     {objectives.map(o => {
       const isDone = done.has(o.id);
       return (
-        <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-slate-950/60 border-slate-800'}`}>
+        <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-[#070b16]/60 border-white/10'}`}>
           {isDone ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <Circle size={14} className="text-slate-500 shrink-0 mt-0.5" />}
           <div className="min-w-0">
             <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}`}>
@@ -169,13 +169,13 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className={`w-full max-w-lg bg-slate-900 border rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? 'border-red-500/40 shadow-[0_0_60px_rgba(220,38,38,0.2)]' : 'border-amber-400/40 shadow-[0_0_60px_rgba(251,191,36,0.15)]'}`}
+        className={`w-full max-w-lg bg-[#0c1324] border rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? 'border-red-500/40 shadow-[0_0_60px_rgba(220,38,38,0.2)]' : 'border-amber-400/40 shadow-[0_0_60px_rgba(251,191,36,0.15)]'}`}
         onClick={e => e.stopPropagation()}
       >
         {/* 헤더 */}
-        <div className="px-5 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? 'bg-gradient-to-br from-red-500 via-red-700 to-slate-950 text-red-100 shadow-[0_0_20px_rgba(220,38,38,0.5)]' : 'bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)]'}`}>
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? 'bg-gradient-to-br from-red-500 via-red-700 to-[#070b16] text-red-100 shadow-[0_0_20px_rgba(220,38,38,0.5)]' : 'bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)]'}`}>
               {isDark ? <Skull size={22} /> : <Sun size={22} />}
             </div>
             <div>
@@ -188,7 +188,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
               </p>
             </div>
           </div>
-          <button onClick={close} className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors" title="닫기">
+          <button onClick={close} className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors" title="닫기">
             <X size={18} />
           </button>
         </div>
@@ -200,7 +200,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
               <button
                 key={d.id}
                 onClick={() => { setSelectedId(d.id); setLineIdx(0); setPendingChoice(null); setPendingDarkChoice(null); }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'}`}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#070b16] text-slate-400 border-white/10 hover:text-slate-200'}`}
               >
                 {d.title}
               </button>
@@ -211,7 +211,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
         <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs">
           {/* 대사 */}
           <div
-            className={`rounded-2xl border border-amber-500/20 bg-gradient-to-b from-amber-950/20 to-slate-950/60 p-4 space-y-2.5 ${!finished ? 'cursor-pointer' : ''}`}
+            className={`rounded-2xl border border-amber-500/20 bg-gradient-to-b from-amber-950/20 to-[#070b16]/60 p-4 space-y-2.5 ${!finished ? 'cursor-pointer' : ''}`}
             onClick={advance}
           >
             <div className="text-[11px] font-black text-amber-400">{dialogue.speaker}</div>
@@ -263,7 +263,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     </span>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setPendingChoice(null)} className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button onClick={() => setPendingChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
                     <button
                       onClick={confirmChoice}
                       className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingChoice === 'light' ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
@@ -285,7 +285,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     key={card.choice}
                     onClick={() => setPendingDarkChoice(card.choice)}
                     disabled={!onChooseDarkEnding}
-                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.choice === 'loyal' ? 'bg-slate-950/60 border-slate-600 hover:bg-slate-800/60' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
+                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.choice === 'loyal' ? 'bg-[#070b16]/60 border-amber-200/25 hover:bg-[#16203a]/60' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
                   >
                     <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.choice === 'loyal' ? 'text-slate-200' : 'text-red-300'}`}>
                       {card.choice === 'loyal' ? <Crown size={15} /> : <Swords size={15} />}
@@ -301,7 +301,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     <span>{DARK_ENDING_CARDS.find(c => c.choice === pendingDarkChoice)!.confirm}</span>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setPendingDarkChoice(null)} className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button onClick={() => setPendingDarkChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
                     <button
                       onClick={confirmDarkChoice}
                       className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingDarkChoice === 'loyal' ? 'bg-slate-200 hover:bg-white text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
@@ -337,13 +337,13 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
           )}
         </div>
 
-        <div className="px-4 py-3 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="px-4 py-3 border-t border-white/10 flex justify-end shrink-0">
           {!finished ? (
-            <button onClick={advance} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
+            <button onClick={advance} className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
               다음 <ChevronRight size={14} />
             </button>
           ) : isChoice ? (
-            <button onClick={close} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors">
+            <button onClick={close} className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors">
               {isDarkChoice ? '나중에 답하기' : '나중에 정하기'}
             </button>
           ) : (

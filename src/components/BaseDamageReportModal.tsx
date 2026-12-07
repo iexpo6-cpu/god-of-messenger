@@ -172,9 +172,9 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
-            <div className="bg-slate-950 border-2 border-red-600/80 rounded-2xl w-full max-w-3xl shadow-2xl shadow-red-950/90 max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="bg-[#070b16] border-2 border-red-600/80 rounded-2xl w-full max-w-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-red-950/90 max-h-[92vh] flex flex-col overflow-hidden">
                 {/* 상단 헤더 */}
-                <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/80 via-slate-900 to-slate-950 border-b border-red-800/50 flex items-center justify-between shrink-0">
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/80 via-[#0c1324] to-[#070b16] border-b border-red-800/50 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 bg-red-900/50 border border-red-500 rounded-xl text-red-400">
                             <AlertOctagon size={26} className="animate-pulse" />
@@ -195,7 +195,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800/80 transition-colors"
+                        className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-[#16203a]/80 transition-colors"
                         title="닫기"
                     >
                         <X size={20} />
@@ -205,8 +205,8 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-6 overflow-y-auto space-y-5 text-slate-200 text-xs sm:text-sm">
                     {/* 1. 전투 및 습격 개요 카드 */}
-                    <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3">
-                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                    <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
                             <span className="font-bold text-slate-300 flex items-center gap-1.5">
                                 <ShieldAlert size={16} className="text-red-400" /> 공세 및 방어선 비교 분석
                             </span>
@@ -216,7 +216,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="bg-slate-950/70 p-3 rounded-lg border border-red-900/40 flex flex-col justify-between">
+                            <div className="bg-[#070b16]/70 p-3 rounded-lg border border-red-900/40 flex flex-col justify-between">
                                 <div className="text-xs text-slate-400">습격 세력 전투력</div>
                                 <div className="text-lg sm:text-xl font-black text-red-400 mt-1">
                                     {report.enemyPower.toLocaleString()}
@@ -226,7 +226,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950/70 p-3 rounded-lg border border-blue-900/40 flex flex-col justify-between">
+                            <div className="bg-[#070b16]/70 p-3 rounded-lg border border-blue-900/40 flex flex-col justify-between">
                                 <div className="text-xs text-slate-400">아군 기지 방어력</div>
                                 <div className="text-lg sm:text-xl font-black text-blue-400 mt-1">
                                     {report.baseDefense.toLocaleString()}
@@ -247,13 +247,13 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                         <div className="space-y-2.5">
                             {/* 시설 손상 목록 */}
                             {report.facilityDamages.length > 0 && (
-                                <div className="bg-slate-900/70 border border-red-900/50 rounded-xl p-3.5 space-y-2">
+                                <div className="bg-[#0c1324]/70 border border-red-900/50 rounded-xl p-3.5 space-y-2">
                                     <div className="text-xs font-bold text-red-300 flex items-center gap-1">
                                         <Building2 size={14} /> 시설 파손 및 기능 저하 ({report.facilityDamages.length}개소)
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         {report.facilityDamages.map(dmg => (
-                                            <div key={dmg.instanceId} className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                                            <div key={dmg.instanceId} className="bg-[#070b16]/80 p-2.5 rounded-lg border border-white/10 flex items-center justify-between">
                                                 <div>
                                                     <div className="font-bold text-white text-xs sm:text-sm">{dmg.facilityName}</div>
                                                     <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
@@ -295,7 +295,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
                             {/* 인명 및 거주민 사상자 */}
                             {report.casualties.deadCount > 0 ? (
-                                <div className="bg-slate-900/70 border border-red-900/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div className="bg-[#0c1324]/70 border border-red-900/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div className="flex items-center gap-3">
                                         <div className="p-2 bg-red-900/50 rounded-lg text-red-400">
                                             <Skull size={18} />
@@ -317,7 +317,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 flex items-center gap-2">
+                                <div className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3 text-xs text-slate-400 flex items-center gap-2">
                                     <CheckCircle2 size={15} className="text-emerald-400" />
                                     <span>거주민 대피가 신속하여 인명 피해는 발생하지 않았습니다.</span>
                                 </div>
@@ -325,8 +325,8 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
                             {/* 기지 자원 및 창고 수탈 손실 */}
                             {report.plunderedResources.length > 0 ? (
-                                <div className="bg-slate-900/80 border border-amber-800/60 rounded-xl p-3.5 space-y-3">
-                                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <div className="bg-[#0c1324]/80 border border-amber-800/60 rounded-xl p-3.5 space-y-3">
+                                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                         <div className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                                             <Box size={15} /> 기지 자원 및 창고 수탈 피해 ({report.plunderedResources.length}종 강탈)
                                         </div>
@@ -348,7 +348,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                                 ? 'border-purple-700/60 bg-purple-950/40 text-purple-300'
                                                 : isCrop 
                                                 ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-300'
-                                                : 'border-slate-700 bg-slate-950/80 text-slate-300';
+                                                : 'border-amber-200/15 bg-[#070b16]/80 text-slate-300';
 
                                             return (
                                                 <div 
@@ -375,7 +375,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 flex items-center gap-2">
+                                <div className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3 text-xs text-slate-400 flex items-center gap-2">
                                     <CheckCircle2 size={15} className="text-emerald-400" />
                                     <span>기지 창고에 약탈 가능한 비축 자원이 없어 자원 수탈은 발생하지 않았습니다.</span>
                                 </div>
@@ -396,7 +396,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                             )}
                         </div>
 
-                        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+                        <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                                 {resourceStatus.map(item => {
                                     const Icon = item.icon;
@@ -433,7 +433,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                             </div>
 
                             {/* 총 필요 골드 요약 바 */}
-                            <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div className="text-xs text-slate-400">
                                     * 시설 레벨 복구 비용 및 거주민 구호비가 모두 합산된 견적입니다.
                                 </div>
@@ -460,7 +460,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                 </div>
 
                 {/* 하단 버튼 액션 영역 */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-2">
                         {onOpenBaseManagement && (
                             <button
@@ -468,7 +468,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                     onClose();
                                     onOpenBaseManagement();
                                 }}
-                                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors border border-slate-700"
+                                className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors border border-amber-200/15"
                             >
                                 <ExternalLink size={15} /> 기지 관리로 이동
                             </button>
@@ -483,7 +483,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shadow-lg ${
                                     canAffordAll
                                         ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-amber-900/30 active:scale-95'
-                                        : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                        : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                 }`}
                                 title={canAffordAll ? '모든 시설과 기지를 즉시 원상 복구합니다.' : '복구에 필요한 자원 또는 골드가 부족합니다.'}
                             >
@@ -493,7 +493,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition-colors border border-slate-700"
+                            className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition-colors border border-amber-200/15"
                         >
                             확인 완료
                         </button>

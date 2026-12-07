@@ -51,9 +51,9 @@ export const FloatingFeedbackOverlay: React.FC<FloatingFeedbackOverlayProps> = m
                             item.type === 'damage' ? 'text-red-400 text-xs md:text-base' :
                             item.type === 'crit' ? 'text-amber-300 text-sm md:text-lg font-black' :
                             item.type === 'heal' ? 'text-emerald-300 text-xs md:text-base font-bold' :
-                            item.type === 'buff' ? 'text-cyan-300 text-[9px] md:text-xs font-bold bg-slate-950 px-1.5 py-0.5 rounded border border-cyan-400/60 shadow-md' :
-                            item.type === 'miss' ? 'text-slate-400 text-xs md:text-base font-black tracking-widest bg-slate-950 px-2 py-0.5 rounded border border-slate-600/50 shadow-md' :
-                            'text-purple-300 text-[9px] md:text-xs font-bold bg-slate-950 px-1.5 py-0.5 rounded border border-purple-400/60 shadow-md'
+                            item.type === 'buff' ? 'text-cyan-300 text-[9px] md:text-xs font-bold bg-[#070b16] px-1.5 py-0.5 rounded border border-cyan-400/60 shadow-md' :
+                            item.type === 'miss' ? 'text-slate-400 text-xs md:text-base font-black tracking-widest bg-[#070b16] px-2 py-0.5 rounded border border-amber-200/25 shadow-md' :
+                            'text-purple-300 text-[9px] md:text-xs font-bold bg-[#070b16] px-1.5 py-0.5 rounded border border-purple-400/60 shadow-md'
                         }`}
                     >
                         {item.text}

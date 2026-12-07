@@ -198,7 +198,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             
-            <div className="bg-slate-900 border border-amber-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}
                 <div className="p-4 sm:p-5 border-b border-amber-900/40 bg-amber-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
@@ -210,7 +210,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20} />
                     </button>
@@ -220,7 +220,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 <div className="p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center space-y-5 overflow-y-auto custom-scrollbar overscroll-contain">
                     {isGodDefeated ? (
                         <div className="space-y-3.5 animate-in zoom-in-95 py-6">
-                            <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-rose-600 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(225,29,72,0.3)]">
+                            <div className="w-16 h-16 rounded-full bg-[#16203a] border-2 border-rose-600 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(225,29,72,0.3)]">
                                 <Skull size={32} className="text-rose-500" />
                             </div>
                             <h3 className="text-lg font-bold text-rose-400">끊어진 하늘의 전언</h3>
@@ -232,7 +232,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                         </div>
                     ) : isAlreadyTaken ? (
                         <div className="space-y-3.5 py-6">
-                            <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center mx-auto opacity-70">
+                            <div className="w-16 h-16 rounded-full bg-[#16203a] border-2 border-amber-200/15 flex items-center justify-center mx-auto opacity-70">
                                 <CheckCircle size={32} className="text-slate-400" />
                             </div>
                             <h3 className="text-lg font-bold text-slate-200">올해의 사명 완수</h3>
@@ -251,7 +251,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                         </div>
                     ) : availableOracle ? (
                         <div className="w-full space-y-4 animate-in zoom-in-95">
-                            <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-amber-500/30 text-left relative overflow-hidden">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-amber-500/30 text-left relative overflow-hidden">
                                 <span className="text-[11px] font-bold text-amber-400 block mb-1">하달된 계시</span>
                                 <h3 className="text-lg font-bold text-white mb-1.5">{availableOracle.title}</h3>
                                 <p className="text-xs text-slate-300 leading-relaxed mb-3 italic">"{availableOracle.details}"</p>
@@ -261,18 +261,18 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+                            <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 space-y-2.5">
                                 <h4 className="text-xs text-slate-400 font-bold text-left">신성 하사 보상 (성전 대원 전체 배분)</h4>
                                 <div className="grid grid-cols-2 gap-2.5">
-                                    <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                         <span className="text-[10px] text-slate-400">경험치</span>
                                         <span className="text-sm font-bold text-indigo-400 font-mono">+{availableOracle.rewardExp.toLocaleString()}</span>
                                     </div>
-                                    <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center">
                                         <span className="text-[10px] text-slate-400">신앙심 획득</span>
                                         <span className="text-sm font-bold text-amber-400 font-mono">+{availableOracle.rewardFaith}</span>
                                     </div>
-                                    <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col items-center col-span-2">
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center col-span-2">
                                         <span className="text-[10px] text-slate-400">성전 금고 하사금</span>
                                         <span className="text-base font-bold text-amber-300 font-mono">+{availableOracle.rewardGold.toLocaleString()} G</span>
                                     </div>
@@ -282,7 +282,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                             <div className="flex gap-2.5 pt-1">
                                 <button 
                                     onClick={() => setAvailableOracle(null)} 
-                                    className="flex-1 py-3 bg-slate-800 text-slate-300 rounded-xl hover:bg-slate-700 text-xs font-bold transition-colors min-h-[44px]"
+                                    className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl hover:bg-slate-700 text-xs font-bold transition-colors min-h-[44px]"
                                 >
                                     다시 생각하기
                                 </button>
@@ -315,7 +315,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 </div>
 
                 {/* 하단 바 */}
-                <div className="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-center gap-1.5 shrink-0">
+                <div className="p-3 bg-[#070b16] border-t border-white/10 flex items-center justify-center gap-1.5 shrink-0">
                     <AlertTriangle size={13} className="text-amber-500" />
                     <span className="text-[11px] text-slate-400 font-medium">신탁 수령 제한: 1년에 단 1회 가능</span>
                 </div>

@@ -13,11 +13,11 @@ const Toggle: React.FC<{ on: boolean; onChange: (v: boolean) => void; onLabel?: 
     offLabel = '끄기',
     disabled,
 }) => (
-    <div className={`flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
+    <div className={`flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
         <button type="button" onClick={() => onChange(true)} className={`px-3 py-1 text-[10px] font-bold rounded ${on ? 'bg-amber-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}>
             {onLabel}
         </button>
-        <button type="button" onClick={() => onChange(false)} className={`px-3 py-1 text-[10px] font-bold rounded ${!on ? 'bg-slate-800 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}>
+        <button type="button" onClick={() => onChange(false)} className={`px-3 py-1 text-[10px] font-bold rounded ${!on ? 'bg-[#16203a] text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}>
             {offLabel}
         </button>
     </div>
@@ -28,10 +28,10 @@ const SceneSettingsPanel: React.FC = () => {
     useEffect(() => subscribeScenePrefs(setPrefs), []);
 
     return (
-        <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl space-y-2 pt-2">
+        <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl space-y-2 pt-2">
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg border shrink-0 ${prefs.enabled ? 'bg-amber-950/60 border-amber-500/30 text-amber-400' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>
+                    <div className={`p-1.5 rounded-lg border shrink-0 ${prefs.enabled ? 'bg-amber-950/60 border-amber-500/30 text-amber-400' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}>
                         <Clapperboard size={15} />
                     </div>
                     <div className="min-w-0">
@@ -44,7 +44,7 @@ const SceneSettingsPanel: React.FC = () => {
                 <Toggle on={prefs.enabled} onChange={v => setScenePrefs({ enabled: v })} />
             </div>
 
-            <div className={`space-y-1.5 pl-2 border-l-2 border-slate-800 ${prefs.enabled ? '' : 'opacity-40'}`}>
+            <div className={`space-y-1.5 pl-2 border-l-2 border-white/10 ${prefs.enabled ? '' : 'opacity-40'}`}>
                 {(Object.keys(SCENE_CATEGORY_LABEL) as SceneCategory[]).map(cat => (
                     <div key={cat} className="flex items-center justify-between gap-3">
                         <div className="min-w-0">

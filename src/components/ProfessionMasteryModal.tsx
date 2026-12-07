@@ -144,7 +144,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
       <motion.div 
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-5xl h-[90vh] md:h-[85vh] max-h-[800px] shadow-[0_0_50px_rgba(0,0,0,0.5)] flex flex-col md:flex-row overflow-hidden relative"
+        className="bg-[#070b16] border border-white/10 rounded-3xl w-full max-w-5xl h-[90vh] md:h-[85vh] max-h-[800px] shadow-[0_0_50px_rgba(0,0,0,0.5)] flex flex-col md:flex-row overflow-hidden relative"
       >
         {/* Background Decorative Elements */}
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-50" />
@@ -152,8 +152,8 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
         <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-amber-600/10 blur-[100px] rounded-full" />
 
         {/* Sidebar - Profession List */}
-        <div className="w-full md:w-64 lg:w-80 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col bg-slate-950/50 backdrop-blur-sm shrink-0">
-          <div className="p-4 md:p-6 border-b border-slate-800/50 flex justify-between items-center md:block">
+        <div className="w-full md:w-64 lg:w-80 border-b md:border-b-0 md:border-r border-white/10 flex flex-col bg-[#070b16]/50 backdrop-blur-sm shrink-0">
+          <div className="p-4 md:p-6 border-b border-white/10 flex justify-between items-center md:block">
             <div>
               <h2 className="text-lg md:text-xl font-black text-white flex items-center gap-3 tracking-tighter">
                 <div className="p-1.5 md:p-2 bg-indigo-500/20 rounded-lg border border-indigo-500/30">
@@ -181,7 +181,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
                   className={`shrink-0 md:w-full group relative p-3 md:p-4 rounded-xl md:rounded-2xl transition-all duration-300 flex items-center gap-3 md:gap-4 overflow-hidden ${
                     isActive 
                     ? 'bg-indigo-500/10 border border-indigo-500/50 shadow-[0_0_20px_rgba(99,102,241,0.1)]' 
-                    : 'hover:bg-slate-900/50 border border-transparent hover:border-slate-800'
+                    : 'hover:bg-[#0c1324]/50 border border-transparent hover:border-white/10'
                   }`}
                 >
                   {isActive && (
@@ -191,7 +191,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
                     />
                   )}
                   
-                  <div className={`p-2 rounded-lg md:rounded-xl transition-colors duration-300 ${isActive ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' : 'bg-slate-900 text-slate-500 group-hover:text-slate-300'}`}>
+                  <div className={`p-2 rounded-lg md:rounded-xl transition-colors duration-300 ${isActive ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' : 'bg-[#0c1324] text-slate-500 group-hover:text-slate-300'}`}>
                     <Icon size={18} />
                   </div>
 
@@ -209,10 +209,10 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
             })}
           </div>
 
-          <div className="hidden md:block p-4 border-t border-slate-800/50">
+          <div className="hidden md:block p-4 border-t border-white/10">
             <button 
               onClick={onClose}
-              className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-sm font-bold transition-all flex items-center justify-center gap-2 border border-slate-800"
+              className="w-full py-3 rounded-xl bg-[#0c1324] hover:bg-[#16203a] text-slate-300 text-sm font-bold transition-all flex items-center justify-center gap-2 border border-white/10"
             >
               <X size={18} /> 닫기
             </button>
@@ -220,7 +220,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
         </div>
         
         {/* Main Content - Detail View */}
-        <div className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+        <div className="flex-1 flex flex-col bg-[#070b16] overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div 
               key={selectedProf}
@@ -233,13 +233,13 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
               {/* Header Section */}
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div className="flex items-center gap-6">
-                    <div className={`p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl ${detail.color}`}>
+                    <div className={`p-5 rounded-3xl bg-[#0c1324] border border-white/10 shadow-xl ${detail.color}`}>
                         <detail.icon size={48} />
                     </div>
                     <div>
                         <div className="flex items-center gap-3 mb-1">
                             <h3 className="text-4xl font-black text-white tracking-tighter">{professionList.find(p => p.id === selectedProf)?.name}</h3>
-                            <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${rank.color} bg-slate-900/50`}>
+                            <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${rank.color} bg-[#0c1324]/50`}>
                                 {rank.label}
                             </div>
                         </div>
@@ -269,7 +269,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
                         {selectedData.maxExp.toLocaleString()}
                     </div>
                 </div>
-                <div className="h-4 w-full bg-slate-900 rounded-full p-1 border border-slate-800 shadow-inner">
+                <div className="h-4 w-full bg-[#0c1324] rounded-full p-1 border border-white/10 shadow-inner">
                     <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.min(100, (selectedData.exp / selectedData.maxExp) * 100)}%` }}
@@ -294,7 +294,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.1 }}
                                 key={idx} 
-                                className="flex items-start gap-3 p-4 bg-slate-900/50 rounded-2xl border border-slate-800/50 hover:border-indigo-500/30 transition-colors group"
+                                className="flex items-start gap-3 p-4 bg-[#0c1324]/50 rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-colors group"
                             >
                                 <div className="mt-1 p-1 bg-indigo-500/10 rounded-md text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
                                     <Zap size={12} />

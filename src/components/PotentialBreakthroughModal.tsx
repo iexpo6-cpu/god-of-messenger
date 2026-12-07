@@ -1326,9 +1326,9 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
             {stageNode}
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+            <div className="bg-[#070b16] border border-white/10 rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-800/80 bg-slate-900/60 shrink-0">
+                <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/10 bg-[#0c1324]/60 shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
                         <div className="p-2 sm:p-2.5 bg-gradient-to-br from-amber-500/20 to-indigo-500/20 border border-amber-500/40 rounded-xl sm:rounded-2xl text-amber-400 shrink-0">
                             <Sparkles size={18} className="sm:w-[22px] sm:h-[22px]" />
@@ -1354,7 +1354,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
                     <button
                         onClick={onClose}
-                        className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
                         title="닫기"
                     >
                         <X size={18} className="sm:w-[20px] sm:h-[20px]" />
@@ -1362,7 +1362,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 </div>
 
                 {/* Resource Quick Bar (Mobile horizontally scrollable) */}
-                <div className="bg-slate-900/40 border-b border-slate-800/60 px-4 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-3 text-xs shrink-0 overflow-hidden">
+                <div className="bg-[#0c1324]/40 border-b border-white/10 px-4 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-3 text-xs shrink-0 overflow-hidden">
                     <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar whitespace-nowrap py-1 select-none w-full sm:w-auto custom-scrollbar">
                         <span className="flex items-center gap-1.5 font-medium shrink-0">
                             <Coins size={14} className="text-amber-400" />
@@ -1405,7 +1405,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 )}
 
                 {/* Step Guide Banner (Toggleable for mobile efficiency) */}
-                <div className="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-2.5 sm:p-3.5 mx-4 sm:mx-6 mt-3 text-xs space-y-2 shrink-0">
+                <div className="bg-[#0c1324]/95 border border-amber-500/30 rounded-2xl p-2.5 sm:p-3.5 mx-4 sm:mx-6 mt-3 text-xs space-y-2 shrink-0">
                     <button
                         type="button"
                         onClick={() => setShowGuide(!showGuide)}
@@ -1415,13 +1415,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                             <Info size={14} />
                             <span>[잠재력 돌파 & 클래스 해방 3단계 순서 가이드]</span>
                         </div>
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 select-none">
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-amber-200 select-none">
                             {showGuide ? '접기 ▲' : '열기 ▼'}
                         </span>
                     </button>
                     {showGuide && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-slate-300 animate-in slide-in-from-top-2 duration-200">
-                            <div className="bg-slate-950/70 p-2 sm:p-2.5 rounded-xl border border-slate-800 space-y-1">
+                            <div className="bg-[#070b16]/70 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
                                 <span className="font-bold text-amber-300 block">👤 플레이어 및 커스텀 동료 진행 순서</span>
                                 <ol className="list-decimal list-inside space-y-0.5 text-slate-300 text-[10px] sm:text-[11px]">
                                     <li><strong className="text-slate-200">1단계:</strong> 예언가 사바스에게 <span className="text-slate-200 font-bold">[잠재력 감정]</span> 받기</li>
@@ -1429,7 +1429,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     <li><strong className="text-rose-300">3단계:</strong> 시련 탭에서 <span className="text-rose-300 font-bold">[1:1 시련 전투]</span> 통과 ➔ 클래스 해방!</li>
                                 </ol>
                             </div>
-                            <div className="bg-slate-950/70 p-2 sm:p-2.5 rounded-xl border border-slate-800 space-y-1">
+                            <div className="bg-[#070b16]/70 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
                                 <span className="font-bold text-purple-300 block">👥 일반 동료 진행 순서</span>
                                 <ol className="list-decimal list-inside space-y-0.5 text-slate-300 text-[10px] sm:text-[11px]">
                                     <li><strong className="text-slate-200">1단계:</strong> 예언가 사바스에게 <span className="text-slate-200 font-bold">[잠재력 감정]</span> 받기</li>
@@ -1442,18 +1442,18 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 </div>
 
                 {/* Tab Navigation (Horizontal scrolling for smaller width screens) */}
-                <div className="flex border-b border-slate-800 bg-slate-950 px-4 sm:px-6 pt-2 sm:pt-3 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 custom-scrollbar">
+                <div className="flex border-b border-white/10 bg-[#070b16] px-4 sm:px-6 pt-2 sm:pt-3 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 custom-scrollbar">
                     <button
                         onClick={() => setActiveTab('companion')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'companion'
-                                ? 'bg-slate-900 border-slate-700 text-amber-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                                ? 'bg-[#0c1324] border-amber-200/15 text-amber-400 border-b-transparent shadow-sm'
+                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
                         }`}
                     >
                         <Users size={14} className="sm:w-[16px] sm:h-[16px]" />
                         <span>동료 잠재력 돌파</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[9px] sm:text-[10px] text-slate-300 shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-full bg-[#16203a] text-[9px] sm:text-[10px] text-slate-300 shrink-0">
                             {allComps.length}명
                         </span>
                     </button>
@@ -1462,8 +1462,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('companion_limit')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'companion_limit'
-                                ? 'bg-slate-900 border-slate-700 text-purple-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                                ? 'bg-[#0c1324] border-amber-200/15 text-purple-400 border-b-transparent shadow-sm'
+                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
                         }`}
                     >
                         <Lock size={14} className="text-purple-400 sm:w-[16px] sm:h-[16px]" />
@@ -1477,8 +1477,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('player')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'player'
-                                ? 'bg-slate-900 border-slate-700 text-cyan-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                                ? 'bg-[#0c1324] border-amber-200/15 text-cyan-400 border-b-transparent shadow-sm'
+                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
                         }`}
                     >
                         <User size={14} className="sm:w-[16px] sm:h-[16px]" />
@@ -1495,8 +1495,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('final_trial')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'final_trial'
-                                ? 'bg-slate-900 border-slate-700 text-rose-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                                ? 'bg-[#0c1324] border-amber-200/15 text-rose-400 border-b-transparent shadow-sm'
+                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
                         }`}
                     >
                         <Flame size={14} className="text-rose-400 sm:w-[16px] sm:h-[16px]" />
@@ -1508,29 +1508,29 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-900/20">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#0c1324]/20">
                     {/* TAB 1: 동료 잠재력 돌파 */}
                     {activeTab === 'companion' && (
                         <div className="space-y-4 animate-in fade-in duration-150">
-                            <div className="bg-slate-900/80 border border-indigo-900/50 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs">
+                            <div className="bg-[#0c1324]/80 border border-indigo-900/50 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs">
                                 <h4 className="font-bold text-amber-300 flex items-center gap-2 text-sm">
                                     <Award size={16} className="text-amber-400" />
                                     동료 클래스 해방 3단계 절차 안내
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                                    <div className="bg-slate-950/80 p-2 sm:p-2.5 rounded-xl border border-slate-800 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
                                         <span className="text-indigo-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <Sparkles size={12} /> 1단계: 예언가 감정
                                         </span>
                                         <p className="text-slate-400 text-[10px] leading-relaxed">마을 거주구역의 예언가 사바스에게 동료의 영혼을 감정받아 한계 자질을 확인합니다.</p>
                                     </div>
-                                    <div className="bg-slate-950/80 p-2 sm:p-2.5 rounded-xl border border-amber-900/40 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-amber-900/40 space-y-1">
                                         <span className="text-amber-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <ArrowUpCircle size={12} /> 2단계: 잠재력 돌파
                                         </span>
                                         <p className="text-slate-400 text-[10px] leading-relaxed">본 돌파소에서 요구 자원과 전투력을 갖춰 다음 단계 클래스 잠재력을 개방합니다.</p>
                                     </div>
-                                    <div className="bg-slate-950/80 p-2 sm:p-2.5 rounded-xl border border-rose-900/40 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-rose-900/40 space-y-1">
                                         <span className="text-rose-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <Flame size={12} /> 3단계: 클래스 최종 해방
                                         </span>
@@ -1549,7 +1549,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                             ) : (
                                 <div className="space-y-4">
                                     {/* 깔끔한 정렬 및 필터 바 (Clean Sorting & Filter Bar) */}
-                                    <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-md">
+                                    <div className="bg-[#070b16]/80 border border-white/10 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-md">
                                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[280px]">
                                             {/* 검색 */}
                                             <div className="relative flex-1 min-w-[160px] max-w-xs">
@@ -1558,7 +1558,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     value={compSearchQuery}
                                                     onChange={e => setCompSearchQuery(e.target.value)}
                                                     placeholder="이름, 직업, 계통 검색..."
-                                                    className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20"
+                                                    className="w-full bg-[#0c1324]/90 border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20"
                                                 />
                                                 {compSearchQuery && (
                                                     <button 
@@ -1574,7 +1574,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compFilterBy}
                                                 onChange={e => setCompFilterBy(e.target.value as any)}
-                                                className="bg-slate-900/90 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
+                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
                                             >
                                                 <option value="all">전체 동료 ({allComps.length})</option>
                                                 <option value="appraised">감정 완료</option>
@@ -1588,7 +1588,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compSortBy}
                                                 onChange={e => setCompSortBy(e.target.value as any)}
-                                                className="bg-slate-900/90 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
+                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
                                             >
                                                 <option value="cp_desc">전투력 높은 순</option>
                                                 <option value="cp_asc">전투력 낮은 순</option>
@@ -1604,7 +1604,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     </div>
 
                                     {processedComps.length === 0 ? (
-                                        <div className="py-12 text-center text-slate-500 bg-slate-950/20 border border-slate-800/50 rounded-2xl">
+                                        <div className="py-12 text-center text-slate-500 bg-[#070b16]/20 border border-white/10 rounded-2xl">
                                             조건에 만족하는 동료 대원이 없습니다.
                                         </div>
                                     ) : (
@@ -1640,8 +1640,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 key={comp.id}
                                                 className={`p-4 rounded-2xl border transition-all ${
                                                     selectedCompanionId === comp.id
-                                                        ? 'bg-slate-900 border-amber-500/50 shadow-lg shadow-amber-950/20'
-                                                        : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
+                                                        ? 'bg-[#0c1324] border-amber-500/50 shadow-lg shadow-amber-950/20'
+                                                        : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1651,18 +1651,18 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             <img
                                                                 src={comp.visualUrl}
                                                                 alt={comp.name}
-                                                                className="w-12 h-12 rounded-xl object-cover border border-slate-700 bg-slate-800 flex-shrink-0"
+                                                                className="w-12 h-12 rounded-xl object-cover border border-amber-200/15 bg-[#16203a] flex-shrink-0"
                                                                 referrerPolicy="no-referrer"
                                                             />
                                                         ) : (
-                                                            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
+                                                            <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
                                                                 {comp.name.charAt(0)}
                                                             </div>
                                                         )}
                                                         <div>
                                                             <div className="flex items-center gap-2">
                                                                 <span className="font-bold text-sm text-slate-100">{comp.name}</span>
-                                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">
+                                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-400 font-medium">
                                                                     Lv.{comp.level}
                                                                 </span>
                                                                 <span className="text-[11px] text-slate-400">
@@ -1682,7 +1682,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 {/* Potential Badge */}
                                                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                                                     !hasAppraised
-                                                                        ? 'text-slate-400 bg-slate-900/80 border-slate-700'
+                                                                        ? 'text-slate-400 bg-[#0c1324]/80 border-amber-200/15'
                                                                         : isLiberationNone
                                                                         ? 'text-rose-400 bg-rose-950/40 border-rose-900/50'
                                                                         : currentPot === ClassTier.NONE || !currentPot
@@ -1795,7 +1795,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md ${
                                                                         canBreakthrough
                                                                             ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-amber-950/50 active:scale-95'
-                                                                            : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                                     }`}
                                                                 >
                                                                     <ArrowUpCircle size={14} />
@@ -1826,7 +1826,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         const customProcessedComps = processedComps.filter(c => c.isCustom);
                         return (
                         <div className="space-y-4 animate-in fade-in duration-150">
-                            <div className="bg-slate-900/90 border border-purple-800/60 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs shadow-lg">
+                            <div className="bg-[#0c1324]/90 border border-purple-800/60 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs shadow-lg">
                                 <div className="flex items-center justify-between flex-wrap gap-2">
                                     <h4 className="font-bold text-purple-300 flex items-center gap-2 text-sm">
                                         <Lock size={16} className="text-purple-400" />
@@ -1846,19 +1846,19 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     스킬북에서 <strong className="text-amber-300">해당 잠재력까지의 클래스 스킬 슬롯이 원래 닫히는 시점부터 레벨 100마다 1개씩 끝없이 추가</strong>되도록 개방합니다. (일반 동료는 설정 불가)
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[10px] sm:text-[11px] pt-1">
-                                    <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10 space-y-1">
                                         <span className="text-slate-300 font-bold block">• 미해방 슬롯 확장</span>
                                         <p className="text-slate-400 text-[10px]">기본 2슬롯 마감(Lv.20) 이후 Lv.120, Lv.220... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-slate-950/80 p-2.5 rounded-xl border border-blue-900/40 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-blue-900/40 space-y-1">
                                         <span className="text-blue-300 font-bold block">• 퍼스트 클래스 슬롯 확장</span>
                                         <p className="text-slate-400 text-[10px]">기본 4슬롯 마감(Lv.90) 이후 Lv.190, Lv.290... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-slate-950/80 p-2.5 rounded-xl border border-purple-900/40 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-purple-900/40 space-y-1">
                                         <span className="text-purple-300 font-bold block">• 세컨드 클래스 슬롯 확장</span>
                                         <p className="text-slate-400 text-[10px]">기본 5슬롯 마감(Lv.260) 이후 Lv.360, Lv.460... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-slate-950/80 p-2.5 rounded-xl border border-red-900/40 space-y-1">
+                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-red-900/40 space-y-1">
                                         <span className="text-red-300 font-bold block">• 라스트 클래스 슬롯 확장</span>
                                         <p className="text-slate-400 text-[10px]">기본 7슬롯 마감(Lv.900) 이후 Lv.1000, Lv.1100... 레벨 100마다 슬롯 +1개</p>
                                     </div>
@@ -1895,7 +1895,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                             ) : (
                                 <div className="space-y-3">
                                     {/* 검색 및 정렬 바 */}
-                                    <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md">
+                                    <div className="bg-[#070b16]/80 border border-white/10 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md">
                                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                                             <div className="relative flex-1 min-w-[140px] max-w-xs">
                                                 <input
@@ -1903,7 +1903,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     value={compSearchQuery}
                                                     onChange={e => setCompSearchQuery(e.target.value)}
                                                     placeholder="이름, 직업, 계통 검색..."
-                                                    className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                                                    className="w-full bg-[#0c1324]/90 border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500"
                                                 />
                                                 {compSearchQuery && (
                                                     <button
@@ -1917,7 +1917,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compSortBy}
                                                 onChange={e => setCompSortBy(e.target.value as any)}
-                                                className="bg-slate-900/90 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500 font-medium"
+                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500 font-medium"
                                             >
                                                 <option value="cp_desc">전투력 높은 순</option>
                                                 <option value="level_desc">레벨 높은 순</option>
@@ -1931,7 +1931,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     </div>
 
                                     {customProcessedComps.length === 0 ? (
-                                        <div className="py-12 text-center text-slate-500 bg-slate-950/20 border border-slate-800/50 rounded-2xl">
+                                        <div className="py-12 text-center text-slate-500 bg-[#070b16]/20 border border-white/10 rounded-2xl">
                                             검색 조건에 일치하는 커스텀 동료가 없습니다.
                                         </div>
                                     ) : (
@@ -1965,7 +1965,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
                                                         isLocked
                                                             ? 'bg-purple-950/20 border-purple-700/50 shadow-md shadow-purple-950/20'
-                                                            : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
+                                                            : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
@@ -1975,18 +1975,18 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 <img
                                                                     src={comp.visualUrl}
                                                                     alt={comp.name}
-                                                                    className="w-12 h-12 rounded-xl object-cover border border-slate-700 bg-slate-800 flex-shrink-0"
+                                                                    className="w-12 h-12 rounded-xl object-cover border border-amber-200/15 bg-[#16203a] flex-shrink-0"
                                                                     referrerPolicy="no-referrer"
                                                                 />
                                                             ) : (
-                                                                <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
+                                                                <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
                                                                     {comp.name.charAt(0)}
                                                                 </div>
                                                             )}
                                                             <div>
                                                                 <div className="flex items-center gap-1.5 flex-wrap">
                                                                     <span className="font-bold text-sm text-slate-100">{comp.name}</span>
-                                                                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">
+                                                                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 font-medium">
                                                                         Lv.{comp.level}
                                                                     </span>
                                                                     <span className="text-[11px] text-slate-400">{comp.job}</span>
@@ -2003,9 +2003,9 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                     <span className="text-slate-600">•</span>
                                                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                                                         !hasAppraised
-                                                                            ? 'text-slate-400 bg-slate-900/80 border-slate-700'
+                                                                            ? 'text-slate-400 bg-[#0c1324]/80 border-amber-200/15'
                                                                             : normalizedPot === ClassTier.NONE
-                                                                            ? 'text-slate-300 bg-slate-900 border-slate-700'
+                                                                            ? 'text-slate-300 bg-[#0c1324] border-amber-200/15'
                                                                             : normalizedPot === ClassTier.FIRST
                                                                             ? 'text-blue-400 bg-blue-950/40 border-blue-900/50'
                                                                             : normalizedPot === ClassTier.SECOND
@@ -2062,7 +2062,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                     <span>잠재력 제한 적용 중 (슬롯 무한 확장 · 숙련도 및 연구 2배 특화)</span>
                                                                 </div>
                                                             ) : isFinalPot ? (
-                                                                <div className="text-xs text-slate-400 bg-slate-900/80 border border-slate-800 px-3 py-2 rounded-xl flex items-center gap-2">
+                                                                <div className="text-xs text-slate-400 bg-[#0c1324]/80 border border-white/10 px-3 py-2 rounded-xl flex items-center gap-2">
                                                                     <Info size={15} className="text-slate-400 flex-shrink-0" />
                                                                     <span>파이널 클래스 잠재력은 이미 최고 단계입니다.</span>
                                                                 </div>
@@ -2078,7 +2078,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setConfirmLockCompId(null)}
-                                                                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                                                                            className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
                                                                         >
                                                                             취소
                                                                         </button>
@@ -2114,7 +2114,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                         className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md w-full sm:w-auto ${
                                                                             canLock
                                                                                 ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-950/50 active:scale-95'
-                                                                                : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                                                : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                                         }`}
                                                                     >
                                                                         <Lock size={13} />
@@ -2139,10 +2139,10 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                     {activeTab === 'player' && (
                         <div className="space-y-6">
                             {/* Player Overview Card */}
-                            <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl relative overflow-hidden">
+                            <div className="bg-gradient-to-r from-[#0c1324] via-indigo-950/40 to-[#0c1324] border border-white/10 rounded-3xl p-6 shadow-xl relative overflow-hidden">
                                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-16 h-16 rounded-2xl bg-slate-800 border-2 border-indigo-500/40 flex items-center justify-center text-xl font-black text-indigo-300 shadow-inner overflow-hidden flex-shrink-0">
+                                        <div className="w-16 h-16 rounded-2xl bg-[#16203a] border-2 border-indigo-500/40 flex items-center justify-center text-xl font-black text-indigo-300 shadow-inner overflow-hidden flex-shrink-0">
                                             {character.visualUrl ? (
                                                 <img
                                                     src={character.visualUrl}
@@ -2157,7 +2157,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <h3 className="text-lg font-black text-white">{character.name}</h3>
-                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold">
+                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#16203a] border border-amber-200/15 text-slate-300 font-bold">
                                                     Lv.{character.level}
                                                 </span>
                                                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-950/60 border border-indigo-800 text-indigo-300 font-medium">
@@ -2187,27 +2187,27 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     </div>
 
                                     {/* Progression Roadmap Visual */}
-                                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-[11px] sm:text-xs">
+                                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#070b16]/70 p-2 sm:p-3 rounded-2xl border border-white/10 text-[11px] sm:text-xs">
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.FIRST ? 'bg-blue-900/50 border border-blue-600 text-blue-300' : 'bg-slate-900 text-slate-400'
+                                            playerPotential === ClassTier.FIRST ? 'bg-blue-900/50 border border-blue-600 text-blue-300' : 'bg-[#0c1324] text-slate-400'
                                         }`}>
                                             퍼스트
                                         </div>
                                         <ChevronRight size={12} className="text-slate-600 shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.SECOND ? 'bg-purple-900/50 border border-purple-600 text-purple-300' : 'bg-slate-900 text-slate-400'
+                                            playerPotential === ClassTier.SECOND ? 'bg-purple-900/50 border border-purple-600 text-purple-300' : 'bg-[#0c1324] text-slate-400'
                                         }`}>
                                             세컨드
                                         </div>
                                         <ChevronRight size={12} className="text-slate-600 shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.LAST ? 'bg-red-900/50 border border-red-600 text-red-300' : 'bg-slate-900 text-slate-400'
+                                            playerPotential === ClassTier.LAST ? 'bg-red-900/50 border border-red-600 text-red-300' : 'bg-[#0c1324] text-slate-400'
                                         }`}>
                                             라스트
                                         </div>
                                         <ChevronRight size={12} className="text-slate-600 shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.FINAL ? 'bg-amber-500/20 border border-amber-500 text-amber-300' : 'bg-slate-900 text-slate-400'
+                                            playerPotential === ClassTier.FINAL ? 'bg-amber-500/20 border border-amber-500 text-amber-300' : 'bg-[#0c1324] text-slate-400'
                                         }`}>
                                             파이널
                                         </div>
@@ -2235,7 +2235,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     const canBreakthrough = canAfford && levelMeet && cpMeet;
 
                                     return (
-                                        <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-6">
+                                        <div className="bg-[#0c1324]/80 border border-white/10 rounded-3xl p-6 space-y-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">다음 잠재력 단계</span>
@@ -2260,10 +2260,10 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             {/* Requirements Grid */}
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                 {/* Left: Progression Conditions */}
-                                                <div className="bg-slate-950/60 rounded-2xl p-4 border border-slate-800/80 space-y-3">
+                                                <div className="bg-[#070b16]/60 rounded-2xl p-4 border border-white/10 space-y-3">
                                                     <span className="text-xs font-bold text-slate-300 block mb-2">필수 조건 점검</span>
                                                     
-                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-900">
+                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
                                                         <span className="text-slate-400">돌파소 시설 레벨</span>
                                                         <span className={`font-bold flex items-center gap-1.5 ${levelMeet ? 'text-emerald-400' : 'text-rose-400'}`}>
                                                             {levelMeet ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
@@ -2271,7 +2271,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                         </span>
                                                     </div>
 
-                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-900">
+                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
                                                         <span className="text-slate-400">요구 전투력(CP)</span>
                                                         <span className={`font-bold flex items-center gap-1.5 ${cpMeet ? 'text-emerald-400' : 'text-rose-400'}`}>
                                                             {cpMeet ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
@@ -2280,7 +2280,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     </div>
 
                                                     {trialRequired && (
-                                                        <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-900">
+                                                        <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
                                                             <span className="text-slate-400">3단계 1:1 시련 ({costConfig.label})</span>
                                                             <span className={`font-bold flex items-center gap-1.5 ${playerTrialCleared ? 'text-emerald-400' : 'text-amber-300'}`}>
                                                                 {playerTrialCleared ? <CheckCircle size={14} /> : <Info size={14} />}
@@ -2291,11 +2291,11 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 </div>
 
                                                 {/* Right: Resources Required */}
-                                                <div className="bg-slate-950/60 rounded-2xl p-4 border border-slate-800/80 space-y-3">
+                                                <div className="bg-[#070b16]/60 rounded-2xl p-4 border border-white/10 space-y-3">
                                                     <span className="text-xs font-bold text-slate-300 block mb-2">소모 재화 및 자원</span>
                                                     
                                                     <div className="grid grid-cols-2 gap-2 text-xs">
-                                                        <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
                                                             <span className="text-slate-400 flex items-center gap-1">
                                                                 <Coins size={13} className="text-amber-400" /> 골드
                                                             </span>
@@ -2304,7 +2304,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
                                                             <span className="text-slate-400 flex items-center gap-1">
                                                                 <Gem size={13} className="text-purple-400" /> 마정석
                                                             </span>
@@ -2313,7 +2313,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
                                                             <span className="text-slate-400 flex items-center gap-1">
                                                                 <Leaf size={13} className="text-pink-400" /> 신력 꽃
                                                             </span>
@@ -2322,7 +2322,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
                                                             <span className="text-slate-400 flex items-center gap-1">
                                                                 <Mountain size={13} className="text-slate-400" /> 철광석
                                                             </span>
@@ -2331,7 +2331,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between col-span-2">
+                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between col-span-2">
                                                             <span className="text-slate-400 flex items-center gap-1">
                                                                 <Pickaxe size={13} className="text-stone-400" /> 석재
                                                             </span>
@@ -2365,7 +2365,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     className={`px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 shadow-xl ${
                                                         canBreakthrough
                                                             ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-950/50 active:scale-95'
-                                                            : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                     }`}
                                                 >
                                                     <Sparkles size={18} />
@@ -2376,7 +2376,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     );
                                 })()
                             ) : (
-                                <div className="bg-slate-900/80 border border-amber-500/40 rounded-3xl p-10 text-center space-y-3">
+                                <div className="bg-[#0c1324]/80 border border-amber-500/40 rounded-3xl p-10 text-center space-y-3">
                                     <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/50 mx-auto flex items-center justify-center text-amber-400">
                                         <Sparkles size={32} />
                                     </div>
@@ -2420,7 +2420,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         return (
                             <div className="space-y-4">
                                 {/* Challenger Selection Bar */}
-                                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="bg-[#0c1324]/80 border border-white/10 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div className="text-xs">
                                         <span className="text-slate-400 block font-medium">1:1 결투 도전자 선택</span>
                                         <span className="text-white font-bold">
@@ -2435,7 +2435,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                                                 isPlayer
                                                     ? 'bg-amber-600 text-white shadow-md shadow-amber-950/40 border border-amber-500'
-                                                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                                                    : 'bg-[#16203a] text-slate-300 hover:bg-slate-700 border border-amber-200/15'
                                             }`}
                                         >
                                             <User size={13} />
@@ -2452,7 +2452,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                                                         isSel
                                                             ? 'bg-amber-600 text-white shadow-md shadow-amber-950/40 border border-amber-500'
-                                                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                                                            : 'bg-[#16203a] text-slate-300 hover:bg-slate-700 border border-amber-200/15'
                                                     }`}
                                                 >
                                                     <Sparkles size={13} className="text-purple-300" />
@@ -2479,8 +2479,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 onClick={() => setSelectedTrialTier(stage.tier)}
                                                 className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden ${
                                                     isSel
-                                                        ? 'bg-slate-900 border-rose-500/80 shadow-lg shadow-rose-950/40'
-                                                        : 'bg-slate-900/50 border-slate-800/80 hover:border-slate-700'
+                                                        ? 'bg-[#0c1324] border-rose-500/80 shadow-lg shadow-rose-950/40'
+                                                        : 'bg-[#0c1324]/50 border-white/10 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between gap-1 mb-1">
@@ -2492,7 +2492,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             <Lock size={10} /> 잠재력 필요
                                                         </span>
                                                     ) : !facUnlocked ? (
-                                                        <span className="flex items-center gap-0.5 text-[10px] text-slate-500 bg-slate-800 px-1.5 py-0.2 rounded">
+                                                        <span className="flex items-center gap-0.5 text-[10px] text-slate-500 bg-[#16203a] px-1.5 py-0.2 rounded">
                                                             <Lock size={10} /> Lv.{stage.minLabLevel}
                                                         </span>
                                                     ) : cleared ? (
@@ -2516,7 +2516,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
                                 {/* Selected Trial Stage Arena Card */}
                                 {!isPotentialUnlocked ? (
-                                    <div className="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-8 sm:p-10 text-center space-y-4">
+                                    <div className="bg-[#0c1324]/90 border border-amber-500/30 rounded-3xl p-8 sm:p-10 text-center space-y-4">
                                         <div className="w-14 h-14 rounded-2xl bg-amber-950/50 border border-amber-700/60 flex items-center justify-center text-amber-400 mx-auto">
                                             <Lock size={28} />
                                         </div>
@@ -2549,8 +2549,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
                                     </div>
                                 ) : !isFacilityUnlocked ? (
-                                    <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-10 text-center space-y-3">
-                                        <div className="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 mx-auto">
+                                    <div className="bg-[#0c1324]/90 border border-white/10 rounded-3xl p-10 text-center space-y-3">
+                                        <div className="w-14 h-14 rounded-2xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-500 mx-auto">
                                             <Lock size={28} />
                                         </div>
                                         <div className="space-y-1">
@@ -2564,9 +2564,9 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="bg-gradient-to-b from-slate-900 via-rose-950/20 to-slate-950 border border-rose-900/40 rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden shadow-2xl">
+                                    <div className="bg-gradient-to-b from-[#0c1324] via-rose-950/20 to-[#070b16] border border-rose-900/40 rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden shadow-2xl">
                                         <div className="flex flex-col md:flex-row items-center gap-6">
-                                            <div className="w-32 h-32 rounded-3xl overflow-hidden border-2 border-rose-500/50 shadow-lg shadow-rose-950/50 bg-slate-950 flex-shrink-0 relative group">
+                                            <div className="w-32 h-32 rounded-3xl overflow-hidden border-2 border-rose-500/50 shadow-lg shadow-rose-950/50 bg-[#070b16] flex-shrink-0 relative group">
                                                 <img
                                                     src={trialEnemy.visualUrl || currentTrialMessenger.visualUrl}
                                                     alt={trialEnemy.name}
@@ -2624,7 +2624,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         {/* Boss Skills & Attributes */}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                                             {(trialEnemy.skills || currentTrialMessenger.skills).slice(0, 2).map((skill, idx) => (
-                                                <div key={skill.id || idx} className="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800">
+                                                <div key={skill.id || idx} className="bg-[#0c1324]/80 p-3.5 rounded-2xl border border-white/10">
                                                     <div className="font-bold text-amber-400 flex items-center gap-1.5 mb-1">
                                                         {idx === 0 ? <Sword size={14} /> : <Flame size={14} className="text-rose-400" />}
                                                         {skill.name}
@@ -2637,7 +2637,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
 
                                         {/* Action Banner */}
-                                        <div className="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                        <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                                             <div className="text-xs text-slate-300">
                                                 <div className="font-bold text-white flex items-center gap-1.5">
                                                     <Crosshair size={14} className="text-rose-400" />

@@ -1928,7 +1928,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     ]);
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
@@ -1949,7 +1949,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Sparkles size={15} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -1991,7 +1991,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -2003,7 +2003,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowDistrictEventDrawer(v => !v)}
-                        className="px-2.5 py-1 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-purple-500/50 text-purple-200 text-[11px] font-black shadow-lg"
+                        className="px-2.5 py-1 rounded-xl bg-[#070b16]/90 hover:bg-[#0c1324] border border-purple-500/50 text-purple-200 text-[11px] font-black shadow-lg"
                     >
                         💬 구역 소식 ({districtEvents.length})
                     </button>
@@ -2011,23 +2011,23 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             )}
 
             {showDistrictEventDrawer && districtEvents.length > 0 && (
-                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <span className="text-xs font-black text-purple-300">💬 최근 구역 · 소문 소식</span>
                         <button
                             type="button"
                             onClick={() => setShowDistrictEventDrawer(false)}
-                            className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300"
+                            className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[10px] font-bold text-slate-300"
                         >
                             닫기
                         </button>
                     </div>
                     <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
                         {districtEvents.map(ev => (
-                            <div key={ev.id} className="p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-0.5">
+                            <div key={ev.id} className="p-2 rounded-xl bg-[#0c1324]/80 border border-white/10 text-[11px] space-y-0.5">
                                 <div className="flex items-center gap-1.5 font-bold text-white">
                                     <span>{ev.emoji}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] text-purple-300">{ev.badge}</span>
+                                    <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-[9px] text-purple-300">{ev.badge}</span>
                                     <span className="truncate">{ev.title}</span>
                                 </div>
                                 <p className="text-[10px] text-slate-300 leading-snug">{ev.description}</p>
@@ -2053,7 +2053,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             {/* NPC Dialogue Card */}
             {selectedNpc && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-indigo-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-indigo-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                             {(() => {
@@ -2061,10 +2061,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 const cp = character.companions?.find(c => c.name === selectedNpc.name);
                                 const vUrl = (selectedNpc as any).visualUrl || sn?.visualUrl || cp?.visualUrl;
                                 return vUrl ? (
-                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-indigo-400/60 bg-slate-900 shrink-0" />
+                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-indigo-400/60 bg-[#0c1324] shrink-0" />
                                 ) : selectedNpc.spriteUrl ? (
                                     <div
-                                        className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-slate-900 shrink-0"
+                                        className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-[#0c1324] shrink-0"
                                         style={{ backgroundImage: `url(${getSpriteCssUrl(selectedNpc.spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                     />
                                 ) : null;
@@ -2077,7 +2077,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                         {selectedNpc.role}
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-200 mt-2 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 leading-relaxed">
+                                <p className="text-xs text-slate-200 mt-2 bg-[#0c1324] px-3 py-2 rounded-lg border border-white/10 leading-relaxed">
                                     "{selectedNpc.dialogue}"
                                 </p>
                             </div>
@@ -2099,7 +2099,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedNpc(null)}
-                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold ml-auto"
+                            className="px-4 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold ml-auto"
                         >
                             닫기
                         </button>
@@ -2109,7 +2109,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             {/* Memorial Gravestone Card */}
             {selectedGrave && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-sky-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-sky-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-2">
                         <div>
                             <div className="text-sm font-black text-white flex items-center gap-1.5">
@@ -2119,7 +2119,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                     {selectedGrave.subtitle}
                                 </span>
                             </div>
-                            <p className="text-xs text-slate-200 mt-2 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 leading-relaxed">
+                            <p className="text-xs text-slate-200 mt-2 bg-[#0c1324] px-3 py-2 rounded-lg border border-white/10 leading-relaxed">
                                 "{selectedGrave.epitaph}"
                             </p>
                         </div>
@@ -2141,7 +2141,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedGrave(null)}
-                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                            className="px-4 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                         >
                             닫기
                         </button>

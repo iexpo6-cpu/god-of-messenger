@@ -39,12 +39,12 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
             const remainingUsage = Math.max(0, dailyLimit - currentUsage);
 
             const TrainingAmountSelector = () => (
-                <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex items-center justify-between mb-4">
+                <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex items-center justify-between mb-4">
                     <span className="text-xs font-bold text-slate-300">훈련 횟수 설정 (남은 횟수: {remainingUsage})</span>
                     <div className="flex items-center gap-2">
                         <button 
                             onClick={() => setTrainingAmount(Math.max(1, trainingAmount - 1))}
-                            className="w-8 h-8 bg-slate-800 rounded border border-slate-700 flex items-center justify-center text-white hover:bg-slate-700"
+                            className="w-8 h-8 bg-[#16203a] rounded border border-amber-200/15 flex items-center justify-center text-white hover:bg-slate-700"
                         >-</button>
                         <input 
                             type="number" 
@@ -53,11 +53,11 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                 const val = parseInt(e.target.value) || 1;
                                 setTrainingAmount(Math.min(remainingUsage, Math.max(1, val)));
                             }}
-                            className="w-16 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white py-1"
+                            className="w-16 bg-[#070b16] border border-amber-200/15 rounded text-center text-xs text-white py-1"
                         />
                         <button 
                             onClick={() => setTrainingAmount(Math.min(remainingUsage, trainingAmount + 1))}
-                            className="w-8 h-8 bg-slate-800 rounded border border-slate-700 flex items-center justify-center text-white hover:bg-slate-700"
+                            className="w-8 h-8 bg-[#16203a] rounded border border-amber-200/15 flex items-center justify-center text-white hover:bg-slate-700"
                         >+</button>
                     </div>
                 </div>
@@ -66,7 +66,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
             return (
                 <div className="flex flex-col h-full">
                     {renderHeader()}
-                    <div className="text-xs text-slate-500 mb-4 bg-slate-900 p-2 rounded flex justify-between">
+                    <div className="text-xs text-slate-500 mb-4 bg-[#0c1324] p-2 rounded flex justify-between">
                         <span>일일 훈련 가능 횟수: {remainingUsage} / {dailyLimit}회</span>
                     </div>
                     {!trainingTargetId ? (
@@ -86,7 +86,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                         return true;
                                     });
                                     return uniqueTargets.map(t => (
-                                        <button key={t.id} onClick={() => setTrainingTargetId(t.id)} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-bold border transition-all ${trainingTargetId === t.id ? 'bg-amber-900/50 border-amber-500 text-white' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}>{t.name}</button>
+                                        <button key={t.id} onClick={() => setTrainingTargetId(t.id)} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-bold border transition-all ${trainingTargetId === t.id ? 'bg-amber-900/50 border-amber-500 text-white' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}>{t.name}</button>
                                     ));
                                 })()}
                             </div>
@@ -102,13 +102,13 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                             </div>
                             {trainingSubTab === 'menu' && (
                                 <div className="flex-1 flex flex-col justify-center gap-4">
-                                    <button onClick={() => setTrainingSubTab('exp')} className="p-6 bg-slate-900 border border-slate-700 hover:border-indigo-500 rounded-xl flex flex-col items-center transition-all"><ArrowUpCircle size={32} className="text-indigo-400 mb-2"/><span className="text-lg font-bold">경험치 훈련</span></button>
-                                    <button onClick={() => setTrainingSubTab('stat')} className="p-6 bg-slate-900 border border-slate-700 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"><Activity size={32} className="text-amber-400 mb-2"/><span className="text-lg font-bold">스탯 훈련</span></button>
-                                    <button onClick={() => setTrainingSubTab('mastery')} className="p-6 bg-slate-900 border border-slate-700 hover:border-red-500 rounded-xl flex flex-col items-center transition-all"><Sword size={32} className="text-red-400 mb-2"/><span className="text-lg font-bold">무기 숙련도 훈련</span></button>
+                                    <button onClick={() => setTrainingSubTab('exp')} className="p-6 bg-[#0c1324] border border-amber-200/15 hover:border-indigo-500 rounded-xl flex flex-col items-center transition-all"><ArrowUpCircle size={32} className="text-indigo-400 mb-2"/><span className="text-lg font-bold">경험치 훈련</span></button>
+                                    <button onClick={() => setTrainingSubTab('stat')} className="p-6 bg-[#0c1324] border border-amber-200/15 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"><Activity size={32} className="text-amber-400 mb-2"/><span className="text-lg font-bold">스탯 훈련</span></button>
+                                    <button onClick={() => setTrainingSubTab('mastery')} className="p-6 bg-[#0c1324] border border-amber-200/15 hover:border-red-500 rounded-xl flex flex-col items-center transition-all"><Sword size={32} className="text-red-400 mb-2"/><span className="text-lg font-bold">무기 숙련도 훈련</span></button>
                                 </div>
                             )}
                             {trainingSubTab === 'exp' && (
-                                <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                                <div className="flex-1 flex flex-col items-center justify-center p-4 bg-[#070b16] rounded-xl border border-white/10 text-center">
                                     <ArrowUpCircle size={48} className="text-indigo-500 mb-4" />
                                     <h4 className="text-lg font-bold mb-2">개인 경험치 훈련</h4>
                                     <p className="text-xs text-slate-400 mb-6">선택한 거주민({(() => {
@@ -121,7 +121,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                     <button 
                                         onClick={() => onFacilitySpecificAction('training', '경험치 훈련', trainingTargetId, trainingAmount)} 
                                         disabled={remainingUsage <= 0}
-                                        className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-indigo-700 hover:bg-indigo-600 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                        className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-indigo-700 hover:bg-indigo-600 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                     >
                                         훈련 시작 ({trainingAmount}회)
                                     </button>
@@ -138,7 +138,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                                     <button 
                                                         key={s} 
                                                         onClick={() => onStatTraining(s, trainingTargetId, trainingAmount)} 
-                                                        className="bg-slate-950 p-4 border border-slate-800 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"
+                                                        className="bg-[#070b16] p-4 border border-white/10 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"
                                                     >
                                                         <Activity size={20} className="mb-1 text-amber-500"/>
                                                         <span className="text-xs font-bold uppercase">{s} +{trainingAmount}</span>
@@ -146,14 +146,14 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                                 ))}
                                                 <button 
                                                     onClick={() => onStatTraining('maxHp', trainingTargetId, trainingAmount)} 
-                                                    className="bg-slate-950 p-4 border border-slate-800 hover:border-green-500 rounded-xl flex flex-col items-center transition-all"
+                                                    className="bg-[#070b16] p-4 border border-white/10 hover:border-green-500 rounded-xl flex flex-col items-center transition-all"
                                                 >
                                                     <Heart size={20} className="mb-1 text-green-500"/>
                                                     <span className="text-xs font-bold uppercase">HP +{trainingAmount * 10}</span>
                                                 </button>
                                                 <button 
                                                     onClick={() => onStatTraining('maxMp', trainingTargetId, trainingAmount)} 
-                                                    className="bg-slate-950 p-4 border border-slate-800 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all"
+                                                    className="bg-[#070b16] p-4 border border-white/10 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all"
                                                 >
                                                     <Zap size={20} className="mb-1 text-blue-500"/>
                                                     <span className="text-xs font-bold uppercase">MP +{trainingAmount * 10}</span>
@@ -162,18 +162,18 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                         </div>
                                     )}
                                     {trainingSubTab === 'mastery' && (
-                                        <div className="bg-slate-950 p-6 rounded-xl border border-slate-800 text-center flex flex-col items-center h-full">
+                                        <div className="bg-[#070b16] p-6 rounded-xl border border-white/10 text-center flex flex-col items-center h-full">
                                             <Sword size={48} className="text-red-500 mb-4" />
                                             <div className="w-full max-w-xs mb-4">
                                                 <TrainingAmountSelector />
                                             </div>
-                                            <select className="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-6" value={selectedWeaponType} onChange={(e) => setSelectedWeaponType(e.target.value as WeaponType)}>
+                                            <select className="w-full max-w-xs bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-white mb-6" value={selectedWeaponType} onChange={(e) => setSelectedWeaponType(e.target.value as WeaponType)}>
                                                 <option value="Sword">검</option><option value="Spear">창</option><option value="Blunt">둔기</option><option value="Axe">도끼</option><option value="Bow">활</option><option value="Staff">지팡이</option>
                                             </select>
                                             <button 
                                                 onClick={() => onWeaponTraining(selectedWeaponType, trainingTargetId, trainingAmount)} 
                                                 disabled={remainingUsage <= 0}
-                                                className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-red-800 hover:bg-red-700 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                                className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-red-800 hover:bg-red-700 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                             >
                                                 훈련 개시 ({trainingAmount}회)
                                             </button>
@@ -184,7 +184,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                         </div>
                     )}
                     {trainingSubTab === 'exp' && (
-                        <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                        <div className="flex-1 flex flex-col items-center justify-center p-4 bg-[#070b16] rounded-xl border border-white/10 text-center">
                             <ArrowUpCircle size={48} className="text-indigo-500 mb-4" />
                             <h4 className="text-lg font-bold mb-2">전체 경험치 훈련</h4>
                             <p className="text-xs text-slate-400 mb-6">모든 기지 거주민({totalHeadcount}명)이 동시에 훈련합니다. (식량 {totalHeadcount * trainingAmount} 소모)</p>
@@ -194,7 +194,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                             <button 
                                 onClick={() => onFacilitySpecificAction('training', '경험치 훈련', undefined, trainingAmount)} 
                                 disabled={remainingUsage <= 0}
-                                className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-indigo-700 hover:bg-indigo-600 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-indigo-700 hover:bg-indigo-600 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                             >
                                 훈련 시작 ({trainingAmount}회)
                             </button>
@@ -204,7 +204,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                         <div className="flex-1 flex flex-col overflow-hidden">
                             <div className="flex flex-col gap-2 mb-4 shrink-0">
                                 {[{id:'player', name:character.name}, ...character.companions, ...(character.inactiveCompanions||[])].map(t => (
-                                    <button key={t.id} onClick={() => setTrainingTargetId(t.id)} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-bold border transition-all ${trainingTargetId === t.id ? 'bg-amber-900/50 border-amber-500 text-white' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}>{t.name}</button>
+                                    <button key={t.id} onClick={() => setTrainingTargetId(t.id)} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-bold border transition-all ${trainingTargetId === t.id ? 'bg-amber-900/50 border-amber-500 text-white' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}>{t.name}</button>
                                 ))}
                             </div>
                             {trainingSubTab === 'stat' && (
@@ -216,7 +216,7 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                             <button 
                                                 key={s} 
                                                 onClick={() => onStatTraining(s, trainingTargetId, trainingAmount)} 
-                                                className="bg-slate-950 p-4 border border-slate-800 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"
+                                                className="bg-[#070b16] p-4 border border-white/10 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all"
                                             >
                                                 <Activity size={20} className="mb-1 text-amber-500"/>
                                                 <span className="text-xs font-bold uppercase">{s} +{trainingAmount}</span>
@@ -224,14 +224,14 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                         ))}
                                         <button 
                                             onClick={() => onStatTraining('maxHp', trainingTargetId, trainingAmount)} 
-                                            className="bg-slate-950 p-4 border border-slate-800 hover:border-green-500 rounded-xl flex flex-col items-center transition-all"
+                                            className="bg-[#070b16] p-4 border border-white/10 hover:border-green-500 rounded-xl flex flex-col items-center transition-all"
                                         >
                                             <Heart size={20} className="mb-1 text-green-500"/>
                                             <span className="text-xs font-bold uppercase">HP +{trainingAmount * 10}</span>
                                         </button>
                                         <button 
                                             onClick={() => onStatTraining('maxMp', trainingTargetId, trainingAmount)} 
-                                            className="bg-slate-950 p-4 border border-slate-800 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all"
+                                            className="bg-[#070b16] p-4 border border-white/10 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all"
                                         >
                                             <Zap size={20} className="mb-1 text-blue-500"/>
                                             <span className="text-xs font-bold uppercase">MP +{trainingAmount * 10}</span>
@@ -240,18 +240,18 @@ export function renderTrainingPanel(ctx: RenderTrainingPanelContext) {
                                 </div>
                             )}
                             {trainingSubTab === 'mastery' && (
-                                <div className="bg-slate-950 p-6 rounded-xl border border-slate-800 text-center flex flex-col items-center h-full">
+                                <div className="bg-[#070b16] p-6 rounded-xl border border-white/10 text-center flex flex-col items-center h-full">
                                     <Sword size={48} className="text-red-500 mb-4" />
                                     <div className="w-full max-w-xs mb-4">
                                         <TrainingAmountSelector />
                                     </div>
-                                    <select className="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-6" value={selectedWeaponType} onChange={(e) => setSelectedWeaponType(e.target.value as WeaponType)}>
+                                    <select className="w-full max-w-xs bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-white mb-6" value={selectedWeaponType} onChange={(e) => setSelectedWeaponType(e.target.value as WeaponType)}>
                                         <option value="Sword">검</option><option value="Spear">창</option><option value="Blunt">둔기</option><option value="Axe">도끼</option><option value="Bow">활</option><option value="Staff">지팡이</option>
                                     </select>
                                     <button 
                                         onClick={() => onWeaponTraining(selectedWeaponType, trainingTargetId, trainingAmount)} 
                                         disabled={remainingUsage <= 0}
-                                        className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-red-800 hover:bg-red-700 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                                        className={`px-8 py-3 font-bold rounded-lg transition-all ${remainingUsage > 0 ? 'bg-red-800 hover:bg-red-700 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                     >
                                         훈련 개시 ({trainingAmount}회)
                                     </button>

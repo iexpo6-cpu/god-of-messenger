@@ -698,7 +698,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
     const displayName = runtime?.displayName || getTiledMapEntry(current.mapId)?.name || current.mapId;
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
@@ -714,7 +714,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             {/* 상단 HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-sky-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-sky-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                         <MapPinned size={15} className="text-sky-400 shrink-0" />
                         <div className="leading-tight">
                             <div className="text-xs sm:text-sm font-black text-sky-100">
@@ -740,7 +740,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-sky-400/70 text-sky-100 text-xs font-black shadow-2xl"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-sky-400/70 text-sky-100 text-xs font-black shadow-2xl"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -753,7 +753,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                     className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl cursor-pointer"
                     onClick={advanceDialog}
                 >
-                    <div className="bg-slate-950/95 border-2 border-sky-300/60 rounded-2xl px-5 py-4 shadow-2xl">
+                    <div className="bg-[#070b16]/95 border-2 border-sky-300/60 rounded-2xl px-5 py-4 shadow-2xl">
                         {dialog.speaker && (
                             <div className="text-xs font-black text-sky-300 mb-1.5">{dialog.speaker}</div>
                         )}
@@ -792,13 +792,13 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             )}
             {loadError && (
                 <div className="absolute inset-0 z-[60] flex items-center justify-center p-6">
-                    <div className="max-w-md bg-slate-950 border border-rose-500/60 rounded-2xl p-5 text-sm text-rose-100 space-y-3 shadow-2xl">
+                    <div className="max-w-md bg-[#070b16] border border-rose-500/60 rounded-2xl p-5 text-sm text-rose-100 space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="font-black text-rose-300">맵을 불러오지 못했습니다</div>
                         <p className="text-xs leading-relaxed whitespace-pre-line">{loadError}</p>
                         <button
                             type="button"
                             onClick={onReturn}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold"
+                            className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-xs font-bold"
                         >
                             돌아가기
                         </button>

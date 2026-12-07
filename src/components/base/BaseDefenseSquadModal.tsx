@@ -154,11 +154,11 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
     }, [allCompanions, searchQuery]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
-            <div className="relative w-full max-w-4xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-indigo-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#070b16]/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+            <div className="relative w-full max-w-4xl bg-gradient-to-b from-[#0c1324] via-[#070b16] to-[#0c1324] border border-indigo-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95">
                 
                 {/* Modal Header */}
-                <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-slate-900/90 border-b border-indigo-500/30">
+                <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-indigo-500/30">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 rounded-xl bg-indigo-950/80 border border-indigo-500/50 text-indigo-400 shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
                             <Shield size={22} className="animate-pulse" />
@@ -175,16 +175,16 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700"
+                        className="p-2 rounded-lg bg-[#16203a]/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-amber-200/15"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* Top Summary Banner */}
-                <div className="p-3 sm:p-5 bg-gradient-to-r from-indigo-950/60 via-slate-900 to-indigo-950/60 border-b border-indigo-500/20">
+                <div className="p-3 sm:p-5 bg-gradient-to-r from-indigo-950/60 via-[#0c1324] to-indigo-950/60 border-b border-indigo-500/20">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-                        <div className="bg-slate-950/70 border border-indigo-500/30 p-2.5 sm:p-3 rounded-xl">
+                        <div className="bg-[#070b16]/70 border border-indigo-500/30 p-2.5 sm:p-3 rounded-xl">
                             <span className="text-[10px] sm:text-xs text-slate-400 flex items-center gap-1 font-medium">
                                 <Shield size={12} className="text-indigo-400" /> 최종 기지 방어력
                             </span>
@@ -193,7 +193,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             </div>
                         </div>
 
-                        <div className="bg-slate-950/70 border border-emerald-500/30 p-2.5 sm:p-3 rounded-xl">
+                        <div className="bg-[#070b16]/70 border border-emerald-500/30 p-2.5 sm:p-3 rounded-xl">
                             <span className="text-[10px] sm:text-xs text-slate-400 flex items-center gap-1 font-medium">
                                 <Sword size={12} className="text-emerald-400" /> 분대 전투력 기여
                             </span>
@@ -202,7 +202,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             </div>
                         </div>
 
-                        <div className="bg-slate-950/70 border border-cyan-500/30 p-2.5 sm:p-3 rounded-xl">
+                        <div className="bg-[#070b16]/70 border border-cyan-500/30 p-2.5 sm:p-3 rounded-xl">
                             <span className="text-[10px] sm:text-xs text-slate-400 flex items-center gap-1 font-medium">
                                 <Zap size={12} className="text-cyan-400" /> 분대 총 전투력
                             </span>
@@ -211,7 +211,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             </div>
                         </div>
 
-                        <div className="bg-slate-950/70 border border-amber-500/30 p-2.5 sm:p-3 rounded-xl">
+                        <div className="bg-[#070b16]/70 border border-amber-500/30 p-2.5 sm:p-3 rounded-xl">
                             <span className="text-[10px] sm:text-xs text-slate-400 flex items-center gap-1 font-medium">
                                 <Users size={12} className="text-amber-400" /> 배치된 수호 동료
                             </span>
@@ -222,7 +222,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                     </div>
 
                     {/* Controls Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/10 text-xs">
                         <div className="flex items-center gap-2 text-slate-400 text-[11px] sm:text-xs">
                             <Info size={13} className="text-indigo-400 shrink-0" />
                             <span>방어 분대의 총 전투력이 기지 방어력에 합산됩니다. (파견 중인 동료는 자동 제외됩니다)</span>
@@ -237,7 +237,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             </button>
                             <button
                                 onClick={handleClearAll}
-                                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-600/50 flex items-center gap-1.5 transition-all active:scale-95 font-medium"
+                                className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-amber-200/15 hover:border-rose-600/50 flex items-center gap-1.5 transition-all active:scale-95 font-medium"
                             >
                                 <Trash2 size={13} />
                                 <span>전체 초기화</span>
@@ -256,10 +256,10 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             const assignedComps = allCompanions.filter(c => squad.memberIds.includes(c.id));
 
                             const colorThemes = [
-                                { border: 'border-amber-500/50', bg: 'from-amber-950/40 to-slate-900/90', text: 'text-amber-400', badge: 'bg-amber-950 border-amber-600 text-amber-300' },
-                                { border: 'border-cyan-500/50', bg: 'from-cyan-950/40 to-slate-900/90', text: 'text-cyan-400', badge: 'bg-cyan-950 border-cyan-600 text-cyan-300' },
-                                { border: 'border-rose-500/50', bg: 'from-rose-950/40 to-slate-900/90', text: 'text-rose-400', badge: 'bg-rose-950 border-rose-600 text-rose-300' },
-                                { border: 'border-purple-500/50', bg: 'from-purple-950/40 to-slate-900/90', text: 'text-purple-400', badge: 'bg-purple-950 border-purple-600 text-purple-300' }
+                                { border: 'border-amber-500/50', bg: 'from-amber-950/40 to-[#0c1324]/90', text: 'text-amber-400', badge: 'bg-amber-950 border-amber-600 text-amber-300' },
+                                { border: 'border-cyan-500/50', bg: 'from-cyan-950/40 to-[#0c1324]/90', text: 'text-cyan-400', badge: 'bg-cyan-950 border-cyan-600 text-cyan-300' },
+                                { border: 'border-rose-500/50', bg: 'from-rose-950/40 to-[#0c1324]/90', text: 'text-rose-400', badge: 'bg-rose-950 border-rose-600 text-rose-300' },
+                                { border: 'border-purple-500/50', bg: 'from-purple-950/40 to-[#0c1324]/90', text: 'text-purple-400', badge: 'bg-purple-950 border-purple-600 text-purple-300' }
                             ];
                             const theme = colorThemes[idx % colorThemes.length];
 
@@ -271,7 +271,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                     }`}
                                 >
                                     {/* Squad Card Header */}
-                                    <div className="flex items-start justify-between border-b border-slate-800/80 pb-2.5">
+                                    <div className="flex items-start justify-between border-b border-white/10 pb-2.5">
                                         <div>
                                             <div className="flex items-center gap-2">
                                                 <span className={`font-bold text-sm sm:text-base ${theme.text}`}>
@@ -296,7 +296,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                     </div>
 
                                     {/* Squad Stats Bar */}
-                                    <div className="grid grid-cols-2 gap-2 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/60 text-xs font-mono">
+                                    <div className="grid grid-cols-2 gap-2 bg-[#070b16]/60 p-2.5 rounded-lg border border-white/10 text-xs font-mono">
                                         <div>
                                             <span className="text-[10px] text-slate-400 block font-sans">분대 총 전투력</span>
                                             <span className="font-bold text-cyan-300 text-sm">{sqStats.totalCP.toLocaleString()} CP</span>
@@ -333,9 +333,9 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                                         className={`p-2 rounded-lg border flex flex-col items-center justify-center text-center transition-all cursor-pointer min-h-[76px] relative group ${
                                                             comp
                                                                 ? isRestricted
-                                                                    ? 'bg-slate-950/60 border-rose-900/50 hover:border-rose-700/80'
-                                                                    : 'bg-slate-900/90 border-indigo-500/40 hover:border-indigo-400 hover:bg-slate-800/90'
-                                                                : 'bg-slate-950/40 border-slate-800/80 border-dashed hover:border-slate-600 text-slate-500'
+                                                                    ? 'bg-[#070b16]/60 border-rose-900/50 hover:border-rose-700/80'
+                                                                    : 'bg-[#0c1324]/90 border-indigo-500/40 hover:border-indigo-400 hover:bg-[#16203a]/90'
+                                                                : 'bg-[#070b16]/40 border-white/10 border-dashed hover:border-amber-200/25 text-slate-500'
                                                         }`}
                                                     >
                                                         {comp ? (
@@ -379,14 +379,14 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                 </div>
 
                 {/* Modal Footer */}
-                <div className="px-4 sm:px-6 py-3 bg-slate-900/90 border-t border-indigo-500/30 flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-3 bg-[#0c1324]/90 border-t border-indigo-500/30 flex items-center justify-between">
                     <div className="text-xs text-slate-400 flex items-center gap-1.5">
                         <Award size={14} className="text-amber-400" />
                         <span>기지 방어력은 습격 이벤트 발생 시 피해 완화율을 높여줍니다.</span>
                     </div>
                     <button
                         onClick={onClose}
-                        className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all border border-slate-600"
+                        className="px-5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white text-xs font-bold transition-all border border-amber-200/25"
                     >
                         닫기
                     </button>
@@ -396,11 +396,11 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
 
             {/* Sub-Modal: Companion Selection Drawer */}
             {isAssigningModalOpen && (
-                <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-2 sm:p-4">
-                    <div className="relative w-full max-w-xl bg-slate-900 border border-indigo-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95">
+                <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 sm:p-4">
+                    <div className="relative w-full max-w-xl bg-[#0c1324] border border-indigo-500/50 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95">
                         
                         {/* Drawer Header */}
-                        <div className="p-4 bg-slate-950 border-b border-indigo-500/30 flex items-center justify-between">
+                        <div className="p-4 bg-[#070b16] border-b border-indigo-500/30 flex items-center justify-between">
                             <div>
                                 <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                     <span>{currentSquad.name} 동료 배치</span>
@@ -410,14 +410,14 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                             </div>
                             <button
                                 onClick={() => setIsAssigningModalOpen(false)}
-                                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                                className="p-1.5 rounded-lg bg-[#16203a] text-slate-400 hover:text-white"
                             >
                                 <X size={16} />
                             </button>
                         </div>
 
                         {/* Search & Leader Selector Bar */}
-                        <div className="p-3 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5 items-center justify-between">
+                        <div className="p-3 bg-[#0c1324]/90 border-b border-white/10 flex flex-col sm:flex-row gap-2.5 items-center justify-between">
                             <div className="relative w-full sm:w-1/2">
                                 <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
                                 <input
@@ -425,7 +425,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                     placeholder="동료 이름/직업 검색..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                                    className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                                 />
                             </div>
 
@@ -438,7 +438,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                     <select
                                         value={selectedLeaderId || ''}
                                         onChange={(e) => setSelectedLeaderId(e.target.value || null)}
-                                        className="bg-slate-950 border border-amber-500/50 rounded-lg px-2 py-1 text-xs text-amber-300 font-bold focus:outline-none"
+                                        className="bg-[#070b16] border border-amber-500/50 rounded-lg px-2 py-1 text-xs text-amber-300 font-bold focus:outline-none"
                                     >
                                         {selectedMemberIds.map(id => {
                                             const comp = allCompanions.find(c => c.id === id);
@@ -474,10 +474,10 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                                 onClick={() => handleToggleMember(comp)}
                                                 className={`p-3 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
                                                     isRestricted
-                                                        ? 'bg-slate-950/40 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                                                        ? 'bg-[#070b16]/40 border-white/10 text-slate-500 opacity-60 cursor-not-allowed'
                                                         : isSelected
                                                             ? 'bg-indigo-950/70 border-indigo-400 text-white shadow-[0_0_12px_rgba(99,102,241,0.2)]'
-                                                            : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-indigo-500/50 hover:bg-slate-900'
+                                                            : 'bg-[#070b16]/60 border-white/10 text-slate-300 hover:border-indigo-500/50 hover:bg-[#0c1324]'
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-3">
@@ -485,8 +485,8 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                                         isSelected
                                                             ? 'bg-indigo-600 border-indigo-400 text-white'
                                                             : isRestricted
-                                                                ? 'border-slate-800 bg-slate-950 text-slate-600'
-                                                                : 'border-slate-700 bg-slate-900'
+                                                                ? 'border-white/10 bg-[#070b16] text-slate-600'
+                                                                : 'border-amber-200/15 bg-[#0c1324]'
                                                     }`}>
                                                         {isSelected && <Check size={12} />}
                                                     </div>
@@ -500,7 +500,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                                                         ? 'bg-rose-950 text-rose-300 border-rose-700'
                                                                         : restriction.type === 'facility'
                                                                             ? 'bg-amber-950 text-amber-300 border-amber-700'
-                                                                            : 'bg-slate-800 text-slate-300 border-slate-600'
+                                                                            : 'bg-[#16203a] text-slate-300 border-amber-200/25'
                                                                 }`}>
                                                                     {restriction.reason || '배치 불가'}
                                                                 </span>
@@ -511,7 +511,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                                                                 </span>
                                                             )}
                                                             {assignedOtherSquad && assignedOtherSquad !== currentSquad.name && !isRestricted && (
-                                                                <span className="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-1.5 py-0.2 rounded">
+                                                                <span className="text-[10px] bg-[#16203a] text-slate-400 border border-amber-200/15 px-1.5 py-0.2 rounded">
                                                                     {assignedOtherSquad} 배치중
                                                                 </span>
                                                             )}
@@ -533,14 +533,14 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
                         </div>
 
                         {/* Drawer Footer */}
-                        <div className="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+                        <div className="p-3 bg-[#070b16] border-t border-white/10 flex items-center justify-between">
                             <span className="text-xs text-slate-400">
                                 선택된 동료: <strong className="text-white">{selectedMemberIds.length}</strong> / 4명
                             </span>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setIsAssigningModalOpen(false)}
-                                    className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                                    className="px-4 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                                 >
                                     취소
                                 </button>

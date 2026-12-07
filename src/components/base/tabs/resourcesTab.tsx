@@ -71,7 +71,7 @@ export function renderResourcesTab(ctx: RenderResourcesTabContext) {
   return (
                         <div className="space-y-6 animate-in fade-in">
                              {/* Trade Exchange Notice & Quick Action Banner */}
-                             <div className="bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/20 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                             <div className="bg-gradient-to-r from-amber-950/40 via-[#0c1324] to-amber-950/20 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                                  <div className="flex items-center gap-3">
                                      <div className="p-2.5 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400 shrink-0">
                                          <Store size={22} />
@@ -113,28 +113,28 @@ export function renderResourcesTab(ctx: RenderResourcesTabContext) {
                              </div>
 
                              {/* Resource Sub-tabs */}
-                             <div className="flex flex-wrap gap-2 p-1 bg-slate-950/50 rounded-xl border border-slate-800">
+                             <div className="flex flex-wrap gap-2 p-1 bg-[#070b16]/50 rounded-xl border border-white/10">
                                  <button 
                                      onClick={() => setActiveResourceTab('basic')}
-                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'basic' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
+                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'basic' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-[#0c1324]'}`}
                                  >
                                      <Package size={14} /> 기초 자원
                                  </button>
                                  <button 
                                      onClick={() => setActiveResourceTab('crops')}
-                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'crops' ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
+                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'crops' ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-[#0c1324]'}`}
                                  >
                                      <Utensils size={14} /> 수확한 작물
                                  </button>
                                  <button 
                                      onClick={() => setActiveResourceTab('crystals')}
-                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'crystals' ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
+                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'crystals' ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-[#0c1324]'}`}
                                  >
                                      <Gem size={14} /> 결정 & 보석
                                  </button>
                                  <button 
                                      onClick={() => setActiveResourceTab('shards')}
-                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'shards' ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
+                                     className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${activeResourceTab === 'shards' ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/20' : 'text-slate-500 hover:text-slate-300 hover:bg-[#0c1324]'}`}
                                  >
                                      <Layers size={14} /> 신력 조각
                                  </button>

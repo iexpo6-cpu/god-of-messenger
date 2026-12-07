@@ -48,7 +48,7 @@ export const HealthBar = ({
             onMouseLeave={() => setShowTooltip(false)}
             title={titleText}
         >
-            <div className={`${compact ? 'h-2.5 md:h-3.5' : 'h-2.5 md:h-4'} w-full bg-slate-950 rounded-full overflow-hidden border border-slate-700/80 relative shadow-inner cursor-pointer`}>
+            <div className={`${compact ? 'h-2.5 md:h-3.5' : 'h-2.5 md:h-4'} w-full bg-[#070b16] rounded-full overflow-hidden border border-amber-200/15 relative shadow-inner cursor-pointer`}>
                 {/* Main Gauge Fill */}
                 <div className={`h-full ${color} transition-all duration-300 ease-out`} style={{ width: `${percent}%` }}></div>
                 
@@ -73,7 +73,7 @@ export const HealthBar = ({
 
             {/* Mobile / Desktop Detailed Tooltip */}
             {showTooltip && (
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 bg-slate-950 border border-slate-700 rounded-md shadow-2xl text-[9px] md:text-[10px] text-slate-200 z-[120] pointer-events-none whitespace-nowrap">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 bg-[#070b16] border border-amber-200/15 rounded-md shadow-2xl text-[9px] md:text-[10px] text-slate-200 z-[120] pointer-events-none whitespace-nowrap">
                     <div className="flex items-center gap-1 font-mono">
                         <span className="font-bold text-amber-300">{label || (color.includes('blue') ? 'MP' : 'HP')}</span>
                         <span>{fullCurrentStr}</span>
@@ -82,7 +82,7 @@ export const HealthBar = ({
                         <span className="text-emerald-400 font-bold text-[8px] md:text-[9px]">({ratioPercent}%)</span>
                     </div>
                     {fullShieldStr && (
-                        <div className="text-cyan-300 font-mono text-[8px] md:text-[9px] flex items-center gap-0.5 mt-0.5 border-t border-slate-800 pt-0.5">
+                        <div className="text-cyan-300 font-mono text-[8px] md:text-[9px] flex items-center gap-0.5 mt-0.5 border-t border-white/10 pt-0.5">
                             <span>🛡️ 마나 쉴드:</span>
                             <span className="font-bold">+{fullShieldStr}</span>
                         </div>

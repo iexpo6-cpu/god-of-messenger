@@ -9,7 +9,7 @@ import { getItemImage, ItemTooltip } from '../../CharacterSheet';
 import React from 'react';
 
 const STORAGE_RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-300 border-slate-700 bg-slate-950/70',
+  [ItemRarity.NORMAL]: 'text-slate-300 border-amber-200/15 bg-[#070b16]/70',
   [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500/50 bg-blue-950/30',
   [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500/50 bg-yellow-950/30',
   [ItemRarity.EPIC]: 'text-purple-400 border-purple-500/50 bg-purple-950/30',
@@ -91,7 +91,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
             return (
                 <div className="flex flex-col h-full">
                     {renderHeader()}
-                    <div className="flex flex-wrap justify-between items-center text-xs text-slate-400 mb-2 gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+                    <div className="flex flex-wrap justify-between items-center text-xs text-slate-400 mb-2 gap-2 bg-[#070b16]/80 px-3 py-2 rounded-xl border border-white/10">
                         <span className="flex items-center gap-1.5">
                             <Package size={14} className="text-amber-400" />
                             <span>내 가방: <strong className="text-amber-300">{character.inventory.length}</strong>/{calculateInventorySize(character.stats)}</span>
@@ -103,7 +103,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                     </div>
 
                     {/* 기지 창고 금고 (골드 보관 및 인출) */}
-                    <div className="bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/40 border border-amber-500/40 rounded-xl p-3 mb-2 shadow-md shrink-0">
+                    <div className="bg-gradient-to-r from-amber-950/40 via-[#0c1324] to-amber-950/40 border border-amber-500/40 rounded-xl p-3 mb-2 shadow-md shrink-0">
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/30 text-amber-400 shrink-0">
@@ -146,7 +146,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden min-h-0">
                         {/* 내 가방 (보관함으로 입고) */}
-                        <div className="bg-slate-900 border border-slate-700/80 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
+                        <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
                             <div className="flex justify-between items-center mb-2.5 shrink-0 gap-2">
                                 <h4 className="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5">
                                     <Package size={15} className="text-amber-400" /> 내 가방
@@ -159,7 +159,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                           className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold transition-colors ${
                                               inventoryFilter === f 
                                                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-sm' 
-                                                : 'bg-slate-950 text-slate-500 border-slate-800 hover:text-slate-300'
+                                                : 'bg-[#070b16] text-slate-500 border-white/10 hover:text-slate-300'
                                           }`}
                                         >
                                             {filterLabels[f]}
@@ -170,11 +170,11 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                  {groupedInventory.map((group, idx) => {
                                      const item = group.item;
-                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-slate-700 bg-slate-950/70';
+                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#070b16]/70';
                                      return (
                                          <div 
                                            key={idx} 
-                                           className="bg-slate-950/80 p-2 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2.5 group hover:border-amber-500/50 hover:bg-slate-900/90 transition-all shadow-sm"
+                                           className="bg-[#070b16]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between gap-2.5 group hover:border-amber-500/50 hover:bg-[#0c1324]/90 transition-all shadow-sm"
                                          >
                                              {/* 아이템 이미지 및 툴팁 */}
                                              <div className="relative group/tooltip shrink-0">
@@ -186,7 +186,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                                        referrerPolicy="no-referrer"
                                                      />
                                                      {group.count > 1 && (
-                                                         <span className="absolute bottom-0.5 right-0.5 bg-slate-950/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-slate-700 leading-none">
+                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#070b16]/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-amber-200/15 leading-none">
                                                              {group.count}
                                                          </span>
                                                      )}
@@ -224,7 +224,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                              {/* 창고에 입고 버튼 */}
                                              <button 
                                                onClick={() => onStorageAction('deposit', group.item, group.indices)} 
-                                               className="px-2.5 py-2 bg-slate-800 hover:bg-amber-600 text-amber-400 hover:text-white rounded-lg text-xs font-bold border border-amber-500/30 hover:border-amber-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
+                                               className="px-2.5 py-2 bg-[#16203a] hover:bg-amber-600 text-amber-400 hover:text-white rounded-lg text-xs font-bold border border-amber-500/30 hover:border-amber-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
                                                title="창고에 입고"
                                              >
                                                   <span className="hidden sm:inline">입고</span>
@@ -243,7 +243,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                         </div>
 
                         {/* 기지 창고 (가방으로 출고) */}
-                        <div className="bg-slate-900 border border-slate-700/80 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
+                        <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
                             <div className="flex justify-between items-center mb-2.5 shrink-0 gap-2">
                                 <h4 className="text-xs sm:text-sm font-bold text-green-300 flex items-center gap-1.5">
                                     <Box size={15} className="text-green-400" /> 기지 창고
@@ -256,7 +256,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                           className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold transition-colors ${
                                               storageFilter === f 
                                                 ? 'bg-green-500/20 text-green-300 border-green-500/60 shadow-sm' 
-                                                : 'bg-slate-950 text-slate-500 border-slate-800 hover:text-slate-300'
+                                                : 'bg-[#070b16] text-slate-500 border-white/10 hover:text-slate-300'
                                           }`}
                                         >
                                             {filterLabels[f]}
@@ -267,16 +267,16 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                  {groupedStorage.map((group, idx) => {
                                      const item = group.item;
-                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-slate-700 bg-slate-950/70';
+                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#070b16]/70';
                                      return (
                                          <div 
                                            key={idx} 
-                                           className="bg-slate-950/80 p-2 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2.5 group hover:border-green-500/50 hover:bg-slate-900/90 transition-all shadow-sm"
+                                           className="bg-[#070b16]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between gap-2.5 group hover:border-green-500/50 hover:bg-[#0c1324]/90 transition-all shadow-sm"
                                          >
                                              {/* 창고에서 출고 버튼 */}
                                              <button 
                                                onClick={() => onStorageAction('withdraw', group.item, group.indices)} 
-                                               className="px-2.5 py-2 bg-slate-800 hover:bg-green-600 text-green-400 hover:text-white rounded-lg text-xs font-bold border border-green-500/30 hover:border-green-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
+                                               className="px-2.5 py-2 bg-[#16203a] hover:bg-green-600 text-green-400 hover:text-white rounded-lg text-xs font-bold border border-green-500/30 hover:border-green-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
                                                title="가방으로 출고"
                                              >
                                                   <ArrowLeft size={13} />
@@ -311,7 +311,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                                        referrerPolicy="no-referrer"
                                                      />
                                                      {group.count > 1 && (
-                                                         <span className="absolute bottom-0.5 right-0.5 bg-slate-950/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-slate-700 leading-none">
+                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#070b16]/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-amber-200/15 leading-none">
                                                              {group.count}
                                                          </span>
                                                      )}

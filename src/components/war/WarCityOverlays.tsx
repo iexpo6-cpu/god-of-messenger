@@ -17,8 +17,8 @@ export const WarClosedGateOverlay: React.FC<{
 }> = ({ nation, city, occupation, isMagyeLeader, raidClaimedToday, onRetreat }) => {
     const barPos = Math.max(0, Math.min(100, ((occupation + 100) / 200) * 100));
     return (
-        <div className="absolute inset-0 z-[60] flex items-center justify-center p-4 bg-gradient-to-b from-red-950/85 via-slate-950/85 to-black/90 backdrop-blur-[2px]">
-            <div className="w-full max-w-md bg-slate-950/95 border-2 border-red-600/70 rounded-3xl p-6 text-center shadow-[0_0_60px_rgba(220,38,38,0.35)] space-y-4">
+        <div className="absolute inset-0 z-[60] flex items-center justify-center p-4 bg-gradient-to-b from-red-950/85 via-[#070b16]/85 to-black/90 backdrop-blur-[2px]">
+            <div className="w-full max-w-md bg-[#070b16]/95 border-2 border-red-600/70 rounded-3xl p-6 text-center shadow-[0_0_60px_rgba(220,38,38,0.35)] space-y-4">
                 <div className="mx-auto w-16 h-16 rounded-2xl bg-red-900/60 border border-red-500/60 flex items-center justify-center">
                     <Flame size={34} className="text-red-400 animate-pulse" />
                 </div>
@@ -55,13 +55,13 @@ export const WarClosedGateOverlay: React.FC<{
                     </button>
                     <button
                         onClick={() => requestOpenWarFront({ nation, view: 'frontline' })}
-                        className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-red-700/50 text-red-200 font-bold text-sm flex items-center justify-center gap-2"
+                        className="w-full py-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 border border-red-700/50 text-red-200 font-bold text-sm flex items-center justify-center gap-2"
                     >
                         <Shield size={16} /> 전선 상황실
                     </button>
                     <button
                         onClick={onRetreat}
-                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center gap-2"
+                        className="w-full py-2.5 rounded-xl bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-300 font-bold text-sm flex items-center justify-center gap-2"
                     >
                         <Map size={16} /> 도보 탐험 필드로 후퇴
                     </button>

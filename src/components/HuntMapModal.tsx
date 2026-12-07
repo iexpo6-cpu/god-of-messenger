@@ -22,9 +22,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '💀 심연 마계령',
             badgeBg: 'bg-red-950/90 border-red-700 text-red-300',
-            bgGradients: 'from-slate-950 via-red-950/40 to-black',
+            bgGradients: 'from-[#070b16] via-red-950/40 to-black',
             cardBorder: 'border-red-900/50 hover:border-red-500/80',
-            selectedCard: 'bg-gradient-to-r from-red-950/70 via-slate-900/90 to-red-900/30 border-red-500 shadow-[0_0_25px_rgba(239,68,68,0.35)]',
+            selectedCard: 'bg-gradient-to-r from-red-950/70 via-[#0c1324]/90 to-red-900/30 border-red-500 shadow-[0_0_25px_rgba(239,68,68,0.35)]',
             accentText: 'text-red-400',
             accentBg: 'bg-red-500/10 text-red-400 border-red-500/30',
             accentGlow: 'rgba(239,68,68,0.35)',
@@ -38,9 +38,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '✨ 성역 신계령',
             badgeBg: 'bg-amber-950/90 border-amber-500 text-amber-300',
-            bgGradients: 'from-slate-950 via-indigo-950/40 to-amber-950/30',
+            bgGradients: 'from-[#070b16] via-indigo-950/40 to-amber-950/30',
             cardBorder: 'border-amber-700/50 hover:border-amber-400/80',
-            selectedCard: 'bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-indigo-950/50 border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.35)]',
+            selectedCard: 'bg-gradient-to-r from-amber-950/60 via-[#0c1324]/90 to-indigo-950/50 border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.35)]',
             accentText: 'text-amber-300',
             accentBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
             accentGlow: 'rgba(245,158,11,0.35)',
@@ -54,9 +54,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '🌿 엘프 세계수 숲',
             badgeBg: 'bg-emerald-950/90 border-emerald-600 text-emerald-300',
-            bgGradients: 'from-slate-950 via-emerald-950/30 to-slate-950',
+            bgGradients: 'from-[#070b16] via-emerald-950/30 to-[#070b16]',
             cardBorder: 'border-emerald-800/50 hover:border-emerald-400/80',
-            selectedCard: 'bg-gradient-to-r from-emerald-950/70 via-slate-900/90 to-emerald-900/30 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.35)]',
+            selectedCard: 'bg-gradient-to-r from-emerald-950/70 via-[#0c1324]/90 to-emerald-900/30 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.35)]',
             accentText: 'text-emerald-400',
             accentBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
             accentGlow: 'rgba(16,185,129,0.35)',
@@ -70,9 +70,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '🦁 야수 대평원',
             badgeBg: 'bg-orange-950/90 border-orange-600 text-orange-300',
-            bgGradients: 'from-slate-950 via-orange-950/30 to-slate-950',
+            bgGradients: 'from-[#070b16] via-orange-950/30 to-[#070b16]',
             cardBorder: 'border-orange-800/50 hover:border-orange-400/80',
-            selectedCard: 'bg-gradient-to-r from-orange-950/70 via-slate-900/90 to-amber-900/30 border-orange-400 shadow-[0_0_25px_rgba(249,115,22,0.35)]',
+            selectedCard: 'bg-gradient-to-r from-orange-950/70 via-[#0c1324]/90 to-amber-900/30 border-orange-400 shadow-[0_0_25px_rgba(249,115,22,0.35)]',
             accentText: 'text-orange-400',
             accentBg: 'bg-orange-500/10 text-orange-400 border-orange-500/30',
             accentGlow: 'rgba(249,115,22,0.35)',
@@ -86,9 +86,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '⛩️ 동방 영맥지대',
             badgeBg: 'bg-indigo-950/90 border-indigo-500 text-indigo-300',
-            bgGradients: 'from-slate-950 via-slate-900 to-indigo-950/40',
-            cardBorder: 'border-slate-800 hover:border-indigo-500/80',
-            selectedCard: 'bg-gradient-to-r from-indigo-950/70 via-slate-900/90 to-blue-900/30 border-indigo-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]',
+            bgGradients: 'from-[#070b16] via-[#0c1324] to-indigo-950/40',
+            cardBorder: 'border-white/10 hover:border-indigo-500/80',
+            selectedCard: 'bg-gradient-to-r from-indigo-950/70 via-[#0c1324]/90 to-blue-900/30 border-indigo-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]',
             accentText: 'text-indigo-400',
             accentBg: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30',
             accentGlow: 'rgba(99,102,241,0.35)',
@@ -102,9 +102,9 @@ const getRegionAtmosphere = (region: string, nation: string) => {
         return {
             regionBadge: '🏰 서방 기사도 영지',
             badgeBg: 'bg-blue-950/90 border-blue-600 text-blue-300',
-            bgGradients: 'from-slate-950 via-slate-900 to-blue-950/40',
-            cardBorder: 'border-slate-800 hover:border-blue-500/80',
-            selectedCard: 'bg-gradient-to-r from-blue-950/70 via-slate-900/90 to-slate-900 border-blue-400 shadow-[0_0_25px_rgba(59,130,246,0.35)]',
+            bgGradients: 'from-[#070b16] via-[#0c1324] to-blue-950/40',
+            cardBorder: 'border-white/10 hover:border-blue-500/80',
+            selectedCard: 'bg-gradient-to-r from-blue-950/70 via-[#0c1324]/90 to-[#0c1324] border-blue-400 shadow-[0_0_25px_rgba(59,130,246,0.35)]',
             accentText: 'text-blue-400',
             accentBg: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
             accentGlow: 'rgba(59,130,246,0.35)',
@@ -116,10 +116,10 @@ const getRegionAtmosphere = (region: string, nation: string) => {
     }
     return {
         regionBadge: '🗺️ 대륙 미개척지',
-        badgeBg: 'bg-slate-800/90 border-slate-600 text-slate-300',
-        bgGradients: 'from-slate-950 via-slate-900 to-slate-950',
-        cardBorder: 'border-slate-800 hover:border-slate-500',
-        selectedCard: 'bg-gradient-to-r from-slate-800/90 via-slate-900 to-slate-800 border-slate-400 shadow-xl',
+        badgeBg: 'bg-[#16203a]/90 border-amber-200/25 text-slate-300',
+        bgGradients: 'from-[#070b16] via-[#0c1324] to-[#070b16]',
+        cardBorder: 'border-white/10 hover:border-slate-500',
+        selectedCard: 'bg-gradient-to-r from-[#16203a]/90 via-[#0c1324] to-[#16203a] border-slate-400 shadow-xl',
         accentText: 'text-amber-400',
         accentBg: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
         accentGlow: 'rgba(245,158,11,0.25)',
@@ -202,7 +202,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
         const diffLevel = character.level - minLvl;
         
         if (diffLevel >= 15) {
-            return { text: '매우 수월', color: 'bg-slate-900 text-slate-400 border-slate-700' };
+            return { text: '매우 수월', color: 'bg-[#0c1324] text-slate-400 border-amber-200/15' };
         } else if (diffLevel >= 5) {
             return { text: '안정적', color: 'bg-cyan-950/80 text-cyan-300 border-cyan-700' };
         } else if (diffLevel >= -5) {
@@ -227,7 +227,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
             {/* 메인 팝업 컨테이너 */}
             <div 
                 id="hunt-map-modal-card"
-                className={`w-full max-w-5xl h-[92vh] sm:h-[88vh] md:h-[84vh] bg-slate-950 border border-slate-800 rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden relative text-slate-100 ${atmosphere.bgGradients}`}
+                className={`w-full max-w-5xl h-[92vh] sm:h-[88vh] md:h-[84vh] bg-[#070b16] border border-white/10 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col md:flex-row overflow-hidden relative text-slate-100 ${atmosphere.bgGradients}`}
                 style={{ backgroundImage: atmosphere.bgPattern }}
             >
                 {/* 배경 워터마크 아이콘 */}
@@ -236,13 +236,13 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                 </div>
 
                 {/* 모바일 상단 탭 전환 바 (모바일 전용) */}
-                <div id="hunt-mobile-tab-nav" className="md:hidden flex border-b border-slate-800/80 bg-slate-950/95 shrink-0 z-20">
+                <div id="hunt-mobile-tab-nav" className="md:hidden flex border-b border-white/10 bg-[#070b16]/95 shrink-0 z-20">
                     <button
                         id="hunt-mobile-tab-list-btn"
                         onClick={() => setMobileTab('list')}
                         className={`flex-1 py-3 text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-colors border-b-2 ${
                             mobileTab === 'list' 
-                                ? 'border-amber-400 text-white bg-slate-900/60' 
+                                ? 'border-amber-400 text-white bg-[#0c1324]/60' 
                                 : 'border-transparent text-slate-400 hover:text-slate-200'
                         }`}
                     >
@@ -254,7 +254,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                         onClick={() => setMobileTab('detail')}
                         className={`flex-1 py-3 text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-colors border-b-2 ${
                             mobileTab === 'detail' 
-                                ? 'border-amber-400 text-white bg-slate-900/60' 
+                                ? 'border-amber-400 text-white bg-[#0c1324]/60' 
                                 : 'border-transparent text-slate-400 hover:text-slate-200'
                         }`}
                     >
@@ -268,12 +268,12 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                 {/* ========================================================================= */}
                 <div 
                     id="hunt-map-sidebar"
-                    className={`w-full md:w-[42%] border-b md:border-b-0 md:border-r border-slate-800/80 bg-slate-950/80 flex flex-col shrink-0 z-10 h-full ${
+                    className={`w-full md:w-[42%] border-b md:border-b-0 md:border-r border-white/10 bg-[#070b16]/80 flex flex-col shrink-0 z-10 h-full ${
                         mobileTab === 'list' ? 'flex' : 'hidden md:flex'
                     }`}
                 >
                     {/* 상단 헤더 영역 */}
-                    <div className="p-4 sm:p-5 border-b border-slate-800/80 flex justify-between items-start shrink-0 bg-slate-950/90">
+                    <div className="p-4 sm:p-5 border-b border-white/10 flex justify-between items-start shrink-0 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324]">
                         <div>
                             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${atmosphere.badgeBg}`}>
@@ -294,26 +294,26 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                         <button 
                             id="hunt-map-close-btn-desktop"
                             onClick={onClose} 
-                            className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors border border-slate-800 hover:border-slate-700 hidden md:block"
+                            className="p-2 hover:bg-[#16203a] rounded-xl text-slate-400 hover:text-white transition-colors border border-white/10 hover:border-amber-200/15 hidden md:block"
                         >
                             <X size={18} />
                         </button>
                         <button 
                             id="hunt-map-close-btn-mobile"
                             onClick={onClose} 
-                            className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors border border-slate-800 md:hidden"
+                            className="p-2 hover:bg-[#16203a] rounded-xl text-slate-400 hover:text-white transition-colors border border-white/10 md:hidden"
                         >
                             <X size={18} />
                         </button>
                     </div>
 
                     {/* 난이도 필터 버튼 바 */}
-                    <div className="px-4 py-2 border-b border-slate-800/60 bg-slate-900/50 flex items-center justify-between gap-1 shrink-0 text-xs">
+                    <div className="px-4 py-2 border-b border-white/10 bg-[#0c1324]/50 flex items-center justify-between gap-1 shrink-0 text-xs">
                         <div className="flex items-center gap-1.5">
                             <button
                                 id="filter-all-btn"
                                 onClick={() => setFilterCategory('all')}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${filterCategory === 'all' ? 'bg-slate-800 text-white border border-slate-700 shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${filterCategory === 'all' ? 'bg-[#16203a] text-white border border-amber-200/15 shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 전체 ({availableBands.length})
                             </button>
@@ -351,11 +351,11 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                                     className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all text-left group relative flex items-center justify-between cursor-pointer ${
                                         isSelected 
                                             ? atmosphere.selectedCard 
-                                            : `bg-slate-900/60 ${atmosphere.cardBorder} hover:bg-slate-900/90`
+                                            : `bg-[#0c1324]/60 ${atmosphere.cardBorder} hover:bg-[#0c1324]/90`
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                                        <div className={`w-10 h-10 rounded-xl bg-slate-950 flex items-center justify-center shrink-0 border transition-transform group-hover:scale-105 ${isSelected ? 'border-amber-400/60 shadow-inner' : 'border-slate-800'}`}>
+                                        <div className={`w-10 h-10 rounded-xl bg-[#070b16] flex items-center justify-center shrink-0 border transition-transform group-hover:scale-105 ${isSelected ? 'border-amber-400/60 shadow-inner' : 'border-white/10'}`}>
                                             {getIcon(band.id)}
                                         </div>
                                         <div className="truncate">
@@ -399,7 +399,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                     </div>
 
                     {/* 하단 내 정보 간이 요약 바 */}
-                    <div className="p-3 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+                    <div className="p-3 bg-[#070b16]/90 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
                         <div className="flex items-center gap-2">
                             <span className="text-slate-500 font-bold">플레이어:</span>
                             <span className="font-mono font-bold text-amber-400">Lv.{character.level} {character.name}</span>
@@ -416,16 +416,16 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                 {/* ========================================================================= */}
                 <div 
                     id="hunt-map-detail-panel"
-                    className={`flex-1 flex flex-col bg-slate-950/40 z-10 h-full ${
+                    className={`flex-1 flex flex-col bg-[#070b16]/40 z-10 h-full ${
                         mobileTab === 'detail' ? 'flex' : 'hidden md:flex'
                     }`}
                 >
                     {/* 상단 네비게이션 헤더 */}
-                    <div className="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-950/90 flex justify-between items-center shrink-0">
+                    <div className="p-3.5 sm:p-4 border-b border-white/10 bg-[#070b16]/90 flex justify-between items-center shrink-0">
                         <button 
                             id="hunt-back-to-list-btn"
                             onClick={() => setMobileTab('list')} 
-                            className="md:hidden flex items-center text-xs font-bold text-slate-300 bg-slate-800/80 hover:bg-slate-700 px-3 py-1.5 rounded-xl border border-slate-700 active:scale-95 transition-all"
+                            className="md:hidden flex items-center text-xs font-bold text-slate-300 bg-[#16203a]/80 hover:bg-slate-700 px-3 py-1.5 rounded-xl border border-amber-200/15 active:scale-95 transition-all"
                         >
                             <ChevronLeft size={16} className="mr-1 text-slate-400" /> 사냥터 목록 보기
                         </button>
@@ -437,7 +437,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                         <button 
                             id="hunt-detail-close-btn"
                             onClick={onClose} 
-                            className="p-1.5 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors"
+                            className="p-1.5 hover:bg-[#16203a] rounded-xl text-slate-400 hover:text-white transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -451,7 +451,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                             <div className="text-center relative pt-1 sm:pt-2">
                                 <div className="inline-flex relative mb-3">
                                     <div 
-                                        className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-3xl bg-slate-950 border-2 flex items-center justify-center mx-auto shadow-2xl relative z-10 transition-transform hover:scale-105"
+                                        className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-3xl bg-[#070b16] border-2 flex items-center justify-center mx-auto shadow-2xl relative z-10 transition-transform hover:scale-105"
                                         style={{ borderColor: atmosphere.accentGlow }}
                                     >
                                         <div className="scale-125 sm:scale-150">
@@ -469,7 +469,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                                         <span className={`text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border ${atmosphere.badgeBg}`}>
                                             {nation} 영지
                                         </span>
-                                        <span className="text-[10px] sm:text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-amber-400">
+                                        <span className="text-[10px] sm:text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#0c1324] border border-amber-200/15 text-amber-400">
                                             권장 Lv.{selectedBand.levelRange[0]} ~ {selectedBand.levelRange[1]}
                                         </span>
                                     </div>
@@ -483,7 +483,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                             </div>
 
                             {/* 지역 분위기 & 환경 설명 카드 */}
-                            <div className="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+                            <div className="bg-[#0c1324]/80 rounded-2xl border border-white/10 p-4 sm:p-5 shadow-lg space-y-4">
                                 
                                 {/* 지형 설명 */}
                                 <div>
@@ -491,7 +491,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                                         <Info size={13} className={atmosphere.accentText} />
                                         <span>지역 환경 및 서식지 정보</span>
                                     </div>
-                                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed italic bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed italic bg-[#070b16]/70 p-3 rounded-xl border border-white/10">
                                         "{selectedBand.description}"
                                     </p>
                                     <p className="text-[11px] text-slate-400 mt-2 px-1">
@@ -513,12 +513,12 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                                         {monsterList.map((m, idx) => (
                                             <div 
                                                 key={idx} 
-                                                className="flex items-center gap-2 bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 p-2 rounded-xl transition-all group/mon"
+                                                className="flex items-center gap-2 bg-[#070b16]/70 border border-white/10 hover:border-amber-200/15 p-2 rounded-xl transition-all group/mon"
                                             >
                                                 <img 
                                                     src={m.visualUrl} 
                                                     alt={m.name} 
-                                                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover bg-slate-900 border border-slate-800 shrink-0 group-hover/mon:scale-105 transition-transform"
+                                                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover bg-[#0c1324] border border-white/10 shrink-0 group-hover/mon:scale-105 transition-transform"
                                                     referrerPolicy="no-referrer"
                                                 />
                                                 <div className="min-w-0 flex-1">
@@ -535,14 +535,14 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
                                 </div>
 
                                 {/* 위험도 및 보상 가이드 */}
-                                <div className="pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-3 text-left">
-                                    <div className="bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/60">
+                                <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-3 text-left">
+                                    <div className="bg-[#070b16]/40 p-2.5 rounded-xl border border-white/10">
                                         <span className="text-[10px] text-slate-400 block font-medium">전투 위험도 판정</span>
                                         <span className={`text-xs font-bold ${getDifficultyBadge(selectedBand.difficulty, selectedBand.levelRange[0]).color.split(' ')[1]}`}>
                                             {getDifficultyBadge(selectedBand.difficulty, selectedBand.levelRange[0]).text}
                                         </span>
                                     </div>
-                                    <div className="bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/60">
+                                    <div className="bg-[#070b16]/40 p-2.5 rounded-xl border border-white/10">
                                         <span className="text-[10px] text-slate-400 block font-medium">주요 획득 전리품</span>
                                         <span className="text-xs font-bold text-slate-200">
                                             {selectedBand.id === 'beginner' || selectedBand.id === 'lower' ? '기초 가죽 / 고기 / 마석' : '고급 재료 / 고순도 마정석 / 비전서'}

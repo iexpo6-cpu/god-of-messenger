@@ -31,9 +31,9 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.NONE,
     name: '기본 (미해방)',
-    badgeColor: 'bg-slate-800 text-slate-300 border-slate-700',
-    borderColor: 'border-slate-700',
-    bgColor: 'bg-slate-900/60',
+    badgeColor: 'bg-[#16203a] text-slate-300 border-amber-200/15',
+    borderColor: 'border-amber-200/15',
+    bgColor: 'bg-[#0c1324]/60',
     textColor: 'text-slate-300',
     unlockLevel: 10,
     maxSkillsText: '최대 2개',
@@ -166,10 +166,10 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
     >
       <div
         id="skill-craft-help-modal"
-        className="bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#0c1324] border border-amber-500/40 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
         {/* 모달 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
               <BookOpen size={20} />
@@ -187,7 +187,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
             type="button"
             id="btn-close-skill-craft-help"
             onClick={onClose}
-            className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#16203a]/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
             aria-label="닫기"
           >
             <X size={20} />
@@ -195,7 +195,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
         </div>
 
         {/* 현재 내 캐릭터 현황 바 */}
-        <div className="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 py-2.5 bg-[#070b16]/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-slate-300">
             <span className="text-slate-400">현재 캐릭터 레벨:</span>
             <span className="font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/40 font-mono">
@@ -208,14 +208,14 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
         </div>
 
         {/* 탭 필터 (모바일 터치 친화적 가로 스크롤) */}
-        <div className="p-2.5 bg-slate-950/40 border-b border-slate-800 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+        <div className="p-2.5 bg-[#070b16]/40 border-b border-white/10 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
           <button
             type="button"
             onClick={() => setSelectedTier('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
               selectedTier === 'ALL'
                 ? 'bg-amber-600 text-white shadow-md'
-                : 'bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
             }`}
           >
             전체 보기
@@ -228,7 +228,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
                 selectedTier === item.tier
                   ? `${item.badgeColor} ring-1 ring-amber-400`
-                  : 'bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
               }`}
             >
               {item.name}
@@ -276,7 +276,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                           className={`px-2 py-1.5 rounded-lg border text-xs flex items-center justify-between ${
                             reached
                               ? 'bg-emerald-950/50 border-emerald-700/50 text-emerald-300'
-                              : 'bg-slate-950/70 border-slate-800 text-slate-400'
+                              : 'bg-[#070b16]/70 border-white/10 text-slate-400'
                           }`}
                         >
                           <span className="font-mono font-bold text-[11px]">
@@ -297,7 +297,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                 </div>
 
                 {/* 제한 및 한도 세부 사항 그리드 */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#070b16]/70 p-2.5 rounded-lg border border-white/10 text-center">
                   <div>
                     <span className="text-[10px] text-slate-400 block mb-0.5">패시브 제한</span>
                     <span className="text-xs font-bold text-slate-200">{tierInfo.passiveLimitText}</span>
@@ -322,7 +322,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
 
                 {/* 설명 노트 */}
                 {tierInfo.note && (
-                  <p className="text-[11px] text-slate-400 leading-relaxed bg-slate-950/40 px-2.5 py-1.5 rounded border border-slate-800/60">
+                  <p className="text-[11px] text-slate-400 leading-relaxed bg-[#070b16]/40 px-2.5 py-1.5 rounded border border-white/10">
                     💡 {tierInfo.note}
                   </p>
                 )}
@@ -331,13 +331,13 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
           })}
 
           {/* 상태이상 및 버프/디버프 지속시간 규정 안내 */}
-          <div className="bg-slate-950/80 border border-purple-800/60 rounded-xl p-3.5 space-y-2 text-xs">
+          <div className="bg-[#070b16]/80 border border-purple-800/60 rounded-xl p-3.5 space-y-2 text-xs">
             <h4 className="font-bold text-purple-300 flex items-center gap-1.5 text-xs">
               <Skull size={14} className="text-purple-400" />
               <span>버프 / 디버프 및 상태이상 지속 턴 규정</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div className="bg-slate-900/80 p-2.5 rounded-lg border border-purple-900/50 space-y-1">
+              <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-purple-900/50 space-y-1">
                 <div className="font-bold text-purple-300 border-b border-purple-900/50 pb-1">
                   버프 및 디버프 전용 스킬 (티어별)
                 </div>
@@ -349,7 +349,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                 </ul>
               </div>
 
-              <div className="bg-slate-900/80 p-2.5 rounded-lg border border-indigo-900/50 space-y-1">
+              <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-indigo-900/50 space-y-1">
                 <div className="font-bold text-indigo-300 border-b border-indigo-900/50 pb-1">
                   공격 스킬 부가 상태이상
                 </div>
@@ -363,7 +363,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
           </div>
 
           {/* 인연 스킬 및 전투계열 부가 설명 */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+          <div className="bg-[#070b16]/60 border border-white/10 rounded-xl p-3.5 space-y-2 text-xs">
             <h4 className="font-bold text-slate-300 flex items-center gap-1.5 text-xs">
               <Sparkles size={14} className="text-pink-400" />
               <span>특수 스킬 제작 규칙</span>
@@ -385,13 +385,13 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
           </div>
 
           {/* 파이널 클래스 레벨별 비율 상향 및 악용 방지 규정 안내 */}
-          <div className="bg-gradient-to-br from-rose-950/40 via-slate-900/80 to-slate-950/90 border border-rose-700/50 rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div className="bg-gradient-to-br from-rose-950/40 via-[#0c1324]/80 to-[#070b16]/90 border border-rose-700/50 rounded-xl p-3.5 space-y-2.5 text-xs">
             <h4 className="font-bold text-rose-300 flex items-center gap-1.5 text-xs">
               <Shield size={14} className="text-rose-400" />
               <span>파이널 클래스 성장 비율 및 슬롯 규정</span>
             </h4>
             <div className="space-y-2 text-[11px] text-slate-300 leading-relaxed">
-              <div className="bg-slate-950/70 p-2.5 rounded-lg border border-rose-900/40 space-y-1">
+              <div className="bg-[#070b16]/70 p-2.5 rounded-lg border border-rose-900/40 space-y-1">
                 <div className="font-bold text-rose-200 flex items-center gap-1">
                   <CheckCircle2 size={12} className="text-rose-400" />
                   <span>1000레벨 단위 비율 상향</span>
@@ -407,7 +407,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                 </ul>
               </div>
 
-              <div className="bg-slate-950/70 p-2.5 rounded-lg border border-amber-900/40 space-y-1">
+              <div className="bg-[#070b16]/70 p-2.5 rounded-lg border border-amber-900/40 space-y-1">
                 <div className="font-bold text-amber-200 flex items-center gap-1">
                   <AlertCircle size={12} className="text-amber-400" />
                   <span>악용 방지 슬롯 규정 (6번째 스킬 슬롯부터 적용)</span>
@@ -425,7 +425,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
         </div>
 
         {/* 모바일 최적화 하단 확인 버튼 */}
-        <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950 flex justify-end shrink-0">
+        <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16] flex justify-end shrink-0">
           <button
             type="button"
             id="btn-confirm-skill-craft-help"

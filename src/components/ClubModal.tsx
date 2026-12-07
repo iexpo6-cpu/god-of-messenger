@@ -19,7 +19,7 @@ const CLUB_CONFIG: Record<ClubType, {
     border: string,
     benefits: string[]
 }> = {
-    [ClubType.NONE]: { label: '없음', desc: '현재 가입된 동아리가 없습니다.', icon: LayoutGrid, color: 'text-slate-500', bg: 'bg-slate-900', border: 'border-slate-800', benefits: [] },
+    [ClubType.NONE]: { label: '없음', desc: '현재 가입된 동아리가 없습니다.', icon: LayoutGrid, color: 'text-slate-500', bg: 'bg-[#0c1324]', border: 'border-white/10', benefits: [] },
     [ClubType.MELEE]: { label: '근접 무기부', desc: '도검, 창 등 근접 무기 숙련을 연구합니다.', icon: Sword, color: 'text-red-500', bg: 'bg-red-950/20', border: 'border-red-500/50', benefits: ['STR +1 상승', '근접 무기 숙련도 보너스'] },
     [ClubType.RANGED]: { label: '원거리 무기부', desc: '활, 석궁 등 원거리 무기의 정밀도를 높입니다.', icon: Target, color: 'text-blue-500', bg: 'bg-blue-950/20', border: 'border-blue-500/50', benefits: ['AGI +1 상승', '원거리 무기 숙련도 보너스'] },
     [ClubType.MAGIC_ENG]: { label: '마법 공학부', desc: '마법 도구와 에너지 장비의 원리를 탐구합니다.', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-950/20', border: 'border-purple-500/50', benefits: ['INT +1 상승', '마법 무기 숙련도 보너스'] },
@@ -786,9 +786,9 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             {/* Chat & Social Interaction Modal */}
             {chatMember && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-indigo-500 rounded-3xl w-full max-w-4xl h-[85vh] md:h-[75vh] shadow-2xl flex flex-col md:flex-row overflow-hidden animate-in zoom-in-95">
+                    <div className="bg-[#0c1324] border border-indigo-500 rounded-3xl w-full max-w-4xl h-[85vh] md:h-[75vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col md:flex-row overflow-hidden animate-in zoom-in-95">
                         {/* Left Pane: Profile and Interactions */}
-                        <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-indigo-950/50 bg-slate-950/40 p-5 flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                        <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-indigo-950/50 bg-[#070b16]/40 p-5 flex flex-col justify-between overflow-y-auto custom-scrollbar">
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center md:hidden">
                                     <span className="text-xs text-indigo-400 font-bold uppercase">{characterClub} 부원 교류</span>
@@ -796,8 +796,8 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 </div>
 
                                 {/* Student card summary */}
-                                <div className="flex items-center gap-4 p-3 bg-slate-900/60 rounded-2xl border border-slate-800/80">
-                                    <div className="w-14 h-14 rounded-full bg-slate-800 border border-indigo-500/50 overflow-hidden shrink-0">
+                                <div className="flex items-center gap-4 p-3 bg-[#0c1324]/60 rounded-2xl border border-white/10">
+                                    <div className="w-14 h-14 rounded-full bg-[#16203a] border border-indigo-500/50 overflow-hidden shrink-0">
                                         <img 
                                             src={chatMember.visualUrl || generateDefaultVisualUrl(chatMember.name, chatMember.nation, chatMember.race, chatMember.gender)} 
                                             alt={chatMember.name} 
@@ -809,7 +809,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         <div className="font-bold text-white text-base truncate">{chatMember.name}</div>
                                         <div className="text-xs text-amber-500 font-mono font-bold mt-0.5">Lv.{chatMember.level} 학생</div>
                                         <div className="text-[10px] text-slate-400 flex flex-wrap gap-1 mt-1">
-                                            <span className="bg-slate-800 px-1 rounded border border-slate-700">{chatMember.nation}</span>
+                                            <span className="bg-[#16203a] px-1 rounded border border-amber-200/15">{chatMember.nation}</span>
                                             <span>{chatMember.personality}</span>
                                         </div>
                                     </div>
@@ -821,12 +821,12 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 </div>
 
                                 {/* Affection Gauge */}
-                                <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800/50">
+                                <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10">
                                     <div className="flex justify-between items-center text-xs font-bold text-pink-400 mb-1.5">
                                         <span className="flex items-center gap-1"><Heart size={14} className="fill-pink-500/20"/> 친밀도 수치</span>
                                         <span>{chatMember.affection} / 100</span>
                                     </div>
-                                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                                    <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden border border-amber-200/15">
                                         <div 
                                             className="h-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all duration-500"
                                             style={{ width: `${Math.max(0, Math.min(100, chatMember.affection))}%` }}
@@ -845,7 +845,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         {/* Tea Time */}
                                         <button 
                                             onClick={() => handleMemberSocialAction('tea', chatMember)}
-                                            className="w-full p-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/30 rounded-xl flex items-center justify-between text-left transition-all active:scale-[0.98] group"
+                                            className="w-full p-2.5 bg-[#0c1324] hover:bg-[#16203a] border border-white/10 hover:border-indigo-500/30 rounded-xl flex items-center justify-between text-left transition-all active:scale-[0.98] group"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="p-2 bg-amber-950/30 text-amber-500 rounded-lg group-hover:bg-amber-950/50 transition-all">
@@ -867,7 +867,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         {/* Gift */}
                                         <button 
                                             onClick={() => handleMemberSocialAction('gift', chatMember)}
-                                            className="w-full p-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/30 rounded-xl flex items-center justify-between text-left transition-all active:scale-[0.98] group"
+                                            className="w-full p-2.5 bg-[#0c1324] hover:bg-[#16203a] border border-white/10 hover:border-indigo-500/30 rounded-xl flex items-center justify-between text-left transition-all active:scale-[0.98] group"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="p-2 bg-pink-950/30 text-pink-500 rounded-lg group-hover:bg-pink-950/50 transition-all">
@@ -889,10 +889,10 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         {/* Joint Training */}
                                         <button 
                                             onClick={() => !hasTrainedThisMonth && handleMemberSocialAction('training', chatMember)}
-                                            className={`w-full p-2.5 border rounded-xl flex items-center justify-between text-left transition-all group ${hasTrainedThisMonth ? 'bg-slate-950/40 border-slate-900 opacity-60 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 border-slate-800 hover:border-indigo-500/30 active:scale-[0.98]'}`}
+                                            className={`w-full p-2.5 border rounded-xl flex items-center justify-between text-left transition-all group ${hasTrainedThisMonth ? 'bg-[#070b16]/40 border-[#0c1324] opacity-60 cursor-not-allowed' : 'bg-[#0c1324] hover:bg-[#16203a] border-white/10 hover:border-indigo-500/30 active:scale-[0.98]'}`}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className={`p-2 rounded-lg transition-all ${hasTrainedThisMonth ? 'bg-slate-900 text-slate-500' : 'bg-emerald-950/30 text-emerald-500 group-hover:bg-emerald-950/50'}`}>
+                                                <div className={`p-2 rounded-lg transition-all ${hasTrainedThisMonth ? 'bg-[#0c1324] text-slate-500' : 'bg-emerald-950/30 text-emerald-500 group-hover:bg-emerald-950/50'}`}>
                                                     <Sword size={16}/>
                                                 </div>
                                                 <div>
@@ -904,7 +904,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                             </div>
                                             <div className="text-right">
                                                 {hasTrainedThisMonth ? (
-                                                    <span className="text-[9px] bg-slate-800 text-slate-400 border border-slate-700 font-bold px-1.5 py-0.5 rounded">이번 달 완료</span>
+                                                    <span className="text-[9px] bg-[#16203a] text-slate-400 border border-amber-200/15 font-bold px-1.5 py-0.5 rounded">이번 달 완료</span>
                                                 ) : (
                                                     <>
                                                         <div className="text-[10px] font-extrabold text-amber-400 flex items-center gap-1 justify-end">
@@ -920,7 +920,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                             </div>
 
                             {/* Recruit to Party (Left Bottom) */}
-                            <div className="pt-4 border-t border-slate-800 mt-4">
+                            <div className="pt-4 border-t border-white/10 mt-4">
                                 {isAlreadyRecruited(chatMember.id) ? (
                                     <div className="w-full py-2.5 bg-green-900/20 text-green-500 border border-green-900/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
                                         <CheckCircle size={14}/> 이미 모험 동료로 활약 중입니다
@@ -928,7 +928,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 ) : (
                                     <button 
                                         onClick={() => handleRecruitStudent(chatMember)}
-                                        className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all transform active:scale-95 ${chatMember.affection >= 75 ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-lg shadow-cyan-950/20 hover:brightness-110' : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'}`}
+                                        className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all transform active:scale-95 ${chatMember.affection >= 75 ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-lg shadow-cyan-950/20 hover:brightness-110' : 'bg-[#0c1324] text-slate-500 border border-white/10 cursor-not-allowed'}`}
                                     >
                                         <UserPlus size={14}/> {chatMember.affection >= 75 ? '정식 대원으로 파티 영입' : '영입하기 (친밀도 75 이상 필요)'}
                                     </button>
@@ -937,14 +937,14 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                         </div>
 
                         {/* Right Pane: AI Chat Interface */}
-                        <div className="flex-1 flex flex-col bg-slate-900 overflow-hidden relative">
+                        <div className="flex-1 flex flex-col bg-[#0c1324] overflow-hidden relative">
                             {/* Desktop Close Button (Top Right) */}
                             <div className="p-4 border-b border-indigo-900/40 bg-indigo-950/20 flex justify-between items-center shrink-0">
                                 <div className="flex items-center gap-2">
                                     <MessageCircle size={18} className="text-indigo-400"/>
                                     <span className="font-bold text-white text-sm">{chatMember.name}과의 대화방</span>
                                 </div>
-                                <button onClick={() => setChatMember(null)} className="hidden md:block text-slate-500 hover:text-white p-2 transition-all hover:bg-slate-800 rounded-full"><X/></button>
+                                <button onClick={() => setChatMember(null)} className="hidden md:block text-slate-500 hover:text-white p-2 transition-all hover:bg-[#16203a] rounded-full"><X/></button>
                             </div>
 
                             {/* Messages View */}
@@ -958,7 +958,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 )}
                                 {chatMember.chatHistory?.map((msg, i) => (
                                     <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                                        <div className={`max-w-[85%] p-3 rounded-2xl text-xs md:text-sm leading-relaxed ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none shadow-md shadow-indigo-950/25' : 'bg-slate-800 text-slate-200 border border-slate-700/80 rounded-tl-none'}`}>
+                                        <div className={`max-w-[85%] p-3 rounded-2xl text-xs md:text-sm leading-relaxed ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none shadow-md shadow-indigo-950/25' : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'}`}>
                                             {msg.text}
                                         </div>
                                     </div>
@@ -967,7 +967,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                             </div>
 
                             {/* Chat Input Bar */}
-                            <div className="p-4 bg-slate-950/80 border-t border-slate-800/80">
+                            <div className="p-4 bg-[#070b16]/80 border-t border-white/10">
                                 <div className="relative flex gap-2">
                                     <input 
                                         type="text" 
@@ -976,7 +976,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                                         placeholder={isChatting ? "상대방이 생각하는 중..." : `${chatMember.name}에게 보낼 메시지 입력...`}
                                         disabled={isChatting}
-                                        className="flex-1 bg-slate-900 border border-slate-700 rounded-full py-2.5 px-4 text-xs md:text-sm text-white focus:border-indigo-500 outline-none placeholder:text-slate-500"
+                                        className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-full py-2.5 px-4 text-xs md:text-sm text-white focus:border-indigo-500 outline-none placeholder:text-slate-500"
                                     />
                                     <button 
                                         onClick={handleSendMessage}
@@ -992,7 +992,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                 </div>
             )}
 
-            <div className="bg-slate-950 p-6 rounded-3xl border border-cyan-800 flex justify-between items-center relative overflow-hidden">
+            <div className="bg-[#070b16] p-6 rounded-3xl border border-cyan-800 flex justify-between items-center relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-8 opacity-10"><LayoutGrid size={120} /></div>
                 <div className="relative z-10">
                     <div className="text-xs text-cyan-500 font-bold uppercase tracking-widest mb-1">After School Activity</div>
@@ -1012,7 +1012,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                 )}
             </div>
 
-            <div className="flex gap-2 border-b border-slate-800 pb-2">
+            <div className="flex gap-2 border-b border-white/10 pb-2">
                 <button onClick={() => setActiveTab('lobby')} className={`px-6 py-2 text-sm font-bold rounded-xl transition-all ${activeTab === 'lobby' ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-700' : 'text-slate-500 hover:text-slate-300'}`}>동아리 목록</button>
                 <button onClick={() => setActiveTab('activity')} disabled={characterClub === ClubType.NONE} className={`px-6 py-2 text-sm font-bold rounded-xl transition-all ${activeTab === 'activity' ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-700' : 'text-slate-500 hover:text-slate-300 disabled:opacity-30'}`}>부활동 수행</button>
                 <button onClick={() => setActiveTab('members')} disabled={characterClub === ClubType.NONE} className={`px-6 py-2 text-sm font-bold rounded-xl transition-all ${activeTab === 'members' ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-700' : 'text-slate-500 hover:text-slate-300 disabled:opacity-30'}`}>부원들과 교류</button>
@@ -1024,7 +1024,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                         if (type === ClubType.NONE) return null;
                         const isJoined = characterClub === type;
                         return (
-                            <div key={type} className={`p-6 rounded-3xl border transition-all ${isJoined ? 'border-cyan-500 bg-cyan-950/20 shadow-lg' : 'border-slate-800 bg-slate-950 hover:border-slate-600'} flex flex-col`}>
+                            <div key={type} className={`p-6 rounded-3xl border transition-all ${isJoined ? 'border-cyan-500 bg-cyan-950/20 shadow-lg' : 'border-white/10 bg-[#070b16] hover:border-amber-200/25'} flex flex-col`}>
                                 <div className="flex justify-between items-start mb-4">
                                     <div className={`p-3 rounded-2xl ${cfg.bg} ${cfg.color}`}><cfg.icon size={28}/></div>
                                     {isJoined && <span className="text-[10px] bg-cyan-600 text-white px-2 py-1 rounded-full font-bold">MY CLUB</span>}
@@ -1041,7 +1041,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 {!isJoined && (
                                     <button 
                                         onClick={() => handleJoinClub(type)}
-                                        className="w-full py-3 bg-slate-800 hover:bg-cyan-700 text-white rounded-xl font-bold text-xs transition-all active:scale-95"
+                                        className="w-full py-3 bg-[#16203a] hover:bg-cyan-700 text-white rounded-xl font-bold text-xs transition-all active:scale-95"
                                     >
                                         가입 신청하기
                                     </button>
@@ -1054,9 +1054,9 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
             {activeTab === 'activity' && (
                 <div className="space-y-6 animate-in zoom-in-95">
-                    <div className="bg-slate-950/80 p-6 rounded-3xl border border-cyan-800 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="bg-[#070b16]/80 p-6 rounded-3xl border border-cyan-800 flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
-                            <div className={`p-4 rounded-2xl border-2 ${CLUB_CONFIG[characterClub]?.border || 'border-slate-800'} ${CLUB_CONFIG[characterClub]?.bg || 'bg-slate-900'}`}>
+                            <div className={`p-4 rounded-2xl border-2 ${CLUB_CONFIG[characterClub]?.border || 'border-white/10'} ${CLUB_CONFIG[characterClub]?.bg || 'bg-[#0c1324]'}`}>
                                 {CLUB_CONFIG[characterClub] && React.createElement(CLUB_CONFIG[characterClub].icon, { size: 36, className: CLUB_CONFIG[characterClub].color })}
                             </div>
                             <div>
@@ -1078,10 +1078,10 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                             return (
                                 <div 
                                     key={opt.id}
-                                    className={`bg-slate-950 p-5 rounded-2xl border transition-all flex flex-col justify-between group ${
+                                    className={`bg-[#070b16] p-5 rounded-2xl border transition-all flex flex-col justify-between group ${
                                         isActivityDone 
-                                            ? 'border-slate-800 opacity-60' 
-                                            : 'border-slate-800 hover:border-cyan-500/50 hover:bg-slate-900/40 shadow-lg'
+                                            ? 'border-white/10 opacity-60' 
+                                            : 'border-white/10 hover:border-cyan-500/50 hover:bg-[#0c1324]/40 shadow-lg'
                                     }`}
                                 >
                                     <div>
@@ -1089,7 +1089,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                             <div className="p-2.5 rounded-xl bg-cyan-950/40 text-cyan-400 border border-cyan-800/40 group-hover:scale-110 transition-transform">
                                                 <IconComponent size={20} />
                                             </div>
-                                            <span className="text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-800 px-2 py-0.5 rounded-full">
+                                            <span className="text-[10px] font-bold bg-[#0c1324] text-slate-400 border border-white/10 px-2 py-0.5 rounded-full">
                                                 기여도 +{opt.contributionGain}pt
                                             </span>
                                         </div>
@@ -1098,7 +1098,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         <p className="text-xs text-slate-400 leading-relaxed mb-4 min-h-[3rem]">{opt.desc}</p>
 
                                         {/* Rewards Preview */}
-                                        <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/80 space-y-1 mb-4 text-[11px]">
+                                        <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 space-y-1 mb-4 text-[11px]">
                                             {opt.statGain && (
                                                 <div className="text-cyan-400 font-bold flex items-center justify-between">
                                                     <span>능력치 증가</span>
@@ -1135,7 +1135,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                                     <span>+{opt.classmateAffection} ♥</span>
                                                 </div>
                                             )}
-                                            <div className="text-slate-500 flex items-center justify-between pt-1 border-t border-slate-800">
+                                            <div className="text-slate-500 flex items-center justify-between pt-1 border-t border-white/10">
                                                 <span>소요 시간</span>
                                                 <span>1일 경과</span>
                                             </div>
@@ -1147,7 +1147,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                         disabled={isActivityDone}
                                         className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 flex items-center justify-center gap-1.5 ${
                                             isActivityDone 
-                                                ? 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed' 
+                                                ? 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed' 
                                                 : 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-950/30'
                                         }`}
                                     >
@@ -1162,7 +1162,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
             {activeTab === 'members' && (
                 <div className="space-y-6">
-                    <div className="flex justify-between items-center bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                    <div className="flex justify-between items-center bg-[#070b16]/50 p-4 rounded-2xl border border-white/10">
                         <div>
                             <h3 className="text-lg font-bold text-white flex items-center gap-2"><Users size={20} className="text-cyan-400"/> {characterClub} 부원 목록</h3>
                             <p className="text-xs text-slate-500 mt-1">부원 정보는 매 학년이 바뀔 때 함께 갱신됩니다.</p>
@@ -1174,35 +1174,35 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                         {clubMembers.map(student => {
                             const alreadyRecruited = isAlreadyRecruited(student.id);
                             return (
-                                <div key={student.id} className={`bg-slate-950 p-5 rounded-2xl border transition-all group flex flex-col ${alreadyRecruited ? 'opacity-60 border-slate-800' : 'border-slate-800 hover:border-cyan-500/30'}`}>
+                                <div key={student.id} className={`bg-[#070b16] p-5 rounded-2xl border transition-all group flex flex-col ${alreadyRecruited ? 'opacity-60 border-white/10' : 'border-white/10 hover:border-cyan-500/30'}`}>
                                     <div className="flex items-center gap-4 mb-4">
-                                        <div className="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 overflow-hidden group-hover:scale-110 transition-transform">
+                                        <div className="w-12 h-12 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden group-hover:scale-110 transition-transform">
                                             <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="font-bold text-slate-200 truncate">{student.name} <span className="text-xs text-amber-500 font-mono">Lv.{student.level}</span></div>
                                             <div className="text-[10px] text-slate-500 flex items-center gap-2 mt-0.5">
-                                                <span className="bg-slate-900 px-1.5 rounded border border-slate-800">{student.nation}</span>
+                                                <span className="bg-[#0c1324] px-1.5 rounded border border-white/10">{student.nation}</span>
                                                 <span>{student.age}</span>
                                                 <span>{student.personality}</span>
                                             </div>
                                         </div>
                                         <div className="flex items-center text-pink-400 font-bold text-xs"><Heart size={14} className="mr-1 fill-pink-500/20"/> {student.affection}</div>
                                     </div>
-                                    <div className="bg-slate-900/50 p-3 rounded-xl mb-4 flex-1">
+                                    <div className="bg-[#0c1324]/50 p-3 rounded-xl mb-4 flex-1">
                                         <p className="text-[11px] text-slate-400 leading-relaxed italic line-clamp-3">"{student.appearance}"</p>
                                     </div>
                                     <div className="flex gap-2 mt-auto">
                                         <button 
                                             onClick={() => setChatMember(student)}
-                                            className="flex-1 py-2 bg-slate-800 hover:bg-indigo-900/40 border border-slate-700 hover:border-indigo-500 rounded-xl text-xs font-bold text-indigo-300 flex items-center justify-center gap-2 transition-all"
+                                            className="flex-1 py-2 bg-[#16203a] hover:bg-indigo-900/40 border border-amber-200/15 hover:border-indigo-500 rounded-xl text-xs font-bold text-indigo-300 flex items-center justify-center gap-2 transition-all"
                                         >
                                             <Users size={14}/> 교류 및 대화
                                         </button>
                                         {!alreadyRecruited ? (
                                             <button 
                                                 onClick={() => handleRecruitStudent(student)}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all transform active:scale-95 ${student.affection >= 75 ? 'bg-cyan-700 hover:bg-cyan-600 text-white' : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'}`}
+                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all transform active:scale-95 ${student.affection >= 75 ? 'bg-cyan-700 hover:bg-cyan-600 text-white' : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'}`}
                                             >
                                                 {student.affection >= 75 ? '파티 영입' : '친밀도 부족'}
                                             </button>

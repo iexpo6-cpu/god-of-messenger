@@ -63,7 +63,7 @@ export const EquipmentEvolutionModal: React.FC<EquipmentEvolutionModalProps> = (
           {/* Phase 0 & 1: Prev Item */}
           {phase < 3 && (
             <div className={`relative transition-all duration-500 flex items-center justify-center ${phase === 1 ? 'animate-pulse scale-110 filter brightness-200 contrast-200 drop-shadow-[0_0_25px_rgba(255,255,255,0.9)]' : 'scale-100'}`}>
-              <div className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-slate-900 border-4 ${prevRankCfg.border} flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.5)]`}>
+              <div className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#0c1324] border-4 ${prevRankCfg.border} flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.5)]`}>
                 <Sword size={64} className={prevRankCfg.text} />
               </div>
             </div>
@@ -73,7 +73,7 @@ export const EquipmentEvolutionModal: React.FC<EquipmentEvolutionModalProps> = (
           {phase === 3 && (
             <div className="relative animate-in zoom-in duration-500 flex items-center justify-center">
               <div className={`absolute -inset-4 rounded-full border-2 ${nextRankCfg.border} animate-ping opacity-30`} />
-              <div className={`w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-slate-900 border-4 ${nextRankCfg.border} flex items-center justify-center shadow-[0_0_50px_rgba(139,92,246,0.5)]`}>
+              <div className={`w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-[#0c1324] border-4 ${nextRankCfg.border} flex items-center justify-center shadow-[0_0_50px_rgba(139,92,246,0.5)]`}>
                 <Sword size={80} className={nextRankCfg.text} />
               </div>
             </div>
@@ -81,7 +81,7 @@ export const EquipmentEvolutionModal: React.FC<EquipmentEvolutionModalProps> = (
         </div>
 
         <div className={`mt-8 sm:mt-12 w-full transition-all duration-700 ${phase === 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 p-5 rounded-2xl shadow-2xl w-full">
+          <div className="bg-[#0c1324]/80 backdrop-blur-md border border-amber-200/15 p-5 rounded-2xl shadow-2xl w-full">
             <h3 className="text-center text-xl font-bold text-white mb-6 flex items-center justify-center gap-2">
               <Sparkles className="text-indigo-400" size={24} />
               <span>장비 승급 성공!</span>
@@ -103,7 +103,7 @@ export const EquipmentEvolutionModal: React.FC<EquipmentEvolutionModalProps> = (
               const cpDelta = calculateItemCPDelta(prevItem, nextItem, character);
               const isGain = cpDelta.diff >= 0;
               return (
-                <div className="mb-5 bg-slate-950/80 p-3 rounded-xl border border-indigo-500/30 flex items-center justify-between text-xs">
+                <div className="mb-5 bg-[#070b16]/80 p-3 rounded-xl border border-indigo-500/30 flex items-center justify-between text-xs">
                   <span className="text-slate-400 font-bold">전투력 변동</span>
                   <div className="flex items-center gap-2 font-mono">
                     <span className="text-slate-400">{cpDelta.oldCP.toLocaleString()}</span>

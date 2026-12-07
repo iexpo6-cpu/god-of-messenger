@@ -36,18 +36,18 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
     const isMastery = data.type === 'mastery';
 
     const themeColor = isExp ? 'indigo' : isStat ? 'amber' : 'red';
-    const themeBg = isExp ? 'from-indigo-950/80 to-slate-900' : isStat ? 'from-amber-950/80 to-slate-900' : 'from-red-950/80 to-slate-900';
+    const themeBg = isExp ? 'from-indigo-950/80 to-[#0c1324]' : isStat ? 'from-amber-950/80 to-[#0c1324]' : 'from-red-950/80 to-[#0c1324]';
     const themeBorder = isExp ? 'border-indigo-500/40' : isStat ? 'border-amber-500/40' : 'border-red-500/40';
     const themeText = isExp ? 'text-indigo-400' : isStat ? 'text-amber-400' : 'text-red-400';
 
     return (
         <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className={`w-full max-w-md bg-slate-950 border ${themeBorder} rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] my-auto animate-in zoom-in-95 duration-200`}>
+            <div className={`w-full max-w-md bg-[#070b16] border ${themeBorder} rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] my-auto animate-in zoom-in-95 duration-200`}>
                 
                 {/* Header (Mobile Optimized) */}
-                <div className={`p-4 sm:p-5 bg-gradient-to-b ${themeBg} border-b border-slate-800/80 flex items-center justify-between shrink-0`}>
+                <div className={`p-4 sm:p-5 bg-gradient-to-b ${themeBg} border-b border-white/10 flex items-center justify-between shrink-0`}>
                     <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-2xl bg-slate-900/90 border ${themeBorder} flex items-center justify-center ${themeText} shadow-inner`}>
+                        <div className={`w-11 h-11 rounded-2xl bg-[#0c1324]/90 border ${themeBorder} flex items-center justify-center ${themeText} shadow-inner`}>
                             {isExp ? <ArrowUpCircle size={24} /> : isStat ? <Activity size={24} /> : <Sword size={24} />}
                         </div>
                         <div>
@@ -71,7 +71,7 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
 
                     <button
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="p-2 text-slate-400 hover:text-white hover:bg-[#16203a]/80 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -100,7 +100,7 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
                             </div>
                         </div>
                     ) : (
-                        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
+                        <div className="bg-[#0c1324]/60 border border-white/10 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-slate-400">
                             <TrendingUp size={16} className="text-slate-500 shrink-0" />
                             <span className="text-[11px] leading-tight">
                                 일반 훈련 진행 (배치된 트레이너 분과 효과가 없거나 일반 배율 적용)
@@ -109,7 +109,7 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
                     )}
 
                     {/* Final Core Gain Highlight Card */}
-                    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 text-center relative overflow-hidden">
+                    <div className="bg-[#0c1324]/90 border border-white/10 rounded-2xl p-4 text-center relative overflow-hidden">
                         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                             최종 획득 성과 ({data.trainingCount}회 훈련)
                         </div>
@@ -130,12 +130,12 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
                     </div>
 
                     {/* Detailed Metric List */}
-                    <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-3.5 space-y-2">
+                    <div className="bg-[#0c1324]/50 border border-white/10 rounded-2xl p-3.5 space-y-2">
                         <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
                             상세 획득 및 변동 내역
                         </div>
                         {data.details.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-slate-800/40 last:border-0">
+                            <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-white/10 last:border-0">
                                 <span className="text-slate-400 font-medium">{item.label}</span>
                                 <span className={`font-bold font-mono ${item.color || 'text-slate-200'}`}>
                                     {item.value}
@@ -146,13 +146,13 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
 
                     {/* Resource Consumption & Remaining */}
                     <div className="grid grid-cols-2 gap-2">
-                        <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-3 text-center">
+                        <div className="bg-[#0c1324]/40 border border-white/10 rounded-xl p-3 text-center">
                             <span className="text-[10px] text-slate-500 block mb-0.5">소모된 자원</span>
                             <div className="text-xs font-bold text-red-400 truncate">
                                 {data.resourcesSpent.map(r => `${r.name} ${r.amount}`).join(', ') || '없음'}
                             </div>
                         </div>
-                        <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-3 text-center">
+                        <div className="bg-[#0c1324]/40 border border-white/10 rounded-xl p-3 text-center">
                             <span className="text-[10px] text-slate-500 block mb-0.5">오늘 남은 훈련 횟수</span>
                             <div className="text-xs font-bold text-indigo-400">
                                 {data.remainingCount}회 가능
@@ -162,7 +162,7 @@ const TrainingReportModalComponent: React.FC<TrainingReportModalProps> = ({ data
                 </div>
 
                 {/* Footer Action */}
-                <div className="p-4 bg-slate-900/80 border-t border-slate-800 flex items-center gap-2 shrink-0">
+                <div className="p-4 bg-[#0c1324]/80 border-t border-white/10 flex items-center gap-2 shrink-0">
                     <button
                         onClick={onClose}
                         className={`w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white shadow-lg transition-all active:scale-95 min-h-[44px] flex items-center justify-center gap-2 ${

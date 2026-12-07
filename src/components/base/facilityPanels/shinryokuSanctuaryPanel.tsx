@@ -228,7 +228,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                     </div>
 
                     {/* 카테고리 선택 탭 */}
-                    <div className="grid grid-cols-3 gap-2 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800">
+                    <div className="grid grid-cols-3 gap-2 bg-[#070b16]/70 p-1.5 rounded-xl border border-white/10">
                         <button
                             onClick={() => { setShieldCategory('player'); setShieldTargetKey('player'); }}
                             className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'player' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
@@ -257,7 +257,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
 
                     {/* 대상 개체 선택 목록 */}
                     {categoryList.length === 0 ? (
-                        <div className="p-8 text-center bg-slate-900/50 border border-slate-800 rounded-xl text-xs text-slate-400">
+                        <div className="p-8 text-center bg-[#0c1324]/50 border border-white/10 rounded-xl text-xs text-slate-400">
                             해당 분류에 등록된 대상이 없습니다.
                         </div>
                     ) : (
@@ -272,12 +272,12 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
                                                 isSelected
                                                     ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                                                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+                                                    : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/25'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between gap-1">
                                                 <span className="font-bold text-xs text-white truncate">{unit.name}</span>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold shrink-0">
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-cyan-300 font-bold shrink-0">
                                                     {unit.badge}
                                                 </span>
                                             </div>
@@ -292,7 +292,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                                         className={`h-1.5 flex-1 rounded-sm ${
                                                             idx < unit.maxBreak
                                                                 ? 'bg-cyan-400'
-                                                                : 'bg-slate-800'
+                                                                : 'bg-[#16203a]'
                                                         }`}
                                                     />
                                                 ))}
@@ -303,7 +303,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                             </div>
 
                             {/* 선택된 개체 상세 강화 패널 */}
-                            <div className="bg-slate-900/90 border border-cyan-500/40 rounded-2xl p-4 space-y-3">
+                            <div className="bg-[#0c1324]/90 border border-cyan-500/40 rounded-2xl p-4 space-y-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">
@@ -325,7 +325,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                             className={`h-2.5 flex-1 rounded-sm transition-all ${
                                                 idx < selectedTarget.maxBreak
                                                     ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.65)]'
-                                                    : 'bg-slate-800 border border-slate-700'
+                                                    : 'bg-[#16203a] border border-amber-200/15'
                                             }`}
                                         />
                                     ))}
@@ -338,7 +338,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+                                            <div className="flex flex-wrap items-center gap-3 text-xs bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10">
                                                 <span className={character.money >= upgradeCost.gold ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                                                     골드 {upgradeCost.gold.toLocaleString()}
                                                 </span>
@@ -358,7 +358,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                                 className={`w-full py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${
                                                     canAfford
                                                         ? 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg cursor-pointer active:scale-95'
-                                                        : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                        : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <ArrowUpCircle size={16} />

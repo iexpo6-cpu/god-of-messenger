@@ -34,14 +34,14 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
   } = ctx;
   return (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
-                             <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800 flex flex-col h-full">
+                             <div className="bg-[#070b16]/50 p-4 rounded-xl border border-white/10 flex flex-col h-full">
                                  <h3 className="text-sm font-bold text-amber-500 mb-3 uppercase flex items-center justify-between">
                                      <span>현재 파티</span>
                                      <span className="text-xs text-slate-500">{character.companions.length}명</span>
                                  </h3>
                                  <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
                                      {character.companions.map((comp, idx) => (
-                                         <div key={idx} className="bg-slate-900 p-3 rounded border border-slate-700 flex justify-between items-center group hover:border-amber-500/50 transition-colors">
+                                         <div key={idx} className="bg-[#0c1324] p-3 rounded border border-amber-200/15 flex justify-between items-center group hover:border-amber-500/50 transition-colors">
                                              <div>
                                                  <div className="font-bold text-slate-200 text-sm flex items-center">
                                                      {comp.name}
@@ -51,7 +51,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                              </div>
                                              <button 
                                                  onClick={() => onMoveCompanionToBase(idx)} 
-                                                 className="p-2 bg-slate-800 hover:bg-indigo-900/50 text-slate-400 hover:text-indigo-300 rounded border border-slate-600 hover:border-indigo-500 transition-all text-xs flex items-center"
+                                                 className="p-2 bg-[#16203a] hover:bg-indigo-900/50 text-slate-400 hover:text-indigo-300 rounded border border-amber-200/25 hover:border-indigo-500 transition-all text-xs flex items-center"
                                              >
                                                  {comp.isMonster ? (
                                                      <><Dog size={14} className="mr-1"/> 사육소로 복귀</>
@@ -63,7 +63,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                      ))}
                                      {character.companions.length === 0 && <p className="text-xs text-slate-600 text-center py-4">파티원이 없습니다.</p>}
                                  </div></div>
-                             <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800 flex flex-col h-full">
+                             <div className="bg-[#070b16]/50 p-4 rounded-xl border border-white/10 flex flex-col h-full">
                                  <div className="flex justify-between items-center mb-3">
                                      <h3 className="text-sm font-bold text-indigo-500 uppercase flex items-center">
                                          <span>기지 거주민 & 사육소</span>
@@ -78,21 +78,21 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                  </div>
 
                                  {/* 거주민 및 사육소 검색, 필터, 정렬 바 */}
-                                 <div className="space-y-2 mb-3 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 shrink-0">
+                                 <div className="space-y-2 mb-3 bg-[#0c1324]/80 p-2.5 rounded-xl border border-white/10 shrink-0">
                                      <div className="flex flex-col sm:flex-row items-center gap-2">
                                          <input
                                              type="text"
                                              value={residentSearchQuery}
                                              onChange={(e) => setResidentSearchQuery(e.target.value)}
                                              placeholder="거주민, 몬스터, 직업 검색..."
-                                             className="flex-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 placeholder:text-slate-600"
+                                             className="flex-1 w-full bg-[#070b16] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 placeholder:text-slate-600"
                                          />
                                          <div className="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-end shrink-0">
                                              <span className="text-[11px] text-slate-400 font-bold shrink-0">정렬:</span>
                                              <select
                                                  value={residentSortOption}
                                                  onChange={(e) => setResidentSortOption(e.target.value as any)}
-                                                 className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                                                 className="bg-[#070b16] border border-amber-200/15 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                                              >
                                                  <option value="name">이름순</option>
                                                  <option value="custom">커스텀순</option>
@@ -109,7 +109,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                              className={`px-2 py-0.5 text-[11px] rounded-md font-bold transition-all shrink-0 ${
                                                  residentTypeFilter === 'all'
                                                      ? 'bg-indigo-600 text-white shadow'
-                                                     : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                                                     : 'bg-[#070b16] text-slate-400 hover:text-white border border-white/10'
                                              }`}
                                          >
                                              전체 ({(character.inactiveCompanions?.length || 0) + (character.base?.capturedMonsters?.filter(m => m.stage !== MonsterStage.EGG).length || 0)})
@@ -119,7 +119,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                              className={`px-2 py-0.5 text-[11px] rounded-md font-bold transition-all shrink-0 ${
                                                  residentTypeFilter === 'human'
                                                      ? 'bg-indigo-600 text-white shadow'
-                                                     : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                                                     : 'bg-[#070b16] text-slate-400 hover:text-white border border-white/10'
                                              }`}
                                          >
                                              거주민 ({(character.inactiveCompanions?.filter(c => !c.isMonster && !c.isCustomMonster && c.race !== '몬스터').length || 0)})
@@ -129,7 +129,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                              className={`px-2 py-0.5 text-[11px] rounded-md font-bold transition-all shrink-0 ${
                                                  residentTypeFilter === 'monster'
                                                      ? 'bg-indigo-600 text-white shadow'
-                                                     : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                                                     : 'bg-[#070b16] text-slate-400 hover:text-white border border-white/10'
                                              }`}
                                          >
                                              몬스터 ({(character.inactiveCompanions?.filter(c => c.isMonster || c.isCustomMonster || c.race === '몬스터').length || 0) + (character.base?.capturedMonsters?.filter(m => m.stage !== MonsterStage.EGG).length || 0)})
@@ -139,7 +139,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                              className={`px-2 py-0.5 text-[11px] rounded-md font-bold transition-all shrink-0 ${
                                                  residentTypeFilter === 'custom'
                                                      ? 'bg-indigo-600 text-white shadow'
-                                                     : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                                                     : 'bg-[#070b16] text-slate-400 hover:text-white border border-white/10'
                                              }`}
                                          >
                                              커스텀 ({(character.inactiveCompanions?.filter(c => c.isCustom).length || 0)})
@@ -220,12 +220,12 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                       return (
                                                           <div
                                                               key={`inactive-${comp.id || originalIdx}`}
-                                                              className={`bg-slate-900 p-3 rounded-xl border flex flex-col gap-2.5 group transition-all ${
+                                                              className={`bg-[#0c1324] p-3 rounded-xl border flex flex-col gap-2.5 group transition-all ${
                                                                   dutySummary.facilityAssignments.length > 0
-                                                                      ? 'border-indigo-500/40 bg-slate-900/95'
+                                                                      ? 'border-indigo-500/40 bg-[#0c1324]/95'
                                                                       : busy
-                                                                      ? 'border-amber-700/40 bg-slate-900/90'
-                                                                      : 'border-slate-700 hover:border-indigo-500/50'
+                                                                      ? 'border-amber-700/40 bg-[#0c1324]/90'
+                                                                      : 'border-amber-200/15 hover:border-indigo-500/50'
                                                               }`}
                                                           >
                                                               <div className="w-full space-y-1.5">
@@ -234,7 +234,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                                           {comp.name}
                                                                           {comp.isMonster && <Dog size={12} className="ml-1 text-amber-500" />}
                                                                       </span>
-                                                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono whitespace-nowrap">
+                                                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 border border-amber-200/15 font-mono whitespace-nowrap">
                                                                           Lv.{comp.level} {comp.classType}
                                                                       </span>
                                                                       {!isMonsterComp && (
@@ -282,7 +282,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                                           </span>
                                                                       ))}
                                                                       {!dutySummary.isBusyWithWork && dutySummary.trainingDuties.length === 0 && (
-                                                                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-950 text-slate-500 border border-slate-800 whitespace-nowrap">
+                                                                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#070b16] text-slate-500 border border-white/10 whitespace-nowrap">
                                                                               대기 중 (미배치)
                                                                           </span>
                                                                       )}
@@ -290,7 +290,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                               </div>
 
                                                               {/* 우측/하단 액션 버튼 그룹 (모바일 최적화) */}
-                                                              <div className="flex items-center gap-1.5 shrink-0 pt-2 border-t border-slate-800/80 justify-end w-full">
+                                                              <div className="flex items-center gap-1.5 shrink-0 pt-2 border-t border-white/10 justify-end w-full">
                                                                   {!isMonsterComp && (
                                                                       <>
                                                                           <button
@@ -298,7 +298,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                                               disabled={!dutySummary.canAssignToFacility}
                                                                               className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition-all active:scale-95 ${
                                                                                   !dutySummary.canAssignToFacility
-                                                                                      ? 'bg-slate-950 text-slate-700 border-slate-900 cursor-not-allowed'
+                                                                                      ? 'bg-[#070b16] text-slate-700 border-[#0c1324] cursor-not-allowed'
                                                                                       : dutySummary.facilityAssignments.length > 0
                                                                                       ? 'bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border-indigo-600/60'
                                                                                       : 'bg-indigo-700 hover:bg-indigo-600 text-white border-indigo-500/60 shadow-sm'
@@ -326,8 +326,8 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                                       disabled={busy || isSleeping}
                                                                       className={`px-2.5 py-1.5 rounded-lg border transition-all text-xs font-bold flex items-center ${
                                                                           busy || isSleeping
-                                                                              ? 'bg-slate-950 text-slate-700 border-slate-900 cursor-not-allowed'
-                                                                              : 'bg-slate-800 hover:bg-amber-900/50 text-slate-300 hover:text-amber-300 border-slate-600 hover:border-amber-500'
+                                                                              ? 'bg-[#070b16] text-slate-700 border-[#0c1324] cursor-not-allowed'
+                                                                              : 'bg-[#16203a] hover:bg-amber-900/50 text-slate-300 hover:text-amber-300 border-amber-200/25 hover:border-amber-500'
                                                                       }`}
                                                                       title={busy ? "업무 해제 후 파티로 소집할 수 있습니다." : isSleeping ? "취침 중에는 소집할 수 없습니다." : "파티로 소집"}
                                                                   >
@@ -345,7 +345,7 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                   })}
 
                                                   {displayCapturedMonsters.map((monster, idx) => (
-                                                      <div key={`monster-${monster.id || idx}`} className="bg-slate-900 p-3 rounded-xl border border-amber-900/30 flex flex-col gap-2 group hover:border-amber-500/50 transition-all">
+                                                      <div key={`monster-${monster.id || idx}`} className="bg-[#0c1324] p-3 rounded-xl border border-amber-900/30 flex flex-col gap-2 group hover:border-amber-500/50 transition-all">
                                                           <div className="w-full space-y-1">
                                                               <div className="font-bold text-amber-200 text-sm flex items-center flex-wrap gap-1.5">
                                                                   <span>{monster.nickname || monster.name}</span>
@@ -354,10 +354,10 @@ export function renderResidentsTab(ctx: RenderResidentsTabContext) {
                                                               </div>
                                                               <div className="text-xs text-slate-500 font-mono">Lv.{monster.level} {monster.stage} | {monster.rank}</div>
                                                           </div>
-                                                          <div className="flex items-center justify-end pt-1.5 border-t border-slate-800/60 w-full">
+                                                          <div className="flex items-center justify-end pt-1.5 border-t border-white/10 w-full">
                                                               <button
                                                                   onClick={() => onRecallMonsterFromFarm?.(monster.id)}
-                                                                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-amber-900/50 text-slate-300 hover:text-amber-300 rounded-lg border border-slate-600 hover:border-amber-500 transition-all text-xs font-bold flex items-center gap-1"
+                                                                  className="px-2.5 py-1.5 bg-[#16203a] hover:bg-amber-900/50 text-slate-300 hover:text-amber-300 rounded-lg border border-amber-200/25 hover:border-amber-500 transition-all text-xs font-bold flex items-center gap-1"
                                                                   title="사육소에서 소집"
                                                               >
                                                                   <Dog size={13} /> 소집

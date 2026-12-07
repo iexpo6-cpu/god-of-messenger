@@ -343,7 +343,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if (resultData.type === 'success') onClose(); }} />}
 
-            <div className="bg-slate-900 border border-amber-500/50 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-[0_0_80px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500/50 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-[0_0_80px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}
                 <div className="p-4 sm:p-5 border-b border-amber-900/40 bg-amber-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
@@ -357,7 +357,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20}/>
                     </button>
@@ -366,7 +366,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                 {/* 메인 레이아웃 (목록 + 컨텐츠) */}
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
                     {/* 대상 선택 목록 */}
-                    <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-slate-800 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/40">
+                    <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-white/10 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/40">
                         <h3 className="text-xs font-bold text-slate-400 mb-2.5 flex items-center gap-1.5">
                             <Users size={14} className="text-amber-400"/> 권능 하사 대상
                         </h3>
@@ -376,7 +376,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                     key={p.id}
                                     onClick={() => { setSelectedTargetId(p.id); setSelectedSkillIdx(null); }}
                                     disabled={p.forbidden}
-                                    className={`w-full p-2.5 sm:p-3 rounded-xl border text-left transition-all flex flex-col min-h-[44px] justify-center ${selectedTargetId === p.id ? 'bg-amber-950/40 border-amber-500 text-white' : p.forbidden ? 'opacity-30 border-rose-900/50 grayscale cursor-not-allowed bg-slate-950' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'}`}
+                                    className={`w-full p-2.5 sm:p-3 rounded-xl border text-left transition-all flex flex-col min-h-[44px] justify-center ${selectedTargetId === p.id ? 'bg-amber-950/40 border-amber-500 text-white' : p.forbidden ? 'opacity-30 border-rose-900/50 grayscale cursor-not-allowed bg-[#070b16]' : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/15'}`}
                                 >
                                     <div className="flex justify-between items-center w-full">
                                         <div className="flex items-center gap-1.5">
@@ -394,9 +394,9 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     </div>
 
                     {/* 권능 작업 영역 */}
-                    <div className="flex-1 p-4 sm:p-6 flex flex-col bg-slate-900/40 overflow-y-auto custom-scrollbar">
+                    <div className="flex-1 p-4 sm:p-6 flex flex-col bg-[#0c1324]/40 overflow-y-auto custom-scrollbar">
                         {/* 탭 버튼들 */}
-                        <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-4 sm:mb-5 w-full max-w-sm mx-auto shrink-0">
+                        <div className="flex bg-[#070b16] p-1 rounded-xl border border-white/10 mb-4 sm:mb-5 w-full max-w-sm mx-auto shrink-0">
                             <button 
                                 onClick={() => setActiveSubTab('stats')}
                                 className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all min-h-[36px] ${activeSubTab === 'stats' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
@@ -436,11 +436,11 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
 
                                 {activeSubTab === 'stats' && (
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-amber-900/30 text-center">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-amber-900/30 text-center">
                                             <div className="text-[10px] text-slate-400 font-bold mb-1">상승 능력치</div>
                                             <div className="text-lg font-mono font-bold text-emerald-400">+200 모든 능력치</div>
                                         </div>
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-amber-900/30 text-center">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-amber-900/30 text-center">
                                             <div className="text-[10px] text-slate-400 font-bold mb-1">자원 증폭</div>
                                             <div className="text-lg font-mono font-bold text-rose-400">+2,000 생명/마력</div>
                                         </div>
@@ -448,7 +448,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                 )}
 
                                 {activeSubTab === 'immortal' && (
-                                    <div className="bg-slate-950 p-5 rounded-2xl border border-indigo-900/30 text-center">
+                                    <div className="bg-[#070b16] p-5 rounded-2xl border border-indigo-900/30 text-center">
                                         <HeartPulse size={28} className="text-indigo-400 mx-auto mb-2" />
                                         <div className="text-[10px] text-slate-400 font-bold mb-1">영원한 생명의 축복</div>
                                         <div className="text-sm sm:text-base font-bold text-indigo-300">노환 및 수명 고사 면역</div>
@@ -470,12 +470,12 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                                 <button
                                                     key={idx}
                                                     onClick={() => setSelectedSkillIdx(idx)}
-                                                    className={`w-full p-3 rounded-xl border text-left transition-all flex justify-between items-center ${selectedSkillIdx === idx ? 'bg-rose-950/40 border-rose-500 shadow-md text-white' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'}`}
+                                                    className={`w-full p-3 rounded-xl border text-left transition-all flex justify-between items-center ${selectedSkillIdx === idx ? 'bg-rose-950/40 border-rose-500 shadow-md text-white' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15 text-slate-300'}`}
                                                 >
                                                     <div>
                                                         <div className="font-bold text-xs sm:text-sm text-white">{skill.name}</div>
                                                         <div className="flex gap-2 mt-1">
-                                                            <span className="text-[10px] bg-slate-900 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800 font-bold">{skill.type}</span>
+                                                            <span className="text-[10px] bg-[#0c1324] text-slate-400 px-1.5 py-0.5 rounded border border-white/10 font-bold">{skill.type}</span>
                                                             <span className="text-[10px] text-rose-400 font-mono font-bold">위력: {skill.powerRatio}%</span>
                                                         </div>
                                                     </div>
@@ -486,7 +486,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                                 </button>
                                             ))}
                                             {targetSkills.length === 0 && (
-                                                <div className="py-8 text-center text-slate-500 bg-slate-950/40 border border-dashed border-slate-800 rounded-2xl">
+                                                <div className="py-8 text-center text-slate-500 bg-[#070b16]/40 border border-dashed border-white/10 rounded-2xl">
                                                     <Lock size={24} className="mx-auto mb-1.5 opacity-40"/>
                                                     <p className="text-xs">신격화 가능한 공격형 기술이 없습니다.</p>
                                                 </div>
@@ -494,8 +494,8 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                         </div>
 
                                         {selectedSkillIdx !== null && apotheosisCost && (
-                                            <div className="bg-slate-950 p-4 rounded-2xl border border-rose-900/30 space-y-3">
-                                                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                                            <div className="bg-[#070b16] p-4 rounded-2xl border border-rose-900/30 space-y-3">
+                                                <div className="flex justify-between items-center border-b border-white/10 pb-2">
                                                     <h5 className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
                                                         <Sparkles size={14}/> 신격화 의식 정보
                                                     </h5>
@@ -515,12 +515,12 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                                         <p className="text-base sm:text-lg font-black text-amber-400">{targetSkills[selectedSkillIdx].powerRatio * 2}%</p>
                                                     </div>
                                                 </div>
-                                                <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80">
+                                                <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-400 bg-[#0c1324]/60 p-2.5 rounded-xl border border-white/10">
                                                     <div className="flex justify-between"><span className="text-amber-400 font-bold">골드</span> <span className={character.money >= apotheosisCost.gold ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.gold.toLocaleString()}G</span></div>
                                                     <div className="flex justify-between"><span className="text-amber-400 font-bold">태초의 빛</span> <span className={primordialCount >= apotheosisCost.primordial ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.primordial} / {primordialCount}</span></div>
                                                     <div className="flex justify-between"><span className="text-purple-400 font-bold">마정석</span> <span className={(character.base?.resources.manaCrystal || 0) >= apotheosisCost.mana ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.mana} / {character.base?.resources.manaCrystal || 0}</span></div>
                                                     <div className="flex justify-between"><span className="text-indigo-400 font-bold">{selectedTarget.shinryoku.replace('계','')} 조각</span> <span className={(character.base?.elementalShards?.[selectedTarget.shinryoku] || 0) >= apotheosisCost.shard ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.shard} / {character.base?.elementalShards?.[selectedTarget.shinryoku] || 0}</span></div>
-                                                    <div className="flex justify-between col-span-2 pt-1 border-t border-slate-800"><span className="text-orange-400 font-bold">{apotheosisCost.materialName}</span> <span className={character.inventory.filter(i => i.name === apotheosisCost.materialName).length >= apotheosisCost.special ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.special} / {character.inventory.filter(i => i.name === apotheosisCost.materialName).length}</span></div>
+                                                    <div className="flex justify-between col-span-2 pt-1 border-t border-white/10"><span className="text-orange-400 font-bold">{apotheosisCost.materialName}</span> <span className={character.inventory.filter(i => i.name === apotheosisCost.materialName).length >= apotheosisCost.special ? 'text-slate-200 font-mono' : 'text-rose-400 font-mono'}>{apotheosisCost.special} / {character.inventory.filter(i => i.name === apotheosisCost.materialName).length}</span></div>
                                                 </div>
                                             </div>
                                         )}
@@ -528,12 +528,12 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                 )}
 
                                 {/* 제물 요약 카드 */}
-                                <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+                                <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 space-y-2.5">
                                     <h4 className="text-xs text-slate-400 font-bold flex items-center gap-1.5">
                                         <Package size={14} className="text-amber-400"/> {(activeSubTab === 'stats' || activeSubTab === 'immortal') ? '필요 신성 제물' : '의식 요약'}
                                     </h4>
                                     {(activeSubTab === 'stats' || activeSubTab === 'immortal') && (
-                                        <div className="flex items-center justify-between p-3 bg-slate-900/70 rounded-xl border border-slate-800">
+                                        <div className="flex items-center justify-between p-3 bg-[#0c1324]/70 rounded-xl border border-white/10">
                                             <div className="flex items-center gap-2.5">
                                                 <div className="p-1.5 bg-amber-950/40 rounded-lg border border-amber-500/40">
                                                     <Sparkles size={16} className="text-amber-400"/>
@@ -552,7 +552,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                                         <p className="text-xs text-slate-500 text-center py-2">신격화 작업을 진행할 기술을 위 목록에서 선택하십시오.</p>
                                     )}
                                     {activeSubTab === 'skill' && selectedSkillIdx !== null && (
-                                        <div className="text-[11px] text-slate-400 leading-relaxed bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                                        <div className="text-[11px] text-slate-400 leading-relaxed bg-[#0c1324]/50 p-3 rounded-xl border border-white/10">
                                             <Info size={13} className="inline mr-1 text-rose-400"/>
                                             성공 시 기술 앞에 <strong>[신]</strong> 접두사가 붙으며 평생 단 한 번만 신격화가 가능합니다. <br/>
                                             실패 시 모든 제물이 소멸하지만 기술 자체는 보존됩니다.
@@ -605,7 +605,7 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                 </div>
 
                 {/* 하단 바 */}
-                <div className="p-3 bg-slate-950 border-t border-slate-800 text-center shrink-0">
+                <div className="p-3 bg-[#070b16] border-t border-white/10 text-center shrink-0">
                     <div className="flex justify-center items-center gap-4 text-xs font-bold text-slate-400">
                         <div className="flex items-center gap-1 text-amber-300 font-mono"><Coins size={13} className="text-amber-500"/> {character.money.toLocaleString()} G</div>
                         <div className="flex items-center gap-1 text-purple-300 font-mono"><Zap size={13} className="text-purple-400"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>

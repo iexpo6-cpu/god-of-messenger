@@ -131,11 +131,11 @@ const FavoritesWidget: React.FC<Props> = ({
       <div className="fixed bottom-36 right-4 z-40">
         <button
           onClick={() => setIsOpen(true)}
-          className="w-12 h-12 rounded-full bg-slate-900 border border-slate-700 hover:border-amber-500 hover:bg-slate-800 text-amber-400 flex items-center justify-center shadow-lg hover:shadow-amber-500/10 active:scale-95 transition-all group"
+          className="w-12 h-12 rounded-full bg-[#0c1324] border border-amber-200/15 hover:border-amber-500 hover:bg-[#16203a] text-amber-400 flex items-center justify-center shadow-lg hover:shadow-amber-500/10 active:scale-95 transition-all group"
           title="단축 즐겨찾기"
         >
           <Star size={22} className="fill-current animate-pulse group-hover:scale-110 transition-transform" />
-          <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-slate-900">
+          <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-[#0c1324]">
             {favorites.length}
           </span>
         </button>
@@ -146,25 +146,25 @@ const FavoritesWidget: React.FC<Props> = ({
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
             {/* 메인 팝업 카드 */}
             <div 
-              className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col max-h-[75vh]"
+              className="bg-[#070b16] border border-white/10 rounded-2xl w-full max-w-sm overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[75vh]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* 헤더 */}
-              <div className="p-4 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
+              <div className="p-4 border-b border-white/10 bg-[#0c1324]/60 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Star size={16} className="text-amber-400 fill-current" />
                   <span className="text-sm font-bold text-slate-100">신속 즐겨찾기</span>
                 </div>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#16203a] transition-colors"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* 기지 상태 퀵 뷰 */}
-              <div className="px-4 py-2 border-b border-slate-800 bg-slate-900/20 flex items-center justify-between text-[11px]">
+              <div className="px-4 py-2 border-b border-white/10 bg-[#0c1324]/20 flex items-center justify-between text-[11px]">
                 <span className="text-slate-400">기지 위치 상태</span>
                 {isAtBase ? (
                   <span className="text-emerald-400 font-bold flex items-center gap-1">
@@ -200,13 +200,13 @@ const FavoritesWidget: React.FC<Props> = ({
                             onClick={() => handleFacilityClick(fav.targetId)}
                             className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
                               disabled
-                                ? 'bg-slate-950/40 border-slate-900 text-slate-500 cursor-not-allowed opacity-50'
-                                : 'bg-slate-900/60 border-slate-800 hover:border-amber-500/50 hover:bg-slate-900 text-slate-200'
+                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-500 cursor-not-allowed opacity-50'
+                                : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-500/50 hover:bg-[#0c1324] text-slate-200'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
                               <div className={`p-1.5 rounded-lg border ${
-                                disabled ? 'border-slate-800 bg-slate-950 text-slate-600' : 'border-indigo-500/30 bg-indigo-950/40 text-indigo-400'
+                                disabled ? 'border-white/10 bg-[#070b16] text-slate-600' : 'border-indigo-500/30 bg-indigo-950/40 text-indigo-400'
                               }`}>
                                 <Home size={15} />
                               </div>
@@ -239,13 +239,13 @@ const FavoritesWidget: React.FC<Props> = ({
                             onClick={() => handleItemClick(fav.targetId)}
                             className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
                               count === 0
-                                ? 'bg-slate-950/40 border-slate-900 text-slate-500 opacity-50'
-                                : 'bg-slate-900/60 border-slate-800 hover:border-amber-500/50 hover:bg-slate-900 text-slate-200'
+                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-500 opacity-50'
+                                : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-500/50 hover:bg-[#0c1324] text-slate-200'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
                               <div className={`p-1.5 rounded-lg border ${
-                                count === 0 ? 'border-slate-800 bg-slate-950 text-slate-600' : 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400'
+                                count === 0 ? 'border-white/10 bg-[#070b16] text-slate-600' : 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400'
                               }`}>
                                 <Package size={15} />
                               </div>
@@ -268,16 +268,16 @@ const FavoritesWidget: React.FC<Props> = ({
               </div>
 
               {/* 하단 관리자 토글 */}
-              <div className="p-3 bg-slate-900/60 border-t border-slate-800 flex gap-2">
+              <div className="p-3 bg-[#0c1324]/60 border-t border-white/10 flex gap-2">
                 <button
                   onClick={() => setIsManageOpen(true)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors text-center"
+                  className="flex-1 py-2.5 rounded-xl border border-amber-200/15 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors text-center"
                 >
                   즐겨찾기 관리
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold border border-slate-800 transition-colors"
+                  className="py-2.5 px-4 rounded-xl bg-[#0c1324] hover:bg-[#16203a] text-slate-300 text-xs font-bold border border-white/10 transition-colors"
                 >
                   닫기
                 </button>
@@ -292,30 +292,30 @@ const FavoritesWidget: React.FC<Props> = ({
         {isManageOpen && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-250">
             <div 
-              className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[85vh]"
+              className="bg-[#070b16] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* 관리 헤더 */}
-              <div className="p-4 border-b border-slate-800 bg-slate-900/80 flex items-center justify-between">
+              <div className="p-4 border-b border-white/10 bg-[#0c1324]/80 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Settings size={16} className="text-indigo-400" />
                   <span className="text-sm font-bold text-slate-100">단축 즐겨찾기 설정</span>
                 </div>
                 <button
                   onClick={() => setIsManageOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#16203a] transition-colors"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* 서브 탭 뷰 */}
-              <div className="flex border-b border-slate-800 bg-slate-900/40">
+              <div className="flex border-b border-white/10 bg-[#0c1324]/40">
                 <button
                   onClick={() => setActiveTab('facility')}
                   className={`flex-1 py-3 text-xs font-bold text-center border-b-2 transition-all ${
                     activeTab === 'facility'
-                      ? 'border-amber-500 text-amber-400 bg-slate-950/20'
+                      ? 'border-amber-500 text-amber-400 bg-[#070b16]/20'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -325,7 +325,7 @@ const FavoritesWidget: React.FC<Props> = ({
                   onClick={() => setActiveTab('item')}
                   className={`flex-1 py-3 text-xs font-bold text-center border-b-2 transition-all ${
                     activeTab === 'item'
-                      ? 'border-amber-500 text-amber-400 bg-slate-950/20'
+                      ? 'border-amber-500 text-amber-400 bg-[#070b16]/20'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -337,7 +337,7 @@ const FavoritesWidget: React.FC<Props> = ({
               <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar">
                 {activeTab === 'facility' ? (
                   <div className="space-y-1.5">
-                    <p className="text-[10px] text-slate-400 mb-2 leading-relaxed bg-slate-900/40 p-2 rounded-lg border border-slate-800/60">
+                    <p className="text-[10px] text-slate-400 mb-2 leading-relaxed bg-[#0c1324]/40 p-2 rounded-lg border border-white/10">
                       ※ 기지 내에 건설 완료된 시설들만 등록이 가능하며, 기지 내부 체류 상태일 때만 단축 클릭 이동이 유효합니다.
                     </p>
                     {FACILITIES_INFO.map((fac) => {
@@ -349,14 +349,14 @@ const FavoritesWidget: React.FC<Props> = ({
                         <div
                           key={fac.id}
                           className={`p-2.5 rounded-xl border flex items-center justify-between gap-3 ${
-                            isBuilt ? 'bg-slate-900/40 border-slate-800' : 'bg-slate-950/50 border-slate-900 opacity-60'
+                            isBuilt ? 'bg-[#0c1324]/40 border-white/10' : 'bg-[#070b16]/50 border-[#0c1324] opacity-60'
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs font-bold text-slate-200">{fac.name}</span>
                               {!isBuilt && (
-                                <span className="text-[8px] px-1 bg-slate-900 text-slate-500 rounded border border-slate-800">
+                                <span className="text-[8px] px-1 bg-[#0c1324] text-slate-500 rounded border border-white/10">
                                   미건설
                                 </span>
                               )}
@@ -369,10 +369,10 @@ const FavoritesWidget: React.FC<Props> = ({
                             disabled={!isBuilt}
                             className={`p-2 rounded-lg border transition-all ${
                               !isBuilt
-                                ? 'bg-slate-950 border-slate-900 text-slate-700 cursor-not-allowed'
+                                ? 'bg-[#070b16] border-[#0c1324] text-slate-700 cursor-not-allowed'
                                 : isFav
-                                  ? 'bg-amber-950 border-amber-500/50 text-amber-400 hover:bg-slate-900 hover:border-slate-800 hover:text-slate-500'
-                                  : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-amber-500/50 hover:text-amber-400'
+                                  ? 'bg-amber-950 border-amber-500/50 text-amber-400 hover:bg-[#0c1324] hover:border-white/10 hover:text-slate-500'
+                                  : 'bg-[#0c1324] border-white/10 text-slate-500 hover:border-amber-500/50 hover:text-amber-400'
                             }`}
                           >
                             <Star size={15} className={isFav ? 'fill-current' : ''} />
@@ -383,11 +383,11 @@ const FavoritesWidget: React.FC<Props> = ({
                   </div>
                 ) : (
                   <div className="space-y-1.5">
-                    <p className="text-[10px] text-slate-400 mb-2 leading-relaxed bg-slate-900/40 p-2 rounded-lg border border-slate-800/60">
+                    <p className="text-[10px] text-slate-400 mb-2 leading-relaxed bg-[#0c1324]/40 p-2 rounded-lg border border-white/10">
                       ※ 인벤토리에 보유 중인 소비 아이템을 골라 즐겨찾기로 등록합니다. 등록 후 수량이 0이 되어도 목록에 유지됩니다.
                     </p>
                     {uniqueConsumableNames.length === 0 ? (
-                      <div className="py-12 text-center flex flex-col items-center justify-center border border-dashed border-slate-800 rounded-xl">
+                      <div className="py-12 text-center flex flex-col items-center justify-center border border-dashed border-white/10 rounded-xl">
                         <Package size={24} className="text-slate-700 mb-1" />
                         <span className="text-[11px] text-slate-500">인벤토리에 보유 중인 소비성 아이템이 없습니다.</span>
                       </div>
@@ -399,7 +399,7 @@ const FavoritesWidget: React.FC<Props> = ({
                         return (
                           <div
                             key={itemName}
-                            className="p-2.5 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center justify-between gap-3"
+                            className="p-2.5 rounded-xl border border-white/10 bg-[#0c1324]/40 flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
                               <span className="text-xs font-bold text-slate-200">{itemName}</span>
@@ -410,8 +410,8 @@ const FavoritesWidget: React.FC<Props> = ({
                               onClick={() => toggleFavorite('item', itemName, itemName)}
                               className={`p-2 rounded-lg border transition-all ${
                                 isFav
-                                  ? 'bg-amber-950 border-amber-500/50 text-amber-400 hover:bg-slate-900 hover:border-slate-800 hover:text-slate-500'
-                                  : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-amber-500/50 hover:text-amber-400'
+                                  ? 'bg-amber-950 border-amber-500/50 text-amber-400 hover:bg-[#0c1324] hover:border-white/10 hover:text-slate-500'
+                                  : 'bg-[#0c1324] border-white/10 text-slate-500 hover:border-amber-500/50 hover:text-amber-400'
                               }`}
                             >
                               <Star size={15} className={isFav ? 'fill-current' : ''} />
@@ -425,7 +425,7 @@ const FavoritesWidget: React.FC<Props> = ({
               </div>
 
               {/* 하단 확인 */}
-              <div className="p-3 bg-slate-900/80 border-t border-slate-800 flex justify-end">
+              <div className="p-3 bg-[#0c1324]/80 border-t border-white/10 flex justify-end">
                 <button
                   onClick={() => setIsManageOpen(false)}
                   className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors text-center"

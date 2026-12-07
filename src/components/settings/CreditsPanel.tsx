@@ -48,7 +48,7 @@ const CreditsPanel: React.FC = () => {
 
     return (
         <div className="space-y-3 animate-in fade-in duration-150">
-            <section className="bg-slate-900/50 border border-slate-800/90 rounded-xl p-3.5 sm:p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
+            <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
                 <h3 className="font-bold text-sm text-slate-100">캐릭터 파츠 저작자 표기</h3>
                 <p>
                     LPC 파츠 커스텀에 쓰이는 캐릭터 이미지는 Liberated Pixel Cup(LPC) 공동체 에셋을 이 게임의 3×4 시트 형식으로 변환한 것입니다.
@@ -72,7 +72,7 @@ const CreditsPanel: React.FC = () => {
 
             {credits && (
                 <>
-                    <label className="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+                    <label className="flex items-center gap-2 bg-[#070b16] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs">
                         <Search size={13} className="text-slate-500" />
                         <input
                             value={query}
@@ -84,7 +84,7 @@ const CreditsPanel: React.FC = () => {
                     </label>
                     <div className="space-y-1.5 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
                         {grouped.map(g => (
-                            <div key={g.key} className="bg-slate-900/60 border border-slate-800 rounded-lg p-2.5 text-[11px] space-y-1">
+                            <div key={g.key} className="bg-[#0c1324]/60 border border-white/10 rounded-lg p-2.5 text-[11px] space-y-1">
                                 <div className="font-bold text-slate-100">{g.key}</div>
                                 <div className="text-amber-300">{Array.from(g.licenses).join(' · ')}</div>
                                 <div className="text-slate-400 break-all">

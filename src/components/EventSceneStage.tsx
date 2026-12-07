@@ -55,7 +55,7 @@ const MonsterFigure: React.FC<{ image?: string; icon?: string; moving: boolean }
     if (icon === '🪦') {
         return (
             <div className="w-[76px] h-[76px] flex items-end justify-center">
-                <div className="relative w-[44px] h-[58px] rounded-t-[22px] bg-gradient-to-b from-slate-300 to-slate-500 border-2 border-slate-600 shadow-[0_0_14px_rgba(148,163,184,0.5)] flex items-start justify-center pt-2">
+                <div className="relative w-[44px] h-[58px] rounded-t-[22px] bg-gradient-to-b from-slate-300 to-slate-500 border-2 border-amber-200/25 shadow-[0_0_14px_rgba(148,163,184,0.5)] flex items-start justify-center pt-2">
                     <span className="text-slate-700 text-lg font-black leading-none">✝</span>
                     <span className="absolute bottom-1 left-1.5 right-1.5 h-[3px] rounded bg-slate-600/60" />
                 </div>
@@ -319,7 +319,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     return (
         <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/30 to-slate-950/90" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b16]/30 to-[#070b16]/90" />
             {script.ambientFx && <StageFxLayer fx={script.ambientFx} ambient />}
             {lineFx && lineFx !== script.ambientFx && <StageFxLayer key={`fx_${lineIdx}`} fx={lineFx} beamLeft={beamLeft} />}
 
@@ -375,7 +375,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
                                         ? 'bg-amber-600 border-amber-300 text-slate-950'
                                         : a.monster && a.monster.icon !== '🪦'
                                         ? 'bg-rose-950/90 border-rose-600 text-rose-100'
-                                        : 'bg-slate-900/90 border-slate-600 text-slate-200'
+                                        : 'bg-[#0c1324]/90 border-amber-200/25 text-slate-200'
                                 }`}
                             >
                                 {a.name}
@@ -408,12 +408,12 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
                             e.stopPropagation();
                             finish();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200"
+                        className="px-2.5 py-1 rounded-lg bg-[#0c1324]/90 hover:bg-[#16203a] border border-amber-200/25 text-[11px] font-bold text-slate-200"
                     >
                         건너뛰기 ⏭
                     </button>
                 </div>
-                <div className="min-h-[116px] rounded-2xl bg-slate-950/95 border-2 border-amber-500/60 shadow-2xl px-4 py-3 cursor-pointer">
+                <div className="min-h-[116px] rounded-2xl bg-[#070b16]/95 border-2 border-amber-500/60 shadow-2xl px-4 py-3 cursor-pointer">
                     {line ? (
                         <>
                             {speakerName && <div className="text-xs font-black text-amber-300 mb-1">{speakerName}</div>}

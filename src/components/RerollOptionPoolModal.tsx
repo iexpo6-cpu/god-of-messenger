@@ -18,10 +18,10 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
   const currentRange = RARITY_VALUE_RANGE[currentRarity] || { min: 1, max: 5 };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-slate-900 border border-purple-500/40 rounded-2xl shadow-2xl shadow-purple-950/50 flex flex-col max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-[#0c1324] border border-purple-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-purple-950/50 flex flex-col max-h-[90vh] overflow-hidden">
         {/* 모달 상단 헤더 */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-800 bg-slate-950/60">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-white/10 bg-[#070b16]/60">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-purple-950 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
               <Sparkles size={18} />
@@ -37,7 +37,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors shrink-0"
             aria-label="닫기"
           >
             <X size={20} />
@@ -46,7 +46,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
 
         {/* 현재 장비 정보 요약 카드 */}
         {item && (
-          <div className="mx-4 sm:mx-5 mt-4 p-3 bg-slate-950/90 border border-slate-800 rounded-xl flex items-center justify-between gap-2 text-xs">
+          <div className="mx-4 sm:mx-5 mt-4 p-3 bg-[#070b16]/90 border border-white/10 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div className="min-w-0">
               <span className="text-[10px] text-slate-400 block">선택된 장비</span>
               <span className="font-bold text-white truncate block">{item.name}</span>
@@ -61,13 +61,13 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
         )}
 
         {/* 탭 네비게이션 */}
-        <div className="flex items-center gap-1 px-4 sm:px-5 pt-3 pb-2 border-b border-slate-800 overflow-x-auto no-scrollbar text-xs">
+        <div className="flex items-center gap-1 px-4 sm:px-5 pt-3 pb-2 border-b border-white/10 overflow-x-auto no-scrollbar text-xs">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors ${
               activeTab === 'all'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200'
             }`}
           >
             전체 보기
@@ -77,7 +77,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
             className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors flex items-center gap-1 ${
               activeTab === 'offensive'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200'
             }`}
           >
             <Sword size={12} /> 공격형
@@ -87,7 +87,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
             className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors flex items-center gap-1 ${
               activeTab === 'defensive'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200'
             }`}
           >
             <Shield size={12} /> 방어형
@@ -97,7 +97,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
             className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors flex items-center gap-1 ${
               activeTab === 'special'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200'
             }`}
           >
             <Zap size={12} /> 특수
@@ -107,7 +107,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
             className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors flex items-center gap-1 ${
               activeTab === 'rates'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200'
             }`}
           >
             <Star size={12} /> 등급별 수치
@@ -118,7 +118,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
           {/* 1. 기본 능력치 (모든 장비 공통) */}
           {(activeTab === 'all' || activeTab === 'rates') && (
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div className="bg-[#070b16]/70 border border-white/10 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center gap-1.5 text-slate-300 font-bold">
                 <Info size={14} className="text-indigo-400" />
                 <span>공통 기본 스탯 (정수 증가)</span>
@@ -128,7 +128,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
                 {['STR +수치', 'INT +수치', 'DEF +수치', 'AGI +수치', 'WIS +수치', 'CTRL +수치', '최대 HP +수치', '최대 MP +수치'].map((opt, i) => (
-                  <div key={i} className="bg-slate-900 border border-slate-800 px-2 py-1.5 rounded text-center text-slate-200 text-[11px]">
+                  <div key={i} className="bg-[#0c1324] border border-white/10 px-2 py-1.5 rounded text-center text-slate-200 text-[11px]">
                     {opt}
                   </div>
                 ))}
@@ -138,7 +138,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
 
           {/* 2. 공격형 옵션 (무기, 악세사리) */}
           {(activeTab === 'all' || activeTab === 'offensive') && (
-            <div className="bg-slate-950/70 border border-amber-900/40 rounded-xl p-3.5 space-y-2">
+            <div className="bg-[#070b16]/70 border border-amber-900/40 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center gap-1.5 text-amber-300 font-bold">
                 <Sword size={14} className="text-amber-400" />
                 <span>공격형 옵션 (무기 및 악세사리)</span>
@@ -161,7 +161,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
                   'WIS +%',
                   'CTRL +%'
                 ].map((opt, i) => (
-                  <div key={i} className="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded flex items-center justify-between text-slate-200 text-[11px]">
+                  <div key={i} className="bg-[#0c1324] border border-white/10 px-2.5 py-1.5 rounded flex items-center justify-between text-slate-200 text-[11px]">
                     <span>• {opt}</span>
                     <span className="text-[10px] text-amber-400 font-mono">퍼센트</span>
                   </div>
@@ -175,7 +175,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
 
           {/* 3. 방어형 옵션 (방어구, 보조무기, 악세사리) */}
           {(activeTab === 'all' || activeTab === 'defensive') && (
-            <div className="bg-slate-950/70 border border-blue-900/40 rounded-xl p-3.5 space-y-2">
+            <div className="bg-[#070b16]/70 border border-blue-900/40 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center gap-1.5 text-blue-300 font-bold">
                 <Shield size={14} className="text-blue-400" />
                 <span>방어형 옵션 (방어구, 보조무기, 악세사리)</span>
@@ -193,7 +193,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
                   'WIS +%',
                   '상태이상 저항 +%'
                 ].map((opt, i) => (
-                  <div key={i} className="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded flex items-center justify-between text-slate-200 text-[11px]">
+                  <div key={i} className="bg-[#0c1324] border border-white/10 px-2.5 py-1.5 rounded flex items-center justify-between text-slate-200 text-[11px]">
                     <span>• {opt}</span>
                     <span className="text-[10px] text-blue-400 font-mono">퍼센트</span>
                   </div>
@@ -204,7 +204,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
 
           {/* 4. 특수 고급 옵션 (에픽, 유니크, 전설, 신화 전용) */}
           {(activeTab === 'all' || activeTab === 'special') && (
-            <div className="bg-slate-950/70 border border-purple-900/50 rounded-xl p-3.5 space-y-2">
+            <div className="bg-[#070b16]/70 border border-purple-900/50 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-purple-300 font-bold">
                   <Zap size={14} className="text-purple-400" />
@@ -228,7 +228,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
                   '골드 획득량 +%',
                   '경험치 획득량 +%'
                 ].map((opt, i) => (
-                  <div key={i} className="bg-slate-900 border border-purple-900/40 px-2.5 py-1.5 rounded flex items-center justify-between text-purple-200 text-[11px]">
+                  <div key={i} className="bg-[#0c1324] border border-purple-900/40 px-2.5 py-1.5 rounded flex items-center justify-between text-purple-200 text-[11px]">
                     <span>★ {opt}</span>
                     <span className="text-[10px] text-purple-400 font-mono">특수</span>
                   </div>
@@ -239,7 +239,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
 
           {/* 5. 등급별 퍼센트 수치 범위 표 */}
           {(activeTab === 'all' || activeTab === 'rates') && (
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div className="bg-[#070b16]/70 border border-white/10 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center gap-1.5 text-slate-300 font-bold">
                 <Star size={14} className="text-amber-400" />
                 <span>장비 등급별 옵션 퍼센트 수치 범위</span>
@@ -262,7 +262,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
                     className={`flex items-center justify-between px-3 py-1.5 rounded border text-[11px] ${
                       row.isCur
                         ? 'bg-purple-950/60 border-purple-500 shadow-sm'
-                        : 'bg-slate-900 border-slate-800'
+                        : 'bg-[#0c1324] border-white/10'
                     }`}
                   >
                     <span className={`font-bold ${row.color}`}>
@@ -279,7 +279,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
         </div>
 
         {/* 모달 하단 닫기 버튼 */}
-        <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/80">
+        <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16]/80">
           <button
             onClick={onClose}
             className="w-full py-2.5 sm:py-3 bg-purple-700 hover:bg-purple-600 active:scale-98 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all"

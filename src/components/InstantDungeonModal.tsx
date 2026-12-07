@@ -779,11 +779,11 @@ const InstantDungeonModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
-            <div className="bg-slate-950 border-2 w-full max-w-5xl h-[94vh] max-h-[860px] rounded-3xl flex flex-col overflow-hidden relative shadow-2xl border-purple-600 shadow-[0_0_50px_rgba(147,51,234,0.3)]">
+            <div className="bg-[#070b16] border-2 w-full max-w-5xl h-[94vh] max-h-[860px] rounded-3xl flex flex-col overflow-hidden relative shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] border-purple-600 shadow-[0_0_50px_rgba(147,51,234,0.3)]">
                 
                 {/* 배경 일러스트 효과 */}
                 <div className="absolute top-0 left-0 w-full h-full opacity-15 pointer-events-none">
-                    <div className="absolute inset-0 bg-gradient-to-b from-purple-950/40 via-slate-950/90 to-slate-950"></div>
+                    <div className="absolute inset-0 bg-gradient-to-b from-purple-950/40 via-[#070b16]/90 to-[#070b16]"></div>
                 </div>
 
                 {/* 헤더 */}
@@ -809,7 +809,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                     {!isRaidCleared && (
                         <button 
                             onClick={onClose} 
-                            className="text-slate-400 hover:text-white p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-colors"
+                            className="text-slate-400 hover:text-white p-2 rounded-xl bg-[#0c1324]/80 hover:bg-[#16203a] border border-white/10 transition-colors"
                         >
                             <X size={20}/>
                         </button>
@@ -832,13 +832,13 @@ const InstantDungeonModal: React.FC<Props> = ({
                         </p>
                         
                         {dungeon.loot && dungeon.loot.length > 0 && (
-                            <div className="p-5 bg-slate-900/90 border border-purple-600/50 rounded-2xl max-w-lg w-full shadow-xl flex flex-col items-center">
+                            <div className="p-5 bg-[#0c1324]/90 border border-purple-600/50 rounded-2xl max-w-lg w-full shadow-xl flex flex-col items-center">
                                 <span className="text-xs text-amber-400 uppercase tracking-wider font-bold mb-3 flex items-center">
                                     <Sparkles size={14} className="mr-1.5"/> 획득 전리품
                                 </span>
                                 <div className="w-full space-y-2.5">
                                     {dungeon.loot.map((lootItem, idx) => (
-                                        <div key={idx} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex gap-3 text-left">
+                                        <div key={idx} className="w-full bg-[#070b16] border border-white/10 rounded-xl p-3.5 flex gap-3 text-left">
                                             <div className={`w-12 h-12 rounded-lg border flex items-center justify-center bg-black/50 shrink-0 ${lootItem.rarity === ItemRarity.LEGENDARY ? 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-purple-500'}`}>
                                                 <Star size={20} className={lootItem.rarity === ItemRarity.LEGENDARY ? 'text-amber-400' : 'text-purple-400'} />
                                             </div>
@@ -871,7 +871,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                     <div className="flex-1 flex flex-col overflow-hidden z-10">
                         
                         {/* 상단: 분기 맵 네비게이터 (층별 진행도 & 노드 트리) */}
-                        <div className="p-3 sm:p-4 bg-slate-950/80 border-b border-slate-900 overflow-x-auto custom-scrollbar shrink-0">
+                        <div className="p-3 sm:p-4 bg-[#070b16]/80 border-b border-[#0c1324] overflow-x-auto custom-scrollbar shrink-0">
                             <div className="min-w-[640px] max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3 relative py-2">
                                 {floorKeys.map((floorNum, fIdx) => {
                                     const floorNodes = floorsMap[floorNum] || [];
@@ -881,7 +881,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                         <div key={floorNum} className="flex-1 flex flex-col items-center relative">
                                             {/* 층 구분선 연결 */}
                                             {fIdx < floorKeys.length - 1 && (
-                                                <div className={`absolute top-6 left-1/2 w-full h-0.5 -z-0 transition-colors ${isFloorCompleted ? 'bg-purple-500/60 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-slate-800'}`}></div>
+                                                <div className={`absolute top-6 left-1/2 w-full h-0.5 -z-0 transition-colors ${isFloorCompleted ? 'bg-purple-500/60 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-[#16203a]'}`}></div>
                                             )}
 
                                             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
@@ -911,10 +911,10 @@ const InstantDungeonModal: React.FC<Props> = ({
                                                                     : isSelectable 
                                                                         ? isSelected 
                                                                             ? 'bg-purple-600 border-2 border-pink-300 text-white scale-110 shadow-[0_0_20px_rgba(168,85,247,0.7)] animate-pulse' 
-                                                                            : 'bg-slate-900 border-2 border-purple-500/70 text-purple-300 hover:scale-105 shadow-md shadow-purple-900/30 ring-2 ring-purple-500/30' 
+                                                                            : 'bg-[#0c1324] border-2 border-purple-500/70 text-purple-300 hover:scale-105 shadow-md shadow-purple-900/30 ring-2 ring-purple-500/30' 
                                                                         : isSelected
-                                                                            ? 'bg-slate-800 border-2 border-slate-500 text-white'
-                                                                            : 'bg-slate-950/80 border border-slate-800 text-slate-600 opacity-60 cursor-not-allowed'}
+                                                                            ? 'bg-[#16203a] border-2 border-slate-500 text-white'
+                                                                            : 'bg-[#070b16]/80 border border-white/10 text-slate-600 opacity-60 cursor-not-allowed'}
                                                             `}
                                                         >
                                                             {getNodeIcon(node.type, 18)}
@@ -944,7 +944,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                             
                             {/* 이벤트 알림 팝업 */}
                             {eventNotice && (
-                                <div className="mb-4 bg-slate-900 border border-purple-500/40 rounded-2xl p-4 text-center animate-in zoom-in duration-300 shadow-xl">
+                                <div className="mb-4 bg-[#0c1324] border border-purple-500/40 rounded-2xl p-4 text-center animate-in zoom-in duration-300 shadow-xl">
                                     <div className="flex items-center justify-center gap-2 mb-1">
                                         <Sparkles size={18} className="text-purple-400" />
                                         <h4 className="font-bold text-purple-200 text-base">{eventNotice.title}</h4>
@@ -992,14 +992,14 @@ const InstantDungeonModal: React.FC<Props> = ({
                                                 className={`
                                                     p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden text-left
                                                     ${isSelected 
-                                                        ? 'bg-slate-900/90 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)] ring-1 ring-purple-400' 
-                                                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 hover:bg-slate-900/40'}
+                                                        ? 'bg-[#0c1324]/90 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)] ring-1 ring-purple-400' 
+                                                        : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 hover:bg-[#0c1324]/40'}
                                                 `}
                                             >
                                                 <div>
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
-                                                            <div className={`p-2 rounded-xl border ${isSelected ? 'bg-purple-950/80 border-purple-500 text-purple-400' : 'bg-slate-900 border-slate-700 text-slate-400'}`}>
+                                                            <div className={`p-2 rounded-xl border ${isSelected ? 'bg-purple-950/80 border-purple-500 text-purple-400' : 'bg-[#0c1324] border-amber-200/15 text-slate-400'}`}>
                                                                 {getNodeIcon(node.type, 18)}
                                                             </div>
                                                             <div>
@@ -1007,7 +1007,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                                                 <h4 className="text-sm font-bold text-slate-100">{node.name}</h4>
                                                             </div>
                                                         </div>
-                                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${node.type === 'Boss' ? 'bg-red-950 text-red-400 border-red-500' : node.type === 'MiniBoss' ? 'bg-rose-950 text-rose-400 border-rose-500' : node.type === 'Treasure' ? 'bg-yellow-950 text-yellow-400 border-yellow-500' : node.type === 'Rest' ? 'bg-emerald-950 text-emerald-400 border-emerald-500' : node.type === 'Event' ? 'bg-cyan-950 text-cyan-400 border-cyan-500' : 'bg-slate-900 text-slate-300 border-slate-700'}`}>
+                                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${node.type === 'Boss' ? 'bg-red-950 text-red-400 border-red-500' : node.type === 'MiniBoss' ? 'bg-rose-950 text-rose-400 border-rose-500' : node.type === 'Treasure' ? 'bg-yellow-950 text-yellow-400 border-yellow-500' : node.type === 'Rest' ? 'bg-emerald-950 text-emerald-400 border-emerald-500' : node.type === 'Event' ? 'bg-cyan-950 text-cyan-400 border-cyan-500' : 'bg-[#0c1324] text-slate-300 border-amber-200/15'}`}>
                                                             {getNodeTypeLabel(node.type)}
                                                         </span>
                                                     </div>
@@ -1016,7 +1016,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                                     </p>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                                                <div className="pt-2 border-t border-white/10 flex items-center justify-between">
                                                     <span className="text-[10px] text-purple-300/80 font-medium">
                                                         {node.type === 'Combat' && '⚔️ 마물 소탕 및 골드/경험치'}
                                                         {node.type === 'MiniBoss' && '💀 정예 전리품 및 높은 경험치'}
@@ -1055,7 +1055,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                 const isMercenaryRescue = !!(character.mercenaryData?.activeQuests?.some(q => q.id === searchQuest?.id));
 
                                 return (
-                                <div className="mt-4 p-4 sm:p-5 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl flex flex-col gap-3 sticky bottom-0 z-10">
+                                <div className="mt-4 p-4 sm:p-5 bg-[#0c1324]/95 backdrop-blur-md border border-amber-200/15 rounded-2xl shadow-2xl flex flex-col gap-3 sticky bottom-0 z-10">
                                     {/* 실종자 수색/구출 퀘스트 진행 중이며 해당 도시 던전일 때만 구출 패널 표시 */}
                                     {searchQuest && (displayActiveTargetNode.type === 'MiniBoss' || displayActiveTargetNode.type === 'Event' || displayActiveTargetNode.floor >= 2) && (
                                         <div className="p-3 bg-amber-950/80 border border-amber-500/80 rounded-xl flex items-center justify-between gap-2 shadow-lg animate-in fade-in">
@@ -1099,7 +1099,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-1">
                                             <button
                                                 onClick={() => handleEventOption(activeTargetNode, 'A')}
-                                                className="p-3 bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 rounded-xl text-left transition-all group"
+                                                className="p-3 bg-[#070b16] hover:bg-[#16203a] border border-cyan-500/40 rounded-xl text-left transition-all group"
                                             >
                                                 <div className="flex items-center gap-2 font-bold text-cyan-300 text-xs mb-1">
                                                     <Sparkles size={14} /> {activeTargetNode.eventData.optionA.label}
@@ -1110,7 +1110,7 @@ const InstantDungeonModal: React.FC<Props> = ({
                                             </button>
                                             <button
                                                 onClick={() => handleEventOption(activeTargetNode, 'B')}
-                                                className="p-3 bg-slate-950 hover:bg-slate-800 border border-purple-500/40 rounded-xl text-left transition-all group"
+                                                className="p-3 bg-[#070b16] hover:bg-[#16203a] border border-purple-500/40 rounded-xl text-left transition-all group"
                                             >
                                                 <div className="flex items-center gap-2 font-bold text-purple-300 text-xs mb-1">
                                                     <Zap size={14} /> {activeTargetNode.eventData.optionB.label}
@@ -1160,8 +1160,8 @@ const InstantDungeonModal: React.FC<Props> = ({
                             })()}
 
                             {/* 하단 파티 상태 바 & 퇴각 버튼 */}
-                            <div className="mt-4 pt-3 border-t border-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                                <div className="flex items-center gap-4 text-xs font-bold text-slate-400 bg-slate-950/80 px-4 py-2 rounded-xl border border-slate-900">
+                            <div className="mt-4 pt-3 border-t border-[#0c1324] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                                <div className="flex items-center gap-4 text-xs font-bold text-slate-400 bg-[#070b16]/80 px-4 py-2 rounded-xl border border-[#0c1324]">
                                     <span className="flex items-center text-red-400">
                                         <Heart size={14} className="mr-1.5" /> 체력: {character.stats.hp}/{character.stats.maxHp}
                                     </span>
@@ -1175,7 +1175,7 @@ const InstantDungeonModal: React.FC<Props> = ({
 
                                 <button
                                     onClick={handleExitDungeon}
-                                    className="px-4 py-2 text-xs font-bold text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-xl transition-colors flex items-center gap-1.5 border border-transparent hover:border-slate-800"
+                                    className="px-4 py-2 text-xs font-bold text-slate-400 hover:text-red-400 hover:bg-[#0c1324] rounded-xl transition-colors flex items-center gap-1.5 border border-transparent hover:border-white/10"
                                 >
                                     <LogOut size={14} /> 던전 탐험 중단 및 퇴각
                                 </button>

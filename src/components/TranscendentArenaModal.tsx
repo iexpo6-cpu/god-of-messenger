@@ -81,9 +81,9 @@ const TranscendentArenaModal: React.FC<Props> = ({ character, onClose, onUpdateC
 
     return (
         <div className={embedded ? 'w-full h-full flex-1 flex flex-col animate-in fade-in' : 'fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in'}>
-            <div className={embedded ? 'w-full h-full flex-1 bg-gradient-to-b from-indigo-950 via-slate-950 to-amber-950/30 border border-amber-400/60 rounded-2xl overflow-hidden flex flex-col' : 'w-full max-w-4xl bg-gradient-to-b from-indigo-950 via-slate-950 to-amber-950/30 border-2 border-amber-400/70 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(251,191,36,0.25)] overflow-hidden flex flex-col max-h-[92vh]'}>
+            <div className={embedded ? 'w-full h-full flex-1 bg-gradient-to-b from-indigo-950 via-[#070b16] to-amber-950/30 border border-amber-400/60 rounded-2xl overflow-hidden flex flex-col' : 'w-full max-w-4xl bg-gradient-to-b from-indigo-950 via-[#070b16] to-amber-950/30 border-2 border-amber-400/70 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(251,191,36,0.25)] overflow-hidden flex flex-col max-h-[92vh]'}>
                 {/* Header */}
-                <div className="p-4 sm:p-6 bg-gradient-to-r from-amber-950/70 via-indigo-950/90 to-slate-950 border-b border-amber-500/30 flex items-center justify-between">
+                <div className="p-4 sm:p-6 bg-gradient-to-r from-amber-950/70 via-indigo-950/90 to-[#070b16] border-b border-amber-500/30 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 shadow-lg">
                             <Crown size={24} className="animate-pulse" />
@@ -104,7 +104,7 @@ const TranscendentArenaModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-full bg-slate-900/80 text-slate-400 hover:text-white border border-slate-700 cursor-pointer"
+                        className="p-2 rounded-full bg-[#0c1324]/80 text-slate-400 hover:text-white border border-amber-200/15 cursor-pointer"
                     >
                         <X size={20} />
                     </button>

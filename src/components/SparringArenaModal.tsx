@@ -667,10 +667,10 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
       {stageNode}
       <div 
         id="sparring-arena-container"
-        className="w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-slate-950 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-[#070b16] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden"
       >
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-gradient-to-r from-slate-900 via-amber-950/40 to-slate-900 border-b border-amber-500/30">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#0c1324] via-amber-950/40 to-[#0c1324] border-b border-amber-500/30">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-md shadow-amber-950">
               <Swords size={22} className="animate-pulse" />
@@ -692,7 +692,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
           <div className="flex items-center gap-3">
             {/* Daily Usage Badge */}
-            <div className="flex items-center gap-1 px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono">
+            <div className="flex items-center gap-1 px-2.5 py-1 bg-[#0c1324] border border-amber-200/15 rounded-lg text-xs font-mono">
               <Dumbbell size={14} className="text-amber-400" />
               <span className="text-slate-400">일일 대련:</span>
               <span className={`font-bold ${remainingDaily > 0 ? 'text-amber-300' : 'text-red-400'}`}>
@@ -718,7 +718,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
               title="닫기"
             >
               <X size={20} />
@@ -727,7 +727,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
         </div>
 
         {/* Facility Info Bar: Instructor & Bonuses */}
-        <div className="px-4 sm:px-6 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 sm:px-6 py-2.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 text-slate-300">
               <UserCheck size={15} className="text-amber-400" />
@@ -759,13 +759,13 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
           {activeTab === 'select' && (
             <div className="space-y-4">
               {/* Top Selector: Player Training Role */}
-              <div className="p-3.5 bg-slate-900/80 rounded-xl border border-slate-800">
+              <div className="p-3.5 bg-[#0c1324]/80 rounded-xl border border-white/10">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                     <Target size={15} className="text-amber-400" />
                     나의 집중 수련 전술 역할 선택
                   </span>
-                  <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                  <div className="flex items-center gap-1 bg-[#070b16] p-1 rounded-lg border border-white/10">
                     <button
                       onClick={() => setPlayerRoleCategory('primary')}
                       className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${playerRoleCategory === 'primary' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'}`}
@@ -798,7 +798,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                           className={`min-h-[44px] p-2.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
                             isSelected 
                               ? `${r.border} ring-2 ring-amber-400 text-white` 
-                              : 'border-slate-800 bg-slate-950 hover:border-slate-700 text-slate-400'
+                              : 'border-white/10 bg-[#070b16] hover:border-amber-200/15 text-slate-400'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 font-bold text-xs">
@@ -827,8 +827,8 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                             isSelected
                               ? 'bg-indigo-950/80 border-indigo-400 text-white ring-2 ring-indigo-400'
                               : canTrain
-                              ? 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
-                              : 'bg-slate-950/40 border-slate-900 text-slate-600 opacity-50 cursor-not-allowed'
+                              ? 'bg-[#070b16] border-white/10 text-slate-300 hover:border-amber-200/15'
+                              : 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 opacity-50 cursor-not-allowed'
                           }`}
                         >
                           <span className="text-[11px] font-bold">{secRole}</span>
@@ -851,7 +851,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                   </span>
 
                   {/* Filter Tabs */}
-                  <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                  <div className="flex gap-1 bg-[#0c1324] p-0.5 rounded-lg border border-white/10 text-[11px]">
                     {(['all', 'party', 'base'] as const).map(f => (
                       <button
                         key={f}
@@ -867,7 +867,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                 </div>
 
                 {eligiblePartners.length === 0 ? (
-                  <div className="text-center py-12 bg-slate-900/50 rounded-xl border border-slate-800">
+                  <div className="text-center py-12 bg-[#0c1324]/50 rounded-xl border border-white/10">
                     <Users size={36} className="mx-auto text-slate-600 mb-2" />
                     <p className="text-sm text-slate-400">대련 가능한 동료가 없습니다.</p>
                   </div>
@@ -886,12 +886,12 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                           className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-3 ${
                             isSelected 
                               ? 'bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500/50' 
-                              : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
+                              : 'bg-[#0c1324]/90 border-white/10 hover:border-amber-200/15 hover:bg-[#0c1324]'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {/* Avatar or Initial */}
-                            <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-amber-300 text-sm overflow-hidden shrink-0">
+                            <div className="w-11 h-11 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center font-bold text-amber-300 text-sm overflow-hidden shrink-0">
                               {partner.visualUrl ? (
                                 <img src={partner.visualUrl} alt={partner.name} className="w-full h-full object-cover" />
                               ) : (
@@ -902,7 +902,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="font-bold text-slate-100 text-xs truncate">{partner.name}</span>
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-amber-400 font-mono">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#16203a] text-amber-400 font-mono">
                                   Lv.{partner.level}
                                 </span>
                                 {partner.combatStyle && (
@@ -941,13 +941,13 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
               {/* Partner Battle Role Selection Section */}
               {selectedPartner && (
-                <div className="p-3.5 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="p-3.5 bg-[#0c1324]/80 rounded-xl border border-white/10">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                       <Shield size={15} className="text-amber-400" />
                       대련 동료 [{selectedPartner.name}] 전투 역할 지정
                     </span>
-                    <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                    <div className="flex items-center gap-1 bg-[#070b16] p-1 rounded-lg border border-white/10">
                       <button
                         onClick={() => setPartnerRoleCategory('primary')}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${partnerRoleCategory === 'primary' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'}`}
@@ -980,7 +980,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                             className={`min-h-[44px] p-2.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
                               isSelected 
                                 ? `${r.border} ring-2 ring-amber-400 text-white` 
-                                : 'border-slate-800 bg-slate-950 hover:border-slate-700 text-slate-400'
+                                : 'border-white/10 bg-[#070b16] hover:border-amber-200/15 text-slate-400'
                             }`}
                           >
                             <div className="flex items-center gap-1.5 font-bold text-xs">
@@ -1009,8 +1009,8 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                               isSelected
                                 ? 'bg-indigo-950/80 border-indigo-400 text-white ring-2 ring-indigo-400'
                                 : canTrain
-                                ? 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
-                                : 'bg-slate-950/40 border-slate-900 text-slate-600 opacity-50 cursor-not-allowed'
+                                ? 'bg-[#070b16] border-white/10 text-slate-300 hover:border-amber-200/15'
+                                : 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 opacity-50 cursor-not-allowed'
                             }`}
                           >
                             <span className="text-[11px] font-bold">{secRole}</span>
@@ -1027,7 +1027,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
               {/* Action Match Buttons */}
               {selectedPartner && (
-                <div className="pt-2 border-t border-slate-800 flex flex-col gap-2.5">
+                <div className="pt-2 border-t border-white/10 flex flex-col gap-2.5">
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       onClick={() => handleStartCombat(false)}
@@ -1035,7 +1035,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                       className={`flex-1 min-h-[46px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-98 ${
                         remainingDaily > 0 
                           ? 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-lg shadow-amber-950' 
-                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                          : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                       }`}
                     >
                       <Play size={16} />
@@ -1045,7 +1045,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                     <button
                       onClick={() => handleStartCombat(true)}
                       disabled={remainingDaily <= 0}
-                      className={`min-h-[46px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all border border-amber-500/40 bg-slate-900 hover:bg-amber-950/40 text-amber-300 active:scale-98 ${
+                      className={`min-h-[46px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all border border-amber-500/40 bg-[#0c1324] hover:bg-amber-950/40 text-amber-300 active:scale-98 ${
                         remainingDaily <= 0 ? 'opacity-50 cursor-not-allowed' : ''
                       }`}
                     >
@@ -1062,7 +1062,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                     const foodNeeded = effectiveCount * 3;
 
                     return (
-                      <div className="flex flex-col gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                      <div className="flex flex-col gap-2 bg-[#0c1324]/80 p-3 rounded-xl border border-white/10">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 text-xs text-slate-300 font-bold">
                             <Sparkles size={15} className="text-amber-400" />
@@ -1078,12 +1078,12 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                               type="button"
                               onClick={() => setCustomTrainCount(prev => Math.max(1, prev - 1))}
                               disabled={effectiveCount <= 1 || maxPossible <= 0}
-                              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center border border-slate-700"
+                              className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center border border-amber-200/15"
                             >
                               -
                             </button>
 
-                            <div className="px-2.5 py-1 bg-slate-950 border border-amber-500/40 rounded-lg min-w-[50px] text-center">
+                            <div className="px-2.5 py-1 bg-[#070b16] border border-amber-500/40 rounded-lg min-w-[50px] text-center">
                               <span className="font-mono font-black text-amber-300 text-xs">
                                 {maxPossible > 0 ? `${effectiveCount}회` : '0회'}
                               </span>
@@ -1093,7 +1093,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                               type="button"
                               onClick={() => setCustomTrainCount(prev => Math.min(maxPossible, prev + 1))}
                               disabled={effectiveCount >= maxPossible || maxPossible <= 0}
-                              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center border border-slate-700"
+                              className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center border border-amber-200/15"
                             >
                               +
                             </button>
@@ -1103,7 +1103,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                               onClick={() => setCustomTrainCount(1)}
                               disabled={maxPossible < 1}
                               className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                                effectiveCount === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                                effectiveCount === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-white'
                               }`}
                             >
                               1회
@@ -1114,7 +1114,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                                 type="button"
                                 onClick={() => setCustomTrainCount(3)}
                                 className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                                  effectiveCount === 3 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                                  effectiveCount === 3 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-white'
                                 }`}
                               >
                                 3회
@@ -1126,7 +1126,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                                 type="button"
                                 onClick={() => setCustomTrainCount(5)}
                                 className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                                  effectiveCount === 5 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                                  effectiveCount === 5 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-white'
                                 }`}
                               >
                                 5회
@@ -1138,7 +1138,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                                 type="button"
                                 onClick={() => setCustomTrainCount(10)}
                                 className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                                  effectiveCount === 10 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                                  effectiveCount === 10 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-white'
                                 }`}
                               >
                                 10회
@@ -1150,7 +1150,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                               onClick={() => setCustomTrainCount(maxPossible)}
                               disabled={maxPossible <= 0}
                               className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                                effectiveCount === maxPossible && maxPossible > 0 ? 'bg-purple-900/60 text-purple-200 border-purple-500/60' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                                effectiveCount === maxPossible && maxPossible > 0 ? 'bg-purple-900/60 text-purple-200 border-purple-500/60' : 'bg-[#16203a] text-slate-400 border-amber-200/15 hover:text-white'
                               }`}
                             >
                               최대
@@ -1165,7 +1165,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                           className={`w-full min-h-[46px] py-3 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-98 ${
                             maxPossible > 0
                               ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-600 hover:from-purple-500 hover:via-indigo-500 hover:to-amber-500 text-white shadow-purple-950/50'
-                              : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                              : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                           }`}
                           title="설정한 횟수만큼 현재 동료와 연속 모의 대련을 진행합니다."
                         >
@@ -1188,9 +1188,9 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
           {activeTab === 'battle' && combatState && selectedPartner && (
             <div className="space-y-4">
               {/* Battle Arena Stage Box */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0c1324] p-4 rounded-2xl border border-white/10">
                 {/* Player Status Card */}
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                <div className="p-3 bg-[#070b16] rounded-xl border border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs sm:text-sm text-cyan-300 flex items-center gap-1.5">
                       <User size={15} />
@@ -1207,7 +1207,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                       <span className="text-slate-400">체력 (HP)</span>
                       <span className="font-mono text-cyan-300">{combatState.playerHp} / {combatState.playerMaxHp}</span>
                     </div>
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-cyan-500 transition-all duration-300"
                         style={{ width: `${Math.max(0, Math.min(100, (combatState.playerHp / combatState.playerMaxHp) * 100))}%` }}
@@ -1221,7 +1221,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                       <span className="text-slate-400">마력 (MP)</span>
                       <span className="font-mono text-purple-300">{combatState.playerMp} / {combatState.playerMaxMp}</span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-purple-500 transition-all duration-300"
                         style={{ width: `${Math.max(0, Math.min(100, (combatState.playerMp / combatState.playerMaxMp) * 100))}%` }}
@@ -1231,7 +1231,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                 </div>
 
                 {/* Opponent Status Card */}
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                <div className="p-3 bg-[#070b16] rounded-xl border border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs sm:text-sm text-rose-300 flex items-center gap-1.5">
                       <Swords size={15} />
@@ -1248,7 +1248,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                       <span className="text-slate-400">체력 (HP)</span>
                       <span className="font-mono text-rose-300">{combatState.opponentHp} / {combatState.opponentMaxHp}</span>
                     </div>
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[#16203a] rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-rose-500 transition-all duration-300"
                         style={{ width: `${Math.max(0, Math.min(100, (combatState.opponentHp / combatState.opponentMaxHp) * 100))}%` }}
@@ -1262,7 +1262,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                       <span className="text-slate-400">마력 (MP)</span>
                       <span className="font-mono text-purple-300">{combatState.opponentMp} / {combatState.opponentMaxMp}</span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-purple-500 transition-all duration-300"
                         style={{ width: `${Math.max(0, Math.min(100, (combatState.opponentMp / combatState.opponentMaxMp) * 100))}%` }}
@@ -1273,7 +1273,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
               </div>
 
               {/* Combat Log Viewer */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 h-44 overflow-y-auto custom-scrollbar space-y-1.5 text-xs font-mono">
+              <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 h-44 overflow-y-auto custom-scrollbar space-y-1.5 text-xs font-mono">
                 {combatState.logs.map((log, idx) => (
                   <div 
                     key={idx}
@@ -1327,7 +1327,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                   {/* Auto Fast-forward remaining combat */}
                   <button
                     onClick={() => resolveQuickCombat(combatState, selectedPartner)}
-                    className="w-full py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
+                    className="w-full py-2 bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-400 hover:text-white rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
                   >
                     <FastForward size={14} />
                     <span>남은 대련 자동 진행 및 즉시 종료</span>
@@ -1354,7 +1354,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
               </div>
 
               {/* Dialogue Quote Bubble */}
-              <div className="max-w-lg mx-auto bg-slate-900 p-4 rounded-xl border border-amber-500/30 text-xs text-amber-100 italic leading-relaxed shadow-inner">
+              <div className="max-w-lg mx-auto bg-[#0c1324] p-4 rounded-xl border border-amber-500/30 text-xs text-amber-100 italic leading-relaxed shadow-inner">
                 <div className="flex items-center gap-1.5 text-amber-400 font-bold mb-1 justify-center not-italic">
                   <MessageSquare size={14} />
                   <span>{lastResult.opponent.name}의 대련 소감</span>
@@ -1371,25 +1371,25 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
               {/* Rewards Summary Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-lg mx-auto text-left">
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">내 전술 숙련도</span>
                   <span className="text-sm font-bold text-amber-400">+{lastResult.playerRoleGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">[{selectedPlayerRole}]</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">동료 전술 숙련도</span>
                   <span className="text-sm font-bold text-cyan-400">+{lastResult.partnerRoleGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">[{lastResult.partnerRole || lastResult.opponent.battleRole || '딜러'}]</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">동료 호감도</span>
                   <span className="text-sm font-bold text-pink-400">+{lastResult.affectionGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">유대감 상승</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">전투 경험치</span>
                   <span className="text-sm font-bold text-emerald-400">+{lastResult.expGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">경험치</span>
@@ -1403,7 +1403,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                     setActiveTab('select');
                     setCombatState(null);
                   }}
-                  className="flex-1 min-h-[44px] py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
+                  className="flex-1 min-h-[44px] py-3 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
                 >
                   <RotateCcw size={15} />
                   <span>대련 상대 다시 선택</span>
@@ -1434,7 +1434,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                 <p className="text-xs text-slate-400 mt-1">
                   동료 {batchResult.opponent.name}과 총 <strong className="text-amber-300 font-bold">{batchResult.totalRounds}회</strong> 연속 대련 훈련을 성공적으로 마쳤습니다.
                 </p>
-                <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-purple-800/60 text-xs">
+                <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c1324] border border-purple-800/60 text-xs">
                   <span className="text-emerald-400 font-bold">{batchResult.wins}승</span>
                   <span className="text-slate-600">|</span>
                   <span className="text-rose-400 font-bold">{batchResult.losses}패</span>
@@ -1452,25 +1452,25 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
               {/* Rewards Summary Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-lg mx-auto text-left">
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 font-bold block">내 전술 숙련도 누적</span>
                   <span className="text-base font-black text-amber-400">+{batchResult.playerRoleGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">[{selectedPlayerRole}]</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 font-bold block">동료 전술 숙련도 누적</span>
                   <span className="text-base font-black text-cyan-400">+{batchResult.partnerRoleGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">[{batchResult.partnerRole}]</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 font-bold block">동료 호감도 누적</span>
                   <span className="text-base font-black text-pink-400">+{batchResult.affectionGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">유대감 상승</span>
                 </div>
 
-                <div className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10">
                   <span className="text-[10px] text-slate-500 font-bold block">전투 경험치 누적</span>
                   <span className="text-base font-black text-emerald-400">+{batchResult.expGain}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">경험치</span>
@@ -1484,7 +1484,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
                     setActiveTab('select');
                     setCombatState(null);
                   }}
-                  className="flex-1 min-h-[44px] py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
+                  className="flex-1 min-h-[44px] py-3 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all"
                 >
                   <RotateCcw size={15} />
                   <span>대련 상대 다시 선택</span>

@@ -2965,12 +2965,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     };
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-slate-950 overflow-hidden pt-[46px] sm:pt-[50px]">
+        <div className="relative flex-1 flex flex-col w-full h-full bg-[#070b16] overflow-hidden pt-[46px] sm:pt-[50px]">
             {/* 학교 제목 막대 — 한 줄: [나가기] 제목 [학교 선택] */}
-            <div className="relative px-3 py-1.5 md:pr-[215px] bg-slate-900/95 border-y border-slate-800 flex items-center gap-2 shrink-0 z-30 min-w-0">
+            <div className="relative px-3 py-1.5 md:pr-[215px] bg-[#0c1324]/95 border-y border-white/10 flex items-center gap-2 shrink-0 z-30 min-w-0">
                 <button
                     onClick={activeRoom ? exitRoomToCampus : activeSchoolTier ? exitCampusToPlaza : onExitToCity}
-                    className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 cursor-pointer"
+                    className="shrink-0 px-2 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 cursor-pointer"
                     title={activeRoom ? '교정으로 나가기' : activeSchoolTier ? '학교 광장으로 나가기' : '도시로 나가기'}
                 >
                     {activeSchoolTier ? <ArrowLeft size={13} /> : <DoorOpen size={13} />}
@@ -2996,7 +2996,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer whitespace-nowrap ${
                             monthlyTasks.tasks.every(t => t.progress >= t.target)
                                 ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300'
-                                : 'bg-slate-800 border-slate-700 text-amber-200 hover:border-amber-500'
+                                : 'bg-[#16203a] border-amber-200/15 text-amber-200 hover:border-amber-500'
                         }`}
                         title="담임이 내 준 이번 달 과제"
                     >
@@ -3009,7 +3009,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         onChange={e => {
                             if (e.target.value) enterSchoolCampus(e.target.value as SchoolTier);
                         }}
-                        className="shrink-0 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer focus:outline-none focus:border-cyan-500"
+                        className="shrink-0 px-2 py-1 rounded-lg bg-[#16203a] border border-amber-200/15 text-[11px] font-bold text-cyan-200 cursor-pointer focus:outline-none focus:border-cyan-500"
                         title="학교 선택"
                     >
                         {!activeSchoolTier && <option value="">학교 선택</option>}
@@ -3020,7 +3020,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
                 </div>
                 {showMonthlyTasks && monthlyTasks && (
-                    <div className="absolute right-3 md:right-[215px] top-full mt-1 w-72 max-w-[calc(100vw-24px)] bg-slate-950/95 border border-amber-600/50 rounded-xl shadow-2xl p-3 z-40 space-y-2">
+                    <div className="absolute right-3 md:right-[215px] top-full mt-1 w-72 max-w-[calc(100vw-24px)] bg-[#070b16]/95 border border-amber-600/50 rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-3 z-40 space-y-2">
                         <div className="flex items-center justify-between">
                             <span className="text-xs font-black text-amber-300">
                                 📋 {parseInt(monthlyTasks.month.split('-')[1] || '1', 10)}월 과제
@@ -3031,12 +3031,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         {monthlyTasks.tasks.map(t => {
                             const done = t.progress >= t.target;
                             return (
-                                <div key={t.id} className={`p-2 rounded-lg border ${done ? 'bg-emerald-950/40 border-emerald-700/50' : 'bg-slate-900 border-slate-800'}`}>
+                                <div key={t.id} className={`p-2 rounded-lg border ${done ? 'bg-emerald-950/40 border-emerald-700/50' : 'bg-[#0c1324] border-white/10'}`}>
                                     <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
                                         <span className={done ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}>{done ? '✅ ' : ''}{t.title}</span>
                                         <span className={done ? 'text-emerald-400' : 'text-amber-300'}>{Math.min(t.progress, t.target)}/{t.target}</span>
                                     </div>
-                                    <div className="mt-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div className="mt-1 h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                                         <div className={`h-full ${done ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: `${Math.min(100, (t.progress / t.target) * 100)}%` }} />
                                     </div>
                                 </div>
@@ -3175,20 +3175,20 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
 
                 {activeDialogue && (
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg z-30 bg-slate-900/95 border border-cyan-500/50 rounded-2xl p-4 shadow-2xl space-y-2.5">
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg z-30 bg-[#0c1324]/95 border border-cyan-500/50 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 {activeDialogue.isTeacher ? (
                                     <img
                                         src={resolveNpcVisual(activeDialogue.id, activeDialogue.name, activeDialogue.gender || 'female', activeDialogue.isTeacher)}
                                         alt={activeDialogue.name}
-                                        className="w-12 h-12 rounded-xl object-cover border border-cyan-400/60 bg-slate-800 shrink-0"
+                                        className="w-12 h-12 rounded-xl object-cover border border-cyan-400/60 bg-[#16203a] shrink-0"
                                         onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                                     />
                                 ) : (
                                     // 학생은 일반 초상화 묶음(나이 구분 없음)에서 노인 얼굴이 뽑히기도 해서,
                                     // 교정을 걸어 다니는 그 학생의 스프라이트 얼굴로 보여 준다
-                                    <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-cyan-400/60 bg-gradient-to-b from-sky-900/70 to-slate-800 shrink-0" title={activeDialogue.name}>
+                                    <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-cyan-400/60 bg-gradient-to-b from-sky-900/70 to-[#16203a] shrink-0" title={activeDialogue.name}>
                                         <div className="absolute" style={{ left: -24, top: -4 }}>
                                             <SpriteWalker
                                                 url={resolveEntityRpgSprite({ id: activeDialogue.id, name: activeDialogue.name, gender: activeDialogue.gender || 'female' } as any, region, nation).url}
@@ -3203,7 +3203,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <MessageCircle size={14} className="text-cyan-400" />
                                         <span className="text-xs font-black text-white">{activeDialogue.name}</span>
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">{activeDialogue.role}</span>
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-cyan-300">{activeDialogue.role}</span>
                                         {(() => {
                                             const npcMatch =
                                                 (activeDialogue.isTeacher && character.schoolData?.homeroomTeacher) ||
@@ -3221,13 +3221,13 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                                 ? 'bg-pink-950/80 border-pink-400/50 text-pink-200'
                                                                 : aff < 0
                                                                   ? 'bg-rose-950/80 border-rose-400/50 text-rose-200'
-                                                                  : 'bg-slate-800/90 border-slate-600 text-emerald-300'
+                                                                  : 'bg-[#16203a]/90 border-amber-200/25 text-emerald-300'
                                                         }`}>
                                                             ❤️ 호감도 {aff}
                                                         </span>
                                                     )}
                                                     {typeof lvl === 'number' && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/90 text-amber-300 font-bold">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a]/90 text-amber-300 font-bold">
                                                             Lv.{lvl}
                                                         </span>
                                                     )}
@@ -3548,7 +3548,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         )}
 
                         {/* 일반 대화 주제 선택지 (교사/교직원 vs 학우 구분, 시험/토너먼트/일상) */}
-                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/80">
+                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
                             {((activeDialogue.isTeacher || /교사|교관|사감|사서/.test(activeDialogue.role || ''))
                                 ? (campusPeriodNotice?.kind === 'exam'
                                     ? [
@@ -3588,7 +3588,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 <button
                                     key={cIdx}
                                     onClick={() => setActiveDialogue(prev => prev ? { ...prev, text: choice.reply } : null)}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer transition-colors"
+                                    className="px-2.5 py-1 rounded-lg bg-[#16203a]/90 hover:bg-slate-700 border border-amber-200/15 text-slate-200 text-[11px] font-medium cursor-pointer transition-colors"
                                 >
                                     {choice.label}
                                 </button>
@@ -3606,7 +3606,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     )}
                                     {aiChatMessages.map((m, idx) => (
                                         <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                            <div className={`max-w-[85%] px-2.5 py-1.5 rounded-xl text-[11px] leading-relaxed ${m.role === 'user' ? 'bg-indigo-600/80 text-white' : 'bg-slate-800 text-slate-200 border border-slate-700'}`}>
+                                            <div className={`max-w-[85%] px-2.5 py-1.5 rounded-xl text-[11px] leading-relaxed ${m.role === 'user' ? 'bg-indigo-600/80 text-white' : 'bg-[#16203a] text-slate-200 border border-amber-200/15'}`}>
                                                 <span className="font-bold mr-1">{m.role === 'user' ? character.name : activeDialogue.name}:</span>
                                                 {m.text}
                                             </div>
@@ -3657,7 +3657,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                         value={aiChatInput}
                                         onChange={e => setAiChatInput(e.target.value)}
                                         placeholder={`${activeDialogue.name}에게 할 말을 입력하세요...`}
-                                        className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-fuchsia-400"
+                                        className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-fuchsia-400"
                                         disabled={isAiChatLoading}
                                     />
                                     <button
@@ -3675,25 +3675,25 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {showAttendanceDirect && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-cyan-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-cyan-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-cyan-300">📋 교무실 출석부 (직접 열람)</h3>
                                 <button onClick={() => setShowAttendanceDirect(false)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
                             <div className="space-y-2 text-xs">
-                                <div className="flex justify-between p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                <div className="flex justify-between p-2 bg-[#070b16] rounded-lg border border-white/10">
                                     <span className="text-slate-400">소속 학년/반</span>
                                     <span className="font-bold text-white">{character.schoolData?.grade || 1}학년 {character.schoolData?.classNumber || 1}반</span>
                                 </div>
-                                <div className="flex justify-between p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                <div className="flex justify-between p-2 bg-[#070b16] rounded-lg border border-white/10">
                                     <span className="text-slate-400">재학 및 징계</span>
                                     <span className="font-bold text-emerald-400">{character.job} · 징계 {character.schoolData?.warnings || 0}/3</span>
                                 </div>
-                                <div className="flex justify-between p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                <div className="flex justify-between p-2 bg-[#070b16] rounded-lg border border-white/10">
                                     <span className="text-slate-400">이번 달 훈련 출석</span>
                                     <span className="font-bold text-cyan-300">{character.schoolData?.lastTrainingDate === (character.currentDate || '').slice(0, 7) ? '✅ 출석 완료' : '⏳ 미완료'}</span>
                                 </div>
-                                <div className="flex justify-between p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                <div className="flex justify-between p-2 bg-[#070b16] rounded-lg border border-white/10">
                                     <span className="text-slate-400">이번 달 동아리 출석</span>
                                     <span className="font-bold text-amber-300">{character.schoolData?.lastClubActivityDate === (character.currentDate || '').slice(0, 7) ? '✅ 활동 완료' : '⏳ 미완료'}</span>
                                 </div>
@@ -3705,8 +3705,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {showReportDirect && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-amber-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-amber-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-amber-300">📊 교무실 성적표 (직접 열람)</h3>
                                 <button onClick={() => setShowReportDirect(false)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
@@ -3727,16 +3727,16 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     );
                                 })()}
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                    <div className="p-2 bg-[#070b16] rounded-lg border border-white/10">
                                         <div className="text-slate-400">중간고사</div>
                                         <div className={`font-bold ${character.schoolData?.midtermPassed ? 'text-emerald-400' : 'text-slate-500'}`}>{character.schoolData?.midtermPassed ? 'PASS' : '미응시/F'}</div>
                                     </div>
-                                    <div className="p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                    <div className="p-2 bg-[#070b16] rounded-lg border border-white/10">
                                         <div className="text-slate-400">기말고사</div>
                                         <div className={`font-bold ${character.schoolData?.finalPassed ? 'text-emerald-400' : 'text-slate-500'}`}>{character.schoolData?.finalPassed ? 'PASS' : '미응시/F'}</div>
                                     </div>
                                 </div>
-                                <div className="flex justify-between p-2 bg-slate-950 rounded-lg border border-slate-800">
+                                <div className="flex justify-between p-2 bg-[#070b16] rounded-lg border border-white/10">
                                     <span className="text-slate-400">학교 평판 / 동아리</span>
                                     <span className="font-bold text-indigo-300">{character.schoolData?.reputation || 0}점 · {character.clubData?.joinedClub || '없음'}</span>
                                 </div>
@@ -3748,19 +3748,19 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {activeDivineBook && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-purple-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-purple-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-purple-300">📖 {activeDivineBook.title}</h3>
                                 <button onClick={() => setActiveDivineBook(null)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
                             <p className="text-xs text-slate-300 leading-relaxed">{activeDivineBook.desc}</p>
-                            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+                            <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-xs space-y-1">
                                 <div className="flex justify-between"><span className="text-slate-400">분류</span><span className="text-white font-bold">{activeDivineBook.category}</span></div>
                                 <div className="flex justify-between"><span className="text-slate-400">소요 시간</span><span className="text-cyan-300 font-bold">{activeDivineBook.daysElapsed || 3}일 경과</span></div>
                                 <div className="flex justify-between"><span className="text-slate-400">획득 효과</span><span className="text-amber-300 font-bold">CTRL +{activeDivineBook.ctrlGain}, {activeDivineBook.statKey.toUpperCase()} +{activeDivineBook.statGain}, EXP +{activeDivineBook.expGain}</span></div>
                             </div>
                             <div className="flex gap-2">
-                                <button onClick={() => setActiveDivineBook(null)} className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
+                                <button onClick={() => setActiveDivineBook(null)} className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
                                 <button
                                     onClick={() => {
                                         const bookSnap = activeDivineBook;
@@ -3842,8 +3842,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {activeSubjectRoom && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-sky-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-sky-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-sky-300">🏫 {activeSubjectRoom.title} 수강</h3>
                                 <button onClick={() => setActiveSubjectRoom(null)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
@@ -3851,7 +3851,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                 {activeSubjectRoom.title}에서 정규 강의를 수강합니다. 수강 시 {activeSubjectRoom.statLabel} 및 경험치(EXP +20)를 획득하며 7일이 경과합니다. (일행 전체 반영)
                             </p>
                             {activeSubjectRoom.type === 'Weapon' && (
-                                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 space-y-1.5">
                                     <div className="text-[11px] font-bold text-emerald-300">훈련할 무기 종류 선택</div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {(Object.keys(WEAPON_TYPE_KOREAN) as WeaponType[]).map(wt => (
@@ -3861,7 +3861,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border transition-all ${
                                                     selectedWeapon === wt
                                                         ? 'bg-emerald-600 text-white border-emerald-400'
-                                                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                                                        : 'bg-[#0c1324] text-slate-300 border-amber-200/15 hover:border-slate-500'
                                                 }`}
                                             >
                                                 {WEAPON_TYPE_KOREAN[wt]}
@@ -3870,12 +3870,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     </div>
                                 </div>
                             )}
-                            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+                            <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-xs space-y-1">
                                 <div className="flex justify-between"><span className="text-slate-400">수강 비용</span><span className="text-emerald-300 font-bold">무료 (정규 수업)</span></div>
                                 <div className="flex justify-between"><span className="text-slate-400">성장 분야</span><span className="text-amber-300 font-bold">{activeSubjectRoom.type === 'Weapon' ? `${WEAPON_TYPE_KOREAN[selectedWeapon]} 숙련도` : activeSubjectRoom.statLabel} (+7일 경과)</span></div>
                             </div>
                             <div className="flex gap-2">
-                                <button onClick={() => setActiveSubjectRoom(null)} className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
+                                <button onClick={() => setActiveSubjectRoom(null)} className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
                                 <button
                                     onClick={() => {
                                         if (character.job !== JobType.STUDENT) {
@@ -4068,10 +4068,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {activityProgress && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-cyan-500/70 p-5 rounded-2xl max-w-sm w-full space-y-3 shadow-2xl">
+                        <div className="bg-[#0c1324] border border-cyan-500/70 p-5 rounded-2xl max-w-sm w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="text-sm font-black text-cyan-300">{activityProgress.title}</div>
                             <p className="text-xs text-slate-300">{activityProgress.subtitle}</p>
-                            <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+                            <div className="w-full h-3 bg-[#070b16] rounded-full overflow-hidden border border-amber-200/15">
                                 <div
                                     className="h-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-200"
                                     style={{ width: `${Math.min(100, activityProgress.progress)}%` }}
@@ -4084,7 +4084,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {activityEventReport && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                        <div className="bg-slate-900 border border-sky-500/70 p-5 rounded-2xl max-w-md w-full space-y-3.5 shadow-2xl">
+                        <div className="bg-[#0c1324] border border-sky-500/70 p-5 rounded-2xl max-w-md w-full space-y-3.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-base font-black text-sky-300">{activityEventReport.title}</h3>
                                 <button
@@ -4094,7 +4094,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     <X size={18} />
                                 </button>
                             </div>
-                            <div className="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between text-xs">
+                            <div className="px-3 py-2 rounded-xl bg-[#070b16]/90 border border-white/10 flex items-center justify-between text-xs">
                                 <span className="text-slate-400 font-semibold">획득 성과 (일행 전체 반영)</span>
                                 <span className="text-amber-300 font-black">{activityEventReport.gainText}</span>
                             </div>
@@ -4114,7 +4114,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         ? 'bg-amber-950/50 border-amber-500/40'
                                                         : ev.tone === 'special'
                                                           ? 'bg-fuchsia-950/50 border-fuchsia-500/40'
-                                                          : 'bg-slate-950/70 border-slate-700'
+                                                          : 'bg-[#070b16]/70 border-amber-200/15'
                                             }`}
                                         >
                                             <div className="flex items-center gap-1.5 font-bold text-white">
@@ -4177,7 +4177,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     <button
                         type="button"
                         onClick={skipScene}
-                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-600 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
+                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-[#0c1324]/90 border border-amber-200/25 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
                         title="연출 건너뛰기"
                     >
                         건너뛰기 ⏭
@@ -4186,7 +4186,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         type="button"
                         data-scene-box
                         onClick={() => advanceScene()}
-                        className="w-full text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
+                        className="w-full text-left bg-[#070b16]/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] cursor-pointer"
                     >
                         {sceneLine ? (
                             <>
@@ -4208,7 +4208,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 {/* 교내 돌발 사건 — 연출이 끝난 뒤 선택 창 */}
                 {pendingIncident && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                        <div className="bg-slate-900 border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
+                        <div className="bg-[#0c1324] border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center gap-2">
                                 <span className="text-2xl">{pendingIncident.emoji}</span>
                                 <div>
@@ -4232,7 +4232,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         onUpdateCharacter(res.character, msg);
                                                         setIncidentResult(res);
                                                     }}
-                                                    className="w-full text-left px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-500 text-xs font-bold text-slate-100 cursor-pointer flex items-center justify-between gap-2"
+                                                    className="w-full text-left px-3 py-2 rounded-xl bg-[#070b16] hover:bg-[#16203a] border border-amber-200/15 hover:border-amber-500 text-xs font-bold text-slate-100 cursor-pointer flex items-center justify-between gap-2"
                                                 >
                                                     <span>{opt.label}</span>
                                                     {opt.tag && (
@@ -4254,7 +4254,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 ? 'bg-rose-950/50 border-rose-500/40 text-rose-200'
                                                 : incidentResult.tone === 'positive'
                                                     ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                                                    : 'bg-slate-950/70 border-slate-700 text-slate-200'
+                                                    : 'bg-[#070b16]/70 border-amber-200/15 text-slate-200'
                                         }`}>
                                             {incidentResult.effectText}
                                         </div>
@@ -4293,8 +4293,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {showClubVisualModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-                        <div className="bg-slate-900 border border-emerald-600/70 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 shadow-2xl space-y-3">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-emerald-600/70 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-emerald-300">🎭 {character.clubData?.joinedClub} 동아리실</h3>
                                 <button onClick={() => setShowClubVisualModal(false)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
@@ -4308,18 +4308,18 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 {activeClubApply && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                        <div className="bg-slate-900 border border-emerald-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-2xl">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div className="bg-[#0c1324] border border-emerald-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-emerald-300">🎭 {activeClubApply.title}</h3>
                                 <button onClick={() => setActiveClubApply(null)} className="text-slate-400 hover:text-white cursor-pointer"><X size={18} /></button>
                             </div>
                             <p className="text-xs text-slate-300 leading-relaxed">{activeClubApply.desc}</p>
-                            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1 text-xs">
+                            <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 space-y-1 text-xs">
                                 <div className="font-bold text-amber-400">동아리 혜택</div>
                                 {activeClubApply.benefits.map((b, idx) => <div key={idx} className="text-slate-300">• {b}</div>)}
                             </div>
                             <div className="flex gap-2">
-                                <button onClick={() => setActiveClubApply(null)} className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
+                                <button onClick={() => setActiveClubApply(null)} className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
                                 <button
                                     onClick={() => {
                                         const cur = character.clubData?.joinedClub || ClubType.NONE;

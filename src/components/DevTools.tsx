@@ -22,7 +22,7 @@ type TargetType = 'player' | 'companion' | 'base' | 'diplomacy' | 'magye';
 const DEV_PROFESSIONS = [
   { key: 'farming', name: '농사 (Farming)', icon: Leaf, color: 'text-green-400', border: 'border-green-800/50', bg: 'bg-green-950/20' },
   { key: 'mining', name: '채굴 (Mining)', icon: Pickaxe, color: 'text-blue-400', border: 'border-blue-800/50', bg: 'bg-blue-950/20' },
-  { key: 'crafting', name: '제작 (Crafting)', icon: Hammer, color: 'text-slate-300', border: 'border-slate-700/60', bg: 'bg-slate-900/60' },
+  { key: 'crafting', name: '제작 (Crafting)', icon: Hammer, color: 'text-slate-300', border: 'border-amber-200/15', bg: 'bg-[#0c1324]/60' },
   { key: 'alchemy', name: '연금술 (Alchemy)', icon: FlaskConical, color: 'text-purple-400', border: 'border-purple-800/50', bg: 'bg-purple-950/20' },
   { key: 'research', name: '연구 (Research)', icon: BookOpen, color: 'text-indigo-400', border: 'border-indigo-800/50', bg: 'bg-indigo-950/20' },
   { key: 'taming', name: '테이밍 (Taming)', icon: PawPrint, color: 'text-amber-400', border: 'border-amber-800/50', bg: 'bg-amber-950/20' },
@@ -859,11 +859,11 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
   return (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 text-slate-200 font-sans">
-          <div className="bg-slate-950 border border-red-500/50 w-full max-w-5xl h-[95vh] rounded-2xl shadow-[0_0_100px_rgba(239,68,68,0.15)] flex flex-col relative overflow-hidden">
+          <div className="bg-[#070b16] border border-red-500/50 w-full max-w-5xl h-[95vh] rounded-2xl shadow-[0_0_100px_rgba(239,68,68,0.15)] flex flex-col relative overflow-hidden">
               
               {/* Header */}
               <div className="relative overflow-hidden shrink-0">
-                  <div className="absolute inset-0 bg-gradient-to-r from-red-950 via-slate-900 to-red-950 opacity-80"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-red-950 via-[#0c1324] to-red-950 opacity-80"></div>
                   <div className="absolute -left-10 top-0 w-32 h-32 bg-red-600/20 blur-3xl rounded-full pointer-events-none"></div>
                   <div className="absolute -right-10 top-0 w-32 h-32 bg-red-600/20 blur-3xl rounded-full pointer-events-none"></div>
                   
@@ -877,11 +877,11 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               <p className="text-[10px] font-mono text-red-400/70 tracking-widest uppercase">System Override Terminal</p>
                           </div>
                       </div>
-                      <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-900 border border-slate-700 hover:bg-slate-800 hover:border-red-500 text-slate-400 hover:text-red-400 transition-all"><X size={18} /></button>
+                      <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#0c1324] border border-amber-200/15 hover:bg-[#16203a] hover:border-red-500 text-slate-400 hover:text-red-400 transition-all"><X size={18} /></button>
                   </div>
 
                   {/* Tabs */}
-                  <div className="flex border-b border-slate-800 bg-slate-950/80 relative z-10 px-2 gap-1 overflow-x-auto no-scrollbar">
+                  <div className="flex border-b border-white/10 bg-[#070b16]/80 relative z-10 px-2 gap-1 overflow-x-auto no-scrollbar">
                       {[
                           { id: 'player', icon: User, label: 'PLAYER' },
                           { id: 'companion', icon: Users, label: 'COMPANION' },
@@ -895,7 +895,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               className={`flex-1 min-w-[120px] py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
                                   targetType === tab.id 
                                       ? 'bg-red-950/30 text-red-400 border-red-500 shadow-[inset_0_-2px_10px_rgba(239,68,68,0.1)]' 
-                                      : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-slate-900/50'
+                                      : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-[#0c1324]/50'
                               }`}
                           >
                               <tab.icon size={16} /> {tab.label}
@@ -906,12 +906,12 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
               {/* Companion Selector & Add Button */}
               {targetType === 'companion' && (
-                  <div className="p-3 bg-slate-900/80 border-b border-slate-800 shrink-0 flex gap-3 items-center shadow-md z-10">
+                  <div className="p-3 bg-[#0c1324]/80 border-b border-white/10 shrink-0 flex gap-3 items-center shadow-md z-10">
                       {localChar.companions.length > 0 ? (
                           <div className="relative flex-1">
                               <Users size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                               <select 
-                                className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-200 font-bold focus:border-red-500 outline-none appearance-none"
+                                className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-200 font-bold focus:border-red-500 outline-none appearance-none"
                                 value={selectedCompIndex}
                                 onChange={(e) => setSelectedCompIndex(Number(e.target.value))}
                               >
@@ -921,7 +921,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               </select>
                           </div>
                       ) : (
-                          <div className="flex-1 bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-sm text-slate-500 italic text-center">
+                          <div className="flex-1 bg-[#070b16] border border-white/10 rounded-lg py-2 px-3 text-sm text-slate-500 italic text-center">
                               No Companions Found
                           </div>
                       )}
@@ -936,7 +936,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                       {localChar.companions.length > 0 && (
                           <button 
                             onClick={handleDeleteCurrentCompanion}
-                            className="bg-slate-800 hover:bg-red-950 text-red-400 border border-slate-700 hover:border-red-500 p-2 rounded-lg shrink-0 transition-colors"
+                            className="bg-[#16203a] hover:bg-red-950 text-red-400 border border-amber-200/15 hover:border-red-500 p-2 rounded-lg shrink-0 transition-colors"
                             title="Delete selected companion"
                           >
                               <Trash size={18} />
@@ -945,46 +945,46 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                   </div>
               )}
               
-              <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-scrollbar bg-slate-950">
+              <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-scrollbar bg-[#070b16]">
                   {/* [NEW] GLOBAL CHEAT DASHBOARD */}
-                  <div className="bg-slate-900 p-4 rounded-xl border border-red-900/50 shadow-[0_0_20px_rgba(239,68,68,0.05)] animate-in slide-in-from-top-2">
+                  <div className="bg-[#0c1324] p-4 rounded-xl border border-red-900/50 shadow-[0_0_20px_rgba(239,68,68,0.05)] animate-in slide-in-from-top-2">
                       <div className="flex items-center gap-2 mb-3 border-b border-red-900/30 pb-2">
                           <Zap size={16} className="text-red-500" />
                           <h3 className="text-sm font-black text-red-400 uppercase tracking-widest">Global Overrides</h3>
                       </div>
                       
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                          <button onClick={healAll} className="p-2 bg-slate-800 hover:bg-green-900/40 border border-slate-700 hover:border-green-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={healAll} className="p-2 bg-[#16203a] hover:bg-green-900/40 border border-amber-200/15 hover:border-green-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Heart size={16} className="text-green-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">풀 회복 (HP/MP)</span>
                           </button>
                           
-                          <button onClick={maxAllStats} className="p-2 bg-slate-800 hover:bg-amber-900/40 border border-slate-700 hover:border-amber-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={maxAllStats} className="p-2 bg-[#16203a] hover:bg-amber-900/40 border border-amber-200/15 hover:border-amber-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <TrendingUp size={16} className="text-amber-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">무한 스탯 MAX</span>
                           </button>
 
-                          <button onClick={unlockAllTitles} className="p-2 bg-slate-800 hover:bg-purple-900/40 border border-slate-700 hover:border-purple-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={unlockAllTitles} className="p-2 bg-[#16203a] hover:bg-purple-900/40 border border-amber-200/15 hover:border-purple-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Crown size={16} className="text-purple-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">모든 칭호 획득</span>
                           </button>
 
-                          <button onClick={maxAllReputations} className="p-2 bg-slate-800 hover:bg-emerald-900/40 border border-slate-700 hover:border-emerald-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={maxAllReputations} className="p-2 bg-[#16203a] hover:bg-emerald-900/40 border border-amber-200/15 hover:border-emerald-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Medal size={16} className="text-emerald-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">모든 평판 MAX</span>
                           </button>
 
-                          <button onClick={maxAllFacilities} className="p-2 bg-slate-800 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={maxAllFacilities} className="p-2 bg-[#16203a] hover:bg-blue-900/40 border border-amber-200/15 hover:border-blue-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Home size={16} className="text-blue-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">기지 시설/자원 MAX</span>
                           </button>
 
-                          <button onClick={maxAllCompanionsRelation} className="p-2 bg-slate-800 hover:bg-pink-900/40 border border-slate-700 hover:border-pink-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={maxAllCompanionsRelation} className="p-2 bg-[#16203a] hover:bg-pink-900/40 border border-amber-200/15 hover:border-pink-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Users size={16} className="text-pink-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">전체 호감도 MAX</span>
                           </button>
 
-                          <button onClick={resetTime} className="p-2 bg-slate-800 hover:bg-indigo-900/40 border border-slate-700 hover:border-indigo-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={resetTime} className="p-2 bg-[#16203a] hover:bg-indigo-900/40 border border-amber-200/15 hover:border-indigo-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Calendar size={16} className="text-indigo-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">시간 회귀 (2000년)</span>
                           </button>
@@ -992,17 +992,17 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                           <button onClick={() => {
                               setLocalChar(prev => ({...prev, money: 99999999999, faith: 999999999}));
                               alert("초월적 부(Gold)와 신앙심(Faith)을 획득했습니다!");
-                          }} className="p-2 bg-slate-800 hover:bg-yellow-900/40 border border-slate-700 hover:border-yellow-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          }} className="p-2 bg-[#16203a] hover:bg-yellow-900/40 border border-amber-200/15 hover:border-yellow-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Landmark size={16} className="text-yellow-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">초월적 부(재화)</span>
                           </button>
 
-                          <button onClick={unlockAllCombatStyles} className="p-2 bg-slate-800 hover:bg-rose-900/40 border border-slate-700 hover:border-rose-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={unlockAllCombatStyles} className="p-2 bg-[#16203a] hover:bg-rose-900/40 border border-amber-200/15 hover:border-rose-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Sword size={16} className="text-rose-500 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">전투계열 전체 해금</span>
                           </button>
 
-                          <button onClick={unlockTier1CombatStyles} className="p-2 bg-slate-800 hover:bg-teal-900/40 border border-slate-700 hover:border-teal-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
+                          <button onClick={unlockTier1CombatStyles} className="p-2 bg-[#16203a] hover:bg-teal-900/40 border border-amber-200/15 hover:border-teal-500 rounded flex flex-col items-center justify-center gap-1 transition-all group">
                               <Sparkles size={16} className="text-teal-400 group-hover:scale-110 transition-transform" />
                               <span className="text-[10px] font-bold text-slate-300">1차 계열 9종 해금</span>
                           </button>
@@ -1037,7 +1037,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               </div>
                           ) : (
                               <>
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase flex items-center">
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase flex items-center">
                                     <Skull size={14} className="mr-2"/> Dominion Control
                                 </h3>
                                 
@@ -1045,7 +1045,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Select City</label>
                                         <select 
-                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none"
+                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none"
                                             value={selectedMagyeCity}
                                             onChange={e => setSelectedMagyeCity(e.target.value)}
                                         >
@@ -1056,7 +1056,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     </div>
 
                                     {selectedMagyeCity && localChar.magyeDominions[selectedMagyeCity] && (
-                                        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-6 animate-in fade-in">
+                                        <div className="bg-[#0c1324] p-6 rounded-2xl border border-white/10 space-y-6 animate-in fade-in">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div>
                                                     <label className="text-xs text-red-500 font-bold uppercase block mb-1">Fear Level (공포도)</label>
@@ -1064,7 +1064,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                         <input 
                                                             type="number" 
                                                             min="0"
-                                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white font-mono"
+                                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white font-mono"
                                                             value={localChar.magyeDominions[selectedMagyeCity].fear}
                                                             onChange={e => updateMagyeDominion(selectedMagyeCity, { fear: parseInt(e.target.value) || 0 })}
                                                         />
@@ -1077,7 +1077,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                         <input 
                                                             type="number" 
                                                             min="0"
-                                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-purple-500 outline-none text-white font-mono"
+                                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-purple-500 outline-none text-white font-mono"
                                                             value={localChar.magyeDominions[selectedMagyeCity].corruption}
                                                             onChange={e => updateMagyeDominion(selectedMagyeCity, { corruption: parseInt(e.target.value) || 0 })}
                                                         />
@@ -1086,14 +1086,14 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 </div>
                                             </div>
                                             
-                                            <div className="p-4 bg-slate-950 border border-white/5 rounded-xl">
+                                            <div className="p-4 bg-[#070b16] border border-white/5 rounded-xl">
                                                 <h4 className="text-[10px] text-slate-500 font-bold uppercase mb-2">Dominion Overview</h4>
                                                 <div className="flex gap-4">
-                                                    <div className="flex-1 bg-slate-900 p-2 rounded text-center">
+                                                    <div className="flex-1 bg-[#0c1324] p-2 rounded text-center">
                                                         <span className="text-[9px] text-slate-500 block uppercase">Facility Levels</span>
                                                         <span className="text-xs text-indigo-400 font-bold">Harvester: Lv.{localChar.magyeDominions[selectedMagyeCity].facilityLevels?.harvester || 1}</span>
                                                     </div>
-                                                    <div className="flex-1 bg-slate-900 p-2 rounded text-center">
+                                                    <div className="flex-1 bg-[#0c1324] p-2 rounded text-center">
                                                         <span className="text-[9px] text-slate-500 block uppercase">Personnel</span>
                                                         <span className="text-xs text-green-400 font-bold">Overseers: {localChar.magyeDominions[selectedMagyeCity].personnel?.overseerIds.length || 0}</span>
                                                     </div>
@@ -1135,7 +1135,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                             </div>
                         ) : (
                             <>
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase flex items-center">
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase flex items-center">
                                     <Globe size={14} className="mr-2"/> International Relations
                                 </h3>
                                 
@@ -1143,7 +1143,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Select Nation</label>
                                         <select 
-                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none"
+                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none"
                                             value={selectedNationKey}
                                             onChange={e => setSelectedNationKey(e.target.value)}
                                         >
@@ -1154,12 +1154,12 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     </div>
 
                                     {selectedNationKey && localChar.militaryData.diplomacy[selectedNationKey] && (
-                                        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-6 animate-in fade-in">
+                                        <div className="bg-[#0c1324] p-6 rounded-2xl border border-white/10 space-y-6 animate-in fade-in">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div>
                                                     <label className="text-xs text-slate-500 uppercase block mb-1">Diplomatic Status</label>
                                                     <select 
-                                                        className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
+                                                        className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
                                                         value={localChar.militaryData.diplomacy[selectedNationKey].status}
                                                         onChange={e => updateDiplomacy(selectedNationKey, { status: e.target.value as DiplomaticStatus })}
                                                     >
@@ -1173,7 +1173,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <input 
                                                         type="number" 
                                                         min="0" max="100"
-                                                        className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
+                                                        className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
                                                         value={localChar.militaryData.diplomacy[selectedNationKey].tension}
                                                         onChange={e => updateDiplomacy(selectedNationKey, { tension: Math.max(0, Math.min(100, parseInt(e.target.value) || 0)) })}
                                                     />
@@ -1183,7 +1183,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <input 
                                                         type="number" 
                                                         min="-100" max="100"
-                                                        className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
+                                                        className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
                                                         value={localChar.militaryData.diplomacy[selectedNationKey].occupation || 0}
                                                         onChange={e => updateDiplomacy(selectedNationKey, { occupation: Math.max(-100, Math.min(100, parseInt(e.target.value) || 0)) })}
                                                     />
@@ -1193,7 +1193,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <input 
                                                         type="number" 
                                                         min="0"
-                                                        className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
+                                                        className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
                                                         value={localChar.militaryData.diplomacy[selectedNationKey].vassalYearsRemaining || 0}
                                                         onChange={e => updateDiplomacy(selectedNationKey, { vassalYearsRemaining: Math.max(0, parseInt(e.target.value) || 0) })}
                                                     />
@@ -1206,11 +1206,11 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                         <input 
                                                             type="number" 
                                                             min="0" max="1000"
-                                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200 font-mono"
+                                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200 font-mono"
                                                             value={localChar.nationalFavorability?.[selectedNationKey] || 0}
                                                             onChange={e => updateNationalFavorability(selectedNationKey, parseInt(e.target.value) || 0)}
                                                         />
-                                                        <div className="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                        <div className="w-32 h-2 bg-[#16203a] rounded-full overflow-hidden">
                                                             <div 
                                                                 className="h-full bg-amber-500 transition-all" 
                                                                 style={{ width: `${(localChar.nationalFavorability?.[selectedNationKey] || 0) / 10}%` }}
@@ -1222,7 +1222,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <div>
                                                 <label className="text-xs text-slate-500 uppercase block mb-1">Last Diplomatic Event</label>
                                                 <input 
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white"
                                                     value={localChar.militaryData.diplomacy[selectedNationKey].lastEvent || ''}
                                                     onChange={e => updateDiplomacy(selectedNationKey, { lastEvent: e.target.value })}
                                                 />
@@ -1266,76 +1266,76 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               </div>
                           ) : (
                               <>
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase">Base Properties</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase">Base Properties</h3>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Base Level</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={localChar.base.level} onChange={e => updateTarget('level', parseInt(e.target.value) || 0)} />
                                     </div>
                                 </div>
                                 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6">Basic Resources</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6">Basic Resources</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     <div>
                                         <label className="text-xs text-orange-500 uppercase block mb-1">Food</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-orange-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-orange-500 outline-none" 
                                             value={localChar.base.resources.food || 0} onChange={e => updateResource('food', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-green-500 uppercase block mb-1">Wood</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-green-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-green-500 outline-none" 
                                             value={localChar.base.resources.wood} onChange={e => updateResource('wood', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-400 uppercase block mb-1">Stone</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-slate-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-slate-500 outline-none" 
                                             value={localChar.base.resources.stone} onChange={e => updateResource('stone', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-blue-400 uppercase block mb-1">Iron</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-blue-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-blue-500 outline-none" 
                                             value={localChar.base.resources.iron} onChange={e => updateResource('iron', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-purple-400 uppercase block mb-1">Mana Crystal</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-purple-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-purple-500 outline-none" 
                                             value={localChar.base.resources.manaCrystal} onChange={e => updateResource('manaCrystal', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-indigo-400 uppercase block mb-1">Mana Stone</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-indigo-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-indigo-500 outline-none" 
                                             value={localChar.base.resources.manaStone || 0} onChange={e => updateResource('manaStone', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-green-300 uppercase block mb-1 flex items-center"><Leaf size={10} className="mr-1"/>Herbs</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-green-300 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-green-300 outline-none" 
                                             value={localChar.base.resources.herbs || 0} onChange={e => updateResource('herbs', parseInt(e.target.value) || 0)} />
                                     </div>
                                 </div>
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Gem size={14} className="mr-2"/> Rare Crystals</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Gem size={14} className="mr-2"/> Rare Crystals</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                    <div><label className="text-[10px] text-slate-400">Normal</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.normalCrystal || 0} onChange={e => updateResource('normalCrystal', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-blue-400">Magic</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.magicCrystal || 0} onChange={e => updateResource('magicCrystal', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-yellow-400">Rare</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.rareCrystal || 0} onChange={e => updateResource('rareCrystal', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-purple-400">Epic</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.epicCrystal || 0} onChange={e => updateResource('epicCrystal', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-pink-400">Unique</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.uniqueCrystal || 0} onChange={e => updateResource('uniqueCrystal', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-amber-500">Legendary</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.legendaryCrystal || 0} onChange={e => updateResource('legendaryCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-slate-400">Normal</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.normalCrystal || 0} onChange={e => updateResource('normalCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-blue-400">Magic</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.magicCrystal || 0} onChange={e => updateResource('magicCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-yellow-400">Rare</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.rareCrystal || 0} onChange={e => updateResource('rareCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-purple-400">Epic</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.epicCrystal || 0} onChange={e => updateResource('epicCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-pink-400">Unique</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.uniqueCrystal || 0} onChange={e => updateResource('uniqueCrystal', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-amber-500">Legendary</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.legendaryCrystal || 0} onChange={e => updateResource('legendaryCrystal', parseInt(e.target.value)||0)} /></div>
                                 </div>
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Gem size={14} className="mr-2"/> Ores & Gems (광석 및 보석)</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Gem size={14} className="mr-2"/> Ores & Gems (광석 및 보석)</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                    <div><label className="text-[10px] text-amber-400">금광석 (Gold Ore)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.gold_ore || 0} onChange={e => updateResource('gold_ore', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-slate-300">은광석 (Silver Ore)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.silver_ore || 0} onChange={e => updateResource('silver_ore', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-cyan-300">다이아몬드 (Diamond)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.diamond || 0} onChange={e => updateResource('diamond', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-rose-400">루비 (Ruby)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.ruby || 0} onChange={e => updateResource('ruby', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-blue-400">사파이어 (Sapphire)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.sapphire || 0} onChange={e => updateResource('sapphire', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-emerald-400">에메랄드 (Emerald)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.emerald || 0} onChange={e => updateResource('emerald', parseInt(e.target.value)||0)} /></div>
-                                    <div><label className="text-[10px] text-yellow-300">신성석 (Holy Stone)</label><input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={localChar.base.resources.holy_stone || 0} onChange={e => updateResource('holy_stone', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-amber-400">금광석 (Gold Ore)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.gold_ore || 0} onChange={e => updateResource('gold_ore', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-slate-300">은광석 (Silver Ore)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.silver_ore || 0} onChange={e => updateResource('silver_ore', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-cyan-300">다이아몬드 (Diamond)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.diamond || 0} onChange={e => updateResource('diamond', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-rose-400">루비 (Ruby)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.ruby || 0} onChange={e => updateResource('ruby', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-blue-400">사파이어 (Sapphire)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.sapphire || 0} onChange={e => updateResource('sapphire', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-emerald-400">에메랄드 (Emerald)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.emerald || 0} onChange={e => updateResource('emerald', parseInt(e.target.value)||0)} /></div>
+                                    <div><label className="text-[10px] text-yellow-300">신성석 (Holy Stone)</label><input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={localChar.base.resources.holy_stone || 0} onChange={e => updateResource('holy_stone', parseInt(e.target.value)||0)} /></div>
                                 </div>
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Leaf size={14} className="mr-2"/> Harvested Crops (수확한 작물)</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Leaf size={14} className="mr-2"/> Harvested Crops (수확한 작물)</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-56 overflow-y-auto custom-scrollbar p-1">
                                     {[
                                         { key: 'wheat', name: '밀' },
@@ -1361,19 +1361,19 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     ].map(crop => (
                                         <div key={crop.key}>
                                             <label className="text-[10px] text-green-300">{crop.name}</label>
-                                            <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs" value={(localChar.base.resources as any)[crop.key] || 0} onChange={e => updateResource(crop.key, parseInt(e.target.value)||0)} />
+                                            <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs" value={(localChar.base.resources as any)[crop.key] || 0} onChange={e => updateResource(crop.key, parseInt(e.target.value)||0)} />
                                         </div>
                                     ))}
                                 </div>
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Layers size={14} className="mr-2"/> Elemental Shards</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6 flex items-center"><Layers size={14} className="mr-2"/> Elemental Shards</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto custom-scrollbar p-1">
                                     {SHINRYOKU_TYPES_LIST.map(type => (
                                         <div key={type}>
                                             <label className="text-[10px] text-slate-400 truncate">{type}</label>
                                             <input 
                                                 type="number" 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs text-amber-100" 
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-1 text-xs text-amber-100" 
                                                 value={localChar.base!.elementalShards?.[type] || 0} 
                                                 onChange={e => updateShard(type, parseInt(e.target.value)||0)} 
                                             />
@@ -1381,7 +1381,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     ))}
                                 </div>
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6">Facility Levels</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6">Facility Levels</h3>
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                     {FACILITIES_INFO.map(fac => (
                                         <div key={fac.id}>
@@ -1390,7 +1390,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 type="number" 
                                                 min="1"
                                                 max="5"
-                                                className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-indigo-500 outline-none" 
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-indigo-500 outline-none" 
                                                 value={localChar.base?.facilityLevels?.[fac.id] || 1} 
                                                 onChange={e => updateFacilityLevel(fac.id, parseInt(e.target.value) || 1)} 
                                             />
@@ -1418,11 +1418,11 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     <div className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
                                         (currentTarget as Companion)?.isCustom 
                                             ? 'bg-purple-950/40 border-purple-600/70 text-purple-200 shadow-sm shadow-purple-900/30' 
-                                            : 'bg-slate-900/70 border-slate-700 text-slate-400'
+                                            : 'bg-[#0c1324]/70 border-amber-200/15 text-slate-400'
                                     }`}>
                                         <div className="flex items-center space-x-3">
                                             <div className={`p-2.5 rounded-md ${
-                                                (currentTarget as Companion)?.isCustom ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-800 text-slate-400'
+                                                (currentTarget as Companion)?.isCustom ? 'bg-purple-600 text-white shadow-md' : 'bg-[#16203a] text-slate-400'
                                             }`}>
                                                 <Sparkles size={20} />
                                             </div>
@@ -1432,7 +1432,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                                                         (currentTarget as Companion)?.isCustom 
                                                             ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' 
-                                                            : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                                            : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
                                                     }`}>
                                                         {(currentTarget as Companion)?.isCustom ? '★ ON (커스텀 동료)' : 'OFF (일반 동료)'}
                                                     </span>
@@ -1450,7 +1450,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             className={`px-3.5 py-2 rounded text-xs font-bold transition flex items-center justify-center space-x-1.5 shrink-0 ${
                                                 (currentTarget as Companion)?.isCustom 
                                                     ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-900/40' 
-                                                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600'
+                                                    : 'bg-[#16203a] hover:bg-slate-700 text-slate-300 border border-amber-200/25'
                                             }`}
                                         >
                                             {(currentTarget as Companion)?.isCustom ? <CheckSquare size={15}/> : <Square size={15}/>}
@@ -1459,12 +1459,12 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     </div>
                                 )}
 
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase">General Info</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase">General Info</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {/* Gold & Faith Input for Player */}
                                     {targetType === 'player' && (
                                         <>
-                                        <div className="md:col-span-3 lg:col-span-3 mb-2 bg-slate-800/50 p-2 rounded border border-amber-900/50">
+                                        <div className="md:col-span-3 lg:col-span-3 mb-2 bg-[#16203a]/50 p-2 rounded border border-amber-900/50">
                                             <div className="flex justify-between items-center mb-1">
                                                 <label className="text-xs text-amber-500 uppercase font-bold">Gold (Money)</label>
                                                 <button 
@@ -1475,10 +1475,10 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     +10,000,000 Gold
                                                 </button>
                                             </div>
-                                            <input type="number" className="w-full bg-slate-900 border border-amber-700/50 rounded p-2 text-sm focus:border-amber-500 outline-none font-mono text-amber-300" 
+                                            <input type="number" className="w-full bg-[#0c1324] border border-amber-700/50 rounded p-2 text-sm focus:border-amber-500 outline-none font-mono text-amber-300" 
                                                 value={localChar.money} onChange={e => setLocalChar(prev => ({...prev, money: parseInt(e.target.value) || 0}))} />
                                         </div>
-                                        <div className="md:col-span-3 lg:col-span-3 mb-2 bg-slate-800/50 p-2 rounded border border-indigo-900/50">
+                                        <div className="md:col-span-3 lg:col-span-3 mb-2 bg-[#16203a]/50 p-2 rounded border border-indigo-900/50">
                                             <div className="flex justify-between items-center mb-1">
                                                 <label className="text-xs text-indigo-400 uppercase font-bold">Faith (신앙심)</label>
                                                 <button 
@@ -1489,23 +1489,23 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     +1,000 Faith
                                                 </button>
                                             </div>
-                                            <input type="number" className="w-full bg-slate-900 border border-indigo-700/50 rounded p-2 text-sm focus:border-indigo-500 outline-none font-mono text-indigo-300" 
+                                            <input type="number" className="w-full bg-[#0c1324] border border-indigo-700/50 rounded p-2 text-sm focus:border-indigo-500 outline-none font-mono text-indigo-300" 
                                                 value={localChar.faith || 0} onChange={e => setLocalChar(prev => ({...prev, faith: parseInt(e.target.value) || 0}))} />
                                         </div>
                                         {/* [NEW] Faction Reputations */}
-                                        <div className="bg-slate-800/30 p-3 rounded border border-emerald-900/30">
+                                        <div className="bg-[#16203a]/30 p-3 rounded border border-emerald-900/30">
                                             <label className="text-xs text-emerald-400 uppercase block mb-1 font-bold flex items-center"><Trees size={12} className="mr-1"/> Elf Reputation</label>
-                                            <input type="number" className="w-full bg-slate-900 border border-emerald-700/50 rounded p-2 text-sm focus:border-emerald-500 outline-none text-emerald-200" 
+                                            <input type="number" className="w-full bg-[#0c1324] border border-emerald-700/50 rounded p-2 text-sm focus:border-emerald-500 outline-none text-emerald-200" 
                                                 value={localChar.elfReputation || 0} onChange={e => setLocalChar(prev => ({...prev, elfReputation: parseInt(e.target.value) || 0}))} />
                                         </div>
-                                        <div className="bg-slate-800/30 p-3 rounded border border-orange-900/30">
+                                        <div className="bg-[#16203a]/30 p-3 rounded border border-orange-900/30">
                                             <label className="text-xs text-orange-400 uppercase block mb-1 font-bold flex items-center"><PawPrint size={12} className="mr-1"/> Beast Reputation</label>
-                                            <input type="number" className="w-full bg-slate-900 border border-orange-700/50 rounded p-2 text-sm focus:border-orange-500 outline-none text-orange-200" 
+                                            <input type="number" className="w-full bg-[#0c1324] border border-orange-700/50 rounded p-2 text-sm focus:border-orange-500 outline-none text-orange-200" 
                                                 value={localChar.beastReputation || 0} onChange={e => setLocalChar(prev => ({...prev, beastReputation: parseInt(e.target.value) || 0}))} />
                                         </div>
-                                        <div className="bg-slate-800/30 p-3 rounded border border-purple-900/30">
+                                        <div className="bg-[#16203a]/30 p-3 rounded border border-purple-900/30">
                                             <label className="text-xs text-purple-400 uppercase block mb-1 font-bold flex items-center"><Gavel size={12} className="mr-1"/> Demon Reputation</label>
-                                            <input type="number" className="w-full bg-slate-900 border border-purple-700/50 rounded p-2 text-sm focus:border-purple-500 outline-none text-purple-200" 
+                                            <input type="number" className="w-full bg-[#0c1324] border border-purple-700/50 rounded p-2 text-sm focus:border-purple-500 outline-none text-purple-200" 
                                                 value={localChar.demonReputation || 0} onChange={e => setLocalChar(prev => ({...prev, demonReputation: parseInt(e.target.value) || 0}))} />
                                         </div>
                                         </>
@@ -1513,46 +1513,46 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Name</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.name || ''} onChange={e => updateTarget('name', e.target.value)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Age</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.age || ''} onChange={e => updateTarget('age', e.target.value)} placeholder="ex: 20세" />
                                     </div>
                                     {/* [NEW] Birth Year Field */}
                                     <div className="bg-indigo-900/10 p-2 rounded border border-indigo-900/30">
                                         <label className="text-xs text-indigo-400 uppercase block mb-1 font-bold flex items-center"><Calendar size={12} className="mr-1"/> Birth Year (탄생 연도)</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-white font-mono" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-white font-mono" 
                                             value={currentTarget?.birthYear || 2000} onChange={e => updateTarget('birthYear', parseInt(e.target.value) || 2000)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Gender</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.gender || ''} onChange={e => updateTarget('gender', e.target.value)} />
                                     </div>
 
                                     {/* [NEW] Infamy Editing */}
                                     <div className="bg-red-900/10 p-2 rounded border border-red-900/30">
                                         <label className="text-xs text-red-500 uppercase block mb-1 font-bold flex items-center"><Gavel size={12} className="mr-1"/> Infamy (악명도)</label>
-                                        <input type="number" min="0" max="1000" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-red-300 font-mono" 
+                                        <input type="number" min="0" max="1000" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-red-300 font-mono" 
                                             value={currentTarget?.infamy || 0} onChange={e => updateTarget('infamy', parseInt(e.target.value) || 0)} />
                                     </div>
 
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Nation</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.nation || ''} onChange={e => updateTarget('nation', e.target.value)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Race</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.race || ''} onChange={e => updateTarget('race', e.target.value)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Personality</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.personality || ''} onChange={e => updateTarget('personality', e.target.value)} />
                                     </div>
                                     
@@ -1562,7 +1562,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <Briefcase size={12} className="mr-1"/> Job (직업)
                                         </label>
                                         <select 
-                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-indigo-200"
+                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-indigo-200"
                                             value={currentTarget?.job || JobType.UNEMPLOYED} 
                                             onChange={e => updateTarget('job', e.target.value as JobType)}
                                         >
@@ -1578,7 +1578,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <Hammer size={12} className="mr-1"/> BS Rank (등급)
                                                 </label>
                                                 <select
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-orange-200"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-orange-200"
                                                     value={currentTarget?.blacksmithRank || BlacksmithRank.BEGINNER}
                                                     onChange={e => updateTarget('blacksmithRank', e.target.value as BlacksmithRank)}
                                                 >
@@ -1591,7 +1591,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 </label>
                                                 <input 
                                                     type="number"
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-orange-200 font-mono"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-orange-200 font-mono"
                                                     value={currentTarget?.blacksmithMastery || 0}
                                                     onChange={e => updateTarget('blacksmithMastery', parseInt(e.target.value) || 0)}
                                                 />
@@ -1607,7 +1607,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <Home size={12} className="mr-1"/> 하우스 키퍼 등급 (Rank)
                                                 </label>
                                                 <select
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200"
                                                     value={currentTarget?.housekeeperRank || HousekeeperRank.BEGINNER}
                                                     onChange={e => updateTarget('housekeeperRank', e.target.value as HousekeeperRank)}
                                                 >
@@ -1620,7 +1620,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 </label>
                                                 <input 
                                                     type="number"
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200 font-mono"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-200 font-mono"
                                                     value={currentTarget?.housekeeperExp || 0}
                                                     onChange={e => updateTarget('housekeeperExp', parseInt(e.target.value) || 0)}
                                                 />
@@ -1636,7 +1636,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         {targetType === 'player' ? (
                                             <input 
                                                 type="number" 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
                                                 value={localChar.mercenaryData?.reputation || 0}
                                                 onChange={e => {
                                                     const val = parseInt(e.target.value) || 0;
@@ -1651,7 +1651,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         ) : (
                                             <input 
                                                 type="number" 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
                                                 value={(currentTarget as Companion)?.reputation || 0}
                                                 onChange={e => updateTarget('reputation', parseInt(e.target.value) || 0)}
                                             />
@@ -1666,7 +1666,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     <Medal size={12} className="mr-1"/> Military Rank (군 계급)
                                                 </label>
                                                 <select
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-blue-200"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-blue-200"
                                                     value={targetType === 'player' ? localChar.militaryRank : (currentTarget as Companion).militaryRank || MilitaryRank.PVT}
                                                     onChange={e => {
                                                         const val = e.target.value as MilitaryRank;
@@ -1686,7 +1686,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 </label>
                                                 <input
                                                     type="number"
-                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-blue-200"
+                                                    className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-blue-200"
                                                     value={targetType === 'player' ? (localChar.militaryData?.merit || 0) : ((currentTarget as any).merit || 0)}
                                                     onChange={e => {
                                                         const val = parseInt(e.target.value) || 0;
@@ -1706,7 +1706,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <label className="text-xs text-red-400 uppercase block mb-1 font-bold flex items-center">
                                                 <Sword size={12} className="mr-1"/> Mercenary Rank (용병 등급)
                                             </label>
-                                            <select className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
+                                            <select className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
                                                 value={localChar.mercenaryData.rank} 
                                                 onChange={e => setLocalChar({
                                                     ...localChar, 
@@ -1724,7 +1724,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 <Sword size={12} className="mr-1"/> Mercenary Rank (용병 등급)
                                             </label>
                                             <select 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-red-200"
                                                 value={(currentTarget as Companion)?.mercenaryRank || MercenaryRank.F} 
                                                 onChange={e => updateTarget('mercenaryRank', e.target.value as MercenaryRank)}
                                             >
@@ -1736,7 +1736,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Shinryoku Type</label>
                                         <select 
-                                            className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none"
+                                            className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none"
                                             value={currentTarget?.shinryokuType || '미개방'} 
                                             onChange={e => updateTarget('shinryokuType', e.target.value)}
                                         >
@@ -1747,20 +1747,20 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
                                     <div className="md:col-span-2">
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Appearance</label>
-                                        <textarea className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none h-20 resize-none" 
+                                        <textarea className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none h-20 resize-none" 
                                             value={currentTarget?.appearance || ''} onChange={e => updateTarget('appearance', e.target.value)} />
                                     </div>
 
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Class Tier</label>
-                                        <select className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none"
+                                        <select className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none"
                                             value={currentTarget?.classTier || ClassTier.NONE} onChange={e => updateTarget('classTier', e.target.value)}>
                                             {Object.values(ClassTier).map(t => <option key={t} value={t}>{t}</option>)}
                                         </select>
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Level</label>
-                                        <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.level || 1} onChange={e => updateTarget('level', parseInt(e.target.value) || 1)} />
                                     </div>
                                     {targetType === 'companion' && (
@@ -1768,7 +1768,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <label className="text-xs text-amber-400 font-bold uppercase block mb-1 flex items-center">
                                                 <Sparkles size={12} className="mr-1 text-amber-500 animate-pulse"/> 해방 한계 포텐셜 (Potential)
                                             </label>
-                                            <select className="w-full bg-slate-800 border border-amber-900/50 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-300 font-bold"
+                                            <select className="w-full bg-[#16203a] border border-amber-900/50 rounded p-2 text-sm focus:border-amber-500 outline-none text-amber-300 font-bold"
                                                 value={(currentTarget as Companion)?.liberationPotential || ClassTier.NONE} 
                                                 onChange={e => {
                                                     const newPotential = e.target.value as ClassTier;
@@ -1794,17 +1794,17 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         <label className="text-xs text-yellow-400 uppercase block mb-1 font-bold flex items-center">
                                             <Star size={12} className="mr-1"/> Stat Points (스탯 포인트)
                                         </label>
-                                        <input type="number" min="0" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-yellow-500 outline-none text-yellow-300 font-mono" 
+                                        <input type="number" min="0" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-yellow-500 outline-none text-yellow-300 font-mono" 
                                             value={currentTarget?.statPoints || 0} onChange={e => updateTarget('statPoints', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-400 uppercase block mb-1">Current EXP</label>
-                                        <input type="number" min="0" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-slate-200 font-mono" 
+                                        <input type="number" min="0" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-slate-200 font-mono" 
                                             value={currentTarget?.currentExp || 0} onChange={e => updateTarget('currentExp', parseInt(e.target.value) || 0)} />
                                     </div>
                                     <div>
                                         <label className="text-xs text-slate-400 uppercase block mb-1">Max EXP</label>
-                                        <input type="number" min="1" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-slate-200 font-mono" 
+                                        <input type="number" min="1" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-slate-200 font-mono" 
                                             value={currentTarget?.maxExp || 100} onChange={e => updateTarget('maxExp', parseInt(e.target.value) || 100)} />
                                     </div>
 
@@ -1813,7 +1813,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <label className="text-xs text-amber-500 uppercase block mb-1 font-bold flex items-center">
                                                 <Calendar size={12} className="mr-1"/> Met Year (만난 연도)
                                             </label>
-                                            <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none text-amber-200" 
+                                            <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none text-amber-200" 
                                                 value={(currentTarget as Companion)?.metYear || 0} onChange={e => updateTarget('metYear', parseInt(e.target.value) || 0)} />
                                         </div>
                                     )}
@@ -1821,7 +1821,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 
                                 {/* Relationship Editing (Companion Only) */}
                                 {targetType === 'companion' && (
-                                    <div className="bg-slate-800/50 p-4 rounded border border-pink-900/30">
+                                    <div className="bg-[#16203a]/50 p-4 rounded border border-pink-900/30">
                                         <div className="flex justify-between items-center border-b border-pink-900/50 pb-2 mb-4">
                                             <h3 className="font-bold text-pink-400 text-sm uppercase flex items-center">
                                                 <Heart size={14} className="mr-2"/> Relationship with Player
@@ -1837,15 +1837,15 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         <div className="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label className="text-xs text-pink-400 uppercase block mb-1">Affection (0-100)</label>
-                                                <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:border-pink-500 outline-none" 
+                                                <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm focus:border-pink-500 outline-none" 
                                                     value={(currentTarget as Companion)?.affection || 0} onChange={e => updateTarget('affection', parseInt(e.target.value) || 0)} />
                                             </div>
                                             <div>
                                                 <label className="text-xs text-blue-400 uppercase block mb-1">Loyalty (0-100)</label>
-                                                <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:border-blue-500 outline-none" 
+                                                <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-sm focus:border-blue-500 outline-none" 
                                                     value={(currentTarget as Companion)?.loyalty || 0} onChange={e => updateTarget('loyalty', parseInt(e.target.value) || 0)} />
                                             </div>
-                                            <div className="col-span-2 flex flex-wrap items-center gap-4 bg-slate-900 p-3 rounded border border-slate-700 mt-2">
+                                            <div className="col-span-2 flex flex-wrap items-center gap-4 bg-[#0c1324] p-3 rounded border border-amber-200/15 mt-2">
                                                 <div className="flex items-center space-x-2">
                                                     <input 
                                                         type="checkbox" 
@@ -1886,7 +1886,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         </div>
 
                                         {/* Sibling & Kinship Management Panel */}
-                                        <div className="mt-4 pt-3 border-t border-slate-700/60 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                        <div className="mt-4 pt-3 border-t border-amber-200/15 bg-[#0c1324]/60 p-3 rounded-xl border border-white/10">
                                             <div className="flex items-center justify-between gap-2 mb-2">
                                                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
                                                     <GitFork size={14} /> 형제자매 관계 강제 지정 (Sibling Relations)
@@ -1954,7 +1954,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 <select
                                                     value={devSiblingTargetId}
                                                     onChange={e => setDevSiblingTargetId(e.target.value)}
-                                                    className="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-200 focus:border-emerald-500 outline-none min-w-[180px]"
+                                                    className="flex-1 bg-[#070b16] border border-amber-200/15 rounded-lg p-1.5 text-xs text-slate-200 focus:border-emerald-500 outline-none min-w-[180px]"
                                                 >
                                                     <option value="">-- 형제자매로 지정할 대상 선택 --</option>
                                                     <option value="player">★ 플레이어 ({localChar.name})</option>
@@ -1994,7 +1994,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 <select
                                                     value={devSiblingType}
                                                     onChange={e => setDevSiblingType(e.target.value as 'FULL' | 'HALF')}
-                                                    className="bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-emerald-300 font-bold focus:border-emerald-500 outline-none"
+                                                    className="bg-[#070b16] border border-amber-200/15 rounded-lg p-1.5 text-xs text-emerald-300 font-bold focus:border-emerald-500 outline-none"
                                                 >
                                                     <option value="FULL">친형제 (공방+6%)</option>
                                                     <option value="HALF">이복/이부 형제 (공방+2.5%)</option>
@@ -2039,8 +2039,8 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 )}
                                 
                                 {/* Combat Styles & Unlocks */}
-                                <div className="mt-8 pt-4 border-t border-slate-700/80">
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2">
+                                <div className="mt-8 pt-4 border-t border-amber-200/15">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/15 pb-2">
                                         <div className="flex items-center gap-2">
                                             <div className="p-1 rounded bg-red-950/60 border border-red-500/40 text-red-400">
                                                 <Sword size={16} />
@@ -2055,14 +2055,14 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono">
+                                            <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#16203a] border border-amber-200/15 text-slate-300 font-mono">
                                                 해금: <strong className="text-red-400 font-bold">{(currentTarget?.unlockedCombatStyles || []).length}</strong> / {Object.values(CombatStyle).length}
                                             </span>
                                         </div>
                                     </div>
 
                                     {/* Current & Target Style Selection */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 bg-slate-900/40 p-3 rounded-xl border border-slate-800">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 bg-[#0c1324]/40 p-3 rounded-xl border border-white/10">
                                         <div>
                                             <label className="text-xs text-slate-400 uppercase font-semibold block mb-1 flex items-center justify-between">
                                                 <span>현재 장착 전투계열 (Current Style)</span>
@@ -2073,7 +2073,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 )}
                                             </label>
                                             <select 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-red-500 outline-none text-red-200 font-medium"
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded-lg p-2.5 text-sm focus:border-red-500 outline-none text-red-200 font-medium"
                                                 value={currentTarget?.combatStyle || ''} 
                                                 onChange={e => {
                                                     const val = e.target.value ? e.target.value as CombatStyle : undefined;
@@ -2107,7 +2107,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                 )}
                                             </label>
                                             <select 
-                                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-amber-500 outline-none text-amber-200 font-medium"
+                                                className="w-full bg-[#16203a] border border-amber-200/15 rounded-lg p-2.5 text-sm focus:border-amber-500 outline-none text-amber-200 font-medium"
                                                 value={currentTarget?.targetCombatStyle || ''} 
                                                 onChange={e => updateTarget('targetCombatStyle', e.target.value ? e.target.value as CombatStyle : undefined)}
                                             >
@@ -2125,9 +2125,9 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     </div>
 
                                     {/* Unlocked Styles Manager */}
-                                    <div className="mt-4 bg-slate-900/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                                    <div className="mt-4 bg-[#0c1324]/60 border border-white/10 rounded-xl p-3.5 space-y-3">
                                         {/* Batch Buttons */}
-                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                                             <span className="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
                                                 <Unlock size={14} className="text-red-400" />
                                                 계열별 일괄 해금 / 초기화
@@ -2195,7 +2195,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     onClick={() => {
                                                         updateTarget('unlockedCombatStyles', []);
                                                     }}
-                                                    className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded border border-slate-700 transition"
+                                                    className="text-[10px] bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded border border-amber-200/15 transition"
                                                 >
                                                     전체 잠금/초기화
                                                 </button>
@@ -2212,7 +2212,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                     placeholder="계열명, 특화 무기 검색..."
                                                     value={combatStyleSearch}
                                                     onChange={e => setCombatStyleSearch(e.target.value)}
-                                                    className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-red-500 outline-none"
+                                                    className="w-full bg-[#070b16] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-red-500 outline-none"
                                                 />
                                                 {combatStyleSearch && (
                                                     <button 
@@ -2243,7 +2243,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                             className={`px-2 py-1 rounded text-[10px] font-semibold transition shrink-0 ${
                                                                 isActive 
                                                                     ? 'bg-red-600 text-white shadow' 
-                                                                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                                                                    : 'bg-[#16203a] text-slate-400 hover:bg-slate-700 hover:text-slate-200'
                                                             }`}
                                                         >
                                                             {label}
@@ -2304,8 +2304,8 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                 key={style}
                                                                 className={`flex flex-col justify-between p-2 rounded-lg border transition ${
                                                                     isUnlocked 
-                                                                        ? 'bg-slate-900/90 border-red-900/50 shadow-sm' 
-                                                                        : 'bg-slate-950/60 border-slate-800 text-slate-500 hover:border-slate-700'
+                                                                        ? 'bg-[#0c1324]/90 border-red-900/50 shadow-sm' 
+                                                                        : 'bg-[#070b16]/60 border-white/10 text-slate-500 hover:border-amber-200/15'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-start justify-between gap-1.5">
@@ -2366,7 +2366,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                                         updateTarget('unlockedCombatStyles', [...unlockedList, style]);
                                                                                     }
                                                                                 }}
-                                                                                className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 font-medium transition"
+                                                                                className="text-[9px] px-1.5 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white border border-amber-200/15 font-medium transition"
                                                                             >
                                                                                 즉시장착
                                                                             </button>
@@ -2375,7 +2375,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => updateTarget('targetCombatStyle', style)}
-                                                                                className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 border border-slate-700 font-medium transition"
+                                                                                className="text-[9px] px-1.5 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-amber-300 hover:text-amber-200 border border-amber-200/15 font-medium transition"
                                                                             >
                                                                                 목표지정
                                                                             </button>
@@ -2392,53 +2392,53 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 </div>
                                 
                                 {/* Class Details */}
-                                <h3 className="font-bold border-b border-slate-700 pb-2 text-slate-400 text-sm uppercase mt-6">Class Descriptions</h3>
+                                <h3 className="font-bold border-b border-amber-200/15 pb-2 text-slate-400 text-sm uppercase mt-6">Class Descriptions</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">1st Class Name</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.firstClassName || ''} onChange={e => updateTarget('firstClassName', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">1st Class Desc</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.firstClassDescription || ''} onChange={e => updateTarget('firstClassDescription', e.target.value)} />
                                         </div>
                                         {/* ... Repeat for 2nd, Last, Final */}
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">2nd Class Name</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.secondClassName || ''} onChange={e => updateTarget('secondClassName', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">2nd Class Desc</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.secondClassDescription || ''} onChange={e => updateTarget('secondClassDescription', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Last Class Name</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.lastClassName || ''} onChange={e => updateTarget('lastClassName', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Last Class Desc</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.lastClassDescription || ''} onChange={e => updateTarget('lastClassDescription', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Final Class Name</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.finalClassName || ''} onChange={e => updateTarget('finalClassName', e.target.value)} />
                                         </div>
                                         <div>
                                         <label className="text-xs text-slate-500 uppercase block mb-1">Final Class Desc</label>
-                                        <input className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none" 
+                                        <input className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none" 
                                             value={currentTarget?.finalClassDescription || ''} onChange={e => updateTarget('finalClassDescription', e.target.value)} />
                                         </div>
                                 </div>
                                 
                                 {/* Stats */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700 pb-2 mt-6">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/15 pb-2 mt-6">
                                     <h3 className="font-bold text-slate-400 text-sm uppercase">Stats</h3>
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         <button
@@ -2458,7 +2458,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         <button
                                             type="button"
                                             onClick={() => setAllStatsValue(1000)}
-                                            className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-slate-600 font-medium transition"
+                                            className="text-[11px] bg-[#16203a] hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-amber-200/25 font-medium transition"
                                         >
                                             All 1,000
                                         </button>
@@ -2468,19 +2468,19 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         {currentTarget?.stats && Object.entries(currentTarget.stats).map(([key, val]) => (
                                             <div key={key}>
                                                 <label className="text-[10px] text-slate-500 uppercase">{key}</label>
-                                                <input type="number" className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm focus:border-red-500 outline-none font-mono" 
+                                                <input type="number" className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm focus:border-red-500 outline-none font-mono" 
                                                     value={val as number} onChange={e => updateStats(key, parseInt(e.target.value))} />
                                             </div>
                                         ))}
                                 </div>
 
                                 {/* [NEW] Profession Mastery (전문기술 숙련도) Editor */}
-                                <div className="mt-6 bg-slate-900/80 p-4 rounded-lg border border-slate-700">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700 pb-3 mb-4">
+                                <div className="mt-6 bg-[#0c1324]/80 p-4 rounded-lg border border-amber-200/15">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/15 pb-3 mb-4">
                                         <div className="flex items-center space-x-2">
                                             <Briefcase size={16} className="text-emerald-400"/>
                                             <h3 className="font-bold text-white text-sm uppercase">Profession Mastery (전문기술 숙련도)</h3>
-                                            <span className="text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">8종 전문기술</span>
+                                            <span className="text-[11px] bg-[#16203a] text-slate-400 px-2 py-0.5 rounded border border-amber-200/15">8종 전문기술</span>
                                         </div>
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             <button
@@ -2500,7 +2500,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                             <button
                                                 type="button"
                                                 onClick={() => setAllProfessionsLevel(1)}
-                                                className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-slate-600 font-medium transition flex items-center gap-1"
+                                                className="text-[11px] bg-[#16203a] hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-amber-200/25 font-medium transition flex items-center gap-1"
                                             >
                                                 <RefreshCw size={10}/> 초기화 (Lv.1)
                                             </button>
@@ -2518,7 +2518,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                             <IconComp size={15} className={prof.color}/>
                                                             <span className="text-xs font-bold text-slate-200">{prof.name}</span>
                                                         </div>
-                                                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700 ${prof.color}`}>
+                                                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#0c1324]/80 border border-amber-200/15 ${prof.color}`}>
                                                             Lv.{profData.level || 1}
                                                         </span>
                                                     </div>
@@ -2531,7 +2531,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                     <button 
                                                                         type="button"
                                                                         onClick={() => updateProfession(prof.key, 'level', (profData.level || 1) + 10)}
-                                                                        className="text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-1 py-0.2 rounded border border-slate-600"
+                                                                        className="text-[9px] bg-[#16203a] hover:bg-slate-700 text-slate-300 px-1 py-0.2 rounded border border-amber-200/25"
                                                                     >
                                                                         +10
                                                                     </button>
@@ -2548,7 +2548,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                 type="number"
                                                                 min="1"
                                                                 max="999"
-                                                                className="w-full bg-slate-950 border border-slate-700 rounded p-1 text-xs text-white font-mono focus:border-emerald-500 outline-none"
+                                                                className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1 text-xs text-white font-mono focus:border-emerald-500 outline-none"
                                                                 value={profData.level || 1}
                                                                 onChange={e => updateProfession(prof.key, 'level', parseInt(e.target.value) || 1)}
                                                             />
@@ -2560,7 +2560,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                 <input 
                                                                     type="number"
                                                                     min="0"
-                                                                    className="w-full bg-slate-950 border border-slate-700 rounded p-1 text-xs text-slate-300 font-mono focus:border-emerald-500 outline-none"
+                                                                    className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1 text-xs text-slate-300 font-mono focus:border-emerald-500 outline-none"
                                                                     value={profData.exp || 0}
                                                                     onChange={e => updateProfession(prof.key, 'exp', parseInt(e.target.value) || 0)}
                                                                 />
@@ -2570,7 +2570,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                                                 <input 
                                                                     type="number"
                                                                     min="1"
-                                                                    className="w-full bg-slate-950 border border-slate-700 rounded p-1 text-xs text-slate-300 font-mono focus:border-emerald-500 outline-none"
+                                                                    className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1 text-xs text-slate-300 font-mono focus:border-emerald-500 outline-none"
                                                                     value={profData.maxExp || 100}
                                                                     onChange={e => updateProfession(prof.key, 'maxExp', parseInt(e.target.value) || 100)}
                                                                 />
@@ -2584,7 +2584,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 </div>
 
                                 {/* Weapon Mastery Editor */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700 pb-2 mt-6">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/15 pb-2 mt-6">
                                     <h3 className="font-bold text-slate-400 text-sm uppercase flex items-center">
                                         <Sword size={14} className="mr-2"/> Weapon Mastery
                                     </h3>
@@ -2606,23 +2606,23 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                         <button
                                             type="button"
                                             onClick={() => setAllWeaponMasteryLevel(0)}
-                                            className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-slate-600 font-medium transition flex items-center gap-1"
+                                            className="text-[11px] bg-[#16203a] hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-amber-200/25 font-medium transition flex items-center gap-1"
                                         >
                                             <RefreshCw size={10}/> 초기화 (Lv.0)
                                         </button>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-2 bg-slate-900 p-2 rounded">
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-2 bg-[#0c1324] p-2 rounded">
                                     {Object.keys(WEAPON_MASTERY_CONFIG).map(cat => (
                                         // Flatten types
                                         WEAPON_MASTERY_CONFIG[cat as any].types.map((type: string) => {
                                             const mastery = currentTarget?.weaponMastery?.[type as WeaponType];
                                             return (
-                                                <div key={type} className="flex flex-col bg-slate-800 p-2 rounded border border-slate-700">
+                                                <div key={type} className="flex flex-col bg-[#16203a] p-2 rounded border border-amber-200/15">
                                                     <span className="text-[10px] text-slate-400 mb-1">{type}</span>
                                                     <input 
                                                         type="number" 
-                                                        className="w-full bg-slate-900 border border-slate-600 rounded p-1 text-xs text-amber-300 focus:border-red-500 outline-none"
+                                                        className="w-full bg-[#0c1324] border border-amber-200/25 rounded p-1 text-xs text-amber-300 focus:border-red-500 outline-none"
                                                         value={mastery?.level || 0}
                                                         onChange={(e) => updateMastery(type as WeaponType, parseInt(e.target.value))}
                                                         min={0}
@@ -2635,7 +2635,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 </div>
 
                                 {/* Skills & Inventory */}
-                                <div className="flex justify-between items-center border-b border-slate-700 pb-2 mt-6">
+                                <div className="flex justify-between items-center border-b border-amber-200/15 pb-2 mt-6">
                                     <h3 className="font-bold text-slate-400 text-sm uppercase flex items-center">
                                     <Zap size={14} className="mr-2"/> Skills
                                     </h3>
@@ -2643,7 +2643,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 </div>
                                 <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-2">
                                     {currentTarget?.skills && currentTarget.skills.map((skill: Skill, idx: number) => (
-                                        <div key={idx} className="bg-slate-900 p-2 rounded border border-slate-800 flex justify-between items-center">
+                                        <div key={idx} className="bg-[#0c1324] p-2 rounded border border-white/10 flex justify-between items-center">
                                             <span className="text-xs truncate w-32">{skill.name}</span>
                                             <span className="text-[10px] text-slate-500">{skill.tier}</span>
                                             <div className="flex space-x-1">
@@ -2658,7 +2658,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                     ))}
                                 </div>
                                 
-                                <div className="flex justify-between items-center border-b border-slate-700 pb-2 mt-6">
+                                <div className="flex justify-between items-center border-b border-amber-200/15 pb-2 mt-6">
                                     <h3 className="font-bold text-slate-400 text-sm uppercase flex items-center">
                                     <Package size={14} className="mr-2"/> Inventory
                                     </h3>
@@ -2682,7 +2682,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                                 </div>
                                 <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-2">
                                     {currentTarget?.inventory && currentTarget.inventory.map((item: Item, idx: number) => (
-                                        <div key={idx} className="bg-slate-900 p-2 rounded border border-slate-800 flex justify-between items-center">
+                                        <div key={idx} className="bg-[#0c1324] p-2 rounded border border-white/10 flex justify-between items-center">
                                             <span className="text-xs truncate w-32">{item.name}</span>
                                             <span className="text-[10px] text-slate-500">{item.rarity}</span>
                                         </div>
@@ -2695,12 +2695,12 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
               </div>
               
               {/* Footer Actions */}
-              <div className="p-5 bg-slate-950 border-t border-red-900/30 shrink-0 flex justify-between items-center z-10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+              <div className="p-5 bg-[#070b16] border-t border-red-900/30 shrink-0 flex justify-between items-center z-10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
                    <div className="text-[10px] font-mono text-red-500/50 flex items-center gap-2">
                       <ShieldAlert size={14} /> WARNING: SYSTEM OVERRIDE ACTIVE
                    </div>
                    <div className="flex space-x-3">
-                       <button onClick={onClose} className="px-5 py-2.5 bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 rounded-xl font-bold text-sm transition-colors">
+                       <button onClick={onClose} className="px-5 py-2.5 bg-[#0c1324] border border-amber-200/15 hover:bg-[#16203a] text-slate-300 rounded-xl font-bold text-sm transition-colors">
                            취소
                        </button>
                        <button onClick={handleSave} className="px-8 py-2.5 bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 text-white rounded-xl font-black text-sm shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center transition-all hover:scale-105 active:scale-95">
@@ -2712,25 +2712,25 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
               {/* Skill Editor Modal Overlay */}
               {editingSkill && (
                   <div className="absolute inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
-                      <div className="bg-slate-800 border border-slate-600 rounded-lg p-6 w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] custom-scrollbar">
+                      <div className="bg-[#16203a] border border-amber-200/25 rounded-lg p-6 w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] custom-scrollbar">
                           <h3 className="text-lg font-bold text-slate-200 mb-4">Edit Skill</h3>
                           <div className="space-y-3">
                               <div>
                                   <label className="text-xs text-slate-400 block mb-1">Name</label>
-                                  <input className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                  <input className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                       value={editingSkill.name} onChange={e => setEditingSkill({...editingSkill, name: e.target.value})} />
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">Type</label>
-                                      <select className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-300"
+                                      <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-xs text-slate-300"
                                           value={editingSkill.type} onChange={e => setEditingSkill({...editingSkill, type: e.target.value as SkillType})}>
                                           {Object.values(SkillType).map(t => <option key={t} value={t}>{t}</option>)}
                                       </select>
                                   </div>
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">Class Tier</label>
-                                      <select className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-300"
+                                      <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-xs text-slate-300"
                                           value={editingSkill.tier || ClassTier.FIRST} onChange={e => setEditingSkill({...editingSkill, tier: e.target.value as ClassTier})}>
                                           {Object.values(ClassTier).filter(t => t !== ClassTier.NONE).map(t => <option key={t} value={t}>{t}</option>)}
                                       </select>
@@ -2738,7 +2738,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               </div>
                               <div>
                                   <label className="text-xs text-slate-400 block mb-1">Target</label>
-                                  <select className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-300"
+                                  <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-xs text-slate-300"
                                       value={editingSkill.targetType || 'single'} onChange={e => setEditingSkill({...editingSkill, targetType: e.target.value as SkillTarget})}>
                                       <option value="single">Single</option>
                                       <option value="aoe">AOE</option>
@@ -2750,7 +2750,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
                               {(editingSkill.type === SkillType.PHYSICAL || editingSkill.type === SkillType.MAGIC) && (
                                   <div>
                                       <label className="text-xs text-purple-400 block mb-1">Status Ailment (Tag)</label>
-                                      <select className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-300"
+                                      <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-xs text-slate-300"
                                           value={editingSkillAilment} onChange={e => setEditingSkillAilment(e.target.value)}>
                                           <option value="">(None)</option>
                                           {STATUS_AILMENTS_LIST.map(s => <option key={s} value={s}>{s}</option>)}
@@ -2760,35 +2760,35 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
                               <div>
                                   <label className="text-xs text-slate-400 block mb-1">Description</label>
-                                  <input className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                  <input className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                       value={editingSkill.description} onChange={e => setEditingSkill({...editingSkill, description: e.target.value})} />
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">Level</label>
-                                      <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                      <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                           value={editingSkill.level} onChange={e => setEditingSkill({...editingSkill, level: parseInt(e.target.value)})} />
                                   </div>
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">Max Level</label>
-                                      <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                      <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                           value={editingSkill.maxLevel || 10} onChange={e => setEditingSkill({...editingSkill, maxLevel: parseInt(e.target.value)})} />
                                   </div>
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">MP Cost</label>
-                                      <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                      <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                           value={editingSkill.mpCost || 0} onChange={e => setEditingSkill({...editingSkill!, mpCost: parseInt(e.target.value)})} />
                                   </div>
                                   <div>
                                       <label className="text-xs text-slate-400 block mb-1">Power Ratio (%)</label>
-                                      <input type="number" className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200" 
+                                      <input type="number" className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-2 text-slate-200" 
                                           value={editingSkill.powerRatio || 100} onChange={e => setEditingSkill({...editingSkill!, powerRatio: parseInt(e.target.value)})} />
                                   </div>
                               </div>
                               
-                              <div className="flex justify-end space-x-2 mt-4 pt-4 border-t border-slate-700">
+                              <div className="flex justify-end space-x-2 mt-4 pt-4 border-t border-amber-200/15">
                                   <button onClick={() => { setEditingSkill(null); setEditingSkillIndex(null); }} className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-sm transition-colors">Cancel</button>
                                   <button onClick={saveEditedSkill} className="px-4 py-2 bg-amber-700 hover:bg-amber-600 text-white rounded text-sm font-bold transition-colors">Save Skill</button>
                               </div>

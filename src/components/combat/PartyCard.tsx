@@ -85,16 +85,16 @@ const PartyCardComponent = ({
     return (
         <div 
             onClick={!unusableLabel ? onClick : undefined}
-            className={`bg-slate-900/90 border p-1.5 sm:p-2 rounded-lg md:rounded-xl flex flex-col justify-between relative transition-colors duration-150 [contain:layout_style] shadow-md group w-full ${
+            className={`bg-[#0c1324]/90 border p-1.5 sm:p-2 rounded-lg md:rounded-xl flex flex-col justify-between relative transition-colors duration-150 [contain:layout_style] shadow-md group w-full ${
                 isDead 
-                    ? 'border-slate-800 opacity-60 grayscale' 
+                    ? 'border-white/10 opacity-60 grayscale' 
                     : isActive
-                    ? 'border-amber-400 ring-2 ring-amber-400/90 shadow-[0_0_10px_rgba(251,191,36,0.35)] bg-slate-900/95'
+                    ? 'border-amber-400 ring-2 ring-amber-400/90 shadow-[0_0_10px_rgba(251,191,36,0.35)] bg-[#0c1324]/95'
                     : isLowHp
                     ? 'border-red-500/80 ring-1 ring-red-500/50 shadow-[0_0_8px_rgba(239,68,68,0.25)]'
                     : isPlayer 
                     ? 'border-amber-500/50 hover:border-amber-400/70 shadow-amber-950/20' 
-                    : 'border-slate-700/60 hover:border-cyan-500/50 shadow-cyan-950/10'
+                    : 'border-amber-200/15 hover:border-cyan-500/50 shadow-cyan-950/10'
             } ${selectable && !unusableLabel ? 'cursor-pointer ring-2 ring-emerald-400 scale-[1.02]' : ''} ${unusableLabel ? 'opacity-50 grayscale' : ''} ${selectable && isDead && !unusableLabel ? 'ring-2 ring-amber-400' : ''} ${isHit && !isDead ? 'animate-shake !bg-red-950/70 !border-red-500' : ''}`}
         >
             <FloatingFeedbackOverlay targetName={name} items={floatingTexts} />
@@ -160,7 +160,7 @@ const PartyCardComponent = ({
             {/* Header: Avatar + Identity Side-by-Side */}
             <div className="flex items-center gap-1.5 sm:gap-2 w-full min-w-0 mb-1">
                 {/* Visual Avatar */}
-                <div className="w-12 h-12 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-lg overflow-hidden border border-slate-700 bg-black/60 relative shrink-0 shadow-inner">
+                <div className="w-12 h-12 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-lg overflow-hidden border border-amber-200/15 bg-black/60 relative shrink-0 shadow-inner">
                     {visualUrl ? (
                         <img 
                             src={visualUrl} 
@@ -169,7 +169,7 @@ const PartyCardComponent = ({
                             className={`w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105 ${isDead ? 'grayscale' : ''}`} 
                         />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-slate-950/80">
+                        <div className="w-full h-full flex items-center justify-center bg-[#070b16]/80">
                             {TypeIcon ? (
                                 <TypeIcon size={18} className="text-cyan-400/80" />
                             ) : (
@@ -185,7 +185,7 @@ const PartyCardComponent = ({
                                 e.stopPropagation();
                                 if (onMountClick) onMountClick();
                             }}
-                            className="absolute bottom-0 left-0 w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full border border-amber-400 bg-slate-950 overflow-hidden shadow z-20 cursor-pointer hover:scale-105 transition-transform"
+                            className="absolute bottom-0 left-0 w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full border border-amber-400 bg-[#070b16] overflow-hidden shadow z-20 cursor-pointer hover:scale-105 transition-transform"
                             title={`장착 탈것: ${mountName}`}
                         >
                             <img 
@@ -269,7 +269,7 @@ const PartyCardComponent = ({
                                                 ? 'bg-rose-500/40 border border-rose-500/60'
                                                 : idx < currentBreak
                                                     ? 'bg-cyan-400 shadow-[0_0_3px_rgba(34,211,238,0.6)]'
-                                                    : 'bg-slate-800/90 border border-slate-700/70'
+                                                    : 'bg-[#16203a]/90 border border-amber-200/15'
                                         }`}
                                     />
                                 ))}

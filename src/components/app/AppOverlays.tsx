@@ -631,10 +631,10 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
           onClick={() => setIsMobileQuickMenuOpen(false)}
         >
           <div 
-            className="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300"
+            className="bg-[#0c1324] border border-white/10 w-full max-w-sm rounded-t-2xl sm:rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden animate-in slide-in-from-bottom duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/40">
+            <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#070b16]/40">
               <h3 className="font-bold text-amber-500 flex items-center gap-2 text-sm">
                 <Grid size={16} />
                 모험 관리 메뉴
@@ -652,7 +652,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 몬스터 도감 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setIsBestiaryOpen?.(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-red-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-red-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
               >
                 <div className="w-10 h-10 rounded-full bg-red-950/20 flex items-center justify-center border border-red-900/30 text-slate-400 group-hover:text-red-400">
                   <Skull size={18} />
@@ -663,7 +663,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 영원의 라이벌 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setIsEternalRivalOpen(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-red-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-red-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
               >
                 <div className="w-10 h-10 rounded-full bg-red-950/20 flex items-center justify-center border border-red-900/30 text-red-400 group-hover:text-red-200">
                   <Flame size={18} />
@@ -674,9 +674,9 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 의뢰 일지 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setIsQuestLogOpen(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-amber-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-amber-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center border border-slate-800 text-slate-400 group-hover:text-amber-400">
+                <div className="w-10 h-10 rounded-full bg-[#0c1324] flex items-center justify-center border border-white/10 text-slate-400 group-hover:text-amber-400">
                   <ScrollText size={18} />
                 </div>
                 <span className="text-[11px] font-bold text-slate-200">의뢰 일지</span>
@@ -687,7 +687,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 지도 / 이동 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setMapMode('travel'); setIsMapOpen(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-blue-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-blue-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
               >
                 <div className="w-10 h-10 rounded-full bg-blue-950/20 flex items-center justify-center border border-blue-900/30 text-slate-400 group-hover:text-blue-400">
                   <MapIcon size={18} />
@@ -698,7 +698,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 종합 관리 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setIsDashboardOpen(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-amber-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-amber-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group text-center"
               >
                 <div className="w-10 h-10 rounded-full bg-amber-950/20 flex items-center justify-center border border-amber-900/30 text-slate-400 group-hover:text-amber-500">
                   <Grid size={18} />
@@ -709,7 +709,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
               {/* 게임 설정 및 테마 */}
               <button 
                 onClick={() => { setIsMobileQuickMenuOpen(false); setIsSettingsOpen(true); }} 
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group col-span-2 text-center"
+                className="p-3 bg-[#070b16] border border-white/10 hover:border-indigo-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 group col-span-2 text-center"
               >
                 <div className="w-10 h-10 rounded-full bg-indigo-950/20 flex items-center justify-center border border-indigo-900/30 text-slate-400 group-hover:text-indigo-400 mx-auto">
                   <Settings size={18} />
@@ -772,7 +772,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
       
       {isMountTargetModalOpen && mountMonsterId && (
           <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
-              <div className="bg-slate-900 border border-indigo-500 rounded-xl p-6 w-full max-w-sm shadow-2xl max-h-[90vh] flex flex-col">
+              <div className="bg-[#0c1324] border border-indigo-500 rounded-xl p-6 w-full max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] max-h-[90vh] flex flex-col">
                   <h3 className="text-xl font-bold text-white mb-2 flex items-center shrink-0">
                       <Sword className="mr-2 text-indigo-400" size={20}/> 탈것 장착 대상 선택
                   </h3>
@@ -782,7 +782,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
                   <div className="space-y-2.5 overflow-y-auto max-h-[50vh] pr-1">
                       <button 
                           onClick={() => handleMountMonster(mountMonsterId, 'player')}
-                          className="w-full py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-700 text-white rounded-lg border border-slate-700 flex items-center justify-between px-4 transition-colors"
+                          className="w-full py-3 bg-[#16203a] hover:bg-slate-700 active:bg-slate-700 text-white rounded-lg border border-amber-200/15 flex items-center justify-between px-4 transition-colors"
                       >
                           <span className="font-bold">플레이어</span>
                           <UserIcon size={16} className="text-slate-500"/>
@@ -791,7 +791,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
                           <button 
                               key={comp.id}
                               onClick={() => handleMountMonster(mountMonsterId, comp.id)}
-                              className="w-full py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-700 text-white rounded-lg border border-slate-700 flex items-center justify-between px-4 transition-colors"
+                              className="w-full py-3 bg-[#16203a] hover:bg-slate-700 active:bg-slate-700 text-white rounded-lg border border-amber-200/15 flex items-center justify-between px-4 transition-colors"
                           >
                               <span className="font-bold">{comp.name}</span>
                               <Users size={16} className="text-slate-500"/>
@@ -824,7 +824,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
           <motion.div 
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 w-full max-w-md shadow-2xl"
+            className="bg-[#0c1324] border border-amber-500/30 rounded-2xl p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]"
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-amber-500/20 rounded-xl">
@@ -844,7 +844,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedClassTier === tier 
                           ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-500/20' 
-                          : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                          : 'bg-[#16203a] text-slate-400 hover:bg-slate-700'
                       }`}
                     >
                       {tier}
@@ -860,7 +860,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
                   value={newClassName}
                   onChange={(e) => setNewClassName(e.target.value)}
                   placeholder="새로운 이름을 입력하세요"
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+                  className="w-full bg-[#16203a] border border-amber-200/15 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
                 />
               </div>
             </div>
@@ -868,7 +868,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
             <div className="grid grid-cols-2 gap-3 mt-8">
               <button
                 onClick={() => setIsClassNameModalOpen(false)}
-                className="py-3 rounded-xl bg-slate-800 text-slate-300 font-medium hover:bg-slate-700 transition-all"
+                className="py-3 rounded-xl bg-[#16203a] text-slate-300 font-medium hover:bg-slate-700 transition-all"
               >
                 취소
               </button>
@@ -890,7 +890,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
           <motion.div 
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 w-full max-w-md shadow-2xl"
+            className="bg-[#0c1324] border border-amber-500/30 rounded-2xl p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]"
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-amber-500/20 rounded-xl">
@@ -907,7 +907,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="새로운 이름을 입력하세요"
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+                  className="w-full bg-[#16203a] border border-amber-200/15 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
                 />
               </div>
             </div>
@@ -915,7 +915,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
             <div className="grid grid-cols-2 gap-3 mt-8">
               <button
                 onClick={() => setIsNameChangeModalOpen(false)}
-                className="py-3 rounded-xl bg-slate-800 text-slate-300 font-medium hover:bg-slate-700 transition-all"
+                className="py-3 rounded-xl bg-[#16203a] text-slate-300 font-medium hover:bg-slate-700 transition-all"
               >
                 취소
               </button>

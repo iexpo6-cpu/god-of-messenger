@@ -530,7 +530,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
             {/* Independence Confirmation Overlay */}
             {showIndependenceConfirm && (
                 <div className="absolute inset-0 z-[80] bg-black/95 flex items-center justify-center p-6 animate-in fade-in">
-                    <div className="bg-slate-900 border border-amber-500 rounded-xl p-6 w-full max-w-sm text-center shadow-2xl">
+                    <div className="bg-[#0c1324] border border-amber-500 rounded-xl p-6 w-full max-w-sm text-center shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <Crown size={48} className="mx-auto text-amber-500 mb-4 animate-pulse"/>
                         <h3 className="text-xl font-bold text-white mb-2">독립 (Independence)</h3>
                         <p className="text-sm text-slate-300 mb-6">
@@ -540,21 +540,21 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                             </span>
                         </p>
                         <div className="flex gap-3">
-                            <button onClick={() => setShowIndependenceConfirm(false)} className="flex-1 py-3 bg-slate-800 text-slate-300 rounded font-bold hover:bg-slate-700">취소</button>
+                            <button onClick={() => setShowIndependenceConfirm(false)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded font-bold hover:bg-slate-700">취소</button>
                             <button onClick={confirmIndependence} className="flex-1 py-3 bg-amber-700 text-white rounded font-bold hover:bg-amber-600 shadow-lg">독립 확정</button>
                         </div>
                     </div>
                 </div>
             )}
 
-            <div className="bg-slate-900 w-full max-w-lg rounded-2xl border border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col relative overflow-hidden h-[80vh]">
+            <div className="bg-[#0c1324] w-full max-w-lg rounded-2xl border border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col relative overflow-hidden h-[80vh]">
                 
                 {/* Header */}
-                <div className="p-6 border-b border-amber-900/50 bg-gradient-to-r from-amber-950/30 to-slate-900 text-center shrink-0 relative">
+                <div className="p-6 border-b border-amber-900/50 bg-gradient-to-r from-amber-950/30 to-[#0c1324] text-center shrink-0 relative">
                     <Baby size={48} className="mx-auto text-amber-400 mb-2"/>
                     <h2 className="text-2xl font-bold text-white font-cinzel">육아 관리 (Parenting)</h2>
                     <p className="text-xs text-amber-200/70 mt-1">{child.name} ({displayAge}세) - {child.personality || '순수함'}</p>
-                    <button onClick={onClose} className="absolute top-4 right-4 text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="absolute top-4 right-4 text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={24} />
                     </button>
                 </div>
@@ -565,7 +565,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                         <div className="space-y-6">
                             {/* Independence Button (Age 20+) */}
                             {displayAge >= 20 ? (
-                                <div className="bg-slate-950 p-4 rounded-xl border border-amber-500/50 mb-4 animate-pulse">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-amber-500/50 mb-4 animate-pulse">
                                     <h4 className="text-sm font-bold text-amber-400 mb-2 flex items-center"><Crown size={16} className="mr-2"/> 성인식 (Adulthood)</h4>
                                     <p className="text-xs text-slate-400 mb-3">
                                         아이가 성인이 되었습니다. 이제 독립하여 자신의 삶을 살 수 있습니다.<br/>
@@ -581,7 +581,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                             ) : (
                                 <>
                                     {/* Profile Summary */}
-                                    <div className={`bg-slate-950 p-4 rounded-xl border ${isActionDone ? 'border-red-900/50' : 'border-slate-800'}`}>
+                                    <div className={`bg-[#070b16] p-4 rounded-xl border ${isActionDone ? 'border-red-900/50' : 'border-white/10'}`}>
                                         <div className="flex justify-between items-center mb-2">
                                             <div className="text-sm text-slate-400">이번 달 활동</div>
                                             <div className={`font-bold flex items-center ${isActionDone ? 'text-red-400' : 'text-green-400'}`}>
@@ -593,7 +593,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                             <div className="text-pink-400 font-bold">{child.affection} ♥</div>
                                         </div>
                                         {child.childData?.school?.isEnrolled && (
-                                            <div className="flex justify-between items-center mt-2 border-t border-slate-800 pt-2">
+                                            <div className="flex justify-between items-center mt-2 border-t border-white/10 pt-2">
                                                 <div className="text-sm text-slate-400">학업 점수</div>
                                                 <div className="text-cyan-400 font-bold">{child.childData.academicScore || 0}점</div>
                                             </div>
@@ -601,19 +601,19 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                     </div>
 
                                     {/* Child Stats View */}
-                                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                    <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
                                         <h4 className="text-xs text-slate-500 font-bold uppercase mb-3 flex items-center">
                                             <Activity size={12} className="mr-1"/> 성장 상태 (Stats)
                                         </h4>
                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">HP</span><span className="text-red-400 font-mono">{child.stats.maxHp}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">MP</span><span className="text-blue-400 font-mono">{child.stats.maxMp}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">STR</span><span className="text-white font-mono">{child.stats.str}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">INT</span><span className="text-white font-mono">{child.stats.int}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">DEF</span><span className="text-white font-mono">{child.stats.def}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">AGI</span><span className="text-white font-mono">{child.stats.agi}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">WIS</span><span className="text-white font-mono">{child.stats.wis}</span></div>
-                                            <div className="bg-slate-900 p-2 rounded flex justify-between"><span className="text-slate-500">CTRL</span><span className="text-white font-mono">{child.stats.ctrl}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">HP</span><span className="text-red-400 font-mono">{child.stats.maxHp}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">MP</span><span className="text-blue-400 font-mono">{child.stats.maxMp}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">STR</span><span className="text-white font-mono">{child.stats.str}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">INT</span><span className="text-white font-mono">{child.stats.int}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">DEF</span><span className="text-white font-mono">{child.stats.def}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">AGI</span><span className="text-white font-mono">{child.stats.agi}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">WIS</span><span className="text-white font-mono">{child.stats.wis}</span></div>
+                                            <div className="bg-[#0c1324] p-2 rounded flex justify-between"><span className="text-slate-500">CTRL</span><span className="text-white font-mono">{child.stats.ctrl}</span></div>
                                         </div>
                                     </div>
 
@@ -622,9 +622,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                         <div className="grid grid-cols-1 gap-3">
                                             <button 
                                                 onClick={() => handleActionClick('education')}
-                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-indigo-500'}`}
+                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 hover:border-indigo-500'}`}
                                             >
-                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-slate-800 text-slate-600' : 'bg-slate-900 text-indigo-400 group-hover:scale-110'}`}><BookOpen size={24}/></div>
+                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-[#16203a] text-slate-600' : 'bg-[#0c1324] text-indigo-400 group-hover:scale-110'}`}><BookOpen size={24}/></div>
                                                 <div className="text-left">
                                                     <div className={`font-bold text-lg ${isActionDone ? 'text-slate-500' : 'text-slate-200'}`}>가정 교육 (Home School) {isActionDone && "(완료)"}</div>
                                                     <div className="text-xs text-slate-500">스탯 성장, 성격 형성 (비용 발생)</div>
@@ -632,9 +632,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                             </button>
                                             <button 
                                                 onClick={() => handleActionClick('meal')}
-                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-green-500'}`}
+                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 hover:border-green-500'}`}
                                             >
-                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-slate-800 text-slate-600' : 'bg-slate-900 text-green-400 group-hover:scale-110'}`}><Utensils size={24}/></div>
+                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-[#16203a] text-slate-600' : 'bg-[#0c1324] text-green-400 group-hover:scale-110'}`}><Utensils size={24}/></div>
                                                 <div className="text-left">
                                                     <div className={`font-bold text-lg ${isActionDone ? 'text-slate-500' : 'text-slate-200'}`}>맛있는 식사 (Meal) {isActionDone && "(완료)"}</div>
                                                     <div className="text-xs text-slate-500">호감도 대폭 상승, '사랑' 성격 (식량/골드)</div>
@@ -642,9 +642,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                             </button>
                                             <button 
                                                 onClick={() => handleActionClick('talk')}
-                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-amber-500'}`}
+                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 hover:border-amber-500'}`}
                                             >
-                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-slate-800 text-slate-600' : 'bg-slate-900 text-amber-400 group-hover:scale-110'}`}><MessageCircle size={24}/></div>
+                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-[#16203a] text-slate-600' : 'bg-[#0c1324] text-amber-400 group-hover:scale-110'}`}><MessageCircle size={24}/></div>
                                                 <div className="text-left">
                                                     <div className={`font-bold text-lg ${isActionDone ? 'text-slate-500' : 'text-slate-200'}`}>대화하기 (Talk) {isActionDone && "(완료)"}</div>
                                                     <div className="text-xs text-slate-500">가치관 형성, 성격 변화 (무료)</div>
@@ -654,7 +654,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                     ) : (
                                         <div className="space-y-4">
                                             {/* Schooling Logic */}
-                                            <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                                            <div className="p-4 bg-[#070b16] rounded-xl border border-white/10 text-center">
                                                 <div className="text-slate-400 mb-2 flex items-center justify-center">
                                                     <School size={16} className="mr-2"/>
                                                     현재 가능 학교: <span className="text-white font-bold ml-1">{targetSchoolTier === 'Elementary' ? '초급' : targetSchoolTier === 'Middle' ? '중급' : '고급'} 레귤러스</span>
@@ -674,9 +674,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                                         <div className="grid grid-cols-1 gap-3">
                                                             <button 
                                                                 onClick={() => handleActionClick('education')}
-                                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-indigo-500'}`}
+                                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 hover:border-indigo-500'}`}
                                                             >
-                                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-slate-800 text-slate-600' : 'bg-slate-900 text-indigo-400 group-hover:scale-110'}`}><GraduationCap size={24}/></div>
+                                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-[#16203a] text-slate-600' : 'bg-[#0c1324] text-indigo-400 group-hover:scale-110'}`}><GraduationCap size={24}/></div>
                                                                 <div className="text-left">
                                                                     <div className={`font-bold text-lg ${isActionDone ? 'text-slate-500' : 'text-slate-200'}`}>학업 지원 (Support) {isActionDone && "(완료)"}</div>
                                                                     <div className="text-xs text-slate-500">성적 향상, 성장 촉진 (비용 발생)</div>
@@ -685,9 +685,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
 
                                                             <button 
                                                                 onClick={() => handleActionClick('meal')}
-                                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-green-500'}`}
+                                                                className={`p-4 rounded-xl flex items-center group transition-all border ${isActionDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 hover:border-green-500'}`}
                                                             >
-                                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-slate-800 text-slate-600' : 'bg-slate-900 text-green-400 group-hover:scale-110'}`}><Utensils size={24}/></div>
+                                                                <div className={`p-3 rounded-full mr-4 transition-transform ${isActionDone ? 'bg-[#16203a] text-slate-600' : 'bg-[#0c1324] text-green-400 group-hover:scale-110'}`}><Utensils size={24}/></div>
                                                                 <div className="text-left">
                                                                     <div className={`font-bold text-lg ${isActionDone ? 'text-slate-500' : 'text-slate-200'}`}>가족 식사 (Meal) {isActionDone && "(완료)"}</div>
                                                                     <div className="text-xs text-slate-500">호감도 상승, 유대감 강화</div>
@@ -699,17 +699,17 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                             </div>
                                             
                                             {isEnrolling && (
-                                                <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 animate-in fade-in">
+                                                <div className="bg-[#16203a] p-4 rounded-xl border border-amber-200/15 animate-in fade-in">
                                                     <h5 className="font-bold text-slate-300 mb-3">입학 지역 선택</h5>
                                                     <div className="grid grid-cols-2 gap-2 mb-2">
-                                                        <select className="bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
+                                                        <select className="bg-[#0c1324] border border-amber-200/25 rounded p-2 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
                                                             {Object.keys(WORLD_GEOGRAPHY).map(r => <option key={r} value={r}>{r}</option>)}
                                                         </select>
-                                                        <select className="bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
+                                                        <select className="bg-[#0c1324] border border-amber-200/25 rounded p-2 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
                                                             {Object.keys(WORLD_GEOGRAPHY[selectedRegion] || {}).map(n => <option key={n} value={n}>{n}</option>)}
                                                         </select>
                                                     </div>
-                                                    <select className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-xs text-white mb-4" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}>
+                                                    <select className="w-full bg-[#0c1324] border border-amber-200/25 rounded p-2 text-xs text-white mb-4" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}>
                                                         {(WORLD_GEOGRAPHY[selectedRegion]?.[selectedNation]?.cities || []).map(c => <option key={c} value={c}>{c}</option>)}
                                                     </select>
                                                     <div className="flex gap-2">
@@ -743,7 +743,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                         <button 
                                             key={s.k} 
                                             onClick={() => setSelectedStat(s.k as any)}
-                                            className={`p-2 rounded border flex flex-col items-center justify-center transition-all ${selectedStat === s.k ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-500 hover:bg-slate-800'}`}
+                                            className={`p-2 rounded border flex flex-col items-center justify-center transition-all ${selectedStat === s.k ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#070b16] border-white/10 text-slate-500 hover:bg-[#16203a]'}`}
                                         >
                                             <s.i size={16} className="mb-1"/>
                                             <span className="text-xs font-bold">{s.l}</span>
@@ -756,21 +756,21 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                             <div>
                                 <h4 className="text-sm font-bold text-white mb-2">교육 강도</h4>
                                 <div className="space-y-2">
-                                    <button onClick={() => setEduIntensity('Low')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'Low' ? 'bg-green-900/30 border-green-500 ring-1 ring-green-500' : 'bg-slate-950 border-slate-800'}`}>
+                                    <button onClick={() => setEduIntensity('Low')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'Low' ? 'bg-green-900/30 border-green-500 ring-1 ring-green-500' : 'bg-[#070b16] border-white/10'}`}>
                                         <div>
                                             <div className={`font-bold text-sm ${eduIntensity === 'Low' ? 'text-green-400' : 'text-slate-300'}`}>놀이식 교육 (Relaxed)</div>
                                             <div className="text-[10px] text-slate-500">비용: 500G | 효과: 소폭 상승, 호감도+, '정직' 성격</div>
                                         </div>
                                         {eduIntensity === 'Low' && <Smile size={20} className="text-green-500"/>}
                                     </button>
-                                    <button onClick={() => setEduIntensity('Normal')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'Normal' ? 'bg-blue-900/30 border-blue-500 ring-1 ring-blue-500' : 'bg-slate-950 border-slate-800'}`}>
+                                    <button onClick={() => setEduIntensity('Normal')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'Normal' ? 'bg-blue-900/30 border-blue-500 ring-1 ring-blue-500' : 'bg-[#070b16] border-white/10'}`}>
                                         <div>
                                             <div className={`font-bold text-sm ${eduIntensity === 'Normal' ? 'text-blue-400' : 'text-slate-300'}`}>표준 교육 (Normal)</div>
                                             <div className="text-[10px] text-slate-500">비용: 1000G | 효과: 보통 상승, '성실' 성격</div>
                                         </div>
                                         {eduIntensity === 'Normal' && <BookOpen size={20} className="text-blue-500"/>}
                                     </button>
-                                    <button onClick={() => setEduIntensity('High')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'High' ? 'bg-red-900/30 border-red-500 ring-1 ring-red-500' : 'bg-slate-950 border-slate-800'}`}>
+                                    <button onClick={() => setEduIntensity('High')} className={`w-full p-3 rounded border text-left flex justify-between items-center transition-all ${eduIntensity === 'High' ? 'bg-red-900/30 border-red-500 ring-1 ring-red-500' : 'bg-[#070b16] border-white/10'}`}>
                                         <div>
                                             <div className={`font-bold text-sm ${eduIntensity === 'High' ? 'text-red-400' : 'text-slate-300'}`}>스파르타식 교육 (Spartan)</div>
                                             <div className="text-[10px] text-slate-500">비용: 3000G | 효과: 대폭 상승, 호감도--, '교만/악랄' 성격</div>
@@ -799,7 +799,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                     <button 
                                         key={menu.id}
                                         onClick={() => setSelectedMenu(menu.id)}
-                                        className={`w-full p-3 rounded-xl border text-left relative overflow-hidden transition-all ${selectedMenu === menu.id ? 'bg-amber-900/20 border-amber-500 ring-1 ring-amber-500' : 'bg-slate-950 border-slate-800 hover:border-slate-600'}`}
+                                        className={`w-full p-3 rounded-xl border text-left relative overflow-hidden transition-all ${selectedMenu === menu.id ? 'bg-amber-900/20 border-amber-500 ring-1 ring-amber-500' : 'bg-[#070b16] border-white/10 hover:border-amber-200/25'}`}
                                     >
                                         <div className="flex justify-between items-start mb-1">
                                             <span className={`font-bold ${selectedMenu === menu.id ? 'text-amber-200' : 'text-slate-200'}`}>{menu.name}</span>
@@ -810,9 +810,9 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                         </div>
                                         <p className="text-xs text-slate-500 mb-2">{menu.desc}</p>
                                         <div className="flex gap-2 text-[10px]">
-                                            <span className="bg-slate-900 px-2 py-0.5 rounded text-pink-400 border border-pink-900">호감도 +{menu.affect}</span>
-                                            <span className="bg-slate-900 px-2 py-0.5 rounded text-red-400 border border-red-900">MaxHP +{Math.floor(menu.hp/2)}</span>
-                                            {menu.chance > 0 && <span className="bg-slate-900 px-2 py-0.5 rounded text-amber-400 border border-amber-900">성격 '사랑' 확률 {menu.chance*100}%</span>}
+                                            <span className="bg-[#0c1324] px-2 py-0.5 rounded text-pink-400 border border-pink-900">호감도 +{menu.affect}</span>
+                                            <span className="bg-[#0c1324] px-2 py-0.5 rounded text-red-400 border border-red-900">MaxHP +{Math.floor(menu.hp/2)}</span>
+                                            {menu.chance > 0 && <span className="bg-[#0c1324] px-2 py-0.5 rounded text-amber-400 border border-amber-900">성격 '사랑' 확률 {menu.chance*100}%</span>}
                                         </div>
                                     </button>
                                 ))}
@@ -832,8 +832,8 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                             </div>
 
                             <div className="flex-1 flex flex-col justify-center">
-                                <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 relative mb-6">
-                                    <div className="absolute -top-3 -left-3 bg-slate-950 border border-slate-600 p-2 rounded-full">
+                                <div className="bg-[#16203a] p-6 rounded-2xl border border-amber-200/15 relative mb-6">
+                                    <div className="absolute -top-3 -left-3 bg-[#070b16] border border-amber-200/25 p-2 rounded-full">
                                         <Baby size={24} className="text-white"/>
                                     </div>
                                     <div className="text-center">
@@ -847,7 +847,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
                                         <button 
                                             key={idx}
                                             onClick={() => handleTalk(idx)}
-                                            className="w-full p-4 bg-slate-950 border border-slate-800 hover:border-amber-500 hover:bg-amber-900/10 rounded-xl text-left transition-all group"
+                                            className="w-full p-4 bg-[#070b16] border border-white/10 hover:border-amber-500 hover:bg-amber-900/10 rounded-xl text-left transition-all group"
                                         >
                                             <div className="font-bold text-slate-200 group-hover:text-amber-200 mb-1">"{opt.label}"</div>
                                             <div className="text-xs text-slate-500 group-hover:text-amber-500/70">

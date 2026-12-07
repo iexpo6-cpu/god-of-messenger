@@ -1146,10 +1146,10 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-1.5 sm:p-3 animate-in fade-in duration-300">
             {/* 반응형 최적화 대형 전술 모달 */}
-            <div className="bg-slate-900 border-2 border-rose-600/70 w-[99vw] max-w-[1360px] h-[95vh] max-h-[920px] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(225,29,72,0.4)] flex flex-col relative overflow-hidden">
+            <div className="bg-[#0c1324] border-2 border-rose-600/70 w-[99vw] max-w-[1360px] h-[95vh] max-h-[920px] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(225,29,72,0.4)] flex flex-col relative overflow-hidden">
                 
                 {/* 상단 헤더 바 (컴팩트 반응형) */}
-                <div className="p-2.5 sm:p-4 border-b border-rose-900/40 bg-gradient-to-r from-rose-950/90 via-slate-900 to-slate-950 flex justify-between items-center shrink-0">
+                <div className="p-2.5 sm:p-4 border-b border-rose-900/40 bg-gradient-to-r from-rose-950/90 via-[#0c1324] to-[#070b16] flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <div className="p-2 sm:p-2.5 bg-rose-900/40 border border-rose-500/60 rounded-xl text-rose-400 shadow-md shrink-0">
                             <Flag size={20} className="sm:w-6 sm:h-6 animate-pulse" />
@@ -1162,7 +1162,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                 <span className="text-[10px] sm:text-xs bg-rose-600 text-white font-bold px-2 py-0.5 rounded-full border border-rose-400">
                                     대 {targetNation}
                                 </span>
-                                <span className="text-[10px] sm:text-xs bg-slate-800 text-slate-300 font-mono px-1.5 py-0.5 rounded-full border border-slate-700">
+                                <span className="text-[10px] sm:text-xs bg-[#16203a] text-slate-300 font-mono px-1.5 py-0.5 rounded-full border border-amber-200/15">
                                     {numRows}×{numCols}
                                 </span>
                                 <span className="text-[10px] sm:text-xs bg-emerald-950 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-600/60 hidden sm:inline-block">
@@ -1175,13 +1175,13 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors shrink-0">
+                    <button onClick={onClose} className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors shrink-0">
                         <X size={20} className="sm:w-6 sm:h-6" />
                     </button>
                 </div>
 
                 {/* 본문 콘텐츠: 단계별 렌더링 */}
-                <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-slate-950 custom-scrollbar flex flex-col relative">
+                <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-[#070b16] custom-scrollbar flex flex-col relative">
                     
                     {/* [PHASE 1] 출진 부대 편성 화면 */}
                     {phase === 'setup' && (
@@ -1196,7 +1196,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                             </div>
 
                             {/* 플레이어(사령관) 고정 카드 */}
-                            <div className="p-5 bg-gradient-to-r from-rose-950/50 via-slate-900 to-slate-900 border-2 border-rose-500/60 rounded-3xl flex items-center justify-between shadow-xl">
+                            <div className="p-5 bg-gradient-to-r from-rose-950/50 via-[#0c1324] to-[#0c1324] border-2 border-rose-500/60 rounded-3xl flex items-center justify-between shadow-xl">
                                 <div className="flex items-center gap-4">
                                     <div className="w-16 h-16 rounded-2xl bg-rose-900/40 border border-rose-500/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
                                         {character.visualUrl ? (
@@ -1241,10 +1241,10 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                                         setSelectedCompanionIds(prev => [...prev, comp.id]);
                                                     }
                                                 }}
-                                                className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-rose-950/60 border-rose-500 shadow-lg ring-2 ring-rose-500/40' : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'}`}
+                                                className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-rose-950/60 border-rose-500 shadow-lg ring-2 ring-rose-500/40' : 'bg-[#0c1324]/90 border-white/10 hover:border-amber-200/15'}`}
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                                                    <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center overflow-hidden shrink-0">
                                                         {comp.visualUrl ? (
                                                             <img src={comp.visualUrl} alt={comp.name} className="w-full h-full object-cover" />
                                                         ) : (
@@ -1258,7 +1258,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black border transition-colors ${isSelected ? 'bg-rose-600 text-white border-rose-400 shadow-md' : 'bg-slate-800 text-slate-500 border-slate-700'}`}>
+                                                <div className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black border transition-colors ${isSelected ? 'bg-rose-600 text-white border-rose-400 shadow-md' : 'bg-[#16203a] text-slate-500 border-amber-200/15'}`}>
                                                     {isSelected ? '✓' : '+'}
                                                 </div>
                                             </button>
@@ -1302,8 +1302,8 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                     {/* [PHASE 3] 정규 CombatInterface 전투 오버레이! */}
                     {phase === 'battle' && localCombatState && activeCombat && (
-                        <div className="absolute inset-0 z-50 bg-slate-950 flex flex-col animate-in zoom-in-95 duration-200">
-                            <div className="p-3 bg-slate-900 border-b border-rose-900/50 flex justify-between items-center px-4 shrink-0">
+                        <div className="absolute inset-0 z-50 bg-[#070b16] flex flex-col animate-in zoom-in-95 duration-200">
+                            <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-rose-900/50 flex justify-between items-center px-4 shrink-0">
                                 <div className="flex items-center gap-2 text-xs font-bold text-rose-300">
                                     <Sword size={16} className="text-rose-500 animate-pulse" />
                                     <span>[전술 분대 교전] {activeCombat.ally.name} VS {activeCombat.enemy.name} (적군 {localCombatState.enemies.filter(e => e.hp > 0).length}명 생존)</span>
@@ -1327,8 +1327,8 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                     {/* [PHASE 4] 전쟁 최종 결과 화면: 점유율 상승 및 계급 반영 확실한 시각 피드백! */}
                     {phase === 'result' && warResult && (
-                        <div className="max-w-xl mx-auto my-auto p-8 bg-slate-900 border-2 border-emerald-500/60 rounded-3xl text-center space-y-6 animate-in zoom-in-95 duration-200 shadow-[0_0_60px_rgba(16,185,129,0.25)]">
-                            <div className="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center border-2 shadow-2xl bg-gradient-to-br from-rose-950 to-slate-900 border-amber-400/80 text-amber-400">
+                        <div className="max-w-xl mx-auto my-auto p-8 bg-[#0c1324] border-2 border-emerald-500/60 rounded-3xl text-center space-y-6 animate-in zoom-in-95 duration-200 shadow-[0_0_60px_rgba(16,185,129,0.25)]">
+                            <div className="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center border-2 shadow-2xl bg-gradient-to-br from-rose-950 to-[#0c1324] border-amber-400/80 text-amber-400">
                                 {warResult.won ? <Crown size={44} className="text-amber-400 animate-bounce" /> : <Skull size={44} className="text-rose-400" />}
                             </div>
 
@@ -1340,7 +1340,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                             </div>
 
                             {/* 점유율 변동 카드 */}
-                            <div className="p-5 bg-slate-950 rounded-2xl border-2 border-emerald-500/40 space-y-3">
+                            <div className="p-5 bg-[#070b16] rounded-2xl border-2 border-emerald-500/40 space-y-3">
                                 <div className="flex justify-between items-center text-xs text-slate-400">
                                     <span>적용 복무 계급: <strong className="text-sky-300">{warResult.rankName}</strong></span>
                                     <span className="text-emerald-400 font-bold">전선 지배율 상승 반영 완료!</span>
@@ -1361,7 +1361,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                     </span>
                                 </div>
 
-                                <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5">
+                                <div className="w-full bg-[#16203a] h-3 rounded-full overflow-hidden p-0.5">
                                     <div 
                                         className="bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 h-full rounded-full transition-all duration-1000" 
                                         style={{ width: `${Math.min(100, warResult.newOccupation)}%` }} 

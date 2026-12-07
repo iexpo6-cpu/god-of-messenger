@@ -603,8 +603,8 @@ const CityInterface: React.FC<Props> = ({
         if (isCapital) {
             return {
                 containerBorder: 'border-amber-500/70 shadow-[0_0_60px_rgba(245,158,11,0.25)]',
-                bgGradient: 'bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/30',
-                headerBg: 'bg-gradient-to-r from-amber-950/70 via-slate-950 to-slate-950 border-amber-500/40',
+                bgGradient: 'bg-gradient-to-b from-[#070b16] via-[#0c1324] to-amber-950/30',
+                headerBg: 'bg-gradient-to-r from-amber-950/70 via-[#070b16] to-[#070b16] border-amber-500/40',
                 accentColor: 'text-amber-400',
                 accentBg: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
                 districtActive: 'bg-gradient-to-r from-amber-500/20 to-transparent text-amber-300 border-amber-400',
@@ -615,8 +615,8 @@ const CityInterface: React.FC<Props> = ({
         if (isMagye) {
             return {
                 containerBorder: 'border-red-600/60 shadow-[0_0_50px_rgba(220,38,38,0.3)]',
-                bgGradient: 'bg-gradient-to-b from-slate-950 via-red-950/20 to-black',
-                headerBg: 'bg-gradient-to-r from-red-950/80 via-slate-950 to-black border-red-800/50',
+                bgGradient: 'bg-gradient-to-b from-[#070b16] via-red-950/20 to-black',
+                headerBg: 'bg-gradient-to-r from-red-950/80 via-[#070b16] to-black border-red-800/50',
                 accentColor: 'text-red-400',
                 accentBg: 'bg-red-500/10 border-red-500/30 text-red-300',
                 districtActive: 'bg-gradient-to-r from-red-500/20 to-transparent text-red-300 border-red-500',
@@ -627,8 +627,8 @@ const CityInterface: React.FC<Props> = ({
         if (isShingye) {
             return {
                 containerBorder: 'border-amber-400/60 shadow-[0_0_50px_rgba(251,191,36,0.3)]',
-                bgGradient: 'bg-gradient-to-b from-indigo-950 via-slate-950 to-amber-950/30',
-                headerBg: 'bg-gradient-to-r from-indigo-950/80 via-slate-950 to-amber-950/40 border-amber-500/40',
+                bgGradient: 'bg-gradient-to-b from-indigo-950 via-[#070b16] to-amber-950/30',
+                headerBg: 'bg-gradient-to-r from-indigo-950/80 via-[#070b16] to-amber-950/40 border-amber-500/40',
                 accentColor: 'text-amber-300',
                 accentBg: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
                 districtActive: 'bg-gradient-to-r from-amber-400/20 to-transparent text-amber-300 border-amber-400',
@@ -639,8 +639,8 @@ const CityInterface: React.FC<Props> = ({
         if (isElfNation) {
             return {
                 containerBorder: 'border-emerald-500/60 shadow-[0_0_40px_rgba(16,185,129,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-emerald-950/30 via-slate-950 to-slate-950',
-                headerBg: 'bg-gradient-to-r from-emerald-950/70 via-slate-950 to-slate-950 border-emerald-700/50',
+                bgGradient: 'bg-gradient-to-b from-emerald-950/30 via-[#070b16] to-[#070b16]',
+                headerBg: 'bg-gradient-to-r from-emerald-950/70 via-[#070b16] to-[#070b16] border-emerald-700/50',
                 accentColor: 'text-emerald-400',
                 accentBg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
                 districtActive: 'bg-gradient-to-r from-emerald-500/20 to-transparent text-emerald-300 border-emerald-500',
@@ -651,8 +651,8 @@ const CityInterface: React.FC<Props> = ({
         if (isBeastNation) {
             return {
                 containerBorder: 'border-orange-500/60 shadow-[0_0_40px_rgba(249,115,22,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-orange-950/30 via-slate-950 to-slate-950',
-                headerBg: 'bg-gradient-to-r from-orange-950/70 via-slate-950 to-slate-950 border-orange-700/50',
+                bgGradient: 'bg-gradient-to-b from-orange-950/30 via-[#070b16] to-[#070b16]',
+                headerBg: 'bg-gradient-to-r from-orange-950/70 via-[#070b16] to-[#070b16] border-orange-700/50',
                 accentColor: 'text-orange-400',
                 accentBg: 'bg-orange-500/10 border-orange-500/30 text-orange-300',
                 districtActive: 'bg-gradient-to-r from-orange-500/20 to-transparent text-orange-300 border-orange-500',
@@ -663,8 +663,8 @@ const CityInterface: React.FC<Props> = ({
         if (isDemonNation) {
             return {
                 containerBorder: 'border-purple-500/60 shadow-[0_0_40px_rgba(168,85,247,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-purple-950/30 via-slate-950 to-slate-950',
-                headerBg: 'bg-gradient-to-r from-purple-950/70 via-slate-950 to-slate-950 border-purple-700/50',
+                bgGradient: 'bg-gradient-to-b from-purple-950/30 via-[#070b16] to-[#070b16]',
+                headerBg: 'bg-gradient-to-r from-purple-950/70 via-[#070b16] to-[#070b16] border-purple-700/50',
                 accentColor: 'text-purple-400',
                 accentBg: 'bg-purple-500/10 border-purple-500/30 text-purple-300',
                 districtActive: 'bg-gradient-to-r from-purple-500/20 to-transparent text-purple-300 border-purple-500',
@@ -673,14 +673,14 @@ const CityInterface: React.FC<Props> = ({
             };
         }
         return {
-            containerBorder: 'border-slate-700/80 shadow-[0_0_40px_rgba(0,0,0,0.6)]',
-            bgGradient: 'bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950',
-            headerBg: 'bg-slate-950 border-slate-800',
+            containerBorder: 'border-amber-200/15 shadow-[0_0_40px_rgba(0,0,0,0.6)]',
+            bgGradient: 'bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16]',
+            headerBg: 'bg-[#070b16] border-white/10',
             accentColor: 'text-cyan-400',
-            accentBg: 'bg-slate-800 border-slate-700 text-slate-300',
+            accentBg: 'bg-[#16203a] border-amber-200/15 text-slate-300',
             districtActive: 'bg-gradient-to-r from-cyan-500/20 to-transparent text-cyan-300 border-cyan-400',
             tag: tier === 'City' ? '🏙️ 대도시' : '🏡 소도시/마을',
-            tagClass: 'bg-slate-800 text-slate-300 border-slate-700'
+            tagClass: 'bg-[#16203a] text-slate-300 border-amber-200/15'
         };
     };
 
@@ -1100,7 +1100,7 @@ const CityInterface: React.FC<Props> = ({
                                 ? 'bg-red-950 border-red-800 text-red-500' 
                                 : isShingye 
                                 ? 'bg-indigo-950 border-amber-500/40 text-amber-300' 
-                                : 'bg-slate-900 border-slate-800 text-cyan-400'
+                                : 'bg-[#0c1324] border-white/10 text-cyan-400'
                         }`}>
                             {isCapital ? <Crown size={22} className="animate-pulse" /> : 
                              isMagye ? <Skull size={22} className="animate-pulse" /> : 
@@ -1144,7 +1144,7 @@ const CityInterface: React.FC<Props> = ({
                     {/* Right: Info & Action Buttons */}
                     <div className="flex items-center gap-2 sm:gap-4">
                         {/* Gold Display Pill */}
-                        <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2 shadow-inner">
+                        <div className="px-3 py-1.5 rounded-xl bg-[#0c1324]/90 border border-white/10 flex items-center gap-2 shadow-inner">
                             <Coins size={15} className="text-amber-400 shrink-0" />
                             <div className="flex flex-col text-right leading-none">
                                 <span className="text-[9px] text-slate-400 uppercase tracking-widest font-mono">보유 골드</span>
@@ -1157,7 +1157,7 @@ const CityInterface: React.FC<Props> = ({
                         {/* Close Button */}
                         <button 
                             onClick={onClose} 
-                            className="p-2 rounded-xl bg-slate-900/80 hover:bg-red-950/60 border border-slate-800 hover:border-red-700 text-slate-400 hover:text-red-300 transition-all active:scale-95 shadow-md"
+                            className="p-2 rounded-xl bg-[#0c1324]/80 hover:bg-red-950/60 border border-white/10 hover:border-red-700 text-slate-400 hover:text-red-300 transition-all active:scale-95 shadow-md"
                             title="도시 나가기"
                         >
                             <X size={20} />
@@ -1169,7 +1169,7 @@ const CityInterface: React.FC<Props> = ({
                 {!entered ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300 relative overflow-y-auto custom-scrollbar z-10">
                         {/* Background Visual Pattern */}
-                        <div className="max-w-xl w-full bg-slate-950/80 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl relative z-10 flex flex-col items-center">
+                        <div className="max-w-xl w-full bg-[#070b16]/80 border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl relative z-10 flex flex-col items-center">
                             
                             {/* Gate Icon Embellishment */}
                             <div className={`p-5 rounded-3xl border mb-6 relative ${
@@ -1179,7 +1179,7 @@ const CityInterface: React.FC<Props> = ({
                                     ? 'bg-red-950/80 border-red-600 text-red-500 animate-pulse shadow-[0_0_30px_rgba(220,38,38,0.3)]' 
                                     : isWanted 
                                     ? 'bg-red-950/80 border-red-600 text-red-500 animate-bounce' 
-                                    : 'bg-slate-900 border-slate-800 text-slate-400'
+                                    : 'bg-[#0c1324] border-white/10 text-slate-400'
                             }`}>
                                 {isWanted ? <Skull size={56} className="text-red-500" /> : 
                                  isWarState ? <Flame size={56} className="text-red-500 animate-pulse" /> : 
@@ -1191,7 +1191,7 @@ const CityInterface: React.FC<Props> = ({
                             {/* Gate Sub-Title */}
                             <div className="flex items-center gap-2 mb-2">
                                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                                    isCapital ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400'
+                                    isCapital ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-[#16203a] text-slate-400'
                                 }`}>
                                     {isCapital ? 'IMPERIAL CAPITAL GATE' : 'CITY CHECKPOINT'}
                                 </span>
@@ -1225,7 +1225,7 @@ const CityInterface: React.FC<Props> = ({
                             )}
 
                             {/* Entry Fee Box */}
-                            <div className="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-8 flex items-center justify-between">
+                            <div className="w-full bg-[#0c1324]/90 border border-white/10 rounded-2xl p-4 mb-8 flex items-center justify-between">
                                 <div className="text-left">
                                     <span className="text-[10px] text-slate-400 uppercase font-mono block">통행 요금 규정</span>
                                     <span className="text-xs sm:text-sm font-bold text-slate-200">
@@ -1249,7 +1249,7 @@ const CityInterface: React.FC<Props> = ({
                             <div className="flex flex-col sm:flex-row gap-3 w-full">
                                 <button 
                                     onClick={onClose} 
-                                    className="flex-1 py-3 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition-all active:scale-95"
+                                    className="flex-1 py-3 px-6 rounded-xl bg-[#0c1324] hover:bg-[#16203a] border border-white/10 text-slate-300 font-bold text-xs sm:text-sm transition-all active:scale-95"
                                 >
                                     발길 돌리기
                                 </button>
@@ -1287,10 +1287,10 @@ const CityInterface: React.FC<Props> = ({
                     <div className="flex flex-1 overflow-hidden relative z-10">
                         
                         {/* LEFT: DISTRICTS NAVIGATION (SIDEBAR) */}
-                        <div className="w-20 md:w-64 bg-slate-950/90 border-r border-slate-800/80 flex flex-col overflow-y-auto custom-scrollbar shrink-0 z-10">
+                        <div className="w-20 md:w-64 bg-[#070b16]/90 border-r border-white/10 flex flex-col overflow-y-auto custom-scrollbar shrink-0 z-10">
                             
                             {/* District Header (Desktop) */}
-                            <div className="hidden md:flex items-center gap-2 px-4 py-3 border-b border-slate-800/60 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <div className="hidden md:flex items-center gap-2 px-4 py-3 border-b border-white/10 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                 <Compass size={14} className={theme.accentColor} />
                                 <span>구역 / 지구 선택</span>
                             </div>
@@ -1324,14 +1324,14 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => setCurrentDistrict(dKey as DistrictType)} 
                                             className={`w-full p-3 rounded-xl flex md:flex-row flex-col items-center md:items-start text-center md:text-left transition-all border group ${
                                                 isSelected 
-                                                    ? `${theme.districtActive} bg-slate-900 border-l-4 shadow-md` 
-                                                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+                                                    ? `${theme.districtActive} bg-[#0c1324] border-l-4 shadow-md` 
+                                                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'
                                             }`}
                                         >
                                             <div className={`p-2 rounded-lg shrink-0 mb-1 md:mb-0 md:mr-3 transition-colors ${
                                                 isSelected 
-                                                    ? 'bg-slate-950 text-amber-400 shadow-inner' 
-                                                    : 'bg-slate-900/80 text-slate-400 group-hover:text-slate-200'
+                                                    ? 'bg-[#070b16] text-amber-400 shadow-inner' 
+                                                    : 'bg-[#0c1324]/80 text-slate-400 group-hover:text-slate-200'
                                             }`}>
                                                 <Icon size={18} />
                                             </div>
@@ -1398,7 +1398,7 @@ const CityInterface: React.FC<Props> = ({
                                     };
 
                                     return (
-                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-red-950/90 via-amber-950/80 to-slate-900 border-2 border-red-500/80 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md animate-in fade-in duration-300">
+                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-red-950/90 via-amber-950/80 to-[#0c1324] border-2 border-red-500/80 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md animate-in fade-in duration-300">
                                             <div className="flex items-center gap-3.5">
                                                 <div className="w-12 h-12 rounded-2xl bg-red-900/60 border-2 border-amber-400 overflow-hidden flex-shrink-0 shadow-lg flex items-center justify-center">
                                                     {activeRival.visualUrl ? (
@@ -1428,14 +1428,14 @@ const CityInterface: React.FC<Props> = ({
                                             <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
                                                 <button
                                                     onClick={() => setIsEternalRivalModalOpen(true)}
-                                                    className="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                                                    className="px-3.5 py-2 rounded-xl bg-[#16203a]/90 hover:bg-slate-700 border border-amber-200/25 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
                                                 >
                                                     <Eye size={14} /> 정보 보기
                                                 </button>
                                                 {hasFoughtThisMonth ? (
                                                     <button
                                                         disabled
-                                                        className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-400 opacity-80 cursor-not-allowed flex items-center gap-1.5"
+                                                        className="px-4 py-2 rounded-xl bg-[#16203a] border border-amber-200/15 text-xs font-bold text-slate-400 opacity-80 cursor-not-allowed flex items-center gap-1.5"
                                                     >
                                                         <Sword size={14} className="text-slate-500" /> 이번 달 결투 완료
                                                     </button>
@@ -1454,12 +1454,12 @@ const CityInterface: React.FC<Props> = ({
                                 })()}
                                 
                                 {/* Current District Hero Banner */}
-                                <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-slate-800/80 shadow-lg flex items-center justify-between backdrop-blur-md">
+                                <div className="p-4 sm:p-5 rounded-2xl bg-[#070b16]/80 border border-white/10 shadow-lg flex items-center justify-between backdrop-blur-md">
                                     <div className="flex items-center gap-3.5">
                                         <div className={`p-3 rounded-2xl border ${
                                             isCapital 
                                                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.2)]' 
-                                                : 'bg-slate-900 border-slate-800 text-indigo-400'
+                                                : 'bg-[#0c1324] border-white/10 text-indigo-400'
                                         }`}>
                                             {React.createElement(getIcon(DISTRICT_CONFIG[currentDistrict as DistrictType]?.icon || 'Tent'), { 
                                                 size: 24, 
@@ -1506,7 +1506,7 @@ const CityInterface: React.FC<Props> = ({
                                     if (!isCityWarNation && !isCityFamineNation && !isCityBlockaded) return null;
 
                                     return (
-                                        <div className="flex flex-wrap gap-2 items-center p-3 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-md backdrop-blur-md">
+                                        <div className="flex flex-wrap gap-2 items-center p-3 rounded-2xl bg-[#070b16]/80 border border-white/10 shadow-md backdrop-blur-md">
                                             {isCityWarNation && (
                                                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/70 border border-amber-500/50 text-amber-300 text-xs font-bold shadow-inner">
                                                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
@@ -1564,7 +1564,7 @@ const CityInterface: React.FC<Props> = ({
                                             <button 
                                                 key={q.id}
                                                 onClick={() => handleRegionalDefenseBattle(q)}
-                                                className="bg-gradient-to-br from-red-950 via-rose-950 to-slate-950 border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(239,68,68,0.45)] hover:border-red-400 active:scale-[0.99] animate-pulse"
+                                                className="bg-gradient-to-br from-red-950 via-rose-950 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(239,68,68,0.45)] hover:border-red-400 active:scale-[0.99] animate-pulse"
                                             >
                                                 <div className="flex justify-between items-start">
                                                     <div className="p-3 bg-red-900/80 rounded-xl border border-red-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1610,7 +1610,7 @@ const CityInterface: React.FC<Props> = ({
                                                     <button 
                                                         key={q.id}
                                                         onClick={() => handleStartEscortQuest(q)}
-                                                        className="bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-950 border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(59,130,246,0.35)] hover:border-blue-300 active:scale-[0.99]"
+                                                        className="bg-gradient-to-br from-blue-950 via-indigo-950 to-[#070b16] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(59,130,246,0.35)] hover:border-blue-300 active:scale-[0.99]"
                                                     >
                                                         <div className="flex justify-between items-start">
                                                             <div className="p-3 bg-blue-900/80 rounded-xl border border-blue-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1637,7 +1637,7 @@ const CityInterface: React.FC<Props> = ({
                                                 return (
                                                     <div 
                                                         key={q.id}
-                                                        className="bg-gradient-to-br from-slate-900 via-blue-950/60 to-slate-950 border border-blue-500/50 p-5 rounded-2xl text-left col-span-1 md:col-span-2 shadow-md flex items-center justify-between"
+                                                        className="bg-gradient-to-br from-[#0c1324] via-blue-950/60 to-[#070b16] border border-blue-500/50 p-5 rounded-2xl text-left col-span-1 md:col-span-2 shadow-md flex items-center justify-between"
                                                     >
                                                         <div className="flex items-center gap-3.5">
                                                             <div className="p-3 bg-blue-950 rounded-xl border border-blue-600/50 text-blue-400 shrink-0">
@@ -1684,7 +1684,7 @@ const CityInterface: React.FC<Props> = ({
                                             <button 
                                                 key={instQuest.id}
                                                 onClick={() => setIsSchoolOpen(true)}
-                                                className="bg-gradient-to-br from-cyan-950 via-slate-950 to-indigo-950 border-2 border-cyan-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(6,182,212,0.3)] hover:border-cyan-300 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-cyan-950 via-[#070b16] to-indigo-950 border-2 border-cyan-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(6,182,212,0.3)] hover:border-cyan-300 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
                                                     <div className="p-3 bg-cyan-900/80 rounded-xl border border-cyan-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1708,7 +1708,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isWarState && (
                                         <button 
                                             onClick={() => setIsFrontlineOpen(true)}
-                                            className="bg-gradient-to-br from-red-950 via-red-900 to-slate-950 border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:border-red-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-red-950 via-red-900 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:border-red-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-red-900/80 rounded-xl border border-red-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1728,7 +1728,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isRegionalAuthority && currentDistrict === 'Military' && (
                                         <button 
                                             onClick={() => setIsRegionalManagementOpen(true)}
-                                            className="bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-950 border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:border-blue-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-blue-950 via-indigo-950 to-[#070b16] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:border-blue-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-blue-900/80 rounded-xl border border-blue-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1748,7 +1748,7 @@ const CityInterface: React.FC<Props> = ({
                                     {currentDistrict === 'Mercenary' && isArenaSeason && isMercenary && (
                                         <button 
                                             onClick={() => setIsGrandArenaOpen(true)}
-                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:border-indigo-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-[#070b16] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:border-indigo-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-indigo-900/80 rounded-xl border border-indigo-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1771,7 +1771,7 @@ const CityInterface: React.FC<Props> = ({
                                      currentDistrict === 'Residential' && (
                                         <button 
                                             onClick={() => setIsBlackMarketOpen(true)}
-                                            className="bg-gradient-to-br from-violet-950 via-purple-950 to-slate-950 border-2 border-purple-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:border-purple-300 active:scale-[0.99] animate-pulse"
+                                            className="bg-gradient-to-br from-violet-950 via-purple-950 to-[#070b16] border-2 border-purple-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:border-purple-300 active:scale-[0.99] animate-pulse"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-purple-900/80 rounded-xl border border-purple-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1797,7 +1797,7 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsElfCityOpen(true)}
-                                                className="bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 border border-emerald-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:border-emerald-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-emerald-950 via-teal-950 to-[#070b16] border border-emerald-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:border-emerald-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
                                                     <div className="p-3 bg-emerald-900/80 rounded-xl border border-emerald-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1811,7 +1811,7 @@ const CityInterface: React.FC<Props> = ({
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-slate-900/90 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
@@ -1831,7 +1831,7 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsBeastCityOpen(true)}
-                                                className="bg-gradient-to-br from-orange-950 via-amber-950 to-slate-950 border border-orange-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(249,115,22,0.25)] hover:border-orange-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-orange-950 via-amber-950 to-[#070b16] border border-orange-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(249,115,22,0.25)] hover:border-orange-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
                                                     <div className="p-3 bg-orange-900/80 rounded-xl border border-orange-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1845,7 +1845,7 @@ const CityInterface: React.FC<Props> = ({
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-slate-900/90 hover:bg-amber-950/40 border border-slate-800 hover:border-amber-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-[#0c1324]/90 hover:bg-amber-950/40 border border-white/10 hover:border-amber-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 group-hover:scale-105 transition-transform">
@@ -1865,7 +1865,7 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsDemonCityOpen(true)}
-                                                className="bg-gradient-to-br from-purple-950 via-fuchsia-950 to-slate-950 border border-purple-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] hover:border-purple-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-purple-950 via-fuchsia-950 to-[#070b16] border border-purple-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] hover:border-purple-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
                                                     <div className="p-3 bg-purple-900/80 rounded-xl border border-purple-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1879,7 +1879,7 @@ const CityInterface: React.FC<Props> = ({
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-slate-900/90 hover:bg-purple-950/40 border border-slate-800 hover:border-purple-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-[#0c1324]/90 hover:bg-purple-950/40 border border-white/10 hover:border-purple-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 group-hover:scale-105 transition-transform">
@@ -1899,7 +1899,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isShingye && currentDistrict === 'Imperial' && (
                                         <button 
                                             onClick={() => setIsHallOfTrialsOpen(true)}
-                                            className="bg-gradient-to-br from-rose-950 via-purple-950 to-slate-950 border-2 border-rose-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(244,63,94,0.35)] hover:border-rose-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-rose-950 via-purple-950 to-[#070b16] border-2 border-rose-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(244,63,94,0.35)] hover:border-rose-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-rose-900/80 rounded-xl border border-rose-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1924,7 +1924,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isShingye && currentDistrict === 'Imperial' && canManageTemple && (
                                         <button 
                                             onClick={() => setIsTempleManagementOpen(true)}
-                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:border-indigo-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-[#070b16] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:border-indigo-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-indigo-900/80 rounded-xl border border-indigo-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1940,7 +1940,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isShingye && currentDistrict === 'Imperial' && canSeeDivineBtn && (
                                         <button 
                                             onClick={() => setIsDivineAwakeningOpen(true)}
-                                            className="bg-gradient-to-br from-amber-950 via-yellow-950 to-slate-950 border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-amber-950 via-yellow-950 to-[#070b16] border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-amber-900/80 rounded-xl border border-amber-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1972,7 +1972,7 @@ const CityInterface: React.FC<Props> = ({
                                     {isMagye && currentDistrict === 'Imperial' && (
                                         <button
                                             onClick={() => onOpenAbyssTower ? onOpenAbyssTower() : setIsAbyssTowerOpen(true)}
-                                            className="bg-gradient-to-br from-red-950 via-purple-950 to-slate-950 border-2 border-purple-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.35)] hover:border-red-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-red-950 via-purple-950 to-[#070b16] border-2 border-purple-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.35)] hover:border-red-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="p-3 bg-purple-950/80 rounded-xl border border-purple-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
@@ -1989,7 +1989,7 @@ const CityInterface: React.FC<Props> = ({
                                     {currentDistrict === 'RoyalCourt' && !isMagye && !isShingye && isCapital && (
                                         <button 
                                             onClick={() => setIsKingMeetingOpen(true)}
-                                            className="bg-gradient-to-br from-amber-950/90 via-slate-950 to-amber-950/60 border-2 border-amber-400 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99] relative overflow-hidden"
+                                            className="bg-gradient-to-br from-amber-950/90 via-[#070b16] to-amber-950/60 border-2 border-amber-400 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99] relative overflow-hidden"
                                         >
                                             <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
                                             
@@ -2072,7 +2072,7 @@ const CityInterface: React.FC<Props> = ({
                                             {canManageDominion && (
                                                 <button 
                                                     onClick={() => setIsMagyeDominionOpen(true)}
-                                                    className="bg-gradient-to-br from-purple-950 via-purple-900 to-slate-950 border-2 border-purple-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(168,85,247,0.3)] hover:border-purple-400 active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-purple-950 via-purple-900 to-[#070b16] border-2 border-purple-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(168,85,247,0.3)] hover:border-purple-400 active:scale-[0.99]"
                                                 >
                                                     <div className="flex justify-between items-start">
                                                         <div className="p-3.5 bg-purple-900 rounded-2xl border border-purple-400/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
@@ -2096,7 +2096,7 @@ const CityInterface: React.FC<Props> = ({
                                         return (
                                         <>
                                             {!commercialState.isOpen && (
-                                                <div className="col-span-1 md:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-purple-950/70 via-slate-900 to-indigo-950/60 border border-purple-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                                                <div className="col-span-1 md:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-purple-950/70 via-[#0c1324] to-indigo-950/60 border border-purple-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-9 h-9 rounded-xl bg-purple-900/80 border border-purple-500/50 flex items-center justify-center text-purple-300 shrink-0">
                                                             <Moon size={18} className="animate-pulse" />
@@ -2129,8 +2129,8 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('General'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-800 hover:border-amber-500/50' 
-                                                        : 'bg-slate-950/80 border-slate-900 opacity-80'
+                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-amber-500/50' 
+                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
@@ -2156,8 +2156,8 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('Weapon'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-800 hover:border-red-500/50' 
-                                                        : 'bg-slate-950/80 border-slate-900 opacity-80'
+                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-red-500/50' 
+                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
@@ -2183,8 +2183,8 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('Armor'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-800 hover:border-blue-500/50' 
-                                                        : 'bg-slate-950/80 border-slate-900 opacity-80'
+                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-blue-500/50' 
+                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
@@ -2211,8 +2211,8 @@ const CityInterface: React.FC<Props> = ({
                                                     onClick={() => handleOpenFacilityWithCheck('Commercial', handleOpenAuction)} 
                                                     className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                         commercialState.isOpen 
-                                                            ? 'bg-gradient-to-br from-purple-950/40 via-slate-900/90 to-slate-950 hover:bg-purple-900/30 border-purple-500/40 hover:border-purple-400' 
-                                                            : 'bg-slate-950/80 border-slate-900 opacity-80'
+                                                            ? 'bg-gradient-to-br from-purple-950/40 via-[#0c1324]/90 to-[#070b16] hover:bg-purple-900/30 border-purple-500/40 hover:border-purple-400' 
+                                                            : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
                                                     }`}
                                                 >
                                                     <div className="flex items-center justify-between mb-3">
@@ -2246,8 +2246,8 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => handleOpenFacilityWithCheck('Mercenary', () => setIsMercenaryGuildOpen(true))}
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99] border ${
                                                 mercState.isOpen 
-                                                    ? 'bg-slate-900/90 hover:bg-red-950/40 border-slate-800 hover:border-red-500/60' 
-                                                    : 'bg-slate-950/80 border-slate-900 opacity-80'
+                                                    ? 'bg-[#0c1324]/90 hover:bg-red-950/40 border-white/10 hover:border-red-500/60' 
+                                                    : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
@@ -2279,8 +2279,8 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => handleOpenFacilityWithCheck('Military', () => setIsMilitaryModalOpen(true))}
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 border shadow-md active:scale-[0.99] ${
                                                 hasMilitaryAccess 
-                                                    ? 'bg-slate-900/90 border-blue-500/60 hover:bg-blue-950/40 hover:border-blue-400' 
-                                                    : 'bg-slate-900/90 border-slate-800 hover:bg-blue-950/20'
+                                                    ? 'bg-[#0c1324]/90 border-blue-500/60 hover:bg-blue-950/40 hover:border-blue-400' 
+                                                    : 'bg-[#0c1324]/90 border-white/10 hover:bg-blue-950/20'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
@@ -2293,7 +2293,7 @@ const CityInterface: React.FC<Props> = ({
                                                             {milState.statusLabel}
                                                         </span>
                                                     )}
-                                                    <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${hasMilitaryAccess ? 'bg-blue-950 text-blue-300 border-blue-600' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                                                    <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${hasMilitaryAccess ? 'bg-blue-950 text-blue-300 border-blue-600' : 'bg-[#16203a] text-slate-400 border-amber-200/15'}`}>
                                                         {hasMilitaryAccess ? '군 지휘관 권한' : '입대 및 안내'}
                                                     </span>
                                                 </div>
@@ -2315,7 +2315,7 @@ const CityInterface: React.FC<Props> = ({
                                         <button 
                                             onClick={() => handleDistrictAction(isShingye ? "신의 사자 알현 신청" : "알현 신청")} 
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 border shadow-md active:scale-[0.99] ${
-                                                isShingye ? 'bg-amber-950/40 border-amber-500/60 hover:bg-amber-900/40' : 'bg-slate-900/90 border-slate-800 hover:bg-slate-800'
+                                                isShingye ? 'bg-amber-950/40 border-amber-500/60 hover:bg-amber-900/40' : 'bg-[#0c1324]/90 border-white/10 hover:bg-[#16203a]'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
@@ -2338,7 +2338,7 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsHuntMapOpen(true)} 
-                                                className="bg-slate-900/90 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
@@ -2369,14 +2369,14 @@ const CityInterface: React.FC<Props> = ({
                                                         }} 
                                                         className={`p-5 rounded-2xl text-left transition-all group shadow-lg border flex flex-col justify-between active:scale-[0.98] ${
                                                             isDungeonClearedToday
-                                                                ? 'bg-slate-900/60 border-emerald-900/50 hover:border-emerald-500/50'
+                                                                ? 'bg-[#0c1324]/60 border-emerald-900/50 hover:border-emerald-500/50'
                                                                 : isSeasonalEvent 
-                                                                ? 'bg-gradient-to-br from-amber-950 via-amber-900 to-slate-950 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)] animate-pulse' 
+                                                                ? 'bg-gradient-to-br from-amber-950 via-amber-900 to-[#070b16] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)] animate-pulse' 
                                                                 : isMagye 
                                                                 ? 'bg-red-950/80 border-red-600 hover:bg-red-900/80' 
                                                                 : isShingye 
                                                                 ? 'bg-indigo-950/80 border-indigo-500 hover:bg-indigo-900/80' 
-                                                                : 'bg-slate-900/90 border-slate-800 hover:border-red-500/60 hover:bg-red-950/30'
+                                                                : 'bg-[#0c1324]/90 border-white/10 hover:border-red-500/60 hover:bg-red-950/30'
                                                         }`}
                                                     >
                                                         <div className="flex items-center justify-between mb-3">
@@ -2539,7 +2539,7 @@ const CityInterface: React.FC<Props> = ({
                                         return (
                                             <button 
                                                 onClick={handleSchoolClick}
-                                                className="bg-slate-900/90 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/60 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99]"
+                                                className="bg-[#0c1324]/90 hover:bg-cyan-950/40 border border-white/10 hover:border-cyan-500/60 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-3 bg-cyan-950/80 rounded-xl border border-cyan-500/40 text-cyan-400 group-hover:scale-105 transition-transform">
@@ -2598,11 +2598,11 @@ const CityInterface: React.FC<Props> = ({
                                             <button
                                                 key={appt.id}
                                                 onClick={handleApptClick}
-                                                className={`bg-gradient-to-r ${isTimeValid ? 'from-indigo-950/90 via-purple-950/90 to-slate-950 border-indigo-400 hover:border-pink-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]' : 'from-slate-900 via-slate-950 to-slate-950 border-slate-800 opacity-60'} border-2 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 active:scale-[0.99] relative overflow-hidden`}
+                                                className={`bg-gradient-to-r ${isTimeValid ? 'from-indigo-950/90 via-purple-950/90 to-[#070b16] border-indigo-400 hover:border-pink-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]' : 'from-[#0c1324] via-[#070b16] to-[#070b16] border-white/10 opacity-60'} border-2 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 active:scale-[0.99] relative overflow-hidden`}
                                             >
                                                 <div className="flex justify-between items-start relative z-10">
                                                     <div className="flex items-center gap-3.5">
-                                                        <div className={`w-12 h-12 rounded-full border-2 ${isTimeValid ? 'border-indigo-400' : 'border-slate-700'} overflow-hidden bg-slate-800 flex items-center justify-center shrink-0`}>
+                                                        <div className={`w-12 h-12 rounded-full border-2 ${isTimeValid ? 'border-indigo-400' : 'border-amber-200/15'} overflow-hidden bg-[#16203a] flex items-center justify-center shrink-0`}>
                                                             {appt.targetVisualUrl ? (
                                                                 <img src={appt.targetVisualUrl} alt={appt.targetName} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                             ) : (
@@ -2611,13 +2611,13 @@ const CityInterface: React.FC<Props> = ({
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${isTimeValid ? 'text-indigo-300 bg-indigo-950 border-indigo-700' : 'text-slate-500 bg-slate-950 border-slate-800'}`}>
+                                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${isTimeValid ? 'text-indigo-300 bg-indigo-950 border-indigo-700' : 'text-slate-500 bg-[#070b16] border-white/10'}`}>
                                                                     <Calendar size={12} /> {appt.type === 'duel' ? '결투 약속' : '만남 약속'}
                                                                 </span>
                                                                 <span className="text-[11px] text-pink-400 font-bold flex items-center gap-1">
                                                                     <Heart size={11} className="fill-current" /> {appt.themeName || (appt.note ? '약속 있음' : '거주구역 약속')}
                                                                 </span>
-                                                                <span className="text-[10px] text-amber-400 font-mono bg-slate-950/60 px-1.5 py-0.5 rounded border border-amber-900/40">
+                                                                <span className="text-[10px] text-amber-400 font-mono bg-[#070b16]/60 px-1.5 py-0.5 rounded border border-amber-900/40">
                                                                     🕒 약속 시간: {appt.appointmentTime || '12:00'}
                                                                 </span>
                                                             </div>
@@ -2632,7 +2632,7 @@ const CityInterface: React.FC<Props> = ({
                                                                 만남 진행하기 <ChevronRight size={14} />
                                                             </span>
                                                         ) : (
-                                                            <span className="text-xs font-bold text-slate-500 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md">
+                                                            <span className="text-xs font-bold text-slate-500 bg-[#070b16] border border-white/10 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md">
                                                                 시간 대기 중 <Clock size={14} />
                                                             </span>
                                                         )}
@@ -2658,11 +2658,11 @@ const CityInterface: React.FC<Props> = ({
                                             <button
                                                 key={`encounter_${npc.id}`}
                                                 onClick={() => setSelectedRandomNpc(npc)}
-                                                className="bg-gradient-to-r from-slate-900 via-indigo-950/80 to-purple-950/90 border-2 border-purple-500/80 hover:border-pink-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] active:scale-[0.99] relative overflow-hidden"
+                                                className="bg-gradient-to-r from-[#0c1324] via-indigo-950/80 to-purple-950/90 border-2 border-purple-500/80 hover:border-pink-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] active:scale-[0.99] relative overflow-hidden"
                                             >
                                                 <div className="flex justify-between items-start relative z-10">
                                                     <div className="flex items-center gap-3.5">
-                                                        <div className="w-12 h-12 rounded-full border-2 border-purple-400 overflow-hidden bg-slate-800 flex items-center justify-center shrink-0">
+                                                        <div className="w-12 h-12 rounded-full border-2 border-purple-400 overflow-hidden bg-[#16203a] flex items-center justify-center shrink-0">
                                                             <span className="text-xl">👤</span>
                                                         </div>
                                                         <div>
@@ -2699,7 +2699,7 @@ const CityInterface: React.FC<Props> = ({
                                             {/* Inn Modal Button */}
                                             <button 
                                                 onClick={() => setIsInnOpen(true)} 
-                                                className="bg-slate-900/90 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
@@ -2716,7 +2716,7 @@ const CityInterface: React.FC<Props> = ({
                                             {/* Back Alley Exploration */}
                                             <button 
                                                 onClick={() => setIsBackAlleyOpen(true)} 
-                                                className="bg-slate-900/90 hover:bg-red-950/40 border border-slate-800 hover:border-red-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-[#0c1324]/90 hover:bg-red-950/40 border border-white/10 hover:border-red-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 group-hover:scale-105 transition-transform">
@@ -2733,7 +2733,7 @@ const CityInterface: React.FC<Props> = ({
                                             {/* Prophet Savas (Potential Appraisal) */}
                                             <button 
                                                 onClick={() => setIsProphetOpen(true)} 
-                                                className="bg-slate-900/90 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-[#0c1324]/90 hover:bg-indigo-950/40 border border-white/10 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 group-hover:scale-105 transition-transform">
@@ -2750,7 +2750,7 @@ const CityInterface: React.FC<Props> = ({
                                             {/* National Memorial Hall (Condolence & Mourning Facility) */}
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)} 
-                                                className="bg-slate-900/90 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-[#0c1324]/90 hover:bg-indigo-950/40 border border-white/10 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 group-hover:scale-105 transition-transform">
@@ -2769,7 +2769,7 @@ const CityInterface: React.FC<Props> = ({
                                                 <button 
                                                     key={q.id}
                                                     onClick={() => handleRegionalDefenseBattle(q)}
-                                                    className="bg-gradient-to-br from-red-950 to-slate-950 border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-lg animate-pulse active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-red-950 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-lg animate-pulse active:scale-[0.99]"
                                                 >
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">

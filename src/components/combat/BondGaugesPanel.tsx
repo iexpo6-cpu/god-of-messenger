@@ -19,7 +19,7 @@ const BondGaugesPanel: React.FC<Props> = ({ activeBondSkills, player }) => {
       dragMomentum={false}
       dragElastic={0.1}
       initial={{ x: 0, y: 0 }}
-      className="fixed z-[150] bg-slate-950/95 border border-pink-500/50 rounded-2xl shadow-[0_0_20px_rgba(236,72,153,0.3)] pointer-events-auto flex flex-col overflow-hidden max-w-[220px]"
+      className="fixed z-[150] bg-[#070b16]/95 border border-pink-500/50 rounded-2xl shadow-[0_0_20px_rgba(236,72,153,0.3)] pointer-events-auto flex flex-col overflow-hidden max-w-[220px]"
       style={{
         right: '16px',
         top: '20%',
@@ -27,7 +27,7 @@ const BondGaugesPanel: React.FC<Props> = ({ activeBondSkills, player }) => {
       }}
     >
       {/* 드래그 및 토글 헤더 */}
-      <div className="bg-gradient-to-r from-pink-900/60 to-slate-900/80 px-3 py-2 flex items-center justify-between gap-1 border-b border-pink-500/30 select-none cursor-move">
+      <div className="bg-gradient-to-r from-pink-900/60 to-[#0c1324]/80 px-3 py-2 flex items-center justify-between gap-1 border-b border-pink-500/30 select-none cursor-move">
         <div className="flex items-center gap-1.5 min-w-0">
           <GripHorizontal size={14} className="text-pink-400 shrink-0" />
           <Heart size={12} className="text-pink-500 shrink-0" />
@@ -60,8 +60,8 @@ const BondGaugesPanel: React.FC<Props> = ({ activeBondSkills, player }) => {
             return (
               <div
                 key={`${bs.id || bs.sourceName || 'bond'}-${bs.companionId || ''}-${bsIdx}`}
-                className={`bg-slate-900/80 border ${
-                  isReady ? 'border-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.4)]' : 'border-slate-800'
+                className={`bg-[#0c1324]/80 border ${
+                  isReady ? 'border-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.4)]' : 'border-white/10'
                 } rounded-xl p-2.5 transition-all duration-300 ${
                   isIncapacitated ? 'opacity-50 grayscale' : ''
                 }`}
@@ -74,7 +74,7 @@ const BondGaugesPanel: React.FC<Props> = ({ activeBondSkills, player }) => {
                     {isIncapacitated ? '불가' : `${gauge}%`}
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                <div className="h-1.5 w-full bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                   <div
                     className={`h-full ${
                       isReady ? 'bg-gradient-to-r from-pink-500 to-rose-400' : 'bg-pink-600/70'
@@ -92,7 +92,7 @@ const BondGaugesPanel: React.FC<Props> = ({ activeBondSkills, player }) => {
       {isCollapsed && (
         <div 
           onClick={() => setIsCollapsed(false)}
-          className="p-2 bg-slate-900/40 text-center cursor-pointer hover:bg-slate-900/80 transition-all border-t border-slate-900"
+          className="p-2 bg-[#0c1324]/40 text-center cursor-pointer hover:bg-[#0c1324]/80 transition-all border-t border-[#0c1324]"
         >
           <p className="text-[10px] font-bold text-pink-400">
             {activeBondSkills.length}개의 인연 활성화 중

@@ -71,8 +71,8 @@ const LOOT_RARITY_THEMES: Record<string, { border: string; bg: string; text: str
         label: '마법'
     },
     NORMAL: {
-        border: 'border-slate-800 hover:border-slate-700',
-        bg: 'bg-slate-900/40',
+        border: 'border-white/10 hover:border-amber-200/15',
+        bg: 'bg-[#0c1324]/40',
         text: 'text-slate-300',
         glow: '',
         label: '일반'
@@ -142,7 +142,7 @@ const SHINRYOKU_COLORS: Record<string, { bg: string; text: string; border: strin
 };
 
 const getShinryokuColor = (type: string = '') => {
-    return SHINRYOKU_COLORS[type] || { bg: "bg-slate-950/40", text: "text-slate-400", border: "border-slate-800", glow: "from-slate-500/5 to-transparent" };
+    return SHINRYOKU_COLORS[type] || { bg: "bg-[#070b16]/40", text: "text-slate-400", border: "border-white/10", glow: "from-slate-500/5 to-transparent" };
 };
 
 // 대륙 판정 헬퍼
@@ -537,10 +537,10 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
     return (
         <>
             <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
-                <div className="bg-slate-950 border border-slate-800 w-full max-w-6xl h-[90vh] max-md:h-[95dvh] max-md:max-h-[95dvh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+                <div className="bg-[#070b16] border border-white/10 w-full max-w-6xl h-[90vh] max-md:h-[95dvh] max-md:max-h-[95dvh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                     
                     {/* Header */}
-                    <div className="p-4 sm:p-5 max-md:p-3.5 border-b border-white/10 bg-slate-950 flex justify-between items-center shrink-0">
+                    <div className="p-4 sm:p-5 max-md:p-3.5 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-3 sm:gap-4">
                             <div className="p-2.5 max-md:p-2 bg-red-950/60 rounded-2xl border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.15)]">
                                 <Skull size={22} className="text-red-500 max-md:w-5 max-md:h-5 animate-pulse" />
@@ -552,16 +552,16 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                 </p>
                             </div>
                         </div>
-                        <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-900 transition-all cursor-pointer">
+                        <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#0c1324] transition-all cursor-pointer">
                             <X size={22} />
                         </button>
                     </div>
 
                     <div className="flex-1 flex overflow-hidden flex-col md:flex-row min-h-0 w-full">
                         {/* Sidebar: Monster List */}
-                        <div className={`w-full md:w-80 border-r border-slate-800/80 flex flex-col shrink-0 bg-slate-950 h-full min-h-0 overflow-hidden ${selectedName ? 'hidden md:flex' : 'flex'}`}>
+                        <div className={`w-full md:w-80 border-r border-white/10 flex flex-col shrink-0 bg-[#070b16] h-full min-h-0 overflow-hidden ${selectedName ? 'hidden md:flex' : 'flex'}`}>
                             {/* Search, Sort & Tabs */}
-                            <div className="p-3 sm:p-4 border-b border-slate-800 space-y-2.5 shrink-0 bg-slate-950">
+                            <div className="p-3 sm:p-4 border-b border-white/10 space-y-2.5 shrink-0 bg-[#070b16]">
                                 {/* Search input & Sort selector in one responsive row */}
                                 <div className="flex gap-2 items-center">
                                     <div className="relative flex-1 min-w-0">
@@ -571,7 +571,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             placeholder="명칭, 지역, 대륙, 시즌 검색..."
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
-                                            className="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-2 pl-9 pr-7 text-xs text-white outline-none focus:border-amber-500/50 focus:bg-slate-900 transition-all placeholder:text-slate-600"
+                                            className="w-full bg-[#0c1324]/60 border border-white/10 rounded-xl py-2 pl-9 pr-7 text-xs text-white outline-none focus:border-amber-500/50 focus:bg-[#0c1324] transition-all placeholder:text-slate-600"
                                         />
                                         {searchTerm && (
                                             <button 
@@ -586,7 +586,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                         <select
                                             value={sortBy}
                                             onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                            className="bg-slate-900/90 border border-slate-800 rounded-xl py-2 pl-2.5 pr-7 text-xs text-amber-300 font-bold outline-none focus:border-amber-500/50 cursor-pointer appearance-none shadow-sm"
+                                            className="bg-[#0c1324]/90 border border-white/10 rounded-xl py-2 pl-2.5 pr-7 text-xs text-amber-300 font-bold outline-none focus:border-amber-500/50 cursor-pointer appearance-none shadow-sm"
                                         >
                                             <option value="name_asc">이름순</option>
                                             <option value="name_desc">이름 역순</option>
@@ -624,7 +624,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                             : tab.id === 'boss_region'
                                                             ? 'bg-red-950/60 text-red-300 border border-red-500/40 shadow-inner'
                                                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/30 font-black shadow-inner'
-                                                        : 'text-slate-400 hover:text-slate-200 bg-slate-900/50 hover:bg-slate-800/50 border border-slate-800/80'
+                                                        : 'text-slate-400 hover:text-slate-200 bg-[#0c1324]/50 hover:bg-[#16203a]/50 border border-white/10'
                                                 }`}
                                             >
                                                 {tab.label}
@@ -635,7 +635,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                             </div>
 
                             {/* Monster Cards List */}
-                            <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-3 space-y-2 bg-slate-950/20 touch-pan-y min-h-0 pb-16">
+                            <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-3 space-y-2 bg-[#070b16]/20 touch-pan-y min-h-0 pb-16">
                                 {encounteredMonsters.map((name, idx) => {
                                     const meta = getMonsterMeta(name);
                                     const isBoss = meta.isBoss;
@@ -650,11 +650,11 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             className={`w-full text-left p-2.5 rounded-2xl border transition-all flex items-center justify-between group cursor-pointer ${
                                                 selectedName === name 
                                                     ? 'bg-amber-950/20 border-amber-500/50 text-amber-200 shadow-md shadow-amber-950/40' 
-                                                    : 'bg-slate-900/30 border-slate-900 hover:bg-slate-900/50 hover:border-slate-800 text-slate-400'
+                                                    : 'bg-[#0c1324]/30 border-[#0c1324] hover:bg-[#0c1324]/50 hover:border-white/10 text-slate-400'
                                             } ${!isMDefeated ? 'opacity-70 grayscale-[50%]' : ''}`}
                                         >
                                             <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                <div className="relative w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shrink-0 shadow-inner flex items-center justify-center">
+                                                <div className="relative w-8 h-8 rounded-xl bg-[#070b16] border border-white/10 overflow-hidden shrink-0 shadow-inner flex items-center justify-center">
                                                     {isBoss ? (
                                                         bossMap[name]?.visualUrl ? (
                                                             <FastImage src={bossMap[name].visualUrl} className="w-full h-full object-cover" alt="" />
@@ -695,11 +695,11 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                                 <Crown size={8} className="text-red-400" /> 지역 보스
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[8px] bg-slate-900 border border-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-bold shrink-0">
+                                                            <span className="text-[8px] bg-[#0c1324] border border-white/10 text-slate-400 px-1.5 py-0.5 rounded font-bold shrink-0">
                                                                 일반 마물
                                                             </span>
                                                         )}
-                                                        <span className="text-[8px] bg-slate-900/80 border border-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5 shrink-0 max-w-[140px] truncate">
+                                                        <span className="text-[8px] bg-[#0c1324]/80 border border-white/10 text-slate-400 px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5 shrink-0 max-w-[140px] truncate">
                                                             <MapPin size={8} className={isSeasonal ? "text-amber-400 shrink-0" : isBoss ? "text-red-400 shrink-0" : "text-slate-500 shrink-0"} />
                                                             <span className="truncate">{meta.continent} · {meta.nation}{meta.city ? ` · ${meta.city}` : ''}</span>
                                                         </span>
@@ -729,14 +729,14 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                         </div>
 
                         {/* Detail View */}
-                        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 md:p-6 custom-scrollbar bg-slate-900/40 min-h-0 touch-pan-y">
+                        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 md:p-6 custom-scrollbar bg-[#0c1324]/40 min-h-0 touch-pan-y">
                             {selectedName ? (
                                 <div className="max-w-3xl mx-auto w-full space-y-5 sm:space-y-6 pb-12 animate-in slide-in-from-right-4 duration-300">
                                     {/* Mobile Sticky Back Button */}
-                                    <div className="md:hidden sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md -mx-3.5 -mt-3.5 px-3.5 py-2.5 mb-3 border-b border-white/5 flex items-center justify-between">
+                                    <div className="md:hidden sticky top-0 z-30 bg-[#070b16]/90 backdrop-blur-md -mx-3.5 -mt-3.5 px-3.5 py-2.5 mb-3 border-b border-white/5 flex items-center justify-between">
                                         <button 
                                             onClick={() => handleSelectMonster(null)}
-                                            className="flex items-center text-amber-400 hover:text-amber-300 text-xs font-bold py-1 px-2.5 rounded-lg bg-slate-900 border border-amber-500/30 active:scale-95 transition-all cursor-pointer"
+                                            className="flex items-center text-amber-400 hover:text-amber-300 text-xs font-bold py-1 px-2.5 rounded-lg bg-[#0c1324] border border-amber-500/30 active:scale-95 transition-all cursor-pointer"
                                         >
                                             <ChevronLeft size={16} className="mr-1" /> 목록으로 돌아가기
                                         </button>
@@ -744,13 +744,13 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                     </div>
 
                                     {/* 몬스터 대표 카드 영역 */}
-                                    <div className="relative bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-6 overflow-hidden flex flex-col items-center text-center">
+                                    <div className="relative bg-[#070b16] border border-white/10 rounded-3xl p-5 sm:p-6 overflow-hidden flex flex-col items-center text-center">
                                         {/* 대기 아우라 라이트 */}
                                         {isDefeated && (
                                             <div className={`absolute -top-20 -left-20 w-64 h-64 bg-gradient-to-br ${shinColor.glow} rounded-full blur-[100px] pointer-events-none`} />
                                         )}
                                         
-                                        <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900 border-2 border-slate-800 flex items-center justify-center shadow-2xl overflow-hidden group">
+                                        <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#0c1324] border-2 border-white/10 flex items-center justify-center shadow-2xl overflow-hidden group">
                                             {selectedBossInfo && isDefeated ? (
                                                 <FastImage src={selectedBossInfo.visualUrl} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
                                             ) : (!selectedBossInfo && isDefeated && getMonsterInfo(selectedName).visualUrl) ? (
@@ -774,13 +774,13 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                         지역 수호 보스
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-full font-bold">
+                                                    <span className="text-[10px] bg-[#0c1324] border border-white/10 text-slate-400 px-2.5 py-1 rounded-full font-bold">
                                                         일반 필드 마물
                                                     </span>
                                                 )}
-                                                <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-full font-bold">Lv.{monsterLevel}</span>
+                                                <span className="text-[10px] bg-[#0c1324] border border-white/10 text-slate-300 px-2.5 py-1 rounded-full font-bold">Lv.{monsterLevel}</span>
                                                 {selectedMeta?.locationText && (
-                                                    <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
+                                                    <span className="text-[10px] bg-[#0c1324] border border-white/10 text-slate-300 px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
                                                         <MapPin size={10} className="text-amber-400" />
                                                         {selectedMeta.continent} · {selectedMeta.nation}{selectedMeta.city ? ` · ${selectedMeta.city}` : ''}
                                                     </span>
@@ -808,7 +808,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                 
                                                 {/* 기본 정보 카드 */}
-                                                <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800/80 space-y-3.5 shadow-lg flex flex-col justify-between">
+                                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3.5 shadow-lg flex flex-col justify-between">
                                                     <div className="space-y-2.5">
                                                         <h4 className="text-xs font-bold text-amber-500 uppercase tracking-wider flex items-center gap-2 border-b border-white/5 pb-2">
                                                             <Info size={14}/> 마물 상태 및 속성
@@ -831,14 +831,14 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                                 출현 지역: {selectedMeta.continent} · {selectedMeta.nation}{selectedMeta.city ? ` · ${selectedMeta.city}` : ''}
                                                             </span>
                                                         )}
-                                                        <span className="bg-slate-900 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-800 text-[10px] font-bold">
+                                                        <span className="bg-[#0c1324] text-slate-400 px-2.5 py-1 rounded-lg border border-white/10 text-[10px] font-bold">
                                                             토벌 횟수: {selectedEntry?.defeatedCount || 0}회
                                                         </span>
                                                     </div>
                                                 </div>
 
                                                 {/* 전리품 정보 카드 */}
-                                                <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800/80 space-y-3 shadow-lg flex flex-col">
+                                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-lg flex flex-col">
                                                     <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-2 border-b border-white/5 pb-2 shrink-0">
                                                         <Package size={14}/> 드랍 가능 전리품
                                                     </h4>
@@ -853,10 +853,10 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                                     onClick={() => setActiveLootTooltip(isTooltipActive ? null : itemName)}
                                                                     onMouseEnter={() => setActiveLootTooltip(itemName)}
                                                                     onMouseLeave={() => setActiveLootTooltip(null)}
-                                                                    className={`flex flex-col p-2.5 bg-slate-900/60 rounded-xl border group transition-all cursor-pointer ${theme.border} ${theme.glow}`}
+                                                                    className={`flex flex-col p-2.5 bg-[#0c1324]/60 rounded-xl border group transition-all cursor-pointer ${theme.border} ${theme.glow}`}
                                                                 >
                                                                     <div className="flex items-center gap-3">
-                                                                        <div className="w-8 h-8 rounded-lg bg-slate-950 flex items-center justify-center border border-white/5 overflow-hidden p-0.5 shrink-0">
+                                                                        <div className="w-8 h-8 rounded-lg bg-[#070b16] flex items-center justify-center border border-white/5 overflow-hidden p-0.5 shrink-0">
                                                                             <img src={loot.imageUrl || "https://i.ibb.co/6RsrXBZW/image.png"} className="w-full h-full object-contain" alt="" referrerPolicy="no-referrer" />
                                                                         </div>
                                                                         <div className="flex-1 min-w-0">
@@ -866,11 +866,11 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                                     </div>
 
                                                                     {isTooltipActive && (
-                                                                        <div className="mt-2 pt-2 border-t border-slate-800/85 text-[10px] text-slate-400 space-y-1 text-left animate-in fade-in slide-in-from-top-1 duration-200">
+                                                                        <div className="mt-2 pt-2 border-t border-white/10 text-[10px] text-slate-400 space-y-1 text-left animate-in fade-in slide-in-from-top-1 duration-200">
                                                                             {loot.description && (
                                                                                 <p className="text-amber-200/95 italic font-medium">"{loot.description}"</p>
                                                                             )}
-                                                                            <div className="grid grid-cols-1 gap-1 pt-1 bg-slate-950/40 p-1.5 rounded border border-slate-900/60 mt-1">
+                                                                            <div className="grid grid-cols-1 gap-1 pt-1 bg-[#070b16]/40 p-1.5 rounded border border-[#0c1324]/60 mt-1">
                                                                                 <div className="flex justify-between text-[9px]">
                                                                                     <span>종류</span>
                                                                                     <span className="text-slate-300 font-bold">
@@ -904,7 +904,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                                                     </div>
                                                                                 )}
                                                                                 {loot.secondaryOptions && loot.secondaryOptions.length > 0 && (
-                                                                                    <div className="mt-1 pt-1 border-t border-slate-900 text-[8.5px]">
+                                                                                    <div className="mt-1 pt-1 border-t border-[#0c1324] text-[8.5px]">
                                                                                         <span className="text-indigo-400 font-bold block">부착 옵션</span>
                                                                                         <span className="text-slate-300 block leading-relaxed mt-0.5">{loot.secondaryOptions.join(', ')}</span>
                                                                                     </div>
@@ -923,13 +923,13 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
 
                                             {/* 보스 전용 기술 목록 */}
                                             {selectedBossInfo && (
-                                                <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                                                <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10">
                                                     <h4 className="text-xs font-bold text-amber-500 uppercase tracking-wider mb-3.5 flex items-center gap-2 border-b border-white/5 pb-2">
                                                         <Flame size={14}/> 보스 전술 기술 목록
                                                     </h4>
                                                     <div className="grid grid-cols-1 gap-2.5">
                                                         {selectedBossInfo.skills.map((skill: any, i: number) => (
-                                                            <div key={i} className="p-3 bg-slate-900/40 rounded-xl border border-slate-800/80 hover:border-slate-700 transition-colors">
+                                                            <div key={i} className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 hover:border-amber-200/15 transition-colors">
                                                                 <div className="flex justify-between items-center mb-1">
                                                                     <span className="text-xs font-black text-white">{skill.name}</span>
                                                                     <span className="text-[8px] bg-red-950/80 border border-red-900/40 text-red-400 px-1.5 py-0.5 rounded uppercase font-bold tracking-wide">{skill.type}</span>
@@ -942,7 +942,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             )}
 
                                             {/* 전투 데이터 요약 카드 */}
-                                            <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+                                            <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
                                                 <div className="flex justify-between items-center flex-wrap gap-2 border-b border-white/5 pb-2">
                                                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                                                         <Target size={14}/> 분석 종합 레포트
@@ -957,21 +957,21 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                 </div>
                                                 
                                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                                    <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800 text-center">
+                                                    <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center">
                                                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">신력 계통</p>
                                                         <p className="text-xs font-black text-indigo-400 mt-1">{selectedShinryokuType}</p>
                                                     </div>
-                                                    <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800 text-center">
+                                                    <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center">
                                                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">위험 등급</p>
                                                         <p className={`text-xs font-black mt-1 ${selectedMeta?.isBoss ? 'text-red-500' : 'text-amber-500'}`}>
                                                             {selectedMeta?.difficulty || (selectedBossInfo ? 'S급 (재앙)' : 'B급 (위험)')}
                                                         </p>
                                                     </div>
-                                                    <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800 text-center">
+                                                    <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center">
                                                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">권장 토벌 레벨</p>
                                                         <p className="text-xs font-black text-emerald-400 mt-1">Lv.{monsterLevel}</p>
                                                     </div>
-                                                    <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800 text-center">
+                                                    <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center">
                                                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">위험 개체 식별</p>
                                                         <p className="text-xs font-black text-slate-300 mt-1">{selectedMeta?.isSeasonal ? '신화 시즌 보스' : selectedMeta?.isBoss ? '지역 네임드 보스' : '광역 토벌종'}</p>
                                                     </div>
@@ -979,7 +979,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="bg-slate-950 border border-slate-800 p-12 rounded-3xl flex flex-col items-center justify-center text-center space-y-4">
+                                        <div className="bg-[#070b16] border border-white/10 p-12 rounded-3xl flex flex-col items-center justify-center text-center space-y-4">
                                             <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
                                                 <AlertCircle size={32} className="text-amber-500 animate-pulse" />
                                             </div>
@@ -1012,7 +1012,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                     </div>
 
                     {/* Footer */}
-                    <div className="p-3 sm:p-4 bg-slate-950 border-t border-white/5 text-center shrink-0 hidden md:block">
+                    <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/5 text-center shrink-0 hidden md:block">
                         <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.4em]">Chronicles of Monster Slaying Operations & Tactics</p>
                     </div>
                 </div>
@@ -1031,10 +1031,10 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                             animate={{ y: 0, opacity: 1 }}
                             exit={{ y: "100%", opacity: 0 }}
                             transition={{ type: "spring", damping: 25, stiffness: 220 }}
-                            className="bg-slate-950 border border-slate-800 w-full max-w-lg rounded-t-3xl md:rounded-3xl p-4 sm:p-5 shadow-2xl relative max-h-[88vh] max-md:max-h-[92dvh] overflow-hidden flex flex-col z-[220]"
+                            className="bg-[#070b16] border border-white/10 w-full max-w-lg rounded-t-3xl md:rounded-3xl p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative max-h-[88vh] max-md:max-h-[92dvh] overflow-hidden flex flex-col z-[220]"
                         >
                             {/* Drag / Handle bar on Mobile */}
-                            <div className="w-12 h-1 bg-slate-800 rounded-full mx-auto mb-4 md:hidden shrink-0" />
+                            <div className="w-12 h-1 bg-[#16203a] rounded-full mx-auto mb-4 md:hidden shrink-0" />
 
                             {/* Header */}
                             <div className="flex justify-between items-start mb-4 shrink-0">
@@ -1052,11 +1052,11 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                 <Crown size={9} className="text-red-400" /> 지역 수호 보스
                                             </span>
                                         ) : (
-                                            <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">
+                                            <span className="text-[10px] bg-[#0c1324] border border-white/10 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">
                                                 일반 필드 마물
                                             </span>
                                         )}
-                                        <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">
+                                        <span className="text-[10px] bg-[#0c1324] border border-white/10 text-slate-400 px-2.5 py-0.5 rounded-full font-bold">
                                             Lv.{monsterLevel}
                                         </span>
                                         {selectedMeta?.locationText && (
@@ -1074,7 +1074,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                 </div>
                                 <button
                                     onClick={() => setShowStatsModal(false)}
-                                    className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-800 transition-all cursor-pointer"
+                                    className="p-2 bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-white rounded-lg border border-white/10 transition-all cursor-pointer"
                                  >
                                     <X size={16} />
                                 </button>
@@ -1089,7 +1089,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                         생물학적 기초 스펙 분석
                                     </h4>
                                     
-                                    <div className="space-y-3.5 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                                    <div className="space-y-3.5 bg-[#0c1324]/40 p-4 rounded-xl border border-white/10">
                                         {/* HP */}
                                         <div className="space-y-1.5">
                                             <div className="flex justify-between text-xs font-bold">
@@ -1098,7 +1098,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                 </span>
                                                 <span className="text-red-400 font-mono">{(monsterStats.hp || monsterStats.maxHp || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-900">
+                                            <div className="h-2 bg-[#070b16] rounded-full overflow-hidden p-0.5 border border-[#0c1324]">
                                                 <div className="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full" style={{ width: '100%' }} />
                                             </div>
                                         </div>
@@ -1111,30 +1111,30 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                                 </span>
                                                 <span className="text-indigo-400 font-mono">{(monsterStats.mp || monsterStats.maxMp || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-900">
+                                            <div className="h-2 bg-[#070b16] rounded-full overflow-hidden p-0.5 border border-[#0c1324]">
                                                 <div className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 rounded-full" style={{ width: '85%' }} />
                                             </div>
                                         </div>
 
                                         {/* Core Stats Grid */}
                                         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/5">
-                                            <div className="flex justify-between items-center p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                                            <div className="flex justify-between items-center p-2 bg-[#070b16]/40 rounded-lg border border-white/10">
                                                 <span className="text-[10px] text-slate-500 font-bold">근력 (STR)</span>
                                                 <span className="text-xs font-bold text-amber-500 font-mono">{(monsterStats.str || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between items-center p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                                            <div className="flex justify-between items-center p-2 bg-[#070b16]/40 rounded-lg border border-white/10">
                                                 <span className="text-[10px] text-slate-500 font-bold">지능 (INT)</span>
                                                 <span className="text-xs font-bold text-blue-400 font-mono">{(monsterStats.int || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between items-center p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                                            <div className="flex justify-between items-center p-2 bg-[#070b16]/40 rounded-lg border border-white/10">
                                                 <span className="text-[10px] text-slate-500 font-bold">민첩 (AGI)</span>
                                                 <span className="text-xs font-bold text-emerald-400 font-mono">{(monsterStats.agi || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between items-center p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                                            <div className="flex justify-between items-center p-2 bg-[#070b16]/40 rounded-lg border border-white/10">
                                                 <span className="text-[10px] text-slate-500 font-bold">방어력 (DEF)</span>
                                                 <span className="text-xs font-bold text-slate-300 font-mono">{(monsterStats.def || 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between items-center p-2 bg-slate-950/40 rounded-lg border border-slate-800 col-span-2">
+                                            <div className="flex justify-between items-center p-2 bg-[#070b16]/40 rounded-lg border border-white/10 col-span-2">
                                                 <span className="text-[10px] text-slate-500 font-bold">정신 / 제어력 (WIS / CTRL)</span>
                                                 <span className="text-xs font-bold text-indigo-300 font-mono">
                                                     {((monsterStats.wis || 0)).toLocaleString()} / {((monsterStats.ctrl || 0)).toLocaleString()}
@@ -1151,15 +1151,15 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                         토벌 시 획득 예상 전리품 가치
                                     </h4>
                                     
-                                    <div className="grid grid-cols-2 gap-3 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                                    <div className="grid grid-cols-2 gap-3 bg-[#0c1324]/40 p-4 rounded-xl border border-white/10">
                                         {/* EXP Reward */}
-                                        <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 text-center">
+                                        <div className="p-3 bg-[#070b16] rounded-lg border border-white/10 text-center">
                                             <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">기본 경험치 보상</p>
                                             <p className="text-sm font-black text-emerald-400 mt-1 font-mono">+{rewardInfo.exp.toLocaleString()} EXP</p>
                                         </div>
 
                                         {/* Gold Reward */}
-                                        <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 text-center">
+                                        <div className="p-3 bg-[#070b16] rounded-lg border border-white/10 text-center">
                                             <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">포상금 (Gold)</p>
                                             <p className="text-sm font-black text-amber-500 mt-1 font-mono flex items-center justify-center gap-1">
                                                 <Coins size={12} />

@@ -37,7 +37,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
             const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, instance.constructionCompletionDate, instance.constructionCompletionTime);
             return (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
-                    <div className="bg-slate-900 w-full max-w-sm rounded-xl border border-amber-600/70 shadow-2xl p-6 text-center">
+                    <div className="bg-[#0c1324] w-full max-w-sm rounded-xl border border-amber-600/70 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6 text-center">
                         <Hammer className="mx-auto text-amber-400 mb-3 animate-bounce" size={36} />
                         <h3 className="text-lg font-bold text-white mb-2">{facilityName} 공사 진행 중</h3>
                         <p className="text-xs text-slate-300 mb-4">
@@ -47,7 +47,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
                             <span className="text-xs text-amber-300 font-bold block mb-1">완공까지 남은 시간</span>
                             <span className="text-base text-amber-400 font-extrabold">{rem.text}</span>
                         </div>
-                        <button onClick={() => setUpgradingFacility(null)} className="w-full py-2.5 bg-slate-800 text-slate-200 rounded-lg hover:bg-slate-700 font-bold text-xs">닫기</button>
+                        <button onClick={() => setUpgradingFacility(null)} className="w-full py-2.5 bg-[#16203a] text-slate-200 rounded-lg hover:bg-slate-700 font-bold text-xs">닫기</button>
                     </div>
                 </div>
             );
@@ -80,7 +80,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
 
         return (
             <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
-                <div className="bg-slate-900 w-full max-w-sm rounded-xl border border-slate-700 shadow-2xl p-6">
+                <div className="bg-[#0c1324] w-full max-w-sm rounded-xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6">
                     <h3 className="text-lg font-bold text-white mb-2 text-center">{facilityName} 증축 (Lv.{nextLevel})</h3>
                     
                     <div className="p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40 mb-4 flex items-center justify-between text-xs text-indigo-200">
@@ -115,7 +115,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
                         </div>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={() => setUpgradingFacility(null)} className="flex-1 py-3 bg-slate-800 text-slate-300 rounded hover:bg-slate-700 font-bold">취소</button>
+                        <button onClick={() => setUpgradingFacility(null)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded hover:bg-slate-700 font-bold">취소</button>
                         <button 
                             onClick={() => { 
                                 if (!canAfford || !character.base) return;

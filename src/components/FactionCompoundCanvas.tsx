@@ -1211,7 +1211,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         : `${city} · ${nation} 군사 사령부`;
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
@@ -1225,7 +1225,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     {kind === 'Mercenary' ? (
                         <Sparkles size={15} className="text-red-400 shrink-0" />
                     ) : (
@@ -1262,7 +1262,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -1275,7 +1275,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             {/* Locked Notice */}
             {lockedNotice && (
                 <div className="fixed inset-0 z-[100] bg-black/75 flex items-center justify-center p-4">
-                    <div className="max-w-sm w-full bg-slate-950 border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-2xl">
+                    <div className="max-w-sm w-full bg-[#070b16] border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="text-sm font-black text-amber-300">출입 권한 필요</div>
                         <p className="text-xs text-slate-300 leading-relaxed">{lockedNotice}</p>
                         <button
@@ -1291,7 +1291,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
             {/* NPC Dialogue Card */}
             {selectedNpc && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-indigo-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-indigo-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                             {(() => {
@@ -1299,10 +1299,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                                 const cp = character.companions?.find(c => c.name === selectedNpc.name);
                                 const vUrl = (selectedNpc as any).visualUrl || sn?.visualUrl || cp?.visualUrl;
                                 return vUrl ? (
-                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-indigo-400/60 bg-slate-900 shrink-0" />
+                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-indigo-400/60 bg-[#0c1324] shrink-0" />
                                 ) : selectedNpc.spriteUrl ? (
                                     <div
-                                        className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-slate-900 shrink-0"
+                                        className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-[#0c1324] shrink-0"
                                         style={{ backgroundImage: `url(${selectedNpc.spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                     />
                                 ) : null;
@@ -1315,7 +1315,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                                         {selectedNpc.role}
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-200 mt-2 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 leading-relaxed">
+                                <p className="text-xs text-slate-200 mt-2 bg-[#0c1324] px-3 py-2 rounded-lg border border-white/10 leading-relaxed">
                                     {blockedByEnlist
                                         ? `"이 업무는 ${nation} 국방군에 입대한 대원만 이용할 수 있습니다. 남쪽 위병소의 모병관을 통해 먼저 입대해 주십시오."`
                                         : `"${selectedNpc.dialogue}"`}
@@ -1358,7 +1358,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedNpc(null)}
-                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                            className="px-4 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                         >
                             닫기
                         </button>

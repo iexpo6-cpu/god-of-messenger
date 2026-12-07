@@ -62,11 +62,11 @@ const ShortcutAssignModal: React.FC<Props> = ({
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
       <div 
-        className="bg-slate-950 border border-slate-800 w-full max-w-lg rounded-2xl flex flex-col shadow-2xl overflow-hidden max-h-[90vh]"
+        className="bg-[#070b16] border border-white/10 w-full max-w-lg rounded-2xl flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 헤더 */}
-        <div className="p-3.5 sm:p-4 border-b border-slate-800 bg-slate-900/80 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 border-b border-white/10 bg-[#0c1324]/80 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-400">
               <Zap size={18} className="fill-current" />
@@ -82,7 +82,7 @@ const ShortcutAssignModal: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#16203a]/80 transition-colors"
             title="닫기"
           >
             <X size={20} />
@@ -90,8 +90,8 @@ const ShortcutAssignModal: React.FC<Props> = ({
         </div>
 
         {/* 선택된 대상 정보 카드 */}
-        <div className="p-3 sm:p-4 bg-slate-900/40 border-b border-slate-800/80 shrink-0">
-          <div className="flex items-center justify-between gap-3 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+        <div className="p-3 sm:p-4 bg-[#0c1324]/40 border-b border-white/10 shrink-0">
+          <div className="flex items-center justify-between gap-3 bg-[#070b16] p-2.5 rounded-xl border border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className={`w-10 h-10 rounded-lg border overflow-hidden flex items-center justify-center shrink-0 ${
                 targetType === 'item' ? 'border-emerald-500/50 bg-emerald-950/40' : 'border-indigo-500/50 bg-indigo-950/40'
@@ -180,8 +180,8 @@ const ShortcutAssignModal: React.FC<Props> = ({
                     isCurrentTargetSlot
                       ? 'bg-amber-950/60 border-amber-400 shadow-md shadow-amber-950/40 text-amber-200'
                       : isOccupied
-                        ? 'bg-slate-900/80 border-slate-700/80 hover:border-amber-500/70 hover:bg-slate-850 text-slate-200'
-                        : 'bg-slate-950 border-slate-800/80 hover:border-emerald-500/70 hover:bg-slate-900 text-slate-400 border-dashed'
+                        ? 'bg-[#0c1324]/80 border-amber-200/15 hover:border-amber-500/70 hover:bg-slate-850 text-slate-200'
+                        : 'bg-[#070b16] border-white/10 hover:border-emerald-500/70 hover:bg-[#0c1324] text-slate-400 border-dashed'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -189,8 +189,8 @@ const ShortcutAssignModal: React.FC<Props> = ({
                       isCurrentTargetSlot
                         ? 'bg-amber-500 text-slate-950 border-amber-300'
                         : isOccupied
-                          ? 'bg-slate-800 text-slate-200 border-slate-600'
-                          : 'bg-slate-900 text-slate-500 border-slate-800'
+                          ? 'bg-[#16203a] text-slate-200 border-amber-200/25'
+                          : 'bg-[#0c1324] text-slate-500 border-white/10'
                     }`}>
                       {slotIdx + 1}
                     </span>
@@ -230,7 +230,7 @@ const ShortcutAssignModal: React.FC<Props> = ({
                         <span>선택됨</span>
                       </span>
                     ) : isOccupied ? (
-                      <span className="text-[10px] font-bold text-slate-300 px-2 py-1 rounded bg-slate-800 border border-slate-700 hover:border-amber-400">
+                      <span className="text-[10px] font-bold text-slate-300 px-2 py-1 rounded bg-[#16203a] border border-amber-200/15 hover:border-amber-400">
                         교체
                       </span>
                     ) : (
@@ -246,11 +246,11 @@ const ShortcutAssignModal: React.FC<Props> = ({
         </div>
 
         {/* 하단 닫기 */}
-        <div className="p-3 bg-slate-900/80 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="p-3 bg-[#0c1324]/80 border-t border-white/10 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition-colors"
+            className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition-colors"
           >
             닫기
           </button>

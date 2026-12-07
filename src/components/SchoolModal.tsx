@@ -1487,7 +1487,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* [NEW] 시범 전투 모달 */}
             {pendingCombatDemo && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-amber-500/20">
+                    <div className="bg-[#0c1324] border border-amber-500/50 rounded-2xl max-w-md w-full p-6 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-amber-500/20">
                         <div className="flex items-center text-amber-400 mb-4">
                             <Sword size={24} className="mr-2"/>
                             <h3 className="text-xl font-bold">시범 전투 단계</h3>
@@ -1510,8 +1510,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* [NEW] 학생 명단 모달 */}
             {showRoster && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
-                        <div className="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/50">
+                    <div className="bg-[#0c1324] border border-amber-200/15 rounded-3xl max-w-2xl w-full max-h-[80vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+                        <div className="p-6 border-b border-white/10 flex justify-between items-center bg-[#16203a]/50">
                             <div className="flex items-center">
                                 <Users size={24} className="text-cyan-400 mr-2"/>
                                 <h3 className="text-xl font-bold text-slate-100">학생 명단 ({school.schoolName})</h3>
@@ -1525,8 +1525,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {school.classmates.length > 0 ? (
                                     school.classmates.map((student: SimpleStudent) => (
-                                        <div key={student.id} className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 flex items-center gap-4 hover:border-cyan-500/50 transition-all group">
-                                            <div className="w-12 h-12 rounded-full bg-slate-700 overflow-hidden border border-slate-600">
+                                        <div key={student.id} className="bg-[#16203a]/50 border border-amber-200/15 rounded-2xl p-4 flex items-center gap-4 hover:border-cyan-500/50 transition-all group">
+                                            <div className="w-12 h-12 rounded-full bg-slate-700 overflow-hidden border border-amber-200/25">
                                                 <img src={student.visualUrl} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                             </div>
                                             <div className="flex-1">
@@ -1565,7 +1565,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             </div>
                         </div>
                         
-                        <div className="p-4 border-t border-slate-800 bg-slate-800/30 text-center">
+                        <div className="p-4 border-t border-white/10 bg-[#16203a]/30 text-center">
                             <p className="text-xs text-slate-500">학생들과 대화하거나 함께 훈련하여 인연을 깊게 만들 수 있습니다.</p>
                         </div>
                     </div>
@@ -1575,7 +1575,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* [NEW] Training Picker Overlay */}
             {showTrainingPicker && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-amber-500 rounded-2xl sm:rounded-3xl p-4 sm:p-6 max-w-2xl w-full shadow-2xl relative flex flex-col max-h-[88vh] h-full sm:h-[75vh]">
+                    <div className="bg-[#0c1324] border border-amber-500 rounded-2xl sm:rounded-3xl p-4 sm:p-6 max-w-2xl w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative flex flex-col max-h-[88vh] h-full sm:h-[75vh]">
                         <div className="flex justify-between items-center mb-3 sm:mb-5">
                             <h3 className="text-base sm:text-xl font-bold text-amber-400 flex items-center"><Dumbbell size={22} className="mr-2"/> 월간 특별 훈련</h3>
                             <button onClick={() => setShowTrainingPicker(false)} className="text-slate-500 hover:text-white p-1"><X size={22}/></button>
@@ -1584,13 +1584,13 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                         <div className="flex gap-2 sm:gap-4 mb-3 sm:mb-5">
                             <button 
                                 onClick={() => setTrainingMode('Solo')}
-                                className={`flex-1 py-2.5 sm:py-3 rounded-xl border text-xs sm:text-sm font-bold transition-all ${trainingMode === 'Solo' ? 'bg-amber-700 text-white border-amber-500 shadow-lg' : 'bg-slate-950 text-slate-500 border-slate-800'}`}
+                                className={`flex-1 py-2.5 sm:py-3 rounded-xl border text-xs sm:text-sm font-bold transition-all ${trainingMode === 'Solo' ? 'bg-amber-700 text-white border-amber-500 shadow-lg' : 'bg-[#070b16] text-slate-500 border-white/10'}`}
                             >
                                 개인 훈련 (+1)
                             </button>
                             <button 
                                 onClick={() => setTrainingMode('Joint')}
-                                className={`flex-1 py-2.5 sm:py-3 rounded-xl border text-xs sm:text-sm font-bold transition-all ${trainingMode === 'Joint' ? 'bg-indigo-700 text-white border-indigo-500 shadow-lg' : 'bg-slate-950 text-slate-500 border-slate-800'}`}
+                                className={`flex-1 py-2.5 sm:py-3 rounded-xl border text-xs sm:text-sm font-bold transition-all ${trainingMode === 'Joint' ? 'bg-indigo-700 text-white border-indigo-500 shadow-lg' : 'bg-[#070b16] text-slate-500 border-white/10'}`}
                             >
                                 합동 훈련 (+1, 호감도+5)
                             </button>
@@ -1606,7 +1606,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     <button 
                                         key={s.k} 
                                         onClick={() => setSelectedTrainingStat(s.k as any)}
-                                        className={`p-2 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all ${selectedTrainingStat === s.k ? 'bg-amber-950/50 border-amber-500 text-amber-400 shadow-sm' : 'bg-slate-950 border-slate-800 text-slate-500 hover:border-slate-700'}`}
+                                        className={`p-2 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all ${selectedTrainingStat === s.k ? 'bg-amber-950/50 border-amber-500 text-amber-400 shadow-sm' : 'bg-[#070b16] border-white/10 text-slate-500 hover:border-amber-200/15'}`}
                                     >
                                         <s.i size={16}/>
                                         <span className="text-[10px] sm:text-xs font-bold">{s.l.split(' ')[0]}</span>
@@ -1617,7 +1617,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                         <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                             {trainingMode === 'Solo' ? (
-                                <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4 sm:p-6 bg-slate-950 rounded-2xl border border-slate-800">
+                                <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4 sm:p-6 bg-[#070b16] rounded-2xl border border-white/10">
                                     <User size={40} className="text-amber-500 mb-3 opacity-50"/>
                                     <h4 className="text-sm sm:text-base font-bold text-white mb-1">고독한 수련</h4>
                                     <p className="text-xs text-slate-400 max-w-sm">누구의 방해도 받지 않고 오직 자신과의 싸움에 집중하여 선택한 능력치를 안정적으로 1 상승시킵니다.</p>
@@ -1653,10 +1653,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <button 
                                                 key={idx} 
                                                 onClick={() => handleTrainingSubmit(student)}
-                                                className="w-full p-2.5 sm:p-3 bg-slate-950 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500/80 rounded-xl transition-all flex justify-between items-center group text-left"
+                                                className="w-full p-2.5 sm:p-3 bg-[#070b16] hover:bg-indigo-950/40 border border-white/10 hover:border-indigo-500/80 rounded-xl transition-all flex justify-between items-center group text-left"
                                             >
                                                 <div className="flex items-center min-w-0 pr-2">
-                                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-800 border border-slate-700 overflow-hidden mr-2.5 shrink-0">
+                                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden mr-2.5 shrink-0">
                                                         <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="truncate">
@@ -1688,9 +1688,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* [NEW] Dormitory Social Activities Modal Overlay */}
             {showSocialModal && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-pink-500/70 rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(244,114,182,0.15)] overflow-hidden">
+                    <div className="bg-[#0c1324] border border-pink-500/70 rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(244,114,182,0.15)] overflow-hidden">
                         {/* Header */}
-                        <div className="p-4 sm:p-5 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-pink-950/25 to-slate-950 flex justify-between items-center shrink-0">
+                        <div className="p-4 sm:p-5 border-b border-white/10 bg-gradient-to-r from-[#070b16] via-pink-950/25 to-[#070b16] flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
                                 <div className="p-2.5 bg-pink-500/20 border border-pink-500/40 rounded-xl text-pink-400">
                                     <PartyPopper size={22} />
@@ -1706,7 +1706,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             </div>
                             <button 
                                 onClick={() => { setShowSocialModal(false); setSocialActivityType(null); setSelectedSocialTarget(null); }}
-                                className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+                                className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors"
                             >
                                 <X size={20} />
                             </button>
@@ -1717,7 +1717,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             {/* If Sub-selection for Tea or Gift is active */}
                             {socialActivityType === 'tea' || socialActivityType === 'gift' ? (
                                 <div className="space-y-3">
-                                    <div className="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                    <div className="flex items-center justify-between bg-[#070b16] p-3 rounded-xl border border-white/10">
                                         <div className="flex items-center gap-2">
                                             {socialActivityType === 'tea' ? <Coffee className="text-amber-400" size={20}/> : <Gift className="text-pink-400" size={20}/>}
                                             <span className="text-sm font-bold text-slate-200">
@@ -1736,10 +1736,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         {school.classmates.map((student, idx) => (
                                             <div 
                                                 key={idx}
-                                                className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-2 hover:border-pink-500/50 transition-all"
+                                                className="p-3 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-2 hover:border-pink-500/50 transition-all"
                                             >
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
+                                                    <div className="w-9 h-9 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0">
                                                         <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="truncate">
@@ -1764,7 +1764,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 /* Main Activity List */
                                 <div className="space-y-3">
                                     {/* 1. 야식 파티 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-950/80 border border-slate-800 hover:border-amber-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div className="p-3.5 sm:p-4 bg-[#070b16]/80 border border-white/10 hover:border-amber-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 shrink-0 mt-0.5">
                                                 <Utensils size={20} />
@@ -1790,7 +1790,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             className={`w-full sm:w-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all shadow ${
                                                 (character.money || 0) >= 30000 
                                                     ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-95' 
-                                                    : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                    : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                             }`}
                                         >
                                             파티 열기
@@ -1798,7 +1798,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     </div>
 
                                     {/* 2. 심야 티타임 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-950/80 border border-slate-800 hover:border-pink-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div className="p-3.5 sm:p-4 bg-[#070b16]/80 border border-white/10 hover:border-pink-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2.5 bg-pink-500/10 border border-pink-500/30 rounded-xl text-pink-400 shrink-0 mt-0.5">
                                                 <Coffee size={20} />
@@ -1824,7 +1824,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             className={`w-full sm:w-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all shadow ${
                                                 (character.money || 0) >= 10000 
                                                     ? 'bg-pink-600 hover:bg-pink-500 text-white active:scale-95' 
-                                                    : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                    : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                             }`}
                                         >
                                             친구 초대하기
@@ -1832,7 +1832,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     </div>
 
                                     {/* 3. 선물 건네기 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-950/80 border border-slate-800 hover:border-purple-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div className="p-3.5 sm:p-4 bg-[#070b16]/80 border border-white/10 hover:border-purple-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2.5 bg-purple-500/10 border border-purple-500/30 rounded-xl text-purple-400 shrink-0 mt-0.5">
                                                 <Gift size={20} />
@@ -1858,7 +1858,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             className={`w-full sm:w-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all shadow ${
                                                 (character.money || 0) >= 50000 
                                                     ? 'bg-purple-600 hover:bg-purple-500 text-white active:scale-95' 
-                                                    : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                                    : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                             }`}
                                         >
                                             선물 고르기
@@ -1866,7 +1866,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     </div>
 
                                     {/* 4. 전략 보드게임 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-950/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div className="p-3.5 sm:p-4 bg-[#070b16]/80 border border-white/10 hover:border-cyan-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2.5 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-400 shrink-0 mt-0.5">
                                                 <Gamepad2 size={20} />
@@ -1874,7 +1874,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <h4 className="text-sm sm:text-base font-bold text-slate-100">🎲 전략 보드게임 대결</h4>
-                                                    <span className="text-[10px] bg-slate-800 text-emerald-400 border border-slate-700 px-1.5 py-0.5 rounded font-bold">무료</span>
+                                                    <span className="text-[10px] bg-[#16203a] text-emerald-400 border border-amber-200/15 px-1.5 py-0.5 rounded font-bold">무료</span>
                                                 </div>
                                                 <p className="text-xs text-slate-400 mt-1">
                                                     기숙사 휴게실에서 친구들과 수련 대신 흥미진진한 전략 체스나 마작을 둡니다.
@@ -1894,7 +1894,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     </div>
 
                                     {/* 5. 기숙사 합동 청소 */}
-                                    <div className="p-3.5 sm:p-4 bg-slate-950/80 border border-slate-800 hover:border-emerald-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div className="p-3.5 sm:p-4 bg-[#070b16]/80 border border-white/10 hover:border-emerald-500/40 rounded-xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 shrink-0 mt-0.5">
                                                 <Smile size={20} />
@@ -1902,7 +1902,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <h4 className="text-sm sm:text-base font-bold text-slate-100">🧹 기숙사 합동 대청소</h4>
-                                                    <span className="text-[10px] bg-slate-800 text-emerald-400 border border-slate-700 px-1.5 py-0.5 rounded font-bold">무료</span>
+                                                    <span className="text-[10px] bg-[#16203a] text-emerald-400 border border-amber-200/15 px-1.5 py-0.5 rounded font-bold">무료</span>
                                                 </div>
                                                 <p className="text-xs text-slate-400 mt-1">
                                                     친구들과 함께 땀 흘려 기숙사 복도와 휴게실을 깨끗하게 정리합니다.
@@ -1930,10 +1930,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* Student Chat Modal Overlay */}
             {chatStudent && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-cyan-500 rounded-3xl w-full max-w-lg h-[75vh] shadow-2xl flex flex-col overflow-hidden">
+                    <div className="bg-[#0c1324] border border-cyan-500 rounded-3xl w-full max-w-lg h-[75vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                         <div className="p-4 border-b border-cyan-900/50 bg-cyan-950/20 flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-slate-800 border border-cyan-500 overflow-hidden">
+                                <div className="w-10 h-10 rounded-full bg-[#16203a] border border-cyan-500 overflow-hidden">
                                     <img src={chatStudent.visualUrl || generateDefaultVisualUrl(chatStudent.name, chatStudent.nation, chatStudent.race, chatStudent.gender)} alt={chatStudent.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                 </div>
                                 <div>
@@ -1952,7 +1952,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             )}
                             {chatStudent.chatHistory?.map((msg, i) => (
                                 <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                                    <div className={`max-w-[80%] p-3 rounded-2xl text-sm shadow-md ${msg.role === 'user' ? 'bg-cyan-700 text-white rounded-tr-none' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-none'}`}>
+                                    <div className={`max-w-[80%] p-3 rounded-2xl text-sm shadow-md ${msg.role === 'user' ? 'bg-cyan-700 text-white rounded-tr-none' : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'}`}>
                                         {msg.text}
                                     </div>
                                     <span className="text-[9px] text-slate-600 mt-1 px-1 font-bold">
@@ -1962,7 +1962,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             ))}
                             <div ref={chatEndRef}/>
                         </div>
-                        <div className="p-4 bg-slate-950 border-t border-slate-800">
+                        <div className="p-4 bg-[#070b16] border-t border-white/10">
                             <div className="relative flex gap-2">
                                 <input 
                                     type="text" 
@@ -1971,7 +1971,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                                     placeholder={isChatting ? "생각 중..." : "대화 입력... (1일 경과)"}
                                     disabled={isChatting}
-                                    className="flex-1 bg-slate-900 border border-slate-700 rounded-full py-3 px-6 text-sm text-white focus:border-cyan-500 outline-none shadow-inner"
+                                    className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-full py-3 px-6 text-sm text-white focus:border-cyan-500 outline-none shadow-inner"
                                 />
                                 <button 
                                     onClick={handleSendMessage}
@@ -1988,7 +1988,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {showOtherClass && (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
-                    <div className="bg-slate-900 border border-indigo-500 rounded-xl p-6 max-w-2xl w-full shadow-2xl relative flex flex-col h-[70vh]">
+                    <div className="bg-[#0c1324] border border-indigo-500 rounded-xl p-6 max-w-2xl w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative flex flex-col h-[70vh]">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold text-indigo-400 flex items-center"><Users size={24} className="mr-2"/> 다른 반 친구들</h3>
                             <button onClick={() => setShowOtherClass(false)} className="text-slate-500 hover:text-white"><X size={24}/></button>
@@ -1998,9 +1998,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             {otherClassmates.map((student, idx) => {
                                 const alreadyRecruited = isAlreadyRecruited(student.id);
                                 return (
-                                    <div key={idx} className={`flex justify-between items-center p-4 rounded-xl border transition-all text-left ${alreadyRecruited ? 'bg-slate-900/50 border-slate-800 opacity-60' : 'bg-slate-950 hover:bg-slate-800 border-border-slate-800 group'}`}>
+                                    <div key={idx} className={`flex justify-between items-center p-4 rounded-xl border transition-all text-left ${alreadyRecruited ? 'bg-[#0c1324]/50 border-white/10 opacity-60' : 'bg-[#070b16] hover:bg-[#16203a] border-white/10 group'}`}>
                                         <div className="flex items-center">
-                                            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center mr-4">
+                                            <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center mr-4">
                                                 <User size={20} className="text-slate-500"/>
                                             </div>
                                             <div>
@@ -2010,9 +2010,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleDormAction('Info', student.id)} className="px-3 py-1.5 bg-slate-800 border border-slate-700 text-slate-300 rounded-lg hover:bg-slate-700 text-xs">정보</button>
+                                            <button onClick={() => handleDormAction('Info', student.id)} className="px-3 py-1.5 bg-[#16203a] border border-amber-200/15 text-slate-300 rounded-lg hover:bg-slate-700 text-xs">정보</button>
                                             {!alreadyRecruited && (
-                                                <button onClick={() => handleDormAction('Hangout', student.id)} className="px-3 py-1.5 bg-slate-800 border border-slate-700 text-pink-300 rounded-lg hover:bg-pink-900/30 text-xs">대화</button>
+                                                <button onClick={() => handleDormAction('Hangout', student.id)} className="px-3 py-1.5 bg-[#16203a] border border-amber-200/15 text-pink-300 rounded-lg hover:bg-pink-900/30 text-xs">대화</button>
                                             )}
                                             {alreadyRecruited && (
                                                 <span className="px-3 py-1.5 bg-green-900/20 text-green-500 rounded-lg border border-green-900/50 text-[10px] font-bold flex items-center">이미 소속됨</span>
@@ -2023,14 +2023,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             })}
                          {otherClassmates.length === 0 && <p className="text-center py-20 text-slate-600 italic">마주친 학생이 없습니다.</p>}
                         </div>
-                        <button onClick={() => setShowOtherClass(false)} className="mt-6 w-full py-3 bg-slate-800 text-slate-400 rounded-xl hover:bg-slate-700 font-bold">돌아가기</button>
+                        <button onClick={() => setShowOtherClass(false)} className="mt-6 w-full py-3 bg-[#16203a] text-slate-400 rounded-xl hover:bg-slate-700 font-bold">돌아가기</button>
                     </div>
                 </div>
             )}
  {/* PVP OPPONENT SELECTION OVERLAY */}
             {showPvPList && (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
-                    <div className="bg-slate-900 border border-red-500 rounded-xl p-6 max-w-2xl w-full shadow-2xl relative flex flex-col h-[70vh]">
+                    <div className="bg-[#0c1324] border border-red-500 rounded-xl p-6 max-w-2xl w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative flex flex-col h-[70vh]">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold text-red-400 flex items-center"><Sword size={24} className="mr-2"/> 대련 상대 선택</h3>
                             <button onClick={() => setShowPvPList(false)} className="text-slate-500 hover:text-white"><X size={24}/></button>
@@ -2041,9 +2041,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center"><Users size={12} className="mr-1"/> 우리 반 친구들</h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     {school.classmates.map((student, idx) => (
-                                        <button key={idx} onClick={() => handlePvPSelect(student)} className="flex justify-between items-center p-3 bg-slate-950 hover:bg-red-955/20 border border-slate-800 hover:border-red-500 rounded-xl transition-all">
+                                        <button key={idx} onClick={() => handlePvPSelect(student)} className="flex justify-between items-center p-3 bg-[#070b16] hover:bg-red-955/20 border border-white/10 hover:border-red-500 rounded-xl transition-all">
                                             <div className="flex items-center overflow-hidden">
-                                                <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center mr-3 shrink-0 overflow-hidden">
+                                                <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center mr-3 shrink-0 overflow-hidden">
                                                     <img 
                                                         src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation || '아시아', student.race, student.gender)} 
                                                         alt={student.name}
@@ -2068,9 +2068,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center"><Globe size={12} className="mr-1"/> 다른 반 학생들</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         {otherClassmates.map((student, idx) => (
-                                            <button key={idx} onClick={() => handlePvPSelect(student)} className="flex justify-between items-center p-3 bg-slate-950 hover:bg-red-955/20 border border-slate-800 hover:border-red-500 rounded-xl transition-all">
+                                            <button key={idx} onClick={() => handlePvPSelect(student)} className="flex justify-between items-center p-3 bg-[#070b16] hover:bg-red-955/20 border border-white/10 hover:border-red-500 rounded-xl transition-all">
                                                 <div className="flex items-center overflow-hidden">
-                                                    <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center mr-3 shrink-0 overflow-hidden">
+                                                    <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center mr-3 shrink-0 overflow-hidden">
                                                         <img 
                                                             src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation || '아시아', student.race, student.gender)} 
                                                             alt={student.name}
@@ -2090,7 +2090,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 </div>
                             )}
                         </div>
-                        <button onClick={() => setShowPvPList(false)} className="mt-6 w-full py-3 bg-slate-800 text-slate-400 rounded-xl hover:bg-slate-700 font-bold">대련 취소</button>
+                        <button onClick={() => setShowPvPList(false)} className="mt-6 w-full py-3 bg-[#16203a] text-slate-400 rounded-xl hover:bg-slate-700 font-bold">대련 취소</button>
                     </div>
                 </div>
             )}
@@ -2107,7 +2107,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* GRADUATION OPTIONS OVERLAY */}
             {showGraduationOptions && (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
-                    <div className="bg-slate-900 border border-amber-500 rounded-xl p-6 max-md w-full shadow-2xl relative">
+                    <div className="bg-[#0c1324] border border-amber-500 rounded-xl p-6 max-md w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative">
                         <h3 className="text-xl font-bold text-amber-400 mb-4 text-center">
                             {school.tier} 과정 수료
                         </h3>
@@ -2121,24 +2121,24 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 <>
                                     <button 
                                         onClick={() => handleGraduationChoice('local')}
-                                        className="w-full py-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-left px-4 group transition-all"
+                                        className="w-full py-4 bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 rounded text-left px-4 group transition-all"
                                     >
                                         <div className="font-bold text-white group-hover:text-amber-400">지역 진학</div>
                                         <div className="text-xs text-slate-500">현재 도시({character.currentLocation?.city})의 상급 학교로 진학합니다.</div>
                                     </button>
                                     
-                                    <div className="bg-slate-950 p-3 rounded border border-slate-800">
+                                    <div className="bg-[#070b16] p-3 rounded border border-white/10">
                                         <div className="font-bold text-slate-300 mb-2">타 지역 전학</div>
                                         <div className="grid grid-cols-2 gap-2 mb-2">
-                                            <select className="bg-slate-900 border border-slate-700 rounded p-1 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
+                                            <select className="bg-[#0c1324] border border-amber-200/15 rounded p-1 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
                                                 {SCHOOL_VALID_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                                             </select>
-                                            <select className="bg-slate-900 border border-slate-700 rounded p-1 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
+                                            <select className="bg-[#0c1324] border border-amber-200/15 rounded p-1 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
                                                 {Object.keys(WORLD_GEOGRAPHY[selectedRegion] || {}).map(n => <option key={n} value={n}>{n}</option>)}
                                             </select>
                                         </div>
                                         <select 
-                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1 text-xs text-white mb-3"
+                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded p-1 text-xs text-white mb-3"
                                             value={transferTarget.city}
                                             onChange={(e) => setTransferTarget({ ...transferTarget, city: e.target.value })}
                                         >
@@ -2169,13 +2169,13 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* Other Modals (Recruit, ViewStudent, Ranking) */}
             {recruitmentTarget && (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border-2 border-pink-500 rounded-xl p-6 max-sm w-full shadow-[0_0_50px_rgba(236,72,153,0.3)]">
+                    <div className="bg-[#0c1324] border-2 border-pink-500 rounded-xl p-6 max-sm w-full shadow-[0_0_50px_rgba(236,72,153,0.3)]">
                         <div className="text-center mb-6">
                             <UserPlus size={48} className="mx-auto text-pink-500 mb-2"/>
                             <h3 className="text-xl font-bold text-white">동료 영입</h3>
                             <p className="text-sm text-slate-400 mt-2"><span className="text-pink-300 font-bold">{recruitmentTarget.name}</span>을(를) 파티에 초대하시겠습니까?</p>
                         </div>
-                        <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 mb-6 space-y-2">
+                        <div className="bg-[#070b16] p-4 rounded-lg border border-white/10 mb-6 space-y-2">
                             <div className="flex justify-between text-sm"><span className="text-slate-500">레벨 / 나이</span> <span className="text-amber-400 font-bold">Lv.{recruitmentTarget.level} / {recruitmentTarget.age}</span></div>
                             
                             {recruitmentTarget.isRival ? (
@@ -2190,7 +2190,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             <div className="flex justify-between text-sm"><span className="text-slate-500">성별</span> <span className="text-white">{recruitmentTarget.gender}</span></div>
                             <div className="flex justify-between text-sm"><span className="text-amber-400 font-bold">{(recruitmentTarget.stats.str || 0) * 2 + (recruitmentTarget.stats.int || 0) * 2}</span></div>
                         </div>
-                        <div className="flex gap-3"><button onClick={() => setRecruitmentTarget(null)} className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded font-bold transition-colors">취소</button><button onClick={handleConfirmRecruit} className="flex-1 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded font-bold shadow-lg transition-all transform active:scale-95">영입하기</button></div>
+                        <div className="flex gap-3"><button onClick={() => setRecruitmentTarget(null)} className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded font-bold transition-colors">취소</button><button onClick={handleConfirmRecruit} className="flex-1 py-3 bg-pink-600 hover:bg-pink-500 text-white rounded font-bold shadow-lg transition-all transform active:scale-95">영입하기</button></div>
                     </div>
                 </div>
             )}
@@ -2199,11 +2199,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* UI FOR INDIVIDUAL STUDENT DETAIL VIEW (Already in the file, just need to ensure Recruit button is disabled if already recruited) */}
             {viewingStudent && !recruitmentTarget && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-2 sm:p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-indigo-500 rounded-2xl p-4 sm:p-6 max-w-sm w-full shadow-2xl relative max-h-[92vh] overflow-y-auto custom-scrollbar">
+                    <div className="bg-[#0c1324] border border-indigo-500 rounded-2xl p-4 sm:p-6 max-w-sm w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative max-h-[92vh] overflow-y-auto custom-scrollbar">
                         <button onClick={() => setViewingStudent(null)} className="absolute top-3 right-3 text-slate-500 hover:text-white p-1"><X size={20}/></button>
                         
                         <div className="flex items-center mb-3">
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-800 flex items-center justify-center border-2 border-indigo-500 mr-3 shrink-0 overflow-hidden">
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#16203a] flex items-center justify-center border-2 border-indigo-500 mr-3 shrink-0 overflow-hidden">
                                 {viewingStudent.visualUrl ? (
                                     <img src={viewingStudent.visualUrl} alt={viewingStudent.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                 ) : (
@@ -2220,9 +2220,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             </div>
                         </div>
 
-                        <p className="text-xs text-slate-400 italic mb-3 bg-slate-950 p-2.5 rounded-xl border border-slate-800">"{viewingStudent.appearance}"</p>
+                        <p className="text-xs text-slate-400 italic mb-3 bg-[#070b16] p-2.5 rounded-xl border border-white/10">"{viewingStudent.appearance}"</p>
                         
-                        <div className="space-y-2 bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800">
+                        <div className="space-y-2 bg-[#070b16] p-3 sm:p-4 rounded-xl border border-white/10">
                             {/* Always show Affection */}
                             <div className="flex justify-between text-xs sm:text-sm mb-1">
                                 <span className="text-slate-400">호감도</span> 
@@ -2230,17 +2230,17 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             </div>
 
                             {viewingStudent.isRival && (
-                                <div className="space-y-2.5 pt-2 border-t border-slate-800">
+                                <div className="space-y-2.5 pt-2 border-t border-white/10">
                                     <div className="space-y-1">
                                         <div className="flex justify-between text-[10px] text-amber-500 font-bold uppercase tracking-tighter">Respect (존중도)</div>
-                                        <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                        <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                             <div className="h-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" style={{ width: `${viewingStudent.respect || 0}%` }}></div>
                                         </div>
                                         <div className="text-right text-[10px] text-slate-400 font-mono">{viewingStudent.respect || 0} / 100</div>
                                     </div>
                                     <div className="space-y-1">
                                         <div className="flex justify-between text-[10px] text-red-500 font-bold uppercase tracking-tighter">Tension (긴장도)</div>
-                                        <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                        <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                             <div className="h-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]" style={{ width: `${viewingStudent.tension || 0}%` }}></div>
                                         </div>
                                         <div className="text-right text-[10px] text-slate-400 font-mono">{viewingStudent.tension || 0} / 100</div>
@@ -2248,16 +2248,16 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     <div className="text-[10px] text-slate-500 italic text-center pt-0.5">* 라이벌 영입 조건: 존중 70 이상 & 긴장 0</div>
                                 </div>
                             )}
-                            <div className="h-px bg-slate-800 my-2"></div>
+                            <div className="h-px bg-[#16203a] my-2"></div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">STR</span> <span className="text-red-300 font-mono font-bold">{viewingStudent.stats.str || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">INT</span> <span className="text-purple-300 font-mono font-bold">{viewingStudent.stats.int || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">DEF</span> <span className="text-green-300 font-mono font-bold">{viewingStudent.stats.def || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">AGI</span> <span className="text-amber-300 font-mono font-bold">{viewingStudent.stats.agi || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">WIS</span> <span className="text-blue-300 font-mono font-bold">{viewingStudent.stats.wis || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">CTRL</span> <span className="text-cyan-300 font-mono font-bold">{viewingStudent.stats.ctrl || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">HP</span> <span className="text-rose-400 font-mono font-bold">{viewingStudent.stats.hp || 0}</span></div>
-                                <div className="flex justify-between bg-slate-900/60 p-1.5 rounded border border-slate-800"><span className="text-slate-500">MP</span> <span className="text-sky-400 font-mono font-bold">{viewingStudent.stats.mp || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">STR</span> <span className="text-red-300 font-mono font-bold">{viewingStudent.stats.str || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">INT</span> <span className="text-purple-300 font-mono font-bold">{viewingStudent.stats.int || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">DEF</span> <span className="text-green-300 font-mono font-bold">{viewingStudent.stats.def || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">AGI</span> <span className="text-amber-300 font-mono font-bold">{viewingStudent.stats.agi || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">WIS</span> <span className="text-blue-300 font-mono font-bold">{viewingStudent.stats.wis || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">CTRL</span> <span className="text-cyan-300 font-mono font-bold">{viewingStudent.stats.ctrl || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">HP</span> <span className="text-rose-400 font-mono font-bold">{viewingStudent.stats.hp || 0}</span></div>
+                                <div className="flex justify-between bg-[#0c1324]/60 p-1.5 rounded border border-white/10"><span className="text-slate-500">MP</span> <span className="text-sky-400 font-mono font-bold">{viewingStudent.stats.mp || 0}</span></div>
                             </div>
                         </div>
 
@@ -2268,21 +2268,21 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 <button 
                                     onClick={() => handleSocialActivity('tea', viewingStudent)}
                                     disabled={(character.money || 0) < 100}
-                                    className="py-2 px-2 bg-slate-800 hover:bg-amber-950/40 border border-slate-700 hover:border-amber-500/80 rounded-xl text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="py-2 px-2 bg-[#16203a] hover:bg-amber-950/40 border border-amber-200/15 hover:border-amber-500/80 rounded-xl text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Coffee size={14}/> 티타임 (100G)
                                 </button>
                                 <button 
                                     onClick={() => handleSocialActivity('gift', viewingStudent)}
                                     disabled={(character.money || 0) < 500}
-                                    className="py-2 px-2 bg-slate-800 hover:bg-purple-950/40 border border-slate-700 hover:border-purple-500/80 rounded-xl text-xs font-bold text-purple-300 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="py-2 px-2 bg-[#16203a] hover:bg-purple-950/40 border border-amber-200/15 hover:border-purple-500/80 rounded-xl text-xs font-bold text-purple-300 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Gift size={14}/> 선물하기 (500G)
                                 </button>
                             </div>
                             <button 
                                 onClick={() => { setViewingStudent(null); handleDormAction('Hangout', viewingStudent.id); }}
-                                className="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-pink-300 flex items-center justify-center gap-1.5 transition-all"
+                                className="w-full py-2 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 rounded-xl text-xs font-bold text-pink-300 flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Smile size={14}/> 1:1 대화 나누기 (AI)
                             </button>
@@ -2326,9 +2326,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* Redesigned Full Ranking & Leaderboard Modal */}
             {showRanking && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
-                    <div className="bg-slate-900 border border-amber-500/80 rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(245,158,11,0.2)] overflow-hidden">
+                    <div className="bg-[#0c1324] border border-amber-500/80 rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(245,158,11,0.2)] overflow-hidden">
                         {/* Header */}
-                        <div className="p-4 sm:p-5 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-amber-950/30 to-slate-950 flex justify-between items-center shrink-0">
+                        <div className="p-4 sm:p-5 border-b border-white/10 bg-gradient-to-r from-[#070b16] via-amber-950/30 to-[#070b16] flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
                                 <div className="p-2.5 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400">
                                     <Trophy size={24} />
@@ -2347,14 +2347,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             </div>
                             <button 
                                 onClick={() => setShowRanking(false)} 
-                                className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition-colors"
+                                className="p-2 text-slate-400 hover:text-white hover:bg-[#16203a] rounded-full transition-colors"
                             >
                                 <X size={22}/>
                             </button>
                         </div>
 
                         {/* Tabs */}
-                        <div className="flex border-b border-slate-800 bg-slate-950 px-3 pt-2 gap-2 shrink-0">
+                        <div className="flex border-b border-white/10 bg-[#070b16] px-3 pt-2 gap-2 shrink-0">
                             {[
                                 { key: 'class', label: '우리 반 전체 석차', icon: Users },
                                 { key: 'school', label: '전교 TOP 10 (명예의 전당)', icon: Medal },
@@ -2365,7 +2365,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     onClick={() => setRankingTab(tab.key as any)}
                                     className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
                                         rankingTab === tab.key 
-                                            ? 'border-amber-500 text-amber-400 bg-slate-900/60 rounded-t-lg' 
+                                            ? 'border-amber-500 text-amber-400 bg-[#0c1324]/60 rounded-t-lg' 
                                             : 'border-transparent text-slate-400 hover:text-slate-200'
                                     }`}
                                 >
@@ -2388,10 +2388,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     <>
                                         {/* Player Status Highlight Card */}
                                         {playerRankItem && (
-                                            <div className="bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/60 border border-cyan-500/50 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                                            <div className="bg-gradient-to-r from-cyan-950/60 via-[#0c1324] to-indigo-950/60 border border-cyan-500/50 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                                                 <div className="flex items-center gap-3">
                                                     <div className="relative">
-                                                        <div className="w-12 h-12 rounded-xl bg-slate-800 border-2 border-cyan-400 overflow-hidden flex items-center justify-center">
+                                                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border-2 border-cyan-400 overflow-hidden flex items-center justify-center">
                                                             {playerRankItem.visualUrl ? (
                                                                 <img src={playerRankItem.visualUrl} alt={playerRankItem.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                             ) : (
@@ -2418,7 +2418,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0">
                                                     <div className="text-left sm:text-right">
                                                         <div className="text-[10px] text-slate-400">현재 학급 석차</div>
                                                         <div className="text-2xl font-black text-cyan-400">
@@ -2426,7 +2426,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                         </div>
                                                     </div>
                                                     {top1 && top1.id !== playerRankItem.id && (
-                                                        <div className="text-right pl-3 border-l border-slate-800">
+                                                        <div className="text-right pl-3 border-l border-white/10">
                                                             <div className="text-[10px] text-slate-400">1위와의 격차</div>
                                                             <div className="text-xs font-bold text-rose-400">
                                                                 -{top1.totalScore - playerRankItem.totalScore}점
@@ -2441,11 +2441,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                             {/* 1st Place */}
                                             {top1 && (
-                                                <div className="order-1 sm:order-2 bg-gradient-to-b from-amber-950/40 to-slate-950 border-2 border-amber-400/80 rounded-2xl p-3 flex flex-col items-center text-center shadow-[0_0_20px_rgba(245,158,11,0.15)] relative">
+                                                <div className="order-1 sm:order-2 bg-gradient-to-b from-amber-950/40 to-[#070b16] border-2 border-amber-400/80 rounded-2xl p-3 flex flex-col items-center text-center shadow-[0_0_20px_rgba(245,158,11,0.15)] relative">
                                                     <div className="absolute -top-3 bg-amber-400 text-slate-950 font-black text-[10px] px-3 py-0.5 rounded-full shadow flex items-center gap-1">
                                                         <Crown size={12}/> 1위 수석
                                                     </div>
-                                                    <div className="w-14 h-14 rounded-full bg-slate-800 border-2 border-amber-400 overflow-hidden mt-1.5 mb-1.5 shadow-inner">
+                                                    <div className="w-14 h-14 rounded-full bg-[#16203a] border-2 border-amber-400 overflow-hidden mt-1.5 mb-1.5 shadow-inner">
                                                         <img src={top1.visualUrl} alt={top1.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="font-bold text-amber-200 text-sm flex items-center gap-1">
@@ -2460,18 +2460,18 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                                             {/* 2nd Place */}
                                             {top2 && (
-                                                <div className="order-2 sm:order-1 bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-400/60 rounded-2xl p-3 flex flex-col items-center text-center shadow relative">
+                                                <div className="order-2 sm:order-1 bg-gradient-to-b from-[#0c1324] to-[#070b16] border border-slate-400/60 rounded-2xl p-3 flex flex-col items-center text-center shadow relative">
                                                     <div className="absolute -top-2.5 bg-slate-300 text-slate-950 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1">
                                                         🥈 2위
                                                     </div>
-                                                    <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-300 overflow-hidden mt-1.5 mb-1.5">
+                                                    <div className="w-12 h-12 rounded-full bg-[#16203a] border-2 border-slate-300 overflow-hidden mt-1.5 mb-1.5">
                                                         <img src={top2.visualUrl} alt={top2.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="font-bold text-slate-200 text-xs flex items-center gap-1">
                                                         {top2.name} {top2.isPlayer && <span className="text-[9px] bg-cyan-600 text-white px-1 rounded">나</span>}
                                                     </div>
                                                     <div className="text-[10px] text-slate-400">Lv.{top2.level} • {top2.primaryStat}</div>
-                                                    <div className="mt-2 text-xs font-bold text-slate-300 bg-slate-900 px-3 py-0.5 rounded-lg border border-slate-700 w-full">
+                                                    <div className="mt-2 text-xs font-bold text-slate-300 bg-[#0c1324] px-3 py-0.5 rounded-lg border border-amber-200/15 w-full">
                                                         {top2.totalScore}점
                                                     </div>
                                                 </div>
@@ -2479,18 +2479,18 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                                             {/* 3rd Place */}
                                             {top3 && (
-                                                <div className="order-3 bg-gradient-to-b from-amber-950/20 to-slate-950 border border-amber-700/50 rounded-2xl p-3 flex flex-col items-center text-center shadow relative">
+                                                <div className="order-3 bg-gradient-to-b from-amber-950/20 to-[#070b16] border border-amber-700/50 rounded-2xl p-3 flex flex-col items-center text-center shadow relative">
                                                     <div className="absolute -top-2.5 bg-amber-700 text-amber-100 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1">
                                                         🥉 3위
                                                     </div>
-                                                    <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-amber-600 overflow-hidden mt-1.5 mb-1.5">
+                                                    <div className="w-12 h-12 rounded-full bg-[#16203a] border-2 border-amber-600 overflow-hidden mt-1.5 mb-1.5">
                                                         <img src={top3.visualUrl} alt={top3.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="font-bold text-amber-100/90 text-xs flex items-center gap-1">
                                                         {top3.name} {top3.isPlayer && <span className="text-[9px] bg-cyan-600 text-white px-1 rounded">나</span>}
                                                     </div>
                                                     <div className="text-[10px] text-slate-400">Lv.{top3.level} • {top3.primaryStat}</div>
-                                                    <div className="mt-2 text-xs font-bold text-amber-300/90 bg-slate-900 px-3 py-0.5 rounded-lg border border-amber-900/50 w-full">
+                                                    <div className="mt-2 text-xs font-bold text-amber-300/90 bg-[#0c1324] px-3 py-0.5 rounded-lg border border-amber-900/50 w-full">
                                                         {top3.totalScore}점
                                                     </div>
                                                 </div>
@@ -2513,8 +2513,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                             item.isPlayer
                                                                 ? 'bg-cyan-950/30 border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.15)]'
                                                                 : isTop3
-                                                                    ? 'bg-slate-950/90 border-amber-900/40 hover:border-amber-500/50'
-                                                                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                                                                    ? 'bg-[#070b16]/90 border-amber-900/40 hover:border-amber-500/50'
+                                                                    : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15'
                                                         }`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
@@ -2526,13 +2526,13 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                         ? 'bg-slate-300 text-slate-950'
                                                                         : item.rank === 3
                                                                             ? 'bg-amber-700 text-white'
-                                                                            : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                                                            : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
                                                             }`}>
                                                                 {item.rank}
                                                             </div>
 
                                                             {/* Avatar */}
-                                                            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
+                                                            <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0">
                                                                 <img src={item.visualUrl} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                             </div>
 
@@ -2569,7 +2569,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                         </div>
 
                                                         {/* Scores & Quick Actions */}
-                                                        <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800/80 pt-2 sm:pt-0">
+                                                        <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0">
                                                             <div className="text-left sm:text-right">
                                                                 <div className="text-xs font-mono font-bold text-slate-300">
                                                                     <span className="text-indigo-400" title="필기 점수">{item.writtenScore}</span>
@@ -2588,7 +2588,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                             setViewingStudent(item.studentRef!);
                                                                             setShowRanking(false);
                                                                         }}
-                                                                        className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs"
+                                                                        className="p-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs"
                                                                         title="상세 정보"
                                                                     >
                                                                         <Eye size={14}/>
@@ -2598,7 +2598,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                             setChatStudent(item.studentRef!);
                                                                             setShowRanking(false);
                                                                         }}
-                                                                        className="p-1.5 bg-slate-800 hover:bg-pink-900/40 text-pink-300 rounded-lg text-xs"
+                                                                        className="p-1.5 bg-[#16203a] hover:bg-pink-900/40 text-pink-300 rounded-lg text-xs"
                                                                         title="대화하기"
                                                                     >
                                                                         <MessageCircle size={14}/>
@@ -2608,7 +2608,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                             handlePvPSelect(item.studentRef!);
                                                                             setShowRanking(false);
                                                                         }}
-                                                                        className="p-1.5 bg-slate-800 hover:bg-red-900/40 text-red-300 rounded-lg text-xs"
+                                                                        className="p-1.5 bg-[#16203a] hover:bg-red-900/40 text-red-300 rounded-lg text-xs"
                                                                         title="대련 신청"
                                                                     >
                                                                         <Sword size={14}/>
@@ -2628,7 +2628,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 const schoolTop = getSchoolTopRankers();
                                 return (
                                     <div className="space-y-3">
-                                        <div className="bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/40 p-4 rounded-2xl border border-amber-600/40 flex items-center justify-between">
+                                        <div className="bg-gradient-to-r from-amber-950/40 via-[#0c1324] to-amber-950/40 p-4 rounded-2xl border border-amber-600/40 flex items-center justify-between">
                                             <div>
                                                 <h4 className="text-base font-bold text-amber-300 flex items-center gap-2">
                                                     <Trophy size={18} className="text-amber-400"/>
@@ -2654,8 +2654,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                         item.isPlayer
                                                             ? 'bg-cyan-950/40 border-cyan-500 shadow-md'
                                                             : item.rank <= 3
-                                                                ? 'bg-slate-950 border-amber-600/40'
-                                                                : 'bg-slate-950 border-slate-800'
+                                                                ? 'bg-[#070b16] border-amber-600/40'
+                                                                : 'bg-[#070b16] border-white/10'
                                                     }`}
                                                 >
                                                     <div className="flex items-center gap-3">
@@ -2663,11 +2663,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                             item.rank === 1 ? 'bg-amber-500 text-slate-950' :
                                                             item.rank === 2 ? 'bg-slate-300 text-slate-950' :
                                                             item.rank === 3 ? 'bg-amber-700 text-white' :
-                                                            'bg-slate-800 text-slate-400'
+                                                            'bg-[#16203a] text-slate-400'
                                                         }`}>
                                                             {item.rank}
                                                         </div>
-                                                        <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
+                                                        <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0">
                                                             <img src={item.visualUrl} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                         </div>
                                                         <div>
@@ -2693,42 +2693,42 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                             {rankingTab === 'report' && (
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10">
                                             <div className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5">
                                                 <PenTool size={14} className="text-cyan-400"/> 정기 시험 이수 현황
                                             </div>
                                             <div className="space-y-2 text-sm">
-                                                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                                                <div className="flex justify-between items-center p-2 rounded-lg bg-[#0c1324]/60 border border-white/10">
                                                     <span className="text-slate-300">중간고사 (4월~6월)</span>
-                                                    <span className={`font-bold px-2 py-0.5 rounded text-xs ${school.midtermPassed ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-slate-800 text-slate-400'}`}>
+                                                    <span className={`font-bold px-2 py-0.5 rounded text-xs ${school.midtermPassed ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-[#16203a] text-slate-400'}`}>
                                                         {school.midtermPassed ? '합격 (Pass)' : '미응시'}
                                                     </span>
                                                 </div>
-                                                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                                                <div className="flex justify-between items-center p-2 rounded-lg bg-[#0c1324]/60 border border-white/10">
                                                     <span className="text-slate-300">기말고사 (10월~12월)</span>
-                                                    <span className={`font-bold px-2 py-0.5 rounded text-xs ${school.finalPassed ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-slate-800 text-slate-400'}`}>
+                                                    <span className={`font-bold px-2 py-0.5 rounded text-xs ${school.finalPassed ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-[#16203a] text-slate-400'}`}>
                                                         {school.finalPassed ? '합격 (Pass)' : '미응시'}
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10">
                                             <div className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5">
                                                 <Shield size={14} className="text-amber-400"/> 학적 및 상벌 현황
                                             </div>
                                             <div className="space-y-2 text-sm">
-                                                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                                                <div className="flex justify-between items-center p-2 rounded-lg bg-[#0c1324]/60 border border-white/10">
                                                     <span className="text-slate-300">우리 반 석차 / 전교 예상</span>
                                                     <span className="font-bold text-amber-400">
                                                         {getClassRank()}위 / 전교 ~{Math.max(1, getClassRank() * 5 - 2)}위 권
                                                     </span>
                                                 </div>
-                                                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                                                <div className="flex justify-between items-center p-2 rounded-lg bg-[#0c1324]/60 border border-white/10">
                                                     <span className="text-slate-300">학교 평판</span>
                                                     <span className="font-bold text-indigo-400">{school.reputation} pt</span>
                                                 </div>
-                                                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                                                <div className="flex justify-between items-center p-2 rounded-lg bg-[#0c1324]/60 border border-white/10">
                                                     <span className="text-slate-300">징계 / 경고 누적</span>
                                                     <span className={`font-bold ${warnings > 0 ? 'text-red-400' : 'text-slate-400'}`}>
                                                         {warnings} / 3회 {isSuspended && '(정학)'}
@@ -2738,7 +2738,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         </div>
                                     </div>
 
-                                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-xs text-slate-400 space-y-1">
+                                    <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 text-xs text-slate-400 space-y-1">
                                         <div className="font-bold text-slate-200 mb-1">💡 성적 향상 및 진급 안내</div>
                                         <p>• 강의실 수업을 수강하면 지력, 근력, 체력 등 종합 능력치가 상승하여 석차가 오릅니다.</p>
                                         <p>• 월간 특별 수련 및 도서관 열람을 통해 지식과 무력을 폭발적으로 신장시킬 수 있습니다.</p>
@@ -2749,7 +2749,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="p-3.5 border-t border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
+                        <div className="p-3.5 border-t border-white/10 bg-[#070b16] flex justify-between items-center shrink-0">
                             <div className="text-[11px] text-slate-500">
                                 * 매월 능력치 성장에 따라 석차가 실시간 갱신됩니다.
                             </div>
@@ -2764,9 +2764,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 </div>
             )}
 
-            <div className="bg-slate-900 w-full max-w-6xl h-[85vh] rounded-2xl sm:rounded-3xl border border-cyan-700 shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] w-full max-w-6xl h-[85vh] rounded-2xl sm:rounded-3xl border border-cyan-700 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 {/* SchoolModal Modern Header */}
-                <div className="p-2.5 sm:p-5 border-b border-cyan-800 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 flex justify-between items-center shrink-0 gap-2">
+                <div className="p-2.5 sm:p-5 border-b border-cyan-800 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-[#070b16] flex justify-between items-center shrink-0 gap-2">
                     <div className="flex items-center gap-1.5 sm:gap-3.5 min-w-0 flex-1">
                         <div className="bg-gradient-to-br from-cyan-900/50 to-indigo-900/50 p-1.5 sm:p-2.5 rounded-xl border border-cyan-500/40 shadow-inner shrink-0">
                             <School size={20} className="text-cyan-400 sm:w-[24px] sm:h-[24px]" />
@@ -2805,7 +2805,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                         <button 
                             onClick={() => setShowRoster(true)} 
-                            className="p-1.5 sm:px-3 sm:py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-300 transition-all flex items-center gap-1.5 text-xs sm:text-sm shrink-0"
+                            className="p-1.5 sm:px-3 sm:py-1.5 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 rounded-xl text-slate-300 transition-all flex items-center gap-1.5 text-xs sm:text-sm shrink-0"
                             title="학생 명단"
                         >
                             <Users size={14} className="text-cyan-400 sm:w-[16px] sm:h-[16px] shrink-0"/>
@@ -2814,7 +2814,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                         <button 
                             onClick={onClose} 
-                            className="text-slate-400 hover:text-white p-1.5 sm:p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0 flex items-center justify-center"
+                            className="text-slate-400 hover:text-white p-1.5 sm:p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 flex items-center justify-center"
                             aria-label="닫기"
                         >
                             <X size={20} className="sm:w-[22px] sm:h-[22px] shrink-0" />
@@ -2824,7 +2824,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                 {/* Mobile Horizontal Navigation Tabs */}
                 {!lockedZone && (
-                <div className="flex sm:hidden overflow-x-auto gap-1 p-1.5 bg-slate-950 border-b border-slate-800 shrink-0 custom-scrollbar">
+                <div className="flex sm:hidden overflow-x-auto gap-1 p-1.5 bg-[#070b16] border-b border-white/10 shrink-0 custom-scrollbar">
                     {[
                         { id: 'Office', label: '교무실', icon: Building2 },
                         { id: 'Classroom', label: '강의실', icon: BookOpen },
@@ -2851,7 +2851,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 <div className="flex flex-1 overflow-hidden">
                     {/* Desktop Sidebar Navigation */}
                     {!lockedZone && (
-                    <div className="hidden sm:flex w-48 bg-slate-950 border-r border-slate-800 flex-col shrink-0">
+                    <div className="hidden sm:flex w-48 bg-[#070b16] border-r border-white/10 flex-col shrink-0">
                         {[
                             { id: 'Office', label: '교무/행정', icon: Building2 },
                             { id: 'Classroom', label: '강의실', icon: BookOpen },
@@ -2864,8 +2864,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 onClick={() => setCurrentZone(zone.id as SchoolZone)}
                                 className={`p-4 flex items-center text-left transition-all border-l-4 ${
                                     currentZone === zone.id 
-                                        ? 'bg-slate-800/80 border-cyan-500 text-cyan-400 font-bold shadow-inner' 
-                                        : 'bg-transparent border-transparent text-slate-500 hover:bg-slate-900 hover:text-slate-300'
+                                        ? 'bg-[#16203a]/80 border-cyan-500 text-cyan-400 font-bold shadow-inner' 
+                                        : 'bg-transparent border-transparent text-slate-500 hover:bg-[#0c1324] hover:text-slate-300'
                                 }`}
                             >
                                 <zone.icon size={18} className="mr-3 shrink-0" />
@@ -2875,19 +2875,19 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     </div>
                     )}
 
-                    <div className="flex-1 bg-slate-900 p-3 md:p-6 overflow-y-auto custom-scrollbar relative">
+                    <div className="flex-1 bg-[#0c1324] p-3 md:p-6 overflow-y-auto custom-scrollbar relative">
                         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/notebook.png')] opacity-5 pointer-events-none"></div>
                         
                         {currentZone === 'Office' && (
                             <div className="max-w-2xl mx-auto space-y-6">
-                                <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-4">
+                                <div className="flex justify-between items-center border-b border-amber-200/15 pb-2 mb-4">
                                     <h3 className="text-xl font-bold text-slate-200">교무실</h3>
-                                    <span className="text-xs bg-slate-800 px-3 py-1 rounded-full text-slate-400 border border-slate-600">
+                                    <span className="text-xs bg-[#16203a] px-3 py-1 rounded-full text-slate-400 border border-amber-200/25">
                                         {schoolYear}학년도
                                     </span>
                                 </div>
                                 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4 text-xs md:text-sm bg-slate-950 p-3 md:p-4 rounded-xl border border-slate-800">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4 text-xs md:text-sm bg-[#070b16] p-3 md:p-4 rounded-xl border border-white/10">
                                     <div className="flex justify-between">
                                         <span className="text-slate-400">현재 학기</span>
                                         <span className="text-white font-mono">{school.semester}학기 ({currentMonth}월)</span>
@@ -2915,8 +2915,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                                 {/* [NEW] 담임 교사 정보 표시 */}
                                 {school.homeroomTeacher && (
-                                    <div className="bg-slate-950 p-3 md:p-4 rounded-xl border border-indigo-900/50 mb-4 flex items-center gap-3 md:gap-4">
-                                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-slate-800 border-2 border-indigo-500 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <div className="bg-[#070b16] p-3 md:p-4 rounded-xl border border-indigo-900/50 mb-4 flex items-center gap-3 md:gap-4">
+                                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#16203a] border-2 border-indigo-500 flex items-center justify-center shrink-0 overflow-hidden">
                                             {school.homeroomTeacher.visualUrl ? (
                                                 <img src={school.homeroomTeacher.visualUrl} alt={school.homeroomTeacher.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                             ) : (
@@ -2926,21 +2926,21 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         <div className="flex-1">
                                             <h4 className="font-bold text-indigo-300 text-base md:text-lg flex flex-col md:flex-row md:items-center">
                                                 {school.homeroomTeacher.name} 
-                                                <span className="text-[10px] md:text-xs text-slate-500 md:ml-2 border border-slate-700 px-2 py-0.5 rounded-full w-fit mt-1 md:mt-0">담임 교사</span>
+                                                <span className="text-[10px] md:text-xs text-slate-500 md:ml-2 border border-amber-200/15 px-2 py-0.5 rounded-full w-fit mt-1 md:mt-0">담임 교사</span>
                                             </h4>
                                             <div className="text-[10px] md:text-xs text-slate-400 mt-1 flex gap-2 md:gap-3">
                                                 <span>{school.homeroomTeacher.age}</span>
                                                 <span>{school.homeroomTeacher.gender}</span>
                                                 <span>{school.homeroomTeacher.personality}</span>
                                             </div>
-                                            <div className="mt-2 w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800">
+                                            <div className="mt-2 w-full bg-[#0c1324] rounded-full h-1.5 overflow-hidden border border-white/10">
                                                 <div className="h-full bg-pink-500" style={{ width: `${Math.min(100, Math.max(0, school.homeroomTeacher.affection || 0))}%` }}></div>
                                             </div>
                                             <div className="text-[10px] text-pink-400 text-right mt-0.5">호감도: {school.homeroomTeacher.affection || 0}</div>
                                         </div>
                                         <button 
                                             onClick={() => setViewingStudent(school.homeroomTeacher!)}
-                                            className="px-2 md:px-3 py-1 md:py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] md:text-xs rounded border border-slate-600"
+                                            className="px-2 md:px-3 py-1 md:py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[10px] md:text-xs rounded border border-amber-200/25"
                                         >
                                             정보
                                         </button>
@@ -2949,7 +2949,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
          {school.tier === 'High' && school.grade === 3 && (
             
-                                    <div className="bg-slate-950 p-4 rounded-xl border border-amber-900/50 space-y-2">
+                                    <div className="bg-[#070b16] p-4 rounded-xl border border-amber-900/50 space-y-2">
                                         <h4 className="text-sm font-bold text-amber-500 flex items-center mb-2"><Calendar size={16} className="mr-2"/> 토너먼트 일정</h4>
                                         <div className={`flex justify-between text-xs ${tournamentConfig.high_school.month === currentMonth ? 'text-amber-200 font-bold' : 'text-slate-500'}`}>
                                             <span>5월: 교내 토너먼트</span>
@@ -2984,7 +2984,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                 }
                                             </span>
                                         </div>
-                                        <p className="text-[10px] text-slate-600 mt-2 border-t border-slate-800 pt-2">
+                                        <p className="text-[10px] text-slate-600 mt-2 border-t border-white/10 pt-2">
                                             * 상위 대회 진출 조건: 교내(4강) → 국가(결승) → 세계
                                         </p>
                                     </div>
@@ -2994,7 +2994,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     <button 
                                         onClick={handleAdvanceClick}
                                         disabled={!canAdvance}
-                                        className={`w-full py-4 font-bold rounded-lg shadow-lg flex items-center justify-center transition-all ${canAdvance ? 'bg-green-700 hover:bg-green-600 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'}`}
+                                        className={`w-full py-4 font-bold rounded-lg shadow-lg flex items-center justify-center transition-all ${canAdvance ? 'bg-green-700 hover:bg-green-600 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'}`}
                                     >
                                         <ArrowUpCircle size={20} className="mr-2"/>
                                         {school.grade < 3 ? "진급 심사" : school.tier === 'High' ? "졸업 심사" : "진학 심사"}
@@ -3023,7 +3023,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         <button 
                                             onClick={() => handleExam('midterm')}
                                             disabled={!isMidtermPeriod || isSuspended || school.midtermPassed || isExamTakenThisMonth}
-                                            className={`flex-1 py-4 border rounded-lg flex flex-col items-center justify-center transition-all ${(!isMidtermPeriod || school.midtermPassed || isExamTakenThisMonth) ? 'bg-slate-950 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 hover:border-cyan-500'}`}
+                                            className={`flex-1 py-4 border rounded-lg flex flex-col items-center justify-center transition-all ${(!isMidtermPeriod || school.midtermPassed || isExamTakenThisMonth) ? 'bg-[#070b16] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/25 hover:border-cyan-500'}`}
                                         >
                                             <PenTool size={24} className="mb-2 text-cyan-400"/>
                                             <span className="font-bold text-slate-200">
@@ -3037,7 +3037,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         <button 
                                             onClick={() => handleExam('final')}
                                             disabled={!isFinalPeriod || isSuspended || school.finalPassed || isExamTakenThisMonth}
-                                            className={`flex-1 py-4 border rounded-lg flex flex-col items-center justify-center transition-all ${(!isFinalPeriod || school.finalPassed || isExamTakenThisMonth) ? 'bg-slate-950 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 hover:border-cyan-500'}`}
+                                            className={`flex-1 py-4 border rounded-lg flex flex-col items-center justify-center transition-all ${(!isFinalPeriod || school.finalPassed || isExamTakenThisMonth) ? 'bg-[#070b16] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/25 hover:border-cyan-500'}`}
                                         >
                                             <PenTool size={24} className="mb-2 text-cyan-400"/>
                                             <span className="font-bold text-slate-200">
@@ -3049,7 +3049,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         </button>
                                     </div>
                                     
-                                    <div className="bg-slate-950/30 p-3 rounded border border-slate-800 text-xs text-slate-400 text-center">
+                                    <div className="bg-[#070b16]/30 p-3 rounded border border-white/10 text-xs text-slate-400 text-center">
                                         * 내년 3월 2일까지 모든 시험을 통과해야 진급합니다.<br/>
                                         (미통과 시 유급 처리됩니다.)
                                     </div>
@@ -3063,21 +3063,21 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                         
                         {currentZone === 'Classroom' && (
                              <div className="space-y-6">
-                                <h3 className="text-xl font-bold text-slate-200 border-b border-slate-700 pb-2 mb-4">강의실</h3>
+                                <h3 className="text-xl font-bold text-slate-200 border-b border-amber-200/15 pb-2 mb-4">강의실</h3>
                                 <p className="text-sm text-slate-400 mb-4">수업을 들으면 능력치가 상승하고 <span className="text-amber-400 font-bold">1주일</span>이 경과하며 세계 시뮬레이션이 진행됩니다.</p>
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                    <button onClick={() => handleTakeClass('Combat')} className="p-4 bg-slate-800 hover:bg-red-900/20 border border-slate-700 hover:border-red-500 rounded-xl flex flex-col items-center transition-all group"><Sword size={32} className="text-slate-500 group-hover:text-red-400 mb-2"/><span className="font-bold text-slate-300">전투학</span><span className="text-[10px] text-slate-500 mt-1">STR / AGI</span></button>
-                                    <button onClick={() => handleTakeClass('Magic')} className="p-4 bg-slate-800 hover:bg-purple-900/20 border border-slate-700 hover:border-purple-500 rounded-xl flex flex-col items-center transition-all group"><Sparkles size={32} className="text-slate-500 group-hover:text-purple-400 mb-2"/><span className="font-bold text-slate-300">마법학</span><span className="text-[10px] text-slate-500 mt-1">INT</span></button>
-                                    <button onClick={() => handleTakeClass('Divine')} className="p-4 bg-slate-800 hover:bg-amber-900/20 border border-slate-700 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all group"><User size={32} className="text-slate-500 group-hover:text-amber-400 mb-2"/><span className="font-bold text-slate-300">신력학</span><span className="text-[10px] text-slate-500 mt-1">CTRL</span></button>
-                                    <button onClick={() => handleTakeClass('Strategy')} className="p-4 bg-slate-800 hover:bg-blue-900/20 border border-slate-700 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all group"><Brain size={32} className="text-slate-500 group-hover:text-blue-400 mb-2"/><span className="font-bold text-slate-300">전략학</span><span className="text-[10px] text-slate-500 mt-1">WIS</span></button>
-                                    <button onClick={() => handleTakeClass('Physical')} className="p-4 bg-slate-800 hover:bg-green-900/20 border border-slate-700 hover:border-green-500 rounded-xl flex flex-col items-center transition-all group"><Dumbbell size={32} className="text-slate-500 group-hover:text-green-400 mb-2"/><span className="font-bold text-slate-300">체력학</span><span className="text-[10px] text-slate-500 mt-1">DEF</span></button>
+                                    <button onClick={() => handleTakeClass('Combat')} className="p-4 bg-[#16203a] hover:bg-red-900/20 border border-amber-200/15 hover:border-red-500 rounded-xl flex flex-col items-center transition-all group"><Sword size={32} className="text-slate-500 group-hover:text-red-400 mb-2"/><span className="font-bold text-slate-300">전투학</span><span className="text-[10px] text-slate-500 mt-1">STR / AGI</span></button>
+                                    <button onClick={() => handleTakeClass('Magic')} className="p-4 bg-[#16203a] hover:bg-purple-900/20 border border-amber-200/15 hover:border-purple-500 rounded-xl flex flex-col items-center transition-all group"><Sparkles size={32} className="text-slate-500 group-hover:text-purple-400 mb-2"/><span className="font-bold text-slate-300">마법학</span><span className="text-[10px] text-slate-500 mt-1">INT</span></button>
+                                    <button onClick={() => handleTakeClass('Divine')} className="p-4 bg-[#16203a] hover:bg-amber-900/20 border border-amber-200/15 hover:border-amber-500 rounded-xl flex flex-col items-center transition-all group"><User size={32} className="text-slate-500 group-hover:text-amber-400 mb-2"/><span className="font-bold text-slate-300">신력학</span><span className="text-[10px] text-slate-500 mt-1">CTRL</span></button>
+                                    <button onClick={() => handleTakeClass('Strategy')} className="p-4 bg-[#16203a] hover:bg-blue-900/20 border border-amber-200/15 hover:border-blue-500 rounded-xl flex flex-col items-center transition-all group"><Brain size={32} className="text-slate-500 group-hover:text-blue-400 mb-2"/><span className="font-bold text-slate-300">전략학</span><span className="text-[10px] text-slate-500 mt-1">WIS</span></button>
+                                    <button onClick={() => handleTakeClass('Physical')} className="p-4 bg-[#16203a] hover:bg-green-900/20 border border-amber-200/15 hover:border-green-500 rounded-xl flex flex-col items-center transition-all group"><Dumbbell size={32} className="text-slate-500 group-hover:text-green-400 mb-2"/><span className="font-bold text-slate-300">체력학</span><span className="text-[10px] text-slate-500 mt-1">DEF</span></button>
                                     {instructorQuest && (() => {
                                         const questProgress = getInstructorQuestProgress(instructorQuest, character.currentDate);
                                         return (
                                         <div className="col-span-full mt-4 space-y-4">
                                             {/* 임시 교관 파견 의뢰 진행 상황 대시보드 */}
-                                            <div className="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-                                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                                            <div className="bg-[#070b16]/90 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
                                                     <div className="flex items-center gap-2">
                                                         <GraduationCap size={20} className="text-amber-400"/>
                                                         <h4 className="font-bold text-sm sm:text-base text-amber-300">
@@ -3085,7 +3085,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                         </h4>
                                                     </div>
                                                     <div className="flex items-center gap-2 text-xs">
-                                                        <span className="font-mono font-bold text-slate-300 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                                                        <span className="font-mono font-bold text-slate-300 bg-[#0c1324] px-2.5 py-1 rounded-lg border border-white/10">
                                                             진행 {questProgress.daysElapsed}일차 ({questProgress.currentWeek}주차)
                                                         </span>
                                                         <span className={`font-bold px-2.5 py-1 rounded-lg border ${
@@ -3134,12 +3134,12 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                     const analysis = getStudentProfileAnalysis(student);
                                                     const cd = getMentoringCooldown(student, character.currentDate);
                                                     return (
-                                                        <div key={student.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 transition-all">
+                                                        <div key={student.id} className="bg-[#070b16] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 transition-all">
                                                             <div className="flex items-start gap-3">
                                                                 <button 
                                                                     type="button"
                                                                     onClick={() => setSelectedDetailStudent(student)}
-                                                                    className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden shrink-0 hover:ring-2 hover:ring-amber-500 transition-all cursor-pointer text-left"
+                                                                    className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0 hover:ring-2 hover:ring-amber-500 transition-all cursor-pointer text-left"
                                                                     title="학생 상세 정보 보기"
                                                                 >
                                                                     <img src={student.visualUrl} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -3167,7 +3167,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                             </div>
 
                                                             {/* 학생의 현재 고민 & 추천 지도 힌트 */}
-                                                            <div className="bg-slate-900/80 border border-slate-800 p-2 rounded-xl">
+                                                            <div className="bg-[#0c1324]/80 border border-white/10 p-2 rounded-xl">
                                                                 <div className="text-[11px] text-amber-300 font-bold mb-0.5 truncate">
                                                                     고민: {analysis.worryTitle}
                                                                 </div>
@@ -3180,7 +3180,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                 <button 
                                                                     type="button"
                                                                     onClick={() => setSelectedDetailStudent(student)}
-                                                                    className="py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg text-[11px] font-bold border border-slate-700 hover:border-slate-500 transition-all flex items-center justify-center cursor-pointer"
+                                                                    className="py-2 bg-[#0c1324] hover:bg-[#16203a] text-slate-200 rounded-lg text-[11px] font-bold border border-amber-200/15 hover:border-slate-500 transition-all flex items-center justify-center cursor-pointer"
                                                                 >
                                                                     정보
                                                                 </button>
@@ -3191,7 +3191,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                     className={`py-2 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-center ${
                                                                         cd.canMentor
                                                                             ? "bg-blue-950/60 hover:bg-blue-900/70 text-blue-300 border-blue-800/60 hover:border-blue-500 cursor-pointer"
-                                                                            : "bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed"
+                                                                            : "bg-[#0c1324] text-slate-500 border-white/10 cursor-not-allowed"
                                                                     }`}
                                                                     title={cd.canMentor ? "조언하기" : `7일에 1회 가능 (${cd.daysRemaining}일 후 가능)`}
                                                                 >
@@ -3204,7 +3204,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                     className={`py-2 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-center ${
                                                                         cd.canMentor
                                                                             ? "bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 border-amber-800/60 hover:border-amber-500 cursor-pointer"
-                                                                            : "bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed"
+                                                                            : "bg-[#0c1324] text-slate-500 border-white/10 cursor-not-allowed"
                                                                     }`}
                                                                     title={cd.canMentor ? "칭찬하기" : `7일에 1회 가능 (${cd.daysRemaining}일 후 가능)`}
                                                                 >
@@ -3232,7 +3232,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                         ? "bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white shadow-amber-900/20 active:scale-[0.98] cursor-pointer"
                                                         : questProgress.isExpired
                                                             ? "bg-rose-950/60 border border-rose-800 text-rose-300 cursor-not-allowed shadow-none"
-                                                            : "bg-slate-900 border border-slate-700/80 text-slate-400 cursor-not-allowed shadow-none"
+                                                            : "bg-[#0c1324] border border-amber-200/15 text-slate-400 cursor-not-allowed shadow-none"
                                                 }`}
                                             >
                                                 {questProgress.canStartLecture ? (
@@ -3261,14 +3261,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             </button>
                                         </div>
                                     )})()}
-                                     <div className="col-span-1 md:col-span-1 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-between">
+                                     <div className="col-span-1 md:col-span-1 bg-[#070b16] p-4 rounded-xl border border-white/10 flex flex-col items-center justify-between">
                                         <div className="flex flex-col w-full mb-2">
                                             <span className="font-bold text-slate-300 mb-1 flex items-center text-xs justify-center"><Target size={14} className="mr-1"/> 무기학</span>
-                                            <select className="bg-slate-900 border border-slate-700 rounded p-1 text-xs text-slate-300 outline-none" value={selectedWeapon} onChange={(e) => setSelectedWeapon(e.target.value as WeaponType)}>
+                                            <select className="bg-[#0c1324] border border-amber-200/15 rounded p-1 text-xs text-slate-300 outline-none" value={selectedWeapon} onChange={(e) => setSelectedWeapon(e.target.value as WeaponType)}>
                                                 {Object.entries(WEAPON_TYPE_KOREAN).map(([k, v]) => (<option key={k} value={k}>{v}</option>))}
                                             </select>
                                         </div>
-                                        <button onClick={() => handleTakeClass('Weapon')} className="w-full py-1.5 bg-slate-800 hover:bg-green-900/30 border border-slate-700 hover:border-green-500 rounded text-slate-300 font-bold transition-all text-xs">수강</button>
+                                        <button onClick={() => handleTakeClass('Weapon')} className="w-full py-1.5 bg-[#16203a] hover:bg-green-900/30 border border-amber-200/15 hover:border-green-500 rounded text-slate-300 font-bold transition-all text-xs">수강</button>
                                     </div>
                                 </div>
                             </div>
@@ -3280,14 +3280,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                          {currentZone === 'Library' && (
                             <div className="space-y-6">
-                                <h3 className="text-xl font-bold text-slate-200 border-b border-slate-700 pb-2 mb-4">도서관</h3>
+                                <h3 className="text-xl font-bold text-slate-200 border-b border-amber-200/15 pb-2 mb-4">도서관</h3>
                                 <p className="text-sm text-slate-400 mb-4">독서는 마음의 양식입니다. (1주일 소요)</p>
                                 <div className="flex flex-col gap-4">
-                                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 flex justify-between items-center">
                                         <div><h4 className="font-bold text-indigo-400">일반 열람실</h4><p className="text-xs text-slate-500">안전한 마법 이론과 역사를 공부합니다. (INT 상승)</p></div>
                                         <button onClick={() => handleLibraryAction('Normal')} className="px-6 py-2 bg-indigo-900/30 hover:bg-indigo-900/50 border border-indigo-700 text-indigo-300 rounded font-bold transition-all">독서하기</button>
                                     </div>
-                                    <div className="bg-slate-950 p-4 rounded-xl border border-red-900/30 relative overflow-hidden group">
+                                    <div className="bg-[#070b16] p-4 rounded-xl border border-red-900/30 relative overflow-hidden group">
                                         <div className="absolute inset-0 bg-red-900/5 opacity-0 group-hover:opacity-10 transition-opacity pointer-events-none sovereignty"></div>
                                         <div className="flex justify-between items-center relative z-10">
                                             <div><h4 className="font-bold text-red-400 flex items-center"><Lock size={14} className="mr-2"/> 금서 구역</h4><p className="text-xs text-slate-500">위험하지만 강력한 지식이 잠들어 있습니다. <span className="text-red-500">발각 시 징계 위험!</span></p></div>
@@ -3300,10 +3300,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                         {currentZone === 'Training' && (
                              <div className="space-y-6">
-                                <h3 className="text-xl font-bold text-slate-200 border-b border-slate-700 pb-2 mb-4">전투 훈련장</h3>
+                                <h3 className="text-xl font-bold text-slate-200 border-b border-amber-200/15 pb-2 mb-4">전투 훈련장</h3>
                                 
                                 {/* Monthly Special Training Section */}
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-amber-900/50 shadow-lg mb-8 relative overflow-hidden">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-amber-900/50 shadow-lg mb-8 relative overflow-hidden">
                                     <div className="absolute top-0 right-0 p-10 opacity-5"><Target size={150}/></div>
                                     <div className="relative z-10">
                                         <div className="flex justify-between items-start mb-4">
@@ -3320,9 +3320,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <button 
                                                 onClick={() => { if(!isTrainingDone) { setTrainingMode('Solo'); setShowTrainingPicker(true); } }}
                                                 disabled={isTrainingDone}
-                                                className={`p-4 rounded-2xl border flex items-center transition-all ${isTrainingDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 border-slate-700 hover:border-amber-500 hover:bg-amber-900/10'}`}
+                                                className={`p-4 rounded-2xl border flex items-center transition-all ${isTrainingDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] border-amber-200/15 hover:border-amber-500 hover:bg-amber-900/10'}`}
                                             >
-                                                <div className="p-2 bg-slate-950 rounded-lg mr-3 text-amber-500"><User size={20}/></div>
+                                                <div className="p-2 bg-[#070b16] rounded-lg mr-3 text-amber-500"><User size={20}/></div>
                                                 <div className="text-left">
                                                     <div className="text-sm font-bold text-slate-200">개인 훈련</div>
                                                     <div className="text-[10px] text-slate-500">지정 능력치 +1 (확률적 +2)</div>
@@ -3331,9 +3331,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <button 
                                                 onClick={() => { if(!isTrainingDone) { setTrainingMode('Joint'); setShowTrainingPicker(true); } }}
                                                 disabled={isTrainingDone}
-                                                className={`p-4 rounded-2xl border flex items-center transition-all ${isTrainingDone ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 border-slate-700 hover:border-indigo-500 hover:bg-indigo-900/10'}`}
+                                                className={`p-4 rounded-2xl border flex items-center transition-all ${isTrainingDone ? 'bg-[#0c1324] border-white/10 opacity-50 cursor-not-allowed' : 'bg-[#16203a] border-amber-200/15 hover:border-indigo-500 hover:bg-indigo-900/10'}`}
                                             >
-                                                <div className="p-2 bg-slate-950 rounded-lg mr-3 text-indigo-400"><UserCheck size={20}/></div>
+                                                <div className="p-2 bg-[#070b16] rounded-lg mr-3 text-indigo-400"><UserCheck size={20}/></div>
                                                 <div className="text-left">
                                                     <div className="text-sm font-bold text-slate-200">합동 훈련</div>
                                                     <div className="text-[10px] text-slate-500">능력치 상승 + 친구 호감도 +5</div>
@@ -3344,11 +3344,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <button onClick={() => handleTrainingAction('PvE')} className="p-6 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left group">
+                                    <button onClick={() => handleTrainingAction('PvE')} className="p-6 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 rounded-xl text-left group">
                                         <h4 className="text-lg font-bold text-white mb-2 group-hover:text-amber-400">모의전 (PvE)</h4>
                                         <p className="text-sm text-slate-400">훈련용 몬스터를 상대로 기술을 연마합니다. (1일 소요)<br/><span className="text-xs text-slate-500">(난이도: {school.tier === 'Elementary' || school.tier === '초급' ? 'Lv.1~10' : school.tier === 'Middle' || school.tier === '중급' ? 'Lv.11~20' : 'Lv.21~30'})</span></p>
                                     </button>
-                                    <button onClick={() => handleTrainingAction('PvP')} className="p-6 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left group">
+                                    <button onClick={() => handleTrainingAction('PvP')} className="p-6 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 rounded-xl text-left group">
                                         <h4 className="text-lg font-bold text-white mb-2 group-hover:text-red-400">대련 (PvP)</h4>
                                         <p className="text-sm text-slate-400">학급 동료를 선택하여 대련합니다. (1일 소요, 호감도 +5 상승)</p>
                                     </button>
@@ -3362,7 +3362,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                          {currentZone === 'Dormitory' && (
                             <div className="space-y-4 sm:space-y-6">
-                                <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2 sm:mb-4">
+                                <div className="flex justify-between items-center border-b border-amber-200/15 pb-2 mb-2 sm:mb-4">
                                     <h3 className="text-lg sm:text-xl font-bold text-slate-200 flex items-center gap-2">
                                         <BedDouble className="text-green-400" size={22}/> 기숙사 생활관
                                     </h3>
@@ -3373,7 +3373,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                                     <button 
                                         onClick={() => setShowSocialModal(true)} 
-                                        className="p-3 sm:p-4 bg-gradient-to-br from-pink-950/40 via-slate-900 to-slate-950 hover:from-pink-900/50 hover:to-slate-900 border border-pink-500/50 hover:border-pink-400 rounded-2xl flex flex-col items-center justify-center text-center transition-all shadow-[0_0_15px_rgba(244,114,182,0.1)] group active:scale-98"
+                                        className="p-3 sm:p-4 bg-gradient-to-br from-pink-950/40 via-[#0c1324] to-[#070b16] hover:from-pink-900/50 hover:to-[#0c1324] border border-pink-500/50 hover:border-pink-400 rounded-2xl flex flex-col items-center justify-center text-center transition-all shadow-[0_0_15px_rgba(244,114,182,0.1)] group active:scale-98"
                                     >
                                         <div className="p-2.5 bg-pink-500/20 rounded-xl text-pink-400 mb-2 group-hover:scale-110 transition-transform">
                                             <PartyPopper size={24}/>
@@ -3384,7 +3384,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                                     <button 
                                         onClick={() => handleDormAction('Rest')} 
-                                        className="p-3 sm:p-4 bg-slate-900 hover:bg-green-950/30 border border-slate-700 hover:border-green-500 rounded-2xl flex flex-col items-center justify-center text-center transition-all group active:scale-98"
+                                        className="p-3 sm:p-4 bg-[#0c1324] hover:bg-green-950/30 border border-amber-200/15 hover:border-green-500 rounded-2xl flex flex-col items-center justify-center text-center transition-all group active:scale-98"
                                     >
                                         <div className="p-2.5 bg-green-500/20 rounded-xl text-green-400 mb-2 group-hover:scale-110 transition-transform">
                                             <BedDouble size={24}/>
@@ -3395,7 +3395,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
                                     <button 
                                         onClick={() => handleDormAction('VisitClass')} 
-                                        className="p-3 sm:p-4 bg-slate-900 hover:bg-indigo-950/30 border border-slate-700 hover:border-indigo-500 rounded-2xl flex flex-col items-center justify-center text-center transition-all group active:scale-98"
+                                        className="p-3 sm:p-4 bg-[#0c1324] hover:bg-indigo-950/30 border border-amber-200/15 hover:border-indigo-500 rounded-2xl flex flex-col items-center justify-center text-center transition-all group active:scale-98"
                                     >
                                         <div className="p-2.5 bg-indigo-500/20 rounded-xl text-indigo-400 mb-2 group-hover:scale-110 transition-transform">
                                             <Shuffle size={24}/>
@@ -3406,7 +3406,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                 </div>
 
                                 {/* Classmate List */}
-                                <div className="bg-slate-950 rounded-2xl border border-slate-800 p-3 sm:p-4 flex flex-col h-[420px] md:h-auto">
+                                <div className="bg-[#070b16] rounded-2xl border border-white/10 p-3 sm:p-4 flex flex-col h-[420px] md:h-auto">
                                     <div className="flex justify-between items-center mb-3">
                                         <h4 className="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider">우리 반 친구 목록 ({school.classmates.length}명)</h4>
                                         <span className="text-[11px] text-pink-400/80">호감도 75 이상 시 동료 영입 가능</span>
@@ -3415,16 +3415,16 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         {school.classmates.map((student, idx) => {
                                             const alreadyRecruited = isAlreadyRecruited(student.id);
                                             return (
-                                                <div key={idx} className={`flex flex-col p-2.5 sm:p-3 rounded-xl border group transition-all text-left gap-2 ${alreadyRecruited ? 'bg-slate-900/40 border-slate-800/80 opacity-70' : 'bg-slate-900/90 hover:bg-slate-850 border-slate-750 hover:border-slate-600'}`}>
+                                                <div key={idx} className={`flex flex-col p-2.5 sm:p-3 rounded-xl border group transition-all text-left gap-2 ${alreadyRecruited ? 'bg-[#0c1324]/40 border-white/10 opacity-70' : 'bg-[#0c1324]/90 hover:bg-slate-850 border-slate-750 hover:border-amber-200/25'}`}>
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center min-w-0 pr-2">
-                                                            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center mr-2.5 relative shrink-0 overflow-hidden">
+                                                            <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/25 flex items-center justify-center mr-2.5 relative shrink-0 overflow-hidden">
                                                                 {student.visualUrl ? (
                                                                     <img src={student.visualUrl} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                                 ) : (
                                                                     <User size={18} className="text-slate-400"/>
                                                                 )}
-                                                                {student.isRival && <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-slate-900" title="Rival"></span>}
+                                                                {student.isRival && <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-[#0c1324]" title="Rival"></span>}
                                                             </div>
                                                             <div className="min-w-0">
                                                                 <div className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1 truncate">
@@ -3457,10 +3457,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                     </div>
 
                                                     {/* Quick Actions Row */}
-                                                    <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
+                                                    <div className="flex items-center gap-1.5 pt-1.5 border-t border-white/10">
                                                         <button 
                                                             onClick={() => handleDormAction('Info', student.id)} 
-                                                            className="flex-1 text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 py-1 rounded-lg transition-colors font-medium"
+                                                            className="flex-1 text-[11px] bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-300 py-1 rounded-lg transition-colors font-medium"
                                                         >
                                                             정보
                                                         </button>
@@ -3486,7 +3486,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                 <button 
                                                                     onClick={() => handleSocialActivity('tea', student)}
                                                                     disabled={(character.money || 0) < 100}
-                                                                    className="flex-1 text-[11px] bg-slate-800 hover:bg-amber-950/50 border border-slate-700 hover:border-amber-500/50 text-amber-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-40"
+                                                                    className="flex-1 text-[11px] bg-[#16203a] hover:bg-amber-950/50 border border-amber-200/15 hover:border-amber-500/50 text-amber-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-40"
                                                                     title="심야 티타임 (10000 Gold)"
                                                                 >
                                                                     <Coffee size={12}/> 티타임
@@ -3494,14 +3494,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                                 <button 
                                                                     onClick={() => handleSocialActivity('gift', student)}
                                                                     disabled={(character.money || 0) < 500}
-                                                                    className="flex-1 text-[11px] bg-slate-800 hover:bg-purple-950/50 border border-slate-700 hover:border-purple-500/50 text-purple-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-40"
+                                                                    className="flex-1 text-[11px] bg-[#16203a] hover:bg-purple-950/50 border border-amber-200/15 hover:border-purple-500/50 text-purple-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-40"
                                                                     title="선물 전달 (50000 Gold)"
                                                                 >
                                                                     <Gift size={12}/> 선물
                                                                 </button>
                                                                 <button 
                                                                     onClick={() => handleDormAction('Hangout', student.id)} 
-                                                                    className="flex-1 text-[11px] bg-slate-800 hover:bg-pink-950/50 border border-slate-700 hover:border-pink-500/50 text-pink-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
+                                                                    className="flex-1 text-[11px] bg-[#16203a] hover:bg-pink-950/50 border border-amber-200/15 hover:border-pink-500/50 text-pink-300 py-1 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
                                                                     title="AI 대화"
                                                                 >
                                                                     <Smile size={12}/> 대화

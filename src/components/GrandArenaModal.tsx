@@ -156,7 +156,7 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                     <div className={arenaState.currentRound <= 2 ? "text-amber-500" : ""}>결승</div>
                 </div>
 
-                <div className="h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div className="h-2 bg-[#16203a] rounded-full overflow-hidden border border-amber-200/15">
                     <div 
                         className="h-full bg-gradient-to-r from-indigo-600 to-purple-500 transition-all duration-1000"
                         style={{ width: `${((64 - arenaState.currentRound) / 64) * 100 + 5}%` }}
@@ -171,7 +171,7 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className={embedded ? 'bg-slate-900 border border-indigo-500 w-full h-full flex-1 rounded-2xl flex flex-col overflow-hidden relative' : 'bg-slate-900 border border-indigo-500 w-full max-w-4xl h-[85vh] rounded-3xl shadow-[0_0_80px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden relative'}>
+            <div className={embedded ? 'bg-[#0c1324] border border-indigo-500 w-full h-full flex-1 rounded-2xl flex flex-col overflow-hidden relative' : 'bg-[#0c1324] border border-indigo-500 w-full max-w-4xl h-[85vh] rounded-3xl shadow-[0_0_80px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden relative'}>
                 {/* Background Animation */}
                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none"></div>
                 
@@ -187,7 +187,7 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                     </div>
                 </div>
 
-                <div className="p-6 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0 z-10">
+                <div className="p-6 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center">
                         <div className="p-3 bg-indigo-900/30 rounded-2xl border border-indigo-500/50 mr-4 shadow-lg">
                             <Trophy size={32} className="text-amber-400 animate-pulse" />
@@ -197,10 +197,10 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                             <p className="text-xs text-indigo-400 font-bold uppercase">{currentYear}년도 세계 랭킹 토너먼트</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-slate-900 custom-scrollbar z-10 flex flex-col">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-[#0c1324] custom-scrollbar z-10 flex flex-col">
                     <ChallengeLobbyCanvas
                         character={character}
                         mode="grand_arena"
@@ -281,12 +281,12 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                 </div>
 
                 {/* Footer Info */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex gap-6 text-xs font-mono">
                         <div className="flex items-center text-amber-400"><Coins size={14} className="mr-1.5"/> {character.money.toLocaleString()} G</div>
                         <div className="flex items-center text-red-400"><TrendingUp size={14} className="mr-1.5"/> RP: {mData?.reputation || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs transition-colors">잠시 물러나기</button>
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs transition-colors">잠시 물러나기</button>
                 </div>
             </div>
         </div>

@@ -665,9 +665,9 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
     const nearestNpc = findNearestInteractable();
 
     return (
-        <div className="flex flex-col w-full h-full bg-slate-950 rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl">
+        <div className="flex flex-col w-full h-full bg-[#070b16] rounded-2xl overflow-hidden border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
             {/* Top Bar */}
-            <div className="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-4 py-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2.5">
                     <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
                         {mode === 'abyss_tower' ? <Skull size={18} /> : mode === 'transcendent_arena' ? <Crown size={18} /> : <Trophy size={18} />}
@@ -681,7 +681,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     {headerExtra}
                     <button
                         onClick={onClose}
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-slate-700"
+                        className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-amber-200/15"
                     >
                         <DoorOpen size={14} />
                         <span>나가기</span>
@@ -707,7 +707,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                 {/* Left-Top Character HUD + Guide Hint */}
                 <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5 pointer-events-none">
                     <CanvasCharacterHud character={character} />
-                    <div className="px-2.5 py-1 rounded-lg bg-black/70 border border-slate-700/80 text-[10px] sm:text-xs text-slate-300 w-fit">
+                    <div className="px-2.5 py-1 rounded-lg bg-black/70 border border-amber-200/15 text-[10px] sm:text-xs text-slate-300 w-fit">
                         WASD / 방향키 / 터치 이동 · NPC에게 다가가 <span className="text-amber-300 font-bold">E 또는 클릭</span>
                     </div>
                 </div>
@@ -731,7 +731,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                 {/* NPC Interaction Modal */}
                 {selectedNpc && (
                     <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-5 z-20 animate-in fade-in">
-                        <div className="w-full max-w-md bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+                        <div className="w-full max-w-md bg-[#0c1324] border-2 border-amber-500/70 rounded-2xl p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
                                     <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
@@ -750,13 +750,13 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                                 </div>
                                 <button
                                     onClick={() => setSelectedNpc(null)}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] cursor-pointer"
                                 >
                                     <X size={16} />
                                 </button>
                             </div>
 
-                            <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                            <div className="p-3.5 rounded-xl bg-[#070b16]/90 border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
                                 {selectedNpc.dialogue}
                             </div>
 
@@ -791,7 +791,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedNpc(null)}
-                                    className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer"
+                                    className="py-2.5 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer"
                                 >
                                     닫기
                                 </button>

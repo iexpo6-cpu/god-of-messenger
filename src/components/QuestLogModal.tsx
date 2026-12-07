@@ -168,7 +168,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                     width: '672px',
                     maxHeight: '82vh'
                 } : undefined}
-                className={`bg-slate-900 border border-red-500/50 w-full max-w-2xl h-[80vh] rounded-2xl shadow-2xl flex flex-col relative overflow-hidden pointer-events-auto ${
+                className={`bg-[#0c1324] border border-red-500/50 w-full max-w-2xl h-[80vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col relative overflow-hidden pointer-events-auto ${
                     isDragging ? 'opacity-95 shadow-[0_0_30px_rgba(239,68,68,0.3)]' : ''
                 }`}
             >
@@ -176,7 +176,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                 <div 
                     onMouseDown={handleMouseDown}
                     onTouchStart={handleTouchStart}
-                    className="p-4 sm:p-6 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0 cursor-move select-none gap-2"
+                    className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 cursor-move select-none gap-2"
                 >
                     <div className="flex items-center min-w-0">
                         <ScrollText size={26} className="text-red-400 mr-2.5 sm:mr-3 shrink-0" />
@@ -184,7 +184,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 <h2 className="text-lg sm:text-xl font-bold text-white font-cinzel truncate">의뢰 및 임무 일지</h2>
                                 {!isMobile && (
-                                    <span className="text-[10px] text-slate-500 flex items-center gap-0.5 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                                    <span className="text-[10px] text-slate-500 flex items-center gap-0.5 bg-[#0c1324] px-1.5 py-0.5 rounded border border-white/10">
                                         <Move size={10} /> 드래그 이동 가능
                                     </span>
                                 )}
@@ -194,14 +194,14 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0"
+                        className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0"
                         aria-label="닫기"
                     >
                         <X size={22} />
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#0c1324] custom-scrollbar">
                     {allActiveQuests.length > 0 ? (
                         <div className="grid grid-cols-1 gap-4">
                             {allActiveQuests.map((quest) => {
@@ -269,10 +269,10 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                  const isMilitary = quest.category === 'Military';
 
                                  return (
-                                     <div key={quest.id} className={`bg-slate-950 p-4 sm:p-5 rounded-xl border transition-all ${isReady ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : isMilitary ? 'border-blue-900/50' : 'border-slate-800'}`}>
+                                     <div key={quest.id} className={`bg-[#070b16] p-4 sm:p-5 rounded-xl border transition-all ${isReady ? 'border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : isMilitary ? 'border-blue-900/50' : 'border-white/10'}`}>
                                          <div className="flex justify-between items-start mb-3 gap-2 flex-wrap sm:flex-nowrap">
                                              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                                 <div className={`p-2 rounded-lg border shrink-0 ${isMilitary ? 'bg-blue-950/30 border-blue-900' : 'bg-slate-900 border-slate-800'}`}>
+                                                 <div className={`p-2 rounded-lg border shrink-0 ${isMilitary ? 'bg-blue-950/30 border-blue-900' : 'bg-[#0c1324] border-white/10'}`}>
                                                      {getQuestIcon(quest.type, quest.category)}
                                                  </div>
                                                  <div className="min-w-0">
@@ -287,7 +287,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                                  {!isReady && (
                                                      <button 
                                                          onClick={() => onToggleTrack(quest.id)}
-                                                         className={`text-[10px] px-2 py-1 rounded border transition-all font-bold flex items-center gap-1 ${trackedQuestIds.includes(quest.id) ? 'bg-indigo-900/40 text-indigo-400 border-indigo-500' : 'bg-slate-900 text-slate-500 border-slate-800 hover:text-slate-300'}`}
+                                                         className={`text-[10px] px-2 py-1 rounded border transition-all font-bold flex items-center gap-1 ${trackedQuestIds.includes(quest.id) ? 'bg-indigo-900/40 text-indigo-400 border-indigo-500' : 'bg-[#0c1324] text-slate-500 border-white/10 hover:text-slate-300'}`}
                                                          title={trackedQuestIds.includes(quest.id) ? "추적 해제" : "추적 시작"}
                                                      >
                                                          <Eye size={10} />
@@ -297,7 +297,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                                  {!isReady && (
                                                      <button 
                                                          onClick={() => onAbandonQuest(quest.id)}
-                                                         className="text-[10px] bg-slate-900 hover:bg-red-900/30 text-red-500 px-2 py-1 rounded border border-red-900/30 transition-all font-bold"
+                                                         className="text-[10px] bg-[#0c1324] hover:bg-red-900/30 text-red-500 px-2 py-1 rounded border border-red-900/30 transition-all font-bold"
                                                      >
                                                          포기
                                                      </button>
@@ -305,14 +305,14 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                                  {isReady ? (
                                                      <span className="text-[10px] bg-green-900/40 text-green-400 px-2 py-1 rounded border border-green-500 animate-pulse font-bold">완료 가능</span>
                                                  ) : (
-                                                     <span className="text-[10px] bg-slate-900 text-slate-500 px-2 py-1 rounded border border-slate-800 flex items-center">
+                                                     <span className="text-[10px] bg-[#0c1324] text-slate-500 px-2 py-1 rounded border border-white/10 flex items-center">
                                                          <Clock size={10} className="mr-1"/> 진행 중
                                                      </span>
                                                  )}
                                              </div>
                                          </div>
 
-                                         <p className="text-xs text-slate-400 mb-4 bg-slate-900/50 p-3 rounded italic border-l-2 border-slate-700">
+                                         <p className="text-xs text-slate-400 mb-4 bg-[#0c1324]/50 p-3 rounded italic border-l-2 border-amber-200/15">
                                              "{quest.goal}"
                                          </p>
 
@@ -325,7 +325,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                                      </span>
                                                      <span className="font-bold">{Math.floor(progressPercent)}%</span>
                                                  </div>
-                                                 <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                                 <div className="h-1.5 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                      <div 
                                                          className={`h-full transition-all duration-500 ${isReady ? 'bg-green-500' : isMilitary ? 'bg-blue-600' : 'bg-red-500'}`}
                                                          style={{ width: `${progressPercent}%` }}
@@ -334,7 +334,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                              </div>
                                          )}
 
-                                        <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-900 flex-wrap gap-2">
+                                        <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#0c1324] flex-wrap gap-2">
                                             <div className="flex gap-3 sm:gap-4">
                                                 {quest.rewardGold > 0 && (
                                                     <div className="flex items-center text-amber-400 text-xs font-mono font-bold">
@@ -349,7 +349,7 @@ const QuestLogModal: React.FC<Props> = ({ character, onClose, onCompleteQuest, o
                                             <button 
                                                 onClick={() => onCompleteQuest(quest.id)}
                                                 disabled={!isReady}
-                                                className={`px-5 sm:px-6 py-2 rounded-lg text-xs font-bold transition-all shadow-lg ${isReady ? 'bg-green-700 hover:bg-green-600 text-white transform hover:scale-105 active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                                                className={`px-5 sm:px-6 py-2 rounded-lg text-xs font-bold transition-all shadow-lg ${isReady ? 'bg-green-700 hover:bg-green-600 text-white transform hover:scale-105 active:scale-95' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                                             >
                                                 보고 및 보상 수령
                                             </button>

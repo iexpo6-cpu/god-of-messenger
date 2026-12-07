@@ -16,12 +16,12 @@ const markdownComponents = {
   strong: ({ node, ...props }: any) => <span className="text-amber-400 font-bold" {...props} />,
   em: ({ node, ...props }: any) => <span className="text-cyan-300 not-italic" {...props} />,
   blockquote: ({ node, ...props }: any) => (
-    <div className="border-l-4 border-amber-600 pl-4 my-2 italic bg-slate-900/50 p-2 rounded text-slate-300">
+    <div className="border-l-4 border-amber-600 pl-4 my-2 italic bg-[#0c1324]/50 p-2 rounded text-slate-300">
       {props.children}
     </div>
   ),
   code: ({ node, ...props }: any) => (
-    <span className="bg-slate-800 text-amber-200 px-1 rounded text-sm font-mono border border-slate-700" {...props} />
+    <span className="bg-[#16203a] text-amber-200 px-1 rounded text-sm font-mono border border-amber-200/15" {...props} />
   )
 };
 
@@ -36,8 +36,8 @@ const MessageItem = React.memo<{ msg: Message }>(({ msg }) => {
       <div
         className={`max-w-[90%] md:max-w-[75%] rounded-lg p-4 shadow-lg text-lg leading-relaxed border ${
           msg.role === 'user'
-            ? 'bg-slate-800 border-slate-600 text-slate-200'
-            : 'bg-black/40 border-slate-700 text-amber-100/90 font-serif'
+            ? 'bg-[#16203a] border-amber-200/25 text-slate-200'
+            : 'bg-black/40 border-amber-200/15 text-amber-100/90 font-serif'
         }`}
       >
         {msg.role === 'user' ? (
@@ -63,9 +63,9 @@ const GameLog: React.FC<Props> = ({ messages, isLoading }) => {
   }, [messages, isLoading]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 custom-scrollbar bg-slate-900/95 relative">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 custom-scrollbar bg-[#0c1324]/95 relative">
       {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none opacity-5 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-900 via-slate-900 to-slate-900"></div>
+      <div className="absolute inset-0 pointer-events-none opacity-5 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-900 via-[#0c1324] to-[#0c1324]"></div>
       
       {messages.map((msg, idx) => (
         <MessageItem key={idx} msg={msg} />

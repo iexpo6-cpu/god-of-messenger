@@ -466,7 +466,7 @@ export const VFX_SHAPE_OPTIONS: VFXShapeOption[] = [
         description: '스킬의 기본 클래스 등급(1차~4차)에 맞추어 자동 지정되는 60FPS 하이퍼 캔버스 대표 타격 연출입니다.',
         requiredTierLevel: 1,
         requiredTierName: '1차 퍼스트 이상',
-        badgeColor: 'border-slate-600 text-slate-300 bg-slate-900'
+        badgeColor: 'border-amber-200/25 text-slate-300 bg-[#0c1324]'
     },
     {
         id: 'SINGLE_SLASH',
@@ -1769,7 +1769,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                     className="absolute top-6 z-50 flex flex-col items-center gap-0.5"
                 >
                     <div
-                        className="px-3.5 py-0.5 rounded-full text-[10px] md:text-xs font-black tracking-widest uppercase border flex items-center gap-1.5 bg-slate-950/90"
+                        className="px-3.5 py-0.5 rounded-full text-[10px] md:text-xs font-black tracking-widest uppercase border flex items-center gap-1.5 bg-[#070b16]/90"
                         style={{
                             borderColor: theme.primary,
                             color: theme.accent
@@ -1868,7 +1868,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
 
                             {/* 시전자 / 스킬 일러스트 아바타 프레임 */}
                             <div
-                                className={`relative shrink-0 rounded-xl overflow-hidden border-2 transform rotate-1 bg-slate-950 ${
+                                className={`relative shrink-0 rounded-xl overflow-hidden border-2 transform rotate-1 bg-[#070b16] ${
                                     isFinalCutscene
                                         ? 'w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48 border-amber-300'
                                         : 'w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 border-white/80'

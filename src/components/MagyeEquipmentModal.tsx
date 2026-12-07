@@ -118,8 +118,8 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
-            <div className="bg-slate-950 border-2 border-red-900 w-full max-w-5xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
-                <div className="p-6 border-b border-red-900/50 bg-slate-950 flex justify-between items-center shrink-0">
+            <div className="bg-[#070b16] border-2 border-red-900 w-full max-w-5xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
+                <div className="p-6 border-b border-red-900/50 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <Skull size={28} className="text-red-500 mr-4 animate-pulse" />
                         <div>
@@ -127,15 +127,15 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <p className="text-xs font-bold text-red-400">마계 장비 축복 센터</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
-                    <div className="w-full md:w-80 border-r border-red-900/30 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/50">
+                    <div className="w-full md:w-80 border-r border-red-900/30 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/50">
                         <h3 className="text-xs font-bold text-red-500 uppercase mb-4 flex items-center"><Package size={14} className="mr-2"/> 마계 신화 장비</h3>
                         <div className="space-y-2">
                             {mythicItems.map(entry => (
-                                <button key={entry.idx} onClick={() => setSelectedItemIdx(entry.idx)} className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-red-950/50 border-red-500 shadow-lg' : 'bg-slate-900 border-red-900/20 hover:border-red-900'}`}>
+                                <button key={entry.idx} onClick={() => setSelectedItemIdx(entry.idx)} className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedItemIdx === entry.idx ? 'bg-red-950/50 border-red-500 shadow-lg' : 'bg-[#0c1324] border-red-900/20 hover:border-red-900'}`}>
                                     <div className="flex justify-between items-center w-full">
                                         <span className="font-bold text-sm text-slate-200 truncate">{entry.item.name}</span>
                                         <span className="text-[10px] font-bold text-red-400">+{entry.item.enhancement || 0}</span>
@@ -145,30 +145,30 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         </div>
                     </div>
 
-                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-slate-900 flex flex-col">
+                    <div className="flex-1 p-6 md:p-10 overflow-y-auto custom-scrollbar bg-[#0c1324] flex flex-col">
                         {selectedEntry ? (
                             <div className="max-w-xl mx-auto w-full space-y-8 animate-in slide-in-from-bottom-2">
                                 <div className="text-center">
-                                    <div className="w-24 h-24 rounded-3xl mx-auto mb-4 border-2 border-red-900 flex items-center justify-center bg-slate-950 shadow-2xl overflow-hidden">
+                                    <div className="w-24 h-24 rounded-3xl mx-auto mb-4 border-2 border-red-900 flex items-center justify-center bg-[#070b16] shadow-2xl overflow-hidden">
                                         <img src={selectedEntry.imageUrl || "https://i.ibb.co/6RsrXBZW/image.png"} className="w-full h-full object-cover" />
                                     </div>
                                     <h3 className="text-2xl font-bold text-white mb-1">{selectedEntry.name} <span className="text-red-400">+{selectedEntry.enhancement || 0}</span></h3>
                                 </div>
 
-                                <div className="flex space-x-2 bg-slate-950 p-1 rounded-xl border border-red-900/30">
+                                <div className="flex space-x-2 bg-[#070b16] p-1 rounded-xl border border-red-900/30">
                                     <button onClick={() => setActiveSubTab('enhance')} className={`flex-1 py-3 text-xs font-bold rounded-lg ${activeSubTab === 'enhance' ? 'bg-red-900 text-white' : 'text-slate-500'}`}>마계 강화</button>
                                     <button onClick={() => setActiveSubTab('transcend')} className={`flex-1 py-3 text-xs font-bold rounded-lg ${activeSubTab === 'transcend' ? 'bg-red-900 text-white' : 'text-slate-500'}`}>마계 초월</button>
                                     <button onClick={() => setActiveSubTab('special')} className={`flex-1 py-3 text-xs font-bold rounded-lg ${activeSubTab === 'special' ? 'bg-red-900 text-white' : 'text-slate-500'}`}>마계 옵션</button>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-red-900/30 space-y-6">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-red-900/30 space-y-6">
                                     {activeSubTab === 'special' ? (
                                         <div className="space-y-6">
-                                            <div className="text-center p-8 bg-slate-900 rounded-2xl border border-red-900/30">
+                                            <div className="text-center p-8 bg-[#0c1324] rounded-2xl border border-red-900/30">
                                                 <Sparkles size={48} className="mx-auto mb-4 text-red-500 animate-pulse" />
                                                 <h4 className="text-lg font-bold text-white mb-2">마계 특별 옵션 무작위 부여</h4>
                                                 
-                                                <div className="bg-slate-950 p-4 rounded-xl border border-red-900/30 mb-6 flex justify-center gap-6">
+                                                <div className="bg-[#070b16] p-4 rounded-xl border border-red-900/30 mb-6 flex justify-center gap-6">
                                                     <div className="text-center">
                                                         <span className="text-[10px] text-slate-500 block mb-1">필요 종말의 파편</span>
                                                         <span className="text-sm font-bold text-red-400">{getSpecialOptionCost().primordial}개</span>
@@ -181,7 +181,7 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-left mb-8">
                                                     {Object.values(MagyeOptionType).map((opt) => (
-                                                        <div key={opt} className="p-2 bg-slate-950 rounded border border-red-900/30 flex flex-col gap-1">
+                                                        <div key={opt} className="p-2 bg-[#070b16] rounded border border-red-900/30 flex flex-col gap-1">
                                                             <div className="flex items-center gap-2">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
                                                                 <span className="text-[10px] text-slate-300 font-bold">{opt}</span>
@@ -200,14 +200,14 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="bg-slate-900 p-4 rounded-2xl border border-red-900/30 text-center mb-4">
+                                            <div className="bg-[#0c1324] p-4 rounded-2xl border border-red-900/30 text-center mb-4">
                                                 <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Success Probability</span>
                                                 <div className="text-3xl font-mono font-bold text-red-400">
                                                     {activeSubTab === 'enhance' ? getEnhanceRate(selectedEntry) : getTranscendRate(selectedEntry)}%
                                                 </div>
                                             </div>
                                             
-                                            <div className="bg-slate-950 p-4 rounded-xl border border-red-900/30 mb-6 flex justify-center gap-6">
+                                            <div className="bg-[#070b16] p-4 rounded-xl border border-red-900/30 mb-6 flex justify-center gap-6">
                                                 <div className="text-center">
                                                     <span className="text-[10px] text-slate-500 block mb-1">필요 종말의 파편</span>
                                                     <span className="text-sm font-bold text-red-400">

@@ -1177,7 +1177,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
     return (
         <div
             ref={containerRef}
-            className="relative w-full h-full min-h-[240px] sm:min-h-[460px] bg-slate-950 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-800 shadow-2xl select-none"
+            className="relative w-full h-full min-h-[240px] sm:min-h-[460px] bg-[#070b16] rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] select-none"
         >
             <canvas
                 ref={canvasRef}
@@ -1191,10 +1191,10 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
             {/* 좌측 상단: 캐릭터 HUD + 줌 & 전체보기 컨트롤 */}
             <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
-                <div className="pointer-events-auto w-fit flex items-center gap-0.5 sm:gap-1 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-lg sm:rounded-xl p-0.5 sm:p-1 shadow-lg">
+                <div className="pointer-events-auto w-fit flex items-center gap-0.5 sm:gap-1 bg-[#070b16]/85 backdrop-blur-md border border-amber-200/15 rounded-lg sm:rounded-xl p-0.5 sm:p-1 shadow-lg">
                 <button
                     onClick={() => setZoom(z => Math.max(0.55, Number((z - 0.15).toFixed(2))))}
-                    className="p-1 sm:p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-colors"
+                    className="p-1 sm:p-1.5 hover:bg-[#16203a] rounded-lg text-slate-300 hover:text-white transition-colors"
                     title="축소"
                 >
                     <ZoomOut size={14} />
@@ -1204,14 +1204,14 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
                 </span>
                 <button
                     onClick={() => setZoom(z => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
-                    className="p-1 sm:p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-colors"
+                    className="p-1 sm:p-1.5 hover:bg-[#16203a] rounded-lg text-slate-300 hover:text-white transition-colors"
                     title="확대"
                 >
                     <ZoomIn size={14} />
                 </button>
                 <button
                     onClick={handleFitMap}
-                    className="px-1.5 sm:px-2 py-0.5 sm:py-1 hover:bg-slate-800 rounded-lg text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center gap-1 transition-colors border-l border-slate-800 ml-0.5"
+                    className="px-1.5 sm:px-2 py-0.5 sm:py-1 hover:bg-[#16203a] rounded-lg text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center gap-1 transition-colors border-l border-white/10 ml-0.5"
                     title="전체 지도 맞추기"
                 >
                     <Maximize2 size={12} /> 전체
@@ -1220,21 +1220,21 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
             </div>
 
             {/* 우측 상단: 실시간 미니맵 */}
-            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1.5 sm:p-2 shadow-xl hidden sm:block">
+            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-[#070b16]/85 backdrop-blur-md border border-amber-200/15 rounded-xl p-1.5 sm:p-2 shadow-xl hidden sm:block">
                 <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1 px-0.5">
                     <span className="flex items-center gap-1"><Compass size={11} className="text-amber-400" /> 미니맵</span>
                     <span className="font-mono text-amber-300">({gridState.playerPos.x},{gridState.playerPos.y})</span>
                 </div>
                 <div
-                    className="grid gap-[1px] bg-slate-900 p-1 rounded-lg border border-slate-800"
+                    className="grid gap-[1px] bg-[#0c1324] p-1 rounded-lg border border-white/10"
                     style={{ gridTemplateColumns: `repeat(${gridState.width}, 6px)` }}
                 >
                     {gridState.tiles.map((row, y) =>
                         row.map((t, x) => {
                             const isP = gridState.playerPos.x === x && gridState.playerPos.y === y;
-                            let bg = 'bg-slate-950';
+                            let bg = 'bg-[#070b16]';
                             if (t.isRevealed) {
-                                if (t.type === 'wall') bg = 'bg-slate-800';
+                                if (t.type === 'wall') bg = 'bg-[#16203a]';
                                 else if (isP) bg = 'bg-amber-400 animate-pulse';
                                 else if (t.content === 'boss' && !t.isCleared) bg = 'bg-rose-500';
                                 else if (t.content === 'miniboss' && !t.isCleared) bg = 'bg-pink-400';
@@ -1256,7 +1256,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
             </div>
 
             {/* 하단 안내 오버레이 */}
-            <div className="absolute bottom-1.5 sm:bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-950/80 backdrop-blur-md border border-slate-700/70 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-slate-300 font-medium whitespace-nowrap pointer-events-none shadow-lg max-w-[94%] truncate">
+            <div className="absolute bottom-1.5 sm:bottom-2.5 left-1/2 -translate-x-1/2 bg-[#070b16]/80 backdrop-blur-md border border-amber-200/15 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-slate-300 font-medium whitespace-nowrap pointer-events-none shadow-lg max-w-[94%] truncate">
                 🖱️ 바닥 탭 자동 이동 · ⌨️ 방향키 탐험 · 🔍 확대/축소
             </div>
         </div>

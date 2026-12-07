@@ -28,7 +28,7 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
         case 'use': return { color: 'text-green-400', border: 'border-green-600', bg: 'bg-green-950/50', accent: 'accent-green-500', icon: Zap };
         case 'deposit': return { color: 'text-amber-400', border: 'border-amber-600', bg: 'bg-amber-950/50', accent: 'accent-amber-500', icon: ArrowRight };
         case 'withdraw': return { color: 'text-blue-400', border: 'border-blue-600', bg: 'bg-blue-950/50', accent: 'accent-blue-500', icon: ArrowLeft };
-        default: return { color: 'text-amber-400', border: 'border-slate-600', bg: 'bg-slate-800', accent: 'accent-amber-500', icon: Package };
+        default: return { color: 'text-amber-400', border: 'border-amber-200/25', bg: 'bg-[#16203a]', accent: 'accent-amber-500', icon: Package };
     }
   };
 
@@ -43,7 +43,7 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
-      <div className={`bg-slate-900 border w-full max-w-sm rounded-xl shadow-2xl overflow-hidden ${theme.border}`}>
+      <div className={`bg-[#0c1324] border w-full max-w-sm rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden ${theme.border}`}>
         <div className={`p-4 border-b flex justify-between items-center ${theme.bg}`}>
           <h3 className={`font-bold flex items-center ${theme.color}`}>
             <Icon size={18} className="mr-2"/> {title}
@@ -80,7 +80,7 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
             <div className="flex items-center justify-center gap-4">
                 <button 
                     onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
-                    className="p-2 bg-slate-800 border border-slate-700 rounded-full text-slate-400 hover:text-white transition-colors"
+                    className="p-2 bg-[#16203a] border border-amber-200/15 rounded-full text-slate-400 hover:text-white transition-colors"
                 >
                     <Minus size={20} />
                 </button>
@@ -91,12 +91,12 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
                     max={maxQuantity} 
                     value={quantity} 
                     onChange={handleManualInput}
-                    className="w-24 bg-slate-950 border border-slate-700 rounded-lg py-3 text-center font-bold text-xl text-white outline-none focus:border-amber-500 transition-all shadow-inner"
+                    className="w-24 bg-[#070b16] border border-amber-200/15 rounded-lg py-3 text-center font-bold text-xl text-white outline-none focus:border-amber-500 transition-all shadow-inner"
                 />
 
                 <button 
                     onClick={() => setQuantity(prev => Math.min(maxQuantity, prev + 1))}
-                    className="p-2 bg-slate-800 border border-slate-700 rounded-full text-slate-400 hover:text-white transition-colors"
+                    className="p-2 bg-[#16203a] border border-amber-200/15 rounded-full text-slate-400 hover:text-white transition-colors"
                 >
                     <Plus size={20} />
                 </button>
@@ -104,7 +104,7 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
           </div>
 
           {actionType === 'sell' && (
-              <div className="bg-slate-950 p-3 rounded border border-slate-800 flex justify-between items-center">
+              <div className="bg-[#070b16] p-3 rounded border border-white/10 flex justify-between items-center">
                 <span className="text-sm text-slate-400">총 판매 금액</span>
                 <span className="text-lg font-bold text-amber-400 font-mono flex items-center">
                   {(quantity * pricePerUnit).toLocaleString()} <DollarSign size={14} className="ml-1" />
@@ -113,8 +113,8 @@ const QuantityModal: React.FC<Props> = ({ isOpen, title, itemName, maxQuantity, 
           )}
         </div>
 
-        <div className={`p-4 border-t flex gap-3 bg-slate-950/20`}>
-          <button onClick={onClose} className="flex-1 py-3 bg-slate-800 text-slate-300 rounded-lg font-bold transition-colors">취소</button>
+        <div className={`p-4 border-t flex gap-3 bg-[#070b16]/20`}>
+          <button onClick={onClose} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-lg font-bold transition-colors">취소</button>
           <button 
             onClick={() => onConfirm(quantity)} 
             className={`flex-1 py-3 rounded-lg font-bold shadow-lg transition-all text-white ${

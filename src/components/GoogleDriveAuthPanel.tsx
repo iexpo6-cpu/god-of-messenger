@@ -79,9 +79,9 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
   };
 
   return (
-    <div className="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3 sm:p-4 w-full flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner">
+    <div className="bg-[#070b16]/70 border border-white/10 rounded-2xl p-3 sm:p-4 w-full flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner">
       <div className="flex items-center gap-3 w-full sm:w-auto">
-        <div className={`p-2.5 rounded-xl flex items-center justify-center shrink-0 ${accessToken ? 'bg-indigo-950 text-indigo-400 border border-indigo-800/40' : 'bg-slate-800 text-slate-400'}`}>
+        <div className={`p-2.5 rounded-xl flex items-center justify-center shrink-0 ${accessToken ? 'bg-indigo-950 text-indigo-400 border border-indigo-800/40' : 'bg-[#16203a] text-slate-400'}`}>
           <Chrome size={18} className={accessToken ? "animate-pulse text-indigo-400" : ""} />
         </div>
         <div className="min-w-0 text-left flex-1">
@@ -92,7 +92,7 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
                 <Check size={8} /> 연동됨
               </span>
             ) : (
-              <span className="bg-slate-800 text-slate-400 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-[#16203a] text-slate-400 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 오프라인
               </span>
             )}
@@ -117,7 +117,7 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 hover:text-white text-slate-300 border border-slate-700/60 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-[11px] font-bold bg-[#16203a] hover:bg-slate-700 hover:text-white text-slate-300 border border-amber-200/15 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <LogOut size={12} />
             <span>연결 해제</span>

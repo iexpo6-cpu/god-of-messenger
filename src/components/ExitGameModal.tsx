@@ -101,14 +101,14 @@ const ExitGameModal: React.FC<Props> = ({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100 relative"
+        className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col text-slate-100 relative"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 닫기 버튼 */}
         <button
           onClick={onClose}
           disabled={isProcessing}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-slate-800 transition-colors disabled:opacity-50 z-10"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-[#16203a] transition-colors disabled:opacity-50 z-10"
           title="취소하고 게임으로 돌아가기"
         >
           <X size={20} />
@@ -132,7 +132,7 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setStep('save_confirm')}
-                className="w-full p-4 bg-gradient-to-r from-emerald-950/40 to-slate-800/80 hover:from-emerald-900/50 hover:to-slate-800 border border-emerald-600/40 hover:border-emerald-500 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
+                className="w-full p-4 bg-gradient-to-r from-emerald-950/40 to-[#16203a]/80 hover:from-emerald-900/50 hover:to-[#16203a] border border-emerald-600/40 hover:border-emerald-500 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-emerald-900/50 border border-emerald-600/60 flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform shrink-0">
@@ -154,7 +154,7 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setStep('no_save_confirm')}
-                className="w-full p-4 bg-gradient-to-r from-rose-950/30 to-slate-800/60 hover:from-rose-950/50 hover:to-slate-800 border border-rose-800/40 hover:border-rose-600 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
+                className="w-full p-4 bg-gradient-to-r from-rose-950/30 to-[#16203a]/60 hover:from-rose-950/50 hover:to-[#16203a] border border-rose-800/40 hover:border-rose-600 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-rose-950/60 border border-rose-800/60 flex items-center justify-center text-rose-400 group-hover:scale-105 transition-transform shrink-0">
@@ -175,7 +175,7 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-2xl text-xs sm:text-sm font-semibold text-slate-300 transition-colors mt-2"
+                className="w-full py-3 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 hover:border-amber-200/25 rounded-2xl text-xs sm:text-sm font-semibold text-slate-300 transition-colors mt-2"
               >
                 계속 플레이 (취소)
               </button>
@@ -190,7 +190,7 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="p-1.5 -ml-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50"
+                className="p-1.5 -ml-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors disabled:opacity-50"
               >
                 <ArrowLeft size={18} />
               </button>
@@ -221,12 +221,12 @@ const ExitGameModal: React.FC<Props> = ({
                       className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between text-xs ${
                         isSelected
                           ? 'bg-emerald-950/40 border-emerald-500 shadow-md shadow-emerald-950/20'
-                          : 'bg-slate-950/50 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40'
+                          : 'bg-[#070b16]/50 border-white/10 hover:border-amber-200/15 hover:bg-[#16203a]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold font-mono text-xs ${
-                          isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                          isSelected ? 'bg-emerald-600 text-white' : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
                         }`}>
                           {slot.slotNum}
                         </div>
@@ -256,7 +256,7 @@ const ExitGameModal: React.FC<Props> = ({
                             <CheckCircle size={14} className="stroke-[3]" />
                           </div>
                         ) : (
-                          <div className="w-5 h-5 rounded-full border border-slate-700" />
+                          <div className="w-5 h-5 rounded-full border border-amber-200/15" />
                         )}
                       </div>
                     </div>
@@ -280,7 +280,7 @@ const ExitGameModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
+                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
               >
                 이전으로
               </button>
@@ -332,7 +332,7 @@ const ExitGameModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
+                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
               >
                 돌아가기
               </button>

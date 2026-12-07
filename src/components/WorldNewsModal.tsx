@@ -40,10 +40,10 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
     >
       <div 
         id="world-news-modal-container"
-        className="w-full max-w-lg sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] flex flex-col rounded-2xl sm:rounded-3xl border border-amber-500/50 bg-slate-950/95 text-slate-100 shadow-2xl shadow-amber-950/50 overflow-hidden transition-all"
+        className="w-full max-w-lg sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] flex flex-col rounded-2xl sm:rounded-3xl border border-amber-500/50 bg-[#070b16]/95 text-slate-100 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-amber-950/50 overflow-hidden transition-all"
       >
         {/* 상단 럭셔리 헤더 */}
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-gradient-to-r from-amber-950/80 via-slate-900 to-slate-950 border-b border-amber-500/30 flex items-center justify-between shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-gradient-to-r from-amber-950/80 via-[#0c1324] to-[#070b16] border-b border-amber-500/30 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 shadow-inner">
               <ScrollText size={20} className="animate-pulse" />
@@ -61,7 +61,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors shrink-0 active:scale-95"
+            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors shrink-0 active:scale-95"
             aria-label="닫기"
           >
             <X size={20} />
@@ -69,13 +69,13 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
         </div>
 
         {/* 모바일 최적화 카테고리 필터 탭 */}
-        <div className="px-3 py-2 bg-slate-900/90 border-b border-slate-800/80 flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
+        <div className="px-3 py-2 bg-[#0c1324]/90 border-b border-white/10 flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[36px] flex items-center gap-1 ${
               activeTab === 'all'
                 ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
             }`}
           >
             <Compass size={14} />
@@ -88,7 +88,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[36px] flex items-center gap-1 ${
                 activeTab === 'war'
                   ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
               }`}
             >
               <ShieldAlert size={14} />
@@ -102,7 +102,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[36px] flex items-center gap-1 ${
                 activeTab === 'economy'
                   ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
               }`}
             >
               <Coins size={14} />
@@ -116,7 +116,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[36px] flex items-center gap-1 ${
                 activeTab === 'diplomacy'
                   ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
               }`}
             >
               <Globe size={14} />
@@ -130,7 +130,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[36px] flex items-center gap-1 ${
                 activeTab === 'dungeon'
                   ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  : 'bg-[#16203a]/80 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
               }`}
             >
               <Swords size={14} />
@@ -153,10 +153,10 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
                 : isEconomy
                 ? 'bg-amber-950/30 border-amber-500/40 hover:border-amber-500/70 shadow-sm shadow-amber-950/20'
                 : isBlackMarket
-                ? 'bg-gradient-to-r from-purple-950/40 via-violet-950/30 to-slate-900/80 border-violet-500/50 hover:border-violet-400'
+                ? 'bg-gradient-to-r from-purple-950/40 via-violet-950/30 to-[#0c1324]/80 border-violet-500/50 hover:border-violet-400'
                 : isDungeon
                 ? 'bg-purple-950/30 border-purple-500/40 hover:border-purple-500/60'
-                : 'bg-slate-900/80 border-slate-800 hover:border-slate-700';
+                : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/15';
 
               const badgeConfig = isWar
                 ? { icon: <ShieldAlert size={11} />, text: '전쟁 속보', style: 'bg-rose-500/20 border-rose-500/40 text-rose-300' }
@@ -203,7 +203,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
         </div>
 
         {/* 모바일 최적화 하단 액션 버튼 바 */}
-        <div className="p-3 sm:p-4 bg-slate-900/90 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-2 shrink-0">
+        <div className="p-3 sm:p-4 bg-[#0c1324]/90 border-t border-white/10 flex flex-col sm:flex-row items-center gap-2 shrink-0">
           <div className="w-full flex items-center gap-2">
             {hasDungeonNews && onOpenDungeon && (
               <button
@@ -234,7 +234,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors min-h-[44px] shrink-0"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors min-h-[44px] shrink-0"
           >
             확인 및 닫기
           </button>

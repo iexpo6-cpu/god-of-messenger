@@ -3010,7 +3010,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         (base?.resources?.manaCrystal || 0) >= expansionOpt.manaCrystalCost;
 
     return (
-        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-slate-950 overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
             {isInteriorFading && (
                 <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center pointer-events-none">
                     <span className="text-amber-200 font-black text-sm tracking-widest animate-pulse">
@@ -3037,7 +3037,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             <div className="absolute top-2 left-2 right-2 z-20 pointer-events-none">
                 <div className="flex flex-col items-start gap-1 md:gap-1.5 mt-[44px] max-w-full md:max-w-[calc(100%-280px)]">
                     {/* Base Info Badge */}
-                    <div className="pointer-events-auto flex items-center gap-2 bg-slate-950/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     <Home size={16} className="text-amber-400 shrink-0" />
                     <div className="leading-tight">
                         <div className="text-xs md:text-sm font-black text-amber-200 flex items-center gap-1.5">
@@ -3085,7 +3085,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 className={`px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black flex items-center gap-1 border shadow-lg transition-all ${
                                     active
                                         ? btn.activeCls
-                                        : 'bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800'
+                                        : 'bg-[#0c1324]/90 border-amber-200/15 text-slate-200 hover:bg-[#16203a]'
                                 }`}
                             >
                                 <Icon size={13} />
@@ -3097,7 +3097,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowWarpList(v => !v)}
-                        className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-amber-200 flex items-center gap-1 shadow-lg"
+                        className="px-2 py-1 md:px-2.5 md:py-1.5 rounded-xl text-[11px] md:text-xs font-black bg-[#0c1324]/90 hover:bg-[#16203a] border border-amber-200/25 text-amber-200 flex items-center gap-1 shadow-lg"
                     >
                         <MapPin size={13} /> 빠른이동
                     </button>
@@ -3130,8 +3130,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             </div>
 
             {showBaseEventDrawer && baseEvents.length > 0 && (
-                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <span className="text-xs font-black text-amber-300">🔔 최근 기지 이벤트 ({baseEvents.length})</span>
                         <div className="flex items-center gap-1.5">
                             <button
@@ -3144,7 +3144,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setShowBaseEventDrawer(false)}
-                                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300"
+                                className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[10px] font-bold text-slate-300"
                             >
                                 닫기
                             </button>
@@ -3152,10 +3152,10 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     </div>
                     <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
                         {baseEvents.map(ev => (
-                            <div key={ev.id} className="p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-0.5">
+                            <div key={ev.id} className="p-2 rounded-xl bg-[#0c1324]/80 border border-white/10 text-[11px] space-y-0.5">
                                 <div className="flex items-center gap-1.5 font-bold text-white">
                                     <span>{ev.emoji}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] text-amber-300">{ev.badge}</span>
+                                    <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-[9px] text-amber-300">{ev.badge}</span>
                                     <span className="truncate">{ev.title}</span>
                                 </div>
                                 <p className="text-[10px] text-slate-300 leading-snug">{ev.description}</p>
@@ -3167,8 +3167,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Facility Quick-Warp Dropdown */}
             {showWarpList && (
-                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-60 max-h-72 overflow-y-auto bg-slate-950/95 border border-amber-500/50 rounded-xl p-2 shadow-2xl custom-scrollbar">
-                    <div className="flex items-center justify-between px-2 py-1 border-b border-slate-800 mb-1">
+                <div className="absolute top-[116px] md:top-[146px] left-2 z-30 w-60 max-h-72 overflow-y-auto bg-[#070b16]/95 border border-amber-500/50 rounded-xl p-2 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] custom-scrollbar">
+                    <div className="flex items-center justify-between px-2 py-1 border-b border-white/10 mb-1">
                         <span className="text-[11px] font-black text-amber-300">📍 시설 빠른 이동</span>
                         <button type="button" onClick={() => setShowWarpList(false)} className="text-slate-400 hover:text-white">
                             <X size={14} />
@@ -3183,7 +3183,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     warpPlayerToTile(f.doorX, f.doorY);
                                     setShowWarpList(false);
                                 }}
-                                className="w-full px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-left text-xs text-slate-200 flex items-center justify-between"
+                                className="w-full px-2 py-1.5 rounded-lg bg-[#0c1324] hover:bg-[#16203a] text-left text-xs text-slate-200 flex items-center justify-between"
                             >
                                 <span className="truncate">
                                     {f.iconText} {f.label}
@@ -3202,12 +3202,12 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 <button
                     type="button"
                     onClick={() => setShowMinimap(v => !v)}
-                    className="px-2 py-0.5 rounded bg-slate-950/90 border border-slate-700 text-[10px] font-bold text-slate-300 hover:text-white"
+                    className="px-2 py-0.5 rounded bg-[#070b16]/90 border border-amber-200/15 text-[10px] font-bold text-slate-300 hover:text-white"
                 >
                     {showMinimap ? '미니맵 접기' : '🗺️ 미니맵'}
                 </button>
                 {showMinimap && (
-                    <div className="bg-slate-950/90 p-1 rounded-xl border border-amber-500/40 shadow-2xl">
+                    <div className="bg-[#070b16]/90 p-1 rounded-xl border border-amber-500/40 shadow-2xl">
                         <canvas
                             ref={minimapRef}
                             width={132}
@@ -3222,7 +3222,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* BUILD & MOVE MODE BOTTOM BAR */}
             {mode === 'build' && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[95%] max-w-2xl bg-slate-950/95 border border-emerald-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[95%] max-w-2xl bg-[#070b16]/95 border border-emerald-500/50 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="text-xs text-emerald-200 font-bold flex items-center gap-1.5">
                             <Move size={14} className="text-emerald-400" />
@@ -3268,7 +3268,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 type="button"
                                 disabled={!canAffordExpand}
                                 onClick={handleExpandMapSize}
-                                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black flex items-center gap-1.5"
+                                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black flex items-center gap-1.5"
                             >
                                 <Expand size={14} /> 부지 확장 착공 ({mapData.cols}×{mapData.rows} → {expansionOpt.nextSize}×{expansionOpt.nextSize})
                                 <span className="text-[10px] opacity-90">
@@ -3276,7 +3276,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 </span>
                             </button>
                         ) : (
-                            <span className="text-[11px] text-slate-400 px-2 py-1 rounded bg-slate-900 border border-slate-800">
+                            <span className="text-[11px] text-slate-400 px-2 py-1 rounded bg-[#0c1324] border border-white/10">
                                 {expansionOpt.needsHigherBaseLevel
                                     ? `Lv.${baseLevel} 최대 크기(${maxSizeForLevel}×${maxSizeForLevel}) 도달 — 기지 증축 시 추가 확장 가능 (Lv.5 최대 200×200)`
                                     : '최대 크기(200×200) 달성 완료!'}
@@ -3288,7 +3288,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* TILE PAINTING MODE BOTTOM PALETTE */}
             {mode === 'paint' && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[96%] max-w-3xl bg-slate-950/95 border border-indigo-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[96%] max-w-3xl bg-[#070b16]/95 border border-indigo-500/50 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="text-xs font-black text-indigo-200 flex items-center gap-1.5">
                             <Paintbrush size={14} className="text-indigo-400" />
@@ -3303,7 +3303,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     className={`px-2 py-0.5 rounded text-[11px] font-black border ${
                                         brushSize === sz
                                             ? 'bg-indigo-600 border-indigo-400 text-white'
-                                            : 'bg-slate-900 border-slate-700 text-slate-300'
+                                            : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                                     }`}
                                 >
                                     {sz}×{sz}
@@ -3322,7 +3322,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     className={`px-2.5 py-1.5 rounded-xl border shrink-0 text-left transition-all ${
                                         active
                                             ? 'bg-indigo-950 border-indigo-400 ring-1 ring-indigo-400/60'
-                                            : 'bg-slate-900 border-slate-800 hover:border-slate-600'
+                                            : 'bg-[#0c1324] border-white/10 hover:border-amber-200/25'
                                     }`}
                                 >
                                     <div className="flex items-center gap-1.5">
@@ -3346,7 +3346,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* DECORATION MODE BOTTOM PALETTE */}
             {mode === 'decorate' && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[96%] max-w-3xl bg-slate-950/95 border border-teal-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-25 w-[96%] max-w-3xl bg-[#070b16]/95 border border-teal-500/50 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
                             {(['자연·정원', '마을·가구', '신비·성채'] as const).map(cat => (
@@ -3360,7 +3360,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
                                         decoCategory === cat && !decoEraseMode
                                             ? 'bg-teal-600 text-white'
-                                            : 'bg-slate-900 text-slate-400 border border-slate-800'
+                                            : 'bg-[#0c1324] text-slate-400 border border-white/10'
                                     }`}
                                 >
                                     {cat}
@@ -3373,7 +3373,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 border ${
                                 decoEraseMode
                                     ? 'bg-rose-600 border-rose-400 text-white'
-                                    : 'bg-slate-900 border-slate-700 text-rose-300'
+                                    : 'bg-[#0c1324] border-amber-200/15 text-rose-300'
                             }`}
                         >
                             <Trash2 size={12} /> {decoEraseMode ? '철거 모드 ON' : '소품 철거 (50% 환급)'}
@@ -3393,7 +3393,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                     className={`px-2.5 py-1.5 rounded-xl border shrink-0 flex items-center gap-2 transition-all ${
                                         active
                                             ? 'bg-teal-950 border-teal-400 ring-1 ring-teal-400/60'
-                                            : 'bg-slate-900 border-slate-800 hover:border-slate-600'
+                                            : 'bg-[#0c1324] border-white/10 hover:border-amber-200/25'
                                     }`}
                                 >
                                     <img
@@ -3420,7 +3420,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-slate-950/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl hover:bg-amber-950/80 transition-all"
+                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl hover:bg-amber-950/80 transition-all"
                     >
                         [Space / 터치] {nearbyLabel}
                     </button>
@@ -3442,7 +3442,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={endBaseScene}
-                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-600 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
+                        className="absolute -top-7 right-0 px-2 py-0.5 rounded-lg bg-[#0c1324]/90 border border-amber-200/25 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer"
                         title="연출 건너뛰기"
                     >
                         건너뛰기 ⏭
@@ -3451,7 +3451,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         type="button"
                         data-base-scene-box
                         onClick={() => advanceBaseScene()}
-                        className="w-full text-left bg-slate-950/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-2xl cursor-pointer"
+                        className="w-full text-left bg-[#070b16]/95 border-2 border-amber-500/70 rounded-2xl px-4 py-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] cursor-pointer"
                     >
                         {baseSceneLine ? (
                             <>
@@ -3491,7 +3491,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Farm Monster Quick Card */}
             {selectedMonster && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-950/95 border border-emerald-500/60 rounded-2xl p-4 shadow-2xl">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-emerald-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
                             {selectedMonster.visualUrl && (
@@ -3536,7 +3536,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedMonster(null)}
-                            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                            className="px-4 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                         >
                             닫기
                         </button>
@@ -3546,7 +3546,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Facility Quick Action Card (Explore Mode: Enter / Move / Level-Up with +1x1 space check!) */}
             {selectedFacility && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-slate-950/95 border border-amber-500/60 rounded-2xl p-4 shadow-2xl space-y-3">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-[#070b16]/95 border border-amber-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                     {(() => {
                         const liveFac =
                             mapData.facilities.find(f => f.id === selectedFacility.id) || selectedFacility;
@@ -3722,7 +3722,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                             <img
                                                 src={liveFac.spriteUrl}
                                                 alt={liveFac.label}
-                                                className="w-14 h-14 rounded-xl object-contain bg-slate-900/90 p-1 border border-amber-500/40"
+                                                className="w-14 h-14 rounded-xl object-contain bg-[#0c1324]/90 p-1 border border-amber-500/40"
                                             />
                                         )}
                                         <div>
@@ -3732,7 +3732,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                                 <span className="text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40">
                                                     Lv.{curLv}
                                                 </span>
-                                                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-emerald-300 border border-emerald-600/40">
+                                                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0c1324] text-emerald-300 border border-emerald-600/40">
                                                     현재 {liveFac.tileW}×{liveFac.tileH} 타일
                                                 </span>
                                             </div>
@@ -3769,7 +3769,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 </div>
 
                                 {!liveFac.isHq && !isMaxLv && !liveFac.underConstruction && upgCfg && (
-                                    <div className="text-[10px] bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 flex flex-wrap items-center gap-2.5 text-slate-300">
+                                    <div className="text-[10px] bg-[#0c1324]/90 border border-white/10 rounded-lg px-3 py-1.5 flex flex-wrap items-center gap-2.5 text-slate-300">
                                         <span className="font-bold text-amber-300">증축 비용:</span>
                                         {gCost > 0 && <span>{gCost.toLocaleString()} G</span>}
                                         {wCost > 0 && <span>목재 {wCost}</span>}
@@ -3780,7 +3780,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 )}
 
                                 {!liveFac.isHq && !liveFac.underConstruction && (
-                                    <div className="text-[11px] bg-slate-900/90 border border-indigo-500/30 rounded-lg px-3 py-2 space-y-2">
+                                    <div className="text-[11px] bg-[#0c1324]/90 border border-indigo-500/30 rounded-lg px-3 py-2 space-y-2">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-slate-300">
                                                 <strong className="text-indigo-300">담당자:</strong>{' '}
@@ -3797,7 +3797,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                             </button>
                                         </div>
                                         {showFacilityAssignDrawer && (
-                                            <div className="max-h-36 overflow-y-auto custom-scrollbar space-y-1 pt-1 border-t border-slate-800">
+                                            <div className="max-h-36 overflow-y-auto custom-scrollbar space-y-1 pt-1 border-t border-white/10">
                                                 {(character.inactiveCompanions || [])
                                                     .filter(c => {
                                                         if (!c || c.isDead || c.isMonster || (c as any).isCustomMonster || c.race === '몬스터') {
@@ -3846,10 +3846,10 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                                                 onClick={() => handleToggleFacilityAssign(c.id)}
                                                                 className={`w-full px-2.5 py-1.5 rounded text-left text-[11px] font-bold flex items-center justify-between border ${
                                                                     isLocked
-                                                                        ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed grayscale'
+                                                                        ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed grayscale'
                                                                         : isAssignedHere
                                                                             ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200'
-                                                                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50'
+                                                                            : 'bg-[#070b16] border-white/10 text-slate-300 hover:border-indigo-500/50'
                                                                 }`}
                                                             >
                                                                 <span>
@@ -3912,7 +3912,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                             className={`flex-1 min-w-[130px] py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 ${
                                                 spaceVal.ok
                                                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                                                    : 'bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40'
+                                                    : 'bg-[#16203a] hover:bg-slate-700 text-rose-300 border border-rose-500/40'
                                             }`}
                                         >
                                             <Hammer size={14} /> Lv.{nextLv} 증축 ({nextFoot.w}×{nextFoot.h})
@@ -3928,8 +3928,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             {/* New Facility Picker Modal */}
             {showNewFacilityPicker && (
                 <div className="absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-slate-950 border border-emerald-500/50 rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
-                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                    <div className="bg-[#070b16] border border-emerald-500/50 rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                        <div className="px-4 py-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                             <div className="text-sm font-black text-emerald-300 flex items-center gap-2">
                                 <Hammer size={16} /> 건설할 시설 선택 (선택 후 맵 원하는 곳에 배치)
                             </div>
@@ -3965,7 +3965,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                 return (
                                     <div
                                         key={fac.id}
-                                        className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3"
+                                        className="p-3 rounded-xl bg-[#0c1324]/90 border border-white/10 flex items-center justify-between gap-3"
                                     >
                                         <div className="min-w-0">
                                             <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
@@ -4029,7 +4029,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                                 setPlacingNewFacilityId(fac.id);
                                                 setShowNewFacilityPicker(false);
                                             }}
-                                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black shrink-0"
+                                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black shrink-0"
                                         >
                                             {isUniqueBuilt ? '보유중' : !meetsBaseLv ? `Lv.${minBaseLv} 필요` : '위치 선택'}
                                         </button>

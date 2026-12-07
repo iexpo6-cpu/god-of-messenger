@@ -282,7 +282,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                 }
             }} />}
 
-            <div className="bg-slate-900 border-2 border-red-900 w-full max-w-2xl h-[80vh] rounded-3xl shadow-[0_0_100px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-red-900 w-full max-w-2xl h-[80vh] rounded-3xl shadow-[0_0_100px_rgba(220,38,38,0.2)] flex flex-col overflow-hidden relative">
                 
                 {/* Header */}
                 <div className="p-6 border-b border-red-900/50 bg-red-950/20 flex justify-between items-center shrink-0">
@@ -301,12 +301,12 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                             <div className="text-center space-y-2">
                                 <div className="flex justify-center items-center gap-3 mb-2">
                                     {/* [FIX] Property 'gender' access corrected via interface update */}
-                                    <span className="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">{criminal.gender}</span>
+                                    <span className="text-xs bg-[#16203a] text-slate-400 px-2 py-0.5 rounded border border-amber-200/15">{criminal.gender}</span>
                                     <span className="text-xs bg-red-950 text-red-400 px-2 py-0.5 rounded border border-red-900">악명: {criminal.infamy}</span>
                                 </div>
                                 <h3 className="text-3xl font-black text-white">{criminal.name}</h3>
                                 <p className="text-red-500 font-bold">"{criminal.title}"</p>
-                                <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 mt-4 max-w-sm mx-auto">
+                                <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 mt-4 max-w-sm mx-auto">
                                     <p className="text-sm text-slate-400 italic">"{criminal.description}"</p>
                                 </div>
                             </div>
@@ -314,9 +314,9 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-lg">
                                 <button 
                                     onClick={() => setPhase('chat')}
-                                    className="p-8 bg-slate-800 hover:bg-indigo-900/40 border-2 border-slate-700 hover:border-indigo-500 rounded-3xl flex flex-col items-center gap-4 transition-all group"
+                                    className="p-8 bg-[#16203a] hover:bg-indigo-900/40 border-2 border-amber-200/15 hover:border-indigo-500 rounded-3xl flex flex-col items-center gap-4 transition-all group"
                                 >
-                                    <div className="p-4 bg-slate-950 rounded-full group-hover:scale-110 transition-transform"><MessageCircle size={40} className="text-indigo-400"/></div>
+                                    <div className="p-4 bg-[#070b16] rounded-full group-hover:scale-110 transition-transform"><MessageCircle size={40} className="text-indigo-400"/></div>
                                     <div className="text-center">
                                         <h4 className="text-xl font-bold text-white">생포 및 취조</h4>
                                         <p className="text-xs text-slate-500 mt-1">대화를 통해 정보를 캐거나 영입을 시도합니다.</p>
@@ -325,9 +325,9 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
 
                                 <button 
                                     onClick={handleExecute}
-                                    className="p-8 bg-slate-800 hover:bg-red-900/40 border-2 border-slate-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-4 transition-all group"
+                                    className="p-8 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-4 transition-all group"
                                 >
-                                    <div className="p-4 bg-slate-950 rounded-full group-hover:scale-110 transition-transform"><Flame size={40} className="text-red-500"/></div>
+                                    <div className="p-4 bg-[#070b16] rounded-full group-hover:scale-110 transition-transform"><Flame size={40} className="text-red-500"/></div>
                                     <div className="text-center">
                                         <h4 className="text-xl font-bold text-white">즉결 처단</h4>
                                         <p className="text-xs text-slate-500 mt-1">죄인을 처형하고 현상금을 수령합니다. (악명 상승)</p>
@@ -339,13 +339,13 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
 
                     {phase === 'chat' && (
                         <div className="flex-1 flex flex-col overflow-hidden animate-in slide-in-from-right-4">
-                            <div className="p-4 bg-slate-950/50 border-b border-slate-800 flex justify-between items-center shrink-0">
+                            <div className="p-4 bg-[#070b16]/50 border-b border-white/10 flex justify-between items-center shrink-0">
                                 <div className="flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full bg-red-950 flex items-center justify-center border border-red-900">
                                         <Skull size={14} className="text-red-500"/>
                                     </div>
                                     <span className="text-sm font-bold text-slate-200">{criminal.name} 취조 중</span>
-                                    <div className="ml-4 h-1.5 w-24 bg-slate-800 rounded-full overflow-hidden">
+                                    <div className="ml-4 h-1.5 w-24 bg-[#16203a] rounded-full overflow-hidden">
                                         <div className="h-full bg-pink-500 transition-all duration-500" style={{ width: `${(affection/80)*100}%` }}></div>
                                     </div>
                                     <span className="text-[10px] text-pink-400 font-bold">감화도</span>
@@ -366,7 +366,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                                 )}
                                 {chatHistory.map((msg, i) => (
                                     <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                                        <div className={`max-w-[85%] p-4 rounded-2xl text-sm shadow-lg ${msg.role === 'user' ? 'bg-indigo-700 text-white rounded-tr-none' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-none'}`}>
+                                        <div className={`max-w-[85%] p-4 rounded-2xl text-sm shadow-lg ${msg.role === 'user' ? 'bg-indigo-700 text-white rounded-tr-none' : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'}`}>
                                             {msg.text}
                                         </div>
                                         <span className="text-[10px] text-slate-500 mt-1 px-1 font-bold uppercase">
@@ -377,7 +377,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                                 <div ref={chatEndRef} />
                             </div>
 
-                            <div className="p-4 bg-slate-950 border-t border-slate-800">
+                            <div className="p-4 bg-[#070b16] border-t border-white/10">
                                 <div className="relative max-w-3xl mx-auto flex gap-2">
                                     <input 
                                         type="text" 
@@ -385,7 +385,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                                         onChange={(e) => setChatInput(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                                         disabled={isChatting}
-                                        className="w-full bg-slate-900 border border-slate-800 rounded-full py-3 px-6 text-sm text-slate-200 focus:outline-none focus:border-red-900 transition-all shadow-inner"
+                                        className="w-full bg-[#0c1324] border border-white/10 rounded-full py-3 px-6 text-sm text-slate-200 focus:outline-none focus:border-red-900 transition-all shadow-inner"
                                         placeholder={isChatting ? "상대의 반응을 기다리는 중..." : "심문하거나 설득하는 말을 건네세요..."}
                                     />
                                     <button 
@@ -402,7 +402,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
                 </div>
 
                 {/* Footer Guide */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-600 font-bold uppercase tracking-widest px-8">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center text-[10px] text-slate-600 font-bold uppercase tracking-widest px-8">
                     <div className="flex gap-4">
                         <span>처단/인계: 현상금 전액 수령</span>
                         <span>영입: 악명 +50 상승 및 현상금 포기</span>

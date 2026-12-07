@@ -53,7 +53,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 md:p-4 font-sans animate-in fade-in">
-            <div className={`bg-slate-900 w-full max-w-xl rounded-[2rem] md:rounded-[2.5rem] border ${isUnlocked ? 'border-indigo-500' : 'border-slate-700'} shadow-[0_0_50px_rgba(99,102,241,0.2)] flex flex-col relative overflow-hidden max-h-[95vh]`}>
+            <div className={`bg-[#0c1324] w-full max-w-xl rounded-[2rem] md:rounded-[2.5rem] border ${isUnlocked ? 'border-indigo-500' : 'border-amber-200/15'} shadow-[0_0_50px_rgba(99,102,241,0.2)] flex flex-col relative overflow-hidden max-h-[95vh]`}>
                 
                 {/* Visual Backdrop */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -61,9 +61,9 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
                 </div>
 
-                <div className="p-3 md:p-8 border-b border-white/5 bg-slate-950 flex justify-between items-center shrink-0 relative z-10">
+                <div className="p-3 md:p-8 border-b border-white/5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 relative z-10">
                     <div className="flex items-center gap-2 md:gap-4">
-                        <div className={`p-2 md:p-3 rounded-xl md:rounded-2xl shadow-lg transition-colors ${isUnlocked ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-500'}`}>
+                        <div className={`p-2 md:p-3 rounded-xl md:rounded-2xl shadow-lg transition-colors ${isUnlocked ? 'bg-indigo-600 text-white' : 'bg-[#16203a] text-slate-500'}`}>
                             <Radio size={20} className={isUnlocked ? "animate-pulse" : ""} />
                         </div>
                         <div>
@@ -73,7 +73,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -93,7 +93,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                                 <div className="flex gap-3 w-full">
                                     <button 
                                         onClick={() => setShowConfirmStep(false)}
-                                        className="flex-1 py-4 bg-slate-800 text-slate-300 rounded-2xl font-bold hover:bg-slate-700 transition-all"
+                                        className="flex-1 py-4 bg-[#16203a] text-slate-300 rounded-2xl font-bold hover:bg-slate-700 transition-all"
                                     >
                                         돌아가기
                                     </button>
@@ -111,7 +111,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             <div className="text-center space-y-6 w-full animate-in fade-in">
                                 <div className="relative">
                                     <ShieldAlert size={64} className={`${canUnlock ? 'text-indigo-500' : 'text-red-500/50'} mx-auto ${canUnlock ? 'animate-pulse' : ''}`} />
-                                    <Lock size={24} className="absolute bottom-0 right-1/2 translate-x-8 text-white bg-slate-900 rounded-full p-1 border border-slate-700"/>
+                                    <Lock size={24} className="absolute bottom-0 right-1/2 translate-x-8 text-white bg-[#0c1324] rounded-full p-1 border border-amber-200/15"/>
                                 </div>
                                 
                                 <div className="space-y-2">
@@ -119,7 +119,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                                     <p className="text-xs text-slate-400">다른 차원의 사자들과 교신하기 위한 핵심 장치를 활성화하십시오.</p>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 w-full space-y-4 shadow-inner">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 w-full space-y-4 shadow-inner">
                                     <h4 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest text-left">Activation Requirements</h4>
                                     <div className="space-y-3">
                                         <div className="flex justify-between items-center text-sm">
@@ -155,7 +155,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                                 <button 
                                     onClick={() => canUnlock && setShowConfirmStep(true)}
                                     disabled={!canUnlock}
-                                    className={`w-full py-5 rounded-2xl font-bold text-lg shadow-xl transition-all transform active:scale-95 flex items-center justify-center gap-3 ${canUnlock ? 'bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-indigo-900/40 animate-pulse' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                                    className={`w-full py-5 rounded-2xl font-bold text-lg shadow-xl transition-all transform active:scale-95 flex items-center justify-center gap-3 ${canUnlock ? 'bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-indigo-900/40 animate-pulse' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                                 >
                                     <Sparkles size={24} className={canUnlock ? "text-amber-300" : ""}/>
                                     {canUnlock ? '장치 활성화 가능' : '요구 사양 미달'}
@@ -173,7 +173,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             {/* Battle Center Access */}
                             <button 
                                 onClick={onOpenBattle}
-                                className="p-5 bg-slate-950 border-2 border-slate-800 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(239,68,68,0.2)]"
+                                className="p-5 bg-[#070b16] border-2 border-white/10 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(239,68,68,0.2)]"
                             >
                                 <div className="p-3.5 bg-red-900/20 rounded-2xl group-hover:scale-110 transition-transform">
                                     <Sword size={28} className="text-red-500"/>
@@ -187,7 +187,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             {/* Summon Center Access */}
                             <button 
                                 onClick={onOpenSummon}
-                                className="p-5 bg-slate-950 border-2 border-slate-800 hover:border-indigo-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(99,102,241,0.2)]"
+                                className="p-5 bg-[#070b16] border-2 border-white/10 hover:border-indigo-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(99,102,241,0.2)]"
                             >
                                 <div className="p-3.5 bg-indigo-900/20 rounded-2xl group-hover:scale-110 transition-transform">
                                     <UserPlus size={28} className="text-indigo-400"/>
@@ -201,7 +201,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             {/* Item Center Access */}
                             <button 
                                 onClick={onOpenItem}
-                                className="p-5 bg-slate-950 border-2 border-slate-800 hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(245,158,11,0.2)]"
+                                className="p-5 bg-[#070b16] border-2 border-white/10 hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(245,158,11,0.2)]"
                             >
                                 <div className="p-3.5 bg-amber-900/20 rounded-2xl group-hover:scale-110 transition-transform">
                                     <Package size={28} className="text-amber-500"/>
@@ -215,7 +215,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                             {/* Sprite Share Access */}
                             <button 
                                 onClick={() => setShowSpriteShare(true)}
-                                className="p-5 bg-slate-950 border-2 border-slate-800 hover:border-cyan-400 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(34,211,238,0.2)]"
+                                className="p-5 bg-[#070b16] border-2 border-white/10 hover:border-cyan-400 rounded-3xl flex flex-col items-center gap-3 transition-all group hover:shadow-[0_0_30px_rgba(34,211,238,0.2)]"
                             >
                                 <div className="p-3.5 bg-cyan-900/20 rounded-2xl group-hover:scale-110 transition-transform">
                                     <Share2 size={28} className="text-cyan-400"/>
@@ -237,7 +237,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800 text-center relative z-10">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 text-center relative z-10">
                     <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">Dimensional Matrix Status: {isUnlocked ? 'Stable' : 'Offline'}</p>
                 </div>
             </div>

@@ -116,10 +116,10 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
         >
             <div 
                 ref={modalRef}
-                className="bg-slate-900 border border-amber-500/50 rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-100 animate-in zoom-in-95 duration-150"
+                className="bg-[#0c1324] border border-amber-500/50 rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100 animate-in zoom-in-95 duration-150"
             >
                 {/* 헤더 */}
-                <div className="bg-slate-950 px-3.5 sm:px-5 py-3 border-b border-amber-500/30 flex items-center justify-between shrink-0">
+                <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3.5 sm:px-5 py-3 border-b border-amber-500/30 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
                             <Keyboard size={18} />
@@ -141,7 +141,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+                        className="w-8 h-8 flex items-center justify-center rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
                         aria-label="닫기"
                     >
                         <X size={18} />
@@ -152,7 +152,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                 <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 custom-scrollbar">
                     
                     {/* 프리셋 빠른 선택 바 */}
-                    <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10 space-y-1.5">
                         <div className="flex items-center justify-between text-[11px] text-slate-400 font-bold">
                             <span className="flex items-center gap-1">
                                 <Sparkles size={12} className="text-amber-400" />
@@ -164,7 +164,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                             <button
                                 type="button"
                                 onClick={() => handleApplyPreset(PRESET_NUMBERS, '숫자 키 1 ~ 0')}
-                                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 active:scale-95 transition-all"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold border border-amber-200/15 active:scale-95 transition-all"
                             >
                                 숫자 키 (1 ~ 0)
                             </button>
@@ -217,7 +217,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                                         className={`relative p-2.5 rounded-xl border text-left flex flex-col justify-between h-20 transition-all active:scale-95 ${
                                             isListening
                                                 ? 'bg-amber-950/90 border-amber-400 ring-2 ring-amber-500/50 shadow-lg animate-pulse'
-                                                : 'bg-slate-950 hover:bg-slate-850 border-slate-800 hover:border-amber-500/50'
+                                                : 'bg-[#070b16] hover:bg-slate-850 border-white/10 hover:border-amber-500/50'
                                         }`}
                                     >
                                         {/* 상단 슬롯 번호 및 단축키 배지 */}
@@ -257,7 +257,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
 
                     {/* 모바일 화면/가상 터치 키패드 안내 (입력 대기 중일 때 터치로도 선택 가능) */}
                     {listeningSlot !== null && (
-                        <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/40 space-y-1.5 animate-in fade-in">
+                        <div className="bg-[#070b16] p-2.5 rounded-xl border border-amber-500/40 space-y-1.5 animate-in fade-in">
                             <div className="flex items-center justify-between text-[11px] text-amber-300 font-bold">
                                 <span>터치로 빠른 키 지정 (슬롯 #{listeningSlot + 1})</span>
                                 <button
@@ -287,7 +287,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                                             showToast(`슬롯 #${listeningSlot + 1}의 단축키가 [${formatKeyDisplay(targetKey)}] 로 지정되었습니다.`);
                                             setListeningSlot(null);
                                         }}
-                                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-200 hover:text-white font-mono font-bold text-xs flex items-center justify-center border border-slate-700 active:scale-90 transition-all"
+                                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#16203a] hover:bg-amber-600 text-slate-200 hover:text-white font-mono font-bold text-xs flex items-center justify-center border border-amber-200/15 active:scale-90 transition-all"
                                     >
                                         {formatKeyDisplay(k)}
                                     </button>
@@ -297,7 +297,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                     )}
 
                     {/* 안내 문구 */}
-                    <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                    <div className="bg-[#070b16]/60 p-2.5 rounded-xl border border-white/10 text-[11px] text-slate-400 space-y-1">
                         <p className="font-bold text-slate-300">💡 단축키 사용 안내</p>
                         <p>• 전투 중 본인 턴일 때 지정한 키를 누르면 해당 슬롯의 스킬 또는 아이템이 즉시 실행됩니다.</p>
                         <p>• 타겟 선택이 필요한 스킬은 키를 누른 후 마우스 또는 번호로 타겟을 지정할 수 있습니다.</p>
@@ -305,11 +305,11 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                 </div>
 
                 {/* 하단 버튼 바 */}
-                <div className="bg-slate-950 px-3.5 sm:px-5 py-3 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <div className="bg-[#070b16] px-3.5 sm:px-5 py-3 border-t border-white/10 flex items-center justify-between gap-2 shrink-0">
                     <button
                         type="button"
                         onClick={() => handleApplyPreset(DEFAULT_KEYBINDS, '기본 숫자 키')}
-                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition-all active:scale-95"
+                        className="px-3 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 border border-amber-200/15 transition-all active:scale-95"
                     >
                         <RotateCcw size={14} />
                         <span>기본값 초기화</span>
@@ -319,7 +319,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-all active:scale-95"
+                            className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold border border-amber-200/15 transition-all active:scale-95"
                         >
                             취소
                         </button>
@@ -336,7 +336,7 @@ export const CombatShortcutKeybindModal: React.FC<CombatShortcutKeybindModalProp
 
                 {/* 토스트 알림 */}
                 {toastMessage && (
-                    <div className="absolute bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/95 border border-amber-500/80 text-amber-300 text-xs font-bold shadow-2xl pointer-events-none animate-in fade-in slide-in-from-bottom-2">
+                    <div className="absolute bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#0c1324]/95 border border-amber-500/80 text-amber-300 text-xs font-bold shadow-2xl pointer-events-none animate-in fade-in slide-in-from-bottom-2">
                         {toastMessage}
                     </div>
                 )}

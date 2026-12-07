@@ -143,7 +143,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 />
             )}
 
-            <div className="bg-slate-900 border-2 border-amber-600 w-full max-w-4xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-amber-600 w-full max-w-4xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
                 
                 {/* Visual Backdrop */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -160,14 +160,14 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                             <p className="text-xs text-amber-400 font-bold uppercase tracking-widest">제너럴 서열 상승 및 승급 심사</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={28} />
                     </button>
                 </div>
 
                 <div className="flex flex-1 overflow-hidden flex flex-col md:flex-row z-10">
                     {/* Left: General List */}
-                    <div className="w-full md:w-80 border-r border-slate-800 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30">
+                    <div className="w-full md:w-80 border-r border-white/10 p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30">
                         <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 flex items-center gap-2">
                             <Users size={14} className="mr-2"/> 제국 지배층 명단
                         </h3>
@@ -178,7 +178,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     <button
                                         key={p.id}
                                         onClick={() => setSelectedTargetId(p.id)}
-                                        className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedTargetId === p.id ? 'bg-amber-900/40 border-amber-500 shadow-lg' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}
+                                        className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col ${selectedTargetId === p.id ? 'bg-amber-900/40 border-amber-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
                                     >
                                         <div className="flex justify-between items-center w-full">
                                             <span className="font-bold text-sm text-slate-200">{p.name}</span>
@@ -203,13 +203,13 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                     <p className="text-sm text-amber-400 font-bold uppercase tracking-widest">{selectedTarget.job}</p>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-6 shadow-inner">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-6 shadow-inner">
                                     <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                         <TrendingUp size={16} className="text-amber-500"/> Promotion Criteria
                                     </h4>
                                     
                                     <div className="space-y-4">
-                                        <div className="flex flex-col gap-2 p-4 bg-slate-900 rounded-2xl border border-slate-800 relative group overflow-hidden">
+                                        <div className="flex flex-col gap-2 p-4 bg-[#0c1324] rounded-2xl border border-white/10 relative group overflow-hidden">
                                             <div className="flex justify-between items-center">
                                                 <span className="text-xs text-slate-400">목표 서열</span>
                                                 <span className="text-sm font-black text-amber-400">
@@ -217,7 +217,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                 </span>
                                             </div>
                                             {(nextJob === JobType.DEMON_GOD || selectedTarget.job === JobType.MAGYE_GENERAL_1) && (
-                                                <div className="flex justify-between items-center border-t border-slate-800 pt-2">
+                                                <div className="flex justify-between items-center border-t border-white/10 pt-2">
                                                     <span className="text-xs text-slate-400">파이널 클래스 해방</span>
                                                     {(() => {
                                                         const isFinalLiberated =
@@ -232,7 +232,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                                                     })()}
                                                 </div>
                                             )}
-                                            <div className="flex justify-between items-center border-t border-slate-800 pt-2">
+                                            <div className="flex justify-between items-center border-t border-white/10 pt-2">
                                                 <span className="text-xs text-slate-400">처단해야 할 보스</span>
                                                 <span className={`text-sm font-black ${allowed ? 'text-green-400' : 'text-red-500'}`}>
                                                     {selectedTarget.job === JobType.DEMON_GOD ? "-" : (targetBossName || '최고 서열')}
@@ -276,7 +276,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-white/5 text-center shrink-0 relative z-10">
+                <div className="p-4 bg-[#070b16] border-t border-white/5 text-center shrink-0 relative z-10">
                     <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.3em]">Imperial Hierarchy Command</p>
                 </div>
             </div>

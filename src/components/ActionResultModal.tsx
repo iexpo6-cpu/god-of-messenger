@@ -45,42 +45,42 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
         success: { 
             color: 'text-emerald-400', 
             border: 'border-emerald-500/50 shadow-[0_0_30px_rgba(16,185,129,0.2)]', 
-            bg: 'from-emerald-950/40 via-slate-900/90 to-slate-950/95', 
+            bg: 'from-emerald-950/40 via-[#0c1324]/90 to-[#070b16]/95', 
             icon: CheckCircle2,
             accentBg: 'bg-emerald-500/10 border-emerald-500/30'
         },
         failure: { 
             color: 'text-rose-400', 
             border: 'border-rose-500/50 shadow-[0_0_30px_rgba(244,63,94,0.2)]', 
-            bg: 'from-rose-950/40 via-slate-900/90 to-slate-950/95', 
+            bg: 'from-rose-950/40 via-[#0c1324]/90 to-[#070b16]/95', 
             icon: XCircle,
             accentBg: 'bg-rose-500/10 border-rose-500/30'
         },
         destroy: { 
             color: 'text-red-500', 
             border: 'border-red-600/50 shadow-[0_0_35px_rgba(220,38,38,0.3)]', 
-            bg: 'from-red-950/50 via-slate-900/95 to-slate-950', 
+            bg: 'from-red-950/50 via-[#0c1324]/95 to-[#070b16]', 
             icon: ShieldAlert,
             accentBg: 'bg-red-500/10 border-red-500/30'
         },
         info: { 
             color: 'text-indigo-400', 
             border: 'border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.2)]', 
-            bg: 'from-indigo-950/40 via-slate-900/90 to-slate-950/95', 
+            bg: 'from-indigo-950/40 via-[#0c1324]/90 to-[#070b16]/95', 
             icon: TrendingUp,
             accentBg: 'bg-indigo-500/10 border-indigo-500/30'
         },
         levelup: { 
             color: 'text-amber-400', 
             border: 'border-amber-500/50 shadow-[0_0_35px_rgba(245,158,11,0.3)]', 
-            bg: 'from-amber-950/40 via-slate-900/90 to-slate-950/95', 
+            bg: 'from-amber-950/40 via-[#0c1324]/90 to-[#070b16]/95', 
             icon: Sparkles,
             accentBg: 'bg-amber-500/10 border-amber-500/30'
         },
         warning: { 
             color: 'text-yellow-400', 
             border: 'border-yellow-500/50 shadow-[0_0_30px_rgba(234,179,8,0.2)]', 
-            bg: 'from-yellow-950/40 via-slate-900/90 to-slate-950/95', 
+            bg: 'from-yellow-950/40 via-[#0c1324]/90 to-[#070b16]/95', 
             icon: AlertTriangle,
             accentBg: 'bg-yellow-500/10 border-yellow-500/30'
         },
@@ -94,7 +94,7 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
             <div className={`w-full max-w-sm bg-gradient-to-b ${style.bg} border rounded-2xl overflow-hidden shadow-2xl transition-all scale-100 ${style.border}`}>
                 
                 {/* Header Section */}
-                <div className="p-5 sm:p-6 text-center border-b border-slate-800/80 relative overflow-hidden">
+                <div className="p-5 sm:p-6 text-center border-b border-white/10 relative overflow-hidden">
                     {/* Decorative glow in background */}
                     <div className="absolute inset-0 bg-radial-gradient from-white/5 to-transparent pointer-events-none" />
                     
@@ -116,15 +116,15 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
 
                 {/* Items & Stats Section */}
                 {data.items && data.items.length > 0 && (
-                    <div className="px-5 sm:px-6 py-4 bg-slate-950/40">
-                        <div className="bg-slate-950/80 rounded-xl border border-slate-800/80 p-3.5 space-y-2.5 max-h-56 overflow-y-auto custom-scrollbar shadow-inner">
+                    <div className="px-5 sm:px-6 py-4 bg-[#070b16]/40">
+                        <div className="bg-[#070b16]/80 rounded-xl border border-white/10 p-3.5 space-y-2.5 max-h-56 overflow-y-auto custom-scrollbar shadow-inner">
                             {data.items.map((item, idx) => {
                                 const hasChange = item.before !== undefined;
                                 const isPositive = hasChange && (Number(item.after) > Number(item.before));
                                 const isValueOnly = !hasChange && typeof item.after === 'string' && (item.after.startsWith('+') || item.after.startsWith('-'));
 
                                 return (
-                                    <div key={idx} className="flex justify-between items-center text-xs py-1.5 border-b border-slate-800/40 last:border-0">
+                                    <div key={idx} className="flex justify-between items-center text-xs py-1.5 border-b border-white/10 last:border-0">
                                         <span className="text-slate-400 font-bold shrink-0">{item.label}</span>
                                         <div className="flex items-center gap-1.5 font-mono text-right min-w-0">
                                             {item.before !== undefined && (
@@ -150,10 +150,10 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
                 )}
 
                 {/* Footer Buttons Section */}
-                <div className="p-4 bg-slate-950 border-t border-slate-800/60 flex gap-2">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2">
                     <button 
                         onClick={onClose}
-                        className="flex-1 py-3 px-4 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-slate-300 rounded-xl font-bold transition-all active:scale-[0.98] text-xs sm:text-sm"
+                        className="flex-1 py-3 px-4 bg-[#0c1324] hover:bg-slate-850 border border-white/10 hover:border-amber-200/15 text-slate-300 rounded-xl font-bold transition-all active:scale-[0.98] text-xs sm:text-sm"
                     >
                         {data.cancelText || (onContinue ? '취소' : '닫기')}
                     </button>

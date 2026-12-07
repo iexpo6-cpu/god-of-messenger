@@ -117,7 +117,7 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
                 />
             )}
 
-            <div className="bg-slate-900 border-2 border-red-600 w-full max-w-2xl rounded-2xl sm:rounded-[2.5rem] shadow-[0_0_100px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative max-h-[90vh]">
+            <div className="bg-[#0c1324] border-2 border-red-600 w-full max-w-2xl rounded-2xl sm:rounded-[2.5rem] shadow-[0_0_100px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative max-h-[90vh]">
                 <div className="absolute inset-0 bg-gradient-to-b from-red-950/20 to-transparent pointer-events-none"></div>
                 
                 <div className="p-4 sm:p-6 border-b border-red-900/50 bg-red-950/30 flex justify-between items-center relative z-10">
@@ -140,12 +140,12 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
                         </p>
                         <div className="flex justify-center gap-4">
                             <span className="bg-red-950 text-red-400 px-3 py-1 rounded-full border border-red-900 text-xs font-bold">침공 근원: {event.source}</span>
-                            <span className="bg-slate-900 text-slate-400 px-3 py-1 rounded-full border border-slate-800 text-xs font-bold">대상: {templeCity}</span>
+                            <span className="bg-[#0c1324] text-slate-400 px-3 py-1 rounded-full border border-white/10 text-xs font-bold">대상: {templeCity}</span>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className={`bg-slate-950 p-6 rounded-3xl border transition-all flex flex-col ${isFailed ? 'opacity-30 grayscale border-slate-800' : 'border-indigo-500/30 shadow-lg'}`}>
+                        <div className={`bg-[#070b16] p-6 rounded-3xl border transition-all flex flex-col ${isFailed ? 'opacity-30 grayscale border-white/10' : 'border-indigo-500/30 shadow-lg'}`}>
                             <div className="flex justify-between items-start mb-4">
                                 <Users size={32} className="text-indigo-400" />
                                 <div className="text-right">
@@ -163,14 +163,14 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
                             <button 
                                 onClick={handleEntrust}
                                 disabled={isSimulating || isFailed}
-                                className={`mt-auto py-4 rounded-2xl font-bold text-sm shadow-xl transition-all flex items-center justify-center gap-2 ${isFailed ? 'bg-slate-800 text-slate-600' : 'bg-indigo-700 hover:bg-indigo-600 text-white'}`}
+                                className={`mt-auto py-4 rounded-2xl font-bold text-sm shadow-xl transition-all flex items-center justify-center gap-2 ${isFailed ? 'bg-[#16203a] text-slate-600' : 'bg-indigo-700 hover:bg-indigo-600 text-white'}`}
                             >
                                 {isSimulating ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18}/>}
                                 {isFailed ? '방어선 붕괴됨' : '방어 지휘 (Entrust)'}
                             </button>
                         </div>
 
-                        <div className="bg-slate-950 p-6 rounded-3xl border border-red-500/30 shadow-lg flex flex-col">
+                        <div className="bg-[#070b16] p-6 rounded-3xl border border-red-500/30 shadow-lg flex flex-col">
                             <div className="flex justify-between items-start mb-4">
                                 <Sword size={32} className="text-red-500 animate-pulse" />
                                 <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest bg-red-950/50 px-2 py-1 rounded border border-red-900">Direct Combat</span>

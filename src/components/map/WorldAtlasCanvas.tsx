@@ -387,7 +387,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
     };
 
     return (
-        <div ref={containerRef} className="relative w-full h-full select-none overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+        <div ref={containerRef} className="relative w-full h-full select-none overflow-hidden rounded-xl border border-white/10 bg-[#070b16]">
             <canvas
                 ref={canvasRef}
                 width={size.w}
@@ -432,7 +432,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                     onZoomChange(Number(next.toFixed(2)));
                 }}
             />
-            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] text-slate-400 pointer-events-none">
+            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#070b16]/80 border border-white/10 text-[10px] text-slate-400 pointer-events-none">
                 드래그: 지도 이동 · 휠: 줌 ({Math.round(zoom * 100)}%) · 노드 클릭: 선택/진입
             </div>
         </div>

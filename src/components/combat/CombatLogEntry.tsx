@@ -59,7 +59,7 @@ const HighlightedCombatText: React.FC<{ content: string; isCrit?: boolean }> = (
                         );
                     }
                     return (
-                        <span key={i} className="inline-flex items-center px-1 py-0.2 mx-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-600 text-[10px] md:text-xs">
+                        <span key={i} className="inline-flex items-center px-1 py-0.2 mx-0.5 rounded bg-[#16203a] text-slate-300 font-semibold border border-amber-200/25 text-[10px] md:text-xs">
                             {tagContent}
                         </span>
                     );
@@ -220,7 +220,7 @@ export const CombatLogEntry = ({ text }: CombatLogEntryProps) => {
         currentText.includes('빗나감')
     ) {
         return (
-            <div className="bg-slate-900/50 border-l-4 border-cyan-500/70 px-2 py-1 rounded my-1 animate-in fade-in slide-in-from-left-2 text-[11px] md:text-xs text-cyan-200 italic flex items-start gap-1.5">
+            <div className="bg-[#0c1324]/50 border-l-4 border-cyan-500/70 px-2 py-1 rounded my-1 animate-in fade-in slide-in-from-left-2 text-[11px] md:text-xs text-cyan-200 italic flex items-start gap-1.5">
                 <Wind size={14} className="mt-0.5 text-cyan-400 flex-shrink-0" />
                 <div className="flex-1">
                     <HighlightedCombatText content={currentText} />
@@ -334,7 +334,7 @@ export const CombatLogEntry = ({ text }: CombatLogEntryProps) => {
     // 11. 효과 해제 / 만료
     if (currentText.includes('효과가 사라졌습니다') || currentText.includes('해제되었습니다')) {
         return (
-            <div className="bg-slate-900/40 border-l-4 border-slate-500 px-2 py-1 rounded my-1 animate-in fade-in text-[10px] md:text-xs text-slate-400 flex items-start gap-1.5">
+            <div className="bg-[#0c1324]/40 border-l-4 border-slate-500 px-2 py-1 rounded my-1 animate-in fade-in text-[10px] md:text-xs text-slate-400 flex items-start gap-1.5">
                 <div className="flex-1">
                     <HighlightedCombatText content={currentText} />
                 </div>
@@ -362,7 +362,7 @@ export const CombatLogEntry = ({ text }: CombatLogEntryProps) => {
 
     // 13. 기본 텍스트
     return (
-        <div className="text-[11px] md:text-xs text-slate-300 border-l-2 border-slate-600/60 pl-2.5 py-0.5 my-0.5 leading-relaxed animate-in fade-in slide-in-from-left-2">
+        <div className="text-[11px] md:text-xs text-slate-300 border-l-2 border-amber-200/25 pl-2.5 py-0.5 my-0.5 leading-relaxed animate-in fade-in slide-in-from-left-2">
             <HighlightedCombatText content={currentText} />
         </div>
     );

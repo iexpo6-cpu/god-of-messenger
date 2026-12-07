@@ -43,14 +43,14 @@ const RANK_ORDER: MercenaryRank[] = [
 
 const RANK_COLORS: Record<MercenaryRank, { badge: string; text: string; bg: string; border: string }> = {
     [MercenaryRank.F]: { badge: 'bg-zinc-800 text-zinc-300 border-zinc-700', text: 'text-zinc-400', bg: 'from-zinc-900 to-zinc-950', border: 'border-zinc-800' },
-    [MercenaryRank.E]: { badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-800/60', text: 'text-emerald-400', bg: 'from-emerald-950/40 to-slate-950', border: 'border-emerald-900/50' },
-    [MercenaryRank.D]: { badge: 'bg-cyan-950/80 text-cyan-300 border-cyan-800/60', text: 'text-cyan-400', bg: 'from-cyan-950/40 to-slate-950', border: 'border-cyan-900/50' },
-    [MercenaryRank.C]: { badge: 'bg-blue-950/80 text-blue-300 border-blue-800/60', text: 'text-blue-400', bg: 'from-blue-950/40 to-slate-950', border: 'border-blue-900/50' },
-    [MercenaryRank.B]: { badge: 'bg-purple-950/80 text-purple-300 border-purple-800/60', text: 'text-purple-400', bg: 'from-purple-950/40 to-slate-950', border: 'border-purple-900/50' },
-    [MercenaryRank.A]: { badge: 'bg-rose-950/80 text-rose-300 border-rose-800/60', text: 'text-rose-400', bg: 'from-rose-950/40 to-slate-950', border: 'border-rose-900/50' },
-    [MercenaryRank.S]: { badge: 'bg-amber-950/80 text-amber-300 border-amber-800/60', text: 'text-amber-400', bg: 'from-amber-950/40 to-slate-950', border: 'border-amber-900/50' },
-    [MercenaryRank.SS]: { badge: 'bg-orange-950/80 text-orange-300 border-orange-700/60', text: 'text-orange-400', bg: 'from-orange-950/40 to-slate-950', border: 'border-orange-900/50' },
-    [MercenaryRank.SSS]: { badge: 'bg-red-950/90 text-red-200 border-red-600/80 shadow-[0_0_10px_rgba(239,68,68,0.3)]', text: 'text-red-400', bg: 'from-red-950/50 to-slate-950', border: 'border-red-600/60' },
+    [MercenaryRank.E]: { badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-800/60', text: 'text-emerald-400', bg: 'from-emerald-950/40 to-[#070b16]', border: 'border-emerald-900/50' },
+    [MercenaryRank.D]: { badge: 'bg-cyan-950/80 text-cyan-300 border-cyan-800/60', text: 'text-cyan-400', bg: 'from-cyan-950/40 to-[#070b16]', border: 'border-cyan-900/50' },
+    [MercenaryRank.C]: { badge: 'bg-blue-950/80 text-blue-300 border-blue-800/60', text: 'text-blue-400', bg: 'from-blue-950/40 to-[#070b16]', border: 'border-blue-900/50' },
+    [MercenaryRank.B]: { badge: 'bg-purple-950/80 text-purple-300 border-purple-800/60', text: 'text-purple-400', bg: 'from-purple-950/40 to-[#070b16]', border: 'border-purple-900/50' },
+    [MercenaryRank.A]: { badge: 'bg-rose-950/80 text-rose-300 border-rose-800/60', text: 'text-rose-400', bg: 'from-rose-950/40 to-[#070b16]', border: 'border-rose-900/50' },
+    [MercenaryRank.S]: { badge: 'bg-amber-950/80 text-amber-300 border-amber-800/60', text: 'text-amber-400', bg: 'from-amber-950/40 to-[#070b16]', border: 'border-amber-900/50' },
+    [MercenaryRank.SS]: { badge: 'bg-orange-950/80 text-orange-300 border-orange-700/60', text: 'text-orange-400', bg: 'from-orange-950/40 to-[#070b16]', border: 'border-orange-900/50' },
+    [MercenaryRank.SSS]: { badge: 'bg-red-950/90 text-red-200 border-red-600/80 shadow-[0_0_10px_rgba(239,68,68,0.3)]', text: 'text-red-400', bg: 'from-red-950/50 to-[#070b16]', border: 'border-red-600/60' },
 };
 
 const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, onAction, initialTab, singleTabMode = false }) => {
@@ -998,7 +998,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     const rankStyle = RANK_COLORS[currentRank] || RANK_COLORS[MercenaryRank.F];
 
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 
@@ -1026,10 +1026,10 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             {/* 대화 모달 (Recruit Talk) */}
             {talkCompanion && (
                 <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-slate-900 border border-indigo-500/50 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950/70 to-slate-900 border-b border-indigo-900/60 flex justify-between items-center shrink-0">
+                    <div className="bg-[#0c1324] border border-indigo-500/50 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950/70 to-[#0c1324] border-b border-indigo-900/60 flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-slate-950 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shadow-inner">
+                                <div className="w-10 h-10 rounded-xl bg-[#070b16] border border-indigo-500/40 flex items-center justify-center text-indigo-400 shadow-inner">
                                     <MessageCircle size={20} />
                                 </div>
                                 <div>
@@ -1044,14 +1044,14 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             </div>
                             <button 
                                 onClick={() => setTalkCompanion(null)} 
-                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
                             >
                                 <X size={18}/>
                             </button>
                         </div>
                         
                         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto custom-scrollbar">
-                            <div className="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 relative shadow-inner">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 relative shadow-inner">
                                 <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                                     <Sparkles size={12}/> 용병의 반응
                                 </div>
@@ -1076,21 +1076,21 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     </div>
                                     <button 
                                         onClick={() => handleTalkChoice(0)} 
-                                        className="w-full p-3.5 bg-slate-950/80 hover:bg-slate-800 text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
+                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
                                     >
                                         <span>"의뢰비는 공평하게 나누겠네. 함께 돈을 법세."</span>
                                         <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
                                     </button>
                                     <button 
                                         onClick={() => handleTalkChoice(1)} 
-                                        className="w-full p-3.5 bg-slate-950/80 hover:bg-slate-800 text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
+                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
                                     >
                                         <span>"함께 강력한 마물을 물리치고 명예를 쌓자!"</span>
                                         <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
                                     </button>
                                     <button 
                                         onClick={() => handleTalkChoice(2)} 
-                                        className="w-full p-3.5 bg-slate-950/80 hover:bg-slate-800 text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
+                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
                                     >
                                         <span>"조심해서 나쁠 건 없지. 난 안전한 작전을 선호하네."</span>
                                         <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
@@ -1139,7 +1139,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     <div className="flex gap-2.5">
                                         <button 
                                             onClick={() => setTalkCompanion(null)} 
-                                            className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-slate-700"
+                                            className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-amber-200/15"
                                         >
                                             물러나기
                                         </button>
@@ -1158,7 +1158,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                     className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm text-white shadow-lg transition-all flex items-center justify-center gap-1.5 ${
                                                         canHire 
                                                             ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 shadow-amber-950/50' 
-                                                            : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
+                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                     }`}
                                                 >
                                                     {isOver ? (
@@ -1182,10 +1182,10 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             {/* 의뢰 상세 모달 (Quest Detail) */}
             {selectedQuest && (
                 <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-slate-900 border border-red-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/70 to-slate-900 border-b border-red-900/60 relative flex justify-between items-start shrink-0">
+                    <div className="bg-[#0c1324] border border-red-500/40 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/70 to-[#0c1324] border-b border-red-900/60 relative flex justify-between items-start shrink-0">
                             <div className="flex items-center gap-3 min-w-0 pr-8">
-                                <div className="w-10 h-10 rounded-xl bg-slate-950 border border-red-500/40 flex items-center justify-center shrink-0 shadow-inner">
+                                <div className="w-10 h-10 rounded-xl bg-[#070b16] border border-red-500/40 flex items-center justify-center shrink-0 shadow-inner">
                                     <QuestIcon type={selectedQuest.type}/>
                                 </div>
                                 <div className="min-w-0">
@@ -1206,7 +1206,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             </div>
                             <button 
                                 onClick={() => setSelectedQuest(null)} 
-                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors shrink-0"
                             >
                                 <X size={18}/>
                             </button>
@@ -1217,17 +1217,17 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
                                     의뢰 내용
                                 </label>
-                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800 italic shadow-inner">
+                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#070b16] p-4 rounded-xl border border-white/10 italic shadow-inner">
                                     "{selectedQuest.details}"
                                 </p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10">
                                     <label className="text-[10px] text-slate-500 uppercase font-bold block mb-1">달성 목표</label>
                                     <p className="text-xs sm:text-sm text-slate-200 font-bold truncate">{selectedQuest.goal}</p>
                                 </div>
-                                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10">
                                     <label className="text-[10px] text-slate-500 uppercase font-bold block mb-1">의뢰 유형</label>
                                     <p className="text-xs sm:text-sm text-slate-300 font-bold flex items-center gap-1.5">
                                         <QuestIcon type={selectedQuest.type}/> {selectedQuest.type === 'Rescue' ? '실종자 구출' : selectedQuest.type === 'Subjugation' ? '토벌' : selectedQuest.type === 'Collection' ? '수집' : selectedQuest.type === 'BountyHunt' ? '현상수배' : selectedQuest.type === 'Investigation' ? '조사' : selectedQuest.type === 'MercenaryEscort' ? '호송' : selectedQuest.type === 'TemporaryInstructor' ? '임시 교관' : '일반 의뢰'}
@@ -1235,7 +1235,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
                                 <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2">보상 내역</label>
                                 <div className="flex justify-between items-center">
                                     <div className="flex items-center text-amber-400 font-mono font-bold text-sm sm:text-base">
@@ -1250,10 +1250,10 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             </div>
                         </div>
 
-                        <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-2.5 shrink-0">
+                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2.5 shrink-0">
                             <button 
                                 onClick={() => setSelectedQuest(null)} 
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-slate-700"
+                                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-amber-200/15"
                             >
                                 취소
                             </button>
@@ -1271,8 +1271,8 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             {/* 수배범 상세 모달 (Criminal Detail) */}
             {selectedCriminal && (
                 <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-slate-900 border-2 border-amber-600/80 rounded-2xl w-full max-w-lg shadow-[0_0_40px_rgba(217,119,6,0.25)] overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-6 bg-gradient-to-b from-amber-950/50 to-slate-900 border-b border-amber-900/60 text-center relative shrink-0">
+                    <div className="bg-[#0c1324] border-2 border-amber-600/80 rounded-2xl w-full max-w-lg shadow-[0_0_40px_rgba(217,119,6,0.25)] overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="p-6 bg-gradient-to-b from-amber-950/50 to-[#0c1324] border-b border-amber-900/60 text-center relative shrink-0">
                             <div className="inline-block px-3 py-0.5 bg-red-600 text-white text-[10px] font-black tracking-[0.4em] rounded-full mb-2 shadow-md">
                                 WANTED
                             </div>
@@ -1280,19 +1280,19 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <p className="text-red-400 font-bold text-xs sm:text-sm mt-0.5">"{selectedCriminal.title}"</p>
                             <button 
                                 onClick={() => setSelectedCriminal(null)} 
-                                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
                             >
                                 <X size={18}/>
                             </button>
                         </div>
 
                         <div className="p-5 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar">
-                            <div className="grid grid-cols-3 gap-2.5 bg-slate-950 p-3.5 rounded-xl border border-amber-900/40 text-center">
+                            <div className="grid grid-cols-3 gap-2.5 bg-[#070b16] p-3.5 rounded-xl border border-amber-900/40 text-center">
                                 <div>
                                     <span className="text-[10px] text-slate-500 uppercase font-bold block">악명도</span>
                                     <p className="text-lg sm:text-xl font-bold text-red-400 font-mono mt-0.5">{selectedCriminal.infamy}</p>
                                 </div>
-                                <div className="border-x border-slate-800">
+                                <div className="border-x border-white/10">
                                     <span className="text-[10px] text-slate-500 uppercase font-bold block">위험 레벨</span>
                                     <p className="text-lg sm:text-xl font-bold text-amber-300 font-mono mt-0.5">Lv.{selectedCriminal.level}</p>
                                 </div>
@@ -1306,25 +1306,25 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <label className="text-[10px] text-amber-500 font-bold uppercase tracking-wider block mb-1">
                                     범죄 기록 및 이력
                                 </label>
-                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed italic bg-slate-950 p-4 rounded-xl border border-slate-800 shadow-inner">
+                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed italic bg-[#070b16] p-4 rounded-xl border border-white/10 shadow-inner">
                                     "{selectedCriminal.description}"
                                 </p>
                             </div>
 
                             <div className="flex gap-2 text-xs">
-                                <span className="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-slate-300">
+                                <span className="bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 text-slate-300">
                                     출신: <strong className="text-white">{selectedCriminal.nation}</strong>
                                 </span>
-                                <span className="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-slate-300">
+                                <span className="bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 text-slate-300">
                                     신력 계통: <strong className="text-indigo-400">{selectedCriminal.shinryokuType || '무'}</strong>
                                 </span>
                             </div>
                         </div>
 
-                        <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-2.5 shrink-0">
+                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2.5 shrink-0">
                             <button 
                                 onClick={() => setSelectedCriminal(null)} 
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs sm:text-sm transition-colors border border-slate-700"
+                                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs sm:text-sm transition-colors border border-amber-200/15"
                             >
                                 추적 보류
                             </button>
@@ -1340,12 +1340,12 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             )}
 
             {/* 메인 용병 길드 윈도우 */}
-            <div className="bg-slate-900 border border-red-900/40 w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-red-900/40 w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 
                 {/* 헤더 */}
-                <div className="p-3.5 sm:p-5 border-b border-red-950/80 bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 flex justify-between items-center shrink-0">
+                <div className="p-3.5 sm:p-5 border-b border-red-950/80 bg-gradient-to-r from-red-950/40 via-[#0c1324] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center min-w-0">
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-950 border border-red-500/40 flex items-center justify-center mr-3 shrink-0 shadow-inner">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#070b16] border border-red-500/40 flex items-center justify-center mr-3 shrink-0 shadow-inner">
                             <ScrollText size={22} className="text-red-400" />
                         </div>
                         <div className="min-w-0">
@@ -1364,14 +1364,14 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         {mData && (
-                            <div className="flex items-center gap-2 sm:gap-3 bg-slate-950/90 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-xl border border-slate-800 shadow-inner">
+                            <div className="flex items-center gap-2 sm:gap-3 bg-[#070b16]/90 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-xl border border-white/10 shadow-inner">
                                 <div className="text-center">
                                     <p className="text-[8px] sm:text-[9px] text-slate-500 uppercase font-bold tracking-wider">RANK</p>
                                     <span className={`text-xs sm:text-sm font-black font-mono px-1.5 rounded ${rankStyle.text}`}>
                                         {currentRank}
                                     </span>
                                 </div>
-                                <div className="w-px h-6 bg-slate-800"></div>
+                                <div className="w-px h-6 bg-[#16203a]"></div>
                                 <div className="text-center">
                                     <p className="text-[8px] sm:text-[9px] text-slate-500 uppercase font-bold tracking-wider">명성도</p>
                                     <p className="text-xs sm:text-sm font-bold text-amber-400 font-mono">
@@ -1384,7 +1384,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         {mData && (
                             <button 
                                 onClick={handleUnregisterRequest} 
-                                className="w-8 h-8 sm:w-9 sm:h-9 bg-slate-950 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-800 hover:border-red-800 rounded-xl transition-all flex items-center justify-center" 
+                                className="w-8 h-8 sm:w-9 sm:h-9 bg-[#070b16] hover:bg-red-950 text-slate-400 hover:text-red-300 border border-white/10 hover:border-red-800 rounded-xl transition-all flex items-center justify-center" 
                                 title="용병 길드 탈퇴"
                             >
                                 <LogOut size={16} />
@@ -1393,7 +1393,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                         <button 
                             onClick={onClose} 
-                            className="w-8 h-8 sm:w-9 sm:h-9 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 rounded-xl transition-colors flex items-center justify-center shrink-0"
+                            className="w-8 h-8 sm:w-9 sm:h-9 bg-[#070b16] hover:bg-[#16203a] text-slate-400 hover:text-white border border-white/10 rounded-xl transition-colors flex items-center justify-center shrink-0"
                             title="닫기"
                         >
                             <X size={18} />
@@ -1404,13 +1404,13 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                 {/* 세그먼트 탭 내비게이션 (가로 스크롤 대응) */}
                 {/* 탭 내비게이션 */}
                 {!singleTabMode && (
-                <div className="flex border-b border-slate-800/80 bg-slate-950/90 shrink-0 overflow-x-auto no-scrollbar px-2 sm:px-4 gap-1 sm:gap-2">
+                <div className="flex border-b border-white/10 bg-[#070b16]/90 shrink-0 overflow-x-auto no-scrollbar px-2 sm:px-4 gap-1 sm:gap-2">
                     {!mData && (
                         <button 
                             onClick={() => setActiveTab('register')} 
                             className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                                 activeTab === 'register' 
-                                    ? 'text-red-400 border-red-500 bg-slate-900/90' 
+                                    ? 'text-red-400 border-red-500 bg-[#0c1324]/90' 
                                     : 'text-slate-400 hover:text-slate-200 border-transparent'
                             }`}
                         >
@@ -1421,7 +1421,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('board')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'board' 
-                                ? 'text-red-400 border-red-500 bg-slate-900/90' 
+                                ? 'text-red-400 border-red-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1431,7 +1431,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('blacklist')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'blacklist' 
-                                ? 'text-amber-400 border-amber-500 bg-slate-900/90' 
+                                ? 'text-amber-400 border-amber-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1441,7 +1441,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('promotion')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'promotion' 
-                                ? 'text-emerald-400 border-emerald-500 bg-slate-900/90' 
+                                ? 'text-emerald-400 border-emerald-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1451,7 +1451,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('recruit')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'recruit' 
-                                ? 'text-indigo-400 border-indigo-500 bg-slate-900/90' 
+                                ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1461,7 +1461,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('group')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'group' 
-                                ? 'text-amber-400 border-amber-500 bg-slate-900/90' 
+                                ? 'text-amber-400 border-amber-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1471,7 +1471,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         onClick={() => setActiveTab('join')} 
                         className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
                             activeTab === 'join' 
-                                ? 'text-rose-400 border-rose-500 bg-slate-900/90' 
+                                ? 'text-rose-400 border-rose-500 bg-[#0c1324]/90' 
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
@@ -1481,12 +1481,12 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                 )}
 
                 {/* 탭 콘텐츠 영역 */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900 custom-scrollbar relative">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#0c1324] custom-scrollbar relative">
                     
                     {/* TAB: 의뢰 게시판 */}
                     {activeTab === 'board' && (
                         <div className="space-y-4 sm:space-y-6">
-                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-slate-950/60 p-3 sm:p-4 rounded-xl border border-slate-800">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3 sm:p-4 rounded-xl border border-white/10">
                                 <div>
                                     <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase flex items-center gap-1.5">
                                         <FileText size={16} className="text-red-400"/> 길드 공고 의뢰 목록
@@ -1505,8 +1505,8 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         disabled={isGeneratingQuests || mData?.lastRefreshDate === currentMonth} 
                                         className={`text-xs px-3 py-1.5 rounded-lg border font-bold flex items-center transition-all ${
                                             mData?.lastRefreshDate === currentMonth 
-                                                ? 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed' 
-                                                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 shadow-sm'
+                                                ? 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed' 
+                                                : 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border-amber-200/15 shadow-sm'
                                         }`}
                                     >
                                         {isGeneratingQuests ? <Loader2 size={12} className="animate-spin mr-1.5"/> : <RefreshCw size={12} className="mr-1.5"/>}
@@ -1531,22 +1531,22 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                 key={quest.id} 
                                                 onClick={() => setSelectedQuest(quest)} 
                                                 disabled={isAlreadyAccepted} 
-                                                className={`bg-slate-950 p-4 sm:p-5 rounded-xl border relative flex flex-col text-left group transition-all ${
+                                                className={`bg-[#070b16] p-4 sm:p-5 rounded-xl border relative flex flex-col text-left group transition-all ${
                                                     isAlreadyAccepted 
-                                                        ? 'opacity-40 border-slate-800 cursor-default' 
+                                                        ? 'opacity-40 border-white/10 cursor-default' 
                                                         : isLocked 
-                                                            ? 'border-slate-800/80 opacity-60 grayscale hover:grayscale-0' 
-                                                            : 'border-slate-800 hover:border-red-500/60 hover:shadow-lg hover:shadow-red-950/20'
+                                                            ? 'border-white/10 opacity-60 grayscale hover:grayscale-0' 
+                                                            : 'border-white/10 hover:border-red-500/60 hover:shadow-lg hover:shadow-red-950/20'
                                                 }`}
                                             >
                                                 <div className="flex justify-between items-start mb-3">
-                                                    <div className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 group-hover:border-red-500/40 flex items-center justify-center transition-colors">
+                                                    <div className="w-9 h-9 rounded-lg bg-[#0c1324] border border-white/10 group-hover:border-red-500/40 flex items-center justify-center transition-colors">
                                                         <QuestIcon type={quest.type} />
                                                     </div>
                                                     <div className="flex flex-col items-end gap-1">
                                                         <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
                                                             isLocked 
-                                                                ? 'bg-slate-900 text-slate-500 border-slate-800' 
+                                                                ? 'bg-[#0c1324] text-slate-500 border-white/10' 
                                                                 : 'bg-red-950/80 text-red-300 border-red-900/80'
                                                         }`}>
                                                             {quest.rank} RANK
@@ -1569,7 +1569,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                     "{quest.goal}"
                                                 </p>
 
-                                                <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800/60 flex justify-between items-center mt-auto text-xs">
+                                                <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-white/10 flex justify-between items-center mt-auto text-xs">
                                                     <span className="text-[10px] text-slate-500 uppercase font-bold">보상</span>
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-amber-400 font-mono font-bold">
@@ -1599,7 +1599,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     })}
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">
+                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
                                     <Search size={40} className="mb-3 opacity-30"/>
                                     <p className="text-sm font-bold text-slate-400">현재 게시판이 비어있습니다.</p>
                                     <p className="text-xs mt-1 text-slate-500">상단의 '게시판 갱신' 버튼을 눌러 새로운 의뢰를 확인하세요.</p>
@@ -1614,12 +1614,12 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             {/* 플레이어 지명수배 섹션 */}
                             {isPlayerWanted && (
                                 <div className="animate-in slide-in-from-top-4">
-                                    <div className="bg-slate-950 rounded-2xl border-2 border-red-600/80 shadow-[0_0_30px_rgba(220,38,38,0.2)] flex flex-col md:flex-row overflow-hidden relative">
-                                        <div className="w-full md:w-56 bg-slate-900 border-b md:border-b-0 md:border-r border-red-900/60 flex flex-col items-center justify-center relative p-6 shrink-0">
+                                    <div className="bg-[#070b16] rounded-2xl border-2 border-red-600/80 shadow-[0_0_30px_rgba(220,38,38,0.2)] flex flex-col md:flex-row overflow-hidden relative">
+                                        <div className="w-full md:w-56 bg-[#0c1324] border-b md:border-b-0 md:border-r border-red-900/60 flex flex-col items-center justify-center relative p-6 shrink-0">
                                             <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[9px] font-black tracking-[0.3em] px-3 py-0.5 rounded-full z-10">
                                                 WANTED
                                             </div>
-                                            <div className="w-28 h-28 rounded-full bg-slate-950 border-2 border-red-600/60 overflow-hidden my-2 flex items-center justify-center shadow-inner">
+                                            <div className="w-28 h-28 rounded-full bg-[#070b16] border-2 border-red-600/60 overflow-hidden my-2 flex items-center justify-center shadow-inner">
                                                 {playerMessengerVisual ? (
                                                     <img src={playerMessengerVisual} alt="" className="w-full h-full object-cover" />
                                                 ) : (
@@ -1638,7 +1638,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                         <Gavel size={14}/> {infamyStage.label} ({character.infamy} 악명)
                                                     </div>
                                                 </div>
-                                                <div className="sm:text-right bg-slate-900/80 p-2.5 sm:p-0 sm:bg-transparent rounded-lg border sm:border-0 border-slate-800">
+                                                <div className="sm:text-right bg-[#0c1324]/80 p-2.5 sm:p-0 sm:bg-transparent rounded-lg border sm:border-0 border-white/10">
                                                     <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">걸린 총 현상금</p>
                                                     <p className="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">
                                                         {playerBounty.toLocaleString()} G
@@ -1646,7 +1646,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                 </div>
                                             </div>
 
-                                            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-red-950 text-xs text-slate-300 italic leading-relaxed">
+                                            <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-red-950 text-xs text-slate-300 italic leading-relaxed">
                                                 "{infamyStage.desc}"
                                             </div>
 
@@ -1660,7 +1660,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             )}
 
                             {/* 지명수배 명단 헤더 바 */}
-                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-slate-950/60 p-3.5 sm:p-4 rounded-xl border border-slate-800">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3.5 sm:p-4 rounded-xl border border-white/10">
                                 <div>
                                     <h3 className="text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
                                         <ShieldAlert size={16}/> 지명수배 명단 (Criminal Blacklist)
@@ -1677,7 +1677,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         disabled={mData?.lastBlacklistRefreshYear === currentYear}
                                         className={`text-xs px-3 py-1.5 rounded-lg border font-bold flex items-center transition-all ${
                                             mData?.lastBlacklistRefreshYear === currentYear 
-                                                ? 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed' 
+                                                ? 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed' 
                                                 : 'bg-red-800 hover:bg-red-700 text-white border-red-600 shadow-md'
                                         }`}
                                     >
@@ -1701,15 +1701,15 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     return (
                                         <div 
                                             key={criminal.id} 
-                                            className={`bg-slate-950 rounded-xl border overflow-hidden group transition-all flex flex-col justify-between ${
+                                            className={`bg-[#070b16] rounded-xl border overflow-hidden group transition-all flex flex-col justify-between ${
                                                 !canTake 
-                                                    ? 'opacity-50 grayscale border-slate-800' 
-                                                    : 'border-slate-800 hover:border-amber-500/50 shadow-md'
+                                                    ? 'opacity-50 grayscale border-white/10' 
+                                                    : 'border-white/10 hover:border-amber-500/50 shadow-md'
                                             }`}
                                         >
-                                            <div className="p-4 bg-gradient-to-r from-slate-900 to-slate-950 border-b border-slate-800 flex justify-between items-start gap-3">
+                                            <div className="p-4 bg-gradient-to-r from-[#0c1324] to-[#070b16] border-b border-white/10 flex justify-between items-start gap-3">
                                                 <div className="flex gap-3 min-w-0">
-                                                    <div className="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                                                    <div className="w-14 h-14 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
                                                         {criminal.visualUrl ? (
                                                             <img src={criminal.visualUrl} alt={criminal.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                                                         ) : (
@@ -1723,7 +1723,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                             <span className="text-[9px] bg-red-950 text-red-300 px-2 py-0.5 rounded border border-red-900 font-bold font-mono">
                                                                 악명 {criminal.infamy}
                                                             </span>
-                                                            <span className="text-[9px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">
+                                                            <span className="text-[9px] bg-[#0c1324] text-slate-400 px-2 py-0.5 rounded border border-white/10">
                                                                 {criminal.nation}
                                                             </span>
                                                         </div>
@@ -1741,25 +1741,25 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                 <p className="text-xs text-slate-400 leading-relaxed italic line-clamp-2">
                                                     "{criminal.description}"
                                                 </p>
-                                                <div className="grid grid-cols-2 gap-2 text-[10px] bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                                                <div className="grid grid-cols-2 gap-2 text-[10px] bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
                                                     <div className="flex justify-between"><span className="text-slate-500">위험 레벨</span><span className="text-slate-200 font-bold">Lv.{criminal.level}</span></div>
                                                     <div className="flex justify-between"><span className="text-slate-500">신력 계통</span><span className="text-indigo-400 font-bold">{criminal.shinryokuType || '무'}</span></div>
                                                 </div>
                                             </div>
 
-                                            <div className="p-3 bg-slate-950 border-t border-slate-800">
+                                            <div className="p-3 bg-[#070b16] border-t border-white/10">
                                                 {isAccepted ? (
                                                     <div className="w-full py-2.5 bg-emerald-950/40 border border-emerald-800/60 text-emerald-400 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
                                                         <CheckCircle size={14}/> 추적 진행 중
                                                     </div>
                                                 ) : !canTake ? (
-                                                    <div className="w-full py-2.5 bg-slate-900 text-slate-500 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
+                                                    <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
                                                         <Lock size={14}/> 등급 부족 ({reqRank}급 이상 가능)
                                                     </div>
                                                 ) : (
                                                     <button 
                                                         onClick={() => handleViewCriminal(criminal)}
-                                                        className="w-full py-2.5 bg-slate-900 hover:bg-red-800 text-slate-200 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 border border-slate-700 hover:border-red-500 shadow-sm"
+                                                        className="w-full py-2.5 bg-[#0c1324] hover:bg-red-800 text-slate-200 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 border border-amber-200/15 hover:border-red-500 shadow-sm"
                                                     >
                                                         <Target size={14}/> 현상수배 확인
                                                     </button>
@@ -1768,7 +1768,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         </div>
                                     );
                                 }) : (
-                                    <div className="col-span-full py-16 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">
+                                    <div className="col-span-full py-16 text-center text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
                                         <ShieldCheck size={40} className="mx-auto mb-3 opacity-20"/>
                                         <p className="text-sm font-bold text-slate-400">현재 이 국가에 수배된 범죄자가 없거나 이미 모두 추적 중입니다.</p>
                                         <button 
@@ -1787,7 +1787,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     {activeTab === 'promotion' && (
                         <div className="space-y-6 max-w-4xl mx-auto">
                             {/* 등급 기준 안내 카드 */}
-                            <div className="bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-lg">
+                            <div className="bg-[#070b16] p-4 sm:p-6 rounded-2xl border border-white/10 shadow-lg">
                                 <h3 className="text-sm sm:text-base font-bold text-amber-400 mb-3 flex items-center gap-2">
                                     <TrendingUp size={18} className="text-amber-500"/> 용병 등급별 승급 기준 (명성도)
                                 </h3>
@@ -1801,7 +1801,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                 className={`p-2 rounded-xl border text-center transition-all ${
                                                     isCurrent 
                                                         ? 'bg-amber-950/40 border-amber-500 shadow-md scale-105' 
-                                                        : 'bg-slate-900/60 border-slate-800/80'
+                                                        : 'bg-[#0c1324]/60 border-white/10'
                                                 }`}
                                             >
                                                 <div className={`text-[10px] font-mono font-bold mb-0.5 ${style.text}`}>
@@ -1825,9 +1825,9 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 
                                 {/* 플레이어 승급 카드 */}
                                 {mData && (
-                                    <div className="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 hover:border-amber-500/40 transition-all">
+                                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 hover:border-amber-500/40 transition-all">
                                         <div className="flex items-center gap-3.5 w-full sm:w-auto">
-                                            <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 shadow-inner">
+                                            <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-amber-200/15 flex items-center justify-center shrink-0 shadow-inner">
                                                 <User size={24} className="text-slate-300"/>
                                             </div>
                                             <div className="min-w-0">
@@ -1852,7 +1852,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             const canPromo = mData.reputation >= threshold;
                                             
                                             return (
-                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-800/80 pt-3 sm:pt-0">
+                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
                                                     <div className="text-right">
                                                         <div className="text-[10px] text-slate-500 uppercase font-bold">다음 등급: {next}</div>
                                                         <div className={`text-xs font-bold ${canPromo ? 'text-emerald-400' : 'text-slate-400'}`}>
@@ -1865,7 +1865,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                         className={`px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md ${
                                                             canPromo 
                                                                 ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white animate-pulse' 
-                                                                : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                                                                : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'
                                                         }`}
                                                     >
                                                         승급 신청
@@ -1886,9 +1886,9 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     const canPromo = next && rep >= threshold;
 
                                     return (
-                                        <div key={merc.id} className="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 hover:border-indigo-500/40 transition-all">
+                                        <div key={merc.id} className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 hover:border-indigo-500/40 transition-all">
                                             <div className="flex items-center gap-3.5 w-full sm:w-auto">
-                                                <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                                                <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-amber-200/15 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                                                     {merc.visualUrl ? (
                                                         <img src={merc.visualUrl} alt={merc.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     ) : (
@@ -1906,7 +1906,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             </div>
                                             
                                             {next ? (
-                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-800/80 pt-3 sm:pt-0">
+                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
                                                     <div className="text-right">
                                                         <div className="text-[10px] text-slate-500 uppercase font-bold">다음 등급: {next}</div>
                                                         <div className={`text-xs font-bold ${canPromo ? 'text-emerald-400' : 'text-slate-400'}`}>
@@ -1919,7 +1919,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                         className={`px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md ${
                                                             canPromo 
                                                                 ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white animate-pulse' 
-                                                                : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                                                                : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'
                                                         }`}
                                                     >
                                                         승급 신청
@@ -1938,7 +1938,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     {/* TAB: 용병 고용 */}
                     {activeTab === 'recruit' && (
                         <div className="space-y-4 sm:space-y-6">
-                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-slate-950/60 p-3.5 sm:p-4 rounded-xl border border-slate-800">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3.5 sm:p-4 rounded-xl border border-white/10">
                                 <div>
                                     <h3 className="text-xs sm:text-sm font-bold text-indigo-400 uppercase flex items-center gap-1.5">
                                         <Users size={16}/> 길드 대기실 용병 목록
@@ -1950,7 +1950,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <button 
                                     onClick={handleRefreshRecruits} 
                                     disabled={isRecruitLoading} 
-                                    className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg font-bold flex items-center transition-all self-end sm:self-auto shadow-sm"
+                                    className="text-xs px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded-lg font-bold flex items-center transition-all self-end sm:self-auto shadow-sm"
                                 >
                                     {isRecruitLoading ? <Loader2 size={12} className="animate-spin mr-1.5"/> : <RefreshCw size={12} className="mr-1.5"/>}
                                     명단 갱신 (10,000 G)
@@ -1977,19 +1977,19 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         return (
                                             <div 
                                                 key={merc.id} 
-                                                className={`bg-slate-950 p-4 rounded-xl border transition-all flex gap-3.5 group shadow-sm ${
+                                                className={`bg-[#070b16] p-4 rounded-xl border transition-all flex gap-3.5 group shadow-sm ${
                                                     cannotRecruit 
-                                                        ? 'border-rose-900/40 bg-slate-950/80' 
-                                                        : 'border-slate-800 hover:border-indigo-500/50'
+                                                        ? 'border-rose-900/40 bg-[#070b16]/80' 
+                                                        : 'border-white/10 hover:border-indigo-500/50'
                                                 }`}
                                             >
-                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
+                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#0c1324] border border-amber-200/15 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
                                                     {merc.visualUrl ? (
                                                         <img src={merc.visualUrl} alt={merc.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" referrerPolicy="no-referrer" />
                                                     ) : (
                                                         <User size={32} className="text-slate-500"/>
                                                     )}
-                                                    <div className="absolute bottom-0 left-0 right-0 bg-slate-950/85 text-[9px] text-center text-slate-300 py-0.5 font-bold font-mono uppercase border-t border-slate-800">
+                                                    <div className="absolute bottom-0 left-0 right-0 bg-[#070b16]/85 text-[9px] text-center text-slate-300 py-0.5 font-bold font-mono uppercase border-t border-white/10">
                                                         {merc.mercenaryRank} 등급
                                                     </div>
                                                 </div>
@@ -2039,7 +2039,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                             )}
                                                         </div>
 
-                                                        <p className="mt-2 text-[11px] text-slate-400 bg-slate-900/60 p-1.5 rounded italic line-clamp-1 border-l-2 border-slate-700">
+                                                        <p className="mt-2 text-[11px] text-slate-400 bg-[#0c1324]/60 p-1.5 rounded italic line-clamp-1 border-l-2 border-amber-200/15">
                                                             "{merc.appearance}"
                                                         </p>
                                                     </div>
@@ -2049,7 +2049,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                             onClick={() => handleTalkToRecruit(merc)} 
                                                             className={`flex-1 py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm ${
                                                                 cannotRecruit 
-                                                                    ? 'bg-slate-900 hover:bg-slate-850 text-slate-300 border-slate-700' 
+                                                                    ? 'bg-[#0c1324] hover:bg-slate-850 text-slate-300 border-amber-200/15' 
                                                                     : 'bg-indigo-950/60 hover:bg-indigo-900/80 text-indigo-200 border-indigo-700/60'
                                                             }`}
                                                         >
@@ -2062,7 +2062,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     })}
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">
+                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
                                     <Users size={40} className="mb-3 opacity-30"/>
                                     <p className="text-sm font-bold text-slate-400">고용 가능한 용병이 없습니다.</p>
                                     <p className="text-xs mt-1 text-slate-500">상단의 '명단 갱신' 버튼을 눌러보세요.</p>
@@ -2074,7 +2074,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     {/* TAB: 길드 등록 */}
                     {activeTab === 'register' && (
                         <div className="max-w-lg mx-auto py-8 sm:py-12 space-y-6 text-center">
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-950 border border-red-900/60 flex items-center justify-center mx-auto shadow-xl">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#070b16] border border-red-900/60 flex items-center justify-center mx-auto shadow-xl">
                                 <UserPlus size={40} className="text-red-400"/>
                             </div>
                             
@@ -2085,14 +2085,14 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 </p>
                             </div>
 
-                            <div className="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 text-left space-y-3">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 text-left space-y-3">
                                 <div className="flex justify-between items-center text-xs sm:text-sm">
                                     <span className="text-slate-400 font-medium">나이 자격</span> 
                                     <span className={`font-bold ${ageNum >= 20 ? 'text-emerald-400' : 'text-rose-400'}`}>
                                         {character.age} (만 20세 이상 충족 {ageNum >= 20 ? '✓' : '✗'})
                                     </span>
                                 </div>
-                                <div className="flex justify-between items-center text-xs sm:text-sm border-t border-slate-800/80 pt-3">
+                                <div className="flex justify-between items-center text-xs sm:text-sm border-t border-white/10 pt-3">
                                     <span className="text-slate-400 font-medium">직업 상태</span> 
                                     <span className={`font-bold ${canRegisterJob ? 'text-emerald-400' : 'text-rose-400'}`}>
                                         {character.job} (무직 상태여야 등록 가능)

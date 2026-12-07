@@ -26,7 +26,7 @@ export const CanvasPlaceHint: React.FC<CanvasPlaceHintProps> = ({ text, duration
     if (!visible || hidden || !text) return null;
     return (
         <div
-            className={`absolute ${topClass} left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[80%] px-3 py-1.5 rounded-xl bg-slate-950/85 border border-cyan-500/30 text-[11px] text-cyan-100 font-semibold shadow-lg animate-in fade-in duration-300 text-center ${className}`}
+            className={`absolute ${topClass} left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[80%] px-3 py-1.5 rounded-xl bg-[#070b16]/85 border border-cyan-500/30 text-[11px] text-cyan-100 font-semibold shadow-lg animate-in fade-in duration-300 text-center ${className}`}
         >
             {text}
         </div>

@@ -315,14 +315,14 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
         <>
             {/* Top Mine HUD */}
             <div className="absolute top-16 left-2 right-2 z-20 flex flex-wrap items-center gap-1.5 pointer-events-none">
-                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-950/95 border border-sky-500/40 rounded-xl px-2.5 py-1.5 shadow-xl">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-[#070b16]/95 border border-sky-500/40 rounded-xl px-2.5 py-1.5 shadow-xl">
                     {allMines.length > 1 && (
                         <div className="flex items-center gap-1 mr-1">
                             <button
                                 type="button"
                                 disabled={currentMineIdx <= 0}
                                 onClick={() => onSwitchMineInstance(allMines[currentMineIdx - 1].id)}
-                                className="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-white"
+                                className="p-1 rounded bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 text-white"
                             >
                                 <ChevronLeft size={13} />
                             </button>
@@ -333,7 +333,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                 type="button"
                                 disabled={currentMineIdx >= allMines.length - 1}
                                 onClick={() => onSwitchMineInstance(allMines[currentMineIdx + 1].id)}
-                                className="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-white"
+                                className="p-1 rounded bg-[#16203a] hover:bg-slate-700 disabled:opacity-30 text-white"
                             >
                                 <ChevronRight size={13} />
                             </button>
@@ -347,7 +347,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowSpecMenu(v => !v)}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-200 text-[11px] font-black flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-sky-500/40 text-sky-200 text-[11px] font-black flex items-center gap-1"
                     >
                         <Target size={12} /> 방침: {specialization.name}
                     </button>
@@ -357,7 +357,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                             type="button"
                             disabled={isLateNight || isMining}
                             onClick={handleMineAllMines}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 text-slate-950 text-[11px] font-black flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-[#16203a] text-slate-950 text-[11px] font-black flex items-center gap-1"
                         >
                             <Sparkles size={12} /> 모든 광산 일괄 채굴 ({totalRemainingMiningCount}회)
                         </button>
@@ -375,7 +375,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
 
             {/* Specialization Dropdown */}
             {showSpecMenu && (
-                <div className="absolute top-28 left-2 z-30 w-80 bg-slate-950 border border-sky-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
+                <div className="absolute top-28 left-2 z-30 w-80 bg-[#070b16] border border-sky-500/50 rounded-2xl p-3 shadow-2xl space-y-2">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-sky-300">⛏️ 광산 채굴 방침 선택</span>
                         <button type="button" onClick={() => setShowSpecMenu(false)} className="text-slate-400 hover:text-white">
@@ -391,7 +391,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                 className={`w-full p-2 rounded-xl border text-left ${
                                     specializationId === spec.id
                                         ? 'bg-sky-900/60 border-sky-400 text-white'
-                                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'
+                                        : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/25'
                                 }`}
                             >
                                 <div className="text-xs font-black">{spec.name}</div>
@@ -404,7 +404,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
 
             {/* Selected Mining Zone Action Card */}
             {selectedZone && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-slate-950 border border-sky-500/60 rounded-2xl p-4 shadow-2xl space-y-3">
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg bg-[#070b16] border border-sky-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                     <div className="flex items-start justify-between">
                         <div>
                             <div className="text-sm font-black text-sky-200 flex items-center gap-2">
@@ -435,7 +435,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                 className={`px-2.5 py-1 rounded-lg text-xs font-black border ${
                                     effectiveMineCount === cnt
                                         ? 'bg-sky-600 border-sky-400 text-white'
-                                        : 'bg-slate-900 border-slate-700 text-slate-300'
+                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                                 }`}
                             >
                                 {cnt === remainingUsage && cnt > 1 ? `최대 (${cnt}회)` : `${cnt}회`}
@@ -447,7 +447,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                         type="button"
                         disabled={isLateNight || isMining || remainingUsage <= 0 || mineLevel < selectedZone.minLevel}
                         onClick={() => handleMine(selectedZone.id, effectiveMineCount)}
-                        className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-2"
+                        className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-2"
                     >
                         <Pickaxe size={15} className={isMining ? 'animate-spin' : ''} />
                         {isMining
@@ -466,8 +466,8 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
             {/* Miner Mastery Modal */}
             {isMasteryManagerOpen && (
                 <div className="absolute inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
-                    <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden flex flex-col max-h-[80vh]">
-                        <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-2xl overflow-hidden flex flex-col max-h-[80vh]">
+                        <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                             <span className="text-sm font-black text-white flex items-center gap-2">
                                 <Award size={16} className="text-amber-400" /> 광부 숙련도 관리
                             </span>
@@ -488,7 +488,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                     const str = calculateFinalStats(miner).finalStats.str || 0;
                                     const canProm = Boolean(nextCfg && mastery.level >= nextCfg.rankLevel && str >= (nextCfg.reqStr || 0));
                                     return (
-                                        <div key={miner.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                                        <div key={miner.id} className="p-3 rounded-xl bg-[#070b16] border border-white/10 space-y-2">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <span className="text-xs font-black text-white">{miner.name}</span>{' '}
@@ -521,7 +521,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
                                                                 nextChar.inactiveCompanions = nextChar.inactiveCompanions.map(applyProm);
                                                             onUpdateCharacter(nextChar, `[광부 승급] ${miner.name}이(가) ${nextCfg.label}(으)로 승급했습니다!`);
                                                         }}
-                                                        className="px-2 py-1 rounded bg-amber-600 disabled:bg-slate-800 text-white font-bold flex items-center gap-1"
+                                                        className="px-2 py-1 rounded bg-amber-600 disabled:bg-[#16203a] text-white font-bold flex items-center gap-1"
                                                     >
                                                         <ArrowUpCircle size={12} /> 승급
                                                     </button>

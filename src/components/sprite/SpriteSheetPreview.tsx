@@ -58,7 +58,7 @@ const SpriteSheetPreview: React.FC<Props> = ({ url, size = 96, showDirections = 
                 width={size}
                 height={size}
                 style={{ width: size, height: size, imageRendering: 'pixelated' }}
-                className="rounded-xl bg-slate-900 border border-slate-700"
+                className="rounded-xl bg-[#0c1324] border border-amber-200/15"
             />
             {showDirections && (
                 <div className="flex items-center gap-1">
@@ -68,7 +68,7 @@ const SpriteSheetPreview: React.FC<Props> = ({ url, size = 96, showDirections = 
                             type="button"
                             onClick={() => setDir(d)}
                             className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                                dir === d ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'
+                                dir === d ? 'bg-purple-600 border-purple-400 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                             }`}
                         >
                             {d === 'down' ? '앞' : d === 'left' ? '좌' : d === 'right' ? '우' : '뒤'}

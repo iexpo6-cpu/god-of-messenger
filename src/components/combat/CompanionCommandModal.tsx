@@ -180,11 +180,11 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
             onClick={onClose}
         >
             <div 
-                className="w-full max-w-[96vw] sm:max-w-xl md:max-w-2xl lg:max-w-3xl bg-slate-900 border-2 border-indigo-500/80 rounded-2xl shadow-2xl flex flex-col max-h-[92vh] sm:max-h-[88vh] overflow-hidden"
+                className="w-full max-w-[96vw] sm:max-w-xl md:max-w-2xl lg:max-w-3xl bg-[#0c1324] border-2 border-indigo-500/80 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[92vh] sm:max-h-[88vh] overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* 헤더 영역 */}
-                <div className="flex justify-between items-center px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-indigo-950/40 to-slate-950 shrink-0">
+                <div className="flex justify-between items-center px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-[#070b16] via-indigo-950/40 to-[#070b16] shrink-0">
                     <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                         <div className="p-1.5 sm:p-2 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 shrink-0">
                             <Command size={18} className="sm:size-5" />
@@ -204,7 +204,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                     <button 
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white hover:bg-slate-800/80 p-2 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95"
+                        className="text-slate-400 hover:text-white hover:bg-[#16203a]/80 p-2 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95"
                         style={{ minWidth: '40px', minHeight: '40px' }}
                         aria-label="닫기"
                     >
@@ -213,10 +213,10 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                 </div>
 
                 {/* 모달 본문 (스크롤 영역) */}
-                <div className="overflow-y-auto custom-scrollbar flex-1 p-3 sm:p-4 space-y-3.5 bg-slate-900/90">
+                <div className="overflow-y-auto custom-scrollbar flex-1 p-3 sm:p-4 space-y-3.5 bg-[#0c1324]/90">
                     
                     {/* 즉각 행동 지시 버튼 바 (공격 집중 / 방어 태세) */}
-                    <div className="bg-slate-950/60 p-2.5 sm:p-3 rounded-xl border border-slate-800/90 space-y-1.5">
+                    <div className="bg-[#070b16]/60 p-2.5 sm:p-3 rounded-xl border border-white/10 space-y-1.5">
                         <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 flex items-center gap-1 uppercase tracking-wider">
                             <span>전술 행동 지시</span>
                         </div>
@@ -227,7 +227,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                     onAction(`[동료 지시: ${companion.name}] 공격 집중`);
                                     onClose();
                                 }} 
-                                className="py-2.5 px-3 bg-gradient-to-r from-red-950/80 to-slate-900 hover:from-red-900/80 hover:to-slate-850 text-red-200 border border-red-800/60 hover:border-red-500 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 active:scale-98"
+                                className="py-2.5 px-3 bg-gradient-to-r from-red-950/80 to-[#0c1324] hover:from-red-900/80 hover:to-slate-850 text-red-200 border border-red-800/60 hover:border-red-500 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 active:scale-98"
                             >
                                 <Sword size={15} className="text-red-400 shrink-0" />
                                 <span>공격 집중</span>
@@ -238,7 +238,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                     onAction(`[동료 지시: ${companion.name}] 방어 태세`);
                                     onClose();
                                 }} 
-                                className="py-2.5 px-3 bg-gradient-to-r from-emerald-950/80 to-slate-900 hover:from-emerald-900/80 hover:to-slate-850 text-emerald-200 border border-emerald-800/60 hover:border-emerald-500 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 active:scale-98"
+                                className="py-2.5 px-3 bg-gradient-to-r from-emerald-950/80 to-[#0c1324] hover:from-emerald-900/80 hover:to-slate-850 text-emerald-200 border border-emerald-800/60 hover:border-emerald-500 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 active:scale-98"
                             >
                                 <Shield size={15} className="text-emerald-400 shrink-0" />
                                 <span>방어 태세</span>
@@ -274,7 +274,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                         className={`px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold flex items-center gap-1 shrink-0 transition-all border ${
                                             isActive 
                                                 ? 'bg-indigo-600 text-white border-indigo-400 shadow-md' 
-                                                : 'bg-slate-950/80 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800'
+                                                : 'bg-[#070b16]/80 text-slate-400 border-white/10 hover:text-slate-200 hover:bg-[#16203a]'
                                         }`}
                                     >
                                         <Icon size={12} className={isActive ? 'text-amber-300' : 'text-slate-500'} />
@@ -317,18 +317,18 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                             }}
                                             className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-1.5 group relative shadow-md ${
                                                 !isMpEnough
-                                                    ? 'bg-slate-950/50 border-slate-800/80 opacity-50 cursor-not-allowed'
+                                                    ? 'bg-[#070b16]/50 border-white/10 opacity-50 cursor-not-allowed'
                                                     : !isWeaponAllowed
-                                                    ? 'bg-slate-950/70 border-red-900/40 opacity-75'
+                                                    ? 'bg-[#070b16]/70 border-red-900/40 opacity-75'
                                                     : isCombatStyle
-                                                    ? 'bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-900 border-amber-500/40 hover:border-amber-400 hover:bg-slate-850'
-                                                    : 'bg-gradient-to-r from-slate-950 via-slate-900 to-slate-900 border-slate-700/80 hover:border-indigo-400 hover:bg-slate-850'
+                                                    ? 'bg-gradient-to-r from-amber-950/30 via-[#0c1324] to-[#0c1324] border-amber-500/40 hover:border-amber-400 hover:bg-slate-850'
+                                                    : 'bg-gradient-to-r from-[#070b16] via-[#0c1324] to-[#0c1324] border-amber-200/15 hover:border-indigo-400 hover:bg-slate-850'
                                             } active:scale-99`}
                                         >
                                             {/* 상단: 아이콘 + 이름 + 마력 소모량 */}
                                             <div className="flex items-start gap-2.5 w-full">
                                                 {/* 스킬 이미지 또는 아이콘 */}
-                                                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
+                                                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#070b16] border border-white/10 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
                                                     {skill.imageUrl ? (
                                                         <img 
                                                             src={skill.imageUrl} 
@@ -390,7 +390,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                                         )}
 
                                                         {skill.tier && (
-                                                            <span className="text-[8px] sm:text-[9px] text-slate-400 bg-slate-950 px-1 rounded border border-slate-800 font-mono">
+                                                            <span className="text-[8px] sm:text-[9px] text-slate-400 bg-[#070b16] px-1 rounded border border-white/10 font-mono">
                                                                 {skill.tier}
                                                             </span>
                                                         )}
@@ -437,7 +437,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                             })()}
 
                                             {/* 하단 세부 지표 (대상 / 위력 / 성공률) */}
-                                            <div className="flex items-center justify-between text-[9px] sm:text-[10px] pt-1 border-t border-slate-800/80 text-slate-400 mt-1">
+                                            <div className="flex items-center justify-between text-[9px] sm:text-[10px] pt-1 border-t border-white/10 text-slate-400 mt-1">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <span>대상: <strong className="text-slate-200">{skill.targetType === 'aoe' ? '광역' : skill.targetType === 'ally' ? '아군' : '단일'}</strong></span>
                                                     {skill.powerRatio && (
@@ -462,7 +462,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                                 })}
                             </div>
                         ) : (
-                            <div className="py-8 text-center text-slate-500 bg-slate-950/40 rounded-xl border border-slate-800/60 text-xs">
+                            <div className="py-8 text-center text-slate-500 bg-[#070b16]/40 rounded-xl border border-white/10 text-xs">
                                 선택한 분류에 사용할 수 있는 스킬이 없습니다.
                             </div>
                         )}
@@ -471,11 +471,11 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
                 </div>
 
                 {/* 모달 하단 닫기 바 */}
-                <div className="p-2.5 sm:p-3 border-t border-slate-800 bg-slate-950/70 flex justify-end shrink-0">
+                <div className="p-2.5 sm:p-3 border-t border-white/10 bg-[#070b16]/70 flex justify-end shrink-0">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-full sm:w-auto px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold rounded-xl transition-all shadow active:scale-95"
+                        className="w-full sm:w-auto px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold rounded-xl transition-all shadow active:scale-95"
                     >
                         닫기
                     </button>

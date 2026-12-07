@@ -64,7 +64,7 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                 />
             )}
 
-            <div className="bg-slate-900 border border-red-600/50 w-full max-w-4xl h-[80vh] rounded-3xl shadow-[0_0_80px_rgba(220,38,38,0.2)] flex flex-col relative overflow-hidden">
+            <div className="bg-[#0c1324] border border-red-600/50 w-full max-w-4xl h-[80vh] rounded-3xl shadow-[0_0_80px_rgba(220,38,38,0.2)] flex flex-col relative overflow-hidden">
                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] opacity-10 pointer-events-none"></div>
                 
                 <div className="p-6 border-b border-red-900/30 bg-red-950/20 flex justify-between items-center shrink-0 z-10">
@@ -77,16 +77,16 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                             <p className="text-xs text-red-400 font-bold">대 {targetNation} {isVassal ? '행정 관리실' : '전선 상황실'}</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                         <X size={24} />
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-8 bg-slate-900 custom-scrollbar z-10 space-y-10">
+                <div className="flex-1 overflow-y-auto p-8 bg-[#0c1324] custom-scrollbar z-10 space-y-10">
                     
                     {isVassal ? (
                         <div className="space-y-8 animate-in zoom-in-95">
-                            <div className="bg-slate-950 p-8 rounded-[2.5rem] border border-indigo-500/30 text-center relative overflow-hidden">
+                            <div className="bg-[#070b16] p-8 rounded-[2.5rem] border border-indigo-500/30 text-center relative overflow-hidden">
                                 <div className="absolute top-0 right-0 p-10 opacity-5">
                                     {relation.status === DiplomaticStatus.VASSAL_OWNER ? <Crown size={150}/> : <Skull size={150}/>}
                                 </div>
@@ -99,13 +99,13 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                                     </p>
                                     
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-lg mx-auto">
-                                        <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                                        <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10">
                                             <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Status</div>
                                             <div className={`text-lg font-bold ${relation.status === DiplomaticStatus.VASSAL_OWNER ? 'text-amber-400' : 'text-red-500'}`}>
                                                 {relation.status}
                                             </div>
                                         </div>
-                                        <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                                        <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10">
                                             <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Years Left</div>
                                             <div className="text-lg font-bold text-white font-mono">
                                                 {relation.vassalYearsRemaining} Years
@@ -146,7 +146,7 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                                     </div>
                                 </div>
 
-                                <div className="relative h-12 bg-slate-950 rounded-2xl border border-slate-800 p-1 shadow-inner overflow-hidden">
+                                <div className="relative h-12 bg-[#070b16] rounded-2xl border border-white/10 p-1 shadow-inner overflow-hidden">
                                     <div 
                                         className="absolute left-1 top-1 bottom-1 bg-gradient-to-r from-blue-900 to-blue-600 rounded-l-xl transition-all duration-1000 ease-out shadow-[0_0_20px_rgba(37,99,235,0.4)]"
                                         style={{ width: `calc(${progressPos}% - 4px)` }}
@@ -170,20 +170,20 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                                     </div>
                                 </div>
                                 
-                                <div className="p-4 bg-slate-950/50 rounded-2xl border border-slate-800 text-center">
+                                <div className="p-4 bg-[#070b16]/50 rounded-2xl border border-white/10 text-center">
                                     <p className="text-sm text-slate-300 leading-relaxed italic">
                                         "{statusInfo.desc}"
                                     </p>
                                     <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] font-bold uppercase tracking-tighter">
-                                        <div className={`p-2 rounded-lg border ${occupation <= 30 ? 'bg-blue-900/40 border-blue-500 text-white' : 'bg-slate-900 border border-slate-800 text-slate-600'}`}>0-30%: 국경 대치</div>
-                                        <div className={`p-2 rounded-lg border ${occupation > 30 && occupation < 100 ? 'bg-indigo-900/40 border-indigo-500 text-white' : 'bg-slate-900 border border-slate-800 text-slate-600'}`}>31-99%: 정예전 및 고지전</div>
-                                        <div className={`p-2 rounded-lg border ${occupation >= 100 ? 'bg-amber-900/40 border-amber-500 text-white' : 'bg-slate-900 border border-slate-800 text-slate-600'}`}>100%: 수도 결전 (Raid)</div>
+                                        <div className={`p-2 rounded-lg border ${occupation <= 30 ? 'bg-blue-900/40 border-blue-500 text-white' : 'bg-[#0c1324] border border-white/10 text-slate-600'}`}>0-30%: 국경 대치</div>
+                                        <div className={`p-2 rounded-lg border ${occupation > 30 && occupation < 100 ? 'bg-indigo-900/40 border-indigo-500 text-white' : 'bg-[#0c1324] border border-white/10 text-slate-600'}`}>31-99%: 정예전 및 고지전</div>
+                                        <div className={`p-2 rounded-lg border ${occupation >= 100 ? 'bg-amber-900/40 border-amber-500 text-white' : 'bg-[#0c1324] border border-white/10 text-slate-600'}`}>100%: 수도 결전 (Raid)</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-red-900/30 flex flex-col relative overflow-hidden">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-red-900/30 flex flex-col relative overflow-hidden">
                                     {occupation >= 100 && <div className="absolute top-2 right-2 bg-amber-600 text-white text-[8px] font-bold px-2 py-0.5 rounded-full animate-bounce">BOSS READY</div>}
                                     <h4 className="font-bold text-red-400 mb-4 flex items-center gap-2">
                                         <Target size={18}/> {occupation >= 100 ? '수도 최종 함락 작전' : '공세 전술'}
@@ -229,7 +229,7 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                                     </button>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-3xl border border-blue-900/30 flex flex-col gap-4">
+                                <div className="bg-[#070b16] p-6 rounded-3xl border border-blue-900/30 flex flex-col gap-4">
                                     <h4 className="font-bold text-blue-400 mb-2 flex items-center gap-2">
                                         <Shield size={18}/> 전략 및 특수 파견
                                     </h4>
@@ -237,7 +237,7 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                                     <button 
                                         onClick={() => setIsWarDispatchOpen(true)}
                                         disabled={!isColonelPlus}
-                                        className={`w-full py-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md group ${isColonelPlus ? 'bg-red-900/40 hover:bg-red-800 text-red-100 border border-red-700' : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed'}`}
+                                        className={`w-full py-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md group ${isColonelPlus ? 'bg-red-900/40 hover:bg-red-800 text-red-100 border border-red-700' : 'bg-[#16203a] text-slate-600 border border-amber-200/15 cursor-not-allowed'}`}
                                     >
                                         {isColonelPlus ? <Send size={18} className="group-hover:scale-110 transition-transform"/> : <Lock size={16}/>}
                                         {isColonelPlus ? '전쟁 병력 파견 (Invasion)' : '대령(COL) 이상 또는 지배자 가능'}
@@ -272,8 +272,8 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
                     )}
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
-                    <button onClick={onClose} className="px-8 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-slate-700 transition-colors">작전실 대기</button>
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-end shrink-0">
+                    <button onClick={onClose} className="px-8 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors">작전실 대기</button>
                 </div>
             </div>
         </div>

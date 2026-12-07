@@ -81,11 +81,11 @@ const SchoolTester: React.FC = () => {
     );
 
     const btn = (active: boolean) =>
-        `px-2 py-1 rounded text-xs font-bold border ${active ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700'}`;
+        `px-2 py-1 rounded text-xs font-bold border ${active ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#16203a] border-amber-200/25 text-slate-300 hover:bg-slate-700'}`;
 
     return (
-        <div className="w-screen h-screen flex flex-col bg-slate-950 text-slate-200">
-            <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-slate-800 bg-slate-900">
+        <div className="w-screen h-screen flex flex-col bg-[#070b16] text-slate-200">
+            <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-white/10 bg-[#0c1324]">
                 <span className="text-sm font-bold text-amber-300">🧪 학교 테스터</span>
                 <div className="flex items-center gap-1">
                     <span className="text-[11px] text-slate-400">학부</span>
@@ -136,7 +136,7 @@ const SchoolTester: React.FC = () => {
                     onStartBattle={(_e, type, source) => setLog(l => [`(전투 시작 — 테스터에선 생략) ${source || type || ''}`, ...l].slice(0, 5))}
                 />
                 {log.length > 0 && (
-                    <div className="absolute bottom-2 left-2 max-w-md bg-black/80 border border-slate-700 rounded p-2 text-[11px] space-y-0.5 pointer-events-none">
+                    <div className="absolute bottom-2 left-2 max-w-md bg-black/80 border border-amber-200/15 rounded p-2 text-[11px] space-y-0.5 pointer-events-none">
                         {log.map((l, i) => (
                             <div key={i} className={i === 0 ? 'text-slate-100' : 'text-slate-500'}>{l}</div>
                         ))}

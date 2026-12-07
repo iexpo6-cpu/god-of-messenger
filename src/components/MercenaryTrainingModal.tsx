@@ -131,8 +131,8 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if(resultData.type !== 'warning') onClose(); }} />}
 
-            <div className="bg-slate-900 border border-red-500/40 w-full max-w-md max-h-[90vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
-                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/30 via-slate-900 to-amber-955/20 flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-red-500/40 w-full max-w-md max-h-[90vh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/30 via-[#0c1324] to-amber-955/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 mr-3">
                             <Dumbbell size={22} className="text-rose-400" />
@@ -142,12 +142,12 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                             <p className="text-xs text-slate-400 mt-0.5">단원들의 신체 및 전투 능력 육성</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors"><X size={20}/></button>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"><X size={20}/></button>
                 </div>
 
                 <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar space-y-5">
                     {isTrainedThisMonth ? (
-                        <div className="bg-slate-950/80 border border-slate-800 p-5 rounded-2xl flex flex-col items-center text-center space-y-2.5">
+                        <div className="bg-[#070b16]/80 border border-white/10 p-5 rounded-2xl flex flex-col items-center text-center space-y-2.5">
                             <div className="p-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                                 <CheckCircle size={32} />
                             </div>
@@ -163,10 +163,10 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                         <button 
                                             key={key}
                                             onClick={() => setIntensity(key)}
-                                            className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between group ${intensity === key ? 'bg-rose-955/30 border-rose-500/60 ring-1 ring-rose-500/40' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}`}
+                                            className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between group ${intensity === key ? 'bg-rose-955/30 border-rose-500/60 ring-1 ring-rose-500/40' : 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className={`p-2 rounded-lg bg-slate-900 border border-slate-800 ${intensity === key ? cfg.color : 'text-slate-500'}`}>
+                                                <div className={`p-2 rounded-lg bg-[#0c1324] border border-white/10 ${intensity === key ? cfg.color : 'text-slate-500'}`}>
                                                     <cfg.icon size={18}/>
                                                 </div>
                                                 <div>
@@ -197,7 +197,7 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                         <button 
                                             key={s.k}
                                             onClick={() => setTargetStat(s.k as any)}
-                                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all active:scale-95 ${targetStat === s.k ? 'bg-rose-955/40 border-rose-500/70 text-white shadow-sm' : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all active:scale-95 ${targetStat === s.k ? 'bg-rose-955/40 border-rose-500/70 text-white shadow-sm' : 'bg-[#070b16]/80 border-white/10 text-slate-400 hover:border-amber-200/15'}`}
                                         >
                                             <s.i size={18} className={targetStat === s.k ? s.c : 'opacity-40'} />
                                             <span className={`text-xs font-bold ${targetStat === s.k ? 'text-white' : 'text-slate-300'}`}>{s.l}</span>
@@ -206,12 +206,12 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                                 </div>
                             </div>
 
-                            <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+                            <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10">
                                 <h4 className="text-xs text-slate-400 font-bold mb-2.5 flex items-center"><Users size={14} className="mr-1.5 text-rose-400"/> 참여 인원 ({totalTrainees}명)</h4>
                                 <div className="flex flex-wrap gap-1.5">
                                     <span className="text-xs bg-rose-950/50 text-rose-300 px-2.5 py-1 rounded-md border border-rose-800/60 font-medium">나 (단장)</span>
                                     {groupMembers.map(c => (
-                                        <span key={c.id} className="text-xs bg-slate-900 text-slate-300 px-2.5 py-1 rounded-md border border-slate-800 font-medium">{c.name}</span>
+                                        <span key={c.id} className="text-xs bg-[#0c1324] text-slate-300 px-2.5 py-1 rounded-md border border-white/10 font-medium">{c.name}</span>
                                     ))}
                                 </div>
                             </div>
@@ -226,11 +226,11 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     )}
                 </div>
 
-                <div className="p-4 bg-slate-950/90 border-t border-slate-800">
+                <div className="p-4 bg-[#070b16]/90 border-t border-white/10">
                     <button 
                         onClick={handleStartTraining}
                         disabled={isTrainedThisMonth || isProcessing}
-                        className={`w-full py-3 sm:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 text-sm ${isTrainedThisMonth ? 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white'}`}
+                        className={`w-full py-3 sm:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 text-sm ${isTrainedThisMonth ? 'bg-[#0c1324] text-slate-500 border border-white/10 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white'}`}
                     >
                         {isProcessing ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18}/>}
                         {isTrainedThisMonth ? '훈련 완료 상태' : '훈련 실시'}

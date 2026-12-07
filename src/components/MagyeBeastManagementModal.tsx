@@ -138,7 +138,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-slate-900 border-2 border-purple-600 w-full max-w-4xl h-[85vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-purple-600 w-full max-w-4xl h-[85vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative">
                 
                 <div className="p-6 border-b border-purple-900/50 bg-red-950/20 flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center gap-4">
@@ -148,10 +148,10 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                             <p className="text-xs text-red-400 font-bold uppercase">{city} 수호 마수 관리 시스템</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={28}/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={28}/></button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-8 bg-slate-900 custom-scrollbar z-10">
+                <div className="flex-1 overflow-y-auto p-8 bg-[#0c1324] custom-scrollbar z-10">
                     {!guardian ? (
                         <div className="h-full flex flex-col items-center justify-center text-center space-y-8 animate-in zoom-in-95">
                             <div className="relative">
@@ -176,7 +176,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                                 <button
                                                     key={m.id}
                                                     onClick={() => handleRegisterBeast(m)}
-                                                    className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 hover:border-red-500 transition-all text-left flex justify-between items-center group shadow-md"
+                                                    className="bg-[#070b16] p-3.5 rounded-2xl border border-white/10 hover:border-red-500 transition-all text-left flex justify-between items-center group shadow-md"
                                                 >
                                                     <div className="flex items-center gap-3 min-w-0">
                                                         {imgUrl ? (
@@ -186,7 +186,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                                                 className="w-12 h-12 rounded-xl object-cover border border-red-900/50 group-hover:scale-105 transition-transform shrink-0" 
                                                             />
                                                         ) : (
-                                                            <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
+                                                            <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0">
                                                                 <Ghost size={20} className="text-slate-600" />
                                                             </div>
                                                         )}
@@ -200,7 +200,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                             );
                                         })}
                                         {availableMonsters.length === 0 && (
-                                            <div className="col-span-2 py-10 bg-slate-950/50 rounded-2xl border border-dashed border-slate-800 text-center">
+                                            <div className="col-span-2 py-10 bg-[#070b16]/50 rounded-2xl border border-dashed border-white/10 text-center">
                                                 <p className="text-xs text-slate-500">사육소에 배치 가능한 성장한 몬스터가 없습니다.</p>
                                             </div>
                                         )}
@@ -220,7 +220,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in">
                             {/* Left: Beast Profile */}
                             <div className="lg:col-span-1 space-y-6">
-                                <div className="aspect-square rounded-3xl overflow-hidden border-2 border-red-600/50 shadow-2xl relative group bg-slate-950 flex items-center justify-center">
+                                <div className="aspect-square rounded-3xl overflow-hidden border-2 border-red-600/50 shadow-2xl relative group bg-[#070b16] flex items-center justify-center">
                                     {(guardian.visualUrl || guardian.imageUrl) ? (
                                         <img 
                                             src={guardian.visualUrl || guardian.imageUrl} 
@@ -230,7 +230,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                     ) : (
                                         <Ghost size={72} className="text-red-950 animate-pulse" />
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-90"></div>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#070b16] via-[#070b16]/40 to-transparent opacity-90"></div>
                                     <div className="absolute bottom-6 left-6 right-6 z-10">
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className="text-[10px] bg-red-900/90 text-red-100 px-2 py-0.5 rounded font-black border border-red-700">{guardian.rank} 등급</span>
@@ -241,12 +241,12 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-950 p-5 rounded-3xl border border-slate-800 space-y-4 shadow-inner">
+                                <div className="bg-[#070b16] p-5 rounded-3xl border border-white/10 space-y-4 shadow-inner">
                                     <div className="flex justify-between items-center">
                                         <span className="text-xs text-slate-400 font-bold">호감도 수치</span>
                                         <span className="text-sm font-bold text-pink-500">{guardian.affection || 0} / 200</span>
                                     </div>
-                                    <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                    <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                         <div className="h-full bg-pink-600 shadow-[0_0_10px_rgba(219,39,119,0.5)]" style={{ width: `${((guardian.affection || 0) / 200) * 100}%` }}></div>
                                     </div>
                                 </div>
@@ -254,7 +254,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                 <button 
                                     onClick={handleUnregister}
                                     disabled={isProcessing}
-                                    className="w-full py-4 bg-slate-800 hover:bg-red-900/30 border border-slate-700 hover:border-red-600 text-slate-300 hover:text-red-400 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2"
+                                    className="w-full py-4 bg-[#16203a] hover:bg-red-900/30 border border-amber-200/15 hover:border-red-600 text-slate-300 hover:text-red-400 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2"
                                 >
                                     <LogOut size={18}/> 보직 해임 (사육소 복귀)
                                 </button>
@@ -262,8 +262,8 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
 
                             {/* Right: Management & Training */}
                             <div className="lg:col-span-2 space-y-8">
-                                <div className="bg-slate-950 p-8 rounded-[2.5rem] border border-red-900/30 space-y-6">
-                                    <div className="flex justify-between items-center border-b border-slate-800 pb-4">
+                                <div className="bg-[#070b16] p-8 rounded-[2.5rem] border border-red-900/30 space-y-6">
+                                    <div className="flex justify-between items-center border-b border-white/10 pb-4">
                                         <h4 className="text-lg font-bold text-white flex items-center gap-3">
                                             <Flame className="text-red-500" size={24}/> 심연 강화 (Abyssal Training)
                                         </h4>
@@ -286,7 +286,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                             { k: 'agi', l: '스피드 (AGI)', i: Activity, c: 'text-yellow-500' },
                                             { k: 'ctrl', l: '신력 제어력 (CTRL)', i: Target, c: 'text-cyan-500' }
                                         ].map(stat => (
-                                            <div key={stat.k} className="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex justify-between items-center group hover:border-red-500/50 transition-all">
+                                            <div key={stat.k} className="bg-[#0c1324] p-4 rounded-2xl border border-white/10 flex justify-between items-center group hover:border-red-500/50 transition-all">
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-2 rounded-lg bg-black/40 ${stat.c}`}><stat.i size={18}/></div>
                                                     <div className="flex flex-col">
@@ -297,7 +297,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                                 <button 
                                                     onClick={() => handleTrain(stat.k as any)}
                                                     disabled={isProcessing}
-                                                    className="px-4 py-2 bg-slate-800 hover:bg-red-900 text-white rounded-xl text-[10px] font-bold shadow-lg transition-all"
+                                                    className="px-4 py-2 bg-[#16203a] hover:bg-red-900 text-white rounded-xl text-[10px] font-bold shadow-lg transition-all"
                                                 >
                                                     주입
                                                 </button>
@@ -307,19 +307,19 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                                     <p className="text-[9px] text-slate-600 italic">* 강화 시 마정석 20개와 도시 타락도 10이 소모됩니다. (확률 100%)</p>
                                 </div>
 
-                                <div className="bg-slate-950 p-6 rounded-[2rem] border border-slate-800">
+                                <div className="bg-[#070b16] p-6 rounded-[2rem] border border-white/10">
                                     <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                                         <Info size={16} className="text-indigo-400"/> 마수 특수 능력
                                     </h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                                        <div className="p-4 bg-[#0c1324] rounded-2xl border border-white/10">
                                             <div className="flex items-center gap-2 mb-1">
                                                 <ShieldCheck size={14} className="text-green-400"/>
                                                 <span className="text-xs font-bold text-white">도시 방어 보너스</span>
                                             </div>
                                             <p className="text-[10px] text-slate-500 leading-relaxed">지배지에 침공 발생 시 마수가 선봉에 서서 적의 공격을 분산시킵니다.</p>
                                         </div>
-                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                                        <div className="p-4 bg-[#0c1324] rounded-2xl border border-white/10">
                                             <div className="flex items-center gap-2 mb-1">
                                                 <TrendingUp size={14} className="text-amber-400"/>
                                                 <span className="text-xs font-bold text-white">지배력 유지</span>
@@ -333,7 +333,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                     )}
                 </div>
 
-                <div className="p-6 bg-slate-950 border-t border-purple-900/50 flex justify-between items-center shrink-0 z-10">
+                <div className="p-6 bg-[#070b16] border-t border-purple-900/50 flex justify-between items-center shrink-0 z-10">
                     <div className="flex gap-8">
                         <div className="flex items-center gap-2">
                             <div className="p-2 bg-purple-900/30 rounded-lg"><Zap size={16} className="text-purple-400"/></div>

@@ -16,10 +16,10 @@ interface Props {
 
 const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 const SEASONS: Record<number, { name: string; icon: string; tone: string }> = {
-    0: { name: '겨울', icon: '❄️', tone: 'from-sky-950/95 via-slate-900/95 to-sky-950/95 border-sky-400/60 text-sky-100' },
-    1: { name: '봄', icon: '🌸', tone: 'from-pink-950/95 via-slate-900/95 to-pink-950/95 border-pink-400/60 text-pink-100' },
-    2: { name: '여름', icon: '☀️', tone: 'from-emerald-950/95 via-slate-900/95 to-emerald-950/95 border-emerald-400/60 text-emerald-100' },
-    3: { name: '가을', icon: '🍁', tone: 'from-orange-950/95 via-slate-900/95 to-orange-950/95 border-orange-400/60 text-orange-100' },
+    0: { name: '겨울', icon: '❄️', tone: 'from-sky-950/95 via-[#0c1324]/95 to-sky-950/95 border-sky-400/60 text-sky-100' },
+    1: { name: '봄', icon: '🌸', tone: 'from-pink-950/95 via-[#0c1324]/95 to-pink-950/95 border-pink-400/60 text-pink-100' },
+    2: { name: '여름', icon: '☀️', tone: 'from-emerald-950/95 via-[#0c1324]/95 to-emerald-950/95 border-emerald-400/60 text-emerald-100' },
+    3: { name: '가을', icon: '🍁', tone: 'from-orange-950/95 via-[#0c1324]/95 to-orange-950/95 border-orange-400/60 text-orange-100' },
 };
 const seasonIdx = (m: number) => (m >= 3 && m <= 5 ? 1 : m >= 6 && m <= 8 ? 2 : m >= 9 && m <= 11 ? 3 : 0);
 

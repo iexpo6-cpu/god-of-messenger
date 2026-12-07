@@ -237,10 +237,10 @@ const TradeExchangeModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300">
-            <div className="w-full max-w-4xl h-[92vh] max-h-[860px] bg-slate-950 border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(245,158,11,0.15)] flex flex-col overflow-hidden relative text-slate-100">
+            <div className="w-full max-w-4xl h-[92vh] max-h-[860px] bg-[#070b16] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(245,158,11,0.15)] flex flex-col overflow-hidden relative text-slate-100">
                 
                 {/* 상단 헤더 */}
-                <div className="p-3 sm:p-4 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+                <div className="p-3 sm:p-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
                             <Store size={22} />
@@ -260,14 +260,14 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                     {/* 보유 골드 & 닫기 */}
                     <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950/90 border border-amber-500/30 rounded-xl shadow-inner">
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#070b16]/90 border border-amber-500/30 rounded-xl shadow-inner">
                             <Coins size={16} className="text-yellow-400" />
                             <span className="text-xs text-slate-400">보유 골드:</span>
                             <span className="text-sm font-mono font-bold text-yellow-300">{character.money.toLocaleString()} G</span>
                         </div>
                         <button 
                             onClick={onClose} 
-                            className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+                            className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -286,7 +286,7 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                 {/* 구매 모드 레벨 단계 안내 */}
                 {mode === 'buy' && (
-                    <div className="px-3 sm:px-4 py-2 bg-slate-900/40 border-b border-slate-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-300 overflow-x-auto scrollbar-none shrink-0">
+                    <div className="px-3 sm:px-4 py-2 bg-[#0c1324]/40 border-b border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-300 overflow-x-auto scrollbar-none shrink-0">
                         <div className="flex items-center gap-1.5 shrink-0 text-amber-400 font-bold">
                             <span>레벨별 구매 품목:</span>
                         </div>
@@ -315,9 +315,9 @@ const TradeExchangeModal: React.FC<Props> = ({
                 )}
 
                 {/* 탭 & 필터 제어 바 */}
-                <div className="p-3 bg-slate-900/60 border-b border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 shrink-0">
+                <div className="p-3 bg-[#0c1324]/60 border-b border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 shrink-0">
                     {/* 구매 / 판매 모드 탭 */}
-                    <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+                    <div className="flex bg-[#070b16] p-1 rounded-xl border border-white/10 shrink-0">
                         <button
                             onClick={() => { setMode('buy'); setSelectedItem(null); }}
                             className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
@@ -349,11 +349,11 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                     {/* 카테고리 필터 및 검색 */}
                     <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-                        <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0 text-xs">
+                        <div className="flex items-center gap-1 bg-[#070b16] p-1 rounded-xl border border-white/10 shrink-0 text-xs">
                             <button
                                 onClick={() => setCategory('all')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'all' ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
+                                    category === 'all' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 전체
@@ -361,7 +361,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('basic')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'basic' ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
+                                    category === 'basic' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 기본 자원
@@ -369,7 +369,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('crops')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'crops' ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
+                                    category === 'crops' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 농작물/특산물
@@ -377,7 +377,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('minerals')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'minerals' ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
+                                    category === 'minerals' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 광물/결정
@@ -385,7 +385,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('shards')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'shards' ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
+                                    category === 'shards' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 속성 파편
@@ -400,7 +400,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                                 placeholder="자원 검색..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-8 pr-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500/50"
+                                className="w-full pl-8 pr-2.5 py-1.5 bg-[#070b16] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500/50"
                             />
                         </div>
                     </div>
@@ -422,15 +422,15 @@ const TradeExchangeModal: React.FC<Props> = ({
                                 onClick={() => handleSelectItem(item)}
                                 className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2.5 select-none ${
                                     isLockedForBuy
-                                        ? 'bg-slate-950/70 border-slate-800/60 opacity-65 cursor-pointer hover:border-slate-700'
+                                        ? 'bg-[#070b16]/70 border-white/10 opacity-65 cursor-pointer hover:border-amber-200/15'
                                         : isSelected
                                             ? 'bg-amber-950/40 border-amber-500 shadow-lg shadow-amber-950/50 ring-1 ring-amber-500/50 cursor-pointer'
-                                            : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:bg-slate-900 cursor-pointer'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/15 hover:bg-[#0c1324] cursor-pointer'
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex items-center gap-2.5">
-                                        <div className={`p-2 rounded-lg bg-slate-950 border border-slate-800 ${item.color} shrink-0`}>
+                                        <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 ${item.color} shrink-0`}>
                                             <Icon size={18} />
                                         </div>
                                         <div>
@@ -459,7 +459,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                                     </div>
                                 </div>
 
-                                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
                                     {mode === 'buy' ? (
                                         <div className="flex items-center gap-1.5">
                                             {purchaseStatus.purchasable ? (
@@ -494,7 +494,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                                         disabled={isLockedForBuy}
                                         className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                                             isLockedForBuy
-                                                ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/60'
+                                                ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                 : mode === 'buy'
                                                     ? 'bg-amber-600 hover:bg-amber-500 text-white'
                                                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -517,10 +517,10 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                 {/* 하단 거래 실행 패널 (선택된 아이템이 있을 때 활성화) */}
                 {selectedItem && (
-                    <div className="p-3 sm:p-4 bg-slate-900 border-t border-amber-500/30 shrink-0 flex flex-col gap-3 animate-in slide-in-from-bottom duration-200">
+                    <div className="p-3 sm:p-4 bg-[#0c1324] border-t border-amber-500/30 shrink-0 flex flex-col gap-3 animate-in slide-in-from-bottom duration-200">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                                <div className={`p-2 rounded-lg bg-slate-950 border border-slate-800 ${selectedItem.color}`}>
+                                <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 ${selectedItem.color}`}>
                                     {React.createElement(selectedItem.icon, { size: 18 })}
                                 </div>
                                 <div>
@@ -540,25 +540,25 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     onClick={() => setTradeQuantity(1)}
-                                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-slate-700"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     최소
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 10))}
-                                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-slate-700"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +10
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 50))}
-                                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-slate-700"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +50
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 100))}
-                                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-slate-700"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +100
                                 </button>
@@ -581,12 +581,12 @@ const TradeExchangeModal: React.FC<Props> = ({
                         </div>
 
                         {/* 수량 인풋 및 합계 계산 */}
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-950 p-2.5 sm:p-3 rounded-xl border border-slate-800">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#070b16] p-2.5 sm:p-3 rounded-xl border border-white/10">
                             {/* 수량 카운터 */}
                             <div className="flex items-center gap-2 justify-center sm:justify-start">
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev - 1))}
-                                    className="p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors"
+                                    className="p-2 bg-[#16203a] hover:bg-slate-700 text-white rounded-lg transition-colors"
                                 >
                                     <Minus size={16} />
                                 </button>
@@ -598,11 +598,11 @@ const TradeExchangeModal: React.FC<Props> = ({
                                         const val = parseInt(e.target.value, 10);
                                         setTradeQuantity(isNaN(val) ? 1 : Math.max(1, val));
                                     }}
-                                    className="w-24 text-center py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono font-bold text-sm focus:outline-none focus:border-amber-500"
+                                    className="w-24 text-center py-1.5 bg-[#0c1324] border border-amber-200/15 rounded-lg text-white font-mono font-bold text-sm focus:outline-none focus:border-amber-500"
                                 />
                                 <button
                                     onClick={() => setTradeQuantity(prev => prev + 1)}
-                                    className="p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors"
+                                    className="p-2 bg-[#16203a] hover:bg-slate-700 text-white rounded-lg transition-colors"
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -649,7 +649,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                 )}
 
                 {/* 하단 상태 바 */}
-                <div className="px-4 py-2.5 bg-slate-950 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-1 shrink-0">
+                <div className="px-4 py-2.5 bg-[#070b16] border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-1 shrink-0">
                     <div className="flex items-center gap-2">
                         <ArrowRightLeft size={14} className="text-amber-400 shrink-0" />
                         <span>물자 교류소 시설 레벨이 오를수록 자원 구매 금액이 추가 할인됩니다. (현재 Lv.{facilityLevel}: {discountPercent}% 할인)</span>

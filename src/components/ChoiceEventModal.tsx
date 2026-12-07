@@ -21,7 +21,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 badge: '이별의 기로 • Breakup Event',
                 badgeBg: 'bg-purple-950/90 text-purple-300 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]',
                 border: 'border-purple-500/60 shadow-[0_0_50px_rgba(168,85,247,0.25)]',
-                headerBg: 'from-purple-950/90 via-slate-900 to-indigo-950/90',
+                headerBg: 'from-purple-950/90 via-[#0c1324] to-indigo-950/90',
                 iconBg: 'bg-purple-500/20 text-purple-400 border-purple-500/50',
                 Icon: HeartCrack,
             };
@@ -31,7 +31,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 badge: '인연 & 연애 이벤트',
                 badgeBg: 'bg-rose-950/90 text-rose-300 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)]',
                 border: 'border-rose-500/60 shadow-[0_0_50px_rgba(244,63,94,0.25)]',
-                headerBg: 'from-rose-950/90 via-slate-900 to-pink-950/90',
+                headerBg: 'from-rose-950/90 via-[#0c1324] to-pink-950/90',
                 iconBg: 'bg-rose-500/20 text-rose-400 border-rose-500/50',
                 Icon: Heart,
             };
@@ -41,7 +41,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 badge: '기지 거주 동료 이벤트',
                 badgeBg: 'bg-emerald-950/90 text-emerald-300 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]',
                 border: 'border-emerald-500/60 shadow-[0_0_50px_rgba(16,185,129,0.2)]',
-                headerBg: 'from-emerald-950/90 via-slate-900 to-teal-950/90',
+                headerBg: 'from-emerald-950/90 via-[#0c1324] to-teal-950/90',
                 iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50',
                 Icon: Home,
             };
@@ -51,7 +51,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 badge: '전투 & 군사 선택',
                 badgeBg: 'bg-red-950/90 text-red-300 border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.3)]',
                 border: 'border-red-500/60 shadow-[0_0_50px_rgba(239,68,68,0.25)]',
-                headerBg: 'from-red-950/90 via-slate-900 to-rose-950/90',
+                headerBg: 'from-red-950/90 via-[#0c1324] to-rose-950/90',
                 iconBg: 'bg-red-500/20 text-red-400 border-red-500/50',
                 Icon: Sword,
             };
@@ -60,7 +60,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
             badge: '운명의 순간 • Choice Event',
             badgeBg: 'bg-amber-950/90 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]',
             border: 'border-amber-500/60 shadow-[0_0_50px_rgba(245,158,11,0.25)]',
-            headerBg: 'from-amber-950/90 via-slate-900 to-amber-950/90',
+            headerBg: 'from-amber-950/90 via-[#0c1324] to-amber-950/90',
             iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/50',
             Icon: Sparkles,
         };
@@ -171,14 +171,14 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in select-none">
             
             {/* Modal Container */}
-            <div className={`relative w-full max-w-xl bg-slate-950 border ${theme.border} rounded-2xl overflow-hidden flex flex-col shadow-2xl transition-all duration-300`}>
+            <div className={`relative w-full max-w-xl bg-[#070b16] border ${theme.border} rounded-2xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] transition-all duration-300`}>
                 
                 {/* Background Ambient Glow Accents */}
                 <div className="absolute -top-24 -left-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
                 {/* Header Section */}
-                <div className={`relative bg-gradient-to-r ${theme.headerBg} p-5 sm:p-6 border-b border-slate-800 flex items-start gap-4`}>
+                <div className={`relative bg-gradient-to-r ${theme.headerBg} p-5 sm:p-6 border-b border-white/10 flex items-start gap-4`}>
                     <div className={`p-3 rounded-2xl ${theme.iconBg} border shrink-0 shadow-lg flex items-center justify-center`}>
                         <theme.Icon className="w-7 h-7 animate-pulse" />
                     </div>
@@ -193,19 +193,19 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 </div>
 
                 {/* Event Description Card */}
-                <div className="p-5 sm:p-6 bg-slate-900/90 border-b border-slate-800/80 text-sm sm:text-base leading-relaxed text-slate-200 font-medium whitespace-pre-wrap max-h-[220px] overflow-y-auto custom-scrollbar">
-                    <div className="bg-slate-950/70 p-4 sm:p-5 rounded-xl border border-slate-800/90 shadow-inner">
+                <div className="p-5 sm:p-6 bg-[#0c1324]/90 border-b border-white/10 text-sm sm:text-base leading-relaxed text-slate-200 font-medium whitespace-pre-wrap max-h-[220px] overflow-y-auto custom-scrollbar">
+                    <div className="bg-[#070b16]/70 p-4 sm:p-5 rounded-xl border border-white/10 shadow-inner">
                         {event.description}
                     </div>
                 </div>
 
                 {/* Options List */}
-                <div className="p-4 sm:p-6 space-y-3 bg-slate-950 max-h-[340px] overflow-y-auto custom-scrollbar">
+                <div className="p-4 sm:p-6 space-y-3 bg-[#070b16] max-h-[340px] overflow-y-auto custom-scrollbar">
                     {event.options.map((opt, idx) => (
                         <button
                             key={idx}
                             onClick={() => handleOptionSelect(idx)}
-                            className="w-full group text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800/90 hover:border-amber-500/70 hover:bg-gradient-to-r hover:from-slate-900 hover:to-slate-850 transition-all duration-200 flex items-center justify-between shadow-lg hover:shadow-amber-500/10 active:scale-[0.99] relative overflow-hidden"
+                            className="w-full group text-left p-4 rounded-xl bg-[#0c1324]/80 border border-white/10 hover:border-amber-500/70 hover:bg-gradient-to-r hover:from-[#0c1324] hover:to-slate-850 transition-all duration-200 flex items-center justify-between shadow-lg hover:shadow-amber-500/10 active:scale-[0.99] relative overflow-hidden"
                         >
                             {/* Left highlight bar on hover */}
                             <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -301,7 +301,7 @@ const ChoiceEventModal: React.FC<Props> = ({ character, event, onResolve }) => {
                 </div>
 
                 {/* Footer Bar */}
-                <div className="px-5 py-3.5 bg-slate-950 border-t border-slate-800/80 text-center flex items-center justify-between">
+                <div className="px-5 py-3.5 bg-[#070b16] border-t border-white/10 text-center flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 font-medium">
                         선택에 따라 스탯, 골드, 명성 및 동료 호감도에 즉시 영향을 줍니다.
                     </span>

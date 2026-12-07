@@ -1211,7 +1211,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     };
 
     return (
-        <div className="relative w-full h-full bg-slate-950 overflow-hidden select-none">
+        <div className="relative w-full h-full bg-[#070b16] overflow-hidden select-none">
             <canvas
                 ref={canvasRef}
                 onClick={handleCanvasClick}
@@ -1222,7 +1222,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-                <div className="bg-slate-950/90 border border-amber-500/50 rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3">
+                <div className="bg-[#070b16]/90 border border-amber-500/50 rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3">
                     <Crown size={18} className="text-amber-400" />
                     <div>
                         <div className="text-xs font-black text-amber-200">{isEllaSanctum ? '절대 신 엘라의 신전' : (city || '신의 사자의 성전')}</div>
@@ -1233,14 +1233,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         )}
                     </div>
                     {!isEllaSanctum && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${hasTempleAuth ? 'bg-amber-950/80 border-amber-400 text-amber-300' : 'bg-slate-900 border-slate-600 text-slate-400'}`}>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${hasTempleAuth ? 'bg-amber-950/80 border-amber-400 text-amber-300' : 'bg-[#0c1324] border-amber-200/25 text-slate-400'}`}>
                             {hasTempleAuth ? '👑 성전 통치권 보유' : '👁️ 관람 모드'}
                         </span>
                     )}
                 </div>
                 <button
                     onClick={onExitToCity}
-                    className="bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg"
+                    className="bg-[#0c1324]/90 hover:bg-[#16203a] border border-amber-200/25 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg"
                 >
                     <DoorOpen size={14} /> 성전 밖으로
                 </button>
@@ -1251,7 +1251,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         <button
                             key={b.id}
                             onClick={() => warpToZone(b)}
-                            className="bg-slate-950/85 hover:bg-amber-950/80 border border-amber-500/35 hover:border-amber-400 text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-amber-100 shadow flex items-center gap-1.5 transition-all"
+                            className="bg-[#070b16]/85 hover:bg-amber-950/80 border border-amber-500/35 hover:border-amber-400 text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-amber-100 shadow flex items-center gap-1.5 transition-all"
                         >
                             <span>{b.iconLabel}</span>
                             <span className="truncate max-w-[140px]">{b.name}</span>
@@ -1261,12 +1261,12 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             </div>
 
             {/* 우상단 미니맵 */}
-            <div className="absolute top-3 right-3 z-20 bg-slate-950/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
+            <div className="absolute top-3 right-3 z-20 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-amber-300 mb-1 flex items-center justify-between">
                     <span>성역 미니맵 (140×110)</span>
                     <Compass size={11} />
                 </div>
-                <canvas ref={minimapRef} width={168} height={132} className="rounded border border-slate-800 block" />
+                <canvas ref={minimapRef} width={168} height={132} className="rounded border border-white/10 block" />
             </div>
 
             {/* 하단 상호작용 프롬프트 */}
@@ -1287,8 +1287,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             {/* 복합 건물 기능 선택 팝업 */}
             {selectedBuildingMenu && (
                 <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
-                        <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <div className="bg-[#0c1324] border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
+                        <div className="flex justify-between items-center border-b border-white/10 pb-3">
                             <div>
                                 <h3 className="text-base font-black text-amber-300">{selectedBuildingMenu.iconLabel} {selectedBuildingMenu.name}</h3>
                                 <p className="text-xs text-slate-400">{selectedBuildingMenu.subtitle}</p>
@@ -1307,8 +1307,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                         }}
                                         className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-bold flex items-center justify-between ${
                                             lockMsg
-                                                ? 'bg-slate-950/60 border-slate-800 text-slate-500 hover:border-rose-500/40'
-                                                : 'bg-slate-950 hover:bg-amber-950/60 border-amber-500/30 hover:border-amber-400 text-amber-100'
+                                                ? 'bg-[#070b16]/60 border-white/10 text-slate-500 hover:border-rose-500/40'
+                                                : 'bg-[#070b16] hover:bg-amber-950/60 border-amber-500/30 hover:border-amber-400 text-amber-100'
                                         }`}
                                     >
                                         <span>{act.label}</span>
@@ -1324,7 +1324,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             {/* NPC 대화 창 */}
             {selectedNpc && (
                 <div className="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
-                    <div className="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+                    <div className="bg-[#0c1324] border-2 border-amber-500/60 rounded-2xl max-w-lg w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                         <div className="flex justify-between items-start">
                             <div>
                                 <div className="text-xs text-amber-400 font-bold">{selectedNpc.role}</div>
@@ -1335,7 +1335,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             </div>
                             <button onClick={() => setSelectedNpc(null)} className="text-slate-400 hover:text-white"><X size={18} /></button>
                         </div>
-                        <p className="text-sm text-slate-200 leading-relaxed bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
+                        <p className="text-sm text-slate-200 leading-relaxed bg-[#070b16]/70 p-3.5 rounded-xl border border-white/10">
                             "{selectedNpc.dialogue}"
                         </p>
                         <div className="flex justify-end gap-2">
@@ -1353,7 +1353,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             )}
                             <button
                                 onClick={() => setSelectedNpc(null)}
-                                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+                                className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs"
                             >
                                 닫기
                             </button>
@@ -1365,7 +1365,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             {/* 권한 안내 팝업 */}
             {authAlert && (
                 <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-center">
+                    <div className="bg-[#0c1324] border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 text-center">
                         <Lock size={34} className="text-rose-400 mx-auto" />
                         <h3 className="text-base font-black text-white">관리 권한 필요</h3>
                         <p className="text-xs text-slate-300 whitespace-pre-line leading-relaxed">{authAlert}</p>
@@ -1401,9 +1401,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
             {/* 성전 대접견실 실내 맵 */}
             {isReceptionInteriorOpen && (
-                <div className="fixed inset-0 z-40 bg-slate-950/95 flex flex-col p-4 sm:p-6">
-                    <div className="max-w-5xl w-full mx-auto flex-1 bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-950 border-2 border-amber-500/50 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-                        <div className="px-5 py-4 bg-slate-950/90 border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
+                <div className="fixed inset-0 z-40 bg-[#070b16]/95 flex flex-col p-4 sm:p-6">
+                    <div className="max-w-5xl w-full mx-auto flex-1 bg-gradient-to-b from-amber-950/40 via-[#0c1324] to-[#070b16] border-2 border-amber-500/50 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+                        <div className="px-5 py-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h3 className="text-base sm:text-lg font-black text-amber-200">🕊️ {city} 대접견실 (실내)</h3>
                                 <p className="text-xs text-slate-400">
@@ -1419,7 +1419,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                 </button>
                                 <button
                                     onClick={() => setIsReceptionInteriorOpen(false)}
-                                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5"
+                                    className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5"
                                 >
                                     <DoorOpen size={14} /> 접견실 밖으로
                                 </button>
@@ -1456,7 +1456,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                         <button
                                             key={v.id}
                                             onClick={() => setIsReceptionModalOpen(true)}
-                                            className="p-4 rounded-2xl bg-slate-950/85 hover:bg-amber-950/40 border border-amber-500/30 hover:border-amber-400 text-left transition-all flex flex-col gap-1.5 shadow-lg"
+                                            className="p-4 rounded-2xl bg-[#070b16]/85 hover:bg-amber-950/40 border border-amber-500/30 hover:border-amber-400 text-left transition-all flex flex-col gap-1.5 shadow-lg"
                                         >
                                             <div className="flex items-center justify-between">
                                                 <span className="text-sm font-black text-amber-200">{v.name}</span>

@@ -28,7 +28,7 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                     replay
                 />
             )}
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-400">
+            <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 text-[11px] text-slate-400">
                 결혼·탄생·이별·항복·성인식처럼 인생의 큰 장면이 자동으로 남습니다. 카드를 누르면 그날의 장면을 다시 볼 수 있어요. (이 브라우저에 저장, 최근 60장)
             </div>
             {album.length === 0 ? (
@@ -41,7 +41,7 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                     {album.map(e => (
                         <div
                             key={e.id}
-                            className="group relative p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/60 cursor-pointer transition-colors"
+                            className="group relative p-3 rounded-xl bg-[#070b16] border border-white/10 hover:border-amber-500/60 cursor-pointer transition-colors"
                             onClick={() => setPlaying(e)}
                         >
                             <div className="flex items-start gap-3">
@@ -62,7 +62,7 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                                     removeSceneFromAlbum(charId, e.id);
                                     setVersion(v => v + 1);
                                 }}
-                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-400 hover:text-rose-300"
+                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded bg-[#0c1324] border border-amber-200/15 text-[10px] text-slate-400 hover:text-rose-300"
                             >
                                 지우기
                             </button>

@@ -325,7 +325,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
       label: '클래식 블루',
       desc: '차분하고 깊이 있는 네이비 블루 테마',
       icon: <Palette size={18} className="text-blue-400" />,
-      previewClass: 'bg-slate-900 border-slate-700 text-slate-200',
+      previewClass: 'bg-[#0c1324] border-amber-200/15 text-slate-200',
       badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
     },
     {
@@ -354,11 +354,11 @@ const GameSettingsModalComponent: React.FC<Props> = ({
       {/* Modal Container */}
       <div 
         id="game-settings-modal"
-        className="relative w-full max-w-lg bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-[88vh] animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg bg-[#070b16] border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden max-h-[88vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-slate-800/90 flex justify-between items-center bg-slate-900/60 shrink-0">
+        <div className="px-5 py-3.5 border-b border-white/10 flex justify-between items-center bg-[#0c1324]/60 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-950 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
               <Settings size={18} />
@@ -373,7 +373,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all"
+            className="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-[#16203a] rounded-lg transition-all"
             title="닫기"
           >
             <X size={20} />
@@ -381,14 +381,14 @@ const GameSettingsModalComponent: React.FC<Props> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 bg-slate-900/80 shrink-0">
+        <div className="flex border-b border-white/10 bg-[#0c1324]/80 shrink-0">
           <button
             type="button"
             onClick={() => setActiveSettingsTab('system')}
             className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
               activeSettingsTab === 'system'
                 ? 'border-indigo-500 text-indigo-300 bg-indigo-950/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/40'
             }`}
           >
             <Sliders size={15} />
@@ -400,7 +400,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
             className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
               activeSettingsTab === 'mailbox'
                 ? 'border-amber-500 text-amber-300 bg-amber-950/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/40'
             }`}
           >
             <Mail size={15} />
@@ -412,7 +412,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
             className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
               activeSettingsTab === 'hotkeys'
                 ? 'border-cyan-500 text-cyan-300 bg-cyan-950/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/40'
             }`}
           >
             <Keyboard size={15} />
@@ -424,7 +424,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
             className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
               activeSettingsTab === 'credits'
                 ? 'border-emerald-500 text-emerald-300 bg-emerald-950/40'
-                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/40'
             }`}
           >
             <Sparkles size={15} />
@@ -453,7 +453,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       setCapturingHotkeyId(null);
                       setHotkeyNotice('기본 단축키로 복원되었습니다.');
                     }}
-                    className="px-2.5 py-1 text-[10px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 text-[10px] font-bold bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw size={12} /> 기본값 복원
                   </button>
@@ -462,7 +462,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                   단축키 버튼을 누른 뒤 원하는 키보드를 입력해 지정하세요. (<strong className="text-slate-200">Backspace/Delete</strong>: 해제 · <strong className="text-slate-200">ESC</strong>: 취소)
                 </p>
                 {hotkeyNotice && (
-                  <div className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/40 text-[11px] text-cyan-200 font-semibold">
+                  <div className="px-2.5 py-1.5 rounded-lg bg-[#0c1324] border border-cyan-500/40 text-[11px] text-cyan-200 font-semibold">
                     {hotkeyNotice}
                   </div>
                 )}
@@ -478,7 +478,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
                         isCapturing
                           ? 'bg-cyan-950/50 border-cyan-400'
-                          : 'bg-slate-900/70 border-slate-800'
+                          : 'bg-[#0c1324]/70 border-white/10'
                       }`}
                     >
                       <div className="min-w-0">
@@ -495,8 +495,8 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                           isCapturing
                             ? 'bg-cyan-500 text-slate-950 border-cyan-300 animate-pulse'
                             : bound
-                              ? 'bg-slate-950 text-amber-300 border-amber-500/50 hover:border-amber-400'
-                              : 'bg-slate-950 text-slate-500 border-slate-700 hover:text-slate-300'
+                              ? 'bg-[#070b16] text-amber-300 border-amber-500/50 hover:border-amber-400'
+                              : 'bg-[#070b16] text-slate-500 border-amber-200/15 hover:text-slate-300'
                         }`}
                       >
                         {isCapturing ? '키 입력...' : formatHotkeyLabel(bound)}
@@ -509,7 +509,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
           ) : activeSettingsTab === 'system' ? (
             <>
               {/* 1. 사운드 설정 (BGM 볼륨) */}
-              <section className="bg-slate-900/50 border border-slate-800/90 rounded-xl p-3.5 sm:p-4 space-y-3">
+              <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Volume2 size={16} className="text-cyan-400" />
@@ -532,7 +532,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     className={`p-2 rounded-lg border transition-all shrink-0 ${
                       isMuted || bgmVolume === 0
                         ? 'bg-red-950/60 border-red-700 text-red-400'
-                        : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                        : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 text-slate-300'
                     }`}
                     title={isMuted ? '음소거 해제' : '음소거'}
                   >
@@ -545,7 +545,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     max="100"
                     value={bgmVolume}
                     onChange={(e) => handleVolumeChange(parseInt(e.target.value, 10))}
-                    className="flex-1 accent-cyan-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
+                    className="flex-1 accent-cyan-500 cursor-pointer h-2 bg-[#16203a] rounded-lg"
                   />
                 </div>
 
@@ -559,7 +559,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       className={`py-1 text-[10px] font-bold rounded border transition-all ${
                         bgmVolume === v
                           ? 'bg-cyan-900/50 border-cyan-500 text-cyan-200'
-                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                          : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {v === 0 ? '0%' : `${v}%`}
@@ -569,7 +569,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
               </section>
 
               {/* 2. 전투 속도 및 전환 템포 */}
-              <section className="bg-slate-900/50 border border-slate-800/90 rounded-xl p-3.5 sm:p-4 space-y-3">
+              <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Zap size={16} className="text-amber-400" />
@@ -585,7 +585,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
                       combatSpeed === 'normal'
                         ? 'bg-amber-500/10 border-amber-500/80 shadow-[0_0_12px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/50'
-                        : 'bg-slate-950 border-slate-800/80 hover:border-slate-700'
+                        : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -609,7 +609,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
                       combatSpeed === 'fast'
                         ? 'bg-amber-500/10 border-amber-500/80 shadow-[0_0_12px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/50'
-                        : 'bg-slate-950 border-slate-800/80 hover:border-slate-700'
+                        : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -629,7 +629,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
               </section>
 
               {/* 3. 자동 전투 기본값 & 자동 저장 */}
-              <section className="bg-slate-900/50 border border-slate-800/90 rounded-xl p-3.5 sm:p-4 space-y-3">
+              <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Shield size={16} className="text-rose-400" />
                   <span className="text-xs sm:text-sm font-bold text-slate-200">전투 자동화 & 데이터 보존</span>
@@ -637,12 +637,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {/* 플레이어 자동 전투 */}
-                  <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-2">
+                  <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <User size={15} className="text-blue-400 shrink-0" />
                       <span className="text-xs font-bold text-slate-300 truncate">플레이어 자동</span>
                     </div>
-                    <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                    <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                       <button
                         type="button"
                         onClick={() => onChangeDefaultPlayerAuto?.(true)}
@@ -656,7 +656,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                         type="button"
                         onClick={() => onChangeDefaultPlayerAuto?.(false)}
                         className={`px-2.5 py-1 text-[10px] font-bold rounded ${
-                          !defaultPlayerAuto ? 'bg-slate-800 text-slate-200' : 'text-slate-500 hover:text-slate-300'
+                          !defaultPlayerAuto ? 'bg-[#16203a] text-slate-200' : 'text-slate-500 hover:text-slate-300'
                         }`}
                       >
                         끄기
@@ -665,12 +665,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                   </div>
 
                   {/* 동료 자동 지휘 */}
-                  <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-2">
+                  <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Users size={15} className="text-purple-400 shrink-0" />
                       <span className="text-xs font-bold text-slate-300 truncate">동료 자동지휘</span>
                     </div>
-                    <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                    <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                       <button
                         type="button"
                         onClick={() => onChangeDefaultCompanionAuto?.(true)}
@@ -684,7 +684,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                         type="button"
                         onClick={() => onChangeDefaultCompanionAuto?.(false)}
                         className={`px-2.5 py-1 text-[10px] font-bold rounded ${
-                          !defaultCompanionAuto ? 'bg-slate-800 text-slate-200' : 'text-slate-500 hover:text-slate-300'
+                          !defaultCompanionAuto ? 'bg-[#16203a] text-slate-200' : 'text-slate-500 hover:text-slate-300'
                         }`}
                       >
                         끄기
@@ -694,7 +694,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 실시간 모험 자동 저장 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="p-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 shrink-0">
                       <Database size={15} />
@@ -704,7 +704,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       <span className="text-[10px] text-slate-400 block truncate">행동 완료 시 자동 저장 슬롯에 기록</span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeAutoSaveEnabled?.(true)}
@@ -718,7 +718,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => onChangeAutoSaveEnabled?.(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !autoSaveEnabled ? 'bg-slate-800 text-slate-200' : 'text-slate-500 hover:text-slate-300'
+                        !autoSaveEnabled ? 'bg-[#16203a] text-slate-200' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -727,11 +727,11 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 스킬 이펙트 끄기/켜기 설정 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       disableSkillEffects 
-                        ? 'bg-slate-900 border-slate-700 text-slate-500' 
+                        ? 'bg-[#0c1324] border-amber-200/15 text-slate-500' 
                         : 'bg-amber-950/60 border-amber-500/30 text-amber-400'
                     }`}>
                       <Sparkles size={15} />
@@ -743,7 +743,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeDisableSkillEffects?.(false)}
@@ -757,7 +757,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => onChangeDisableSkillEffects?.(true)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        disableSkillEffects ? 'bg-slate-800 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+                        disableSkillEffects ? 'bg-[#16203a] text-amber-300' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -769,11 +769,11 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 <SceneSettingsPanel />
 
                 {/* 일반동료 상호교류 설정 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       disableCommonCompanionInteraction 
-                        ? 'bg-slate-900 border-slate-700 text-slate-500' 
+                        ? 'bg-[#0c1324] border-amber-200/15 text-slate-500' 
                         : 'bg-cyan-950/60 border-cyan-500/30 text-cyan-400'
                     }`}>
                       <Users size={15} />
@@ -794,7 +794,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeDisableCommonCompanionInteraction?.(false)}
@@ -808,7 +808,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => onChangeDisableCommonCompanionInteraction?.(true)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        disableCommonCompanionInteraction ? 'bg-slate-800 text-cyan-300' : 'text-slate-500 hover:text-slate-300'
+                        disableCommonCompanionInteraction ? 'bg-[#16203a] text-cyan-300' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -817,12 +817,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* Backdrop-blur / 모바일 그래픽 최적화 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       disableBackdropBlur 
                         ? 'bg-emerald-950/60 border-emerald-500/30 text-emerald-400' 
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                     }`}>
                       <Layers size={15} />
                     </div>
@@ -838,7 +838,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeDisableBackdropBlur?.(true)}
@@ -852,7 +852,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => onChangeDisableBackdropBlur?.(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !disableBackdropBlur ? 'bg-slate-800 text-slate-200' : 'text-slate-500 hover:text-slate-300'
+                        !disableBackdropBlur ? 'bg-[#16203a] text-slate-200' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       기본
@@ -861,12 +861,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 화면/피격 진동(Shake) 효과 제거 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       disableScreenShake 
                         ? 'bg-rose-950/60 border-rose-500/30 text-rose-400' 
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                     }`}>
                       <Activity size={15} />
                     </div>
@@ -882,7 +882,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeDisableScreenShake?.(true)}
@@ -896,7 +896,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => onChangeDisableScreenShake?.(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !disableScreenShake ? 'bg-slate-800 text-slate-200' : 'text-slate-500 hover:text-slate-300'
+                        !disableScreenShake ? 'bg-[#16203a] text-slate-200' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       기본
@@ -905,12 +905,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 날짜 변경 알림 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       dayBannerEnabled
                         ? 'bg-amber-950/60 border-amber-500/30 text-amber-400'
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                     }`}>
                       <CalendarDays size={15} />
                     </div>
@@ -921,7 +921,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleDayBanner(true)}
@@ -935,7 +935,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => handleToggleDayBanner(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !dayBannerEnabled ? 'bg-slate-800 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+                        !dayBannerEnabled ? 'bg-[#16203a] text-amber-300' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -944,12 +944,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 가상 D-Pad 표시 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       showDpad
                         ? 'bg-cyan-950/60 border-cyan-500/30 text-cyan-400'
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                     }`}>
                       <Sliders size={15} />
                     </div>
@@ -960,7 +960,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleDpad(true)}
@@ -974,7 +974,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => handleToggleDpad(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !showDpad ? 'bg-slate-800 text-cyan-300' : 'text-slate-500 hover:text-slate-300'
+                        !showDpad ? 'bg-[#16203a] text-cyan-300' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -983,12 +983,12 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* 캔버스 터치/클릭 이동 토글 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
                       touchMoveEnabled
                         ? 'bg-amber-950/60 border-amber-500/30 text-amber-400'
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                     }`}>
                       <Play size={15} />
                     </div>
@@ -999,7 +999,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleTouchMove(true)}
@@ -1013,7 +1013,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       type="button"
                       onClick={() => handleToggleTouchMove(false)}
                       className={`px-3 py-1 text-[10px] font-bold rounded ${
-                        !touchMoveEnabled ? 'bg-slate-800 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+                        !touchMoveEnabled ? 'bg-[#16203a] text-amber-300' : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
                       끄기
@@ -1022,14 +1022,14 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* D-Pad 크기 조절 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-slate-200 block truncate">D-Pad 크기</span>
                     <span className="text-[10px] text-slate-400 block truncate">
                       모바일/태블릿 화면 크기에 맞춰 방향키 크기 조절
                     </span>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     {([['small', '작게'], ['medium', '보통'], ['large', '크게']] as const).map(([key, label]) => (
                       <button
                         key={key}
@@ -1046,14 +1046,14 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                 </div>
 
                 {/* D-Pad 투명도 조절 */}
-                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-slate-200 block truncate">D-Pad 투명도</span>
                     <span className="text-[10px] text-slate-400 block truncate">
                       반투명 설정 시 방향키 뒤의 맵 시야 확보
                     </span>
                   </div>
-                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                  <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
                     {([['solid', '진하게'], ['translucent', '반투명']] as const).map(([key, label]) => (
                       <button
                         key={key}
@@ -1071,7 +1071,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
               </section>
 
               {/* 4. UI 테마 프리셋 */}
-              <section className="bg-slate-900/50 border border-slate-800/90 rounded-xl p-3.5 sm:p-4 space-y-3">
+              <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Palette size={16} className="text-indigo-400" />
                   <span className="text-xs sm:text-sm font-bold text-slate-200">인터페이스 테마</span>
@@ -1088,11 +1088,11 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                         className={`w-full p-2.5 sm:p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                           isSelected
                             ? 'bg-indigo-600/15 border-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.2)] ring-1 ring-indigo-500/50'
-                            : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                            : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="p-2 rounded-lg bg-slate-900 border border-slate-800 shrink-0">
+                          <div className="p-2 rounded-lg bg-[#0c1324] border border-white/10 shrink-0">
                             {preset.icon}
                           </div>
                           <div className="min-w-0">
@@ -1113,7 +1113,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                             가나
                           </div>
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                            isSelected ? 'bg-indigo-500 text-white' : 'bg-slate-900 border border-slate-800 text-transparent'
+                            isSelected ? 'bg-indigo-500 text-white' : 'bg-[#0c1324] border border-white/10 text-transparent'
                           }`}>
                             <Check size={12} className="stroke-[3]" />
                           </div>
@@ -1145,7 +1145,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => handleSetAllMailboxSettings(false)}
-                      className="px-2 py-1 text-[10px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded transition-all"
+                      className="px-2 py-1 text-[10px] font-bold bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-300 rounded transition-all"
                     >
                       전체 차단
                     </button>
@@ -1167,7 +1167,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     iconColor: 'text-blue-400',
                     activeCheckColor: 'text-blue-400',
                     activeBadge: 'bg-blue-900/90 border-blue-500 text-blue-200',
-                    inactiveBadge: 'bg-slate-900 border-slate-700 text-slate-500',
+                    inactiveBadge: 'bg-[#0c1324] border-amber-200/15 text-slate-500',
                     tags: [
                       { tag: '소식', desc: '왕국 및 세간 소식' },
                       { tag: '시스템', desc: '게임 안내 및 공지' },
@@ -1184,7 +1184,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     iconColor: 'text-amber-400',
                     activeCheckColor: 'text-amber-400',
                     activeBadge: 'bg-amber-900/90 border-amber-500 text-amber-200',
-                    inactiveBadge: 'bg-slate-900 border-slate-700 text-slate-500',
+                    inactiveBadge: 'bg-[#0c1324] border-amber-200/15 text-slate-500',
                     tags: [
                       { tag: '소문', desc: '골목길 및 저잣거리 소문' },
                       { tag: '제보', desc: '주민 및 모험가 제보' },
@@ -1199,7 +1199,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     iconColor: 'text-emerald-400',
                     activeCheckColor: 'text-emerald-400',
                     activeBadge: 'bg-emerald-900/90 border-emerald-500 text-emerald-200',
-                    inactiveBadge: 'bg-slate-900 border-slate-700 text-slate-500',
+                    inactiveBadge: 'bg-[#0c1324] border-amber-200/15 text-slate-500',
                     tags: [
                       { tag: '일상', desc: '주민들의 소소한 일상' },
                       { tag: '대화', desc: '동료 및 주민 대화' },
@@ -1214,7 +1214,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     iconColor: 'text-pink-400',
                     activeCheckColor: 'text-pink-400',
                     activeBadge: 'bg-pink-900/90 border-pink-500 text-pink-200',
-                    inactiveBadge: 'bg-slate-900 border-slate-700 text-slate-500',
+                    inactiveBadge: 'bg-[#0c1324] border-amber-200/15 text-slate-500',
                     tags: [
                       { tag: '경사', desc: '가문 및 왕국 경사' },
                       { tag: '결혼', desc: '혼인 및 약혼 서신' },
@@ -1231,7 +1231,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     iconColor: 'text-rose-400',
                     activeCheckColor: 'text-rose-400',
                     activeBadge: 'bg-rose-900/90 border-rose-500 text-rose-200',
-                    inactiveBadge: 'bg-slate-900 border-slate-700 text-slate-500',
+                    inactiveBadge: 'bg-[#0c1324] border-amber-200/15 text-slate-500',
                     tags: [
                       { tag: '전투', desc: '전투 승패 및 전황' },
                       { tag: '습격', desc: '마을 및 영지 습격' },
@@ -1254,7 +1254,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       className={`p-3.5 rounded-xl border ${group.borderColor} ${group.bgColor} space-y-2.5`}
                     >
                       {/* 그룹 헤더 */}
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
                         <div className="flex items-center gap-2 min-w-0">
                           <Icon size={16} className={`${group.iconColor} shrink-0`} />
                           <span className="text-xs sm:text-sm font-bold text-slate-100 truncate">
@@ -1265,14 +1265,14 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleGroupTags(groupTagList, true)}
-                            className="px-2 py-0.5 text-[9px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded transition-all"
+                            className="px-2 py-0.5 text-[9px] font-bold bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-300 rounded transition-all"
                           >
                             그룹 켜기
                           </button>
                           <button
                             type="button"
                             onClick={() => handleToggleGroupTags(groupTagList, false)}
-                            className="px-2 py-0.5 text-[9px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 rounded transition-all"
+                            className="px-2 py-0.5 text-[9px] font-bold bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 text-slate-400 rounded transition-all"
                           >
                             그룹 끄기
                           </button>
@@ -1290,8 +1290,8 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                               onClick={() => handleToggleTag(tag)}
                               className={`p-2.5 rounded-lg border text-left transition-all flex items-center justify-between gap-2 active:scale-[0.98] ${
                                 isChecked
-                                  ? 'bg-slate-900/90 border-slate-700 shadow-sm'
-                                  : 'bg-slate-950/60 border-slate-800/80 opacity-50'
+                                  ? 'bg-[#0c1324]/90 border-amber-200/15 shadow-sm'
+                                  : 'bg-[#070b16]/60 border-white/10 opacity-50'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
@@ -1327,7 +1327,7 @@ const GameSettingsModalComponent: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-slate-800 bg-slate-900/60 flex items-center justify-end shrink-0">
+        <div className="px-5 py-3 border-t border-white/10 bg-[#0c1324]/60 flex items-center justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}

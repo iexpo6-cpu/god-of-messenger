@@ -76,41 +76,41 @@ export const MountDetailsModal = memo(({
             '질풍계': 'bg-green-950/60 text-green-400 border-green-500/30',
             '해수계': 'bg-blue-950/60 text-blue-400 border-blue-500/30',
             '전격계': 'bg-yellow-950/60 text-yellow-400 border-yellow-500/30',
-            '강철계': 'bg-slate-900/80 text-slate-400 border-slate-700/50',
+            '강철계': 'bg-[#0c1324]/80 text-slate-400 border-amber-200/15',
             '태양계': 'bg-orange-950/60 text-orange-400 border-orange-500/30',
             '월광계': 'bg-purple-950/60 text-purple-400 border-purple-500/30',
             '초화계': 'bg-lime-950/60 text-lime-400 border-lime-500/30',
         };
-        return colors[type] || 'bg-slate-950 text-slate-400 border-slate-800';
+        return colors[type] || 'bg-[#070b16] text-slate-400 border-white/10';
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-950/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden">
-            <div className="w-full max-w-md bg-slate-900 border border-amber-500/50 rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.2)] flex flex-col max-h-[85vh] relative overflow-hidden">
+        <div className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden">
+            <div className="w-full max-w-md bg-[#0c1324] border border-amber-500/50 rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.2)] flex flex-col max-h-[85vh] relative overflow-hidden">
                 
                 {/* Top Glow bar */}
                 <div className="h-1 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600 shrink-0" />
                 
                 {/* Header */}
-                <div className="flex justify-between items-center p-4 border-b border-slate-800 bg-slate-950/80 shrink-0">
+                <div className="flex justify-between items-center p-4 border-b border-white/10 bg-[#070b16]/80 shrink-0">
                     <div className="flex items-center space-x-2">
                         <Crown size={18} className="text-amber-500" />
                         <h3 className="font-bold text-slate-100 text-sm md:text-base">탈것 상세 정보</h3>
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-500 hover:text-white hover:bg-slate-800 p-1.5 rounded-full transition-all touch-target-action"
+                        className="text-slate-500 hover:text-white hover:bg-[#16203a] p-1.5 rounded-full transition-all touch-target-action"
                         style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                         <X size={20}/>
                     </button>
                 </div>
                 
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 bg-gradient-to-b from-slate-900/40 to-slate-950/80">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 bg-gradient-to-b from-[#0c1324]/40 to-[#070b16]/80">
                     {/* Mount Basic Info Row */}
-                    <div className="flex gap-4 items-stretch bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div className="flex gap-4 items-stretch bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                         {visualUrl && (
-                            <div className="w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden border border-slate-700 shrink-0 bg-slate-900 relative shadow-inner">
+                            <div className="w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden border border-amber-200/15 shrink-0 bg-[#0c1324] relative shadow-inner">
                                 <img src={visualUrl} alt={mount.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                             </div>
                         )}
@@ -130,7 +130,7 @@ export const MountDetailsModal = memo(({
                             
                             {/* Compact Metadata if available */}
                             {(mount.monsterData?.disposition || mount.monsterData?.height || mount.monsterData?.weight) && (
-                                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9px] md:text-[10px] text-slate-400 bg-slate-900/50 px-2 py-1.5 rounded border border-slate-800/50 mt-1">
+                                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9px] md:text-[10px] text-slate-400 bg-[#0c1324]/50 px-2 py-1.5 rounded border border-white/10 mt-1">
                                     {mount.monsterData?.disposition && (
                                         <div><span className="text-slate-500 mr-1">성향:</span> <span className="font-semibold text-slate-300">{mount.monsterData.disposition}</span></div>
                                     )}
@@ -146,7 +146,7 @@ export const MountDetailsModal = memo(({
                     </div>
 
                     {/* mounting explanation card */}
-                    <div className={`p-3 rounded-xl border shadow-sm transition-all duration-300 ${isShinryokuMatched ? 'bg-gradient-to-r from-emerald-950/30 to-teal-950 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]' : 'bg-gradient-to-r from-amber-950/20 to-slate-950 border-amber-500/20'}`}>
+                    <div className={`p-3 rounded-xl border shadow-sm transition-all duration-300 ${isShinryokuMatched ? 'bg-gradient-to-r from-emerald-950/30 to-teal-950 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]' : 'bg-gradient-to-r from-amber-950/20 to-[#070b16] border-amber-500/20'}`}>
                         <p className="text-[11px] md:text-xs text-amber-200/90 leading-relaxed">
                             ✨ <span className="font-bold text-amber-400">장착 효과:</span> 캐릭터가 탑승 시, 탈것의 <span className="text-red-400 font-bold">생명력/마나의 {isShinryokuMatched ? '15%' : '10%'}</span> 및 <span className="text-emerald-400 font-bold">기타 능력치의 {isShinryokuMatched ? '10%' : '5%'}</span>가 상시 누적 보너스로 합산됩니다.
                         </p>
@@ -165,7 +165,7 @@ export const MountDetailsModal = memo(({
                             {statItems.map((stat, idx) => {
                                 const Icon = stat.icon;
                                 return (
-                                    <div key={idx} className="bg-slate-950/80 border border-slate-800/60 p-2 md:p-2.5 rounded-lg flex items-center justify-between shadow-sm hover:border-slate-700 transition-colors">
+                                    <div key={idx} className="bg-[#070b16]/80 border border-white/10 p-2 md:p-2.5 rounded-lg flex items-center justify-between shadow-sm hover:border-amber-200/15 transition-colors">
                                         <div className="flex items-center space-x-2">
                                             <div className={`p-1 rounded ${stat.bg}`}>
                                                 <Icon size={12} className={stat.color} />
@@ -188,11 +188,11 @@ export const MountDetailsModal = memo(({
 
                     {/* Skills Panel if any */}
                     {mount.skills && mount.skills.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-slate-800">
+                        <div className="space-y-2 pt-2 border-t border-white/10">
                             <h5 className="text-[10px] md:text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">보유 전술 기술</h5>
                             <div className="space-y-2 max-h-36 overflow-y-auto custom-scrollbar pr-1">
                                 {mount.skills.map((skill: any, idx: number) => (
-                                    <div key={idx} className="bg-slate-950/50 border border-slate-800/80 p-2 md:p-2.5 rounded-lg">
+                                    <div key={idx} className="bg-[#070b16]/50 border border-white/10 p-2 md:p-2.5 rounded-lg">
                                         <div className="flex justify-between items-center mb-1">
                                             <div className="flex items-center space-x-1.5">
                                                 <span className="text-[9px] px-1 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-900/60 font-bold">
@@ -213,7 +213,7 @@ export const MountDetailsModal = memo(({
                 </div>
                 
                 {/* Footer with closed action */}
-                <div className="p-3 bg-slate-950/90 border-t border-slate-800 flex justify-end shrink-0">
+                <div className="p-3 bg-[#070b16]/90 border-t border-white/10 flex justify-end shrink-0">
                     <button 
                         onClick={onClose} 
                         className="px-5 py-3 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-black text-xs md:text-sm rounded-lg transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] active:scale-95 touch-target-action"

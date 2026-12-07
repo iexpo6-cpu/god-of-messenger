@@ -642,7 +642,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className="bg-slate-900 border border-amber-500 w-full max-w-4xl h-[90vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500 w-full max-w-4xl h-[90vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
                 <div className="p-4 md:p-6 border-b border-amber-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <Hammer size={24} className="text-amber-500 mr-2 md:mr-3 animate-pulse" />
@@ -651,15 +651,15 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                             <p className="text-[10px] md:text-xs text-slate-500">기지의 숙련된 대장장이들에게 전용 장비 제작을 맡깁니다.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={24}/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24}/></button>
                 </div>
 
-                <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
-                    <button onClick={() => setActiveTab('new')} className={`flex-1 py-3 text-xs font-bold flex items-center justify-center transition-all ${activeTab === 'new' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}><PlusCircle size={16} className="mr-2"/> <span className="hidden md:inline">신규 의뢰</span><span className="md:hidden">신규</span></button>
-                    <button onClick={() => setActiveTab('status')} className={`flex-1 py-3 text-xs font-bold flex items-center justify-center transition-all ${activeTab === 'status' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
+                <div className="flex border-b border-white/10 bg-[#070b16] shrink-0">
+                    <button onClick={() => setActiveTab('new')} className={`flex-1 py-3 text-xs font-bold flex items-center justify-center transition-all ${activeTab === 'new' ? 'text-amber-400 border-b-2 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}><PlusCircle size={16} className="mr-2"/> <span className="hidden md:inline">신규 의뢰</span><span className="md:hidden">신규</span></button>
+                    <button onClick={() => setActiveTab('status')} className={`flex-1 py-3 text-xs font-bold flex items-center justify-center transition-all ${activeTab === 'status' ? 'text-amber-400 border-b-2 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Clock size={16} className="mr-2"/> 
                         <span className="hidden md:inline">제작 현황</span><span className="md:hidden">현황</span> 
-                        <span className={`ml-2 px-1.5 py-0.5 rounded-md text-[10px] ${activeBlacksmithMissions.length >= totalWorkshopCapacity ? 'bg-red-900/50 text-red-400' : 'bg-slate-800 text-slate-400'}`}>
+                        <span className={`ml-2 px-1.5 py-0.5 rounded-md text-[10px] ${activeBlacksmithMissions.length >= totalWorkshopCapacity ? 'bg-red-900/50 text-red-400' : 'bg-[#16203a] text-slate-400'}`}>
                             {activeBlacksmithMissions.length} / {totalWorkshopCapacity}
                         </span>
                     </button>
@@ -668,7 +668,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
                     {activeTab === 'new' ? (
                         <>
-                            <div className="w-full md:w-72 h-48 md:h-auto border-b md:border-b-0 md:border-r border-slate-800 p-3 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/30">
+                            <div className="w-full md:w-72 h-48 md:h-auto border-b md:border-b-0 md:border-r border-white/10 p-3 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30">
                                 <h3 className="text-xs font-bold text-slate-500 uppercase mb-3 md:mb-4 flex items-center gap-2"><Users size={14} className="mr-2"/> 가용 대장장이</h3>
                                 <div className="space-y-2 md:space-y-3">
                                     {blacksmiths.map(s => {
@@ -676,7 +676,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                         const canPromote = rankCfg.nextRank && (s.blacksmithMastery || 0) >= rankCfg.reqMastery;
                                         
                                         return (
-                                            <div key={s.id} className={`p-3 rounded-xl border transition-all flex flex-col gap-2 ${selectedBlacksmithId === s.id ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}>
+                                            <div key={s.id} className={`p-3 rounded-xl border transition-all flex flex-col gap-2 ${selectedBlacksmithId === s.id ? 'bg-amber-900/30 border-amber-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}>
                                                 <button 
                                                     onClick={() => setSelectedBlacksmithId(s.id)}
                                                     className="w-full text-left"
@@ -692,7 +692,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                                         ) && (
                                                             <span className="text-[9px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-700 font-bold">제작소 담당</span>
                                                         )}
-                                                        <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">숙련도: {s.blacksmithMastery || 0}</span>
+                                                        <span className="text-[9px] bg-[#16203a] text-slate-400 px-1.5 py-0.5 rounded border border-amber-200/15">숙련도: {s.blacksmithMastery || 0}</span>
                                                     </div>
                                                 </button>
                                                 {canPromote && (
@@ -710,20 +710,20 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                 </div>
 
                                 {/* [NEW] 승급 기준표 추가 */}
-                                <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-slate-800/50">
+                                <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-white/10">
                                     <h3 className="text-[10px] font-bold text-slate-500 uppercase mb-2 md:mb-3 flex items-center gap-1">
                                         <ArrowUpCircle size={12} className="text-amber-500"/> 
                                         승급 기준표
                                     </h3>
-                                    <div className="bg-slate-900/50 rounded-lg border border-slate-800 overflow-hidden">
+                                    <div className="bg-[#0c1324]/50 rounded-lg border border-white/10 overflow-hidden">
                                         <table className="w-full text-[10px]">
-                                            <thead className="bg-slate-950/80 text-slate-500 font-bold uppercase">
+                                            <thead className="bg-[#070b16]/80 text-slate-500 font-bold uppercase">
                                                 <tr>
                                                     <th className="px-2 md:px-3 py-2 text-left">등급</th>
                                                     <th className="px-2 md:px-3 py-2 text-right">필요 숙련도</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-slate-800/50">
+                                            <tbody className="divide-y divide-white/10">
                                                 {Object.values(BlacksmithRank).map((rank) => {
                                                     const cfg = BS_RANK_CONFIG[rank];
                                                     const isMax = !cfg.nextRank;
@@ -750,10 +750,10 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-slate-900">
+                            <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324]">
                                 {selectedSmith ? (
                                     <div className="space-y-6">
-                                        <div className="bg-slate-950 p-4 rounded-2xl border border-amber-500/30 flex justify-between items-center">
+                                        <div className="bg-[#070b16] p-4 rounded-2xl border border-amber-500/30 flex justify-between items-center">
                                             <div>
                                                 <h4 className="font-bold text-white text-lg">{selectedSmith.name} <span className="text-sm font-normal text-slate-500">의 공방</span></h4>
                                                 <p className="text-xs text-amber-400 font-bold">{BS_RANK_CONFIG[selectedSmith.blacksmithRank!].label} (계수 x{BS_RANK_CONFIG[selectedSmith.blacksmithRank!].coef})</p>
@@ -774,7 +774,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                                     if(cat === 'SubWeapon') { setSelectedMainType(SUB_WEAPON_TYPES[0].label); setSelectedSubType(SUB_WEAPON_TYPES[0].subTypes[0]); }
                                                     if(cat === 'Armor') { setSelectedMainType(ARMOR_TYPES[0].label); setSelectedSubType(ARMOR_TYPES[0].subTypes[0]); }
                                                     if(cat === 'Accessory') { setSelectedMainType(ACCESSORY_TYPES[0].label); setSelectedSubType(ACCESSORY_TYPES[0].subTypes[0]); }
-                                                }} className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                                }} className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-xs text-white">
                                                     <option value="Weapon">Weapon</option>
                                                     <option value="SubWeapon">SubWeapon</option>
                                                     <option value="Armor">Armor</option>
@@ -783,7 +783,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                             </div>
                                             <div>
                                                 <label className="text-[10px] text-slate-500 font-bold uppercase mb-2 block">Rarity</label>
-                                                <select value={selectedRarity} onChange={e => setSelectedRarity(e.target.value as ItemRarity)} className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-white">
+                                                <select value={selectedRarity} onChange={e => setSelectedRarity(e.target.value as ItemRarity)} className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-sm text-white">
                                                     {Object.values(ItemRarity).map(r => {
                                                         const isFacilityLocked = !canCraftRarityByFacility(r);
                                                         const isSmithLocked = !BS_RANK_CONFIG[selectedSmith.blacksmithRank!].allowedRarities.includes(r);
@@ -802,13 +802,13 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                         <div className="grid grid-cols-2 gap-4">
                                              <div>
                                                 <label className="text-[10px] text-slate-500 font-bold uppercase mb-2 block">Item Type</label>
-                                                <select value={selectedMainType} onChange={e => { setSelectedMainType(e.target.value); setSelectedSubType((selectedCategory === 'Weapon' ? WEAPON_TYPES : selectedCategory === 'SubWeapon' ? SUB_WEAPON_TYPES : selectedCategory === 'Armor' ? ARMOR_TYPES : ACCESSORY_TYPES).find(t => t.label === e.target.value)?.subTypes[0] || ''); }} className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                                <select value={selectedMainType} onChange={e => { setSelectedMainType(e.target.value); setSelectedSubType((selectedCategory === 'Weapon' ? WEAPON_TYPES : selectedCategory === 'SubWeapon' ? SUB_WEAPON_TYPES : selectedCategory === 'Armor' ? ARMOR_TYPES : ACCESSORY_TYPES).find(t => t.label === e.target.value)?.subTypes[0] || ''); }} className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-xs text-white">
                                                     {(selectedCategory === 'Weapon' ? WEAPON_TYPES : selectedCategory === 'SubWeapon' ? SUB_WEAPON_TYPES : selectedCategory === 'Armor' ? ARMOR_TYPES : ACCESSORY_TYPES).map(t => <option key={t.label} value={t.label}>{t.label}</option>)}
                                                 </select>
                                             </div>
                                             <div>
                                                 <label className="text-[10px] text-slate-500 font-bold uppercase mb-2 block">SubType</label>
-                                                <select value={selectedSubType} onChange={e => setSelectedSubType(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                                <select value={selectedSubType} onChange={e => setSelectedSubType(e.target.value)} className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-xs text-white">
                                                     {getSubTypes().map(s => <option key={s} value={s}>{s}</option>)}
                                                 </select>
                                             </div>
@@ -819,29 +819,29 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                             <label className="text-xs text-slate-500 font-bold uppercase block mb-1">장비 이름 (선택 사항)</label>
                                             <input 
                                                 type="text" 
-                                                className="w-full bg-slate-950 border border-slate-700 rounded p-3 text-sm text-slate-200 focus:border-amber-500 outline-none transition-all shadow-inner"
+                                                className="w-full bg-[#070b16] border border-amber-200/15 rounded p-3 text-sm text-slate-200 focus:border-amber-500 outline-none transition-all shadow-inner"
                                                 placeholder={`비워둘 경우 AI가 이름을 추천합니다 (예: ${selectedRarity} ${selectedSubType})`}
                                                 value={customName}
                                                 onChange={(e) => setCustomName(e.target.value)}
                                             />
                                         </div>
 
-                                        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+                                        <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
                                             <div className="flex justify-between items-center">
                                                 <span className="text-xs text-slate-500 font-bold uppercase flex items-center gap-2"><TrendingUp size={14} className="text-green-400"/> Success Rate</span>
                                                 <span className="text-lg font-mono font-bold text-green-400">{getSuccessRate(selectedSmith)}%</span>
                                             </div>
-                                            <div className="flex justify-between items-center border-t border-slate-800 pt-3">
+                                            <div className="flex justify-between items-center border-t border-white/10 pt-3">
                                                 <span className="text-xs text-slate-500 font-bold uppercase flex items-center gap-2"><Clock size={14} className="text-blue-400"/> Estimated Time</span>
                                                 <span className="text-lg font-mono font-bold text-blue-400">{getCraftingDays(selectedSmith)} Days</span>
                                             </div>
-                                            <div className="flex justify-between items-center border-t border-slate-800 pt-3">
+                                            <div className="flex justify-between items-center border-t border-white/10 pt-3">
                                                 <span className="text-xs text-slate-500 font-bold uppercase flex items-center gap-2"><Sparkles size={14} className="text-amber-400"/> Exp Gain</span>
                                                 <span className="text-sm font-mono font-bold text-amber-400">+{MASTERY_GAIN[selectedRarity] || 1} Pts</span>
                                             </div>
                                         </div>
 
-                                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
                                             <h4 className="text-[10px] text-slate-500 font-bold uppercase mb-3 px-1">Required Resources</h4>
                                             <div className="grid grid-cols-2 gap-x-6 gap-y-2">
                                                 {(() => {
@@ -874,29 +874,29 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                                             )}
                                                             {selectedRarity === ItemRarity.MYTHTIC && (
                                                                 <>
-                                                                    <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                                    <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                                         <span className="text-amber-400">태초의 빛</span>
                                                                         <span className={character.inventory.filter(i => i.name === '태초의 빛').length >= cost.primordial ? 'text-white' : 'text-red-500'}>{cost.primordial}</span>
                                                                     </div>
-                                                                    <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                                    <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                                         <span className="text-emerald-400">세계수의 정수</span>
                                                                         <span className={character.inventory.filter(i => i.name === '세계수의 정수').length >= cost.worldTree ? 'text-white' : 'text-red-500'}>{cost.worldTree}</span>
                                                                     </div>
                                                                     {/* [NEW] 신성 재료 요구량 표시 */}
                                                                     {cost.divineTear > 0 && (
-                                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                                             <span className="text-blue-300">신의 눈물 결정</span>
                                                                             <span className={character.inventory.filter(i => i.name === '신의 눈물 결정').length >= cost.divineTear ? 'text-white' : 'text-red-500'}>{cost.divineTear}</span>
                                                                         </div>
                                                                     )}
                                                                     {cost.divineCrown > 0 && (
-                                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                                             <span className="text-amber-500">천상의 면류관 조각</span>
                                                                             <span className={character.inventory.filter(i => i.name === '천상의 면류관 조각').length >= cost.divineCrown ? 'text-white' : 'text-red-500'}>{cost.divineCrown}</span>
                                                                         </div>
                                                                     )}
                                                                     {cost.divineWing > 0 && (
-                                                                        <div className="flex justify-between items-center bg-slate-900 p-2 rounded col-span-1">
+                                                                        <div className="flex justify-between items-center bg-[#0c1324] p-2 rounded col-span-1">
                                                                             <span className="text-green-300">천사의 날개깃</span>
                                                                             <span className={character.inventory.filter(i => i.name === '천사의 날개깃').length >= cost.divineWing ? 'text-white' : 'text-red-500'}>{cost.divineWing}</span>
                                                                         </div>
@@ -921,7 +921,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                                                 <div className="flex justify-between items-center text-xs"><span className="text-emerald-400 flex items-center gap-1">세계수의 가지</span><span className={((res as any)?.world_tree_branch || 0) >= cost.worldTreeBranch ? 'text-white' : 'text-red-500'}>{cost.worldTreeBranch}</span></div>
                                                             )}
 
-                                                            <div className="flex justify-between items-center text-xs col-span-2 border-t border-slate-800 pt-2"><span className="text-amber-400 flex items-center gap-1"><Coins size={12}/> 의뢰 비용</span><span className={character.money >= cost.gold ? 'text-amber-400' : 'text-red-500'}>{cost.gold.toLocaleString()} G</span></div>
+                                                            <div className="flex justify-between items-center text-xs col-span-2 border-t border-white/10 pt-2"><span className="text-amber-400 flex items-center gap-1"><Coins size={12}/> 의뢰 비용</span><span className={character.money >= cost.gold ? 'text-amber-400' : 'text-red-500'}>{cost.gold.toLocaleString()} G</span></div>
                                                         </>
                                                     )
                                                 })()}
@@ -939,7 +939,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-slate-900/50">
+                        <div className="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324]/50">
                             <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 md:mb-6 flex items-center"><Clock size={14} className="mr-2"/> 진행 중인 개별 의뢰 목록</h3>
                             {activeBlacksmithMissions.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
@@ -948,7 +948,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                         const isDone = character.currentDate! >= m.expectedReturnDate;
                                         const meta = (m as any).craftMetadata;
                                         return (
-                                            <div key={m.id} className={`p-5 rounded-2xl border-2 transition-all ${isDone ? 'border-amber-500 bg-amber-950/20 shadow-lg' : 'border-slate-800 bg-slate-950'}`}>
+                                            <div key={m.id} className={`p-5 rounded-2xl border-2 transition-all ${isDone ? 'border-amber-500 bg-amber-950/20 shadow-lg' : 'border-white/10 bg-[#070b16]'}`}>
                                                 <div className="flex justify-between items-start mb-4">
                                                     <div>
                                                         <div className="font-bold text-slate-200 text-lg">{comp?.name || 'Unknown'}</div>
@@ -957,19 +957,19 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                                     {isDone ? (
                                                         <span className="text-[10px] bg-amber-500 text-black px-2 py-0.5 rounded font-bold animate-pulse flex items-center gap-1"><CheckCircle size={10}/> 완료</span>
                                                     ) : (
-                                                        <span className="text-[10px] text-slate-600 font-mono bg-slate-900 px-2 py-0.5 rounded border border-slate-800">{m.expectedReturnDate} 복귀</span>
+                                                        <span className="text-[10px] text-slate-600 font-mono bg-[#0c1324] px-2 py-0.5 rounded border border-white/10">{m.expectedReturnDate} 복귀</span>
                                                     )}
                                                 </div>
                                                 <div className="space-y-1 mb-4">
                                                     <div className="flex justify-between text-[9px] text-slate-500"><span>Progress</span><span>{isDone ? '100%' : 'In Progress'}</span></div>
-                                                    <div className="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800">
+                                                    <div className="w-full bg-[#0c1324] rounded-full h-1.5 overflow-hidden border border-white/10">
                                                         <div className={`h-full transition-all duration-1000 ${isDone ? 'bg-amber-500' : 'bg-blue-500 w-1/2 animate-pulse'}`} style={{ width: isDone ? '100%' : '50%' }}></div>
                                                     </div>
                                                 </div>
                                                 <button 
                                                     onClick={() => handleCompleteCraft(m)} 
                                                     disabled={!isDone || isProcessing} 
-                                                    className={`w-full py-3 rounded-xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isDone ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'}`}
+                                                    className={`w-full py-3 rounded-xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isDone ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                                                 >
                                                     {isProcessing ? <Loader2 size={18} className="animate-spin"/> : <><Package size={18}/> {isDone ? '제작물 수령' : '작업 진행 중'}</>}
                                                 </button>
@@ -978,7 +978,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                     })}
                                 </div>
                             ) : (
-                                <div className="text-center py-20 text-slate-600 border border-dashed border-slate-800 rounded-3xl opacity-50"><AlertCircle size={64} className="mx-auto mb-4"/><p className="text-sm">현재 진행 중인 개인 제작 의뢰가 없습니다.</p></div>
+                                <div className="text-center py-20 text-slate-600 border border-dashed border-white/10 rounded-3xl opacity-50"><AlertCircle size={64} className="mx-auto mb-4"/><p className="text-sm">현재 진행 중인 개인 제작 의뢰가 없습니다.</p></div>
                             )}
                         </div>
                     )}

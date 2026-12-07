@@ -136,7 +136,7 @@ export const MonsterEvolutionModal: React.FC<MonsterEvolutionModalProps> = ({
                   className={`w-36 h-36 sm:w-44 sm:h-44 object-contain ${phase === 1 ? 'brightness-0 invert drop-shadow-[0_0_30px_rgba(59,130,246,1)]' : ''}`}
                 />
               ) : (
-                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-4xl font-bold text-amber-400">
+                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#16203a] border-2 border-amber-200/25 flex items-center justify-center text-4xl font-bold text-amber-400">
                   🐾
                 </div>
               )}
@@ -186,8 +186,8 @@ export const MonsterEvolutionModal: React.FC<MonsterEvolutionModalProps> = ({
       {/* 하단 보상 및 능력치 변화 요약 (Phase 3 전용) */}
       <div className="relative z-10 w-full max-w-md pb-2 sm:pb-4">
         {phase === 3 ? (
-          <div className="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-2xl animate-in slide-in-from-bottom-5 duration-500">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div className="bg-[#0c1324]/90 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-2xl animate-in slide-in-from-bottom-5 duration-500">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                 <Award size={14} className="text-amber-400" /> 능력치 전면 상승
               </span>
@@ -198,11 +198,11 @@ export const MonsterEvolutionModal: React.FC<MonsterEvolutionModalProps> = ({
 
             {/* 습득 스킬 및 랭크 안내 */}
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+              <div className="bg-[#070b16]/70 p-2 rounded-xl border border-white/10">
                 <div className="text-[10px] text-slate-400">몬스터 등급</div>
                 <div className="font-bold text-amber-400 mt-0.5">{nextMonster.rank || 'A'} 랭크</div>
               </div>
-              <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+              <div className="bg-[#070b16]/70 p-2 rounded-xl border border-white/10">
                 <div className="text-[10px] text-slate-400">신규 스킬</div>
                 <div className="font-bold text-cyan-300 mt-0.5 truncate">
                   {nextMonster.skills && nextMonster.skills.length > 0

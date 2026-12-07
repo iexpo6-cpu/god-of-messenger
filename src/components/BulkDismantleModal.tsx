@@ -128,7 +128,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-lg max-h-[90vh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col bg-[#0c1324] border border-amber-200/15 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
         {/* Header */}
         <div
           className={`p-3.5 sm:p-4 border-b flex items-center justify-between shrink-0 ${
@@ -141,7 +141,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-slate-700 transition-colors"
+            className="p-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-amber-200/15 transition-colors"
           >
             <X size={18} />
           </button>
@@ -152,7 +152,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
           <p className="text-xs text-slate-300 leading-relaxed">{description}</p>
 
           {/* Rarity Selector */}
-          <div className="bg-slate-950/60 p-3 sm:p-3.5 rounded-xl border border-slate-800">
+          <div className="bg-[#070b16]/60 p-3 sm:p-3.5 rounded-xl border border-white/10">
             <label className="text-xs font-bold text-slate-400 block mb-2">분해 기준 등급 선택</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
               {RARITY_OPTIONS.map(opt => {
@@ -165,7 +165,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
                     className={`py-2 px-2.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                       isSelected
                         ? opt.activeColor + ' shadow-md'
-                        : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-300'
+                        : 'bg-[#0c1324] text-slate-400 border-white/10 hover:border-amber-200/15 hover:text-slate-300'
                     }`}
                   >
                     {isSelected && <Check size={13} className="shrink-0" />}
@@ -177,7 +177,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
           </div>
 
           {/* Category Selector */}
-          <div className="bg-slate-950/60 p-3 sm:p-3.5 rounded-xl border border-slate-800">
+          <div className="bg-[#070b16]/60 p-3 sm:p-3.5 rounded-xl border border-white/10">
             <label className="text-xs font-bold text-slate-400 block mb-2">분해 대상 품목 선택</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {allowedCategories.map(cat => {
@@ -194,7 +194,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
                         ? isRed
                           ? 'bg-red-900/60 text-red-200 border-red-500 shadow-sm'
                           : 'bg-purple-900/60 text-purple-200 border-purple-500 shadow-sm'
-                        : 'bg-slate-900 text-slate-500 border-slate-800 hover:border-slate-700'
+                        : 'bg-[#0c1324] text-slate-500 border-white/10 hover:border-amber-200/15'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -207,7 +207,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
                           ? isRed
                             ? 'bg-red-600 border-red-400 text-white'
                             : 'bg-purple-600 border-purple-400 text-white'
-                          : 'border-slate-700 bg-slate-950'
+                          : 'border-amber-200/15 bg-[#070b16]'
                       }`}
                     >
                       {isChecked && <Check size={11} />}
@@ -219,8 +219,8 @@ export const BulkDismantleModal: React.FC<Props> = ({
           </div>
 
           {/* Yield and Summary Card */}
-          <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800 space-y-2.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
+          <div className="bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10 space-y-2.5">
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <span className="text-xs font-bold text-slate-400">분해 대상 아이템</span>
               <span className="text-sm font-bold text-amber-400 font-mono">{targetItems.length}개</span>
             </div>
@@ -232,7 +232,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
                   {yieldData.map((y, idx) => (
                     <div
                       key={idx}
-                      className="bg-slate-900/80 border border-slate-800/80 rounded-lg p-2 flex items-center justify-between"
+                      className="bg-[#0c1324]/80 border border-white/10 rounded-lg p-2 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-1.5 text-xs text-slate-300">
                         {y.icon}
@@ -258,11 +258,11 @@ export const BulkDismantleModal: React.FC<Props> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex items-center gap-2 shrink-0">
+        <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs sm:text-sm font-bold transition-colors"
+            className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs sm:text-sm font-bold transition-colors"
           >
             취소
           </button>
@@ -273,7 +273,7 @@ export const BulkDismantleModal: React.FC<Props> = ({
               onConfirm(targetIndices);
             }}
             disabled={targetIndices.length === 0}
-            className={`flex-[2] py-3 text-white rounded-xl text-xs sm:text-sm font-bold shadow-lg transition-all disabled:bg-slate-800 disabled:text-slate-600 ${
+            className={`flex-[2] py-3 text-white rounded-xl text-xs sm:text-sm font-bold shadow-lg transition-all disabled:bg-[#16203a] disabled:text-slate-600 ${
               isRed
                 ? 'bg-red-800 hover:bg-red-700 active:scale-98'
                 : 'bg-purple-800 hover:bg-purple-700 active:scale-98'

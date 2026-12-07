@@ -1199,7 +1199,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
     return (
         <div className="flex-1 flex flex-col space-y-4 overflow-y-auto custom-scrollbar pr-1 pb-4">
             {/* Top Control Banner */}
-            <div className="p-3.5 bg-slate-900/90 rounded-2xl border border-indigo-500/40 flex flex-wrap items-center justify-between gap-3 shadow-xl backdrop-blur-md">
+            <div className="p-3.5 bg-[#0c1324]/90 rounded-2xl border border-indigo-500/40 flex flex-wrap items-center justify-between gap-3 shadow-xl backdrop-blur-md">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-indigo-950/80 border border-indigo-500/50 flex items-center justify-center text-indigo-400 shadow-inner">
                         <Film size={20} />
@@ -1213,7 +1213,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                 isEnabled 
                                     ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/60 animate-pulse' 
-                                    : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                    : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
                             }`}>
                                 {isEnabled ? '전투 활성화됨' : '미활성'}
                             </span>
@@ -1237,7 +1237,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                     {/* Project Load Button */}
                     <button
                         onClick={() => projectFileInputRef.current?.click()}
-                        className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition-all"
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-200 flex items-center gap-1.5 transition-all"
                         title="프로젝트 파일(.json)을 불러와서 애니메이션 복원"
                     >
                         <FolderOpen size={14} className="text-amber-400" />
@@ -1248,7 +1248,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                     {/* Project Save Button */}
                     <button
                         onClick={handleSaveProject}
-                        className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition-all"
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-200 flex items-center gap-1.5 transition-all"
                         title="현재 애니메이션 세트를 프로젝트 파일(.json)로 내보내기"
                     >
                         <Download size={14} className="text-cyan-400" />
@@ -1262,8 +1262,8 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         disabled={isCompressing}
                         className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
                             isCompressing 
-                                ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
-                                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                                ? 'bg-[#16203a] text-slate-500 border-amber-200/15 cursor-not-allowed'
+                                : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 text-slate-200'
                         }`}
                         title="등록된 모든 프레임 이미지를 최적화 크기로 수동 압축하여 용량을 최소화합니다."
                     >
@@ -1301,7 +1301,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                     {/* Share Code Modal Button */}
                     <button
                         onClick={() => setShowProjectCodeModal(true)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition-all"
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-200 flex items-center gap-1.5 transition-all"
                         title="텍스트 코드 복사/붙여넣기를 통한 프로젝트 빠른 공유"
                     >
                         <Share2 size={14} className="text-pink-400" />
@@ -1359,7 +1359,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${
                             isEnabled
                                 ? 'bg-emerald-950/80 hover:bg-emerald-900 border-emerald-500 text-emerald-200'
-                                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                                : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 text-slate-300'
                         }`}
                     >
                         {isEnabled ? <Check size={14} className="text-emerald-400" /> : <Eye size={14} />}
@@ -1373,7 +1373,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg active:scale-95 transition-all ${
                             isAllowedToCustomize
                                 ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white shadow-indigo-950/60' 
-                                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                                : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                         }`}
                     >
                         <CheckCircle2 size={15} />
@@ -1383,7 +1383,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
             </div>
 
             {/* 이펙트 출력 모드 선택 바 (동시 출력 / 프레임만 / 기본 이펙트만) */}
-            <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">
+            <div className="p-3 bg-[#0c1324]/90 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">
                 <div className="flex items-center gap-2">
                     <Zap size={15} className="text-amber-400 shrink-0" />
                     <div className="flex flex-col">
@@ -1394,7 +1394,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800/80 text-xs font-bold">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-[#070b16] rounded-xl border border-white/10 text-xs font-bold">
                     <button
                         onClick={() => {
                             setRenderMode('both');
@@ -1403,7 +1403,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1 text-[11px] sm:text-xs ${
                             renderMode === 'both'
                                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md font-black'
-                                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                                : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]'
                         }`}
                         title="프레임 애니메이션과 기본 스킬 이펙트를 동시에 출력합니다"
                     >
@@ -1419,7 +1419,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1 text-[11px] sm:text-xs ${
                             renderMode === 'frame_only'
                                 ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md font-black'
-                                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                                : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]'
                         }`}
                         title="기본 스킬 이펙트를 숨기고 커스텀 프레임 애니메이션만 출력합니다"
                     >
@@ -1435,7 +1435,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1 text-[11px] sm:text-xs ${
                             renderMode === 'vfx_only'
                                 ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md font-black'
-                                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                                : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]'
                         }`}
                         title="프레임 애니메이션을 숨기고 기본 스킬 이펙트만 출력합니다"
                     >
@@ -1449,7 +1449,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* 1. Live Interactive Preview Canvas (아레나 뷰어) */}
                 <div className="lg:col-span-6 flex flex-col space-y-2">
-                    <div className="relative min-h-[340px] sm:min-h-[400px] rounded-2xl bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 border border-indigo-500/40 overflow-hidden flex flex-col justify-between p-3.5 shadow-2xl">
+                    <div className="relative min-h-[340px] sm:min-h-[400px] rounded-2xl bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16] border border-indigo-500/40 overflow-hidden flex flex-col justify-between p-3.5 shadow-2xl">
                         {/* Background Arena Target Indicator */}
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
                             {/* Dummy Target Outline */}
@@ -1461,7 +1461,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
 
                         {/* Top Stage Header: Status & Quick Controls */}
                         <div className="flex items-center justify-between z-10">
-                            <div className="flex items-center gap-1.5 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800 text-[11px] font-mono text-indigo-300 backdrop-blur-sm">
+                            <div className="flex items-center gap-1.5 bg-[#070b16]/80 px-2.5 py-1 rounded-lg border border-white/10 text-[11px] font-mono text-indigo-300 backdrop-blur-sm">
                                 <Sparkles size={12} className="text-indigo-400 animate-pulse" />
                                 <span>{isPlaying ? `재생 중: #${playheadIndex + 1}` : `선택 편집: #${selectedFrameIndex + 1}`} / {frames.length}</span>
                                 <span className="text-slate-500">|</span>
@@ -1474,14 +1474,14 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     onClick={() => setShowCrosshair(!showCrosshair)}
                                     title="중앙 십자선 가이드 토글"
                                     className={`p-1.5 rounded-lg border text-xs transition-colors ${
-                                        showCrosshair ? 'bg-cyan-950 border-cyan-500 text-cyan-300' : 'bg-slate-900 border-slate-800 text-slate-500'
+                                        showCrosshair ? 'bg-cyan-950 border-cyan-500 text-cyan-300' : 'bg-[#0c1324] border-white/10 text-slate-500'
                                     }`}
                                 >
                                     <Move size={13} />
                                 </button>
 
                                 {/* Playback Speed Selector */}
-                                <div className="flex items-center bg-slate-950/80 rounded-lg border border-slate-800 p-0.5 text-[10px] font-bold">
+                                <div className="flex items-center bg-[#070b16]/80 rounded-lg border border-white/10 p-0.5 text-[10px] font-bold">
                                     {[0.5, 1, 1.5, 2, 3, 4].map(speed => (
                                         <button
                                             key={speed}
@@ -1514,7 +1514,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         </div>
 
                         {/* Bottom Playback Controls Bar */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 z-10 bg-slate-950/90 p-2 rounded-xl border border-slate-800/80 backdrop-blur-md">
+                        <div className="flex flex-wrap items-center justify-between gap-2 z-10 bg-[#070b16]/90 p-2 rounded-xl border border-white/10 backdrop-blur-md">
                             {/* Prev / Play / Pause / Next / Reset */}
                             <div className="flex items-center gap-1.5">
                                 <button
@@ -1524,7 +1524,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         setSelectedFrameIndex(prevIdx);
                                         setPlayheadIndex(prevIdx);
                                     }}
-                                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800"
+                                    className="p-1.5 rounded-lg bg-[#0c1324] hover:bg-[#16203a] text-slate-300 border border-white/10"
                                     title="이전 프레임"
                                 >
                                     <SkipBack size={14} />
@@ -1550,7 +1550,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         setSelectedFrameIndex(nextIdx);
                                         setPlayheadIndex(nextIdx);
                                     }}
-                                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800"
+                                    className="p-1.5 rounded-lg bg-[#0c1324] hover:bg-[#16203a] text-slate-300 border border-white/10"
                                     title="다음 프레임"
                                 >
                                     <SkipForward size={14} />
@@ -1562,7 +1562,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         setSelectedFrameIndex(0);
                                         setPlayheadIndex(0);
                                     }}
-                                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800"
+                                    className="p-1.5 rounded-lg bg-[#0c1324] hover:bg-[#16203a] text-slate-400 border border-white/10"
                                     title="첫 프레임으로 이동"
                                 >
                                     <RotateCcw size={13} />
@@ -1575,7 +1575,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                 <select
                                     value={loopCount}
                                     onChange={(e) => setLoopCount(Number(e.target.value))}
-                                    className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-indigo-300 font-bold focus:outline-none focus:border-indigo-500"
+                                    className="bg-[#0c1324] border border-white/10 rounded-lg px-2 py-1 text-xs text-indigo-300 font-bold focus:outline-none focus:border-indigo-500"
                                 >
                                     <option value={1}>1회 재생</option>
                                     <option value={2}>2회 반복</option>
@@ -1587,7 +1587,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                     </div>
 
                     {/* Quick Presets Bar */}
-                    <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                    <div className="p-3 bg-[#0c1324]/60 rounded-xl border border-white/10 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
                             <Sparkles size={14} className="text-amber-400" />
                             <span>추천 이펙트 프리셋:</span>
@@ -1597,7 +1597,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                 <button
                                     key={idx}
                                     onClick={() => handleLoadPreset(idx)}
-                                    className="px-2 py-1 rounded-lg bg-slate-950 hover:bg-indigo-950 border border-slate-800 hover:border-indigo-500/60 text-[11px] text-slate-300 hover:text-indigo-200 transition-colors flex items-center gap-1"
+                                    className="px-2 py-1 rounded-lg bg-[#070b16] hover:bg-indigo-950 border border-white/10 hover:border-indigo-500/60 text-[11px] text-slate-300 hover:text-indigo-200 transition-colors flex items-center gap-1"
                                 >
                                     <span>{preset.icon}</span>
                                     <span>{preset.name.split(' ')[0]}</span>
@@ -1610,7 +1610,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                 {/* 2. Right: Frame Timeline & Active Frame Property Inspector */}
                 <div className="lg:col-span-6 flex flex-col space-y-3.5">
                     {/* Timeline Strip */}
-                    <div className="p-3.5 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col space-y-2.5 shadow-lg">
+                    <div className="p-3.5 bg-[#0c1324] rounded-2xl border border-white/10 flex flex-col space-y-2.5 shadow-lg">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Layers size={15} className="text-indigo-400" />
@@ -1661,7 +1661,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                 />
                                 <button
                                     onClick={() => multiFileInputRef.current?.click()}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-colors"
+                                    className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition-colors"
                                     title="여러 이미지 파일을 한 번에 선택하여 순서대로 프레임 생성"
                                 >
                                     <FolderPlus size={13} />
@@ -1697,7 +1697,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                 ? 'bg-indigo-950/90 border-indigo-400 shadow-[0_0_12px_rgba(99,102,241,0.5)] ring-1 ring-indigo-400'
                                                 : isPlayingHead
                                                     ? 'bg-cyan-950/80 border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] ring-1 ring-cyan-400'
-                                                    : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-400'
+                                                    : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-400'
                                         }`}
                                     >
                                         {/* Frame Number Badge */}
@@ -1710,7 +1710,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         </div>
 
                                         {/* Thumbnail Box */}
-                                        <div className="w-full h-12 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center relative shadow-inner">
+                                        <div className="w-full h-12 rounded-lg bg-[#0c1324] border border-white/10 overflow-hidden flex items-center justify-center relative shadow-inner">
                                             {frame.imageUrl ? (
                                                 <img
                                                     src={frame.imageUrl}
@@ -1728,7 +1728,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         </div>
 
                         {/* Batch Duration Setting Row */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800 text-[11px] text-slate-400">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10 text-[11px] text-slate-400">
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 <Clock size={12} className="text-indigo-400 shrink-0" />
                                 <span>일괄 시간(ms):</span>
@@ -1739,7 +1739,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     step="1"
                                     value={batchDuration}
                                     onChange={(e) => setBatchDuration(Math.max(1, Number(e.target.value)))}
-                                    className="w-14 px-1 py-0.5 bg-slate-950 border border-slate-800 rounded text-center text-white text-xs font-mono focus:border-indigo-500 outline-none"
+                                    className="w-14 px-1 py-0.5 bg-[#070b16] border border-white/10 rounded text-center text-white text-xs font-mono focus:border-indigo-500 outline-none"
                                 />
                                 <button
                                     onClick={handleBatchApplyDuration}
@@ -1777,7 +1777,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                 setFrames(prev => prev.map(f => ({ ...f, duration: ms })));
                                                 showToast(`모든 프레임 재생 시간을 ${ms}ms로 일괄 설정했습니다.`, 'success');
                                             }}
-                                            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[9px] font-mono border border-slate-700"
+                                            className="px-1.5 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white text-[9px] font-mono border border-amber-200/15"
                                             title={`모든 프레임을 ${ms}ms로 즉시 일괄 설정`}
                                         >
                                             {ms}ms
@@ -1792,7 +1792,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     <button
                                         onClick={() => handleMoveFrame(selectedFrameIndex, 'left')}
                                         disabled={selectedFrameIndex === 0}
-                                        className="p-1 rounded bg-slate-950 hover:bg-slate-800 disabled:opacity-30 border border-slate-800 text-slate-300"
+                                        className="p-1 rounded bg-[#070b16] hover:bg-[#16203a] disabled:opacity-30 border border-white/10 text-slate-300"
                                         title="앞으로 이동"
                                     >
                                         <ArrowLeft size={12} />
@@ -1800,21 +1800,21 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     <button
                                         onClick={() => handleMoveFrame(selectedFrameIndex, 'right')}
                                         disabled={selectedFrameIndex === frames.length - 1}
-                                        className="p-1 rounded bg-slate-950 hover:bg-slate-800 disabled:opacity-30 border border-slate-800 text-slate-300"
+                                        className="p-1 rounded bg-[#070b16] hover:bg-[#16203a] disabled:opacity-30 border border-white/10 text-slate-300"
                                         title="뒤로 이동"
                                     >
                                         <ArrowRight size={12} />
                                     </button>
                                     <button
                                         onClick={() => handleDuplicateFrame(selectedFrameIndex)}
-                                        className="p-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300"
+                                        className="p-1 rounded bg-[#070b16] hover:bg-[#16203a] border border-white/10 text-cyan-300"
                                         title="현재 프레임 복제"
                                     >
                                         <Copy size={12} />
                                     </button>
                                     <button
                                         onClick={() => handleDeleteFrame(selectedFrameIndex)}
-                                        className="p-1 rounded bg-slate-950 hover:bg-red-950/80 border border-slate-800 text-red-400"
+                                        className="p-1 rounded bg-[#070b16] hover:bg-red-950/80 border border-white/10 text-red-400"
                                         title="현재 프레임 삭제"
                                     >
                                         <Trash2 size={12} />
@@ -1826,15 +1826,15 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
 
                     {/* Active Frame Detailed Inspector */}
                     {activeFrame ? (
-                        <div className="p-4 bg-slate-900/95 rounded-2xl border border-slate-800 flex flex-col space-y-3.5 shadow-xl">
+                        <div className="p-4 bg-[#0c1324]/95 rounded-2xl border border-white/10 flex flex-col space-y-3.5 shadow-xl">
                             {/* Inspector Header & Batch Edit Controls */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                                 <div className="flex items-center gap-2">
                                     <Sliders size={16} className="text-indigo-400" />
                                     <h5 className="text-sm font-bold text-white flex items-center gap-1.5">
                                         <span>프레임 #{selectedFrameIndex + 1} 속성 편집</span>
                                     </h5>
-                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-indigo-300 border border-slate-800">
+                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#070b16] text-indigo-300 border border-white/10">
                                         프레임 식별: {activeFrame.id.slice(-8)}
                                     </span>
                                 </div>
@@ -1844,7 +1844,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     <label className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                                         isBatchEditMode
                                             ? 'bg-purple-950 border-purple-400 text-purple-200 shadow-[0_0_10px_rgba(168,85,247,0.3)] ring-1 ring-purple-400'
-                                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                                            : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                     }`}>
                                         <input
                                             type="checkbox"
@@ -1855,7 +1855,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                     showToast('전체 프레임 동시 수정 모드가 활성화되었습니다. 슬라이더 조절 시 모든 프레임에 실시간 반영됩니다.', 'info');
                                                 }
                                             }}
-                                            className="rounded border-slate-700 bg-slate-900 accent-purple-500"
+                                            className="rounded border-amber-200/15 bg-[#0c1324] accent-purple-500"
                                         />
                                         <span>전체 프레임 동시 수정</span>
                                     </label>
@@ -1928,7 +1928,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                     </button>
 
                                     {/* Or Image URL Input */}
-                                    <div className="flex-1 min-w-[180px] flex items-center gap-1 bg-slate-950 rounded-xl border border-slate-800 px-2 py-1">
+                                    <div className="flex-1 min-w-[180px] flex items-center gap-1 bg-[#070b16] rounded-xl border border-white/10 px-2 py-1">
                                         <input
                                             type="text"
                                             placeholder="이미지 주소 직접 입력"
@@ -1953,7 +1953,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                             </div>
 
                             {/* 2. Position (X, Y Offset) */}
-                            <div className="space-y-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/80">
+                            <div className="space-y-2 p-3 bg-[#070b16]/80 rounded-xl border border-white/10">
                                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                                     <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                         <Move size={13} className="text-cyan-400" />
@@ -1990,7 +1990,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                             step="5"
                                             value={activeFrame.x || 0}
                                             onChange={(e) => updateActiveFrame({ x: Number(e.target.value) })}
-                                            className="w-full accent-cyan-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-cyan-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
 
@@ -2007,7 +2007,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                             step="5"
                                             value={activeFrame.y || 0}
                                             onChange={(e) => updateActiveFrame({ y: Number(e.target.value) })}
-                                            className="w-full accent-cyan-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-cyan-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
                                 </div>
@@ -2025,7 +2025,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         <button
                                             key={idx}
                                             onClick={() => updateActiveFrame({ x: preset.x, y: preset.y })}
-                                            className="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium"
+                                            className="px-1.5 py-0.5 rounded bg-[#0c1324] hover:bg-[#16203a] border border-white/10 text-slate-300 font-medium"
                                         >
                                             {preset.label}
                                         </button>
@@ -2034,7 +2034,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                             </div>
 
                             {/* 3. Size, Scale & Rotation */}
-                            <div className="space-y-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/80">
+                            <div className="space-y-2 p-3 bg-[#070b16]/80 rounded-xl border border-white/10">
                                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                                     <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                         <Maximize2 size={13} className="text-purple-400" />
@@ -2047,7 +2047,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                 id="lock_aspect"
                                                 checked={lockAspectRatio}
                                                 onChange={(e) => setLockAspectRatio(e.target.checked)}
-                                                className="rounded border-slate-700 bg-slate-900 accent-purple-500"
+                                                className="rounded border-amber-200/15 bg-[#0c1324] accent-purple-500"
                                             />
                                             <label htmlFor="lock_aspect" className="cursor-pointer">비율 유지</label>
                                         </div>
@@ -2083,7 +2083,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                     updateActiveFrame({ width: val });
                                                 }
                                             }}
-                                            className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-purple-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
 
@@ -2108,7 +2108,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                     updateActiveFrame({ height: val });
                                                 }
                                             }}
-                                            className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-purple-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
 
@@ -2125,7 +2125,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                             step="0.1"
                                             value={activeFrame.scale || 1}
                                             onChange={(e) => updateActiveFrame({ scale: Number(e.target.value) })}
-                                            className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-purple-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
 
@@ -2142,14 +2142,14 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                             step="5"
                                             value={activeFrame.rotation || 0}
                                             onChange={(e) => updateActiveFrame({ rotation: Number(e.target.value) })}
-                                            className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-purple-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
                                 </div>
                             </div>
 
                             {/* 4. Frame Duration & Blending Mode */}
-                            <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800/80 space-y-2">
+                            <div className="p-3 bg-[#070b16]/80 rounded-xl border border-white/10 space-y-2">
                                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                                     <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                                         <Clock size={13} className="text-amber-400" />
@@ -2177,7 +2177,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                                     step="1"
                                                     value={activeFrame.duration || 100}
                                                     onChange={(e) => updateActiveFrame({ duration: Math.max(1, Number(e.target.value) || 1) })}
-                                                    className="w-14 px-1 py-0.5 bg-slate-950 border border-slate-700 rounded text-center text-amber-300 font-bold text-xs outline-none focus:border-amber-500"
+                                                    className="w-14 px-1 py-0.5 bg-[#070b16] border border-amber-200/15 rounded text-center text-amber-300 font-bold text-xs outline-none focus:border-amber-500"
                                                 />
                                                 <span className="text-amber-300 font-bold text-[10px]">ms</span>
                                             </div>
@@ -2189,7 +2189,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                             step="5"
                                             value={activeFrame.duration || 100}
                                             onChange={(e) => updateActiveFrame({ duration: Number(e.target.value) })}
-                                            className="w-full accent-amber-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                                            className="w-full accent-amber-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                         <div className="flex items-center justify-between text-[9px] font-mono text-slate-500">
                                             <span>1ms(초고속)</span>
@@ -2208,7 +2208,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         <select
                                             value={activeFrame.blendMode || 'normal'}
                                             onChange={(e) => updateActiveFrame({ blendMode: e.target.value as any })}
-                                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white focus:border-indigo-500 outline-none font-medium"
+                                            className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:border-indigo-500 outline-none font-medium"
                                         >
                                             <option value="normal">기본</option>
                                             <option value="screen">스크린 빛남</option>
@@ -2225,16 +2225,16 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
 
             {/* 배경 투명화 모달 (모바일 최적화) */}
             {showBgTransparentModal && (
-                <div className="fixed inset-0 z-[300] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-                    <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-indigo-500/50 p-4 sm:p-5 shadow-2xl space-y-4 my-auto">
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="fixed inset-0 z-[300] bg-[#070b16]/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+                    <div className="w-full max-w-lg rounded-2xl bg-[#0c1324] border border-indigo-500/50 p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 my-auto">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div className="flex items-center gap-2">
                                 <Wand2 size={18} className="text-purple-400 animate-pulse" />
                                 <h4 className="text-base sm:text-lg font-bold text-white">이미지 배경 투명화</h4>
                             </div>
                             <button
                                 onClick={() => setShowBgTransparentModal(false)}
-                                className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+                                className="p-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white"
                             >
                                 <X size={16} />
                             </button>
@@ -2261,7 +2261,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                         className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all text-left truncate ${
                                             bgTargetMode === mode.id
                                                 ? 'bg-purple-950/80 border-purple-400 text-purple-200 shadow-md ring-1 ring-purple-400'
-                                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                         }`}
                                     >
                                         {mode.label}
@@ -2272,7 +2272,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
 
                         {/* Custom Hex Color Picker */}
                         {bgTargetMode === 'custom' && (
-                            <div className="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                            <div className="flex items-center gap-2 bg-[#070b16] p-2 rounded-xl border border-white/10">
                                 <span className="text-xs text-slate-300 font-bold">제거할 색상:</span>
                                 <input
                                     type="color"
@@ -2285,7 +2285,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         )}
 
                         {/* Tolerance Slider */}
-                        <div className="space-y-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div className="space-y-1.5 bg-[#070b16] p-3 rounded-xl border border-white/10">
                             <div className="flex justify-between text-xs font-mono">
                                 <span className="text-slate-300 font-bold">허용 오차 (민감도):</span>
                                 <span className="text-purple-300 font-bold">{bgTolerance}%</span>
@@ -2297,7 +2297,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                 step="1"
                                 value={bgTolerance}
                                 onChange={(e) => setBgTolerance(Number(e.target.value))}
-                                className="w-full accent-purple-500 h-2 bg-slate-800 rounded-lg cursor-pointer"
+                                className="w-full accent-purple-500 h-2 bg-[#16203a] rounded-lg cursor-pointer"
                             />
                             <div className="flex justify-between text-[10px] text-slate-500">
                                 <span>정밀 (좁은 범위)</span>
@@ -2308,7 +2308,7 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         {/* Real-time Preview Area with Checkerboard Background */}
                         <div className="space-y-1.5">
                             <span className="text-xs font-bold text-slate-300">투명화 처리 미리보기</span>
-                            <div className="w-full h-40 rounded-xl border border-slate-800 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px] bg-slate-950 flex items-center justify-center relative overflow-hidden">
+                            <div className="w-full h-40 rounded-xl border border-white/10 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px] bg-[#070b16] flex items-center justify-center relative overflow-hidden">
                                 {isProcessingBg ? (
                                     <div className="flex items-center gap-2 text-xs text-purple-300">
                                         <RefreshCw size={16} className="animate-spin" />
@@ -2327,10 +2327,10 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
                             <button
                                 onClick={() => setShowBgTransparentModal(false)}
-                                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+                                className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold"
                             >
                                 취소
                             </button>
@@ -2356,16 +2356,16 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
 
             {/* 프로젝트 공유 코드 모달 (모바일 최적화) */}
             {showProjectCodeModal && (
-                <div className="fixed inset-0 z-[300] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-                    <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-pink-500/50 p-4 sm:p-5 shadow-2xl space-y-4 my-auto">
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="fixed inset-0 z-[300] bg-[#070b16]/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+                    <div className="w-full max-w-lg rounded-2xl bg-[#0c1324] border border-pink-500/50 p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 my-auto">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div className="flex items-center gap-2">
                                 <Share2 size={18} className="text-pink-400" />
                                 <h4 className="text-base sm:text-lg font-bold text-white">프로젝트 공유 코드</h4>
                             </div>
                             <button
                                 onClick={() => setShowProjectCodeModal(false)}
-                                className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+                                className="p-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white"
                             >
                                 <X size={16} />
                             </button>
@@ -2387,22 +2387,22 @@ export const SkillFrameAnimationEditor: React.FC<SkillFrameAnimationEditorProps>
                                 </button>
                             </div>
 
-                            <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div className="space-y-1.5 pt-2 border-t border-white/10">
                                 <span className="text-xs font-bold text-slate-300">공유 코드 붙여넣어 불러오기</span>
                                 <textarea
                                     rows={4}
                                     placeholder="타인에게 전달받은 프로젝트 코드(JSON)를 여기에 붙여넣으세요..."
                                     value={projectCodeInput}
                                     onChange={(e) => setProjectCodeInput(e.target.value)}
-                                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white font-mono placeholder:text-slate-600 focus:outline-none focus:border-pink-500"
+                                    className="w-full bg-[#070b16] border border-white/10 rounded-xl p-3 text-xs text-white font-mono placeholder:text-slate-600 focus:outline-none focus:border-pink-500"
                                 />
                             </div>
                         </div>
 
-                        <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                        <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
                             <button
                                 onClick={() => setShowProjectCodeModal(false)}
-                                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+                                className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold"
                             >
                                 닫기
                             </button>

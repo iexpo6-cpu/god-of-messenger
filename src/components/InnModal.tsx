@@ -419,18 +419,18 @@ export const InnModal: React.FC<InnModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-[180] flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-[180] flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/90 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
     >
       {/* 알림 모달 */}
       {modalResult && (
         <div 
           key="inn-modal-result"
-          className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-[#070b16]/80 backdrop-blur-sm"
           onClick={e => e.stopPropagation()}
         >
-          <div className="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+          <div className="w-full max-w-sm bg-[#0c1324] border border-amber-500/40 rounded-2xl p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 text-slate-100 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center gap-2 border-b border-white/10 pb-3">
               <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
                 <Sparkles size={18} />
               </div>
@@ -449,11 +449,11 @@ export const InnModal: React.FC<InnModalProps> = ({
 
       {/* 메인 여관 모달 (모바일 최적화) */}
       <div 
-        className="w-full max-w-4xl h-[92vh] sm:h-[85vh] bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100"
+        className="w-full max-w-4xl h-[92vh] sm:h-[85vh] bg-[#0c1324] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 헤더 */}
-        <div className="p-3 sm:p-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3 sm:p-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="p-2 sm:p-2.5 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
               <BedDouble size={20} className="sm:w-5 sm:h-5" />
@@ -472,7 +472,7 @@ export const InnModal: React.FC<InnModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-all min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
+            className="p-2 text-slate-400 hover:text-white bg-[#16203a] hover:bg-slate-700 rounded-xl transition-all min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
             title="닫기"
           >
             <X size={20} />
@@ -481,7 +481,7 @@ export const InnModal: React.FC<InnModalProps> = ({
 
         {/* 탭 버튼 (객실 투숙 전용) */}
         {visibleSection === 'lodging' && (
-          <div className="flex border-b border-slate-800 bg-slate-950/60 p-1.5 gap-1.5 shrink-0 overflow-x-auto">
+          <div className="flex border-b border-white/10 bg-[#070b16]/60 p-1.5 gap-1.5 shrink-0 overflow-x-auto">
             <button
               onClick={() => setActiveTab('lodging')}
               className="flex-1 min-w-[90px] py-2.5 text-xs sm:text-sm font-black rounded-xl flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow-md cursor-pointer"
@@ -493,12 +493,12 @@ export const InnModal: React.FC<InnModalProps> = ({
         )}
 
         {/* 컨텐츠 본문 */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar bg-slate-950/40 space-y-5">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar bg-[#070b16]/40 space-y-5">
           {/* 탭 1: 객실 투숙 */}
           {activeTab === 'lodging' && (
             <div className="space-y-4">
               {/* 동료 옵션 */}
-              <div className="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 flex items-center justify-between">
+              <div className="bg-[#0c1324]/80 p-3.5 rounded-xl border border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Heart size={16} className="text-pink-400 shrink-0" />
                   <div>
@@ -525,7 +525,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                 return (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     {/* 1. 일반실 */}
-                    <div className="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-lg transition-all">
+                    <div className="bg-[#0c1324] border border-white/10 hover:border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-lg transition-all">
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <h3 className="text-base font-extrabold text-slate-100 flex items-center gap-1.5">
@@ -539,7 +539,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                         <p className="text-xs text-slate-400 leading-relaxed mb-3">
                           기본적이고 깨끗한 침실입니다. 체력과 마력을 완전히 회복합니다.
                         </p>
-                        <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs space-y-1">
+                        <div className="bg-[#070b16] p-2.5 rounded-xl border border-white/10 text-xs space-y-1">
                           <div className="text-[10px] text-slate-500 font-bold">투숙 혜택</div>
                           <div className="text-emerald-400 font-semibold">• 체력 및 마력 완전 회복</div>
                           <div className="text-amber-300 font-semibold">• [일반 휴식] 효과 해금</div>
@@ -549,14 +549,14 @@ export const InnModal: React.FC<InnModalProps> = ({
                       </div>
                       <button
                         onClick={() => handleRoomStay('standard')}
-                        className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 shadow transition-all active:scale-95 min-h-[44px] cursor-pointer"
+                        className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-amber-200/15 shadow transition-all active:scale-95 min-h-[44px] cursor-pointer"
                       >
                         일반실 투숙하기
                       </button>
                     </div>
 
                     {/* 2. 상급실 */}
-                    <div className="bg-slate-900 border border-amber-500/40 hover:border-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl transition-all relative overflow-hidden">
+                    <div className="bg-[#0c1324] border border-amber-500/40 hover:border-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl transition-all relative overflow-hidden">
                       <div className="absolute top-0 right-0 bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-bl-lg">
                         추천
                       </div>
@@ -573,7 +573,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                         <p className="text-xs text-slate-400 leading-relaxed mb-3">
                           푹신한 고급 침대와 피로 해소 차가 제공되는 우수한 객실입니다.
                         </p>
-                        <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/20 text-xs space-y-1">
+                        <div className="bg-[#070b16] p-2.5 rounded-xl border border-amber-500/20 text-xs space-y-1">
                           <div className="text-[10px] text-amber-500 font-bold">투숙 혜택</div>
                           <div className="text-emerald-400 font-semibold">• 체력 및 마력 완전 회복</div>
                           <div className="text-amber-300 font-semibold">• [상급 휴식] 경험치 및 공격력/마법력 상승</div>
@@ -590,7 +590,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                     </div>
 
                     {/* 3. 귀빈실 */}
-                    <div className="bg-slate-900 border border-purple-500/50 hover:border-purple-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl transition-all">
+                    <div className="bg-[#0c1324] border border-purple-500/50 hover:border-purple-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl transition-all">
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <h3 className="text-base font-extrabold text-purple-300 flex items-center gap-1.5">
@@ -604,7 +604,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                         <p className="text-xs text-slate-400 leading-relaxed mb-3">
                           호화로운 만찬과 마법 욕조가 완비된 최상급 스위트룸입니다.
                         </p>
-                        <div className="bg-slate-950 p-2.5 rounded-xl border border-purple-500/30 text-xs space-y-1">
+                        <div className="bg-[#070b16] p-2.5 rounded-xl border border-purple-500/30 text-xs space-y-1">
                           <div className="text-[10px] text-purple-400 font-bold">투숙 혜택</div>
                           <div className="text-emerald-400 font-semibold">• 체력 및 마력 완전 회복</div>
                           <div className="text-amber-300 font-semibold">• [귀빈 휴식] 경험치/공격력/치명타 대폭 상승</div>
@@ -629,15 +629,15 @@ export const InnModal: React.FC<InnModalProps> = ({
           {activeTab === 'boss_rumors' && (
             <div className="space-y-4">
               {/* 대륙 안내 및 국가/지역 선택 구역 */}
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div className="bg-[#0c1324] border border-white/10 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-amber-400" />
                     <span className="text-xs font-extrabold text-amber-300">
                       현재 대륙 정보: <span className="text-white font-bold">{currentContinentKey}</span>
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                  <span className="text-[10px] text-slate-400 bg-[#070b16] px-2 py-0.5 rounded border border-white/10">
                     같은 대륙 내 지역만 소문 청취 가능
                   </span>
                 </div>
@@ -649,7 +649,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                     <select
                       value={selectedNation}
                       onChange={(e) => handleNationChange(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                      className="w-full px-3 py-2 bg-[#070b16] border border-amber-200/15 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
                     >
                       {availableNations.map(nation => (
                         <option key={nation} value={nation}>{nation}</option>
@@ -663,7 +663,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                     <select
                       value={selectedCity}
                       onChange={(e) => setSelectedCity(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                      className="w-full px-3 py-2 bg-[#070b16] border border-amber-200/15 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 cursor-pointer"
                     >
                       {availableCities.map(city => (
                         <option key={city} value={city}>{city}</option>
@@ -675,7 +675,7 @@ export const InnModal: React.FC<InnModalProps> = ({
 
               {/* 정보상 소문 청취 / 해금 구역 */}
               {!isRumorUnlocked ? (
-                <div className="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 text-center space-y-4 shadow-xl">
+                <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl p-6 text-center space-y-4 shadow-xl">
                   <div className="w-12 h-12 mx-auto bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-2xl flex items-center justify-center">
                     <Info size={26} />
                   </div>
@@ -696,22 +696,22 @@ export const InnModal: React.FC<InnModalProps> = ({
                     <button
                       onClick={() => handleUnlockRumor('gold')}
                       disabled={hasListenedBossRumorToday}
-                      className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-all active:scale-95 min-h-[40px] cursor-pointer"
+                      className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:bg-[#16203a] disabled:text-slate-500 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-all active:scale-95 min-h-[40px] cursor-pointer"
                     >
                       {hasListenedBossRumorToday ? '청취 완료' : '1,000 골드 지불하고 소문 듣기'}
                     </button>
                     <button
                       onClick={() => handleUnlockRumor('mana')}
                       disabled={hasListenedBossRumorToday}
-                      className="px-4 py-2.5 bg-purple-900 hover:bg-purple-800 disabled:bg-slate-800 disabled:text-slate-500 text-purple-200 border border-purple-700/80 font-extrabold text-xs rounded-xl shadow transition-all active:scale-95 min-h-[40px] cursor-pointer"
+                      className="px-4 py-2.5 bg-purple-900 hover:bg-purple-800 disabled:bg-[#16203a] disabled:text-slate-500 text-purple-200 border border-purple-700/80 font-extrabold text-xs rounded-xl shadow transition-all active:scale-95 min-h-[40px] cursor-pointer"
                     >
                       {hasListenedBossRumorToday ? '청취 완료' : '마정석 5개 지불하기'}
                     </button>
                   </div>
                 </div>
               ) : targetBoss ? (
-                <div className="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
-                  <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+                  <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
                     <div className="flex items-center gap-3">
                       {targetBoss.visualUrl && (
                         <img src={targetBoss.visualUrl} alt={targetBoss.name} className="w-14 h-14 rounded-xl object-cover border border-amber-500/40 shrink-0" />
@@ -733,11 +733,11 @@ export const InnModal: React.FC<InnModalProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <p className="text-xs text-slate-300 leading-relaxed bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                     {targetBoss.description}
                   </p>
 
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+                  <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-xs space-y-1">
                     <div className="text-[10px] text-amber-500 font-bold flex items-center gap-1">
                       <Sparkles size={12} /> 희귀 전리품 정보
                     </div>
@@ -747,7 +747,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-500 text-xs">
+                <div className="bg-[#0c1324] border border-white/10 rounded-2xl p-8 text-center text-slate-500 text-xs">
                   선택한 지역에 등록된 보스 정보가 없습니다.
                 </div>
               )}
@@ -759,8 +759,8 @@ export const InnModal: React.FC<InnModalProps> = ({
             <div className="space-y-5">
               {/* 1. 방랑 인물 만남 (레벨 1~100) */}
               {visibleSection !== 'drink' && (
-              <div className="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
                     <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
                       <Wine size={18} />
@@ -774,13 +774,13 @@ export const InnModal: React.FC<InnModalProps> = ({
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono bg-slate-950 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <span className="text-[10px] font-mono bg-[#070b16] text-slate-400 px-2.5 py-1 rounded-lg border border-white/10">
                     {currentYearMonth}
                   </span>
                 </div>
 
                 {hasWandererVisitedThisMonth || wanderingRecruited ? (
-                  <div className="bg-slate-950/80 p-5 rounded-xl border border-slate-800 text-center space-y-2">
+                  <div className="bg-[#070b16]/80 p-5 rounded-xl border border-white/10 text-center space-y-2">
                     <UserCheck size={30} className="mx-auto text-emerald-400" />
                     <p className="text-xs font-bold text-slate-300">
                       이번 달의 방랑 인물 영입이 완료되었거나 방문을 마쳤습니다.
@@ -790,7 +790,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                     </p>
                   </div>
                 ) : wanderingNpc ? (
-                  <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                  <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
@@ -800,7 +800,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                         <p className="text-xs text-slate-400 mt-1">
                           레벨 {wanderingNpc.level} {wanderingNpc.classType} · 호감도: <span className="text-pink-400 font-bold">{wanderingNpc.affection}</span>
                         </p>
-                        <p className="text-xs text-slate-300 italic mt-2 bg-slate-900 p-2.5 rounded border border-slate-800">
+                        <p className="text-xs text-slate-300 italic mt-2 bg-[#0c1324] p-2.5 rounded border border-white/10">
                           "{wanderingNpc.appearance}"
                         </p>
                       </div>
@@ -816,7 +816,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                       <button
                         onClick={handleBuyDrinkForWanderer}
                         disabled={hasBoughtDrinkForWanderer}
-                        className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-amber-300 font-bold text-xs rounded-xl border border-slate-700 transition-all active:scale-95 flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
+                        className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-amber-300 font-bold text-xs rounded-xl border border-amber-200/15 transition-all active:scale-95 flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
                       >
                         <Beer size={14} />
                         <span>{hasBoughtDrinkForWanderer ? '술 대접 완료 (월 1회)' : '술 대접하기 (1,000골드 / 호감도 +25)'}</span>
@@ -836,8 +836,8 @@ export const InnModal: React.FC<InnModalProps> = ({
 
               {/* 2. 동료와 한잔 기울이기 (하루 경과) */}
               {visibleSection !== 'wanderer' && (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-                <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+              <div className="bg-[#0c1324] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <div className="flex items-center gap-2 border-b border-white/10 pb-3">
                   <Beer size={18} className="text-amber-400" />
                   <div>
                     <h3 className="text-base font-extrabold text-slate-100">
@@ -856,7 +856,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                   <select
                     value={selectedCompanionForDrink}
                     onChange={(e) => setSelectedCompanionForDrink(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 transition-colors cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-[#070b16] border border-amber-200/15 rounded-xl text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 transition-colors cursor-pointer"
                   >
                     <option value="">-- 동료 선택 --</option>
                     {allCompanionsForDrink.map(c => (
@@ -869,7 +869,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                   <button
                     onClick={handleDrinkWithCompanion}
                     disabled={!selectedCompanionForDrink || hasDrunkWithCompanionToday}
-                    className="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-1.5 min-h-[44px] cursor-pointer"
+                    className="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:bg-[#16203a] disabled:text-slate-500 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-1.5 min-h-[44px] cursor-pointer"
                   >
                     <Beer size={16} />
                     <span>

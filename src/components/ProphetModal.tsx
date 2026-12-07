@@ -148,8 +148,8 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     };
 
     const POTENTIAL_BADGES: Record<ClassTier, { label: string; badge: string; desc: string }> = {
-        [ClassTier.NONE]: { label: '해방 불가', badge: 'bg-slate-950 border-slate-800 text-slate-500 font-bold', desc: '태생적 그릇의 깊이가 얕아 더 이상의 클래스 해방이 불가능합니다.' },
-        [ClassTier.F]: { label: '해방 불가', badge: 'bg-slate-950 border-slate-800 text-slate-500 font-bold', desc: '태생적 그릇의 깊이가 얕아 더 이상의 클래스 해방이 불가능합니다.' },
+        [ClassTier.NONE]: { label: '해방 불가', badge: 'bg-[#070b16] border-white/10 text-slate-500 font-bold', desc: '태생적 그릇의 깊이가 얕아 더 이상의 클래스 해방이 불가능합니다.' },
+        [ClassTier.F]: { label: '해방 불가', badge: 'bg-[#070b16] border-white/10 text-slate-500 font-bold', desc: '태생적 그릇의 깊이가 얕아 더 이상의 클래스 해방이 불가능합니다.' },
         [ClassTier.FIRST]: { label: '퍼스트 클래스', badge: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-black shadow-sm ring-1 ring-emerald-500/20', desc: '최대 퍼스트 클래스까지 승급할 수 있는 자질을 가집니다.' },
         [ClassTier.SECOND]: { label: '세컨드 클래스', badge: 'bg-sky-500/10 border-sky-500/30 text-sky-400 font-black shadow-md ring-1 ring-sky-500/20', desc: '뛰어난 재능으로 최대 세컨드 클래스까지 승급할 수 있는 자질을 가집니다.' },
         [ClassTier.LAST]: { label: '라스트 클래스', badge: 'bg-purple-500/10 border-purple-500/30 text-purple-400 font-black shadow-lg ring-1 ring-purple-500/20', desc: '영혼이 매우 비범하여 최대 라스트 클래스까지 해방할 수 있습니다.' },
@@ -158,11 +158,11 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto py-2 sm:py-4">
-            <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl h-[95vh] sm:h-[92vh] md:h-[85vh] rounded-2xl md:rounded-3xl overflow-hidden flex flex-col shadow-2xl relative my-auto shrink-0">
+        <div className="fixed inset-0 bg-[#070b16]/80 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto py-2 sm:py-4">
+            <div className="bg-[#0c1324] border border-white/10 w-full max-w-4xl h-[95vh] sm:h-[92vh] md:h-[85vh] rounded-2xl md:rounded-3xl overflow-hidden flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative my-auto shrink-0">
                 
                 {/* Header */}
-                <div className="p-4 md:p-6 border-b border-slate-800 flex justify-between items-center bg-slate-950/40 shrink-0">
+                <div className="p-4 md:p-6 border-b border-white/10 flex justify-between items-center bg-[#070b16]/40 shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 shrink-0">
                             <Sparkles size={20} className="animate-pulse" />
@@ -172,14 +172,14 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <p className="text-[10px] md:text-xs text-slate-400 truncate">동료의 잠재된 영혼을 통찰하여 한계 클래스 포텐셜을 감정합니다.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 hover:bg-slate-800 rounded-xl transition-colors text-slate-400 hover:text-slate-200 shrink-0">
+                    <button onClick={onClose} className="p-1.5 hover:bg-[#16203a] rounded-xl transition-colors text-slate-400 hover:text-slate-200 shrink-0">
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* Main ritual overlay */}
                 {isAppraising && (
-                    <div className="absolute inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center space-y-6 p-4">
+                    <div className="absolute inset-0 bg-[#070b16]/95 z-50 flex flex-col items-center justify-center space-y-6 p-4">
                         <div className="relative flex items-center justify-center">
                             <div className="w-20 h-20 md:w-24 md:h-24 border-4 border-indigo-500/20 border-t-indigo-400 rounded-full animate-spin"></div>
                             <Sparkles className="absolute text-indigo-400 animate-pulse" size={32} />
@@ -195,14 +195,14 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                 {/* Appraisal Result Overly */}
                 {appraisalResult && (
-                    <div className="absolute inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-4 md:p-6 space-y-6 md:space-y-8 animate-fade-in">
+                    <div className="absolute inset-0 bg-[#070b16]/95 z-50 flex flex-col items-center justify-center p-4 md:p-6 space-y-6 md:space-y-8 animate-fade-in">
                         <div className="text-center space-y-1 md:space-y-2">
                             <span className="text-[9px] md:text-[10px] font-black tracking-widest text-indigo-400">감정 완료</span>
                             <h4 className="text-xl md:text-2xl font-black text-slate-100">운명의 실타래가 풀렸습니다</h4>
                             <p className="text-[11px] md:text-xs text-slate-400">예언가 사바스가 드러난 동료의 한계를 짚어냅니다.</p>
                         </div>
 
-                        <div className="bg-slate-900 border border-slate-800 p-4 md:p-6 rounded-2xl w-full max-w-md text-center space-y-4 shadow-xl mx-4">
+                        <div className="bg-[#0c1324] border border-white/10 p-4 md:p-6 rounded-2xl w-full max-w-md text-center space-y-4 shadow-xl mx-4">
                             <div className="flex flex-col items-center gap-1">
                                 <div className="flex items-center gap-1.5 flex-wrap justify-center">
                                     {appraisalResult.companion.isCustom && (
@@ -215,14 +215,14 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <span className="text-[11px] md:text-xs text-indigo-400">{getCompanionClassName(appraisalResult.companion)} (레벨 {appraisalResult.companion.level})</span>
                             </div>
 
-                            <div className="py-3 md:py-4 border-t border-b border-slate-800/80">
+                            <div className="py-3 md:py-4 border-t border-b border-white/10">
                                 <span className="text-[9px] md:text-[10px] text-slate-500 font-bold block mb-1.5 md:mb-2">통찰된 한계 포텐셜</span>
                                 <span className={`text-xs md:text-sm font-black px-3.5 md:px-4 py-1.5 rounded-full border shadow-md inline-block ${POTENTIAL_BADGES[appraisalResult.potential]?.badge}`}>
                                     {POTENTIAL_BADGES[appraisalResult.potential]?.label}
                                 </span>
                             </div>
 
-                            <p className="text-[11px] md:text-xs text-slate-300 leading-relaxed bg-slate-950/50 p-3 rounded-xl border border-slate-850">
+                            <p className="text-[11px] md:text-xs text-slate-300 leading-relaxed bg-[#070b16]/50 p-3 rounded-xl border border-slate-850">
                                 {POTENTIAL_BADGES[appraisalResult.potential]?.desc}
                             </p>
                         </div>
@@ -243,15 +243,15 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
                     
                     {/* Left Pane: Companion List */}
-                    <div className={`w-full md:w-1/2 border-slate-800 md:border-r flex flex-col h-full overflow-hidden ${selectedCompanion ? 'hidden md:flex' : 'flex'}`}>
-                        <div className="p-3 md:p-4 border-b border-slate-800/60 bg-slate-950/20 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                    <div className={`w-full md:w-1/2 border-white/10 md:border-r flex flex-col h-full overflow-hidden ${selectedCompanion ? 'hidden md:flex' : 'flex'}`}>
+                        <div className="p-3 md:p-4 border-b border-white/10 bg-[#070b16]/20 flex flex-wrap justify-between items-center gap-2 shrink-0">
                             <span className="text-xs font-bold text-slate-400">길드 동료 명단 ({sortedCompanions.length}명)</span>
                             <div className="flex items-center gap-1">
                                 <ArrowUpDown size={12} className="text-indigo-400 shrink-0" />
                                 <select
                                     value={sortBy}
                                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                    className="bg-slate-900 border border-slate-700 text-indigo-300 text-[11px] md:text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-indigo-500 font-medium cursor-pointer"
+                                    className="bg-[#0c1324] border border-amber-200/15 text-indigo-300 text-[11px] md:text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-indigo-500 font-medium cursor-pointer"
                                 >
                                     <option value="unappraisedFirst">미감정 동료 우선</option>
                                     <option value="appraisedFirst">감정 완료 동료 우선</option>
@@ -284,7 +284,7 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between group min-h-[52px] ${
                                                 isSelected 
                                                     ? 'bg-indigo-950/30 border-indigo-500/80 shadow-md shadow-indigo-950/40' 
-                                                    : 'bg-slate-900/40 border-slate-800/60 hover:bg-slate-800/40 hover:border-slate-700'
+                                                    : 'bg-[#0c1324]/40 border-white/10 hover:bg-[#16203a]/40 hover:border-amber-200/15'
                                             }`}
                                         >
                                             <div className="flex flex-col gap-1 min-w-0 pr-2">
@@ -324,14 +324,14 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
 
                     {/* Right Pane: Interaction Panel */}
-                    <div className={`w-full md:w-1/2 flex flex-col bg-slate-950/10 h-full overflow-hidden ${selectedCompanion ? 'flex' : 'hidden md:flex'}`}>
+                    <div className={`w-full md:w-1/2 flex flex-col bg-[#070b16]/10 h-full overflow-hidden ${selectedCompanion ? 'flex' : 'hidden md:flex'}`}>
                         {selectedCompanion ? (
                             <div className="flex-1 flex flex-col h-full overflow-hidden justify-between">
                                 <div className="p-4 md:p-6 overflow-y-auto flex-1 space-y-5 custom-scrollbar">
-                                    <div className="space-y-1 md:space-y-1.5 border-b border-slate-800 pb-3 md:pb-4 relative">
+                                    <div className="space-y-1 md:space-y-1.5 border-b border-white/10 pb-3 md:pb-4 relative">
                                         <button
                                             onClick={() => setSelectedCompanion(null)}
-                                            className="md:hidden absolute right-0 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-lg border border-slate-700 active:scale-95 transition-all min-h-[36px]"
+                                            className="md:hidden absolute right-0 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs rounded-lg border border-amber-200/15 active:scale-95 transition-all min-h-[36px]"
                                         >
                                             목록 보기
                                         </button>
@@ -348,12 +348,12 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     </div>
 
                                     {/* Resource Status */}
-                                    <div className="bg-slate-900/60 border border-slate-800/80 p-3 md:p-4 rounded-2xl space-y-2 md:space-y-3">
+                                    <div className="bg-[#0c1324]/60 border border-white/10 p-3 md:p-4 rounded-2xl space-y-2 md:space-y-3">
                                         <h5 className="text-[10px] md:text-xs font-bold text-slate-400">포텐셜 감정 요구 비용</h5>
                                         
                                         <div className="grid grid-cols-2 gap-2 md:gap-3">
                                             {/* Gold */}
-                                            <div className="bg-slate-950 border border-slate-850 p-2.5 md:p-3 rounded-xl flex flex-col justify-between">
+                                            <div className="bg-[#070b16] border border-slate-850 p-2.5 md:p-3 rounded-xl flex flex-col justify-between">
                                                 <span className="text-[9px] md:text-[10px] text-slate-500 font-bold block">요구 골드</span>
                                                 <div className="flex items-center gap-1 mt-0.5 md:mt-1">
                                                     <Coins size={12} className="text-amber-500 md:w-[14px] md:h-[14px]" />
@@ -365,7 +365,7 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             </div>
 
                                             {/* Mana Crystal */}
-                                            <div className="bg-slate-950 border border-slate-850 p-2.5 md:p-3 rounded-xl flex flex-col justify-between">
+                                            <div className="bg-[#070b16] border border-slate-850 p-2.5 md:p-3 rounded-xl flex flex-col justify-between">
                                                 <span className="text-[9px] md:text-[10px] text-slate-500 font-bold block">요구 마정석</span>
                                                 <div className="flex items-center gap-1 mt-0.5 md:mt-1">
                                                     <Sparkles size={12} className="text-indigo-400 animate-pulse md:w-[14px] md:h-[14px]" />
@@ -396,21 +396,21 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             </p>
                                         </div>
                                     ) : (
-                                        <p className="text-[11px] md:text-xs text-slate-400 leading-relaxed bg-slate-900/20 p-3 rounded-xl border border-slate-850">
+                                        <p className="text-[11px] md:text-xs text-slate-400 leading-relaxed bg-[#0c1324]/20 p-3 rounded-xl border border-slate-850">
                                             예언가 사바스가 동료의 심상과 영혼의 기류를 들여다봅니다. 감정하면 <strong>1,000골드</strong>와 <strong>마정석 5개</strong>가 즉시 차감되며, 한계 클래스가 개방 및 드러나게 됩니다.
                                         </p>
                                     )}
                                 </div>
 
                                 {!selectedCompanion.potentialAppraised && (
-                                    <div className="p-3 md:p-4 bg-slate-900/40 border-t border-slate-800 shrink-0">
+                                    <div className="p-3 md:p-4 bg-[#0c1324]/40 border-t border-white/10 shrink-0">
                                         <button
                                             onClick={() => handleAppraise(selectedCompanion)}
                                             disabled={!hasEnoughGold || !hasEnoughCrystals}
                                             className={`w-full py-3 md:py-4 text-white font-extrabold text-xs md:text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 ${
                                                 (hasEnoughGold && hasEnoughCrystals)
                                                     ? 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-950/40 active:scale-[0.98]'
-                                                    : 'bg-slate-800 border border-slate-700 text-slate-500 cursor-not-allowed shadow-none'
+                                                    : 'bg-[#16203a] border border-amber-200/15 text-slate-500 cursor-not-allowed shadow-none'
                                             }`}
                                         >
                                             <Sparkles size={14} className="md:w-[16px] md:h-[16px]" />

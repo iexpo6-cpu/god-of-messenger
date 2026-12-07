@@ -33,15 +33,15 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
     const afterVisual = getGodTransformedVisualUrl(target.job, target.gender) || beforeVisual;
 
     const accentColor = isDemon ? 'border-red-500 shadow-red-950/50' : 'border-amber-500 shadow-amber-950/50';
-    const headerBg = isDemon ? 'bg-gradient-to-r from-red-950/80 via-slate-900 to-red-950/80' : 'bg-gradient-to-r from-amber-950/80 via-slate-900 to-amber-950/80';
+    const headerBg = isDemon ? 'bg-gradient-to-r from-red-950/80 via-[#0c1324] to-red-950/80' : 'bg-gradient-to-r from-amber-950/80 via-[#0c1324] to-amber-950/80';
     const badgeColor = isDemon ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-amber-500/20 text-amber-400 border-amber-500/30';
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto">
-            <div className={`bg-slate-900 border-2 ${accentColor} w-full max-w-xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col animate-in fade-in zoom-in-95 duration-200`}>
+            <div className={`bg-[#0c1324] border-2 ${accentColor} w-full max-w-xl rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden my-auto flex flex-col animate-in fade-in zoom-in-95 duration-200`}>
                 
                 {/* 헤더 영역 */}
-                <div className={`${headerBg} p-4 sm:p-5 border-b border-slate-800 text-center relative`}>
+                <div className={`${headerBg} p-4 sm:p-5 border-b border-white/10 text-center relative`}>
                     <div className="flex items-center justify-center gap-2 mb-1">
                         {isDemon ? (
                             <Flame size={22} className="text-red-400 animate-pulse" />
@@ -73,7 +73,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                 <div className="p-3.5 sm:p-6 grid grid-cols-2 gap-3 sm:gap-5">
                     
                     {/* 카드 1: 변환 전 (기존 외형 유지) */}
-                    <div className="bg-slate-800/80 border border-slate-700/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-between text-center hover:border-slate-500 transition-all">
+                    <div className="bg-[#16203a]/80 border border-amber-200/15 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-between text-center hover:border-slate-500 transition-all">
                         <div className="w-full mb-2">
                             <span className="inline-block text-[11px] sm:text-xs font-bold text-slate-300 bg-slate-700/60 px-2 py-0.5 rounded-md mb-1.5">
                                 변환 전
@@ -84,7 +84,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                         </div>
 
                         {/* 이미지 컨테이너 */}
-                        <div className="relative w-full aspect-[3/4] max-h-48 sm:max-h-60 rounded-lg sm:rounded-xl overflow-hidden border border-slate-600/80 bg-slate-950 my-1 shadow-inner">
+                        <div className="relative w-full aspect-[3/4] max-h-48 sm:max-h-60 rounded-lg sm:rounded-xl overflow-hidden border border-amber-200/25 bg-[#070b16] my-1 shadow-inner">
                             <img
                                 src={beforeVisual}
                                 alt="기존 외형"
@@ -102,7 +102,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                         <button
                             type="button"
                             onClick={() => onSelectChoice(target.id, 'original')}
-                            className="w-full py-2.5 sm:py-3 px-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 border border-slate-600 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full py-2.5 sm:py-3 px-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 border border-amber-200/25 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                             <ShieldCheck size={16} className="text-slate-300" />
                             <span>기존 외형 유지</span>
@@ -110,7 +110,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                     </div>
 
                     {/* 카드 2: 변환 후 (새로운 외형으로 변환) */}
-                    <div className={`bg-slate-800/80 border ${isDemon ? 'border-red-500/50 hover:border-red-400' : 'border-amber-500/50 hover:border-amber-400'} rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-between text-center transition-all shadow-lg`}>
+                    <div className={`bg-[#16203a]/80 border ${isDemon ? 'border-red-500/50 hover:border-red-400' : 'border-amber-500/50 hover:border-amber-400'} rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-between text-center transition-all shadow-lg`}>
                         <div className="w-full mb-2">
                             <span className={`inline-block text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-md mb-1.5 ${isDemon ? 'text-red-300 bg-red-950/80' : 'text-amber-300 bg-amber-950/80'}`}>
                                 변환 후
@@ -121,7 +121,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                         </div>
 
                         {/* 이미지 컨테이너 */}
-                        <div className={`relative w-full aspect-[3/4] max-h-48 sm:max-h-60 rounded-lg sm:rounded-xl overflow-hidden border-2 ${isDemon ? 'border-red-500/80' : 'border-amber-500/80'} bg-slate-950 my-1 shadow-inner`}>
+                        <div className={`relative w-full aspect-[3/4] max-h-48 sm:max-h-60 rounded-lg sm:rounded-xl overflow-hidden border-2 ${isDemon ? 'border-red-500/80' : 'border-amber-500/80'} bg-[#070b16] my-1 shadow-inner`}>
                             <img
                                 src={afterVisual}
                                 alt="새로운 외형"
@@ -155,7 +155,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
                 </div>
 
                 {/* 안내 문구 푸터 */}
-                <div className="px-4 py-3 bg-slate-950/60 border-t border-slate-800/80 text-center">
+                <div className="px-4 py-3 bg-[#070b16]/60 border-t border-white/10 text-center">
                     <p className="text-[11px] sm:text-xs text-slate-400">
                         * 선택한 외형은 앞으로도 계속 유지됩니다.
                     </p>

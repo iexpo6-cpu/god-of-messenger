@@ -183,7 +183,7 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-slate-900 border border-rose-600/50 w-full max-w-md max-h-[92vh] rounded-3xl shadow-[0_0_60px_rgba(225,29,72,0.25)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-rose-600/50 w-full max-w-md max-h-[92vh] rounded-3xl shadow-[0_0_60px_rgba(225,29,72,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}
                 <div className="p-4 sm:p-5 border-b border-rose-900/40 bg-rose-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
@@ -195,7 +195,7 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20}/>
                     </button>
@@ -204,7 +204,7 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                 {/* 본문 */}
                 <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 overflow-y-auto custom-scrollbar overscroll-contain">
                     {/* 영지 명칭 */}
-                    <div className="text-center bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                    <div className="text-center bg-[#070b16]/60 p-4 rounded-2xl border border-white/10">
                         <span className="text-[11px] text-slate-400 font-bold tracking-wider block mb-0.5">속국 영지</span>
                         <h3 className="text-2xl font-black text-white mb-1">{targetNation}</h3>
                         <p className="text-xs font-medium text-rose-400 flex items-center justify-center gap-1.5">
@@ -213,7 +213,7 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                     </div>
 
                     {/* 신성 수탈 카드 */}
-                    <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-rose-900/30 space-y-3.5 relative overflow-hidden">
+                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-rose-900/30 space-y-3.5 relative overflow-hidden">
                         <div className="flex justify-between items-center">
                             <h4 className="text-xs font-bold text-amber-400 tracking-wide flex items-center gap-1.5">
                                 <Gavel size={16}/> 신성 수탈
@@ -229,14 +229,14 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                         <button 
                             onClick={handlePlunder}
                             disabled={!canPlunder || isProcessing}
-                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canPlunder ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-98' : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'}`}
+                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canPlunder ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-98' : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'}`}
                         >
                             <Coins size={16}/> {canPlunder ? `자원 수탈 (신앙심 ${plunderFaithCost.toLocaleString()} 소모)` : "올해 수탈 완료"}
                         </button>
                     </div>
 
                     {/* 인재 노예화 카드 */}
-                    <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-rose-900/30 space-y-3.5 relative overflow-hidden">
+                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-rose-900/30 space-y-3.5 relative overflow-hidden">
                         <div className="flex justify-between items-center">
                             <h4 className="text-xs font-bold text-rose-400 tracking-wide flex items-center gap-1.5">
                                 <Link size={16}/> 인재 노예화
@@ -252,7 +252,7 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                         <button 
                             onClick={handleEnslaveTalent}
                             disabled={!canEnslave || isProcessing}
-                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canEnslave ? 'bg-rose-700 hover:bg-rose-600 text-white active:scale-98' : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'}`}
+                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canEnslave ? 'bg-rose-700 hover:bg-rose-600 text-white active:scale-98' : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'}`}
                         >
                             <UserPlus size={16}/> {canEnslave ? `인재 강탈 (신앙심 ${enslaveFaithCost.toLocaleString()} 소모)` : "올해 영입 완료"}
                         </button>
@@ -270,13 +270,13 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                 </div>
 
                 {/* 하단 바 */}
-                <div className="p-3.5 sm:p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
+                <div className="p-3.5 sm:p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2 text-xs font-bold text-pink-400">
                         <Flame size={14} className="text-pink-500"/> 보유 신앙심: {(character.faith || 0).toLocaleString()}
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors min-h-[36px]"
+                        className="px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors min-h-[36px]"
                     >
                         닫기
                     </button>

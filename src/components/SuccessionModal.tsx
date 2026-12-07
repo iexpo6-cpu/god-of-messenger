@@ -84,12 +84,12 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in duration-700">
-      <div className="bg-slate-900 border-2 border-amber-600/50 w-full max-w-2xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+      <div className="bg-[#0c1324] border-2 border-amber-600/50 w-full max-w-2xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
         
         {/* Background Overlay */}
         <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]"></div>
         
-        <div className="p-8 border-b border-amber-900/30 bg-gradient-to-b from-amber-950/40 to-slate-900 text-center shrink-0 relative z-10">
+        <div className="p-8 border-b border-amber-900/30 bg-gradient-to-b from-amber-950/40 to-[#0c1324] text-center shrink-0 relative z-10">
           {step === 'successor' && <Skull size={48} className="mx-auto text-slate-500 mb-4 animate-pulse" />}
           {step === 'skill' && <BookOpen size={48} className="mx-auto text-indigo-400 mb-4 animate-bounce-short" />}
           {step === 'review' && <Sparkles size={48} className="mx-auto text-amber-400 mb-4 animate-spin-slow" />}
@@ -121,10 +121,10 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
                         <button
                           key={cand.id}
                           onClick={() => handlePickSuccessor(cand)}
-                          className="w-full bg-slate-950 border border-slate-800 hover:border-amber-500 p-5 rounded-[1.5rem] flex items-center justify-between group transition-all transform hover:scale-[1.02] active:scale-95"
+                          className="w-full bg-[#070b16] border border-white/10 hover:border-amber-500 p-5 rounded-[1.5rem] flex items-center justify-between group transition-all transform hover:scale-[1.02] active:scale-95"
                         >
                           <div className="flex items-center gap-5 text-left">
-                            <div className={`p-3 rounded-2xl bg-slate-900 border ${isSpouse ? 'border-pink-500 text-pink-400' : isChild ? 'border-green-500 text-green-400' : 'border-blue-500 text-blue-400'} group-hover:scale-110 transition-transform`}>
+                            <div className={`p-3 rounded-2xl bg-[#0c1324] border ${isSpouse ? 'border-pink-500 text-pink-400' : isChild ? 'border-green-500 text-green-400' : 'border-blue-500 text-blue-400'} group-hover:scale-110 transition-transform`}>
                               {isSpouse ? <Heart size={24}/> : isChild ? <Users size={24}/> : <Shield size={24}/>}
                             </div>
                             <div>
@@ -168,7 +168,7 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
           {/* STEP 2: SELECT INHERITED SKILL */}
           {step === 'skill' && chosenSuccessor && (
               <div className="space-y-6 animate-in slide-in-from-right-4">
-                  <div className="bg-slate-950 p-6 rounded-3xl border border-indigo-500/30 text-center space-y-2">
+                  <div className="bg-[#070b16] p-6 rounded-3xl border border-indigo-500/30 text-center space-y-2">
                       <p className="text-sm text-slate-300 font-bold">
                           전대 가주의 무수한 기술 중 후계자에게 전수할 단 하나의 비기를 선택하십시오.
                       </p>
@@ -190,8 +190,8 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
                                 onClick={() => isAllowed && handlePickSkill(skill)}
                                 className={`w-full p-4 border rounded-[1.25rem] text-left flex justify-between items-center transition-all ${
                                     isAllowed 
-                                        ? "bg-slate-950 border-slate-800 hover:border-indigo-500 hover:scale-[1.01] group cursor-pointer" 
-                                        : "bg-slate-950/40 border-slate-900/50 opacity-40 cursor-not-allowed"
+                                        ? "bg-[#070b16] border-white/10 hover:border-indigo-500 hover:scale-[1.01] group cursor-pointer" 
+                                        : "bg-[#070b16]/40 border-[#0c1324]/50 opacity-40 cursor-not-allowed"
                                 }`}
                               >
                                   <div className="flex-1 min-w-0 pr-4">
@@ -219,7 +219,7 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
                       })}
                       <button 
                         onClick={() => setStep('review')}
-                        className="w-full p-4 bg-slate-900 border border-slate-800 text-slate-500 text-sm font-bold rounded-xl italic text-center hover:text-slate-300 cursor-pointer"
+                        className="w-full p-4 bg-[#0c1324] border border-white/10 text-slate-500 text-sm font-bold rounded-xl italic text-center hover:text-slate-300 cursor-pointer"
                       >
                           아무것도 전수하지 않음
                       </button>
@@ -237,7 +237,7 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Stat Inheritance Review */}
-                      <div className="bg-slate-950 p-6 rounded-3xl border border-amber-500/30 space-y-4">
+                      <div className="bg-[#070b16] p-6 rounded-3xl border border-amber-500/30 space-y-4">
                           <h4 className="text-xs font-bold text-amber-500 uppercase tracking-widest flex items-center gap-2">
                               <TrendingUp size={14}/> 유전적 특성 계승 (Ratio: {Math.floor(ratio * 100)}%)
                           </h4>
@@ -258,7 +258,7 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
                       </div>
 
                       {/* Skill Review */}
-                      <div className="bg-slate-950 p-6 rounded-3xl border border-indigo-500/30 space-y-4">
+                      <div className="bg-[#070b16] p-6 rounded-3xl border border-indigo-500/30 space-y-4">
                           <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
                               <Star size={14}/> 가문의 비기 (Inherited Skill)
                           </h4>
@@ -286,7 +286,7 @@ const SuccessionModal: React.FC<Props> = ({ character, onSelectSuccessor, onGame
           )}
         </div>
 
-        <div className="p-6 bg-slate-950 border-t border-white/5 text-center shrink-0">
+        <div className="p-6 bg-[#070b16] border-t border-white/5 text-center shrink-0">
           <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.4em]">The Heritage of Hero {character.name}</p>
         </div>
       </div>

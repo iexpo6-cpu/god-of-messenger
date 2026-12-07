@@ -78,7 +78,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} onContinue={(window as any).warConfirm} />}
 
-            <div className="bg-slate-950 border-2 border-red-700 w-full max-w-5xl h-[85vh] rounded-[2.5rem] shadow-[0_0_100px_rgba(220,38,38,0.3)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#070b16] border-2 border-red-700 w-full max-w-5xl h-[85vh] rounded-[2.5rem] shadow-[0_0_100px_rgba(220,38,38,0.3)] flex flex-col overflow-hidden relative">
                 {/* Visual Backdrop */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
                     <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-red-600 via-transparent to-transparent opacity-40"></div>
@@ -95,7 +95,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <p className="text-xs text-red-400 font-bold">제국 총사령부: 신계 정벌 전략 통제실</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors"><X size={28}/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={28}/></button>
                 </div>
 
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row z-10">
@@ -108,7 +108,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         <div className="space-y-3">
                             <button 
                                 onClick={() => setSelectedTemple('신의 거처')}
-                                className={`w-full p-4 rounded-2xl border transition-all flex items-center gap-4 ${selectedTemple === '신의 거처' ? 'bg-red-900/40 border-red-500 shadow-lg ring-2 ring-red-600' : 'bg-slate-900 border border-slate-800 hover:border-red-900/50'} ${isGodDefeated ? 'opacity-60 border-amber-500/50' : ''}`}
+                                className={`w-full p-4 rounded-2xl border transition-all flex items-center gap-4 ${selectedTemple === '신의 거처' ? 'bg-red-900/40 border-red-500 shadow-lg ring-2 ring-red-600' : 'bg-[#0c1324] border border-white/10 hover:border-red-900/50'} ${isGodDefeated ? 'opacity-60 border-amber-500/50' : ''}`}
                             >
                                 <div className={`p-2 rounded-lg shadow-md ${isGodDefeated ? 'bg-amber-600 text-white' : 'bg-red-600 text-white'}`}>
                                     {isGodDefeated ? <CheckCircle size={20}/> : <Crown size={20}/>}
@@ -130,9 +130,9 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                     <button
                                         key={`${name}-${idx}`}
                                         onClick={() => setSelectedTemple(name)}
-                                        className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedTemple === name ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : isAlly ? 'bg-green-950/20 border-green-900/50' : 'bg-slate-900 border border-slate-800 hover:border-slate-700'}`}
+                                        className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedTemple === name ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : isAlly ? 'bg-green-950/20 border-green-900/50' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
                                     >
-                                        <div className={`p-1.5 rounded-lg ${isAlly ? 'bg-green-900 text-green-400' : 'bg-slate-800 text-slate-500'}`}>
+                                        <div className={`p-1.5 rounded-lg ${isAlly ? 'bg-green-900 text-green-400' : 'bg-[#16203a] text-slate-500'}`}>
                                             {isAlly ? <ShieldCheck size={16}/> : <Flame size={16}/>}
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -146,7 +146,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
 
                     {/* Right: Strategy View */}
-                    <div className="flex-1 p-10 overflow-y-auto custom-scrollbar bg-slate-900/50 flex flex-col items-center justify-center">
+                    <div className="flex-1 p-10 overflow-y-auto custom-scrollbar bg-[#0c1324]/50 flex flex-col items-center justify-center">
                         {selectedTemple ? (
                             <div className="max-w-xl w-full space-y-8 animate-in zoom-in-95">
                                 <div className="text-center space-y-4">
@@ -167,13 +167,13 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="bg-slate-950 p-5 rounded-3xl border border-red-900/30 text-center">
+                                    <div className="bg-[#070b16] p-5 rounded-3xl border border-red-900/30 text-center">
                                         <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Invasion Risk</div>
                                         <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-slate-600' : 'text-red-500'}`}>
                                             {selectedTemple === '신의 거처' ? (isGodDefeated ? 'NONE' : 'EXTREME') : 'HIGH'}
                                         </div>
                                     </div>
-                                    <div className="bg-slate-950 p-5 rounded-3xl border border-amber-900/30 text-center">
+                                    <div className="bg-[#070b16] p-5 rounded-3xl border border-amber-900/30 text-center">
                                         <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Status</div>
                                         <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-amber-500' : 'text-slate-400'}`}>
                                             {selectedTemple === '신의 거처' && isGodDefeated ? 'OCCUPIED' : 'ACTIVE'}
@@ -218,7 +218,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-red-900/50 text-center shrink-0 z-10">
+                <div className="p-4 bg-[#070b16] border-t border-red-900/50 text-center shrink-0 z-10">
                     <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.5em] animate-pulse">Eternal War: Pandemonium vs Celestia</p>
                 </div>
             </div>

@@ -59,12 +59,12 @@ const WarFrontHost: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             <Suspense fallback={<div className="absolute inset-0 bg-black/70" />}>
                 {state.kind === 'picker' && (
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                        <div className="w-full max-w-md bg-slate-900 border border-red-600/50 rounded-2xl p-5 space-y-3 shadow-2xl">
+                        <div className="w-full max-w-md bg-[#0c1324] border border-red-600/50 rounded-2xl p-5 space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-base font-black text-red-300 flex items-center gap-2">
                                     <Flame size={18} /> 전선 작전 게시판
                                 </h3>
-                                <button onClick={() => setState({ kind: 'closed' })} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                                <button onClick={() => setState({ kind: 'closed' })} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a]">
                                     <X size={16} />
                                 </button>
                             </div>
@@ -129,7 +129,7 @@ const WarFrontHost: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
             {victory && (
                 <div className="absolute inset-0 z-[300] bg-black/80 flex items-center justify-center p-4">
-                    <div className="w-full max-w-sm bg-slate-900 border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-2xl">
+                    <div className="w-full max-w-sm bg-[#0c1324] border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="text-3xl">{victory.isVassalized ? '🏛️' : '🚩'}</div>
                         <h3 className="text-lg font-black text-amber-300">
                             {victory.isVassalized ? '국가 정벌 완수 (속국 복속)' : '거점 전술 습격 대승리!'}
@@ -139,7 +139,7 @@ const WarFrontHost: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 ? `${victory.nation}의 총사령관을 굴복시켜 속국으로 복속시켰습니다!`
                                 : `${victory.nation}의 거점 방어선과 적장을 격파해 전선 점유율을 얻었습니다!`}
                         </p>
-                        <div className="text-xs space-y-1 bg-slate-950/70 rounded-xl p-3 text-left">
+                        <div className="text-xs space-y-1 bg-[#070b16]/70 rounded-xl p-3 text-left">
                             <div className="flex justify-between"><span className="text-slate-400">적용 계급 규정</span><span className="text-white font-bold">{victory.rankName}</span></div>
                             <div className="flex justify-between"><span className="text-slate-400">점유율 상승</span><span className="text-emerald-300 font-bold">+{victory.occGain}%</span></div>
                             <div className="flex justify-between"><span className="text-slate-400">현재 점유율</span><span className="text-white font-bold">{victory.prevOcc}% → {victory.newOcc}%</span></div>

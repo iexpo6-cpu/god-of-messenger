@@ -12,7 +12,7 @@ interface Props {
 }
 
 const RARITY_STYLES: Record<string, { border: string; bg: string; text: string; badge: string }> = {
-  [ItemRarity.NORMAL]: { border: 'border-slate-800 hover:border-slate-600', bg: 'bg-slate-950/80', text: 'text-slate-300', badge: 'bg-slate-800 text-slate-300 border-slate-700' },
+  [ItemRarity.NORMAL]: { border: 'border-white/10 hover:border-amber-200/25', bg: 'bg-[#070b16]/80', text: 'text-slate-300', badge: 'bg-[#16203a] text-slate-300 border-amber-200/15' },
   [ItemRarity.MAGIC]: { border: 'border-blue-800/60 hover:border-blue-500/80', bg: 'bg-blue-950/20', text: 'text-blue-300', badge: 'bg-blue-950 text-blue-300 border-blue-700' },
   [ItemRarity.RARE]: { border: 'border-yellow-700/60 hover:border-yellow-500/80', bg: 'bg-yellow-950/20', text: 'text-yellow-300', badge: 'bg-yellow-950 text-yellow-300 border-yellow-700' },
   [ItemRarity.EPIC]: { border: 'border-purple-700/60 hover:border-purple-500/80', bg: 'bg-purple-950/20', text: 'text-purple-300', badge: 'bg-purple-950 text-purple-300 border-purple-700' },
@@ -30,13 +30,13 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
   if (!blackMarket) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 text-center text-slate-300">
+        <div className="bg-[#0c1324] border border-white/10 rounded-2xl max-w-md w-full p-6 text-center text-slate-300">
           <ShieldAlert size={48} className="mx-auto text-amber-500 mb-3" />
           <h3 className="text-xl font-bold text-white mb-2">특별상점 정보 없음</h3>
           <p className="text-sm text-slate-400 mb-6">현재 이 지역에서는 열린 특별상점이 없습니다.</p>
           <button
             onClick={onClose}
-            className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl"
+            className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-white font-bold rounded-xl"
           >
             닫기
           </button>
@@ -162,10 +162,10 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-gradient-to-b from-slate-900 via-purple-950/40 to-slate-950 border-2 border-purple-600/70 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(147,51,234,0.35)] overflow-hidden">
+      <div className="bg-gradient-to-b from-[#0c1324] via-purple-950/40 to-[#070b16] border-2 border-purple-600/70 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(147,51,234,0.35)] overflow-hidden">
         
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-950/80 border-b border-purple-700/50 flex items-center justify-between">
+        <div className="p-4 sm:p-5 bg-[#070b16]/80 border-b border-purple-700/50 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-purple-900/60 border border-purple-500/60 text-purple-300 shadow-inner">
               <ShoppingBag size={24} className="animate-pulse" />
@@ -186,13 +186,13 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-400 font-mono font-bold text-sm">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c1324] border border-amber-500/30 text-amber-400 font-mono font-bold text-sm">
               <Coins size={16} />
               <span>{(character.money || 0).toLocaleString()} G</span>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-slate-700"
+              className="p-2 rounded-xl bg-[#16203a]/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors border border-amber-200/15"
               aria-label="닫기"
             >
               <X size={20} />
@@ -201,7 +201,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
         </div>
 
         {/* Mobile Money Bar */}
-        <div className="sm:hidden px-4 py-2 bg-slate-950/90 border-b border-purple-900/40 flex items-center justify-between text-xs">
+        <div className="sm:hidden px-4 py-2 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-purple-900/40 flex items-center justify-between text-xs">
           <span className="text-slate-400">보유 자금</span>
           <div className="flex items-center gap-1 text-amber-400 font-mono font-bold">
             <Coins size={14} />
@@ -239,7 +239,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                     key={`${item.name}-${index}`}
                     className={`relative p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
                       isOutOfStock
-                        ? 'bg-slate-950/40 border-slate-800 opacity-60'
+                        ? 'bg-[#070b16]/40 border-white/10 opacity-60'
                         : `${style.bg} ${style.border} shadow-md hover:scale-[1.01]`
                     }`}
                   >
@@ -247,7 +247,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                       {/* Top Badges */}
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-12 h-12 rounded-lg bg-slate-900 border border-slate-700/80 p-1 flex items-center justify-center shrink-0 overflow-hidden relative group">
+                          <div className="w-12 h-12 rounded-lg bg-[#0c1324] border border-amber-200/15 p-1 flex items-center justify-center shrink-0 overflow-hidden relative group">
                             <img
                               src={img}
                               alt={item.name}
@@ -292,7 +292,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                     </div>
 
                     {/* Footer: Price, Stock, Buy Button */}
-                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-1 text-amber-400 font-mono font-bold text-xs">
                           <Coins size={13} />
@@ -308,9 +308,9 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                         disabled={isOutOfStock || character.money < (item.price || 0)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           isOutOfStock
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            ? 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                             : character.money < (item.price || 0)
-                            ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
+                            ? 'bg-[#16203a] text-slate-400 border border-amber-200/15 cursor-not-allowed'
                             : 'bg-purple-600 hover:bg-purple-500 text-white shadow-lg hover:shadow-purple-500/30 active:scale-95'
                         }`}
                       >
@@ -327,8 +327,8 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
         {/* Purchase Confirmation Modal (Mobile Optimized) */}
         {selectedItem && (
           <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className="bg-slate-900 border-2 border-purple-500 rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-fade-in flex flex-col">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+            <div className="bg-[#0c1324] border-2 border-purple-500 rounded-2xl max-w-sm w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] animate-fade-in flex flex-col">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                 <h4 className="text-base font-black text-white flex items-center gap-2">
                   <ShoppingBag size={18} className="text-purple-400" />
                   구매 수량 선택
@@ -341,11 +341,11 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 mb-4 bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <div className="flex items-center gap-3 mb-4 bg-[#070b16] p-3 rounded-xl border border-white/10">
                 <img
                   src={selectedItem.item.imageUrl || getItemDisplayImageUrl(selectedItem.item)}
                   alt={selectedItem.item.name}
-                  className="w-12 h-12 object-contain rounded-lg bg-slate-900 border border-slate-700 p-1 shrink-0"
+                  className="w-12 h-12 object-contain rounded-lg bg-[#0c1324] border border-amber-200/15 p-1 shrink-0"
                   referrerPolicy="no-referrer"
                 />
                 <div className="min-w-0 flex-1">
@@ -358,11 +358,11 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
               {/* Quantity Selector */}
               <div className="mb-4">
                 <label className="text-xs text-slate-400 mb-1.5 block">수량 조절</label>
-                <div className="flex items-center justify-between bg-slate-950 border border-slate-700 rounded-xl p-1.5">
+                <div className="flex items-center justify-between bg-[#070b16] border border-amber-200/15 rounded-xl p-1.5">
                   <button
                     onClick={() => setBuyCount(Math.max(1, buyCount - 1))}
                     disabled={buyCount <= 1}
-                    className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-lg flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-lg flex items-center justify-center"
                   >
                     -
                   </button>
@@ -370,7 +370,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                   <button
                     onClick={() => setBuyCount(Math.min(selectedItem.item.stock, buyCount + 1))}
                     disabled={buyCount >= selectedItem.item.stock}
-                    className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-lg flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-lg flex items-center justify-center"
                   >
                     +
                   </button>
@@ -378,7 +378,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
               </div>
 
               {/* Price Calculation */}
-              <div className="bg-slate-950/80 p-3 rounded-xl border border-purple-900/40 mb-4 space-y-1 text-xs">
+              <div className="bg-[#070b16]/80 p-3 rounded-xl border border-purple-900/40 mb-4 space-y-1 text-xs">
                 <div className="flex justify-between text-slate-400">
                   <span>총 필요 금액:</span>
                   <span className="text-amber-400 font-mono font-bold">
@@ -391,7 +391,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
                     {(character.money || 0).toLocaleString()} G
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-400 pt-1 border-t border-slate-800">
+                <div className="flex justify-between text-slate-400 pt-1 border-t border-white/10">
                   <span>구매 후 잔액:</span>
                   <span className={`font-mono font-bold ${character.money >= (selectedItem.item.price || 0) * buyCount ? 'text-emerald-400' : 'text-red-400'}`}>
                     {(character.money - (selectedItem.item.price || 0) * buyCount).toLocaleString()} G
@@ -408,14 +408,14 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
               <div className="flex gap-2">
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors"
+                  className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors"
                 >
                   취소
                 </button>
                 <button
                   onClick={handleConfirmPurchase}
                   disabled={character.money < (selectedItem.item.price || 0) * buyCount}
-                  className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold rounded-xl text-xs transition-colors shadow-lg shadow-purple-600/30"
+                  className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl text-xs transition-colors shadow-lg shadow-purple-600/30"
                 >
                   구매 확인
                 </button>

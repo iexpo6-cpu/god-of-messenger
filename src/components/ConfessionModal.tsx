@@ -35,9 +35,9 @@ const ConfessionBody: React.FC<Props> = ({ character, companionId, onRespond }) 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
-          className="bg-slate-900 border-2 border-pink-500/50 rounded-2xl p-6 max-w-sm w-full shadow-2xl shadow-pink-900/20 text-center"
+          className="bg-[#0c1324] border-2 border-pink-500/50 rounded-2xl p-6 max-w-sm w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-pink-900/20 text-center"
         >
-          <div className="w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-pink-400 overflow-hidden mb-4 shadow-lg flex items-center justify-center relative">
+          <div className="w-20 h-20 mx-auto rounded-full bg-[#16203a] border-2 border-pink-400 overflow-hidden mb-4 shadow-lg flex items-center justify-center relative">
             {companion.visualUrl ? (
                 <img src={companion.visualUrl} alt={companion.name} className="w-full h-full object-cover" />
             ) : (
@@ -62,7 +62,7 @@ const ConfessionBody: React.FC<Props> = ({ character, companionId, onRespond }) 
             </button>
             <button
               onClick={() => onRespond(false)}
-              className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-medium flex items-center justify-center gap-2 border border-slate-600 transition-colors"
+              className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-medium flex items-center justify-center gap-2 border border-amber-200/25 transition-colors"
             >
               <HeartCrack size={16} /> 거절하기
             </button>

@@ -74,7 +74,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
 
     if (compact) {
         return (
-            <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-2">
+            <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-300 flex items-center gap-1">
                         <Award size={13} className="text-amber-400" />
@@ -92,7 +92,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                         </span>
                         <span className="font-extrabold text-amber-400">{masteryPercent}%</span>
                     </div>
-                    <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800 p-0.5">
+                    <div className="w-full bg-[#0c1324] rounded-full h-2 overflow-hidden border border-white/10 p-0.5">
                         <div
                             className="bg-gradient-to-r from-amber-600 to-amber-400 h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"
                             style={{ width: `${masteryPercent}%` }}
@@ -104,9 +104,9 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
     }
 
     return (
-        <div className="bg-slate-950/90 rounded-2xl p-4 border border-amber-900/40 shadow-lg space-y-3">
+        <div className="bg-[#070b16]/90 rounded-2xl p-4 border border-amber-900/40 shadow-lg space-y-3">
             {/* Header with Tier Badge and Range */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
                     <div className="p-2 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
                         <Award size={18} />
@@ -127,7 +127,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                 </div>
 
                 <div className="flex items-center gap-1.5 self-start sm:self-auto">
-                    <span className="text-[10px] font-bold text-slate-300 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg">
+                    <span className="text-[10px] font-bold text-slate-300 bg-[#0c1324] border border-amber-200/15 px-2.5 py-1 rounded-lg">
                         🎯 {tierRangeText}
                     </span>
                 </div>
@@ -136,7 +136,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
             {/* Progress Bars Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                 {/* 1. 무기 숙련도 달성률 */}
-                <div className="bg-slate-900/70 p-3 rounded-xl border border-slate-800/90 space-y-1.5">
+                <div className="bg-[#0c1324]/70 p-3 rounded-xl border border-white/10 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-200 flex items-center gap-1 text-[11px]">
                             <Sword size={13} className="text-red-400" />
@@ -147,7 +147,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                         </span>
                     </div>
 
-                    <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800 p-0.5 relative">
+                    <div className="w-full bg-[#070b16] rounded-full h-2.5 overflow-hidden border border-white/10 p-0.5 relative">
                         <div
                             className={`h-full rounded-full transition-all duration-500 ${
                                 isMasteryReady
@@ -165,7 +165,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                 </div>
 
                 {/* 2. 캐릭터 레벨 달성률 */}
-                <div className="bg-slate-900/70 p-3 rounded-xl border border-slate-800/90 space-y-1.5">
+                <div className="bg-[#0c1324]/70 p-3 rounded-xl border border-white/10 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-200 flex items-center gap-1 text-[11px]">
                             <Sparkles size={13} className="text-indigo-400" />
@@ -176,7 +176,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                         </span>
                     </div>
 
-                    <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800 p-0.5 relative">
+                    <div className="w-full bg-[#070b16] rounded-full h-2.5 overflow-hidden border border-white/10 p-0.5 relative">
                         <div
                             className={`h-full rounded-full transition-all duration-500 ${
                                 isLevelReady
@@ -217,7 +217,7 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
                         </span>
                     </div>
                 ) : (
-                    <div className="bg-slate-900/80 border border-slate-800 p-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 gap-1">
+                    <div className="bg-[#0c1324]/80 border border-white/10 p-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 gap-1">
                         <span className="flex items-center gap-1.5 font-medium">
                             <Lock size={13} className="text-amber-500/80 shrink-0" />
                             {nextTierName}까지 요구: 숙련도 Lv.{targetMastery} (현재 Lv.{Math.floor(currentMastery)}) & 레벨 Lv.{targetLevel} (현재 Lv.{level})

@@ -152,8 +152,8 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             <button
                 type="button"
                 aria-label="위로 이동"
-                className={`border border-slate-600/80 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vy < -0.3 ? 'bg-amber-600/85' : 'bg-slate-900/85'
+                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
+                    activeDir.vy < -0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
                 }`}
             >
                 <ArrowUp size={iconSize} />
@@ -162,8 +162,8 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             <button
                 type="button"
                 aria-label="왼쪽 이동"
-                className={`border border-slate-600/80 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vx < -0.3 ? 'bg-amber-600/85' : 'bg-slate-900/85'
+                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
+                    activeDir.vx < -0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
                 }`}
             >
                 <ArrowLeft size={iconSize} />
@@ -182,8 +182,8 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             <button
                 type="button"
                 aria-label="오른쪽 이동"
-                className={`border border-slate-600/80 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vx > 0.3 ? 'bg-amber-600/85' : 'bg-slate-900/85'
+                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
+                    activeDir.vx > 0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
                 }`}
             >
                 <ArrowRight size={iconSize} />
@@ -192,8 +192,8 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             <button
                 type="button"
                 aria-label="아래로 이동"
-                className={`border border-slate-600/80 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vy > 0.3 ? 'bg-amber-600/85' : 'bg-slate-900/85'
+                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
+                    activeDir.vy > 0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
                 }`}
             >
                 <ArrowDown size={iconSize} />

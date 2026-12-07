@@ -36,7 +36,7 @@ interface Props {
 }
 
 const RANK_CONFIG: Record<string, { color: string, bg: string, border: string, limit: number }> = {
-    'C': { color: 'text-slate-400', bg: 'bg-slate-800/60', border: 'border-slate-700', limit: 0 },
+    'C': { color: 'text-slate-400', bg: 'bg-[#16203a]/60', border: 'border-amber-200/15', limit: 0 },
     'B': { color: 'text-blue-400', bg: 'bg-blue-950/40', border: 'border-blue-700/50', limit: 1 },
     'A': { color: 'text-emerald-400', bg: 'bg-emerald-950/40', border: 'border-emerald-700/50', limit: 2 },
     'S': { color: 'text-purple-400', bg: 'bg-purple-950/40', border: 'border-purple-700/50', limit: 3 },
@@ -1148,7 +1148,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
     if (character.inactiveCompanions?.some(c => c.id === monsterId)) {
       return { label: '기지 대기 중', icon: '🏠', color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' };
     }
-    return { label: '사육소 보관', icon: '🐾', color: 'bg-slate-800 text-slate-400 border-slate-700' };
+    return { label: '사육소 보관', icon: '🐾', color: 'bg-[#16203a] text-slate-400 border-amber-200/15' };
   };
 
   const renderDetailView = () => {
@@ -1161,13 +1161,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       const placement = getMonsterPlacement(selectedMonster.id);
 
       return (
-          <div className="flex flex-col h-full bg-slate-950">
+          <div className="flex flex-col h-full bg-[#070b16]">
               {/* 상단 액션 헤더 */}
-              <div className="p-3 sm:p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/90 shrink-0">
+              <div className="p-3 sm:p-4 border-b border-white/10 flex justify-between items-center bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] shrink-0">
                   <div className="flex items-center gap-2">
                       <button 
                         onClick={() => setSelectedMonsterId(null)} 
-                        className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors flex items-center gap-1 text-xs font-bold"
+                        className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#16203a] text-slate-300 hover:text-white hover:bg-slate-700 transition-colors flex items-center gap-1 text-xs font-bold"
                       >
                           <ArrowLeft size={16} />
                           <span className="hidden sm:inline">목록으로</span>
@@ -1179,7 +1179,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                           )}
                           <button 
                             onClick={openRenameModal} 
-                            className="text-slate-400 hover:text-amber-400 p-1 bg-slate-800 rounded border border-slate-700 transition-colors"
+                            className="text-slate-400 hover:text-amber-400 p-1 bg-[#16203a] rounded border border-amber-200/15 transition-colors"
                             title="이름 변경"
                           >
                               <Edit size={13} />
@@ -1211,11 +1211,11 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
               <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 sm:space-y-5 custom-scrollbar">
                   
                   {/* 메인 몬스터 카드로 요약 정보 노출 */}
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 shadow-xl space-y-4">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-[#0c1324] via-[#0c1324]/90 to-[#070b16] border border-white/10 shadow-xl space-y-4">
                       {/* 몬스터 프로필 & 이미지 헤더 */}
-                      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 border-b border-slate-800/80 pb-4">
+                      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 border-b border-white/10 pb-4">
                           {/* 몬스터 이미지 아바타 Box */}
-                          <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-950 border-2 ${rankCfg.border} overflow-hidden shrink-0 flex items-center justify-center p-1 shadow-2xl relative group`}>
+                          <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#070b16] border-2 ${rankCfg.border} overflow-hidden shrink-0 flex items-center justify-center p-1 shadow-2xl relative group`}>
                               {selectedMonster.visualUrl || getMonsterInfo(selectedMonster.name)?.visualUrl ? (
                                   <img 
                                       src={selectedMonster.visualUrl || getMonsterInfo(selectedMonster.name)?.visualUrl} 
@@ -1270,7 +1270,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
                       {/* 외형 정보 / 신장 / 체중 */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div className="sm:col-span-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex flex-col justify-center">
+                          <div className="sm:col-span-2 p-3 rounded-xl bg-[#070b16]/60 border border-white/10 flex flex-col justify-center">
                               <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">외형 특성</span>
                               <p className="text-xs text-slate-300 italic">
                                   "{(() => {
@@ -1281,7 +1281,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   })()}"
                               </p>
                           </div>
-                          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex flex-col justify-center gap-1">
+                          <div className="p-3 rounded-xl bg-[#070b16]/60 border border-white/10 flex flex-col justify-center gap-1">
                               <div className="flex justify-between items-center text-xs text-slate-400">
                                   <span className="flex items-center gap-1 text-[11px]"><Ruler size={13} className="text-slate-500"/> 신장</span>
                                   <span className="font-bold text-slate-200">{selectedMonster.height || '?'} cm</span>
@@ -1294,7 +1294,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                       </div>
 
                       {/* 레벨 & EXP 프로그레스 바 */}
-                      <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+                      <div className="p-3 rounded-xl bg-[#070b16]/80 border border-white/10 space-y-2">
                           <div className="flex justify-between items-center text-xs font-bold">
                               <span className="text-amber-400 flex items-center gap-1">
                                   <Sparkles size={14} /> Lv.{selectedMonster.level || 1}
@@ -1304,7 +1304,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   EXP: {selectedMonster.currentExp || 0} / {selectedMonster.maxExp || 100} ({expPercent.toFixed(1)}%)
                               </span>
                           </div>
-                          <div className="h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                          <div className="h-2.5 bg-[#0c1324] rounded-full overflow-hidden border border-white/10 p-0.5">
                               <div 
                                 className="h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full transition-all duration-300" 
                                 style={{ width: `${expPercent}%` }}
@@ -1316,7 +1316,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             <div className={`p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${
                               canEvolve 
                                 ? 'bg-amber-950/40 border-amber-500/60 text-amber-200 shadow-sm' 
-                                : 'bg-slate-900/70 border-slate-800 text-slate-300'
+                                : 'bg-[#0c1324]/70 border-white/10 text-slate-300'
                             }`}>
                               <div className="flex items-center gap-1.5">
                                 <Sparkles size={14} className={canEvolve ? "text-amber-400 animate-pulse" : "text-slate-400"} />
@@ -1369,7 +1369,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                               { l: 'MP', k: 'maxMp', i: Zap, c: 'text-blue-400', bg: 'bg-blue-950/20 border-blue-900/30' },
                               { l: 'STR (공격)', k: 'str', i: Sword, c: 'text-rose-400', bg: 'bg-rose-950/20 border-rose-900/30', statKey: 'str' },
                               { l: 'INT (지능)', k: 'int', i: Brain, c: 'text-purple-400', bg: 'bg-purple-950/20 border-purple-900/30', statKey: 'int' },
-                              { l: 'DEF (방어)', k: 'def', i: Shield, c: 'text-slate-300', bg: 'bg-slate-900/50 border-slate-800', statKey: 'def' },
+                              { l: 'DEF (방어)', k: 'def', i: Shield, c: 'text-slate-300', bg: 'bg-[#0c1324]/50 border-white/10', statKey: 'def' },
                               { l: 'WIS (지혜)', k: 'wis', i: Brain, c: 'text-cyan-400', bg: 'bg-cyan-950/20 border-cyan-900/30', statKey: 'wis' },
                               { l: 'AGI (민첩)', k: 'agi', i: Activity, c: 'text-amber-400', bg: 'bg-amber-950/20 border-amber-900/30', statKey: 'agi' },
                               { l: 'CTRL (통제)', k: 'ctrl', i: User, c: 'text-emerald-400', bg: 'bg-emerald-950/20 border-emerald-900/30', statKey: 'ctrl' },
@@ -1428,7 +1428,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                                   }}
                                                   className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all ${
                                                       created 
-                                                          ? 'bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed'
+                                                          ? 'bg-[#0c1324] border-white/10 text-slate-600 cursor-not-allowed'
                                                           : 'bg-indigo-900/60 border-indigo-500/60 text-indigo-300 hover:bg-indigo-700 hover:text-white'
                                                   }`}
                                               >
@@ -1447,7 +1447,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   <button 
                                     key={i} 
                                     onClick={() => setViewingSkill(s)}
-                                    className="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 text-xs flex justify-between items-center hover:bg-indigo-950/30 hover:border-indigo-500/50 transition-all group active:scale-98 text-left"
+                                    className="bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10 text-xs flex justify-between items-center hover:bg-indigo-950/30 hover:border-indigo-500/50 transition-all group active:scale-98 text-left"
                                   >
                                       <div className="flex flex-col">
                                           <span className="text-slate-200 font-bold group-hover:text-indigo-300 transition-colors">{s.name}</span>
@@ -1457,7 +1457,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   </button>
                               ))
                           ) : (
-                              <p className="text-xs text-slate-600 col-span-full py-2 text-center bg-slate-950/50 rounded-xl border border-slate-800/50">
+                              <p className="text-xs text-slate-600 col-span-full py-2 text-center bg-[#070b16]/50 rounded-xl border border-white/10">
                                   습득한 스킬이 없습니다. 위 단계별 스킬생성 버튼으로 전용 스킬을 창조해보세요.
                               </p>
                           )}
@@ -1465,14 +1465,14 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                   </div>
 
                   {/* 🍖 케어 상태 게이지 (포만감, 청결도, 친밀도) */}
-                  <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+                  <div className="p-4 rounded-2xl bg-[#0c1324]/80 border border-white/10 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                           <h4 className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                               <Activity size={14} className="text-emerald-400" />
                               <span>사육 케어 상태</span>
                           </h4>
                           {selectedMonster.shinryokuType !== '가축' && (
-                              <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                              <div className="flex items-center gap-1.5 bg-[#070b16] p-1 rounded-xl border border-white/10">
                                   <span className="text-[11px] font-bold text-slate-400 px-2">케어 횟수</span>
                                   {[1, 3, 5, 10].map((times) => (
                                       <button
@@ -1498,7 +1498,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   <span className="text-orange-300 flex items-center gap-1"><Utensils size={12}/> 포만감</span>
                                   <span className="font-mono text-slate-200">{selectedMonster.hunger || 0}%</span>
                               </div>
-                              <div className="h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                              <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                   <div className="h-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all" style={{ width: `${selectedMonster.hunger || 0}%` }}></div>
                               </div>
                           </div>
@@ -1508,7 +1508,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   <span className="text-cyan-300 flex items-center gap-1"><Sparkles size={12}/> 청결도</span>
                                   <span className="font-mono text-slate-200">{selectedMonster.cleanliness || 0}%</span>
                               </div>
-                              <div className="h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                              <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                   <div className="h-full bg-gradient-to-r from-cyan-600 to-blue-400 transition-all" style={{ width: `${selectedMonster.cleanliness || 0}%` }}></div>
                               </div>
                           </div>
@@ -1518,7 +1518,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                   <span className="text-rose-300 flex items-center gap-1"><Heart size={12}/> 친밀도</span>
                                   <span className="font-mono text-slate-200">{selectedMonster.affection || 0}%</span>
                               </div>
-                              <div className="h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                              <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                   <div className="h-full bg-gradient-to-r from-rose-600 to-pink-400 transition-all" style={{ width: `${selectedMonster.affection || 0}%` }}></div>
                               </div>
                           </div>
@@ -1576,8 +1576,8 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
                   {/* 🐾 사육사 1:1 전담 훈련 지정 */}
                   {selectedMonster.shinryokuType !== '가축' && (
-                      <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900 to-slate-950 border border-amber-500/30 space-y-3.5 shadow-lg">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                      <div className="p-4 rounded-2xl bg-gradient-to-br from-[#0c1324]/90 via-[#0c1324] to-[#070b16] border border-amber-500/30 space-y-3.5 shadow-lg">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                               <div>
                                   <h4 className="text-xs font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                                       <User size={15} className="text-amber-400" />
@@ -1596,7 +1596,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                           </div>
 
                           {activeBreeders.length === 0 ? (
-                              <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400 text-xs flex items-center gap-2">
+                              <div className="p-3 rounded-xl bg-[#070b16]/60 border border-white/10 text-slate-400 text-xs flex items-center gap-2">
                                   <AlertCircle size={16} className="text-amber-400 shrink-0" />
                                   <span>현재 기지 몬스터 사육소에 배치된 사육사가 없습니다. 기지 시설에서 사육사를 배치하면 전담 훈련을 맡길 수 있습니다.</span>
                               </div>
@@ -1611,7 +1611,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                           <select
                                               value={selectedBreederId}
                                               onChange={(e) => setSelectedBreederId(e.target.value)}
-                                              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                              className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                                           >
                                               <option value="">-- 전담 사육사 없음 (미배정) --</option>
                                               {activeBreeders.map(b => {
@@ -1636,7 +1636,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                           <select
                                               value={selectedDedicatedStat}
                                               onChange={(e) => setSelectedDedicatedStat(e.target.value)}
-                                              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                              className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                                           >
                                               <option value="str">공격력 (STR)</option>
                                               <option value="def">방어력 (DEF)</option>
@@ -1660,7 +1660,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                               </span>
                                           </div>
                                       ) : (
-                                          <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5 bg-slate-950 px-3 py-2 rounded-xl flex-1">
+                                          <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5 bg-[#070b16] px-3 py-2 rounded-xl flex-1">
                                               <Info size={14} className="text-slate-500 shrink-0" />
                                               <span>현재 전담 사육사가 배정되어 있지 않습니다.</span>
                                           </div>
@@ -1671,7 +1671,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                               <button
                                                   type="button"
                                                   onClick={() => handleSaveDedicatedBreeder('', 'str')}
-                                                  className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
+                                                  className="px-3 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
                                               >
                                                   전담 해제
                                               </button>
@@ -1689,7 +1689,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
                                   {/* 전담 특별 지도 바로가기 버튼 */}
                                   {selectedMonster.assignedBreederId && selectedMonster.dedicatedTrainingStat && (
-                                      <div className="p-3 rounded-xl bg-slate-950/70 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mt-2">
+                                      <div className="p-3 rounded-xl bg-[#070b16]/70 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mt-2">
                                           <div className="text-[11px] text-slate-300">
                                               <span className="font-bold text-amber-400">💡 전담 사육사 1:1 특별 지도:</span> 전담 사육사가 {selectedMonster.name}에게 1.5배 보너스 집중 지도를 즉시 실시합니다.
                                           </div>
@@ -1699,7 +1699,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                               onClick={handleDedicatedInstantTrain}
                                               className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 ${
                                                   isLateNight
-                                                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                      ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                       : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md active:scale-95'
                                               }`}
                                           >
@@ -1714,7 +1714,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                   )}
 
                   {/* 🏋️ 스탯 강화 훈련 */}
-                  <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+                  <div className="p-4 rounded-2xl bg-[#0c1324]/80 border border-white/10 space-y-4">
                       {/* Late Night Notice Banner */}
                       {isLateNight && (
                           <div className="bg-amber-950/80 border border-amber-500/40 rounded-xl p-3 flex items-center gap-2 text-xs text-amber-300 font-bold shadow-md">
@@ -1729,7 +1729,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                               <span>스탯 강화 훈련</span>
                           </h4>
                           <div className="flex flex-wrap items-center gap-2">
-                              <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                              <div className="flex items-center gap-1 bg-[#070b16] p-1 rounded-xl border border-white/10">
                                   <span className="text-[11px] font-bold text-slate-400 px-1.5">훈련 횟수</span>
                                   {[1, 5, 10, 20, 50, 100].map((times) => (
                                       <button
@@ -1746,10 +1746,10 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                       </button>
                                   ))}
                               </div>
-                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-slate-800 text-orange-400 border border-slate-700">
+                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-[#16203a] text-orange-400 border border-amber-200/15">
                                   소모 포만감: 1회당 -{Math.max(5, 20 - Math.min(15, Math.floor(totalBreedingLevel * 0.3)))}% {totalBreedingLevel > 1 ? `(사육사 Lv.${totalBreedingLevel} 감면)` : ''}
                               </span>
-                              <span className={`text-[10px] px-2 py-1 rounded-full font-bold border ${dailyTrainingLimit === 0 ? 'bg-amber-950/60 text-amber-300 border-amber-600' : trainCount >= dailyTrainingLimit ? 'bg-red-900/50 text-red-300 border-red-500' : 'bg-slate-800 text-amber-400 border-slate-700'}`}>
+                              <span className={`text-[10px] px-2 py-1 rounded-full font-bold border ${dailyTrainingLimit === 0 ? 'bg-amber-950/60 text-amber-300 border-amber-600' : trainCount >= dailyTrainingLimit ? 'bg-red-900/50 text-red-300 border-red-500' : 'bg-[#16203a] text-amber-400 border-amber-200/15'}`}>
                                   {dailyTrainingLimit === 0 
                                       ? '사육사 필요 (0회)' 
                                       : `남은 횟수: ${Math.max(0, dailyTrainingLimit - trainCount)} / ${dailyTrainingLimit}회`}
@@ -1758,7 +1758,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                       </div>
 
                       {/* 사육소 개수 및 사육사 인원수 누적 훈련 상한 안내 바 */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#070b16]/60 border border-white/10 text-[11px]">
                           <div className="flex items-center gap-1.5 text-slate-300">
                               <span className="text-amber-400 font-bold">🐾 사육소 훈련 한도:</span>
                               <span>
@@ -1780,7 +1780,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-red-950/30 border-red-800/40 hover:bg-red-900/40'
                             }`}
                           >
@@ -1792,7 +1792,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-blue-950/30 border-blue-800/40 hover:bg-blue-900/40'
                             }`}
                           >
@@ -1804,7 +1804,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-rose-950/30 border-rose-800/40 hover:bg-rose-900/40'
                             }`}
                           >
@@ -1816,8 +1816,8 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
-                                    : 'bg-slate-800/40 border-slate-700/50 hover:bg-slate-700/50'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
+                                    : 'bg-[#16203a]/40 border-amber-200/15 hover:bg-slate-700/50'
                             }`}
                           >
                               <Shield size={16} className={`${isLateNight ? 'text-slate-600' : 'text-slate-300'} mb-0.5`}/>
@@ -1828,7 +1828,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-purple-950/30 border-purple-800/40 hover:bg-purple-900/40'
                             }`}
                           >
@@ -1840,7 +1840,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-cyan-950/30 border-cyan-800/40 hover:bg-cyan-900/40'
                             }`}
                           >
@@ -1852,7 +1852,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-amber-950/30 border-amber-800/40 hover:bg-amber-900/40'
                             }`}
                           >
@@ -1864,7 +1864,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             disabled={isLateNight}
                             className={`min-h-[44px] p-2 rounded-xl text-center transition-all flex flex-col items-center justify-center border ${
                                 isLateNight
-                                    ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
+                                    ? 'bg-[#0c1324]/60 border-white/10 text-slate-500 cursor-not-allowed'
                                     : 'bg-emerald-950/30 border-emerald-800/40 hover:bg-emerald-900/40'
                             }`}
                           >
@@ -1887,7 +1887,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                   )}
                   
                   {/* 🤝 동료 영입 버튼 */}
-                  <div className="pt-2 border-t border-slate-800">
+                  <div className="pt-2 border-t border-white/10">
                       <button 
                         onClick={handleRecruit}
                         className="w-full min-h-[48px] py-3 bg-gradient-to-r from-blue-900/60 to-indigo-900/60 hover:from-blue-800/80 hover:to-indigo-800/80 border border-blue-500/40 text-blue-100 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center transition-all shadow-lg active:scale-98 gap-2"
@@ -1905,13 +1905,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
   };
 
   return (
-    <div className="absolute inset-0 z-50 bg-slate-950 flex flex-col animate-in fade-in zoom-in-95">
+    <div className="absolute inset-0 z-50 bg-[#070b16] flex flex-col animate-in fade-in zoom-in-95">
         {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
         
         {/* 이름 변경 모달 */}
         {showRenameModal && (
             <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-                <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-xs shadow-2xl space-y-4">
+                <div className="bg-[#0c1324] border border-amber-200/15 rounded-2xl p-5 w-full max-w-xs shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
                         <Edit size={16} className="text-amber-400"/>
                         <span>몬스터 이름 변경</span>
@@ -1920,12 +1920,12 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                         type="text" 
                         value={renameInput}
                         onChange={(e) => setRenameInput(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-amber-500 outline-none"
+                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl p-3 text-sm text-white focus:border-amber-500 outline-none"
                         placeholder="새로운 이름을 입력하세요"
                         autoFocus
                     />
                     <div className="flex gap-2">
-                        <button onClick={() => setShowRenameModal(false)} className="flex-1 py-2.5 bg-slate-800 text-slate-400 rounded-xl hover:bg-slate-700 text-xs font-bold">취소</button>
+                        <button onClick={() => setShowRenameModal(false)} className="flex-1 py-2.5 bg-[#16203a] text-slate-400 rounded-xl hover:bg-slate-700 text-xs font-bold">취소</button>
                         <button onClick={confirmRename} className="flex-1 py-2.5 bg-amber-600 text-white rounded-xl hover:bg-amber-500 text-xs font-bold">변경</button>
                     </div>
                 </div>
@@ -1935,7 +1935,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         {/* 방생 확인 모달 */}
         {showReleaseModal && selectedMonster && (
             <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-                <div className="bg-slate-900 border border-rose-500/50 rounded-2xl p-5 w-full max-w-xs shadow-2xl space-y-4">
+                <div className="bg-[#0c1324] border border-rose-500/50 rounded-2xl p-5 w-full max-w-xs shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                     <div className="flex flex-col items-center text-center">
                         <AlertTriangle size={40} className="text-rose-500 mb-2"/>
                         <h3 className="text-base font-bold text-white mb-1">정말 방생하시겠습니까?</h3>
@@ -1945,7 +1945,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                         </p>
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={() => setShowReleaseModal(false)} className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl hover:bg-slate-700 text-xs font-bold">취소</button>
+                        <button onClick={() => setShowReleaseModal(false)} className="flex-1 py-2.5 bg-[#16203a] text-slate-300 rounded-xl hover:bg-slate-700 text-xs font-bold">취소</button>
                         <button onClick={confirmRelease} className="flex-1 py-2.5 bg-rose-700 text-white rounded-xl hover:bg-rose-600 text-xs font-bold shadow-lg">방생하기</button>
                     </div>
                 </div>
@@ -1955,20 +1955,20 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         {/* 스킬 상세 모달 */}
         {viewingSkill && (
             <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-                <div className="bg-slate-900 border border-indigo-500/60 rounded-2xl p-5 w-full max-w-xs sm:max-w-sm shadow-2xl space-y-4 relative overflow-hidden">
+                <div className="bg-[#0c1324] border border-indigo-500/60 rounded-2xl p-5 w-full max-w-xs sm:max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 relative overflow-hidden">
                     <div className="flex justify-between items-start border-b border-indigo-900/50 pb-2">
                         <div>
                             <h3 className="text-base font-bold text-white">{viewingSkill.name}</h3>
                             <div className="flex gap-1.5 mt-1">
                                 <span className="text-[10px] bg-indigo-900/50 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-700/50">{viewingSkill.type}</span>
-                                <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700">{viewingSkill.targetType || 'Single'}</span>
+                                <span className="text-[10px] bg-[#16203a] text-slate-400 px-2 py-0.5 rounded-full border border-amber-200/15">{viewingSkill.targetType || 'Single'}</span>
                             </div>
                         </div>
                         <button onClick={() => setViewingSkill(null)} className="text-slate-400 hover:text-white p-1"><X size={18}/></button>
                     </div>
                     
                     <div className="space-y-3 text-xs">
-                        <div className="grid grid-cols-2 gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <div className="grid grid-cols-2 gap-2 bg-[#070b16] p-2.5 rounded-xl border border-white/10">
                             <div>
                                 <span className="text-[10px] text-slate-500 uppercase block">소모 MP</span>
                                 <span className="font-mono text-blue-400 font-bold">{(viewingSkill.type === SkillType.PASSIVE || (viewingSkill.type as string) === '패시브') ? 0 : viewingSkill.mpCost}</span>
@@ -1981,21 +1981,21 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                         
                         <div>
                             <span className="text-[10px] text-slate-500 font-bold uppercase mb-1 block">스킬 설명</span>
-                            <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-300 text-xs leading-relaxed">
+                            <div className="bg-[#070b16] p-2.5 rounded-xl border border-white/10 text-slate-300 text-xs leading-relaxed">
                                 {viewingSkill.description}
                             </div>
                         </div>
                     </div>
                     
-                    <button onClick={() => setViewingSkill(null)} className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors">닫기</button>
+                    <button onClick={() => setViewingSkill(null)} className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors">닫기</button>
                 </div>
             </div>
         )}
 
         {/* 상단 통합 헤더 및 탭 */}
         {!selectedMonster && (
-            <div className="shrink-0 bg-slate-900 border-b border-slate-800">
-                <div className="p-3 sm:p-4 flex justify-between items-center border-b border-slate-800/60">
+            <div className="shrink-0 bg-[#0c1324] border-b border-white/10">
+                <div className="p-3 sm:p-4 flex justify-between items-center border-b border-white/10">
                     <div className="flex items-center gap-2 sm:gap-3">
                         <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
                             <Dog size={22} />
@@ -2035,20 +2035,20 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                 <span className="hidden sm:inline">사육 숙련도</span>
                             </button>
                         )}
-                        <button onClick={onClose} className="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition-colors">
+                        <button onClick={onClose} className="p-1.5 rounded-xl bg-[#16203a] text-slate-400 hover:text-white transition-colors">
                             <X size={20} />
                         </button>
                     </div>
                 </div>
 
                 {/* 탭 구분 바 */}
-                <div className="flex bg-slate-950 p-1.5 gap-1.5">
+                <div className="flex bg-[#070b16] p-1.5 gap-1.5">
                     <button 
                       onClick={() => setActiveTab('list')} 
                       className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
                         activeTab === 'list' 
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm' 
-                          : 'text-slate-400 hover:bg-slate-900'
+                          : 'text-slate-400 hover:bg-[#0c1324]'
                       }`}
                     >
                         <Dog size={16} />
@@ -2059,7 +2059,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                       className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
                         activeTab === 'incubator' 
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm' 
-                          : 'text-slate-400 hover:bg-slate-900'
+                          : 'text-slate-400 hover:bg-[#0c1324]'
                       }`}
                     >
                         <Egg size={16} />
@@ -2068,7 +2068,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                 </div>
 
                 {/* 사육사 전담배치 자동 관리 상태 배너 */}
-                <div className="px-3 py-2 bg-slate-950/80 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <div className="px-3 py-2 bg-[#070b16]/80 border-t border-white/10 flex items-center justify-between gap-2">
                     {activeBreeders.length > 0 ? (
                         <div className="flex items-center gap-2 text-xs text-emerald-400 font-medium">
                             <span className="flex h-2 w-2 relative shrink-0">
@@ -2104,13 +2104,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                         <div 
                                             key={monster.id} 
                                             onClick={() => setSelectedMonsterId(monster.id)}
-                                            className="group bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 p-3.5 sm:p-4 rounded-2xl border border-slate-800 hover:border-amber-500/70 hover:shadow-lg hover:shadow-amber-950/20 cursor-pointer transition-all duration-200 flex flex-col justify-between gap-3 active:scale-98"
+                                            className="group bg-gradient-to-br from-[#0c1324] via-[#0c1324]/90 to-[#070b16] p-3.5 sm:p-4 rounded-2xl border border-white/10 hover:border-amber-500/70 hover:shadow-lg hover:shadow-amber-950/20 cursor-pointer transition-all duration-200 flex flex-col justify-between gap-3 active:scale-98"
                                         >
                                             {/* 상단 헤더: 이미지, 이름, 랭크, 배치 상태 */}
                                             <div className="space-y-2">
                                                 <div className="flex items-start gap-3">
                                                     {/* 몬스터 아바타 섬네일 */}
-                                                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-950 border ${rankCfg.border} overflow-hidden shrink-0 flex items-center justify-center p-0.5 shadow-md relative group-hover:scale-105 transition-transform`}>
+                                                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#070b16] border ${rankCfg.border} overflow-hidden shrink-0 flex items-center justify-center p-0.5 shadow-md relative group-hover:scale-105 transition-transform`}>
                                                         {monsterVisual ? (
                                                             <img 
                                                                 src={monsterVisual} 
@@ -2169,7 +2169,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                             </div>
 
                                             {/* 주요 스탯 아이콘 요약 바 */}
-                                            <div className="grid grid-cols-4 gap-1.5 p-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px]">
+                                            <div className="grid grid-cols-4 gap-1.5 p-2 rounded-xl bg-[#070b16]/80 border border-white/10 text-[11px]">
                                                 <div className="flex flex-col items-center">
                                                     <span className="text-[9px] text-slate-500 font-bold">LEVEL</span>
                                                     <span className="font-mono font-bold text-amber-400">Lv.{monster.level || 1}</span>
@@ -2194,13 +2194,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                                     <span className="flex items-center gap-1"><Utensils size={10} className="text-orange-400"/> 포만감 {monster.hunger || 0}%</span>
                                                     <span className="flex items-center gap-1"><Heart size={10} className="text-rose-400"/> 친밀도 {monster.affection || 0}%</span>
                                                 </div>
-                                                <div className="h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                                <div className="h-1.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                                     <div className="h-full bg-gradient-to-r from-orange-500 to-rose-500" style={{ width: `${monster.hunger || 0}%` }}></div>
                                                 </div>
                                             </div>
 
                                             {/* 하단 관리 안내 버튼 */}
-                                            <div className="pt-1 flex items-center justify-between text-xs text-slate-400 group-hover:text-amber-300 font-bold border-t border-slate-800/60">
+                                            <div className="pt-1 flex items-center justify-between text-xs text-slate-400 group-hover:text-amber-300 font-bold border-t border-white/10">
                                                 <span>상세 보기 & 관리</span>
                                                 <ChevronRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
                                             </div>
@@ -2210,7 +2210,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             </div>
 
                             {currentCount === 0 && (
-                                <div className="py-20 text-center space-y-3 bg-slate-900/40 rounded-2xl border border-slate-800">
+                                <div className="py-20 text-center space-y-3 bg-[#0c1324]/40 rounded-2xl border border-white/10">
                                     <Dog size={48} className="mx-auto text-slate-700" />
                                     <p className="text-sm font-bold text-slate-500">사육소에 보유 중인 몬스터가 없습니다.</p>
                                     <p className="text-xs text-slate-600">던전 탐험이나 야외 전투에서 몬스터를 포획하거나 알을 부화시켜보세요.</p>
@@ -2223,13 +2223,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                     {activeTab === 'incubator' && (
                         <div className="space-y-5">
                             {/* 인큐베이터 관리 카드 */}
-                            <div className="bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 p-4 rounded-2xl border border-slate-800 space-y-4">
-                                <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                            <div className="bg-gradient-to-br from-[#0c1324] via-[#0c1324]/90 to-[#070b16] p-4 rounded-2xl border border-white/10 space-y-4">
+                                <div className="flex justify-between items-center border-b border-white/10 pb-3">
                                     <h4 className="text-sm font-black text-amber-400 flex items-center gap-1.5">
                                         <Egg size={18}/>
                                         <span>인큐베이터 보유 슬롯</span>
                                     </h4>
-                                    <span className="text-xs font-mono font-bold text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+                                    <span className="text-xs font-mono font-bold text-slate-400 bg-[#070b16] px-2.5 py-1 rounded-lg border border-white/10">
                                         {character.base?.capturedMonsters?.filter(m => m.stage === MonsterStage.EGG).length || 0} / {incubatorCapacity} 슬롯
                                     </span>
                                 </div>
@@ -2238,7 +2238,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                     {character.base?.capturedMonsters?.filter(m => m.stage === MonsterStage.EGG).map((egg) => {
                                         const isReady = character.currentDate! >= (egg.hatchDueDate || '9999-12-31');
                                         return (
-                                            <div key={egg.id} className="bg-slate-950 p-3.5 rounded-xl border border-amber-900/40 flex flex-col justify-between gap-3">
+                                            <div key={egg.id} className="bg-[#070b16] p-3.5 rounded-xl border border-amber-900/40 flex flex-col justify-between gap-3">
                                                 <div className="flex items-start gap-3">
                                                     <div className="w-12 h-12 rounded-xl bg-amber-950/40 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner">
                                                         {egg.visualUrl ? (
@@ -2282,7 +2282,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                                       className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
                                                         isReady 
                                                           ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-950' 
-                                                          : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
+                                                          : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'
                                                       }`}
                                                     >
                                                         부화시키기
@@ -2293,7 +2293,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                     })}
 
                                     {character.base?.capturedMonsters?.filter(m => m.stage === MonsterStage.EGG).length === 0 && (
-                                        <div className="col-span-full py-8 text-center text-slate-600 text-xs bg-slate-950/50 rounded-xl border border-slate-800/50">
+                                        <div className="col-span-full py-8 text-center text-slate-600 text-xs bg-[#070b16]/50 rounded-xl border border-white/10">
                                             인큐베이터에 보관된 알이 없습니다.
                                         </div>
                                     )}
@@ -2301,13 +2301,13 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                             </div>
 
                             {/* 인벤토리 알 목록 카드 */}
-                            <div className="bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
+                            <div className="bg-gradient-to-br from-[#0c1324] via-[#0c1324]/90 to-[#070b16] p-4 rounded-2xl border border-white/10 space-y-3">
                                 <h4 className="text-sm font-black text-slate-300">소지품(인벤토리) 보관 중인 알</h4>
                                 <div className="space-y-2">
                                     {character.inventory.map((item, idx) => {
                                         if (!item.name.includes('알') || item.type !== 'Etc') return null;
                                         return (
-                                            <div key={idx} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                                            <div key={idx} className="bg-[#070b16] p-3 rounded-xl border border-white/10 flex justify-between items-center">
                                                 <div className="flex items-center gap-2">
                                                     <Egg size={16} className="text-amber-400" />
                                                     <span className="text-slate-200 font-bold text-xs sm:text-sm">{item.name}</span>
@@ -2322,7 +2322,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                         );
                                     })}
                                     {!character.inventory.some(i => i.name.includes('알') && i.type === 'Etc') && (
-                                        <p className="text-center text-slate-600 py-6 text-xs bg-slate-950/50 rounded-xl border border-slate-800/50">
+                                        <p className="text-center text-slate-600 py-6 text-xs bg-[#070b16]/50 rounded-xl border border-white/10">
                                             보유 중인 알 아이템이 없습니다.
                                         </p>
                                     )}
@@ -2344,8 +2344,8 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
         {showCreateSkillModal && skillStageTarget && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-                <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden p-4 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-2xl overflow-hidden p-4 sm:p-6 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
                         <div className="flex items-center gap-2">
                             <Sparkle className="text-indigo-400" size={18} />
                             <h3 className="font-black text-slate-100 text-sm sm:text-base">
@@ -2377,7 +2377,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                 value={skillNameInput}
                                 onChange={e => setSkillNameInput(e.target.value)}
                                 placeholder="스킬 이름을 입력하세요..."
-                                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100 outline-none focus:border-indigo-500"
+                                className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg p-2.5 text-slate-100 outline-none focus:border-indigo-500"
                             />
                         </div>
 
@@ -2389,7 +2389,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                 onChange={e => setSkillDescInput(e.target.value)}
                                 placeholder="스킬 효과 및 상세 설명을 적어주세요..."
                                 rows={2}
-                                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100 outline-none focus:border-indigo-500 resize-none"
+                                className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg p-2.5 text-slate-100 outline-none focus:border-indigo-500 resize-none"
                             />
                         </div>
 
@@ -2400,14 +2400,14 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                 <button
                                     type="button"
                                     onClick={() => setSkillTargetType('single')}
-                                    className={`py-2 rounded-lg font-bold border transition-all ${skillTargetType === 'single' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
+                                    className={`py-2 rounded-lg font-bold border transition-all ${skillTargetType === 'single' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-[#070b16] border-white/10 text-slate-400'}`}
                                 >
                                     단일 타겟 (100%)
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSkillTargetType('aoe')}
-                                    className={`py-2 rounded-lg font-bold border transition-all ${skillTargetType === 'aoe' ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
+                                    className={`py-2 rounded-lg font-bold border transition-all ${skillTargetType === 'aoe' ? 'bg-purple-600 border-purple-400 text-white' : 'bg-[#070b16] border-white/10 text-slate-400'}`}
                                 >
                                     범위 공격 (50% 감쇄)
                                 </button>
@@ -2421,14 +2421,14 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                                 <button
                                     type="button"
                                     onClick={() => setSkillDamageType('physical')}
-                                    className={`py-2 rounded-lg font-bold border transition-all ${skillDamageType === 'physical' ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
+                                    className={`py-2 rounded-lg font-bold border transition-all ${skillDamageType === 'physical' ? 'bg-rose-600 border-rose-400 text-white' : 'bg-[#070b16] border-white/10 text-slate-400'}`}
                                 >
                                     물리 공격
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSkillDamageType('magical')}
-                                    className={`py-2 rounded-lg font-bold border transition-all ${skillDamageType === 'magical' ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
+                                    className={`py-2 rounded-lg font-bold border transition-all ${skillDamageType === 'magical' ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-[#070b16] border-white/10 text-slate-400'}`}
                                 >
                                     마법 공격
                                 </button>
@@ -2440,7 +2440,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                         <button
                             type="button"
                             onClick={() => setShowCreateSkillModal(false)}
-                            className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition-all text-xs"
+                            className="flex-1 py-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold transition-all text-xs"
                         >
                             취소
                         </button>
@@ -2460,28 +2460,28 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         {/* 📖 진화 단계 및 필요 레벨 안내 모달 */}
         {showEvolutionHelp && (
             <div className="fixed inset-0 z-[230] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
-                <div className="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-                    <div className="p-4 border-b border-slate-800 bg-amber-950/20 flex justify-between items-center shrink-0">
+                <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+                    <div className="p-4 border-b border-white/10 bg-amber-950/20 flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-2">
                             <Sparkles size={20} className="text-amber-400" />
                             <h3 className="text-base sm:text-lg font-black text-amber-100">몬스터 진화 단계 및 필요 레벨 안내</h3>
                         </div>
                         <button 
                             onClick={() => setShowEvolutionHelp(false)}
-                            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a] transition-colors"
                         >
                             <X size={18} />
                         </button>
                     </div>
 
                     <div className="p-4 overflow-y-auto custom-scrollbar space-y-3.5 flex-1">
-                        <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                        <p className="text-xs text-slate-300 leading-relaxed bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                             몬스터는 훈련과 전투를 통해 경험치를 쌓아 레벨을 올리면 상위 단계로 <strong className="text-amber-300">진화</strong>할 수 있습니다. 진화 시 모든 기본 능력치가 대폭 상승(1.5배)하고, 랭크 승급 및 상위 전용 스킬이 개방됩니다.
                         </p>
 
                         <div className="space-y-2.5">
                             {[
-                                { stage: '알', icon: '🥚', req: '부화 대기', next: '유아기', desc: '부화기에 보관 후 시간 경과 시 유아기로 부화', color: 'border-slate-700 bg-slate-950/60 text-slate-300' },
+                                { stage: '알', icon: '🥚', req: '부화 대기', next: '유아기', desc: '부화기에 보관 후 시간 경과 시 유아기로 부화', color: 'border-amber-200/15 bg-[#070b16]/60 text-slate-300' },
                                 { stage: '유아기', icon: '🐾', req: 'Lv.30 달성', next: '성장기', desc: '최초 성장 단계로 진화하여 야성의 기본 스킬 습득', color: 'border-blue-900/60 bg-blue-950/20 text-blue-200' },
                                 { stage: '성장기', icon: '🐺', req: 'Lv.70 달성', next: '성숙기', desc: '본격적인 전투체로 진화하며 속성 공격 스킬 개방', color: 'border-emerald-900/60 bg-emerald-950/20 text-emerald-200' },
                                 { stage: '성숙기', icon: '🦁', req: 'Lv.200 달성', next: '완전체', desc: '강력한 브레스 및 범위 공격 스킬을 보유한 완전체로 진화', color: 'border-purple-900/60 bg-purple-950/20 text-purple-200' },
@@ -2510,7 +2510,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
                         </div>
                     </div>
 
-                    <div className="p-3 border-t border-slate-800 bg-slate-950/80 shrink-0">
+                    <div className="p-3 border-t border-white/10 bg-[#070b16]/80 shrink-0">
                         <button
                             onClick={() => setShowEvolutionHelp(false)}
                             className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all shadow-lg active:scale-98"

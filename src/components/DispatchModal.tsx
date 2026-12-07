@@ -136,7 +136,7 @@ export const getDispatchSystemInfo = (mission: DispatchMission): ExternalDispatc
             isExternal: true,
             systemType: 'personal',
             systemName: '동료 개인 활동',
-            badgeBg: 'bg-slate-900 text-slate-300 border-slate-700',
+            badgeBg: 'bg-[#0c1324] text-slate-300 border-amber-200/15',
             badgeText: type === 'PersonalLeave' ? '개인 휴가' : '동료 영입 여정',
             guidanceTitle: '동료 개인 활동 안내',
             guidanceMsg: '본 파견은 동료의 개인 휴가 또는 영입 여정 활동입니다. 파견 기간이 완료되면 자동으로 동료 상태 및 목록에 결과가 반영됩니다.',
@@ -1916,10 +1916,10 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className="bg-slate-900 border border-indigo-500/80 w-full max-w-5xl h-[94vh] sm:h-[88vh] rounded-2xl shadow-2xl flex flex-col relative overflow-hidden">
+            <div className="bg-[#0c1324] border border-indigo-500/80 w-full max-w-5xl h-[94vh] sm:h-[88vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col relative overflow-hidden">
                 
                 {/* Header */}
-                <div className="p-3 sm:p-4 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
+                <div className="p-3 sm:p-4 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2 sm:gap-4 min-w-0">
                         <div className="p-2 bg-indigo-950/60 border border-indigo-500/40 rounded-xl shrink-0">
                             <Truck size={22} className="text-indigo-400" />
@@ -1943,17 +1943,17 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </button>
                         )}
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors shrink-0">
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors shrink-0">
                         <X size={24}/>
                     </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-slate-800 bg-slate-950/60 shrink-0 overflow-x-auto no-scrollbar">
+                <div className="flex border-b border-white/10 bg-[#070b16]/60 shrink-0 overflow-x-auto no-scrollbar">
                     <button 
                         onClick={() => setActiveTab('new')} 
                         className={`flex-1 min-w-[110px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${
-                            activeTab === 'new' ? 'text-indigo-400 border-b-2 border-indigo-500 bg-slate-900/90' : 'text-slate-500 hover:text-slate-300'
+                            activeTab === 'new' ? 'text-indigo-400 border-b-2 border-indigo-500 bg-[#0c1324]/90' : 'text-slate-500 hover:text-slate-300'
                         }`}
                     >
                         <Send size={15} className="mr-1.5"/> 일반 정찰 파견
@@ -1961,7 +1961,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     <button 
                         onClick={() => setActiveTab('expedition')} 
                         className={`flex-1 min-w-[130px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${
-                            activeTab === 'expedition' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900/90' : 'text-slate-500 hover:text-slate-300'
+                            activeTab === 'expedition' ? 'text-amber-400 border-b-2 border-amber-500 bg-[#0c1324]/90' : 'text-slate-500 hover:text-slate-300'
                         }`}
                     >
                         <Compass size={15} className="mr-1.5 text-amber-400"/> 원정대 파견 (최대 6인)
@@ -1969,7 +1969,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     <button 
                         onClick={() => setActiveTab('scout')} 
                         className={`flex-1 min-w-[120px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${
-                            activeTab === 'scout' ? 'text-cyan-400 border-b-2 border-cyan-500 bg-slate-900/90' : 'text-slate-500 hover:text-slate-300'
+                            activeTab === 'scout' ? 'text-cyan-400 border-b-2 border-cyan-500 bg-[#0c1324]/90' : 'text-slate-500 hover:text-slate-300'
                         }`}
                     >
                         <UserPlus size={15} className="mr-1.5 text-cyan-400"/> 인재 스카우트
@@ -1977,7 +1977,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     <button 
                         onClick={() => setActiveTab('dungeon_recon')} 
                         className={`flex-1 min-w-[120px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${
-                            activeTab === 'dungeon_recon' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-slate-900/90' : 'text-slate-500 hover:text-slate-300'
+                            activeTab === 'dungeon_recon' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-[#0c1324]/90' : 'text-slate-500 hover:text-slate-300'
                         }`}
                     >
                         <Search size={15} className="mr-1.5 text-emerald-400"/> 던전 지리 정찰
@@ -1985,7 +1985,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     <button 
                         onClick={() => setActiveTab('status')} 
                         className={`flex-1 min-w-[120px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${
-                            activeTab === 'status' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-slate-900/90' : 'text-slate-500 hover:text-slate-300'
+                            activeTab === 'status' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-[#0c1324]/90' : 'text-slate-500 hover:text-slate-300'
                         }`}
                     >
                         <Clock size={15} className="mr-1.5"/> 파견 현황 ({currentDispatchCount}/{maxDispatch})
@@ -1994,7 +1994,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-2.5 sm:p-5 bg-slate-900 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-2.5 sm:p-5 bg-[#0c1324] custom-scrollbar">
                     
                     {/* TAB 1: NEW NORMAL DISPATCH */}
                     {activeTab === 'new' && (
@@ -2002,7 +2002,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 
                                 {/* Companion Selector */}
-                                <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800 flex flex-col h-72">
+                                <div className="bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10 flex flex-col h-72">
                                     <h3 className="text-xs sm:text-sm font-bold text-slate-300 uppercase mb-2 flex items-center justify-between">
                                         <span className="flex items-center"><Users size={16} className="mr-1.5 text-indigo-400"/> 파견 대원 선택</span>
                                         <span className="text-[11px] text-slate-500 font-normal">대기 대원 전용</span>
@@ -2013,11 +2013,11 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 key={comp.id}
                                                 onClick={() => setSelectedCompanionId(comp.id)}
                                                 className={`w-full p-2.5 rounded-lg border flex justify-between items-center transition-all ${
-                                                    selectedCompanionId === comp.id ? 'bg-indigo-950/60 border-indigo-500 ring-1 ring-indigo-500/50' : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
+                                                    selectedCompanionId === comp.id ? 'bg-indigo-950/60 border-indigo-500 ring-1 ring-indigo-500/50' : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                                                 }`}
                                             >
                                                 <div className="text-left flex items-center gap-2.5 min-w-0">
-                                                    <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                                                    <div className="w-8 h-8 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center shrink-0">
                                                         <User size={16} className="text-slate-400"/>
                                                     </div>
                                                     <div className="min-w-0">
@@ -2040,24 +2040,24 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                 {/* Destination & Duration */}
                                 <div className="space-y-4">
-                                    <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800">
+                                    <div className="bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10">
                                         <h3 className="text-xs sm:text-sm font-bold text-slate-300 uppercase mb-2 flex items-center">
                                             <MapPin size={16} className="mr-1.5 text-indigo-400"/> 목적지 설정
                                         </h3>
                                         <div className="grid grid-cols-2 gap-2 mb-2">
-                                            <select className="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
+                                            <select className="bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>
                                                 {Object.keys(WORLD_GEOGRAPHY).map(r => <option key={r} value={r}>{r}</option>)}
                                             </select>
-                                            <select className="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
+                                            <select className="bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white" value={selectedNation} onChange={e => setSelectedNation(e.target.value)}>
                                                 {Object.keys(WORLD_GEOGRAPHY[selectedRegion] || {}).map(n => <option key={n} value={n}>{n}</option>)}
                                             </select>
                                         </div>
-                                        <select className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}>
+                                        <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}>
                                             {(WORLD_GEOGRAPHY[selectedRegion]?.[selectedNation]?.cities || []).map(c => <option key={c} value={c}>{c}</option>)}
                                         </select>
                                     </div>
 
-                                    <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800">
+                                    <div className="bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10">
                                         <div className="flex justify-between items-center mb-2">
                                             <h3 className="text-xs sm:text-sm font-bold text-slate-300 uppercase flex items-center">
                                                 <Calendar size={16} className="mr-1.5 text-indigo-400"/> 파견 기간
@@ -2072,7 +2072,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             max="24" 
                                             value={duration} 
                                             onChange={e => setDuration(Number(e.target.value))}
-                                            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                                            className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-indigo-500"
                                         />
                                         <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
                                             <span>1개월 (x1.0)</span>
@@ -2088,7 +2088,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     className={`py-1 rounded text-[11px] font-bold border transition-all ${
                                                         duration === m
                                                             ? 'bg-indigo-950/80 border-indigo-500 text-indigo-300 shadow-md'
-                                                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     {m}개월
@@ -2101,7 +2101,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                             {/* Summary & Dispatch Action */}
                             {selectedCompanionId && (
-                                <div className="bg-slate-950 p-4 rounded-xl border border-indigo-500/30 flex flex-col sm:flex-row justify-between items-center gap-4">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-indigo-500/30 flex flex-col sm:flex-row justify-between items-center gap-4">
                                     {(() => {
                                         const comp = character.inactiveCompanions?.find(c => c.id === selectedCompanionId);
                                         if (!comp) return null;
@@ -2128,7 +2128,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <button
                                                     onClick={handleDispatch}
                                                     disabled={!hasFood || !hasGold || currentDispatchCount >= maxDispatch}
-                                                    className="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0"
+                                                    className="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0"
                                                 >
                                                     <Send size={16}/> 파견 시작
                                                 </button>
@@ -2148,7 +2148,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
                                 
                                 {/* Location Picker (4 cols) */}
-                                <div className="md:col-span-4 bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                <div className="md:col-span-4 bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10 flex flex-col justify-between">
                                     <div>
                                         <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase mb-2 flex items-center">
                                             <MapPin size={15} className="mr-1.5"/> 1. 원정 지역 선택
@@ -2157,7 +2157,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             <div>
                                                 <label className="text-[10px] text-slate-400 mb-0.5 block">대륙/권역</label>
                                                 <select 
-                                                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
+                                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
                                                     value={expRegion} 
                                                     onChange={e => setExpRegion(e.target.value)}
                                                 >
@@ -2168,7 +2168,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <div>
                                                     <label className="text-[10px] text-slate-400 mb-0.5 block">국가</label>
                                                     <select 
-                                                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
+                                                        className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
                                                         value={expNation} 
                                                         onChange={e => setExpNation(e.target.value)}
                                                     >
@@ -2178,7 +2178,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <div>
                                                     <label className="text-[10px] text-slate-400 mb-0.5 block">도시/거점</label>
                                                     <select 
-                                                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
+                                                        className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white focus:border-amber-500" 
                                                         value={expCity} 
                                                         onChange={e => setExpCity(e.target.value)}
                                                     >
@@ -2190,7 +2190,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     </div>
 
                                     {/* Duration Selector */}
-                                    <div className="mt-3 pt-3 border-t border-slate-800/80">
+                                    <div className="mt-3 pt-3 border-t border-white/10">
                                         <div className="flex justify-between items-center mb-1">
                                             <span className="text-[11px] font-bold text-slate-300 flex items-center">
                                                 <Calendar size={13} className="mr-1 text-amber-400"/> 원정 기간
@@ -2207,7 +2207,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     className={`py-1.5 text-xs rounded-lg font-bold border transition-all ${
                                                         expDurationMonths === m 
                                                             ? 'bg-amber-950/80 border-amber-500 text-amber-300 shadow-md ring-1 ring-amber-500/40' 
-                                                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                                                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     {m}개월
@@ -2224,13 +2224,13 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                 </div>
 
                                 {/* Target Selection: Dungeon vs Hunting Grounds (8 cols) */}
-                                <div className="md:col-span-8 bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800 flex flex-col">
+                                <div className="md:col-span-8 bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10 flex flex-col">
                                     <div className="flex justify-between items-center mb-2.5">
                                         <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase flex items-center">
                                             <Target size={15} className="mr-1.5"/> 2. 원정 목표 대상 선택
                                         </h3>
                                         {/* Target Type Toggle */}
-                                        <div className="flex bg-slate-900 p-0.5 rounded-lg border border-slate-700">
+                                        <div className="flex bg-[#0c1324] p-0.5 rounded-lg border border-amber-200/15">
                                             <button
                                                 onClick={() => setExpTargetType('dungeon')}
                                                 className={`px-3 py-1 rounded-md text-xs font-bold transition-all flex items-center gap-1 ${
@@ -2252,7 +2252,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                     {/* Target Content: DUNGEON */}
                                     {expTargetType === 'dungeon' && (
-                                        <div className="flex-1 bg-gradient-to-br from-amber-950/20 via-slate-900 to-slate-950 border border-amber-500/30 rounded-xl p-3 sm:p-4 flex flex-col justify-between">
+                                        <div className="flex-1 bg-gradient-to-br from-amber-950/20 via-[#0c1324] to-[#070b16] border border-amber-500/30 rounded-xl p-3 sm:p-4 flex flex-col justify-between">
                                             <div>
                                                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                                     <div className="flex items-center gap-2">
@@ -2278,7 +2278,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 </p>
 
                                                 {/* Boss Special Loot Preview */}
-                                                <div className="p-2.5 bg-slate-950/80 border border-slate-800 rounded-lg">
+                                                <div className="p-2.5 bg-[#070b16]/80 border border-white/10 rounded-lg">
                                                     <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 mb-1">
                                                         <Sparkles size={13}/> 보스 토벌 시 핵심 보상:
                                                     </div>
@@ -2291,7 +2291,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 </div>
                                             </div>
 
-                                            <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
+                                            <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/10">
                                                 <span>속성: <strong className="text-indigo-300">{currentBossData?.shinryokuType || '무속성'}</strong></span>
                                                 <span>던전 난이도: <strong className="text-red-400">상급 (Boss Raid)</strong></span>
                                             </div>
@@ -2311,12 +2311,12 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                             className={`p-2 rounded-lg border text-left transition-all flex flex-col justify-between ${
                                                                 isSelected 
                                                                     ? 'bg-amber-950/60 border-amber-500 ring-1 ring-amber-500/50' 
-                                                                    : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                                                                    : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/15'
                                                             }`}
                                                         >
                                                             <div className="flex justify-between items-center mb-1">
                                                                 <span className="text-xs font-bold text-white truncate">{band.name}</span>
-                                                                <span className="text-[9px] px-1 py-0.2 rounded bg-slate-950 text-amber-400 font-mono">
+                                                                <span className="text-[9px] px-1 py-0.2 rounded bg-[#070b16] text-amber-400 font-mono">
                                                                     {band.difficulty}
                                                                 </span>
                                                             </div>
@@ -2329,7 +2329,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             </div>
 
                                             {/* Selected Hunt Zone Detail */}
-                                            <div className="p-2.5 bg-slate-950/90 border border-slate-800 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                            <div className="p-2.5 bg-[#070b16]/90 border border-white/10 rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                                                 <div>
                                                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
                                                         <Flame size={13} className="text-orange-400"/>
@@ -2350,7 +2350,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
 
                             {/* 6-MEMBER TEAM FORMATION SECTION */}
-                            <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl border border-slate-800 space-y-3">
+                            <div className="bg-[#070b16] p-3.5 sm:p-4 rounded-xl border border-white/10 space-y-3">
                                 <div className="flex flex-wrap justify-between items-center gap-2">
                                     <div className="flex items-center gap-2">
                                         <Users size={16} className="text-amber-400"/>
@@ -2361,7 +2361,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             {assignedTeamMembers.length}/6명 배치
                                         </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-400 flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                                    <div className="text-[11px] text-slate-400 flex items-center gap-1.5 bg-[#0c1324] px-2 py-1 rounded border border-white/10">
                                         <HelpCircle size={12} className="text-amber-400"/>
                                         <span>전술훈련소 숙련도 <strong className="text-amber-300">100 달성</strong> 시에만 역할(탱/딜/서폿) 배치 가능</span>
                                     </div>
@@ -2397,7 +2397,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <Sparkles size={11} className="text-yellow-400" /> 올라운더
                                             </span>
                                         ) : (
-                                            <span className="px-1.5 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1 text-slate-400 border-slate-700 bg-slate-800/60">
+                                            <span className="px-1.5 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1 text-slate-400 border-amber-200/15 bg-[#16203a]/60">
                                                 <User size={11} className="text-slate-400" /> 역할없음
                                             </span>
                                         );
@@ -2407,8 +2407,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 key={index}
                                                 className={`p-2.5 rounded-xl border flex flex-col justify-between transition-all relative ${
                                                     comp 
-                                                        ? 'bg-slate-900 border-slate-700 shadow-md' 
-                                                        : 'bg-slate-900/40 border-dashed border-slate-800 hover:border-slate-700'
+                                                        ? 'bg-[#0c1324] border-amber-200/15 shadow-md' 
+                                                        : 'bg-[#0c1324]/40 border-dashed border-white/10 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 {/* Slot Header: Role Toggle Button */}
@@ -2432,7 +2432,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     const adjustedCP = Math.floor(rawCP * aff.multiplier);
                                                     return (
                                                     <div className="flex flex-col items-center text-center my-1">
-                                                        <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center mb-1 text-slate-300 font-bold text-xs relative">
+                                                        <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/25 flex items-center justify-center mb-1 text-slate-300 font-bold text-xs relative">
                                                             {comp.name.substring(0, 2)}
                                                         </div>
                                                         <div className="font-bold text-xs text-white truncate max-w-[100px]">{comp.name}</div>
@@ -2461,13 +2461,13 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                                         {/* Tactical Training Mini Badges */}
                                                         <div className="flex items-center gap-1 mt-1">
-                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${tankerUnlocked ? 'text-blue-300 border-blue-600 bg-blue-950' : 'text-slate-600 border-slate-800 bg-slate-950 opacity-40'}`} title={`탱커 숙련도: ${getCompanionRoleProficiency(comp, 'tanker')}/100`}>
+                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${tankerUnlocked ? 'text-blue-300 border-blue-600 bg-blue-950' : 'text-slate-600 border-white/10 bg-[#070b16] opacity-40'}`} title={`탱커 숙련도: ${getCompanionRoleProficiency(comp, 'tanker')}/100`}>
                                                                 🛡️
                                                             </span>
-                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${dealerUnlocked ? 'text-red-300 border-red-600 bg-red-950' : 'text-slate-600 border-slate-800 bg-slate-950 opacity-40'}`} title={`딜러 숙련도: ${getCompanionRoleProficiency(comp, 'dealer')}/100`}>
+                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${dealerUnlocked ? 'text-red-300 border-red-600 bg-red-950' : 'text-slate-600 border-white/10 bg-[#070b16] opacity-40'}`} title={`딜러 숙련도: ${getCompanionRoleProficiency(comp, 'dealer')}/100`}>
                                                                 ⚔️
                                                             </span>
-                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${supporterUnlocked ? 'text-emerald-300 border-emerald-600 bg-emerald-950' : 'text-slate-600 border-slate-800 bg-slate-950 opacity-40'}`} title={`서포터 숙련도: ${getCompanionRoleProficiency(comp, 'supporter')}/100`}>
+                                                            <span className={`text-[9px] px-1 py-0.2 rounded border ${supporterUnlocked ? 'text-emerald-300 border-emerald-600 bg-emerald-950' : 'text-slate-600 border-white/10 bg-[#070b16] opacity-40'}`} title={`서포터 숙련도: ${getCompanionRoleProficiency(comp, 'supporter')}/100`}>
                                                                 💖
                                                             </span>
                                                             {allrounderUnlocked && (
@@ -2489,7 +2489,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 })() : (
                                                     <button
                                                         onClick={() => setActiveSlotPickerIndex(index)}
-                                                        className="h-24 w-full flex flex-col items-center justify-center text-slate-500 hover:text-amber-400 hover:bg-slate-800/40 rounded-lg transition-all"
+                                                        className="h-24 w-full flex flex-col items-center justify-center text-slate-500 hover:text-amber-400 hover:bg-[#16203a]/40 rounded-lg transition-all"
                                                     >
                                                         <Plus size={20} className="mb-1 opacity-70"/>
                                                         <span className="text-[10px] font-bold">대원 배치</span>
@@ -2504,8 +2504,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             {/* Companion Picker Modal Overlay when Slot is clicked (Mobile Optimized) */}
                             {activeSlotPickerIndex !== null && (
                                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
-                                    <div className="bg-slate-900 border border-amber-500/80 w-full max-w-md max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
-                                        <div className="p-3.5 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
+                                    <div className="bg-[#0c1324] border border-amber-500/80 w-full max-w-md max-h-[85vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
+                                        <div className="p-3.5 border-b border-white/10 bg-[#070b16] flex justify-between items-center">
                                             <div>
                                                 <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
                                                     <Users size={16} className="text-amber-400"/> #{activeSlotPickerIndex + 1}번 슬롯 대원 선택
@@ -2531,10 +2531,10 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     <button
                                                         key={comp.id}
                                                         onClick={() => assignCompanionToSlot(activeSlotPickerIndex, comp.id)}
-                                                        className="w-full p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-amber-500 hover:bg-amber-950/20 text-left flex justify-between items-center transition-all group"
+                                                        className="w-full p-2.5 rounded-xl border border-white/10 bg-[#070b16] hover:border-amber-500 hover:bg-amber-950/20 text-left flex justify-between items-center transition-all group"
                                                     >
                                                         <div className="flex items-center gap-2.5 min-w-0">
-                                                            <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-slate-300 shrink-0">
+                                                            <div className="w-9 h-9 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center font-bold text-xs text-slate-300 shrink-0">
                                                                 {comp.name.substring(0, 2)}
                                                             </div>
                                                             <div className="min-w-0">
@@ -2567,17 +2567,17 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                 
                                                                 {/* Proficiency Badges */}
                                                                 <div className="flex flex-wrap items-center gap-1 mt-1">
-                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${tankerProf >= 100 ? 'text-blue-300 border-blue-600 bg-blue-950/80 font-bold' : 'text-slate-500 border-slate-800 bg-slate-900/60'}`}>
+                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${tankerProf >= 100 ? 'text-blue-300 border-blue-600 bg-blue-950/80 font-bold' : 'text-slate-500 border-white/10 bg-[#0c1324]/60'}`}>
                                                                         탱커 {tankerProf}/100
                                                                     </span>
-                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${dealerProf >= 100 ? 'text-red-300 border-red-600 bg-red-950/80 font-bold' : 'text-slate-500 border-slate-800 bg-slate-900/60'}`}>
+                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${dealerProf >= 100 ? 'text-red-300 border-red-600 bg-red-950/80 font-bold' : 'text-slate-500 border-white/10 bg-[#0c1324]/60'}`}>
                                                                         딜러 {dealerProf}/100
                                                                     </span>
-                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${supporterProf >= 100 ? 'text-emerald-300 border-emerald-600 bg-emerald-950/80 font-bold' : 'text-slate-500 border-slate-800 bg-slate-900/60'}`}>
+                                                                    <span className={`text-[10px] px-1.5 py-0.2 rounded border font-mono ${supporterProf >= 100 ? 'text-emerald-300 border-emerald-600 bg-emerald-950/80 font-bold' : 'text-slate-500 border-white/10 bg-[#0c1324]/60'}`}>
                                                                         서폿 {supporterProf}/100
                                                                     </span>
                                                                     {!hasMasteredRole && (
-                                                                        <span className="text-[9px] px-1 py-0.2 bg-slate-800 text-slate-400 rounded">
+                                                                        <span className="text-[9px] px-1 py-0.2 bg-[#16203a] text-slate-400 rounded">
                                                                             미특화
                                                                         </span>
                                                                     )}
@@ -2602,7 +2602,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             )}
 
                             {/* Expedition Metrics & Dispatch Button */}
-                            <div className="bg-slate-950 p-4 rounded-xl border border-amber-500/40 flex flex-col lg:flex-row justify-between items-center gap-4">
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-amber-500/40 flex flex-col lg:flex-row justify-between items-center gap-4">
                                 <div className="space-y-1.5 w-full lg:w-auto text-center lg:text-left">
                                     <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs">
                                         <span className="font-bold text-white">
@@ -2663,7 +2663,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         character.money < expeditionMetrics.totalCostGold || 
                                         currentDispatchCount >= maxDispatch
                                     }
-                                    className="w-full lg:w-auto px-8 py-3 bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 active:scale-95"
+                                    className="w-full lg:w-auto px-8 py-3 bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 disabled:from-[#16203a] disabled:to-[#16203a] disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 active:scale-95"
                                 >
                                     <Compass size={18}/> 원정대 출진 ({assignedTeamMembers.length}인)
                                 </button>
@@ -2674,8 +2674,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     {/* TAB 3: SCOUT DISPATCH (인재 스카우트) */}
                     {activeTab === 'scout' && (
                         <div className="space-y-4 max-w-5xl mx-auto">
-                            <div className="bg-slate-950/80 p-3.5 sm:p-4 rounded-xl border border-cyan-500/30">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-3">
+                            <div className="bg-[#070b16]/80 p-3.5 sm:p-4 rounded-xl border border-cyan-500/30">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
                                     <div className="flex items-center gap-2">
                                         <UserPlus size={18} className="text-cyan-400" />
                                         <div>
@@ -2685,7 +2685,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 text-xs">
+                                    <div className="flex items-center gap-2 bg-[#0c1324] px-3 py-1.5 rounded-lg border border-white/10 text-xs">
                                         <span className="text-slate-400">시설 레벨:</span>
                                         <strong className="text-cyan-400 font-bold">Lv.{facilityLevel}</strong>
                                         <span className="text-[10px] text-slate-500">(성공률 +{facilityLevel * 5}%)</span>
@@ -2694,7 +2694,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                     {/* 파견 대원 선택 (5열) */}
-                                    <div className="lg:col-span-5 bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex flex-col h-[320px]">
+                                    <div className="lg:col-span-5 bg-[#0c1324] p-3.5 rounded-xl border border-white/10 flex flex-col h-[320px]">
                                         <h4 className="text-xs font-bold text-slate-300 uppercase mb-2 flex items-center justify-between shrink-0">
                                             <span className="flex items-center"><Users size={15} className="mr-1.5 text-cyan-400"/> 파견 대원 선택</span>
                                             <span className="text-[10px] text-slate-500">스탯 반영</span>
@@ -2713,18 +2713,18 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                         className={`w-full p-2.5 rounded-lg border text-left transition-all ${
                                                             scoutCompanionId === comp.id 
                                                                 ? 'bg-cyan-950/70 border-cyan-500 ring-1 ring-cyan-500/50' 
-                                                                : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                                                                : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15'
                                                         }`}
                                                     >
                                                         <div className="flex items-center justify-between">
                                                             <div className="flex items-center gap-2">
-                                                                <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-200 text-xs shrink-0">
+                                                                <div className="w-8 h-8 rounded-lg bg-[#16203a] border border-amber-200/15 flex items-center justify-center font-bold text-slate-200 text-xs shrink-0">
                                                                     Lv.{comp.level}
                                                                 </div>
                                                                 <div>
                                                                     <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                                                                         {comp.name}
-                                                                        <span className="text-[10px] px-1.5 py-0.2 bg-slate-800 text-slate-400 rounded">
+                                                                        <span className="text-[10px] px-1.5 py-0.2 bg-[#16203a] text-slate-400 rounded">
                                                                             {comp.job || '용병'}
                                                                         </span>
                                                                     </div>
@@ -2747,7 +2747,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     </div>
 
                                     {/* 영입 목표 직종 선택 (7열) */}
-                                    <div className="lg:col-span-7 bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex flex-col h-[320px]">
+                                    <div className="lg:col-span-7 bg-[#0c1324] p-3.5 rounded-xl border border-white/10 flex flex-col h-[320px]">
                                         <h4 className="text-xs font-bold text-slate-300 uppercase mb-2 flex items-center justify-between shrink-0">
                                             <span className="flex items-center"><Target size={15} className="mr-1.5 text-cyan-400"/> 영입 목표 직종</span>
                                             <span className="text-[10px] text-amber-400">* 특수/제너럴/왕실 직종 제외</span>
@@ -2760,7 +2760,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     className={`p-2.5 rounded-lg border text-left flex flex-col justify-between transition-all ${
                                                         scoutTargetJob === item.job
                                                             ? 'bg-cyan-950/80 border-cyan-500 text-cyan-200 ring-1 ring-cyan-500/50 shadow-md'
-                                                            : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                                                            : 'bg-[#070b16]/60 border-white/10 text-slate-400 hover:border-amber-200/15 hover:text-slate-200'
                                                     }`}
                                                 >
                                                     <div className="flex items-center justify-between mb-1">
@@ -2779,7 +2779,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                 </div>
 
                                 {/* 하단 설정 및 출진 */}
-                                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#0c1324] p-3.5 rounded-xl border border-white/10">
                                     {/* 지역 선택 */}
                                     <div className="space-y-2">
                                         <label className="text-xs font-bold text-slate-300 flex items-center">
@@ -2789,7 +2789,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             <select
                                                 value={scoutRegion}
                                                 onChange={(e) => setScoutRegion(e.target.value)}
-                                                className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
+                                                className="bg-[#070b16] border border-white/10 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
                                             >
                                                 {Object.keys(WORLD_GEOGRAPHY).filter(reg => reg !== '신계' && reg !== '마계').map(reg => (
                                                     <option key={reg} value={reg}>{reg}</option>
@@ -2798,7 +2798,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             <select
                                                 value={scoutNation}
                                                 onChange={(e) => setScoutNation(e.target.value)}
-                                                className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
+                                                className="bg-[#070b16] border border-white/10 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
                                             >
                                                 {Object.keys(WORLD_GEOGRAPHY[scoutRegion] || {}).map(nat => (
                                                     <option key={nat} value={nat}>{nat}</option>
@@ -2807,7 +2807,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             <select
                                                 value={scoutCity}
                                                 onChange={(e) => setScoutCity(e.target.value)}
-                                                className="bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
+                                                className="bg-[#070b16] border border-white/10 text-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-cyan-500 outline-none"
                                             >
                                                 {(WORLD_GEOGRAPHY[scoutRegion]?.[scoutNation]?.cities || []).map(cit => (
                                                     <option key={cit} value={cit}>{cit}</option>
@@ -2832,7 +2832,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                                                         scoutDuration === m 
                                                             ? 'bg-cyan-900/80 border-cyan-500 text-cyan-200' 
-                                                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                            : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                     }`}
                                                 >
                                                     {m}개월
@@ -2846,7 +2846,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                     {/* 성공 예측 및 출진 버튼 */}
                                     <div className="space-y-2 flex flex-col justify-between">
-                                        <div className="flex items-center justify-between bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                                        <div className="flex items-center justify-between bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10">
                                             <span className="text-xs text-slate-400 flex items-center">
                                                 <Sparkles size={13} className="mr-1 text-amber-400"/> 예상 영입 성공률
                                             </span>
@@ -2859,7 +2859,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             disabled={!scoutCompanionId || currentDispatchCount >= maxDispatch}
                                             className={`w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-lg ${
                                                 !scoutCompanionId || currentDispatchCount >= maxDispatch
-                                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                                                    ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                     : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border border-cyan-400/40 shadow-cyan-950/50'
                                             }`}
                                         >
@@ -2892,7 +2892,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     </p>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#070b16]/70 p-4 rounded-xl border border-white/10">
                                     <div>
                                         <label className="block text-[11px] font-bold text-slate-400 mb-1">대륙</label>
                                         <select
@@ -2905,7 +2905,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 setReconNation(nextNat);
                                                 setReconCity(nextCit);
                                             }}
-                                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg px-3 py-2 text-xs text-white"
                                         >
                                             {availableScoutRegions.map(r => (
                                                 <option key={r} value={r}>{r}</option>
@@ -2922,7 +2922,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 setReconNation(nextNat);
                                                 setReconCity(nextCit);
                                             }}
-                                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg px-3 py-2 text-xs text-white"
                                         >
                                             {reconNations.map(n => (
                                                 <option key={n} value={n}>{n}</option>
@@ -2934,7 +2934,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         <select
                                             value={reconCity}
                                             onChange={(e) => setReconCity(e.target.value)}
-                                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg px-3 py-2 text-xs text-white"
                                         >
                                             {reconCities.map(c => (
                                                 <option key={c} value={c}>
@@ -2945,7 +2945,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2.5">
+                                <div className="bg-[#070b16]/70 p-4 rounded-xl border border-white/10 space-y-2.5">
                                     <div className="flex items-center justify-between">
                                         <span className="text-xs font-bold text-slate-300">정찰 파견 대원 선택</span>
                                         <span className="text-[11px] text-emerald-400 font-bold">예상 성공률: {reconRate}% (탐험 관측소 보너스 포함)</span>
@@ -2961,7 +2961,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     className={`p-2 rounded-lg border text-left transition-all ${
                                                         reconCompanionId === comp.id
                                                             ? 'bg-emerald-950/60 border-emerald-400 text-white'
-                                                            : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
+                                                            : 'bg-[#0c1324]/70 border-white/10 text-slate-300 hover:border-amber-200/25'
                                                     }`}
                                                 >
                                                     <div className="text-xs font-bold truncate">{comp.name}</div>
@@ -2978,7 +2978,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                     );
                                     const isDisabled = !reconCompanionId || isAlreadyScouted || isReconInProgress || currentDispatchCount >= maxDispatch;
                                     return (
-                                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
+                                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#070b16]/80 p-4 rounded-xl border border-white/10">
                                             <div className="text-xs text-slate-300 space-y-0.5">
                                                 <div>비용: <span className="text-amber-300 font-bold">1,500G</span> · <span className="text-emerald-300 font-bold">식량 30</span> · 기간: <span className="text-white font-bold">7일</span></div>
                                                 {isAlreadyScouted && (
@@ -2993,7 +2993,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 disabled={isDisabled}
                                                 className={`w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                                                     isDisabled
-                                                        ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                                                        ? 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                         : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md active:scale-95'
                                                 }`}
                                             >
@@ -3011,7 +3011,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                     {activeTab === 'status' && (
                         <div className="space-y-4 max-w-4xl mx-auto">
                             {dispatchMissions.length === 0 ? (
-                                <div className="text-center py-16 text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">
+                                <div className="text-center py-16 text-slate-500 bg-[#070b16]/60 rounded-xl border border-white/10">
                                     <Truck size={48} className="mx-auto mb-3 opacity-30"/>
                                     <p className="text-sm font-bold text-slate-400">현재 진행 중인 파견 또는 원정 미션이 없습니다.</p>
                                     <p className="text-xs text-slate-600 mt-1">일반 정찰 파견 또는 원정대 탭에서 대원들을 출진시켜보세요.</p>
@@ -3036,14 +3036,14 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     isUrgent 
                                                         ? 'bg-red-950/30 border-red-500 shadow-lg shadow-red-950/30' 
                                                         : sysInfo.isExternal
-                                                            ? 'bg-slate-950/90 border-indigo-500/40'
+                                                            ? 'bg-[#070b16]/90 border-indigo-500/40'
                                                             : isDungeonRecon
-                                                                ? 'bg-slate-950/90 border-emerald-500/40'
+                                                                ? 'bg-[#070b16]/90 border-emerald-500/40'
                                                                 : isScout
-                                                                    ? 'bg-slate-950/90 border-cyan-500/40'
+                                                                    ? 'bg-[#070b16]/90 border-cyan-500/40'
                                                                     : isExpedition 
-                                                                        ? 'bg-slate-950/90 border-amber-500/40' 
-                                                                        : 'bg-slate-950/80 border-slate-800'
+                                                                        ? 'bg-[#070b16]/90 border-amber-500/40' 
+                                                                        : 'bg-[#070b16]/80 border-white/10'
                                                 }`}
                                             >
                                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -3087,7 +3087,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                 {teamMembers.map((tm, idx) => {
                                                                     const c = character.inactiveCompanions?.find(comp => comp.id === tm.companionId);
                                                                     return (
-                                                                        <span key={idx} className="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                                                        <span key={idx} className="px-1.5 py-0.5 bg-[#0c1324] border border-amber-200/15 rounded text-[11px] text-slate-200">
                                                                             {c?.name || '대원'} <strong className="text-[10px] text-amber-400">({tm.role === 'tanker' ? '탱' : tm.role === 'dealer' ? '딜' : tm.role === 'supporter' ? '서폿' : '미특화'})</strong>
                                                                         </span>
                                                                     );
@@ -3118,7 +3118,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                     </div>
 
                                                     {/* Actions */}
-                                                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 w-full sm:w-auto justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+                                                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 w-full sm:w-auto justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
                                                         {sysInfo.isExternal ? (
                                                             <>
                                                                 {isUrgent && !isCompleted && !hasSupportCompanion && (
@@ -3147,7 +3147,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleRecall(mission)}
-                                                                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg text-[11px] transition-all"
+                                                                    className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg text-[11px] transition-all"
                                                                 >
                                                                     중도 복귀
                                                                 </button>
@@ -3171,7 +3171,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                 )}
                                                                 <button
                                                                     onClick={() => handleRecall(mission)}
-                                                                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition-all"
+                                                                    className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition-all"
                                                                 >
                                                                     중도 복귀
                                                                 </button>
@@ -3188,8 +3188,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                              {/* Emergency Support Modal (Mobile Optimized) */}
                             {supportingMission && (
                                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
-                                    <div className="bg-slate-900 border border-red-500 w-full max-w-md rounded-2xl shadow-2xl p-4 space-y-4 animate-in fade-in zoom-in-95">
-                                        <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                                    <div className="bg-[#0c1324] border border-red-500 w-full max-w-md rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-4 space-y-4 animate-in fade-in zoom-in-95">
+                                        <div className="flex justify-between items-center border-b border-white/10 pb-2">
                                             <h3 className="text-sm font-bold text-red-400 flex items-center gap-1.5">
                                                 <AlertTriangle size={16}/> 긴급 지원 작전
                                             </h3>
@@ -3205,7 +3205,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         <div className="space-y-2.5">
                                             <button
                                                 onClick={() => handleSupport(supportingMission, 'resource')}
-                                                className="w-full p-3 bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-xl text-left flex justify-between items-center transition-all"
+                                                className="w-full p-3 bg-[#070b16] hover:bg-[#16203a] border border-amber-200/15 rounded-xl text-left flex justify-between items-center transition-all"
                                             >
                                                 <div>
                                                     <div className="font-bold text-xs text-white">물자 긴급 공수</div>
@@ -3214,10 +3214,10 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <Coins size={18} className="text-yellow-400"/>
                                             </button>
 
-                                            <div className="p-3 bg-slate-950 border border-slate-700 rounded-xl space-y-2">
+                                            <div className="p-3 bg-[#070b16] border border-amber-200/15 rounded-xl space-y-2">
                                                 <div className="font-bold text-xs text-white">구원 대원 급파 (대기 동료 지원)</div>
                                                 <select 
-                                                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white"
+                                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs text-white"
                                                     value={selectedSupportCompanionId || ''}
                                                     onChange={e => setSelectedSupportCompanionId(e.target.value)}
                                                 >
@@ -3229,7 +3229,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 <button
                                                     onClick={() => selectedSupportCompanionId && handleSupport(supportingMission, 'personnel', selectedSupportCompanionId)}
                                                     disabled={!selectedSupportCompanionId}
-                                                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded-lg text-xs transition-all"
+                                                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white font-bold rounded-lg text-xs transition-all"
                                                 >
                                                     구원 대원 출동
                                                 </button>
@@ -3242,15 +3242,15 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             {/* External Mission Guidance Modal (Mobile Optimized) */}
                             {selectedExternalNotice && (
                                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
-                                    <div className="bg-slate-900 border border-indigo-500/80 w-full max-w-md max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl shadow-2xl p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-95">
-                                        <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                    <div className="bg-[#0c1324] border border-indigo-500/80 w-full max-w-md max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-95">
+                                        <div className="flex justify-between items-center border-b border-white/10 pb-3">
                                             <h3 className="text-xs sm:text-sm font-bold text-indigo-300 flex items-center gap-1.5">
                                                 <ExternalLink size={16} className="text-indigo-400"/>
                                                 {selectedExternalNotice.systemInfo.guidanceTitle}
                                             </h3>
                                             <button 
                                                 onClick={() => setSelectedExternalNotice(null)} 
-                                                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
+                                                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a]"
                                             >
                                                 <X size={18}/>
                                             </button>
@@ -3269,7 +3269,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                 </p>
                                             </div>
 
-                                            <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
+                                            <div className="p-3 bg-[#070b16] border border-white/10 rounded-xl space-y-1">
                                                 <div className="text-slate-400 text-[11px] font-bold">📍 수령 위치 및 경로</div>
                                                 <div className="text-amber-300 text-xs font-semibold">{selectedExternalNotice.systemInfo.guidanceLocation}</div>
                                             </div>
@@ -3311,7 +3311,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                             )}
                                             <button
                                                 onClick={() => setSelectedExternalNotice(null)}
-                                                className="w-full sm:flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs transition-all active:scale-95"
+                                                className="w-full sm:flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs transition-all active:scale-95"
                                             >
                                                 확인 및 닫기
                                             </button>

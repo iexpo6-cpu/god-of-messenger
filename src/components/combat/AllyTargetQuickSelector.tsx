@@ -45,9 +45,9 @@ export const AllyTargetQuickSelector: React.FC<AllyTargetQuickSelectorProps> = (
 }) => {
     return (
         <div className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-lg animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="bg-slate-900/95 border border-cyan-500/70 rounded-xl p-2 sm:p-2.5 shadow-2xl shadow-cyan-950/60 ring-1 ring-cyan-500/30">
+            <div className="bg-[#0c1324]/95 border border-cyan-500/70 rounded-xl p-2 sm:p-2.5 shadow-2xl shadow-cyan-950/60 ring-1 ring-cyan-500/30">
                 {/* 상단 콤팩트 헤더 */}
-                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-800">
+                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10">
                     <div className="flex items-center gap-1.5 min-w-0">
                         <Sparkles size={14} className="text-cyan-400 shrink-0" />
                         <span className="text-xs font-bold text-cyan-200 truncate">
@@ -62,7 +62,7 @@ export const AllyTargetQuickSelector: React.FC<AllyTargetQuickSelectorProps> = (
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-2 py-0.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded border border-slate-700 transition-colors flex items-center gap-1 shrink-0"
+                        className="px-2 py-0.5 text-[11px] bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white rounded border border-amber-200/15 transition-colors flex items-center gap-1 shrink-0"
                     >
                         <X size={12} />
                         <span>취소</span>
@@ -103,13 +103,13 @@ export const AllyTargetQuickSelector: React.FC<AllyTargetQuickSelectorProps> = (
                                 onClick={() => onSelectTarget(member.name)}
                                 className={`flex-1 min-w-[85px] sm:min-w-[95px] max-w-[125px] p-1.5 rounded-lg border text-left transition-all flex flex-col justify-between gap-1 relative overflow-hidden group active:scale-95 ${
                                     !isSelectable
-                                        ? 'bg-slate-950/60 border-slate-800/80 opacity-45 cursor-not-allowed'
-                                        : 'bg-slate-950 hover:bg-cyan-950/40 border-slate-800 hover:border-cyan-400/80 hover:shadow-[0_0_10px_rgba(6,182,212,0.25)] ring-1 ring-transparent hover:ring-cyan-500/40'
+                                        ? 'bg-[#070b16]/60 border-white/10 opacity-45 cursor-not-allowed'
+                                        : 'bg-[#070b16] hover:bg-cyan-950/40 border-white/10 hover:border-cyan-400/80 hover:shadow-[0_0_10px_rgba(6,182,212,0.25)] ring-1 ring-transparent hover:ring-cyan-500/40'
                                 }`}
                             >
                                 {/* 상단: 이름 및 상태 */}
                                 <div className="flex items-center gap-1 min-w-0">
-                                    <div className="w-5 h-5 rounded-full overflow-hidden bg-slate-800 shrink-0 border border-slate-700 flex items-center justify-center">
+                                    <div className="w-5 h-5 rounded-full overflow-hidden bg-[#16203a] shrink-0 border border-amber-200/15 flex items-center justify-center">
                                         {member.visualUrl ? (
                                             <img
                                                 src={member.visualUrl}
@@ -146,7 +146,7 @@ export const AllyTargetQuickSelector: React.FC<AllyTargetQuickSelectorProps> = (
                                             </span>
                                         )}
                                     </div>
-                                    <div className="h-1 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                    <div className="h-1 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                         <div
                                             className={`h-full transition-all duration-300 ${
                                                 isDead

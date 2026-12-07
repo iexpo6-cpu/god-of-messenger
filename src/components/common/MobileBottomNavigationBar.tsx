@@ -125,7 +125,7 @@ export const MobileBottomNavigationBar: React.FC<Props> = ({
 
   return (
     <nav
-      className={`md:hidden fixed bottom-0 left-0 right-0 z-[95] backdrop-blur-xl bg-slate-950/95 border-t border-slate-800/80 shadow-[0_-4px_25px_rgba(0,0,0,0.7)] px-1 pt-1 transition-transform duration-300 ease-in-out select-none ${
+      className={`md:hidden fixed bottom-0 left-0 right-0 z-[95] backdrop-blur-xl bg-[#070b16]/95 border-t border-white/10 shadow-[0_-4px_25px_rgba(0,0,0,0.7)] px-1 pt-1 transition-transform duration-300 ease-in-out select-none ${
         isCollapsed ? 'translate-y-full' : 'translate-y-0'
       }`}
       style={{ paddingBottom: isCollapsed ? '0px' : 'max(env(safe-area-inset-bottom, 0px), 6px)' }}
@@ -138,7 +138,7 @@ export const MobileBottomNavigationBar: React.FC<Props> = ({
           triggerHaptic();
           setIsCollapsed(!isCollapsed);
         }}
-        className="absolute -top-6 left-1/2 -translate-x-1/2 h-6 px-3 bg-slate-950/95 border border-slate-700/80 border-b-0 rounded-t-lg flex items-center justify-center gap-1 text-[11px] font-bold text-slate-300 hover:text-white shadow-[-2px_-4px_12px_rgba(0,0,0,0.6)] cursor-pointer select-none active:scale-95 transition-all z-10"
+        className="absolute -top-6 left-1/2 -translate-x-1/2 h-6 px-3 bg-[#070b16]/95 border border-amber-200/15 border-b-0 rounded-t-lg flex items-center justify-center gap-1 text-[11px] font-bold text-slate-300 hover:text-white shadow-[-2px_-4px_12px_rgba(0,0,0,0.6)] cursor-pointer select-none active:scale-95 transition-all z-10"
         aria-label={isCollapsed ? '메뉴 열기' : '메뉴 접기'}
       >
         {isCollapsed ? (
@@ -168,7 +168,7 @@ export const MobileBottomNavigationBar: React.FC<Props> = ({
                 aria-label={item.label}
               >
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-rose-600 via-red-500 to-amber-500 p-0.5 shadow-[0_0_16px_rgba(244,63,94,0.45)] border border-rose-400/50 flex items-center justify-center animate-pulse">
-                  <div className="w-full h-full bg-slate-950/70 rounded-[10px] flex items-center justify-center">
+                  <div className="w-full h-full bg-[#070b16]/70 rounded-[10px] flex items-center justify-center">
                     <Icon size={19} className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" />
                   </div>
                 </div>

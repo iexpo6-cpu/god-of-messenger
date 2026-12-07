@@ -83,7 +83,7 @@ const groupItems = (inventory: Item[], filter: (i: Item) => boolean): GroupedIte
 };
 
   const RARITY_COLORS: Record<string, string> = {
-    [ItemRarity.NORMAL]: 'text-slate-400 border-slate-600',
+    [ItemRarity.NORMAL]: 'text-slate-400 border-amber-200/25',
     [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500',
     [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500',
     [ItemRarity.EPIC]: 'text-purple-400 border-purple-500',
@@ -147,9 +147,9 @@ const DashboardModal: React.FC<Props> = ({
   });
 
   const StatBlock = ({ label, value, subValue, icon: Icon, color }: any) => (
-      <div className="bg-slate-900 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+      <div className="bg-[#0c1324] p-4 rounded-xl border border-amber-200/15 flex justify-between items-center">
           <div className="flex items-center text-slate-400">
-              <div className={`p-2 rounded-lg bg-slate-950 border border-slate-800 mr-3 ${color} bg-opacity-10`}>
+              <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 mr-3 ${color} bg-opacity-10`}>
                   <Icon size={20} className={color} />
               </div>
               <span className="font-bold text-sm uppercase">{label}</span>
@@ -236,7 +236,7 @@ const DashboardModal: React.FC<Props> = ({
           >
               <div className="relative max-w-4xl max-h-full">
                   <img src={zoomedImg} alt="Zoomed" className="w-full h-auto max-h-[85vh] rounded-2xl border border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-in zoom-in duration-300" />
-                  <button className="absolute -top-4 -right-4 bg-slate-800 text-white p-2 rounded-full border border-slate-600 hover:bg-slate-700 shadow-xl transition-all">
+                  <button className="absolute -top-4 -right-4 bg-[#16203a] text-white p-2 rounded-full border border-amber-200/25 hover:bg-slate-700 shadow-xl transition-all">
                       <X size={24} />
                   </button>
                   <div className="mt-4 text-center">
@@ -247,10 +247,10 @@ const DashboardModal: React.FC<Props> = ({
           </div>
       )}
 
-      <div className="bg-slate-950 w-full md:max-w-6xl h-full md:h-[90vh] rounded-none md:rounded-2xl border-0 md:border border-slate-700 shadow-2xl flex flex-col overflow-hidden relative">
+      <div className="bg-[#070b16] w-full md:max-w-6xl h-full md:h-[90vh] rounded-none md:rounded-2xl border-0 md:border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
         
         {/* Header */}
-         <div className="p-4 md:p-6 border-b border-slate-800 bg-slate-900 flex justify-between items-center shrink-0">
+         <div className="p-4 md:p-6 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0">
             <div className="flex items-center min-w-0">
                 {playerMessengerVisual && (
                     <div 
@@ -263,7 +263,7 @@ const DashboardModal: React.FC<Props> = ({
                 <div className="min-w-0">
                     <h2 className="text-lg md:text-2xl font-bold text-white font-cinzel truncate">{character.name}</h2>
                     <div className="flex items-center text-[10px] md:text-xs text-slate-500 space-x-1 md:space-x-2 mt-0.5 md:mt-1">
-                        <span className="bg-slate-800 px-1.5 md:px-2 py-0.5 rounded border border-slate-700 text-amber-500">Lv.{character.level}</span>
+                        <span className="bg-[#16203a] px-1.5 md:px-2 py-0.5 rounded border border-amber-200/15 text-amber-500">Lv.{character.level}</span>
                         <span className="truncate">{character.race}</span>
                         <span className="truncate">{character.classTier}</span>
                         {getBondBonus(character) > 0 && (
@@ -288,13 +288,13 @@ const DashboardModal: React.FC<Props> = ({
                     </div>
                 </div>
             </div>
-            <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors shrink-0 ml-2">
+            <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 ml-2">
                 <X size={28} />
             </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-900/50 shrink-0 overflow-x-auto">
+        <div className="flex border-b border-white/10 bg-[#0c1324]/50 shrink-0 overflow-x-auto">
             {[
                 { id: 'stats', label: '상세 스탯', icon: Activity },
                 { id: 'equipment', label: '장비', icon: Shield },
@@ -305,7 +305,7 @@ const DashboardModal: React.FC<Props> = ({
                 <button 
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as TabType)}
-                    className={`flex-1 min-w-[120px] py-4 text-sm font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === tab.id ? 'text-amber-500 border-amber-500 bg-slate-800' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                    className={`flex-1 min-w-[120px] py-4 text-sm font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === tab.id ? 'text-amber-500 border-amber-500 bg-[#16203a]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                 >
                     <tab.icon size={18} className="mr-2" /> {tab.label}
                 </button>
@@ -313,12 +313,12 @@ const DashboardModal: React.FC<Props> = ({
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-900 custom-scrollbar relative">
+        <div className="flex-1 overflow-y-auto p-6 bg-[#0c1324] custom-scrollbar relative">
             
             {/* STATS TAB */}
             {activeTab === 'stats' && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 overflow-y-auto">
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-5 overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-bold text-slate-400 uppercase text-sm">기본 능력치</h3>
                             {character.statPoints > 0 && <span className="text-xs bg-amber-900/50 text-amber-300 px-2 py-1 rounded border border-amber-500/30 animate-pulse">Points: {character.statPoints}</span>}
@@ -332,7 +332,7 @@ const DashboardModal: React.FC<Props> = ({
                                 { key: 'agi', label: '민첩', icon: Activity, color: 'text-yellow-500' },
                                 { key: 'ctrl', label: '제어', icon: User, color: 'text-cyan-500' },
                             ].map((stat) => (
-                                <div key={stat.key} className="flex justify-between items-center p-3 bg-slate-900 rounded border border-slate-800">
+                                <div key={stat.key} className="flex justify-between items-center p-3 bg-[#0c1324] rounded border border-white/10">
                                     <div className="flex items-center text-slate-400 text-sm">
                                         <stat.icon size={16} className={`mr-2 ${stat.color}`} />
                                         <span>{stat.label}</span>
@@ -359,9 +359,9 @@ const DashboardModal: React.FC<Props> = ({
                                                     <button onClick={() => onIncreaseStat(stat.key, stat.label, 10)} className="px-1.5 h-6 bg-amber-950/80 hover:bg-amber-900 text-amber-200 rounded border border-amber-600/60 text-[10px] font-bold transition-colors" title="+10 포인트 투자">+10</button>
                                                 )}
                                                 {character.statPoints >= 5 && (
-                                                    <button onClick={() => onIncreaseStat(stat.key, stat.label, 5)} className="px-1.5 h-6 bg-slate-800 hover:bg-amber-900 text-amber-400 hover:text-amber-200 rounded border border-slate-700 text-[10px] font-bold transition-colors" title="+5 포인트 투자">+5</button>
+                                                    <button onClick={() => onIncreaseStat(stat.key, stat.label, 5)} className="px-1.5 h-6 bg-[#16203a] hover:bg-amber-900 text-amber-400 hover:text-amber-200 rounded border border-amber-200/15 text-[10px] font-bold transition-colors" title="+5 포인트 투자">+5</button>
                                                 )}
-                                                <button onClick={() => onIncreaseStat(stat.key, stat.label, 1)} className="w-6 h-6 bg-slate-800 hover:bg-amber-700 text-amber-500 hover:text-white rounded border border-slate-700 flex items-center justify-center text-xs transition-colors" title="+1 포인트 투자">+</button>
+                                                <button onClick={() => onIncreaseStat(stat.key, stat.label, 1)} className="w-6 h-6 bg-[#16203a] hover:bg-amber-700 text-amber-500 hover:text-white rounded border border-amber-200/15 flex items-center justify-center text-xs transition-colors" title="+1 포인트 투자">+</button>
                                             </div>
                                         )}
                                     </div>
@@ -370,10 +370,10 @@ const DashboardModal: React.FC<Props> = ({
                         </div>
                     </div>
 
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 overflow-y-auto">
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-5 overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-bold text-slate-400 uppercase text-sm">세부 스탯</h3>
-                            <button onClick={() => setShowDetailedStats(true)} className="text-xs bg-slate-800 px-2 py-1 rounded text-slate-300 border border-slate-700 hover:border-amber-500 hover:text-white transition-colors">상세 보기</button>
+                            <button onClick={() => setShowDetailedStats(true)} className="text-xs bg-[#16203a] px-2 py-1 rounded text-slate-300 border border-amber-200/15 hover:border-amber-500 hover:text-white transition-colors">상세 보기</button>
                         </div>
                         <div className="grid grid-cols-1 gap-3">
                             <StatBlock label="물리공격력" value={derived.pAtk.toFixed(1)} icon={Sword} color="text-red-500" />
@@ -385,7 +385,7 @@ const DashboardModal: React.FC<Props> = ({
                         </div>
                     </div>
 
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 overflow-y-auto">
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-5 overflow-y-auto">
                         <h3 className="font-bold text-slate-400 uppercase text-sm mb-4">활성화된 장비 세트 효과</h3>
                         {activeSets && activeSets.length > 0 ? (
                             <div className="space-y-2 mb-6">
@@ -419,7 +419,7 @@ const DashboardModal: React.FC<Props> = ({
                                 })}
                             </div>
                         ) : (
-                            <p className="text-slate-600 text-sm italic text-center py-6 border border-slate-900/50 rounded-xl mb-6">활성화된 신화 세트 효과가 없습니다.</p>
+                            <p className="text-slate-600 text-sm italic text-center py-6 border border-[#0c1324]/50 rounded-xl mb-6">활성화된 신화 세트 효과가 없습니다.</p>
                         )}
 
                         <h3 className="font-bold text-slate-400 uppercase text-sm mb-4">활성화된 개별 보너스</h3>
@@ -467,9 +467,9 @@ const DashboardModal: React.FC<Props> = ({
                             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] opacity-20 pointer-events-none rounded-full"></div>
                             
                             <div className="relative group overflow-visible">
-                                <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.head ? RARITY_COLORS[character.equipment.head.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.head ? RARITY_COLORS[character.equipment.head.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                     {character.equipment.head ? <img src={getItemImage(character.equipment.head)} alt="" className="w-full h-full object-cover"/> : <Shield size={32} className="text-slate-700"/>}
-                                    <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">투구</span>
+                                    <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">투구</span>
                                 </div>
                                 {character.equipment.head && (
                                     <>
@@ -486,9 +486,9 @@ const DashboardModal: React.FC<Props> = ({
                             <div className="flex space-x-12">
                                 {/* Hand */}
                                 <div className="relative group overflow-visible">
-                                <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.hand ? RARITY_COLORS[character.equipment.hand.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.hand ? RARITY_COLORS[character.equipment.hand.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.hand ? <img src={getItemImage(character.equipment.hand)} alt="" className="w-full h-full object-cover"/> : <Box size={32} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">장갑</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">장갑</span>
                                     </div>
                                     {character.equipment.hand && (
                                         <>
@@ -500,9 +500,9 @@ const DashboardModal: React.FC<Props> = ({
                                 </div>
                                 {/* Body */}
                                 <div className="relative group overflow-visible">
-                                    <div className={`w-32 h-44 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.body ? RARITY_COLORS[character.equipment.body.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                    <div className={`w-32 h-44 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.body ? RARITY_COLORS[character.equipment.body.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.body ? <img src={getItemImage(character.equipment.body)} alt="" className="w-full h-full object-cover"/> : <Shield size={48} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">갑옷</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">갑옷</span>
                                     </div>
                                     {character.equipment.body && (
                                         <>
@@ -514,9 +514,9 @@ const DashboardModal: React.FC<Props> = ({
                                 </div>
                                 {/* Weapon */}
                                 <div className="relative group overflow-visible">
-                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.weapon ? RARITY_COLORS[character.equipment.weapon.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.weapon ? RARITY_COLORS[character.equipment.weapon.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.weapon ? <img src={getItemImage(character.equipment.weapon)} alt="" className="w-full h-full object-cover"/> : <Sword size={32} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">주무기</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">주무기</span>
                                     </div>
                                     {character.equipment.weapon && (
                                         <>
@@ -541,9 +541,9 @@ const DashboardModal: React.FC<Props> = ({
                             <div className="flex space-x-12">
                                 {/* Accessory */}
                                 <div className="relative group overflow-visible">
-                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.accessory ? RARITY_COLORS[character.equipment.accessory.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.accessory ? RARITY_COLORS[character.equipment.accessory.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.accessory ? <img src={getItemImage(character.equipment.accessory)} alt="" className="w-full h-full object-cover"/> : <Activity size={32} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">장신구</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">장신구</span>
                                     </div>
                                     {character.equipment.accessory && (
                                         <>
@@ -555,9 +555,9 @@ const DashboardModal: React.FC<Props> = ({
                                 </div>
                                 {/* Feet */}
                                 <div className="relative group overflow-visible">
-                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.feet ? RARITY_COLORS[character.equipment.feet.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.feet ? RARITY_COLORS[character.equipment.feet.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.feet ? <img src={getItemImage(character.equipment.feet)} alt="" className="w-full h-full object-cover"/> : <Zap size={32} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">신발</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">신발</span>
                                     </div>
                                     {character.equipment.feet && (
                                         <>
@@ -569,9 +569,9 @@ const DashboardModal: React.FC<Props> = ({
                                 </div>
                                 {/* Sub Weapon */}
                                 <div className="relative group overflow-visible">
-                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-slate-900 relative overflow-hidden ${character.equipment.subWeapon ? RARITY_COLORS[character.equipment.subWeapon.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-slate-800'}`}>
+                                    <div className={`w-24 h-24 rounded-lg border-2 flex items-center justify-center bg-[#0c1324] relative overflow-hidden ${character.equipment.subWeapon ? RARITY_COLORS[character.equipment.subWeapon.rarity] || 'border-amber-500 shadow-lg shadow-amber-500/20' : 'border-white/10'}`}>
                                         {character.equipment.subWeapon ? <img src={getItemImage(character.equipment.subWeapon)} alt="" className="w-full h-full object-cover"/> : <Shield size={32} className="text-slate-700"/>}
-                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-950/80 px-2 rounded">보조무기</span>
+                                        <span className="absolute bottom-1 text-[10px] uppercase font-bold text-slate-400 bg-[#070b16]/80 px-2 rounded">보조무기</span>
                                     </div>
                                     {character.equipment.subWeapon && (
                                         <>
@@ -588,7 +588,7 @@ const DashboardModal: React.FC<Props> = ({
                                 <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 tracking-widest">장착 탈것</div>
                                 <div 
                                     onClick={() => character.mountedMonster && onUnequipItem('mount')}
-                                    className={`w-32 h-32 rounded-2xl border-2 flex items-center justify-center bg-slate-950 relative overflow-hidden group transition-all ${character.mountedMonster ? 'border-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.3)] cursor-pointer hover:border-amber-400' : 'border-slate-800 opacity-50'}`}
+                                    className={`w-32 h-32 rounded-2xl border-2 flex items-center justify-center bg-[#070b16] relative overflow-hidden group transition-all ${character.mountedMonster ? 'border-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.3)] cursor-pointer hover:border-amber-400' : 'border-white/10 opacity-50'}`}
                                 >
                                     {character.mountedMonster ? (
                                         <>
@@ -616,7 +616,7 @@ const DashboardModal: React.FC<Props> = ({
             {activeTab === 'titles' && (
               <div className="space-y-4 animate-in fade-in duration-200">
                 {/* Header Banner */}
-                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                       <TitleIcon size={22} />
@@ -633,7 +633,7 @@ const DashboardModal: React.FC<Props> = ({
                   </div>
 
                   {/* Currently Equipped Title Display */}
-                  <div className="flex items-center gap-2 bg-slate-900/90 px-3.5 py-2 rounded-xl border border-slate-800 text-xs">
+                  <div className="flex items-center gap-2 bg-[#0c1324]/90 px-3.5 py-2 rounded-xl border border-white/10 text-xs">
                     <span className="text-slate-400 font-medium">착용 중인 칭호:</span>
                     {(() => {
                       const equippedTitle = character.equippedTitleId ? TITLES[character.equippedTitleId] : null;
@@ -646,7 +646,7 @@ const DashboardModal: React.FC<Props> = ({
                             </span>
                             <button 
                               onClick={() => onEquipTitle?.(undefined)}
-                              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded border border-slate-700 transition-colors ml-1"
+                              className="px-2 py-0.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded border border-amber-200/15 transition-colors ml-1"
                             >
                               해제
                             </button>
@@ -670,14 +670,14 @@ const DashboardModal: React.FC<Props> = ({
                         key={title.id} 
                         className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 relative group ${
                           isEquipped ? 'bg-amber-950/40 border-amber-500 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40' : 
-                          isUnlocked ? 'bg-slate-950 hover:bg-slate-900 border-slate-800 hover:border-amber-500/40' : 
-                          'bg-slate-950/50 border-slate-900/80 opacity-40 grayscale'
+                          isUnlocked ? 'bg-[#070b16] hover:bg-[#0c1324] border-white/10 hover:border-amber-500/40' : 
+                          'bg-[#070b16]/50 border-[#0c1324]/80 opacity-40 grayscale'
                         }`}
                       >
                         {/* Title Header & Status */}
                         <div className="flex items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 uppercase font-mono ${RARITY_COLORS[title.rarity] || 'text-slate-400 border-slate-700'}`}>
+                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 uppercase font-mono ${RARITY_COLORS[title.rarity] || 'text-slate-400 border-amber-200/15'}`}>
                               {title.rarity}
                             </span>
                             <h4 className={`text-xs font-bold truncate ${isUnlocked ? (isEquipped ? 'text-amber-200' : 'text-slate-100') : 'text-slate-400'}`} title={title.name}>
@@ -692,12 +692,12 @@ const DashboardModal: React.FC<Props> = ({
                         </div>
 
                         {/* Stats Summary Line */}
-                        <div className="text-[10px] font-medium text-emerald-400 truncate bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800/80" title={statSummary}>
+                        <div className="text-[10px] font-medium text-emerald-400 truncate bg-[#0c1324]/80 px-2 py-0.5 rounded border border-white/10" title={statSummary}>
                           {statSummary}
                         </div>
 
                         {/* Requirement & Button */}
-                        <div className="flex items-center justify-between gap-1 text-[9px] pt-1 border-t border-slate-900">
+                        <div className="flex items-center justify-between gap-1 text-[9px] pt-1 border-t border-[#0c1324]">
                           <span className="text-slate-400 truncate max-w-[130px]" title={title.requirementText}>
                             {title.requirementText}
                           </span>
@@ -706,7 +706,7 @@ const DashboardModal: React.FC<Props> = ({
                             {isEquipped ? (
                               <button 
                                 onClick={() => onEquipTitle?.(undefined)}
-                                className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-bold transition-colors"
+                                className="px-2 py-0.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded text-[10px] font-bold transition-colors"
                               >
                                 해제
                               </button>
@@ -718,7 +718,7 @@ const DashboardModal: React.FC<Props> = ({
                                 장착
                               </button>
                             ) : (
-                              <span className="px-1.5 py-0.5 text-slate-400 bg-slate-900 rounded border border-slate-800 text-[9px]">
+                              <span className="px-1.5 py-0.5 text-slate-400 bg-[#0c1324] rounded border border-white/10 text-[9px]">
                                 미획득
                               </span>
                             )}
@@ -748,7 +748,7 @@ const DashboardModal: React.FC<Props> = ({
                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                         inventoryFilter === f.key 
                                             ? 'bg-amber-600 text-white shadow-md shadow-amber-900/30' 
-                                            : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
+                                            : 'bg-[#0c1324] text-slate-400 hover:bg-[#16203a] hover:text-slate-200 border border-white/10'
                                     }`}
                                 >
                                     {f.label}
@@ -756,7 +756,7 @@ const DashboardModal: React.FC<Props> = ({
                             ))}
                         </div>
 
-                        <div className="text-xs font-mono text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1.5 shadow-inner">
+                        <div className="text-xs font-mono text-slate-400 bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-1.5 shadow-inner">
                             <Backpack size={13} className="text-slate-500" />
                             <span className="text-slate-500">인벤토리:</span>
                             <span className={character.inventory.length >= calculateInventorySize(character.stats) ? 'text-red-400 font-bold' : 'text-amber-400 font-bold'}>
@@ -775,27 +775,27 @@ const DashboardModal: React.FC<Props> = ({
                             const isConsumable = ['Consumable', '소비', '물약', '음식', '소모품'].some(t => item.type.includes(t));
                             const primaryIndex = indices[0];
                             const uiConfig = item.elementalType ? (SHINRYOKU_UI_CONFIG[item.elementalType] || SHINRYOKU_UI_CONFIG.default) : null;
-                            const rarityClass = RARITY_COLORS[item.rarity] || 'text-slate-400 border-slate-700';
+                            const rarityClass = RARITY_COLORS[item.rarity] || 'text-slate-400 border-amber-200/15';
 
                             return (
                                 <div 
                                     key={`${item.name}-${idx}`} 
-                                    className={`bg-slate-950/80 p-3 rounded-xl border transition-all flex flex-col justify-between group relative overflow-visible hover:bg-slate-900/90 ${
+                                    className={`bg-[#070b16]/80 p-3 rounded-xl border transition-all flex flex-col justify-between group relative overflow-visible hover:bg-[#0c1324]/90 ${
                                         item.rarity === ItemRarity.LEGENDARY ? 'border-amber-500/50 shadow-sm shadow-amber-500/10' :
                                         item.rarity === ItemRarity.MYTHTIC ? 'border-red-600/50 shadow-sm shadow-red-600/10' :
                                         item.rarity === ItemRarity.UNIQUE ? 'border-pink-500/40' :
                                         item.rarity === ItemRarity.EPIC ? 'border-purple-500/40' :
                                         item.rarity === ItemRarity.RARE ? 'border-yellow-500/40' :
                                         item.rarity === ItemRarity.MAGIC ? 'border-blue-500/40' :
-                                        'border-slate-800 hover:border-slate-700'
+                                        'border-white/10 hover:border-amber-200/15'
                                     }`}
                                 >
                                     <div className="flex items-start gap-3">
                                         {/* Item Thumbnail (Clean, compact square size) */}
-                                        <div className="w-12 h-12 rounded-lg bg-slate-900 border border-slate-800 shrink-0 overflow-hidden relative group-hover:border-slate-700 transition-colors">
+                                        <div className="w-12 h-12 rounded-lg bg-[#0c1324] border border-white/10 shrink-0 overflow-hidden relative group-hover:border-amber-200/15 transition-colors">
                                             <img src={getItemImage(item)} alt="" className="w-full h-full object-cover" />
                                             {count > 1 && (
-                                                <span className="absolute bottom-0 right-0 bg-slate-950/90 text-amber-400 text-[10px] font-bold px-1 rounded-tl border-t border-l border-slate-700 min-w-[1.25rem] text-center shadow-sm">
+                                                <span className="absolute bottom-0 right-0 bg-[#070b16]/90 text-amber-400 text-[10px] font-bold px-1 rounded-tl border-t border-l border-amber-200/15 min-w-[1.25rem] text-center shadow-sm">
                                                     x{count}
                                                 </span>
                                             )}
@@ -841,7 +841,7 @@ const DashboardModal: React.FC<Props> = ({
                                     <ItemTooltip item={item} character={character} />
 
                                     {/* Actions Toolbar */}
-                                    <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
+                                    <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between gap-1.5">
                                         <div className="text-[10px] font-mono text-slate-400">
                                             <span className="text-amber-400/80">{sellPrice.toLocaleString()}</span> G
                                         </div>
@@ -865,7 +865,7 @@ const DashboardModal: React.FC<Props> = ({
                                             )}
                                             <button 
                                                 onClick={() => handleStandardSellClick(item, indices)} 
-                                                className="px-2 py-1 bg-slate-900 hover:bg-blue-900/40 border border-slate-800 hover:border-blue-700 text-slate-400 hover:text-blue-300 rounded text-[10px] font-medium transition-colors"
+                                                className="px-2 py-1 bg-[#0c1324] hover:bg-blue-900/40 border border-white/10 hover:border-blue-700 text-slate-400 hover:text-blue-300 rounded text-[10px] font-medium transition-colors"
                                                 title={`개당 판매 (${sellPrice.toLocaleString()} G)`}
                                             >
                                                 판매
@@ -873,7 +873,7 @@ const DashboardModal: React.FC<Props> = ({
                                             {count > 1 && (
                                                 <button 
                                                     onClick={() => handleSellAllClick(item, indices)} 
-                                                    className="px-2 py-1 bg-slate-900 hover:bg-blue-950 border border-slate-800 hover:border-blue-600 text-blue-400 rounded text-[10px] font-bold transition-colors"
+                                                    className="px-2 py-1 bg-[#0c1324] hover:bg-blue-950 border border-white/10 hover:border-blue-600 text-blue-400 rounded text-[10px] font-bold transition-colors"
                                                     title={`전체 판매 (${(sellPrice * count).toLocaleString()} G)`}
                                                 >
                                                     전체
@@ -881,7 +881,7 @@ const DashboardModal: React.FC<Props> = ({
                                             )}
                                             <button 
                                                 onClick={() => handleDiscardClick(item, indices)} 
-                                                className="p-1 bg-slate-900 hover:bg-red-900/40 border border-slate-800 hover:border-red-700 text-slate-500 hover:text-red-400 rounded transition-colors"
+                                                className="p-1 bg-[#0c1324] hover:bg-red-900/40 border border-white/10 hover:border-red-700 text-slate-500 hover:text-red-400 rounded transition-colors"
                                                 title="아이템 버리기"
                                             >
                                                 <Trash2 size={12} />
@@ -914,12 +914,12 @@ const DashboardModal: React.FC<Props> = ({
                             const { finalStats: compFinalStats } = calculateFinalStats(comp);
 
                             return (
-                                <div key={comp.id} onClick={() => onSelectCompanion(comp.id)} className={`bg-slate-950 p-5 rounded-xl border border-slate-800 hover:border-amber-500/50 cursor-pointer transition-all group relative overflow-hidden ${comp.isLover ? 'border-pink-500/30' : ''}`}>
+                                <div key={comp.id} onClick={() => onSelectCompanion(comp.id)} className={`bg-[#070b16] p-5 rounded-xl border border-white/10 hover:border-amber-500/50 cursor-pointer transition-all group relative overflow-hidden ${comp.isLover ? 'border-pink-500/30' : ''}`}>
                                     <div className="flex justify-between items-start mb-4">
                                         <div className="flex items-center">
                                             <div 
                                                 onClick={(e) => { e.stopPropagation(); displayVisual && setZoomedImg(displayVisual); }}
-                                                className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center mr-3 bg-slate-900 overflow-hidden ${displayVisual ? 'cursor-zoom-in border-amber-500/50' : 'border-slate-700 text-slate-500'}`}
+                                                className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center mr-3 bg-[#0c1324] overflow-hidden ${displayVisual ? 'cursor-zoom-in border-amber-500/50' : 'border-amber-200/15 text-slate-500'}`}
                                             >
                                                 {displayVisual ? (
                                                     <img src={displayVisual} className="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="Companion Visual" />
@@ -935,28 +935,28 @@ const DashboardModal: React.FC<Props> = ({
                                                 <div className="text-xs text-slate-500">Lv.{comp.level} {comp.classType}</div>
                                             </div>
                                         </div>
-                                        <div className="text-xs font-mono text-slate-600 bg-slate-900 px-2 py-1 rounded">
+                                        <div className="text-xs font-mono text-slate-600 bg-[#0c1324] px-2 py-1 rounded">
                                             {comp.race}
                                         </div>
                                     </div>
                                     
                                     <div className="space-y-2 mb-4">
-                                        <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                                        <div className="w-full bg-[#0c1324] rounded-full h-2 overflow-hidden border border-white/10">
                                             <div className="bg-red-600 h-full" style={{ width: `${(comp.stats.hp / compFinalStats.maxHp) * 100}%` }}></div>
                                         </div>
-                                        <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                                        <div className="w-full bg-[#0c1324] rounded-full h-2 overflow-hidden border border-white/10">
                                             <div className="bg-blue-600 h-full" style={{ width: `${(comp.stats.mp / compFinalStats.maxMp) * 100}%` }}></div>
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-2 text-xs text-slate-400 mb-4 bg-slate-900/50 p-2 rounded">
+                                    <div className="grid grid-cols-2 gap-2 text-xs text-slate-400 mb-4 bg-[#0c1324]/50 p-2 rounded">
                                         <div className="flex justify-between"><span>STR</span> <span className="font-mono text-slate-200">{compFinalStats.str}</span></div>
                                         <div className="flex justify-between"><span>INT</span> <span className="font-mono text-slate-200">{compFinalStats.int}</span></div>
                                         <div className="flex justify-between"><span>DEF</span> <span className="font-mono text-slate-200">{compFinalStats.def}</span></div>
                                         <div className="flex justify-between"><span>AGI</span> <span className="font-mono text-slate-200">{compFinalStats.agi}</span></div>
                                     </div>
 
-                                    <button className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-amber-400 border border-slate-800 hover:border-amber-500/30 rounded text-xs transition-colors">
+                                    <button className="w-full py-2 bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-amber-400 border border-white/10 hover:border-amber-500/30 rounded text-xs transition-colors">
                                         상세 관리
                                     </button>
                                 </div>

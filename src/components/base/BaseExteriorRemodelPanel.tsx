@@ -113,14 +113,14 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
         : BASE_BUILDING_SKIN_OPTIONS.find(o => o.packKey === defaultPack);
 
     return (
-        <div className="bg-slate-950/90 rounded-xl border border-indigo-500/30 overflow-hidden shadow-lg">
+        <div className="bg-[#070b16]/90 rounded-xl border border-indigo-500/30 overflow-hidden shadow-lg">
             <button
                 type="button"
                 onClick={() => setIsOpen(v => !v)}
-                className="w-full px-4 py-3 flex items-center justify-between bg-gradient-to-r from-indigo-950/70 via-slate-900 to-slate-900 hover:from-indigo-900/60 transition-colors text-left"
+                className="w-full px-4 py-3 flex items-center justify-between bg-gradient-to-r from-indigo-950/70 via-[#0c1324] to-[#0c1324] hover:from-indigo-900/60 transition-colors text-left"
             >
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-lg bg-slate-900 border border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[#0c1324] border border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
                         <img
                             src={getBaseBuildingSpriteUrl(currentPack, baseLevel)}
                             alt="현재 기지 외형"
@@ -154,8 +154,8 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
             </button>
 
             {isOpen && (
-                <div className="p-4 space-y-4 border-t border-slate-800">
-                    <div className="text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-4 space-y-4 border-t border-white/10">
+                    <div className="text-xs text-slate-300 bg-[#0c1324]/80 border border-white/10 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                         <span>
                             ※ 현재 기지 레벨(<strong className="text-amber-300">Lv.{baseLevel}</strong>)과{' '}
                             <strong className="text-indigo-300">동일한 레벨</strong>의 타 지역·성전 외형으로만 개축 공사가 가능합니다.
@@ -168,7 +168,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
 
                     {isRemodeling && (
                         <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 flex items-center gap-3">
-                            <div className="w-14 h-14 rounded-lg bg-slate-900 border border-amber-400/50 flex items-center justify-center shrink-0">
+                            <div className="w-14 h-14 rounded-lg bg-[#0c1324] border border-amber-400/50 flex items-center justify-center shrink-0">
                                 <img
                                     src={getBaseBuildingSpriteUrl(base.targetBuildingPack || defaultPack, baseLevel)}
                                     alt="목표 기지 외형"
@@ -201,7 +201,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                                         category === cat
                                             ? 'bg-indigo-600 text-white shadow'
-                                            : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                                            : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                     }`}
                                 >
                                     {cat}
@@ -213,7 +213,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                 type="button"
                                 disabled={isRemodeling || !canAfford}
                                 onClick={() => startRemodelConstruction(undefined, '지역 기본 양식')}
-                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 flex items-center gap-1"
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-amber-200/15 flex items-center gap-1"
                             >
                                 <RotateCcw size={12} /> 지역 기본 양식으로 복원 공사
                             </button>
@@ -233,7 +233,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     className={`p-2 rounded-xl border text-left transition-all flex flex-col items-center gap-1.5 relative ${
                                         isSelected
                                             ? 'bg-indigo-950/70 border-indigo-400 ring-1 ring-indigo-400/60'
-                                            : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                                     }`}
                                 >
                                     {isCurrent && (
@@ -259,7 +259,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                     </div>
 
                     {/* 공사 비용 및 착공 버튼 */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
                         <div className="flex flex-wrap gap-3 text-xs">
                             <span className={curGold >= goldCost ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                                 골드: {goldCost.toLocaleString()} G
@@ -280,7 +280,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     selectedOpt?.label || activeSelection
                                 )
                             }
-                            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all shrink-0"
+                            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all shrink-0"
                         >
                             <Hammer size={14} />
                             {isRemodeling

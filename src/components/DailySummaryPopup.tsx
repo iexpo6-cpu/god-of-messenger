@@ -130,16 +130,16 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
     >
       <div className={`rounded-2xl border backdrop-blur-xl shadow-2xl overflow-hidden transition-colors ${
         hasDeceased
-          ? 'bg-slate-950/95 border-indigo-500/60 shadow-indigo-950/50 ring-1 ring-indigo-500/30'
+          ? 'bg-[#070b16]/95 border-indigo-500/60 shadow-indigo-950/50 ring-1 ring-indigo-500/30'
           : hasCriticals 
-          ? 'bg-slate-950/95 border-red-500/60 shadow-red-950/40 ring-1 ring-red-500/30' 
+          ? 'bg-[#070b16]/95 border-red-500/60 shadow-red-950/40 ring-1 ring-red-500/30' 
           : hasActualWarnings
-          ? 'bg-slate-900/95 border-amber-500/60 shadow-amber-950/30'
+          ? 'bg-[#0c1324]/95 border-amber-500/60 shadow-amber-950/30'
           : hasRomance
-          ? 'bg-slate-950/95 border-pink-500/60 shadow-pink-950/40 ring-1 ring-pink-500/30'
+          ? 'bg-[#070b16]/95 border-pink-500/60 shadow-pink-950/40 ring-1 ring-pink-500/30'
           : hasRoutine || hasInfo
-          ? 'bg-slate-950/95 border-emerald-500/50 shadow-emerald-950/30 ring-1 ring-emerald-500/20'
-          : 'bg-slate-900/95 border-amber-500/40 shadow-slate-950/80'
+          ? 'bg-[#070b16]/95 border-emerald-500/50 shadow-emerald-950/30 ring-1 ring-emerald-500/20'
+          : 'bg-[#0c1324]/95 border-amber-500/40 shadow-slate-950/80'
       }`}>
         {/* 헤더 */}
         <div className={`px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between border-b cursor-grab active:cursor-grabbing select-none ${
@@ -153,7 +153,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
             ? 'bg-pink-950/60 border-pink-900/50'
             : hasRoutine || hasInfo
             ? 'bg-emerald-950/60 border-emerald-900/50'
-            : 'bg-slate-800/80 border-slate-700/60'
+            : 'bg-[#16203a]/80 border-amber-200/15'
         }`}>
           <div className="flex items-center gap-2 min-w-0">
             {hasDeceased ? (
@@ -184,7 +184,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                 ) : (
                   <span>일일 자원 수확 보고서</span>
                 )}
-                <span className="text-[10px] bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-slate-300 font-normal">
+                <span className="text-[10px] bg-[#16203a] border border-amber-200/15 px-1.5 py-0.5 rounded text-slate-300 font-normal">
                   {days}일 경과
                 </span>
               </h4>
@@ -195,7 +195,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
           <div className="flex items-center gap-1 shrink-0 ml-2">
             <button
               onClick={() => setIsMinimized(!isMinimized)}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/80 transition-colors"
+              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a]/80 transition-colors"
               title={isMinimized ? "펼치기" : "접기"}
               aria-label={isMinimized ? "펼치기" : "접기"}
             >
@@ -226,7 +226,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                   {todayAppointments.map(appt => (
                     <div 
                       key={appt.id}
-                      className="p-3 rounded-2xl bg-gradient-to-br from-indigo-950/70 via-slate-950 to-slate-900 border-2 border-indigo-500/50 text-indigo-200 flex items-start gap-2.5 shadow-lg shadow-indigo-950/50"
+                      className="p-3 rounded-2xl bg-gradient-to-br from-indigo-950/70 via-[#070b16] to-[#0c1324] border-2 border-indigo-500/50 text-indigo-200 flex items-start gap-2.5 shadow-lg shadow-indigo-950/50"
                     >
                       <Heart size={18} className="text-pink-400 fill-pink-500 shrink-0 mt-0.5 animate-pulse" />
                       <div className="flex-1 text-xs">
@@ -260,11 +260,11 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     return (
                       <div 
                         key={alert.id}
-                        className="p-3 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950/80 border border-indigo-500/60 text-slate-200 shadow-xl shadow-slate-950/60 relative overflow-hidden"
+                        className="p-3 rounded-2xl bg-gradient-to-r from-[#070b16] via-[#0c1324] to-indigo-950/80 border border-indigo-500/60 text-slate-200 shadow-xl shadow-slate-950/60 relative overflow-hidden"
                       >
                         <div className="flex items-start gap-3">
                           {/* 고인 영정 / 초상화 */}
-                          <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center relative shadow-inner">
+                          <div className="w-11 h-11 rounded-xl bg-[#070b16] border border-amber-200/15 overflow-hidden shrink-0 flex items-center justify-center relative shadow-inner">
                             {dec?.visualUrl ? (
                               <img 
                                 src={dec.visualUrl} 
@@ -276,7 +276,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                               <span className="text-xl opacity-60">🕊️</span>
                             )}
                             {/* 추모 리본 코너 */}
-                            <div className="absolute top-0 right-0 w-3 h-3 bg-black/80 border-b border-l border-slate-600 rotate-45 transform translate-x-1.5 -translate-y-1.5" />
+                            <div className="absolute top-0 right-0 w-3 h-3 bg-black/80 border-b border-l border-amber-200/25 rotate-45 transform translate-x-1.5 -translate-y-1.5" />
                           </div>
 
                           <div className="flex-1 min-w-0">
@@ -290,7 +290,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                                 </span>
                               )}
                               {dec?.nation && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400 font-mono">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0c1324] border border-amber-200/15 text-slate-400 font-mono">
                                   {dec.nation}
                                 </span>
                               )}
@@ -344,7 +344,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     return (
                       <div 
                         key={alert.id}
-                        className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
+                        className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-emerald-500/40 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
                       >
                         <Sparkles size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                         <div className="flex-1 text-xs">
@@ -352,7 +352,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                             <h5 className="font-bold text-emerald-300 text-xs sm:text-sm">
                               [사육사 특훈] {monsterName}
                             </h5>
-                            <span className="text-[10px] text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 shrink-0">
+                            <span className="text-[10px] text-slate-400 bg-[#16203a] px-1.5 py-0.5 rounded border border-amber-200/15 shrink-0">
                               사육사: {breederName}
                             </span>
                           </div>
@@ -394,7 +394,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                       return (
                         <div 
                           key={alert.id}
-                          className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
+                          className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-emerald-500/40 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
                         >
                           <Users2 size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                           <div className="flex-1 text-xs">
@@ -409,7 +409,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                       return (
                         <div 
                           key={alert.id}
-                          className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-indigo-500/40 text-indigo-200 flex items-start gap-2.5 shadow-md shadow-indigo-950/20"
+                          className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-indigo-500/40 text-indigo-200 flex items-start gap-2.5 shadow-md shadow-indigo-950/20"
                         >
                           <Sword size={18} className="text-indigo-400 shrink-0 mt-0.5" />
                           <div className="flex-1 text-xs">
@@ -424,7 +424,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                       return (
                         <div 
                           key={alert.id}
-                          className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-teal-500/40 text-teal-200 flex items-start gap-2.5 shadow-md shadow-teal-950/20"
+                          className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-teal-500/40 text-teal-200 flex items-start gap-2.5 shadow-md shadow-teal-950/20"
                         >
                           <Sparkles size={18} className="text-teal-400 shrink-0 mt-0.5" />
                           <div className="flex-1 text-xs">
@@ -438,7 +438,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     return (
                       <div 
                         key={alert.id}
-                        className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
+                        className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-emerald-500/30 text-emerald-200 flex items-start gap-2.5 shadow-md shadow-emerald-950/20"
                       >
                         <Sparkles size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                         <div className="flex-1 text-xs">
@@ -486,7 +486,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                   return (
                     <div 
                       key={alert.id}
-                      className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-slate-700/60 text-slate-200 flex items-start gap-2.5 shadow-md shadow-slate-950/30"
+                      className="p-2.5 sm:p-3 rounded-xl bg-[#0c1324]/90 border border-amber-200/15 text-slate-200 flex items-start gap-2.5 shadow-md shadow-slate-950/30"
                     >
                       {alert.type === 'blacksmith' ? (
                         <Pickaxe size={18} className="text-sky-400 shrink-0 mt-0.5" />
@@ -544,7 +544,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     return (
                       <div 
                         key={idx}
-                        className={`p-2 rounded-xl border border-slate-800/80 ${item.bg} flex items-center justify-between gap-1.5`}
+                        className={`p-2 rounded-xl border border-white/10 ${item.bg} flex items-center justify-between gap-1.5`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <IconComp size={13} className={`${item.color} shrink-0`} />
@@ -558,7 +558,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                   })}
                 </div>
               ) : (
-                <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-500">
+                <div className="p-2.5 rounded-xl bg-[#070b16]/60 border border-white/10 text-center text-xs text-slate-500">
                   금일 생산/수확된 자원이 없습니다.
                 </div>
               )}
@@ -566,7 +566,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
 
             {/* 2-1. 식량 소비 및 순변동 현황 표시 */}
             {((foodConsumed !== undefined && foodConsumed > 0) || (dailyFoodNeed !== undefined && dailyFoodNeed > 0)) && (
-              <div className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-500/30 space-y-1">
+              <div className="p-2.5 rounded-xl bg-[#070b16]/70 border border-amber-500/30 space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-300 flex items-center gap-1.5 font-medium">
                     <Wheat size={13} className="text-amber-400 shrink-0" />
@@ -578,7 +578,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/60 font-mono">
+                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/10 font-mono">
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-400 font-semibold">수확 +{(totalHarvested?.food || 0).toLocaleString()}</span>
                     <span className="text-slate-500">/</span>
@@ -596,7 +596,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
 
             {/* 2-2. 기지 월간 유지비 지출 현황 */}
             {baseMaintenanceFee !== undefined && baseMaintenanceFee > 0 && (
-              <div className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-500/30 space-y-1">
+              <div className="p-2.5 rounded-xl bg-[#070b16]/70 border border-amber-500/30 space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-amber-300 flex items-center gap-1.5 font-bold">
                     <Coins size={13} className="text-amber-400 shrink-0" />
@@ -606,7 +606,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                     매달 지출
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/60 font-mono">
+                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/10 font-mono">
                   <div className="text-slate-300">
                     시설 유지비 지출합계:
                   </div>
@@ -715,10 +715,10 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
 
             {/* 3. 현재 기지 보유 자원 상황 (편의성 강화) */}
             {currentResources && (
-              <div className="pt-2 border-t border-slate-800/80">
+              <div className="pt-2 border-t border-white/10">
                 <button
                   onClick={() => setShowCurrentResources(!showCurrentResources)}
-                  className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-slate-800/60 transition-colors text-xs font-bold text-slate-300"
+                  className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-[#16203a]/60 transition-colors text-xs font-bold text-slate-300"
                 >
                   <span className="flex items-center gap-1.5">
                     <Package size={13} className="text-cyan-400" /> 현재 기지 보유 자원 현황
@@ -730,8 +730,8 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                 </button>
 
                 {showCurrentResources && (
-                  <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-slate-950/80 p-2 rounded-xl border border-slate-800">
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                  <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-[#070b16]/80 p-2 rounded-xl border border-white/10">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">🌾 식량</span>
                       <span className={`font-mono font-bold ${
                         currentResources.food <= 0 
@@ -743,27 +743,27 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
                         {currentResources.food.toLocaleString()}
                       </span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">🪵 목재</span>
                       <span className="font-mono font-bold text-emerald-300">{currentResources.wood.toLocaleString()}</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">🪨 석재</span>
                       <span className="font-mono font-bold text-slate-300">{currentResources.stone.toLocaleString()}</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">🌿 약초</span>
                       <span className="font-mono font-bold text-green-300">{currentResources.herbs.toLocaleString()}</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">⛏️ 철광석</span>
                       <span className="font-mono font-bold text-cyan-300">{currentResources.iron.toLocaleString()}</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px]">
                       <span className="text-slate-400">🔮 마력석</span>
                       <span className="font-mono font-bold text-indigo-300">{currentResources.manaStone.toLocaleString()}</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px] col-span-2 sm:col-span-1">
+                    <div className="p-1.5 rounded-lg bg-[#0c1324] border border-white/10 flex justify-between items-center text-[11px] col-span-2 sm:col-span-1">
                       <span className="text-slate-400">💎 마정석</span>
                       <span className="font-mono font-bold text-fuchsia-300">{currentResources.manaCrystal.toLocaleString()}</span>
                     </div>
@@ -884,7 +884,7 @@ export const DailySummaryPopup: React.FC<DailySummaryPopupProps> = ({
 
                 <button
                   onClick={onClose}
-                  className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0"
+                  className="py-2 px-3 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0"
                 >
                   닫기
                 </button>

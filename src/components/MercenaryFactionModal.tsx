@@ -385,8 +385,8 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-slate-900 border border-red-500/40 w-full max-w-5xl max-h-[92vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
-                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/40 via-slate-900 to-amber-950/30 flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-red-500/40 w-full max-w-5xl max-h-[92vh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/40 via-[#0c1324] to-amber-950/30 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
                         <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 mr-3 sm:mr-4">
                             <Globe size={24} className="text-rose-400" />
@@ -396,7 +396,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             <p className="text-xs text-slate-400 mt-0.5">{joinedGroup ? `소속: ${joinedGroup.name} (${joinedGroup.city})` : `${loc.city} 지역의 주요 용병단 세력`}</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors"><X size={20} /></button>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"><X size={20} /></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col md:flex-row">
@@ -413,20 +413,20 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     const isLocked = character.level < group.minLevel;
                                     const sizeLabel = group.size === 'Large' ? '대형' : group.size === 'Medium' ? '중형' : '소형';
                                     return (
-                                        <div key={group.id} className={`bg-slate-950/90 p-4 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${isLocked || isGroupLeader ? 'opacity-60 border-slate-800' : 'border-slate-800 hover:border-rose-500/50 shadow-lg'}`}>
+                                        <div key={group.id} className={`bg-[#070b16]/90 p-4 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${isLocked || isGroupLeader ? 'opacity-60 border-white/10' : 'border-white/10 hover:border-rose-500/50 shadow-lg'}`}>
                                             <div>
                                                 <div className="flex justify-between items-start mb-3 sm:mb-4">
-                                                    <div className={`p-2.5 rounded-xl bg-slate-900 border ${isLocked || isGroupLeader ? 'border-slate-800 text-slate-600' : 'border-rose-900/50 text-rose-400'}`}>
+                                                    <div className={`p-2.5 rounded-xl bg-[#0c1324] border ${isLocked || isGroupLeader ? 'border-white/10 text-slate-600' : 'border-rose-900/50 text-rose-400'}`}>
                                                         <Shield size={20}/>
                                                     </div>
-                                                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${group.size === 'Large' ? 'bg-amber-950/40 text-amber-400 border-amber-800/60' : group.size === 'Medium' ? 'bg-sky-950/40 text-sky-400 border-sky-800/60' : 'bg-slate-900 text-slate-400 border-slate-800'}`}>
+                                                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${group.size === 'Large' ? 'bg-amber-950/40 text-amber-400 border-amber-800/60' : group.size === 'Medium' ? 'bg-sky-950/40 text-sky-400 border-sky-800/60' : 'bg-[#0c1324] text-slate-400 border-white/10'}`}>
                                                         {sizeLabel} 세력
                                                     </span>
                                                 </div>
                                                 <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">{group.name}</h3>
                                                 <p className="text-xs text-slate-400 leading-relaxed mb-4 italic min-h-[3rem]">"{group.description}"</p>
                                                 
-                                                <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 mb-4 space-y-1.5">
+                                                <div className="bg-[#0c1324]/90 p-3 rounded-xl border border-white/10 mb-4 space-y-1.5">
                                                     <div className="flex justify-between text-xs">
                                                         <span className="text-slate-400">요구 레벨</span>
                                                         <span className={isLocked ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}>레벨 {group.minLevel}</span>
@@ -439,11 +439,11 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             </div>
 
                                             {isLocked ? (
-                                                <div className="w-full py-2.5 bg-slate-900 text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-slate-800 text-xs font-bold">
+                                                <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-white/10 text-xs font-bold">
                                                     <Lock size={14}/> 입단 자격 미달
                                                 </div>
                                             ) : isGroupLeader ? (
-                                                <div className="w-full py-2.5 bg-slate-900 text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-slate-800 text-xs font-bold">
+                                                <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-white/10 text-xs font-bold">
                                                     <Crown size={14}/> 리더 가입 불가
                                                 </div>
                                             ) : (
@@ -461,7 +461,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         </div>
                     ) : (
                          <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                            <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-slate-800 p-4 sm:p-6 flex flex-col bg-slate-950/40 shrink-0">
+                            <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-white/10 p-4 sm:p-6 flex flex-col bg-[#070b16]/40 shrink-0">
                                 <div className="text-center mb-4 sm:mb-6">
                                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-950/30 border-2 border-rose-500/50 flex items-center justify-center mx-auto mb-3">
                                         <Crown size={36} className="text-rose-400"/>
@@ -480,7 +480,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                 <div className="space-y-2 mb-auto">
                                     <button 
                                         onClick={() => handleLeaveGroup(false)}
-                                        className="w-full py-2.5 bg-slate-900 hover:bg-rose-950/40 text-rose-400 border border-rose-900/30 rounded-xl font-bold text-xs transition-all active:scale-95"
+                                        className="w-full py-2.5 bg-[#0c1324] hover:bg-rose-950/40 text-rose-400 border border-rose-900/30 rounded-xl font-bold text-xs transition-all active:scale-95"
                                     >
                                         용병단 탈퇴
                                     </button>
@@ -492,7 +492,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     </button>
                                 </div>
 
-                                <div className="mt-4 sm:mt-6 p-3.5 bg-slate-900/80 rounded-xl border border-slate-800">
+                                <div className="mt-4 sm:mt-6 p-3.5 bg-[#0c1324]/80 rounded-xl border border-white/10">
                                     <h4 className="text-[10px] text-slate-400 font-bold uppercase mb-2 flex items-center"><Info size={12} className="mr-1.5 text-rose-400"/> 세력 규정</h4>
                                     <ul className="space-y-1.5 text-xs text-slate-300">
                                         <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-400 mt-0.5 shrink-0"/> <span>일반 단원 임시 협력 영입 가능</span></li>
@@ -502,7 +502,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                 </div>
                             </div>
 
-                            <div className="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar bg-slate-900/30">
+                            <div className="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324]/30">
                                 <h3 className="text-base sm:text-lg font-bold text-white mb-4 flex items-center"><Users size={20} className="mr-2 text-rose-400"/> 세력 구성원</h3>
                                 
                                 {isLoadingNpcs ? (
@@ -516,11 +516,11 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             const alreadyRecruited = character.companions.some(c => c.id === npc.id) || character.inactiveCompanions?.some(c => c.id === npc.id);
                                             const chance = (npc.affection + npc.loyalty) * 0.5;
                                             return (
-                                                <div key={npc.id} className="bg-slate-950/80 p-3.5 sm:p-4 rounded-xl border border-slate-800 flex flex-col gap-3 hover:border-rose-500/40 transition-all relative">
+                                                <div key={npc.id} className="bg-[#070b16]/80 p-3.5 sm:p-4 rounded-xl border border-white/10 flex flex-col gap-3 hover:border-rose-500/40 transition-all relative">
                                                     {alreadyRecruited && <div className="absolute top-3 right-3 bg-emerald-950/80 text-emerald-300 text-[10px] px-2 py-0.5 rounded border border-emerald-500/40 font-bold">합류 완료</div>}
                                                     
                                                     <div className="flex items-start gap-3 sm:gap-4">
-                                                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-900 border border-slate-800 shrink-0 overflow-hidden">
+                                                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0c1324] border border-white/10 shrink-0 overflow-hidden">
                                                             <img 
                                                                 src={npc.visualUrl || generateDefaultVisualUrl(npc.name, npc.nation || '아시아', npc.race, npc.gender)} 
                                                                 alt={npc.name}
@@ -548,7 +548,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                         </div>
                                                     </div>
 
-                                                    <div className="grid grid-cols-4 gap-1.5 bg-black/40 p-2 sm:p-2.5 rounded-lg border border-slate-800/80">
+                                                    <div className="grid grid-cols-4 gap-1.5 bg-black/40 p-2 sm:p-2.5 rounded-lg border border-white/10">
                                                         <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">근력</p><p className="text-xs font-bold text-rose-400 font-mono">{npc.stats.str}</p></div>
                                                         <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">지력</p><p className="text-xs font-bold text-purple-400 font-mono">{npc.stats.int}</p></div>
                                                         <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">방어</p><p className="text-xs font-bold text-emerald-400 font-mono">{npc.stats.def}</p></div>
@@ -559,7 +559,7 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                         <button 
                                                             onClick={() => handleRecruitTemp(npc)}
                                                             disabled={alreadyRecruited}
-                                                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 ${alreadyRecruited ? 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white active:scale-95'}`}
+                                                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 ${alreadyRecruited ? 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white active:scale-95'}`}
                                                         >
                                                             {alreadyRecruited ? '합류 완료' : <><Sword size={13}/> 협력 영입</>}
                                                         </button>

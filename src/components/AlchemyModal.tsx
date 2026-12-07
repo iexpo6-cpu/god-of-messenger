@@ -2476,7 +2476,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
   const selectedGroup = selectedDismantleGroupIdx !== null ? dismantleGroups[selectedDismantleGroupIdx] : null;
 
   return (
-    <div className="absolute inset-0 bg-slate-950 flex flex-col z-50 animate-in fade-in zoom-in-95">
+    <div className="absolute inset-0 bg-[#070b16] flex flex-col z-50 animate-in fade-in zoom-in-95">
         {resultOverlay.show && <ActionResultModal data={resultOverlay.data} onClose={() => setResultOverlay({ show: false, data: null })} />}
         
         {/* Header */}
@@ -2512,18 +2512,18 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                     </button>
                 )}
             </div>
-            <button onClick={onClose} className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition-colors ml-auto">
+            <button onClick={onClose} className="p-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-amber-200/15 transition-colors ml-auto">
                 <X size={18} className="sm:w-5 sm:h-5" />
             </button>
         </div>
 
         {/* Shards (Expanded View) */}
-        <div className="flex items-center space-x-2 bg-slate-900 border-b border-slate-800 p-2 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center space-x-2 bg-[#0c1324] border-b border-white/10 p-2 overflow-x-auto no-scrollbar shrink-0">
             <span className="text-indigo-400 font-bold text-[10px] flex items-center mr-1 whitespace-nowrap"><Layers size={10} className="mr-1"/>신력계 조각:</span>
             {SHINRYOKU_TYPES_LIST.map(type => {
                 const count = character.base?.elementalShards?.[type] || 0;
                 const Icon = ELEMENT_ICONS[type] || Sparkles;
-                const styleClass = count > 0 ? "bg-slate-800 text-slate-200 border-slate-600" : "bg-slate-950 text-slate-600 border-slate-800 opacity-70";
+                const styleClass = count > 0 ? "bg-[#16203a] text-slate-200 border-amber-200/25" : "bg-[#070b16] text-slate-600 border-white/10 opacity-70";
                 return (
                     <div key={type} className={`flex items-center px-1.5 py-0.5 rounded border text-[9px] ${styleClass}`} title={type}>
                         <Icon size={8} className="mr-1"/>
@@ -2534,13 +2534,13 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
         </div>
 
         {/* Resource Bar */}
-        <div className="bg-slate-900 p-2 border-b border-slate-800 flex gap-4 overflow-x-auto text-xs font-mono custom-scrollbar items-center">
+        <div className="bg-[#0c1324] p-2 border-b border-white/10 flex gap-4 overflow-x-auto text-xs font-mono custom-scrollbar items-center">
             <span className="text-green-400 flex items-center shrink-0"><Leaf size={12} className="mr-1"/> 약초: {character.base?.resources.herbs || 0}</span>
             <span className="text-purple-400 flex items-center shrink-0"><Zap size={12} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</span>
             <span className="text-indigo-400 flex items-center shrink-0"><Mountain size={12} className="mr-1"/> 마석: {character.base?.resources.manaStone || 0}</span>
             
             {/* Crystals */}
-            <div className="flex items-center space-x-3 border-l border-slate-700 pl-2 ml-2 shrink-0">
+            <div className="flex items-center space-x-3 border-l border-amber-200/15 pl-2 ml-2 shrink-0">
                 <span className="text-slate-400 flex items-center"><Gem size={10} className="mr-1 text-slate-500"/>N: {character.base?.resources.normalCrystal}</span>
                 <span className="text-blue-400 flex items-center"><Gem size={10} className="mr-1"/>M: {character.base?.resources.magicCrystal}</span>
                 <span className="text-yellow-400 flex items-center"><Gem size={10} className="mr-1"/>R: {character.base?.resources.rareCrystal}</span>
@@ -2548,26 +2548,26 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                 <span className="text-pink-400 flex items-center"><Gem size={10} className="mr-1"/>U: {character.base?.resources.uniqueCrystal}</span>
                 <span className="text-amber-500 flex items-center"><Gem size={10} className="mr-1"/>L: {character.base?.resources.legendaryCrystal}</span>
             </div>
-            <div className="flex items-center gap-2 text-indigo-400 font-bold border-l border-slate-700 pl-4 ml-auto shrink-0">
+            <div className="flex items-center gap-2 text-indigo-400 font-bold border-l border-amber-200/15 pl-4 ml-auto shrink-0">
                 <TrendingUp size={14} />
                 {alchemyRankLabel} (Lv.{alchemyLevel}) : {alchemyExp} / {alchemyMaxExp}
             </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-900/50 shrink-0 overflow-x-auto no-scrollbar">
+        <div className="flex border-b border-white/10 bg-[#0c1324]/50 shrink-0 overflow-x-auto no-scrollbar">
             <button onClick={() => setIsCraftModalOpen(true)} className="flex-1 min-w-[110px] sm:min-w-[125px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap bg-purple-900/40 text-purple-300 hover:bg-purple-900/60 border-b-2 border-purple-400"><Users size={16} className="mr-1.5 sm:mr-2 text-purple-400"/> 연금술사 의뢰</button>
-            <button onClick={() => setActiveTab('craft')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'craft' ? 'text-purple-400 border-b-2 border-purple-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}><FlaskConical size={16} className="mr-1.5 sm:mr-2"/> 포션 제작</button>
-            <button onClick={() => setActiveTab('convert')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'convert' ? 'text-indigo-400 border-b-2 border-indigo-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}><RefreshCw size={16} className="mr-1.5 sm:mr-2"/> 재료 변환</button>
-            <button onClick={() => setActiveTab('imbue')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'imbue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}><Sparkles size={16} className="mr-1.5 sm:mr-2"/> 속성 부여</button>
-            <button onClick={() => setActiveTab('monsterShinryoku')} className={`flex-1 min-w-[110px] sm:min-w-[130px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'monsterShinryoku' ? 'text-rose-400 border-b-2 border-rose-500 bg-slate-800 shadow-md ring-1 ring-rose-500/20' : 'text-rose-300/80 hover:text-rose-200 bg-rose-950/20 border-b-2 border-transparent hover:border-rose-500/40'}`}>
+            <button onClick={() => setActiveTab('craft')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'craft' ? 'text-purple-400 border-b-2 border-purple-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><FlaskConical size={16} className="mr-1.5 sm:mr-2"/> 포션 제작</button>
+            <button onClick={() => setActiveTab('convert')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'convert' ? 'text-indigo-400 border-b-2 border-indigo-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><RefreshCw size={16} className="mr-1.5 sm:mr-2"/> 재료 변환</button>
+            <button onClick={() => setActiveTab('imbue')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'imbue' ? 'text-amber-400 border-b-2 border-amber-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><Sparkles size={16} className="mr-1.5 sm:mr-2"/> 속성 부여</button>
+            <button onClick={() => setActiveTab('monsterShinryoku')} className={`flex-1 min-w-[110px] sm:min-w-[130px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'monsterShinryoku' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#16203a] shadow-md ring-1 ring-rose-500/20' : 'text-rose-300/80 hover:text-rose-200 bg-rose-950/20 border-b-2 border-transparent hover:border-rose-500/40'}`}>
                 <Flame size={16} className="mr-1.5 sm:mr-2 text-rose-400 animate-pulse"/> 몬스터 속성 변환
             </button>
-            <button onClick={() => setActiveTab('inherit')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'inherit' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}><Layers size={16} className="mr-1.5 sm:mr-2"/> 옵션 계승</button>
-            <button onClick={() => setActiveTab('produce')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'produce' ? 'text-green-400 border-b-2 border-green-500 bg-slate-800' : 'text-slate-500 hover:text-slate-300'}`}><Atom size={16} className="mr-1.5 sm:mr-2"/> 마정석 생산</button>
+            <button onClick={() => setActiveTab('inherit')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'inherit' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><Layers size={16} className="mr-1.5 sm:mr-2"/> 옵션 계승</button>
+            <button onClick={() => setActiveTab('produce')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'produce' ? 'text-green-400 border-b-2 border-green-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><Atom size={16} className="mr-1.5 sm:mr-2"/> 마정석 생산</button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-slate-900 custom-scrollbar relative">
+        <div className="flex-1 overflow-y-auto p-6 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-[#0c1324] custom-scrollbar relative">
             
             {/* CRAFT TAB */}
             {activeTab === 'craft' && (
@@ -2579,7 +2579,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         );
                         if (selfCraftMissions.length === 0) return null;
                         return (
-                            <div className="bg-slate-800/90 border border-purple-500/40 rounded-xl p-4 space-y-3 shadow-lg">
+                            <div className="bg-[#16203a]/90 border border-purple-500/40 rounded-xl p-4 space-y-3 shadow-lg">
                                 <div className="flex items-center justify-between border-b border-purple-900/50 pb-2">
                                     <span className="text-sm font-bold text-purple-300 flex items-center gap-1.5">
                                         <Clock size={16} className="text-purple-400" />
@@ -2594,7 +2594,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         const meta = (m as any).craftMetadata || {};
                                         const isReady = character.currentDate && character.currentDate >= m.expectedReturnDate;
                                         return (
-                                            <div key={m.id} className="bg-slate-900/80 p-3 rounded-lg border border-slate-700/60 flex items-center justify-between text-xs">
+                                            <div key={m.id} className="bg-[#0c1324]/80 p-3 rounded-lg border border-amber-200/15 flex items-center justify-between text-xs">
                                                 <div className="space-y-0.5">
                                                     <div className="font-bold text-slate-200 flex items-center gap-2">
                                                         <span>{meta.finalName || '연금술 시약'} x{meta.craftQuantity || 1}</span>
@@ -2617,7 +2617,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                         완성품 수령
                                                     </button>
                                                 ) : (
-                                                    <div className="px-3 py-1 bg-slate-800 text-amber-400 border border-amber-900/40 rounded-lg text-[11px] flex items-center gap-1 font-mono">
+                                                    <div className="px-3 py-1 bg-[#16203a] text-amber-400 border border-amber-900/40 rounded-lg text-[11px] flex items-center gap-1 font-mono">
                                                         <Clock size={12} />
                                                         조제 진행 중...
                                                     </div>
@@ -2632,7 +2632,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label className="text-xs text-purple-400 font-bold block mb-1">포션 종류</label>
-                            <select className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionType} onChange={(e) => setPotionType(e.target.value as any)}>
+                            <select className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionType} onChange={(e) => setPotionType(e.target.value as any)}>
                                 <option value="HP">HP 회복</option>
                                 <option value="MP">MP 회복</option>
                                 <option value="FATIGUE">피로회복제</option>
@@ -2647,7 +2647,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         {potionType !== 'MIX' && (potionType !== 'SCROLL' || scrollType !== 'TELEPORT') && potionType !== 'NET' && potionType !== 'SPECIAL_SCROLL' && (
                             <div>
                                 <label className="text-xs text-purple-400 font-bold block mb-1">등급 (Rarity)</label>
-                                <select className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionRarity} onChange={(e) => setPotionRarity(e.target.value as any)}>
+                                <select className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionRarity} onChange={(e) => setPotionRarity(e.target.value as any)}>
                                     {Object.values(ItemRarity).filter(r => {
                                         if (potionType === 'BUFF' && (buffStat === '무기숙련도' || buffStat === '스킬숙련도')) {
                                             return r === ItemRarity.UNIQUE || r === ItemRarity.EPIC || r === ItemRarity.LEGENDARY || r === ItemRarity.MYTHTIC;
@@ -2667,7 +2667,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         {potionType === 'SCROLL' && scrollType === 'TELEPORT' && (
                             <div>
                                 <label className="text-xs text-cyan-400 font-bold block mb-1">주문서 등급</label>
-                                <div className="w-full bg-slate-800 border border-cyan-500/30 rounded p-2 text-sm text-cyan-300 font-bold flex items-center justify-between">
+                                <div className="w-full bg-[#16203a] border border-cyan-500/30 rounded p-2 text-sm text-cyan-300 font-bold flex items-center justify-between">
                                     <span>마법 (Magic)</span>
                                     <span className="text-[10px] text-slate-400">고정 등급</span>
                                 </div>
@@ -2676,7 +2676,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         {potionType === 'NET' && (
                             <div>
                                 <label className="text-xs text-purple-400 font-bold block mb-1">그물 등급</label>
-                                <select className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionRarity} onChange={(e) => setPotionRarity(e.target.value as any)}>
+                                <select className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={potionRarity} onChange={(e) => setPotionRarity(e.target.value as any)}>
                                     {Object.values(ItemRarity).filter(r => r !== ItemRarity.MYTHTIC).map(r => {
                                         const locked = !canCraftRarity(r);
                                         return (
@@ -2691,7 +2691,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         {potionType === 'SPECIAL_SCROLL' && (
                             <div>
                                 <label className="text-xs text-purple-400 font-bold block mb-1">주문서 종류</label>
-                                <select className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={specialScrollType} onChange={(e) => setSpecialScrollType(e.target.value as any)}>
+                                <select className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={specialScrollType} onChange={(e) => setSpecialScrollType(e.target.value as any)}>
                                     {Object.entries(SPECIAL_SCROLL_CONFIG).map(([key, cfg]) => (
                                         <option key={key} value={key}>{cfg.name}</option>
                                     ))}
@@ -2706,7 +2706,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         <Lock size={14} className="mr-1"/> Lv.5 해금
                                     </div>
                                 ) : (
-                                    <select className="w-full bg-slate-800 border border-amber-500/30 rounded p-2 text-sm text-slate-200" value={mixType} onChange={(e) => setMixType(e.target.value as any)}>
+                                    <select className="w-full bg-[#16203a] border border-amber-500/30 rounded p-2 text-sm text-slate-200" value={mixType} onChange={(e) => setMixType(e.target.value as any)}>
                                         <option value="ELIXIR">엘릭서 [희귀 (Rare)]</option>
                                         <option value="PHINIX">피닉스의 깃털 [희귀 (Rare)]</option>
                                         <option value="POWER_ELIXIR">파워엘릭서 [유일 (Unique)]</option>
@@ -2728,8 +2728,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         </div>
                     </div>
 
-                    <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-700 space-y-4">
-                        <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+                    <div className="bg-[#0c1324]/50 p-4 rounded-xl border border-amber-200/15 space-y-4">
+                        <div className="flex justify-between items-center border-b border-amber-200/15 pb-2 mb-2">
                             <h4 className="text-sm font-bold text-slate-300">세부 설정</h4>
                             <span className="text-xs text-slate-500">예상 결과: {getPotionDefaults().defaultName} x{craftQuantity}</span>
                         </div>
@@ -2739,7 +2739,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                 <div>
                                     <label className="text-xs text-slate-400 block mb-1 font-bold">주문서 종류 선택</label>
                                     <select 
-                                        className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200"
+                                        className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200"
                                         value={scrollType}
                                         onChange={(e) => setScrollType(e.target.value as any)}
                                     >
@@ -2761,7 +2761,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                             <div className="space-y-3">
                                 <div>
                                     <label className="text-xs text-slate-400 block mb-1 font-bold">타겟 능력치</label>
-                                    <select className="w-full bg-slate-800 border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={buffStat} onChange={(e) => {
+                                    <select className="w-full bg-[#16203a] border border-purple-500/30 rounded p-2 text-sm text-slate-200" value={buffStat} onChange={(e) => {
                                         const nextStat = e.target.value;
                                         setBuffStat(nextStat);
                                         const isTime = ['경험치', '골드', '드롭률', '무기숙련도', '스킬숙련도'].includes(nextStat);
@@ -2814,7 +2814,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 className={`py-2 px-1 sm:px-3 rounded-lg border text-center transition-all flex flex-col items-center justify-center ${
                                                     potionDurationOption === item.dur
                                                         ? 'bg-purple-600/30 border-purple-400 text-purple-200 shadow-md shadow-purple-950/50 ring-1 ring-purple-400'
-                                                        : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:bg-slate-750 hover:text-slate-200'
+                                                        : 'bg-[#16203a]/80 border-amber-200/15 text-slate-400 hover:bg-slate-750 hover:text-slate-200'
                                                 }`}
                                             >
                                                 <span className="text-xs sm:text-sm font-bold">{item.label}</span>
@@ -2841,7 +2841,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 key={ailment}
                                                 onClick={() => toggleCureSelection(ailment, CURE_CONFIG[potionRarity].count)}
                                                 disabled={!isSelected && isMax}
-                                                className={`text-[10px] py-1 px-2 rounded border transition-all ${isSelected ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'} disabled:opacity-30`}
+                                                className={`text-[10px] py-1 px-2 rounded border transition-all ${isSelected ? 'bg-purple-600 border-purple-400 text-white' : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:bg-slate-700'} disabled:opacity-30`}
                                             >
                                                 {ailment}
                                             </button>
@@ -2855,7 +2855,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                             <label className="text-xs text-slate-400 block mb-1">이름 지정 (선택)</label>
                             <input 
                                 type="text" 
-                                className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-200 placeholder-slate-600 focus:border-purple-500 outline-none"
+                                className="w-full bg-[#16203a] border border-amber-200/15 rounded p-2 text-sm text-slate-200 placeholder-slate-600 focus:border-purple-500 outline-none"
                                 placeholder={getPotionDefaults().defaultName}
                                 value={customPotionName}
                                 onChange={(e) => setCustomPotionName(e.target.value)}
@@ -2863,7 +2863,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         </div>
                     </div>
 
-                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
                         <h4 className="text-sm font-bold text-slate-400 mb-2">필요 재료 (총합)</h4>
                         <div className="grid grid-cols-2 gap-2 text-xs">
                             {(() => {
@@ -2904,7 +2904,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         {(r as any).diamond > 0 && (
                                             <span className={((character.base!.resources as any).diamond || 0) >= (r as any).diamond * craftQuantity ? 'text-cyan-300' : 'text-red-400'}>다이아몬드: {(r as any).diamond * craftQuantity}</span>
                                         )}
-                                        <div className="col-span-2 mt-2 pt-2 border-t border-slate-800 text-center">
+                                        <div className="col-span-2 mt-2 pt-2 border-t border-white/10 text-center">
                                             성공 확률: <span className="text-amber-400 font-bold">{chance.toFixed(1)}%</span> (WIS 보너스 포함)
                                         </div>
                                     </>
@@ -2916,7 +2916,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                     <button 
                         onClick={handleCraft} 
                         disabled={potionType === 'MIX' && facilityLevel < 5}
-                        className="w-full py-4 bg-purple-700 hover:bg-purple-600 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold rounded-lg shadow-lg transition-colors flex items-center justify-center"
+                        className="w-full py-4 bg-purple-700 hover:bg-purple-600 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-lg shadow-lg transition-colors flex items-center justify-center"
                     >
                         {potionType === 'MIX' && facilityLevel < 5 ? <><Lock size={16} className="mr-2"/> 레벨 부족 (Lv.5 필요)</> : "제작 시작"}
                     </button>
@@ -2927,18 +2927,18 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             {activeTab === 'convert' && (
                 <div className="flex flex-col h-full">
                     <div className="flex gap-4 mb-4 shrink-0 justify-center">
-                        <button onClick={() => setConvertMode('stone_to_crystal')} className={`px-4 py-2 rounded text-xs border ${convertMode === 'stone_to_crystal' ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>마석 정제</button>
-                        <button onClick={() => setConvertMode('dismantle')} className={`px-4 py-2 rounded text-xs border ${convertMode === 'dismantle' ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-500'}`}>아이템 분해</button>
+                        <button onClick={() => setConvertMode('stone_to_crystal')} className={`px-4 py-2 rounded text-xs border ${convertMode === 'stone_to_crystal' ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}>마석 정제</button>
+                        <button onClick={() => setConvertMode('dismantle')} className={`px-4 py-2 rounded text-xs border ${convertMode === 'dismantle' ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}>아이템 분해</button>
                     </div>
 
                     {convertMode === 'stone_to_crystal' && (
-                        <div className="flex flex-col items-center justify-center h-64 bg-slate-950 rounded-xl border border-slate-800">
+                        <div className="flex flex-col items-center justify-center h-64 bg-[#070b16] rounded-xl border border-white/10">
                             <Mountain size={48} className="text-slate-600 mb-4"/>
                             <ArrowRight size={24} className="text-slate-500 mb-4 rotate-90 md:rotate-0"/>
                             <Zap size={48} className="text-purple-500 mb-4"/>
                             <p className="text-sm text-slate-400 mb-2">마석 10개 → 마정석 1개</p>
                             
-                            <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 mb-4 w-full max-w-xs">
+                            <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 mb-4 w-full max-w-xs">
                                 <div className="flex justify-between items-center mb-2">
                                     <span className="text-xs text-slate-500">변환 수량</span>
                                     <span className="text-xs font-mono text-purple-400">{convertQuantity}개 (소모: {convertQuantity * 10} 마석)</span>
@@ -2949,7 +2949,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                     max={Math.max(1, Math.floor((character.base?.resources.manaStone || 0) / 10))} 
                                     value={convertQuantity} 
                                     onChange={(e) => setConvertQuantity(parseInt(e.target.value))}
-                                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                                    className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-indigo-500"
                                     disabled={(character.base?.resources.manaStone || 0) < 10}
                                 />
                                 <div className="text-center mt-2">
@@ -2963,7 +2963,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             const max = Math.floor((character.base?.resources.manaStone || 0) / 10);
                                             if (!isNaN(val)) setConvertQuantity(Math.min(Math.max(1, val), max));
                                         }}
-                                        className="w-20 bg-slate-800 border border-slate-600 rounded p-1 text-center text-white text-sm"
+                                        className="w-20 bg-[#16203a] border border-amber-200/25 rounded p-1 text-center text-white text-sm"
                                     />
                                 </div>
                             </div>
@@ -2971,7 +2971,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                             <button 
                                 onClick={handleStoneToCrystal} 
                                 disabled={(character.base?.resources.manaStone || 0) < 10}
-                                className="px-8 py-3 bg-indigo-700 hover:bg-indigo-600 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded font-bold shadow-lg"
+                                className="px-8 py-3 bg-indigo-700 hover:bg-indigo-600 disabled:bg-[#16203a] disabled:text-slate-500 text-white rounded font-bold shadow-lg"
                             >
                                 변환하기
                             </button>
@@ -2980,12 +2980,12 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
 
                     {convertMode === 'dismantle' && (
                         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                            <div className="w-full md:w-1/2 flex flex-col overflow-hidden bg-slate-950/50 border border-slate-800 rounded p-2">
+                            <div className="w-full md:w-1/2 flex flex-col overflow-hidden bg-[#070b16]/50 border border-white/10 rounded p-2">
                                 {/* 탭 및 정렬 상단 컨트롤 바 */}
-                                <div className="flex flex-col gap-2 pb-2 mb-2 border-b border-slate-800 shrink-0">
+                                <div className="flex flex-col gap-2 pb-2 mb-2 border-b border-white/10 shrink-0">
                                     <div className="flex items-center justify-between gap-1.5 flex-wrap">
                                         {/* 품목 탭 (장비, 소비, 기타) */}
-                                        <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800 shrink-0">
+                                        <div className="flex items-center gap-1 bg-[#0c1324]/90 p-1 rounded-lg border border-white/10 shrink-0">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -3053,7 +3053,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                     setDismantleSort(e.target.value as any);
                                                     setSelectedDismantleGroupIdx(null);
                                                 }}
-                                                className="bg-slate-900 border border-slate-700 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-1 outline-none focus:border-purple-500 cursor-pointer"
+                                                className="bg-[#0c1324] border border-amber-200/15 text-slate-300 text-[11px] font-medium rounded-lg px-2 py-1 outline-none focus:border-purple-500 cursor-pointer"
                                             >
                                                 <option value="rarity_desc">등급 높은 순</option>
                                                 <option value="rarity_asc">등급 낮은 순</option>
@@ -3072,16 +3072,16 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             setSelectedDismantleGroupIdx(idx);
                                             setDismantleQuantity(1);
                                         }} 
-                                        className={`p-2 border rounded-xl cursor-pointer flex justify-between items-center gap-2.5 transition-all ${selectedDismantleGroupIdx === idx ? 'bg-indigo-900/40 border-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.2)]' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                        className={`p-2 border rounded-xl cursor-pointer flex justify-between items-center gap-2.5 transition-all ${selectedDismantleGroupIdx === idx ? 'bg-indigo-900/40 border-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.2)]' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                     >
-                                        <div className="w-9 h-9 rounded-lg bg-black/50 border border-slate-800 shrink-0 overflow-hidden flex items-center justify-center p-1">
+                                        <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center p-1">
                                             <img src={getItemImage(group.item)} alt={group.item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <span className="text-xs font-bold text-slate-200 block truncate">{group.item.name}</span>
                                             <span className="text-[10px] text-slate-400">{group.item.rarity} | {group.item.type}</span>
                                         </div>
-                                        <div className="ml-2 text-xs bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800 text-amber-400 font-bold shrink-0">
+                                        <div className="ml-2 text-xs bg-[#070b16] px-2 py-0.5 rounded-md border border-white/10 text-amber-400 font-bold shrink-0">
                                             x{group.count}
                                         </div>
                                     </div>
@@ -3098,7 +3098,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         <h4 className="text-white font-bold mb-0.5 text-base">{selectedGroup.item.name}</h4>
                                         <p className="text-[10px] text-slate-400 uppercase font-bold mb-4">{selectedGroup.item.rarity} • {selectedGroup.item.type}</p>
                                         
-                                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
+                                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-6">
                                             <div className="flex justify-between items-center mb-2">
                                                 <span className="text-xs text-slate-500 font-bold">수량 선택</span>
                                                 <span className="text-sm font-mono text-indigo-400 font-bold">{dismantleQuantity} / {selectedGroup.count}</span>
@@ -3109,10 +3109,10 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 max={selectedGroup.count} 
                                                 value={dismantleQuantity} 
                                                 onChange={(e) => setDismantleQuantity(parseInt(e.target.value))}
-                                                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500 mb-4"
+                                                className="w-full h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-indigo-500 mb-4"
                                             />
                                             
-                                            <div className="pt-3 border-t border-slate-800 space-y-1">
+                                            <div className="pt-3 border-t border-white/10 space-y-1">
                                                 <p className="text-[10px] text-slate-500 uppercase text-left font-bold">예상 획득</p>
                                                 <div className="flex justify-between text-sm">
                                                     <span className="text-amber-400 font-bold flex items-center gap-1"><Mountain size={14}/> 마석</span>
@@ -3126,7 +3126,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         </div>
                                         
                                         <div className="flex gap-2">
-                                            <button onClick={() => setSelectedDismantleGroupIdx(null)} className="flex-1 py-3 bg-slate-800 text-slate-300 rounded-xl font-bold">취소</button>
+                                            <button onClick={() => setSelectedDismantleGroupIdx(null)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl font-bold">취소</button>
                                             <button onClick={handleDismantle} className="flex-[2] py-3 bg-red-800 hover:bg-red-700 text-white rounded-xl font-bold shadow-lg transform active:scale-95">분해하기</button>
                                         </div>
                                     </div>
@@ -3146,14 +3146,14 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             {activeTab === 'imbue' && (
                 <div className="flex flex-col h-full">
                     <div className="flex gap-4 mb-4 shrink-0 justify-center">
-                        <button onClick={() => { setImbueMode('add'); setSelectedEquipIdx(null); }} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${imbueMode === 'add' ? 'bg-amber-900/60 border-amber-500 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}`}>속성 부여</button>
-                        <button onClick={() => { setImbueMode('remove'); setSelectedEquipIdx(null); }} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${imbueMode === 'remove' ? 'bg-red-900/60 border-red-500 text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.2)]' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}`}>속성 제거</button>
+                        <button onClick={() => { setImbueMode('add'); setSelectedEquipIdx(null); }} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${imbueMode === 'add' ? 'bg-amber-900/60 border-amber-500 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]' : 'bg-[#0c1324] border-amber-200/15 text-slate-500 hover:text-slate-300'}`}>속성 부여</button>
+                        <button onClick={() => { setImbueMode('remove'); setSelectedEquipIdx(null); }} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${imbueMode === 'remove' ? 'bg-red-900/60 border-red-500 text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.2)]' : 'bg-[#0c1324] border-amber-200/15 text-slate-500 hover:text-slate-300'}`}>속성 제거</button>
                     </div>
 
                     <div className="flex-1 flex flex-col md:flex-row overflow-hidden gap-4">
-                        <div className="w-full md:w-1/3 flex flex-col bg-slate-950/50 border border-slate-800 rounded-xl p-2.5 overflow-hidden">
+                        <div className="w-full md:w-1/3 flex flex-col bg-[#070b16]/50 border border-white/10 rounded-xl p-2.5 overflow-hidden">
                             {/* 상단 검색 및 정렬 컨트롤 */}
-                            <div className="space-y-2 mb-2 pb-2 border-b border-slate-800/80 shrink-0">
+                            <div className="space-y-2 mb-2 pb-2 border-b border-white/10 shrink-0">
                                 {/* 검색창 */}
                                 <div className="relative">
                                     <Search size={14} className="text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -3162,7 +3162,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         value={imbueSearch}
                                         onChange={(e) => setImbueSearch(e.target.value)}
                                         placeholder="장비명 또는 속성 검색..."
-                                        className="w-full bg-slate-900/80 border border-slate-800 text-slate-200 text-xs rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-amber-500/60 placeholder:text-slate-600"
+                                        className="w-full bg-[#0c1324]/80 border border-white/10 text-slate-200 text-xs rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-amber-500/60 placeholder:text-slate-600"
                                     />
                                     {imbueSearch && (
                                         <button 
@@ -3183,7 +3183,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                     <select
                                         value={imbueSort}
                                         onChange={(e) => setImbueSort(e.target.value as any)}
-                                        className="flex-1 bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-amber-500"
+                                        className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-lg px-2 py-1 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-amber-500"
                                     >
                                         <option value="rarity_desc">등급 높은 순</option>
                                         <option value="rarity_asc">등급 낮은 순</option>
@@ -3208,7 +3208,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             className={`py-1 text-[10.5px] font-bold rounded-md transition-all text-center ${
                                                 imbueTypeFilter === f.id
                                                     ? 'bg-amber-950/80 text-amber-300 border border-amber-600/60 shadow-sm'
-                                                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                                                    : 'bg-[#0c1324]/60 text-slate-400 hover:text-slate-200 border border-white/10'
                                             }`}
                                         >
                                             {f.label}
@@ -3232,10 +3232,10 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         <div 
                                             key={originalIdx} 
                                             onClick={() => setSelectedEquipIdx(originalIdx)} 
-                                            className={`group relative p-2 border rounded-xl cursor-pointer transition-all flex items-center gap-2.5 ${selectedEquipIdx === originalIdx ? 'bg-amber-900/30 border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}
+                                            className={`group relative p-2 border rounded-xl cursor-pointer transition-all flex items-center gap-2.5 ${selectedEquipIdx === originalIdx ? 'bg-amber-900/30 border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <ItemTooltip item={item} character={character} />
-                                            <div className="w-10 h-10 rounded-lg bg-black/50 border border-slate-800 shrink-0 overflow-hidden flex items-center justify-center p-1 relative">
+                                            <div className="w-10 h-10 rounded-lg bg-black/50 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center p-1 relative">
                                                 <img src={getItemImage(item)} alt={item.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                                 {item.enhancement ? (
                                                     <span className="absolute bottom-0.5 right-0.5 text-[9px] font-black text-amber-300 bg-black/80 px-1 rounded">
@@ -3261,12 +3261,12 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                             </div>
                         </div>
 
-                        <div className="flex-1 p-4 bg-slate-900 rounded-xl border border-slate-800 overflow-y-auto custom-scrollbar">
+                        <div className="flex-1 p-4 bg-[#0c1324] rounded-xl border border-white/10 overflow-y-auto custom-scrollbar">
                             {selectedEquipIdx !== null && character.inventory[selectedEquipIdx] ? (
                                 <div className="space-y-5">
-                                    <div className="group relative flex items-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                    <div className="group relative flex items-center gap-3 bg-[#070b16] p-3 rounded-xl border border-white/10">
                                         <ItemTooltip item={character.inventory[selectedEquipIdx]} character={character} />
-                                        <div className="w-12 h-12 rounded-xl bg-black/60 border border-slate-700 shrink-0 overflow-hidden flex items-center justify-center p-1">
+                                        <div className="w-12 h-12 rounded-xl bg-black/60 border border-amber-200/15 shrink-0 overflow-hidden flex items-center justify-center p-1">
                                             <img src={getItemImage(character.inventory[selectedEquipIdx])} alt={character.inventory[selectedEquipIdx].name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                         </div>
                                         <div>
@@ -3290,7 +3290,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 {SHINRYOKU_TYPES_LIST.map(type => {
                                                     const Icon = ELEMENT_ICONS[type] || Sparkles;
                                                     return (
-                                                        <button key={type} onClick={() => setTargetElement(type)} className={`p-2.5 rounded-xl border flex flex-col items-center justify-center text-[10px] font-bold transition-all ${targetElement === type ? 'bg-amber-900/50 border-amber-500 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.25)]' : 'bg-slate-950 border-slate-800 text-slate-500 hover:border-slate-700 hover:text-slate-300'}`}>
+                                                        <button key={type} onClick={() => setTargetElement(type)} className={`p-2.5 rounded-xl border flex flex-col items-center justify-center text-[10px] font-bold transition-all ${targetElement === type ? 'bg-amber-900/50 border-amber-500 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.25)]' : 'bg-[#070b16] border-white/10 text-slate-500 hover:border-amber-200/15 hover:text-slate-300'}`}>
                                                             <Icon size={18} className="mb-1 text-amber-400"/>
                                                             {type.replace('계','')}
                                                         </button>
@@ -3300,8 +3300,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         </div>
                                     )}
 
-                                    <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs space-y-2">
-                                        <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                                    <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 text-xs space-y-2">
+                                        <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                                             <span className="font-bold text-slate-300">필요 재료 및 확률</span>
                                             {character.inventory[selectedEquipIdx]?.rarity === ItemRarity.MYTHTIC && (
                                                 <span className="text-[10px] px-2 py-0.5 rounded font-black bg-rose-950/80 text-rose-300 border border-rose-600/50 animate-pulse">
@@ -3364,7 +3364,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                             </div>
                                                         );
                                                     })()}
-                                                    <div className="flex justify-between text-amber-400 pt-1.5 border-t border-slate-800 font-bold">
+                                                    <div className="flex justify-between text-amber-400 pt-1.5 border-t border-white/10 font-bold">
                                                         <span>성공 확률:</span>
                                                         <span>{chance.toFixed(1)}%</span>
                                                     </div>
@@ -3438,7 +3438,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                 return (
                     <div className="max-w-5xl mx-auto space-y-4 animate-in fade-in zoom-in-95">
                         {/* Header Banner */}
-                        <div className="bg-gradient-to-r from-rose-950/80 via-slate-900 to-amber-950/80 border border-rose-500/30 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                        <div className="bg-gradient-to-r from-rose-950/80 via-[#0c1324] to-amber-950/80 border border-rose-500/30 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-xl bg-rose-950/80 border border-rose-500/50 flex items-center justify-center shrink-0 shadow-inner">
                                     <Flame className="text-rose-400 animate-pulse" size={24} />
@@ -3455,7 +3455,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-xs shrink-0 self-stretch sm:self-auto justify-between sm:justify-start">
+                            <div className="flex items-center gap-2 bg-[#070b16]/80 p-2.5 rounded-lg border border-white/10 text-xs shrink-0 self-stretch sm:self-auto justify-between sm:justify-start">
                                 <span className="text-slate-400">기지 자원 신력계통조각:</span>
                                 <span className="font-mono font-bold text-amber-300 text-sm">
                                     {getShinryokuShardsCount(character)}개
@@ -3466,7 +3466,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         {/* Content Layout */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                             {/* Left Column: Custom Monster Selector */}
-                            <div className="lg:col-span-5 bg-slate-900/90 rounded-xl border border-slate-800 p-3 sm:p-4 flex flex-col h-[520px]">
+                            <div className="lg:col-span-5 bg-[#0c1324]/90 rounded-xl border border-white/10 p-3 sm:p-4 flex flex-col h-[520px]">
                                 {/* Filters & Search */}
                                 <div className="space-y-2 mb-3">
                                     <div className="relative">
@@ -3476,7 +3476,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             value={monsterTransformSearch}
                                             onChange={(e) => setMonsterTransformSearch(e.target.value)}
                                             placeholder="커스텀 몬스터 검색..."
-                                            className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+                                            className="w-full pl-8 pr-3 py-1.5 bg-[#070b16] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                                         />
                                     </div>
 
@@ -3493,7 +3493,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 className={`px-2.5 py-1 rounded text-[11px] font-bold border transition-colors whitespace-nowrap ${
                                                     monsterTransformFilter === f.id
                                                         ? 'bg-rose-950/80 border-rose-500 text-rose-200'
-                                                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                                                        : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                 }`}
                                             >
                                                 {f.label}
@@ -3521,11 +3521,11 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                     className={`w-full p-2.5 rounded-lg border text-left transition-all flex items-center justify-between gap-2.5 ${
                                                         isSelected
                                                             ? 'bg-rose-950/40 border-rose-500 shadow-md ring-1 ring-rose-500/50'
-                                                            : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                                                            : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     <div className="flex items-center gap-2.5 min-w-0">
-                                                        <div className="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
+                                                        <div className="w-10 h-10 rounded-lg bg-[#0c1324] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                                                             <img
                                                                 src={getCompanionDisplayVisualUrl(m)}
                                                                 alt={m.name}
@@ -3562,12 +3562,12 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                             </div>
 
                             {/* Right Column: Transformation Control Panel */}
-                            <div className="lg:col-span-7 bg-slate-900/90 rounded-xl border border-slate-800 p-4 sm:p-5 flex flex-col justify-between h-[520px] overflow-y-auto custom-scrollbar space-y-4">
+                            <div className="lg:col-span-7 bg-[#0c1324]/90 rounded-xl border border-white/10 p-4 sm:p-5 flex flex-col justify-between h-[520px] overflow-y-auto custom-scrollbar space-y-4">
                                 {activeSelectedMon ? (
                                     <div className="space-y-4">
                                         {/* Selected Monster Profile Card */}
-                                        <div className="flex items-center gap-3.5 p-3.5 bg-slate-950 rounded-xl border border-slate-800">
-                                            <div className="w-16 h-16 rounded-xl bg-slate-900 border border-rose-500/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                                        <div className="flex items-center gap-3.5 p-3.5 bg-[#070b16] rounded-xl border border-white/10">
+                                            <div className="w-16 h-16 rounded-xl bg-[#0c1324] border border-rose-500/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
                                                 <img
                                                     src={getCompanionDisplayVisualUrl(activeSelectedMon)}
                                                     alt={activeSelectedMon.name}
@@ -3589,7 +3589,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 </div>
                                                 <div className="mt-1.5 flex items-center gap-2">
                                                     <span className="text-[11px] text-slate-400">현재 신력 계통:</span>
-                                                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold border ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.bg || 'bg-slate-800'} ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.border || 'border-slate-700'} ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.text || 'text-slate-300'}`}>
+                                                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold border ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.bg || 'bg-[#16203a]'} ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.border || 'border-amber-200/15'} ${SHINRYOKU_UI_CONFIG[activeSelectedMon.shinryokuType || '무속성']?.text || 'text-slate-300'}`}>
                                                         {activeSelectedMon.shinryokuType || '무속성'}
                                                     </span>
                                                 </div>
@@ -3605,7 +3605,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 </span>
                                             </div>
 
-                                            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 p-2 bg-slate-950 rounded-xl border border-slate-800">
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 p-2 bg-[#070b16] rounded-xl border border-white/10">
                                                 {SHINRYOKU_TYPES_LIST.map((type) => {
                                                     const isCurrent = (activeSelectedMon.shinryokuType || '무속성') === type;
                                                     const isSelectedType = monsterTransformTargetShinryoku === type;
@@ -3620,10 +3620,10 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                             disabled={isCurrent}
                                                             className={`p-2 rounded-lg text-xs font-bold border transition-all flex flex-col items-center justify-center gap-1 text-center ${
                                                                 isCurrent
-                                                                    ? 'bg-slate-900 border-slate-800 text-slate-600 opacity-40 cursor-not-allowed'
+                                                                    ? 'bg-[#0c1324] border-white/10 text-slate-600 opacity-40 cursor-not-allowed'
                                                                     : isSelectedType
                                                                         ? `${typeCfg.bg} ${typeCfg.border} ${typeCfg.text} ring-2 ring-rose-400/80 shadow-md scale-105`
-                                                                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-rose-500/40 hover:bg-slate-800'
+                                                                        : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-rose-500/40 hover:bg-[#16203a]'
                                                             }`}
                                                         >
                                                             <ElementIcon size={16} />
@@ -3635,7 +3635,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         </div>
 
                                         {/* Resource Calculation */}
-                                        <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                                        <div className="p-3 bg-[#070b16] rounded-xl border border-white/10 space-y-1">
                                             <div className="flex items-center justify-between text-xs">
                                                 <span className="text-slate-400 flex items-center gap-1">
                                                     <Box size={14} className="text-rose-400" />
@@ -3652,7 +3652,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             type="button"
                                             onClick={handleExecuteMonsterShinryokuTransform}
                                             disabled={isSameType || !hasEnoughShards}
-                                            className="w-full py-3 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-98"
+                                            className="w-full py-3 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 disabled:from-[#16203a] disabled:to-[#16203a] disabled:text-slate-600 text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-98"
                                         >
                                             <Flame size={18} className="animate-pulse" />
                                             <span>
@@ -3685,7 +3685,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                     </div>
                     
                     <div className="flex flex-col md:grid md:grid-cols-2 gap-4">
-                        <div className="flex flex-col bg-slate-900 rounded-xl border border-slate-800 p-3 h-[300px] md:h-[400px] overflow-hidden shadow-inner">
+                        <div className="flex flex-col bg-[#0c1324] rounded-xl border border-white/10 p-3 h-[300px] md:h-[400px] overflow-hidden shadow-inner">
                             <p className="text-xs font-bold text-slate-500 uppercase mb-2">1. 베이스 장비 (옵션을 받을 장비)</p>
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                 {character.inventory.map((item, idx) => {
@@ -3695,9 +3695,9 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         <button 
                                             key={item.id || idx} 
                                             onClick={() => { setTransmuteBaseIdx(idx); setTransmuteMaterialIdx(null); }} 
-                                            className={`w-full p-2 rounded border text-left flex items-center gap-3 transition-all ${transmuteBaseIdx === idx ? 'bg-emerald-900/40 border-emerald-500' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
+                                            className={`w-full p-2 rounded border text-left flex items-center gap-3 transition-all ${transmuteBaseIdx === idx ? 'bg-emerald-900/40 border-emerald-500' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'}`}
                                         >
-                                            <div className="w-10 h-10 rounded bg-black/40 border border-slate-800 shrink-0 overflow-hidden flex items-center justify-center">
+                                            <div className="w-10 h-10 rounded bg-black/40 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
                                                 <img 
                                                     src={getItemImage(item)} 
                                                     alt={item.name} 
@@ -3708,7 +3708,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             <div className="flex flex-col min-w-0">
                                                 <span className="text-xs font-bold text-slate-200 truncate">{item.name}</span>
                                                 <div className="flex flex-wrap gap-1 mt-0.5">
-                                                    <span className="text-[8px] px-1 bg-slate-800 text-slate-400 rounded uppercase">{item.rarity}</span>
+                                                    <span className="text-[8px] px-1 bg-[#16203a] text-slate-400 rounded uppercase">{item.rarity}</span>
                                                     <span className="text-[8px] px-1 bg-emerald-900/30 text-emerald-400 rounded">Lv.{item.optionLevel || 1}</span>
                                                 </div>
                                                 {item.secondaryOptions && item.secondaryOptions.length > 0 && (
@@ -3724,7 +3724,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                 })}
                             </div>
                         </div>
-                        <div className="flex flex-col bg-slate-900 rounded-xl border border-slate-800 p-3 h-[300px] md:h-[400px] overflow-hidden shadow-inner">
+                        <div className="flex flex-col bg-[#0c1324] rounded-xl border border-white/10 p-3 h-[300px] md:h-[400px] overflow-hidden shadow-inner">
                             <p className="text-xs font-bold text-slate-500 uppercase mb-2">2. 재료 장비 (옵션을 줄 장비)</p>
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                 {character.inventory.map((item, idx) => {
@@ -3744,9 +3744,9 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                         <button 
                                             key={item.id || idx} 
                                             onClick={() => setTransmuteMaterialIdx(idx)} 
-                                            className={`w-full p-2 rounded border text-left flex items-center gap-3 transition-all ${transmuteMaterialIdx === idx ? 'bg-red-900/40 border-red-500' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
+                                            className={`w-full p-2 rounded border text-left flex items-center gap-3 transition-all ${transmuteMaterialIdx === idx ? 'bg-red-900/40 border-red-500' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'}`}
                                         >
-                                            <div className="w-10 h-10 rounded bg-black/40 border border-slate-800 shrink-0 overflow-hidden flex items-center justify-center">
+                                            <div className="w-10 h-10 rounded bg-black/40 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
                                                 <img 
                                                     src={getItemImage(item)} 
                                                     alt={item.name} 
@@ -3757,7 +3757,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                             <div className="flex flex-col min-w-0">
                                                 <span className="text-xs font-bold text-slate-200 truncate">{item.name}</span>
                                                 <div className="flex flex-wrap gap-1 mt-0.5">
-                                                    <span className="text-[8px] px-1 bg-slate-800 text-slate-400 rounded uppercase">{item.rarity}</span>
+                                                    <span className="text-[8px] px-1 bg-[#16203a] text-slate-400 rounded uppercase">{item.rarity}</span>
                                                     <span className="text-[8px] px-1 bg-red-900/30 text-red-400 rounded">Lv.{item.optionLevel || 1}</span>
                                                 </div>
                                                 {item.secondaryOptions && item.secondaryOptions.length > 0 && (
@@ -3781,14 +3781,14 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         const material = character.inventory[transmuteMaterialIdx];
                         if (!base || !material) return null;
                         return (
-                            <div className="p-4 bg-slate-950 rounded-lg border border-slate-800 space-y-4 animate-in fade-in slide-in-from-top-2">
+                            <div className="p-4 bg-[#070b16] rounded-lg border border-white/10 space-y-4 animate-in fade-in slide-in-from-top-2">
                                 <p className="text-[10px] font-bold text-slate-500 uppercase flex items-center">
                                     <ArrowRight size={10} className="mr-1 text-emerald-500"/> 계승 결과 미리보기
                                 </p>
                                 <div className="grid grid-cols-1 md:grid-cols-[1fr_40px_1fr] items-center gap-4">
-                                    <div className="flex flex-col space-y-2 bg-slate-900/50 p-3 rounded-lg border border-slate-800">
+                                    <div className="flex flex-col space-y-2 bg-[#0c1324]/50 p-3 rounded-lg border border-white/10">
                                         <div className="flex items-center gap-2 mb-1">
-                                            <div className="w-8 h-8 rounded bg-black/40 border border-slate-800 overflow-hidden flex items-center justify-center">
+                                            <div className="w-8 h-8 rounded bg-black/40 border border-white/10 overflow-hidden flex items-center justify-center">
                                                 <img src={getItemImage(base)} alt={base.name} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                                             </div>
                                             <div className="flex flex-col">
@@ -3800,7 +3800,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                                 </span>
                                             </div>
                                         </div>
-                                        <span className="text-[9px] text-slate-500 font-bold uppercase border-b border-slate-800 pb-1">현재 옵션 및 속성</span>
+                                        <span className="text-[9px] text-slate-500 font-bold uppercase border-b border-white/10 pb-1">현재 옵션 및 속성</span>
                                         <div className="space-y-1">
                                             <div className="text-[9px] text-slate-400 flex justify-between">
                                                 <span>강화 수치:</span>
@@ -3931,7 +3931,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                 }
                             });
                         }}
-                        className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-white disabled:opacity-50 disabled:bg-slate-800 shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                        className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-white disabled:opacity-50 disabled:bg-[#16203a] shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
                     >
                         <Sparkles size={18}/> 계승하기
                     </button>
@@ -3939,7 +3939,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             )}
             {/* PRODUCE TAB */}
             {activeTab === 'produce' && (
-                <div className="flex-1 flex flex-col items-center justify-center p-6 bg-slate-950 rounded-xl border border-slate-800 text-center animate-in fade-in zoom-in-95">
+                <div className="flex-1 flex flex-col items-center justify-center p-6 bg-[#070b16] rounded-xl border border-white/10 text-center animate-in fade-in zoom-in-95">
                     <RefreshCw size={64} className="text-purple-500 mb-4 animate-spin-slow" />
                     <h4 className="text-xl font-bold text-white mb-2">마정석 정제 (Daily)</h4>
                     <p className="text-sm text-slate-400 mb-6 max-w-md">
@@ -3954,17 +3954,17 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         return (
                             <div className="w-full max-w-md space-y-4">
                                 <div className="grid grid-cols-2 gap-4">
-                                    <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                    <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10">
                                         <span className="text-[10px] text-slate-500 uppercase block mb-1">가동 가능 실험실</span>
                                         <span className="text-2xl font-bold text-purple-400">{labCount}개소</span>
                                     </div>
-                                    <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                    <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10">
                                         <span className="text-[10px] text-slate-500 uppercase block mb-1">예상 총 생산량</span>
                                         <span className="text-2xl font-bold text-amber-400">+{totalYield}</span>
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 text-left">
+                                <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 text-left">
                                     <h5 className="text-xs font-bold text-slate-300 mb-3 flex items-center">
                                         <Box size={14} className="mr-1"/> 총 필요 자원
                                     </h5>
@@ -3985,7 +3985,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                                 <button 
                                     onClick={handleDailyProduce}
                                     disabled={isDone || labCount === 0}
-                                    className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${isDone ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-600 text-white shadow-purple-900/20'}`}
+                                    className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${isDone ? 'bg-[#16203a] text-slate-500 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-600 text-white shadow-purple-900/20'}`}
                                 >
                                     {isDone ? '오늘의 생산 완료' : '전체 실험실 가동 시작'}
                                 </button>

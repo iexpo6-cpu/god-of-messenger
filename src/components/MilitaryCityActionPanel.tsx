@@ -321,8 +321,8 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
     const res = character.base?.resources || { stone: 0, iron: 0, wood: 0, manaCrystal: 0 };
 
     return (
-        <div className="w-full bg-slate-900/95 border border-emerald-600/60 rounded-2xl p-4 shadow-2xl mb-4 font-sans text-slate-100 backdrop-blur-md">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+        <div className="w-full bg-[#0c1324]/95 border border-emerald-600/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] mb-4 font-sans text-slate-100 backdrop-blur-md">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                 <div className="flex items-center gap-2">
                     <div className="p-2 rounded-lg bg-emerald-950 border border-emerald-500 text-emerald-400">
                         <Shield size={18} />
@@ -340,7 +340,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                     </div>
                 </div>
                 {onClose && (
-                    <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+                    <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a]">
                         <X size={16} />
                     </button>
                 )}
@@ -416,7 +416,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                                     className={`px-4 py-2 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center gap-1.5 active:scale-95 ${
                                         isAtTargetLocation
                                             ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 shadow-amber-950/50'
-                                            : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                     }`}
                                 >
                                     <Eye size={14} />
@@ -454,26 +454,26 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                             <p className="text-xs text-slate-300">{wallRepairQuest.details}</p>
 
                             {/* 필요한 4가지 군수 자원 수량 비교 표시 */}
-                            <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2 my-1">
-                                <div className="text-[11px] flex items-center justify-between bg-slate-900/80 px-2 py-1 rounded-lg">
+                            <div className="p-2.5 rounded-xl bg-[#070b16]/80 border border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 my-1">
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
                                     <span className="text-slate-400">석재</span>
                                     <span className={hasStone ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.stone || 0} / {reqs.stone || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-slate-900/80 px-2 py-1 rounded-lg">
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
                                     <span className="text-slate-400">철광석</span>
                                     <span className={hasIron ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.iron || 0} / {reqs.iron || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-slate-900/80 px-2 py-1 rounded-lg">
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
                                     <span className="text-slate-400">목재</span>
                                     <span className={hasWood ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.wood || 0} / {reqs.wood || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-slate-900/80 px-2 py-1 rounded-lg">
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
                                     <span className="text-slate-400">마정석</span>
                                     <span className={hasMana ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.manaCrystal || 0} / {reqs.manaCrystal || 0}개
@@ -491,7 +491,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                                     className={`px-4 py-2 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center gap-1.5 active:scale-95 ${
                                         canAfford
                                             ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-950/50'
-                                            : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                     }`}
                                 >
                                     <PackageCheck size={14} />
@@ -537,7 +537,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
 
             {/* 처리 결과 메시지 팝업 */}
             {actionMessage && (
-                <div className="mt-3 p-2.5 rounded-xl bg-slate-950 border border-emerald-500/80 text-xs text-emerald-300 flex items-center justify-between animate-in fade-in">
+                <div className="mt-3 p-2.5 rounded-xl bg-[#070b16] border border-emerald-500/80 text-xs text-emerald-300 flex items-center justify-between animate-in fade-in">
                     <div className="flex items-center gap-2">
                         <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
                         <span>{actionMessage}</span>

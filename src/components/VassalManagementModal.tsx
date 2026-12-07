@@ -107,7 +107,7 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className={`bg-slate-900 border-2 w-full max-w-md rounded-3xl shadow-2xl flex flex-col overflow-hidden ${isOwner ? 'border-amber-500' : 'border-red-600'}`}>
+            <div className={`bg-[#0c1324] border-2 w-full max-w-md rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden ${isOwner ? 'border-amber-500' : 'border-red-600'}`}>
                 <div className={`p-6 border-b flex justify-between items-center ${isOwner ? 'bg-amber-950/20 border-amber-900/50' : 'bg-red-950/20 border-red-900/50'}`}>
                     <div className="flex items-center gap-3">
                         {isOwner ? <Crown className="text-amber-400"/> : <Skull className="text-red-500"/>}
@@ -125,27 +125,27 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
                         </p>
                     </div>
 
-                    <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
-                        <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                    <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
+                        <div className="flex justify-between items-center border-b border-white/10 pb-2">
                             <span className="text-xs text-slate-400 font-bold uppercase">{isOwner ? 'Expected Exploit' : 'Current Tax Due'}</span>
                             <span className="text-[10px] text-slate-500">Year: {currentYear}</span>
                         </div>
                         
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                            <div className="flex justify-between bg-slate-900 p-2 rounded">
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
                                 <span className="text-slate-500 flex items-center gap-1"><Coins size={12}/> 골드</span>
                                 <span className="text-amber-400 font-bold">{(isOwner ? exploit.gold : totalTaxGold).toLocaleString()}</span>
                             </div>
-                            <div className="flex justify-between bg-slate-900 p-2 rounded">
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
                                 <span className="text-slate-500 flex items-center gap-1"><Zap size={12}/> 마정석</span>
                                 <span className="text-purple-400 font-bold">{(isOwner ? exploit.manaCrystal : totalTaxMana)}</span>
                             </div>
-                            <div className="flex justify-between bg-slate-900 p-2 rounded">
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
                                 <span className="text-slate-500 flex items-center gap-1"><Package size={12}/> 철광석</span>
                                 <span className="text-blue-400 font-bold">{(isOwner ? exploit.iron : totalTaxIron)}</span>
                             </div>
                             {!isOwner && (
-                                <div className="flex justify-between bg-slate-900 p-2 rounded">
+                                <div className="flex justify-between bg-[#0c1324] p-2 rounded">
                                     <span className="text-slate-500 flex items-center gap-1"><Package size={12}/> 목재</span>
                                     <span className="text-orange-400 font-bold">{totalTaxWood}</span>
                                 </div>
@@ -162,7 +162,7 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
 
                     <div className="flex flex-col gap-3">
                         {!canInteract ? (
-                            <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 text-center">
+                            <div className="bg-[#16203a] p-4 rounded-xl border border-amber-200/15 text-center">
                                 <CheckCircle size={24} className="text-green-500 mx-auto mb-2"/>
                                 <p className="text-xs text-slate-400">올해의 {isOwner ? '수탈' : '납세'}가 이미 완료되었습니다.</p>
                                 <p className="text-[9px] text-slate-600 mt-1">다음 정산: {currentYear + 1}년 3월</p>
@@ -189,7 +189,7 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-950 border-t border-slate-800">
+                <div className="p-4 bg-[#070b16] border-t border-white/10">
                     <button onClick={onClose} className="w-full py-2 text-slate-500 hover:text-white text-xs font-bold transition-colors">창 닫기</button>
                 </div>
             </div>

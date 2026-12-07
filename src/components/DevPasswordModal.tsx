@@ -41,10 +41,10 @@ const DevPasswordModal: React.FC<Props> = ({ isOpen, onConfirm, onClose }) => {
 
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-amber-600/50 w-full max-w-sm rounded-xl shadow-2xl overflow-hidden">
+      <div className="bg-[#0c1324] border border-amber-600/50 w-full max-w-sm rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
         
         {/* Header */}
-        <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-amber-950/20">
+        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-amber-950/20">
           <h3 className="font-bold flex items-center text-amber-400 text-sm sm:text-base">
             <ShieldAlert size={18} className="mr-2 text-amber-500 animate-pulse" />
             운영자 모드 인증
@@ -81,7 +81,7 @@ const DevPasswordModal: React.FC<Props> = ({ isOpen, onConfirm, onClose }) => {
                   if (errorMsg) setErrorMsg('');
                 }}
                 placeholder="비밀번호"
-                className="w-full px-4 py-3 bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg text-slate-100 text-center text-sm font-mono tracking-widest outline-none transition-all placeholder:text-slate-600"
+                className="w-full px-4 py-3 bg-[#070b16] border border-amber-200/15 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg text-slate-100 text-center text-sm font-mono tracking-widest outline-none transition-all placeholder:text-slate-600"
               />
             </div>
 
@@ -93,11 +93,11 @@ const DevPasswordModal: React.FC<Props> = ({ isOpen, onConfirm, onClose }) => {
           </div>
 
           {/* Footer Buttons */}
-          <div className="p-4 border-t border-slate-800 flex gap-3 bg-slate-950/30">
+          <div className="p-4 border-t border-white/10 flex gap-3 bg-[#070b16]/30">
             <button 
               type="button"
               onClick={onClose} 
-              className="flex-1 py-2.5 sm:py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs sm:text-sm transition-colors"
+              className="flex-1 py-2.5 sm:py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs sm:text-sm transition-colors"
             >
               취소
             </button>

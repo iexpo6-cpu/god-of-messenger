@@ -600,14 +600,14 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         drag
                                         dragMomentum={false}
                                         dragElastic={0.05}
-                                        className="w-[92vw] xs:w-[340px] sm:w-[420px] h-[280px] sm:h-[380px] bg-slate-950/95 border border-slate-800 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden select-none cursor-grab active:cursor-grabbing"
+                                        className="w-[92vw] xs:w-[340px] sm:w-[420px] h-[280px] sm:h-[380px] bg-[#070b16]/95 border border-white/10 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden select-none cursor-grab active:cursor-grabbing"
                                     >
                                         {/* Header */}
-                                        <div className="bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-between shrink-0">
+                                        <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 px-3 py-2 flex items-center justify-between shrink-0">
                                             <div className="flex items-center gap-1.5 min-w-0">
                                                 <span className="w-2 h-2 bg-emerald-500 rounded-full shrink-0"></span>
                                                 <span className="text-[11px] font-black text-slate-200 truncate">실시간 로그</span>
-                                                <span className="text-[8px] bg-slate-800 border border-slate-700 text-slate-400 px-1.5 py-0.5 rounded-full font-mono shrink-0">
+                                                <span className="text-[8px] bg-[#16203a] border border-amber-200/15 text-slate-400 px-1.5 py-0.5 rounded-full font-mono shrink-0">
                                                     {messages.length}건
                                                 </span>
                                             </div>
@@ -633,7 +633,7 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                                 {/* 닫기 버튼 */}
                                                 <button 
                                                     onClick={() => setIsLogChatOpen(false)} 
-                                                    className="p-1 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer"
+                                                    className="p-1 hover:bg-[#16203a] text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer"
                                                     title="로그 대화창 최소화"
                                                 >
                                                     <X size={12} />
@@ -641,14 +641,14 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                             </div>
                                         </div>
                                         {/* Logs Area */}
-                                        <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-slate-950/45 cursor-default" onPointerDown={(e) => e.stopPropagation()}>
+                                        <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-[#070b16]/45 cursor-default" onPointerDown={(e) => e.stopPropagation()}>
                                             <GameLog messages={messages} isLoading={isLoading} />
                                         </div>
                                     </motion.div>
                                 ) : (
                                     <button 
                                         onClick={() => setIsLogChatOpen(true)}
-                                        className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-slate-900/95 hover:bg-slate-850 text-amber-300 hover:text-amber-200 font-bold text-[11px] sm:text-xs rounded-full shadow-lg transition-all active:scale-95 border border-amber-500/40 cursor-pointer select-none backdrop-blur-sm"
+                                        className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-[#0c1324]/95 hover:bg-slate-850 text-amber-300 hover:text-amber-200 font-bold text-[11px] sm:text-xs rounded-full shadow-lg transition-all active:scale-95 border border-amber-500/40 cursor-pointer select-none backdrop-blur-sm"
                                     >
                                         <span className="relative flex h-2 w-2">
                                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -666,13 +666,13 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                         </div>
                     )}
                     {sceneType !== 'combat' && choices.length > 0 && (
-                        <div className="p-3 bg-slate-900 border-t border-slate-800 shrink-0 z-20 flex flex-wrap gap-2 items-center justify-center">
+                        <div className="p-3 bg-[#0c1324] border-t border-white/10 shrink-0 z-20 flex flex-wrap gap-2 items-center justify-center">
                             {choices.map((choice, idx) => {
                                 const safeChoice = typeof choice === 'object' && choice !== null && (choice as any).text 
                                     ? String((choice as any).text) 
                                     : (typeof choice === 'string' ? choice : String(choice || ""));
                                 return (
-                                    <button key={idx} onClick={() => handleAction(safeChoice)} disabled={isLoading} className="px-4 py-1.5 bg-slate-800 hover:bg-amber-900/40 text-slate-200 border border-slate-700 hover:border-amber-500/50 rounded-full text-xs transition-all shadow-sm active:scale-95 disabled:opacity-50">{safeChoice}</button>
+                                    <button key={idx} onClick={() => handleAction(safeChoice)} disabled={isLoading} className="px-4 py-1.5 bg-[#16203a] hover:bg-amber-900/40 text-slate-200 border border-amber-200/15 hover:border-amber-500/50 rounded-full text-xs transition-all shadow-sm active:scale-95 disabled:opacity-50">{safeChoice}</button>
                                 );
                             })}
                         </div>

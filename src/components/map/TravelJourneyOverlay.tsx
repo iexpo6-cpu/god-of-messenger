@@ -237,9 +237,9 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
     };
 
     return (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-            <div className="w-full max-w-2xl bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
-                <div className="px-5 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+        <div className="absolute inset-0 z-50 bg-[#070b16]/90 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="w-full max-w-2xl bg-[#0c1324] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+                <div className="px-5 py-3.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                         <Compass size={18} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
                         <div>
@@ -259,7 +259,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                                     onComplete(Math.max(1, option.totalMinutes + minutesAdjust));
                                 }
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
                         >
                             <FastForward size={14} />
                             빠른 도착
@@ -272,7 +272,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                         ref={canvasRef}
                         width={640}
                         height={210}
-                        className="w-full h-44 rounded-xl border border-slate-800 bg-slate-950"
+                        className="w-full h-44 rounded-xl border border-white/10 bg-[#070b16]"
                     />
 
                     <div>
@@ -280,7 +280,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                             <span>여정 진행률</span>
                             <span className="text-amber-300">{Math.round(progress)}%</span>
                         </div>
-                        <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div className="w-full h-2.5 bg-[#16203a] rounded-full overflow-hidden">
                             <div
                                 className="h-full bg-gradient-to-r from-sky-500 via-amber-400 to-emerald-400 transition-all duration-100"
                                 style={{ width: `${progress}%` }}
@@ -306,7 +306,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                     )}
 
                     {activeEvent && !(eventScene && eventScene.eventId === activeEvent.id) && (
-                        <div className="bg-slate-950/90 border border-amber-500/50 rounded-xl p-4 space-y-3">
+                        <div className="bg-[#070b16]/90 border border-amber-500/50 rounded-xl p-4 space-y-3">
                             <div className="flex items-start gap-3">
                                 <div className="text-3xl leading-none">{activeEvent.icon}</div>
                                 <div>
@@ -324,10 +324,10 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                                             onClick={() => handleChoice(c)}
                                             className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer ${
                                                 cantAfford
-                                                    ? 'bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed'
+                                                    ? 'bg-[#0c1324]/40 border-white/10 text-slate-600 cursor-not-allowed'
                                                     : c.triggerBattle
                                                         ? 'bg-rose-950/50 hover:bg-rose-900/60 border-rose-500/50 text-rose-100'
-                                                        : 'bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-amber-400/60 text-slate-100'
+                                                        : 'bg-[#0c1324] hover:bg-[#16203a] border-amber-200/15 hover:border-amber-400/60 text-slate-100'
                                             }`}
                                         >
                                             <div className="text-xs font-black">{c.label}</div>
@@ -342,7 +342,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                     <div className="flex justify-end">
                         <button
                             onClick={onCancel}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#16203a]/80 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
                         >
                             여정 취소
                         </button>

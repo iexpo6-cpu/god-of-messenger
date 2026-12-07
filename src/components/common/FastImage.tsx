@@ -66,7 +66,7 @@ export const FastImage: React.FC<FastImageProps> = ({
             return <div className={`flex items-center justify-center ${className}`}>{fallbackIcon}</div>;
         }
         return (
-            <div className={`bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-xs ${className}`}>
+            <div className={`bg-[#0c1324] border border-white/10 flex items-center justify-center text-slate-600 text-xs ${className}`}>
                 <span>🖼️</span>
             </div>
         );
@@ -77,7 +77,7 @@ export const FastImage: React.FC<FastImageProps> = ({
             {/* 스켈레톤 펄스 (로딩 중일 때만 표시) */}
             {!isLoaded && (
                 <div 
-                    className={`absolute inset-0 bg-slate-800/80 animate-pulse rounded ${skeletonClassName}`} 
+                    className={`absolute inset-0 bg-[#16203a]/80 animate-pulse rounded ${skeletonClassName}`} 
                 />
             )}
 

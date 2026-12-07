@@ -281,10 +281,10 @@ export const ChildAcademyModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-slate-950 w-full max-w-4xl max-h-[92vh] rounded-3xl border border-amber-500/30 shadow-2xl flex flex-col overflow-hidden text-slate-100">
+      <div className="bg-[#070b16] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-amber-500/30 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100">
         
         {/* 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/80 flex justify-between items-center shrink-0">
+        <div className="p-4 sm:p-5 border-b border-white/10 bg-[#0c1324]/80 flex justify-between items-center shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2.5 sm:p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-400">
               <GraduationCap className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -295,7 +295,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                 <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-400 border border-amber-700/50 font-bold">
                   {facilityLevel}등급
                 </span>
-                <span className="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-bold">
+                <span className="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-[#16203a] text-slate-300 border border-amber-200/15 font-bold">
                   수강 정원: {trainees.length} / {totalCapacity}명 (서당 {facilityCount}동)
                 </span>
               </div>
@@ -317,7 +317,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
             >
               <X size={20} />
             </button>
@@ -370,13 +370,13 @@ export const ChildAcademyModal: React.FC<Props> = ({
           <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             teacherStats.name === '미배치' 
               ? 'bg-rose-950/30 border-rose-700/50' 
-              : 'bg-slate-900/90 border-slate-800'
+              : 'bg-[#0c1324]/90 border-white/10'
           }`}>
             <div className="flex items-center gap-3">
               <div className={`w-12 h-12 rounded-xl border flex items-center justify-center text-xl overflow-hidden shrink-0 ${
                 teacherStats.name === '미배치'
                   ? 'bg-rose-950 border-rose-700/60 text-rose-400'
-                  : 'bg-slate-800 border-slate-700 text-amber-400'
+                  : 'bg-[#16203a] border-amber-200/15 text-amber-400'
               }`}>
                 {teacherCompanion && (teacherCompanion as any).visualUrl ? (
                   <img src={(teacherCompanion as any).visualUrl} alt="" className="w-full h-full object-cover" />
@@ -420,7 +420,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
             {/* 좌측: 수강 대상자 목록 */}
-            <div className="md:col-span-1 p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+            <div className="md:col-span-1 p-4 rounded-2xl bg-[#0c1324]/60 border border-white/10 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                   <User size={14} className="text-amber-400" />
@@ -429,7 +429,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
               </div>
 
               {eligibleChildren.length === 0 ? (
-                <div className="p-6 text-center text-slate-500 text-xs rounded-xl bg-slate-950 border border-slate-900 space-y-2">
+                <div className="p-6 text-center text-slate-500 text-xs rounded-xl bg-[#070b16] border border-[#0c1324] space-y-2">
                   <BookOpen className="w-8 h-8 mx-auto text-slate-600" />
                   <p className="font-bold text-slate-400">수강 대상 학동이 없습니다.</p>
                   <p className="text-[10px] leading-relaxed">
@@ -457,11 +457,11 @@ export const ChildAcademyModal: React.FC<Props> = ({
                         className={`w-full p-2.5 rounded-xl text-left transition-all border flex items-center justify-between ${
                           isSelected
                             ? 'bg-amber-950/40 border-amber-500/60 text-white shadow-md'
-                            : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300'
+                            : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15 text-slate-300'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
                             {child.name.slice(0, 1)}
                           </div>
                           <div className="truncate">
@@ -495,7 +495,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
             </div>
 
             {/* 우측: 선택된 아이 상세 & 자동 훈련 설정 */}
-            <div className="md:col-span-2 p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+            <div className="md:col-span-2 p-4 rounded-2xl bg-[#0c1324]/60 border border-white/10 space-y-4">
               {(() => {
                 const currentChild = eligibleChildren.find(c => c.id === selectedChildId) || eligibleChildren[0];
                 if (!currentChild) {
@@ -517,7 +517,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                 return (
                   <div className="space-y-4">
                     {/* 상단 프로필 */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-base font-extrabold text-white">{currentChild.name}</h3>
@@ -529,7 +529,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                               8시간 자동 수련 중
                             </span>
                           ) : (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#16203a] text-slate-400 border border-amber-200/15">
                               미등록
                             </span>
                           )}
@@ -561,7 +561,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                       return (
                         <div className={`p-3.5 rounded-2xl space-y-2 border ${
                           hasTeacher 
-                            ? 'bg-slate-950/80 border-amber-500/30' 
+                            ? 'bg-[#070b16]/80 border-amber-500/30' 
                             : 'bg-rose-950/20 border-rose-600/40'
                         }`}>
                           {!hasTeacher && (
@@ -588,7 +588,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                           </div>
 
                           {/* 게이지 바 */}
-                          <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-700/80">
+                          <div className="w-full bg-[#16203a] rounded-full h-2.5 overflow-hidden p-0.5 border border-amber-200/15">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
                                 hasTeacher ? 'bg-gradient-to-r from-amber-500 to-amber-400' : 'bg-slate-600'
@@ -621,7 +621,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                     })()}
 
                     {/* 현재 능력치 현황 (STR, INT, DEF, AGI, WIS, CTRL, HP, MP) */}
-                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-xs bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-xs bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                       <div>
                         <div className="text-[10px] text-slate-400 font-bold">STR</div>
                         <div className="font-extrabold text-red-400">{currentChild.stats?.str || 10}</div>
@@ -682,7 +682,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
                               className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                                 isPicked
                                   ? 'bg-amber-950/40 border-amber-500/70 text-white shadow-md'
-                                  : 'bg-slate-950/50 border-slate-800 hover:border-slate-700 text-slate-400'
+                                  : 'bg-[#070b16]/50 border-white/10 hover:border-amber-200/15 text-slate-400'
                               }`}
                             >
                               <div className={`flex items-center gap-1.5 text-xs font-bold ${opt.color}`}>
@@ -717,8 +717,8 @@ export const ChildAcademyModal: React.FC<Props> = ({
                         disabled={!teacherCompanion}
                         className={`py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 active:scale-98 ${
                           teacherCompanion
-                            ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer'
-                            : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                            ? 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 cursor-pointer'
+                            : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'
                         }`}
                       >
                         <Sparkles size={16} className="text-amber-400" />
@@ -736,12 +736,12 @@ export const ChildAcademyModal: React.FC<Props> = ({
         </div>
 
         {/* 하단 푸터 */}
-        <div className="p-4 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+        <div className="p-4 bg-[#0c1324] border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
           <span>※ 유년 서당은 20세 미만 대기 학동만 입학 가능하며, 주간 8시간(취침 시간 22:00~06:00 제외) 수련을 완료할 때마다 능력치가 상승하고 서신함에 훈련 보고서가 도착합니다.</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto cursor-pointer"
+            className="px-4 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto cursor-pointer"
           >
             닫기
           </button>

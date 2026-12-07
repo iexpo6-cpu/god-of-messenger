@@ -94,8 +94,8 @@ export const ActivityProgressModal: React.FC<ActivityProgressModalProps> = ({
   const currentElapsedHour = Math.min(totalHours, Math.floor((progress / 100) * totalHours) + 1);
 
   const modalContent = (
-    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className={`w-full max-w-sm bg-slate-900 border-2 rounded-2xl p-5 shadow-2xl flex flex-col items-center text-center space-y-4 relative overflow-hidden ${config.headerBg}`}>
+    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
+      <div className={`w-full max-w-sm bg-[#0c1324] border-2 rounded-2xl p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col items-center text-center space-y-4 relative overflow-hidden ${config.headerBg}`}>
         
         {/* 상단 은은한 배경 광원 */}
         <div className="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -113,7 +113,7 @@ export const ActivityProgressModal: React.FC<ActivityProgressModalProps> = ({
 
         {/* 중앙 아이콘 서클 */}
         <div className="relative flex items-center justify-center my-1">
-          <div className="w-16 h-16 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-center shadow-inner relative z-10">
+          <div className="w-16 h-16 rounded-2xl bg-[#070b16]/90 border border-white/10 flex items-center justify-center shadow-inner relative z-10">
             {config.icon}
           </div>
           <div className="absolute inset-0 rounded-2xl bg-amber-500/20 blur-md animate-pulse" />
@@ -141,7 +141,7 @@ export const ActivityProgressModal: React.FC<ActivityProgressModalProps> = ({
             </span>
           </div>
 
-          <div className="w-full bg-slate-950 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-800 shadow-inner">
+          <div className="w-full bg-[#070b16] h-3.5 rounded-full overflow-hidden p-0.5 border border-white/10 shadow-inner">
             <div
               className={`h-full rounded-full bg-gradient-to-r ${config.barGradient} transition-all duration-75 ease-out shadow-md`}
               style={{ width: `${progress}%` }}

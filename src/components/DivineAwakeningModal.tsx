@@ -248,7 +248,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                 />
             )}
             
-            <div className="bg-slate-900 border-2 border-amber-500 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
                 {/* 배경 조명 효과 */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500 rounded-full blur-[120px] animate-pulse"></div>
@@ -266,7 +266,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                     <button 
                         type="button" 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                     >
                         <X size={22} />
                     </button>
@@ -276,7 +276,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row z-10">
                     
                     {/* 좌측: 대상 선택 및 동료 정렬 controls */}
-                    <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-800 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-slate-950/40 flex flex-col max-h-[35vh] md:max-h-full">
+                    <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-white/10 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/40 flex flex-col max-h-[35vh] md:max-h-full">
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5">
                                 <Users size={14} /> 대상 선택
@@ -285,7 +285,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                         </div>
 
                         {/* 동료 정렬 및 필터 버턴 */}
-                        <div className="space-y-2 mb-3 bg-slate-900/90 p-2 rounded-xl border border-slate-800">
+                        <div className="space-y-2 mb-3 bg-[#0c1324]/90 p-2 rounded-xl border border-white/10">
                             {/* 정렬 옵션 */}
                             <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pb-1">
                                 <span className="text-[10px] text-slate-400 font-bold shrink-0 flex items-center gap-0.5">
@@ -294,35 +294,35 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('level')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'level' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'level' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
                                 >
                                     레벨순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('eligible')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'eligible' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'eligible' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
                                 >
                                     자격순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('shinryoku')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'shinryoku' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'shinryoku' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
                                 >
                                     신력순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('name')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'name' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'name' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
                                 >
                                     이름순
                                 </button>
                             </div>
 
                             {/* 동행/대기 필터 옵션 */}
-                            <div className="flex items-center gap-1 pt-1 border-t border-slate-800">
+                            <div className="flex items-center gap-1 pt-1 border-t border-white/10">
                                 <span className="text-[10px] text-slate-400 font-bold shrink-0 flex items-center gap-0.5">
                                     <Filter size={10} /> 상태:
                                 </span>
@@ -367,8 +367,8 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                             isSelected
                                                 ? 'bg-amber-900/40 border-amber-500 shadow-lg ring-1 ring-amber-500'
                                                 : isMessenger
-                                                ? 'opacity-40 bg-slate-950 border-slate-900 grayscale'
-                                                : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'
+                                                ? 'opacity-40 bg-[#070b16] border-[#0c1324] grayscale'
+                                                : 'bg-[#0c1324]/90 border-white/10 hover:border-amber-200/25'
                                         }`}
                                     >
                                         <div className="flex justify-between items-center w-full">
@@ -380,7 +380,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                                     </span>
                                                 )}
                                                 {!p.isPlayer && (
-                                                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${p.isActive ? 'bg-green-500/20 text-green-400' : 'bg-slate-800 text-slate-400'}`}>
+                                                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${p.isActive ? 'bg-green-500/20 text-green-400' : 'bg-[#16203a] text-slate-400'}`}>
                                                         {p.isActive ? '동행' : '대기'}
                                                     </span>
                                                 )}
@@ -417,7 +417,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                         {selectedTarget ? (
                             <div className="space-y-6">
                                 {/* 상단 프로필 헤더 */}
-                                <div className="text-center bg-slate-950/60 p-4 sm:p-5 rounded-2xl border border-slate-800/80 shadow-inner">
+                                <div className="text-center bg-[#070b16]/60 p-4 sm:p-5 rounded-2xl border border-white/10 shadow-inner">
                                     <TargetIcon size={36} className="mx-auto text-amber-400 mb-2" />
                                     <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">{selectedTarget.name}</h3>
                                     <p className="text-xs sm:text-sm text-slate-400">
@@ -427,9 +427,9 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                     {/* 1. 레벨 & 신력 & 재료 요건 */}
-                                    <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3 shadow-inner flex flex-col justify-between">
+                                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-inner flex flex-col justify-between">
                                         <div>
-                                            <h4 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5 mb-3 border-b border-slate-800 pb-2">
+                                            <h4 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5 mb-3 border-b border-white/10 pb-2">
                                                 <Zap size={14} /> 기본 자격 요건
                                             </h4>
                                             <div className="space-y-2.5 text-xs sm:text-sm">
@@ -460,7 +460,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                                     </span>
                                                 </div>
                                                 {config && (
-                                                    <div className="flex justify-between items-center border-t border-slate-800/80 pt-2.5 mt-2.5">
+                                                    <div className="flex justify-between items-center border-t border-white/10 pt-2.5 mt-2.5">
                                                         <span className="text-slate-400">{config.material} 소모</span>
                                                         <span className={`font-mono font-bold ${character.inventory.filter(i => i.name === config.material).length >= config.materialCount ? 'text-green-400' : 'text-red-400'}`}>
                                                             {character.inventory.filter(i => i.name === config.material).length} / {config.materialCount}개
@@ -471,20 +471,20 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                         </div>
 
                                         {config && (
-                                            <div className="text-[11px] text-slate-400 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed italic mt-3">
+                                            <div className="text-[11px] text-slate-400 bg-[#0c1324]/80 p-2.5 rounded-xl border border-white/10 leading-relaxed italic mt-3">
                                                 "{config.description}"
                                             </div>
                                         )}
                                     </div>
 
                                     {/* 2. 구체적 전신 신화 장비 세트 장착 여부 및 보스 전리품 출처 */}
-                                    <div className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3 shadow-inner flex flex-col">
-                                        <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-inner flex flex-col">
+                                        <div className="flex justify-between items-center border-b border-white/10 pb-2">
                                             <h4 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5">
                                                 <Shield size={14} /> 필수 신화 장비 세트
                                             </h4>
                                             {config && (
-                                                <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${equipmentAnalysis.equippedCount === equipmentAnalysis.items.length ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-slate-800 text-amber-400'}`}>
+                                                <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${equipmentAnalysis.equippedCount === equipmentAnalysis.items.length ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-[#16203a] text-amber-400'}`}>
                                                     ({equipmentAnalysis.equippedCount} / {equipmentAnalysis.items.length}개 장착)
                                                 </span>
                                             )}
@@ -498,7 +498,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                                         className={`p-2.5 rounded-xl border transition-all ${
                                                             item.isEquipped 
                                                                 ? 'bg-green-950/20 border-green-800/60 text-green-200' 
-                                                                : 'bg-slate-900/80 border-slate-800/80 text-slate-300'
+                                                                : 'bg-[#0c1324]/80 border-white/10 text-slate-300'
                                                         }`}
                                                     >
                                                         <div className="flex justify-between items-start gap-2">

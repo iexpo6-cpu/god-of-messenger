@@ -601,8 +601,8 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-slate-950/95 flex flex-col">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 bg-[#070b16]/95 flex flex-col">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10">
                 <div className="flex items-center gap-2.5">
                     <Shield size={18} className={isCapital ? 'text-amber-400' : 'text-teal-400'} />
                     <div>
@@ -617,7 +617,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                     <ArrowLeft size={14} /> 도시로 나가기
                 </button>
@@ -630,29 +630,29 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     width={cols * CITY_TILE_SIZE}
                     height={rows * CITY_TILE_SIZE}
                     onClick={handleCanvasClick}
-                    className="max-w-full max-h-full rounded-2xl border border-slate-700 shadow-2xl cursor-pointer object-contain"
+                    className="max-w-full max-h-full rounded-2xl border border-amber-200/15 shadow-2xl cursor-pointer object-contain"
                 />
 
                 {nearbyNpc && !selectedNpc && (
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="absolute bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-950/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
+                        className="absolute bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#070b16]/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
                     >
                         <Sparkles size={14} /> [Space / E] {nearbyNpc.name} 대화
                     </button>
                 )}
 
                 {selectedNpc && (
-                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-30 bg-slate-950/95 border border-amber-500/60 rounded-2xl p-4 shadow-2xl space-y-3">
+                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-30 bg-[#070b16]/95 border border-amber-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                         <div className="flex items-start justify-between gap-2">
                             <div>
                                 <div className="text-sm font-black text-white flex items-center gap-1.5">
                                     <MessageSquare size={14} className="text-amber-400" />
                                     {selectedNpc.name}
-                                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">{selectedNpc.role}</span>
+                                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#16203a] text-amber-300">{selectedNpc.role}</span>
                                 </div>
-                                <p className="text-xs text-slate-200 mt-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 leading-relaxed">
+                                <p className="text-xs text-slate-200 mt-2 bg-[#0c1324] p-2.5 rounded-xl border border-white/10 leading-relaxed">
                                     &ldquo;{selectedNpc.dialogue}&rdquo;
                                 </p>
                             </div>
@@ -677,7 +677,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setSelectedNpc(null)}
-                                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                                className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
                             >
                                 닫기
                             </button>
@@ -685,7 +685,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     </div>
                 )}
 
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/80 shadow-xl">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 shadow-xl">
                     {[
                         { tab: 'overview' as const, label: '🗺️ 지역 현황·예산' },
                         { tab: 'defense' as const, label: '🛡️ 주둔군·요격·진지' },
@@ -696,7 +696,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                             key={btn.tab}
                             type="button"
                             onClick={() => setActiveModalTab(btn.tab)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-[11px] font-bold text-slate-200 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-[#0c1324] hover:bg-[#16203a] border border-amber-200/15 hover:border-amber-400 text-[11px] font-bold text-slate-200 cursor-pointer"
                         >
                             {btn.label}
                         </button>
