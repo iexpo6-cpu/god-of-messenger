@@ -282,24 +282,24 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className={`bg-slate-900 flex flex-col shadow-2xl overflow-hidden pointer-events-auto select-none relative ${
-          isMobile ? 'border-none rounded-none' : 'border border-amber-500/40 rounded-2xl'
+        className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
+          isMobile ? 'border-none rounded-none' : 'border border-amber-200/25 rounded-3xl'
         }`}
       >
         {/* Header */}
         <div 
           onMouseDown={handleMouseDown}
           onTouchStart={handleTouchStart}
-          className="cursor-move bg-slate-950 px-3 sm:px-4 py-2 sm:py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 select-none"
+          className="cursor-move bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3 sm:px-4 py-2 sm:py-3.5 border-b border-amber-200/15 flex flex-wrap items-center justify-between gap-2 shrink-0 select-none"
         >
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-1.5 sm:p-2 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/30">
+            <div className="p-1.5 sm:p-2 bg-amber-500/10 text-amber-300 rounded-xl border border-amber-300/40 shadow-[0_0_14px_rgba(251,191,36,.2)]">
               <BarChart2 size={16} className="sm:w-4 sm:h-4" />
             </div>
             <div>
-              <h2 className="text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1 flex-wrap">
+              <h2 className="text-xs sm:text-sm font-bold text-amber-100 flex items-center gap-1 flex-wrap">
                 <span>능력치</span>
-                <span className="text-[9px] bg-slate-800 text-slate-300 font-normal px-1.5 py-0.2 rounded border border-slate-700">Lv.{character.level}</span>
+                <span className="text-[9px] bg-[#16203a] text-slate-300 font-normal px-1.5 py-0.2 rounded border border-amber-200/15">Lv.{character.level}</span>
               </h2>
             </div>
           </div>
@@ -310,13 +310,13 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
                 <Sparkles size={13} /> 스탯 포인트: {character.statPoints}
               </span>
             ) : (
-              <span className="text-[10px] sm:text-xs text-slate-500 bg-slate-950 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-slate-800">
+              <span className="text-[10px] sm:text-xs text-slate-500 bg-[#070b16] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-white/10">
                 보유: 0
               </span>
             )}
             <button
               onClick={onClose}
-              className="p-1.5 sm:p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-black/40 border border-white/10 hover:border-amber-300/60 text-slate-300 hover:text-white transition-colors"
             >
               <X size={18} className="sm:w-5 sm:h-5" />
             </button>
@@ -325,7 +325,7 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
 
         {/* Quick Navigation Tab Bar */}
         {onChangeModal && (
-          <div className="bg-slate-950 px-3 sm:px-6 py-2 sm:py-2.5 border-b border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+          <div className="bg-[#070b16]/70 px-3 sm:px-6 py-2 sm:py-2.5 border-b border-amber-200/10 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
             {[
               { key: 'stats', label: '스탯 상태', color: 'text-amber-400 hover:bg-amber-500/10 border-amber-500/20' },
               { key: 'equip', label: '장착 장비', color: 'text-cyan-400 hover:bg-cyan-500/10 border-cyan-500/20' },
@@ -340,8 +340,8 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
                   onClick={() => onChangeModal(m.key as any)}
                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black border transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 ${
                     isActive
-                      ? 'bg-amber-500/10 text-amber-400 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
-                      : `bg-slate-900 border-slate-800 ${m.color}`
+                      ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
+                      : 'bg-white/[.03] border-white/10 text-slate-400 hover:text-slate-100 hover:bg-white/[.07]'
                   }`}
                 >
                   {m.key === 'stats' && <BarChart2 size={13} />}
@@ -360,8 +360,8 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
           <div className="flex flex-col gap-4">
             
             {/* Left: Base Stats Allocation */}
-            <div className="bg-slate-950/60 p-3 sm:p-4 rounded-xl border border-slate-800 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+            <div className="bg-[#070b16]/60 p-3 sm:p-4 rounded-xl border border-white/10 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
                   <Activity size={14} /> 기본 능력치 배분
                 </h3>
@@ -379,14 +379,14 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
                   return (
                     <div 
                       key={key}
-                      className={`p-3 rounded-xl border transition-all ${isExpanded ? 'bg-slate-900 border-amber-500/40 shadow-md' : 'bg-slate-900/40 border-slate-800/80 hover:bg-slate-900 hover:border-slate-700'}`}
+                      className={`p-3 rounded-xl border transition-all ${isExpanded ? 'bg-[#0c1324] border-amber-500/40 shadow-md' : 'bg-[#0c1324]/40 border-white/10 hover:bg-[#0c1324] hover:border-amber-200/15'}`}
                     >
                       <div className="flex items-center justify-between">
                         <div 
                           className="flex items-center gap-2.5 cursor-pointer select-none flex-1"
                           onClick={() => setActiveStatDesc(isExpanded ? null : key)}
                         >
-                          <div className={`p-1.5 rounded-lg bg-slate-950 border border-slate-800 ${color}`}>
+                          <div className={`p-1.5 rounded-lg bg-[#070b16] border border-white/10 ${color}`}>
                             <Icon size={16} />
                           </div>
                           <div>
@@ -459,7 +459,7 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
                       </div>
 
                       {isExpanded && (
-                        <div className="mt-2.5 pt-2.5 border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed bg-slate-950/50 p-2.5 rounded-lg">
+                        <div className="mt-2.5 pt-2.5 border-t border-white/10 text-xs text-slate-300 leading-relaxed bg-[#070b16]/50 p-2.5 rounded-lg">
                           {STAT_DESCRIPTIONS[key] || "기본 능력치입니다."}
                         </div>
                       )}
@@ -473,8 +473,8 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
             <div className="space-y-4">
               
               {/* Derived Combat Matrix */}
-              <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+              <div className="bg-[#070b16]/60 p-4 rounded-xl border border-white/10 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10">
                   <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
                     <Sword size={16} /> 주요 전투 파생 수치
                   </h3>
@@ -482,51 +482,51 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-red-400 font-medium">물리 공격력 (P.ATK)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.pAtk.toFixed(1)}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-purple-400 font-medium">마법 공격력 (M.ATK)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.mAtk.toFixed(1)}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-emerald-400 font-medium">물리 방어력 (P.DEF)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.pDef.toFixed(1)}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-blue-400 font-medium">마법 방어력 (M.DEF)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.mDef.toFixed(1)}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-amber-400 font-medium">치명타율 (Crit Rate)</span>
                     <span className="text-base font-black text-amber-200 mt-1 font-mono">{derived.critChance.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-yellow-400 font-medium">치명타 피해량</span>
                     <span className="text-base font-black text-yellow-200 mt-1 font-mono">{derived.critDamage.toFixed(2)}배</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-cyan-400 font-medium">물리 명중률 (P.Acc)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.accuracy.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-teal-400 font-medium">물리 회피율 (P.Eva)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.evasion.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-indigo-400 font-medium">마법 명중률 (M.Acc)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.mAccuracy.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-sky-400 font-medium">마법 회피율 (M.Eva)</span>
                     <span className="text-base font-black text-slate-100 mt-1 font-mono">{derived.mEvasion.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-green-400 font-medium">상태이상 저항</span>
                     <span className="text-base font-black text-green-200 mt-1 font-mono">{derived.statusResist.toFixed(1)}%</span>
                   </div>
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                  <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col justify-between">
                     <span className="text-[11px] text-emerald-400 font-medium">치명타 피해 감소</span>
                     <span className="text-base font-black text-emerald-200 mt-1 font-mono">{derived.critDmgResist.toFixed(1)}%</span>
                   </div>
@@ -534,7 +534,7 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
               </div>
 
               {/* Detailed Stats Modal Trigger */}
-              <div className="bg-gradient-to-br from-amber-950/30 to-slate-900 p-5 rounded-2xl border border-amber-500/30 space-y-3">
+              <div className="bg-gradient-to-br from-amber-950/30 to-[#0c1324] p-5 rounded-2xl border border-amber-500/30 space-y-3">
                 <div className="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-wider">
                   <Sparkles size={16} /> 고급 전투 분석 및 속성 안내
                 </div>
@@ -556,10 +556,10 @@ export const StatsModal: React.FC<Props> = ({ character, onClose, onIncreaseStat
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-950 px-6 py-3 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="bg-[#070b16] px-6 py-3 border-t border-white/10 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-colors"
+            className="px-6 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-amber-200/15 transition-colors"
           >
             확인 및 닫기
           </button>

@@ -52,7 +52,7 @@ interface Props {
 }
 
 const RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-400 border-slate-600',
+  [ItemRarity.NORMAL]: 'text-slate-400 border-amber-200/25',
   [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500',
   [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500',
   [ItemRarity.EPIC]: 'text-purple-400 border-purple-500',
@@ -242,10 +242,10 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
         zIndex: 9999,
         pointerEvents: 'none' 
       }}
-      className="w-72 bg-slate-950 border border-slate-600 rounded-xl p-3 shadow-2xl animate-in fade-in zoom-in-95 text-slate-200"
+      className="w-72 bg-[#070b16] border border-amber-200/25 rounded-xl p-3 shadow-2xl animate-in fade-in zoom-in-95 text-slate-200"
     >
-      <div className="flex gap-3 border-b border-slate-800 pb-2 mb-2">
-        <div className="w-12 h-12 rounded-lg bg-slate-900 border border-slate-700 flex-shrink-0 overflow-hidden relative">
+      <div className="flex gap-3 border-b border-white/10 pb-2 mb-2">
+        <div className="w-12 h-12 rounded-lg bg-[#0c1324] border border-amber-200/15 flex-shrink-0 overflow-hidden relative">
           <img src={getItemImage(item)} alt="" className="w-full h-full object-cover" />
           {isCurrentlyEquipped && (
             <div className="absolute top-0 right-0 bg-emerald-500 text-slate-950 text-[7px] font-black px-1 rounded-bl">
@@ -299,7 +299,7 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
       )}
       
       {item.stats && Object.keys(item.stats).length > 0 && (
-        <div className="bg-slate-900/50 p-2 rounded-lg mb-2 border border-slate-800">
+        <div className="bg-[#0c1324]/50 p-2 rounded-lg mb-2 border border-white/10">
           <div className="text-[10px] text-slate-400 font-bold mb-1 uppercase tracking-tight">아이템 부여 능력치</div>
           <div className="grid grid-cols-2 gap-x-2 gap-y-1">
             {Object.entries(item.stats).map(([key, val]) => {
@@ -321,13 +321,13 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
 
       {/* Equipment Comparison Block */}
       {isEquippedSlot && equippedItem && !isCurrentlyEquipped && (
-        <div className="bg-slate-900/90 p-2.5 rounded-lg mb-2 border border-amber-500/30 shadow-md">
+        <div className="bg-[#0c1324]/90 p-2.5 rounded-lg mb-2 border border-amber-500/30 shadow-md">
           <div className="text-[10px] text-amber-400 font-bold mb-1 uppercase flex items-center justify-between">
             <span className="flex items-center gap-1"><Shield size={11} className="text-amber-400" /> 착용 중인 장비 비교</span>
             <span className="text-[9px] text-slate-400 font-mono">VS 현 장착</span>
           </div>
           
-          <div className="flex items-center justify-between text-xs bg-slate-950 px-2 py-1 rounded border border-slate-800 mb-1.5">
+          <div className="flex items-center justify-between text-xs bg-[#070b16] px-2 py-1 rounded border border-white/10 mb-1.5">
             <span className="font-bold text-amber-200 truncate max-w-[170px]">
               {equippedItem.name} {equippedItem.enhancement ? `+${equippedItem.enhancement}` : ''}
             </span>
@@ -338,7 +338,7 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
 
           {/* COMBAT POWER COMPARISON ROW */}
           {cpInfo.diffCP !== undefined && (
-            <div className="flex items-center justify-between bg-slate-950 px-2 py-1.5 rounded border border-amber-500/40 mb-2">
+            <div className="flex items-center justify-between bg-[#070b16] px-2 py-1.5 rounded border border-amber-500/40 mb-2">
               <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
                 <Zap size={11} className="text-amber-400 fill-amber-400 animate-pulse" />
                 전투력 변동
@@ -388,12 +388,12 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
 
       {/* Basic spec measurement if no comparative equipped item */}
       {(!equippedItem || isCurrentlyEquipped) && impact && (impact.pAtkInc > 0 || impact.mAtkInc > 0 || impact.pDefInc > 0 || (cpInfo.diffCP !== undefined && cpInfo.diffCP !== 0) || (cpInfo.contributionCP !== undefined && cpInfo.contributionCP > 0)) && (
-        <div className="bg-slate-900/50 p-2 rounded-lg mb-2 border border-slate-800">
+        <div className="bg-[#0c1324]/50 p-2 rounded-lg mb-2 border border-white/10">
           <div className="text-[10px] text-slate-400 font-bold mb-1 uppercase flex items-center"><Activity size={10} className="mr-1"/>스펙 측정</div>
           
           {/* Un-equipped item equipping CP boost */}
           {!equippedItem && isEquippedSlot && character && cpInfo.diffCP !== undefined && cpInfo.diffCP !== 0 && (
-            <div className="flex justify-between items-center bg-slate-950/80 px-2 py-1 rounded border border-emerald-500/40 mb-1.5">
+            <div className="flex justify-between items-center bg-[#070b16]/80 px-2 py-1 rounded border border-emerald-500/40 mb-1.5">
               <span className="text-emerald-300 font-bold text-[10px] flex items-center gap-1">
                 <Zap size={11} className="fill-emerald-400 text-emerald-400" /> 착용 시 전투력 상승
               </span>
@@ -403,7 +403,7 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
 
           {/* Currently equipped item contribution CP */}
           {isCurrentlyEquipped && cpInfo.contributionCP !== undefined && cpInfo.contributionCP > 0 && (
-            <div className="flex justify-between items-center bg-slate-950/80 px-2 py-1 rounded border border-indigo-500/40 mb-1.5">
+            <div className="flex justify-between items-center bg-[#070b16]/80 px-2 py-1 rounded border border-indigo-500/40 mb-1.5">
               <span className="text-indigo-300 font-bold text-[10px] flex items-center gap-1">
                 <Zap size={11} className="fill-indigo-400 text-indigo-400" /> 현재 장비 기여 전투력
               </span>
@@ -495,7 +495,7 @@ export const ItemTooltip: React.FC<{ item: Item; character?: Character }> = ({ i
         </div>
       )}
 
-      <div className="flex justify-end items-center text-[10px] text-slate-500 border-t border-slate-800 pt-1 mt-1">
+      <div className="flex justify-end items-center text-[10px] text-slate-500 border-t border-white/10 pt-1 mt-1">
         <span>판매가: {price.toLocaleString()} G</span>
       </div>
     </div>
@@ -604,8 +604,8 @@ export const HealthBar = ({ current, max, color = 'bg-red-600', shield = 0 }: { 
   const shieldPercent = Math.max(0, Math.min(100, (shield / safeMax) * 100));
   
   return (
-    <div className="h-4 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800 relative shadow-inner">
-      <div className={`h-full ${color} transition-all duration-300 ease-out`} style={{ width: `${percent}%` }}></div>
+    <div className="h-4 w-full bg-black/55 rounded-full overflow-hidden ring-1 ring-white/10 relative shadow-inner">
+      <div className={`h-full ${color === 'bg-red-600' ? 'bg-gradient-to-r from-rose-700 to-red-400' : color === 'bg-blue-600' ? 'bg-gradient-to-r from-blue-700 to-sky-400' : color} shadow-[inset_0_1px_0_rgba(255,255,255,.35)] transition-all duration-300 ease-out`} style={{ width: `${percent}%` }}></div>
       {shield > 0 && (
         <div 
           className="h-full bg-slate-400 transition-all duration-300 ease-out absolute top-0 left-0 opacity-80 border-r border-slate-200" 
@@ -713,7 +713,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-amber-400',
-          headerGrad: 'from-orange-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-orange-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-amber-600 via-orange-500 to-amber-600',
           avatarBorder: 'border-orange-500/60 shadow-[0_0_15px_rgba(249,115,22,0.3)]',
           badgeBg: 'bg-gradient-to-r from-orange-950/90 to-amber-950/90 text-orange-300 border-orange-500/60 shadow-[0_0_10px_rgba(249,115,22,0.2)]',
@@ -723,7 +723,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-indigo-300',
-          headerGrad: 'from-indigo-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-indigo-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-indigo-600 via-purple-500 to-indigo-600',
           avatarBorder: 'border-indigo-500/60 shadow-[0_0_15px_rgba(99,102,241,0.3)]',
           badgeBg: 'bg-gradient-to-r from-indigo-950/90 to-purple-950/90 text-indigo-200 border-indigo-500/60 shadow-[0_0_10px_rgba(99,102,241,0.2)]',
@@ -733,7 +733,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-yellow-200',
-          headerGrad: 'from-yellow-950/30 via-slate-950 to-slate-950',
+          headerGrad: 'from-yellow-950/30 via-slate-950 to-[#070b16]',
           topBar: 'from-yellow-400 via-amber-300 to-yellow-400',
           avatarBorder: 'border-yellow-400/60 shadow-[0_0_15px_rgba(250,204,21,0.3)]',
           badgeBg: 'bg-gradient-to-r from-yellow-950/90 to-amber-950/90 text-yellow-100 border-yellow-400/60 shadow-[0_0_10px_rgba(250,204,21,0.2)]',
@@ -743,7 +743,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-red-400',
-          headerGrad: 'from-red-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-red-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-red-600 via-rose-500 to-red-600',
           avatarBorder: 'border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.3)]',
           badgeBg: 'bg-gradient-to-r from-red-950/90 to-rose-950/90 text-red-300 border-red-500/60 shadow-[0_0_10px_rgba(239,68,68,0.2)]',
@@ -753,7 +753,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-cyan-300',
-          headerGrad: 'from-cyan-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-cyan-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-cyan-500 via-sky-400 to-cyan-500',
           avatarBorder: 'border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.3)]',
           badgeBg: 'bg-gradient-to-r from-cyan-950/90 to-sky-950/90 text-cyan-200 border-cyan-500/60 shadow-[0_0_10px_rgba(6,182,212,0.2)]',
@@ -763,7 +763,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-yellow-400',
-          headerGrad: 'from-yellow-950/30 via-slate-950 to-slate-950',
+          headerGrad: 'from-yellow-950/30 via-slate-950 to-[#070b16]',
           topBar: 'from-yellow-500 via-amber-400 to-yellow-500',
           avatarBorder: 'border-yellow-500/60 shadow-[0_0_15px_rgba(234,179,8,0.3)]',
           badgeBg: 'bg-gradient-to-r from-yellow-950/90 to-amber-950/90 text-yellow-300 border-yellow-500/60 shadow-[0_0_10px_rgba(234,179,8,0.2)]',
@@ -773,7 +773,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-lime-400',
-          headerGrad: 'from-green-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-green-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-green-600 via-emerald-500 to-green-600',
           avatarBorder: 'border-green-500/60 shadow-[0_0_15px_rgba(34,197,94,0.3)]',
           badgeBg: 'bg-gradient-to-r from-green-950/90 to-emerald-950/90 text-green-300 border-green-500/60 shadow-[0_0_10px_rgba(34,197,94,0.2)]',
@@ -783,7 +783,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-emerald-300',
-          headerGrad: 'from-emerald-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-emerald-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-emerald-500 via-teal-400 to-emerald-500',
           avatarBorder: 'border-emerald-500/60 shadow-[0_0_15px_rgba(16,185,129,0.3)]',
           badgeBg: 'bg-gradient-to-r from-emerald-950/90 to-teal-950/90 text-emerald-200 border-emerald-500/60 shadow-[0_0_10px_rgba(16,185,129,0.2)]',
@@ -793,7 +793,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-amber-500',
-          headerGrad: 'from-amber-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-amber-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-amber-700 via-yellow-600 to-amber-700',
           avatarBorder: 'border-amber-700/60 shadow-[0_0_15px_rgba(217,119,6,0.3)]',
           badgeBg: 'bg-gradient-to-r from-amber-950/90 to-stone-950/90 text-amber-400 border-amber-700/60 shadow-[0_0_10px_rgba(217,119,6,0.2)]',
@@ -803,17 +803,17 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-purple-400',
-          headerGrad: 'from-purple-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-purple-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-purple-700 via-indigo-600 to-purple-700',
           avatarBorder: 'border-purple-600/60 shadow-[0_0_15px_rgba(168,85,247,0.3)]',
-          badgeBg: 'bg-gradient-to-r from-purple-950/90 to-slate-950/90 text-purple-300 border-purple-600/60 shadow-[0_0_10px_rgba(168,85,247,0.2)]',
+          badgeBg: 'bg-gradient-to-r from-purple-950/90 to-[#070b16]/90 text-purple-300 border-purple-600/60 shadow-[0_0_10px_rgba(168,85,247,0.2)]',
           icon: Eclipse,
         };
       case '해수계':
         return {
           ...baseConfig,
           nameColor: 'text-blue-400',
-          headerGrad: 'from-blue-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-blue-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-blue-600 via-sky-500 to-blue-600',
           avatarBorder: 'border-blue-600/60 shadow-[0_0_15px_rgba(59,130,246,0.3)]',
           badgeBg: 'bg-gradient-to-r from-blue-950/90 to-sky-950/90 text-blue-300 border-blue-600/60 shadow-[0_0_10px_rgba(59,130,246,0.2)]',
@@ -823,17 +823,17 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-slate-300',
-          headerGrad: 'from-slate-900/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-[#0f1830]/40 via-slate-950 to-[#070b16]',
           topBar: 'from-slate-600 via-slate-400 to-slate-600',
           avatarBorder: 'border-slate-500/60 shadow-[0_0_15px_rgba(148,163,184,0.2)]',
-          badgeBg: 'bg-gradient-to-r from-slate-900/90 to-slate-800/90 text-slate-200 border-slate-600/60 shadow-[0_0_10px_rgba(148,163,184,0.1)]',
+          badgeBg: 'bg-gradient-to-r from-[#0f1830]/90 to-slate-800/90 text-slate-200 border-amber-200/25 shadow-[0_0_10px_rgba(148,163,184,0.1)]',
           icon: Hammer,
         };
       case '신체강화계':
         return {
           ...baseConfig,
           nameColor: 'text-rose-400',
-          headerGrad: 'from-rose-950/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-rose-950/40 via-slate-950 to-[#070b16]',
           topBar: 'from-rose-600 via-red-500 to-rose-600',
           avatarBorder: 'border-rose-600/60 shadow-[0_0_15px_rgba(244,63,94,0.3)]',
           badgeBg: 'bg-gradient-to-r from-rose-950/90 to-red-950/90 text-rose-300 border-rose-600/60 shadow-[0_0_10px_rgba(244,63,94,0.2)]',
@@ -843,7 +843,7 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-zinc-300',
-          headerGrad: 'from-zinc-900/40 via-slate-950 to-slate-950',
+          headerGrad: 'from-zinc-900/40 via-slate-950 to-[#070b16]',
           topBar: 'from-zinc-500 via-slate-400 to-zinc-500',
           avatarBorder: 'border-zinc-500/60 shadow-[0_0_15px_rgba(161,161,170,0.2)]',
           badgeBg: 'bg-gradient-to-r from-zinc-900/90 to-stone-900/90 text-zinc-200 border-zinc-600/60 shadow-[0_0_10px_rgba(161,161,170,0.1)]',
@@ -853,10 +853,10 @@ const CharacterSheet: React.FC<Props> = ({
         return {
           ...baseConfig,
           nameColor: 'text-amber-400',
-          headerGrad: 'from-slate-950 via-slate-950 to-slate-950',
+          headerGrad: 'from-[#070b16] via-slate-950 to-[#070b16]',
           topBar: 'from-amber-600 via-orange-500 to-amber-600',
           avatarBorder: 'border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.2)]',
-          badgeBg: 'bg-slate-900 text-slate-400 border-slate-800',
+          badgeBg: 'bg-[#0c1324] text-slate-400 border-white/10',
           icon: HelpCircle,
         };
     }
@@ -894,7 +894,7 @@ const CharacterSheet: React.FC<Props> = ({
     currentClassLabel = "미해방";
     currentClassName = character.firstClassName || character.classType || "모험가";
     tierColor = "text-slate-400";
-    tierBadgeBg = "bg-slate-900 border-slate-700";
+    tierBadgeBg = "bg-[#0c1324] border-amber-200/15";
   }
 
   // Job Display Helper
@@ -969,7 +969,7 @@ const CharacterSheet: React.FC<Props> = ({
 
   return (
     <div 
-      className="h-full flex flex-col bg-slate-900 border-r border-slate-700 text-slate-200 shadow-2xl relative overflow-hidden"
+      className="h-full flex flex-col bg-gradient-to-b from-[#0f1830] to-[#070b16] text-slate-200 relative overflow-hidden"
       style={{ contain: 'layout paint' }}
     >
       
@@ -983,7 +983,7 @@ const CharacterSheet: React.FC<Props> = ({
             <img src={zoomedImg} alt="Zoomed" className="w-full h-auto max-h-[85vh] rounded-2xl border border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-in zoom-in duration-300" />
             <button 
               onClick={() => setZoomedImg(null)}
-              className="absolute -top-4 -right-4 bg-slate-800 text-white p-2 rounded-full border border-slate-600 hover:bg-slate-700 shadow-xl transition-all"
+              className="absolute -top-4 -right-4 bg-[#16203a] text-white p-2 rounded-full border border-amber-200/25 hover:bg-slate-700 shadow-xl transition-all"
             >
               <X size={24} />
             </button>
@@ -1113,8 +1113,8 @@ const CharacterSheet: React.FC<Props> = ({
 
       {/* Combat Style Genealogy Fullscreen Modal */}
       {showCombatStyleModal && createPortal(
-        <div className="fixed inset-0 z-[150] flex flex-col bg-slate-950/95 backdrop-blur-md text-slate-100 animate-fadeIn overflow-y-auto custom-scrollbar">
-          <div className="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-amber-500/30 px-6 py-4 flex items-center justify-between shadow-lg">
+        <div className="fixed inset-0 z-[150] flex flex-col bg-[#070b16]/95 backdrop-blur-md text-slate-100 animate-fadeIn overflow-y-auto custom-scrollbar">
+          <div className="sticky top-0 z-20 bg-[#0c1324]/90 backdrop-blur-md border-b border-amber-500/30 px-6 py-4 flex items-center justify-between shadow-lg">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
                 <Sword size={24} />
@@ -1131,7 +1131,7 @@ const CharacterSheet: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setShowCombatStyleModal(false)}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-600 transition-all shadow-md active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-[#16203a] hover:bg-slate-700 rounded-xl border border-amber-200/25 transition-all shadow-md active:scale-95"
             >
               <X size={18} />
               <span>닫기 (Close)</span>
@@ -1142,8 +1142,8 @@ const CharacterSheet: React.FC<Props> = ({
             <PromotionMasteryProgressBar target={character} />
             {/* Style summary info */}
             {character.combatStyle && COMBAT_STYLE_CONFIG[character.combatStyle] ? (
-              <div className="bg-slate-900/90 rounded-2xl p-5 border border-amber-900/50 shadow-xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="bg-[#0c1324]/90 rounded-2xl p-5 border border-amber-900/50 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                     <Sparkles size={16} className="text-amber-400" />
                     현재 장착 중인 전투 계열
@@ -1163,7 +1163,7 @@ const CharacterSheet: React.FC<Props> = ({
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-900/80 rounded-2xl p-5 border border-slate-800 shadow-xl text-center space-y-2">
+              <div className="bg-[#0c1324]/80 rounded-2xl p-5 border border-white/10 shadow-xl text-center space-y-2">
                 <p className="text-sm font-bold text-slate-300">현재 지정된 전투 계열이 없습니다.</p>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   영지 내 <strong className="text-amber-300">[전투 스타일 훈련소]</strong>에서 1차 전투 계열(검사, 창술사, 버서커, 권사, 궁수, 도적, 거너, 마법사, 에너지술사 등)을 수련하여 전직할 수 있습니다.
@@ -1185,10 +1185,10 @@ const CharacterSheet: React.FC<Props> = ({
 
       {/* Potential Detail Modal (플레이어 잠재력 확인 모달) */}
       {showPotentialModal && createPortal(
-        <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm text-slate-100 animate-fadeIn">
-          <div className="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/85 backdrop-blur-sm text-slate-100 animate-fadeIn">
+          <div className="w-full max-w-md bg-[#0c1324] border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
             {/* Header */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30">
                   <Sparkles size={16} />
@@ -1205,14 +1205,14 @@ const CharacterSheet: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowPotentialModal(false)}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
+                className="p-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white transition"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Current Status Card */}
-            <div className="bg-slate-950/70 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between">
+            <div className="bg-[#070b16]/70 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between">
               <div>
                 <span className="text-[10px] text-slate-400 block font-medium">현재 잠재력 한계</span>
                 <span className="text-base sm:text-lg font-black text-amber-400">
@@ -1312,7 +1312,7 @@ const CharacterSheet: React.FC<Props> = ({
                     const canChallenge = row.isPotCleared && isLevelMet && isCpMet && !row.isTrialCleared && !row.isLiberated;
 
                     return (
-                      <div key={row.tier} className="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                      <div key={row.tier} className="bg-[#070b16]/60 px-3 py-2 rounded-xl border border-white/10 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-5 h-5 rounded-md text-[10px] font-bold flex items-center justify-center border shrink-0 ${row.badgeBg}`}>
                             {row.num}
@@ -1331,7 +1331,7 @@ const CharacterSheet: React.FC<Props> = ({
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                             row.isPotCleared
                               ? 'text-emerald-400 bg-emerald-950/70 border-emerald-700/40'
-                              : 'text-slate-500 bg-slate-900 border-slate-700'
+                              : 'text-slate-500 bg-[#0c1324] border-amber-200/15'
                           }`}>
                             {row.potLabel}
                           </span>
@@ -1372,7 +1372,7 @@ const CharacterSheet: React.FC<Props> = ({
                               </button>
                             ) : (
                               <span
-                                className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700"
+                                className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0c1324] text-slate-400 border border-amber-200/15"
                                 title={!isLevelMet ? `레벨 ${row.reqLevel} 이상 필요` : `순수 전투력 ${row.reqCP.toLocaleString()} 이상 필요`}
                               >
                                 🔒 {!isLevelMet ? `Lv.${row.reqLevel} 필요` : `CP 부족`}
@@ -1388,7 +1388,7 @@ const CharacterSheet: React.FC<Props> = ({
             })()}
 
             {/* Guide Footer */}
-            <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-[10px] text-slate-400 text-center leading-relaxed">
+            <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10 text-[10px] text-slate-400 text-center leading-relaxed">
               잠재력 돌파 + 해방 조건(레벨 및 순수 전투력) 충족 시 즉시 [해방 시련]에 도전할 수 있으며, 시련 통과 시 [해방] 버튼으로 클래스를 각성할 수 있습니다.
             </div>
 
@@ -1407,7 +1407,7 @@ const CharacterSheet: React.FC<Props> = ({
       )}
 
       {/* Top Header */}
-      <div className={`p-5 bg-gradient-to-b ${shinryokuTheme.headerGrad} border-b border-slate-800 relative shrink-0 overflow-hidden`}>
+      <div className={`p-5 bg-gradient-to-b ${shinryokuTheme.headerGrad} border-b border-white/10 relative shrink-0 overflow-hidden`}>
         {/* Top Shinryoku Accent Bar */}
         <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${shinryokuTheme.topBar}`} />
 
@@ -1418,24 +1418,24 @@ const CharacterSheet: React.FC<Props> = ({
             {finalPlayerVisualUrl && (
               <div 
                 onClick={() => setZoomedImg(finalPlayerVisualUrl)}
-                className={`w-14 h-14 rounded-2xl border-2 ${shinryokuTheme.avatarBorder} overflow-hidden shrink-0 cursor-zoom-in hover:brightness-125 transition-all group`}
+                className={`w-16 h-20 sm:w-20 sm:h-24 rounded-2xl border-2 ${shinryokuTheme.avatarBorder} overflow-hidden shrink-0 cursor-zoom-in hover:brightness-110 transition-all group shadow-[0_0_24px_rgba(251,191,36,.25)]`}
               >
-                <img src={finalPlayerVisualUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="Avatar" />
+                <img src={finalPlayerVisualUrl} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform" alt="Avatar" />
               </div>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <h2 className={`text-base sm:text-lg font-bold ${shinryokuTheme.nameColor} font-cinzel tracking-wider flex items-center gap-1.5 flex-wrap min-w-0`}>
+                <h2 className={`text-lg sm:text-2xl font-black ${shinryokuTheme.nameColor} tracking-wide flex items-center gap-1.5 flex-wrap min-w-0 drop-shadow`}>
                   <span className="truncate max-w-[140px] sm:max-w-none">{character.name}</span>
                   <button
                     type="button"
                     onClick={() => setShowRenameModal(true)}
-                    className="p-1 text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 rounded-lg transition-all border border-transparent hover:border-amber-500/30 shrink-0"
+                    className="p-1 text-slate-400 hover:text-amber-400 hover:bg-[#16203a]/80 rounded-lg transition-all border border-transparent hover:border-amber-500/30 shrink-0"
                     title="이름 변경"
                   >
                     <Edit2 size={13} />
                   </button>
-                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[10px] sm:text-xs font-sans bg-slate-900 text-slate-300 px-1.5 sm:px-2 py-0.5 rounded border border-slate-700 font-mono">
+                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[10px] sm:text-xs font-sans bg-[#0c1324] text-slate-300 px-1.5 sm:px-2 py-0.5 rounded border border-amber-200/15 font-mono">
                     Lv.{character.level}/{getCharacterMaxLevel(character, character.base)}
                     {character.level >= getCharacterMaxLevel(character, character.base) && (
                       <span className="ml-1 text-[9px] sm:text-[10px] font-black text-amber-400">MAX</span>
@@ -1469,7 +1469,7 @@ const CharacterSheet: React.FC<Props> = ({
               
               {/* Job & Combat Style Badges */}
               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                <div className={`flex items-center gap-1 text-[10px] font-bold ${jobInfo.color} bg-black/40 px-2 py-0.5 rounded border border-slate-800`}>
+                <div className={`flex items-center gap-1 text-[10px] font-bold ${jobInfo.color} bg-black/40 px-2 py-0.5 rounded border border-white/10`}>
                   <jobInfo.icon size={11} />
                   {jobInfo.label}
                 </div>
@@ -1487,7 +1487,7 @@ const CharacterSheet: React.FC<Props> = ({
                   <button 
                     type="button"
                     onClick={() => setShowCombatStyleModal(true)}
-                    className="flex items-center gap-1 text-[10px] font-bold text-slate-400 bg-black/40 hover:bg-slate-800 px-2 py-0.5 rounded border border-slate-700" 
+                    className="flex items-center gap-1 text-[10px] font-bold text-slate-400 bg-black/40 hover:bg-[#16203a] px-2 py-0.5 rounded border border-amber-200/15" 
                   >
                     <Sword size={11} />
                     계열 미지정
@@ -1527,7 +1527,7 @@ const CharacterSheet: React.FC<Props> = ({
         </div>
 
         {/* Wealth & Status Row */}
-        <div className="mt-3 flex items-center justify-between text-xs bg-black/40 p-2 rounded-xl border border-slate-800">
+        <div className="mt-3 flex items-center justify-between text-xs bg-black/40 p-2 rounded-xl border border-white/10">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center text-amber-400 font-mono text-xs font-bold">
               <Coins size={12} className="mr-1.5 text-amber-500" />
@@ -1587,8 +1587,8 @@ const CharacterSheet: React.FC<Props> = ({
             max={finalStats.maxMp} 
             color="bg-blue-600"
           />
-          <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div className="h-full bg-amber-600" style={{ width: `${Math.min(100, (character.currentExp / character.maxExp) * 100)}%` }}></div>
+          <div className="h-1.5 bg-[#16203a] rounded-full overflow-hidden mt-1">
+            <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 shadow-[inset_0_1px_0_rgba(255,255,255,.35)]" style={{ width: `${Math.min(100, (character.currentExp / character.maxExp) * 100)}%` }}></div>
           </div>
           <div className="text-center text-[9px] text-slate-500 font-mono">
             EXP {character.currentExp} / {character.maxExp} ({(character.currentExp / character.maxExp * 100).toFixed(1)}%)
@@ -1624,7 +1624,7 @@ const CharacterSheet: React.FC<Props> = ({
               : 'text-emerald-400';
 
             return (
-              <div className={`pt-1.5 pb-1 px-2 rounded-lg border ${isOverworked ? 'bg-red-950/40 border-red-800/80 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : 'bg-slate-950/60 border-slate-800/80'} space-y-1`}>
+              <div className={`pt-1.5 pb-1 px-2 rounded-lg border ${isOverworked ? 'bg-red-950/40 border-red-800/80 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : 'bg-[#070b16]/60 border-white/10'} space-y-1`}>
                 <div className="flex items-center justify-between text-[10px]">
                   <span className="flex items-center gap-1 text-slate-400 font-medium">
                     <Activity size={11} className={isOverworked ? 'text-red-400 animate-bounce' : 'text-slate-400'} />
@@ -1634,7 +1634,7 @@ const CharacterSheet: React.FC<Props> = ({
                     {fatigue} / 100 ({statusLabel})
                   </span>
                 </div>
-                <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-[#16203a] rounded-full overflow-hidden">
                   <div 
                     className={`h-full transition-all duration-300 ${barColor}`} 
                     style={{ width: `${fatigue}%` }}
@@ -1647,7 +1647,7 @@ const CharacterSheet: React.FC<Props> = ({
       </div>
 
       {/* 5대 카테고리 퀵 허브 탭 바 */}
-      <div className="grid grid-cols-5 border-y border-slate-800 bg-slate-950/95 shrink-0 px-1.5 py-1 gap-1">
+      <div className="grid grid-cols-5 border-y border-amber-200/15 bg-[#070b16]/95 shrink-0 px-1">
         {([
           { id: 'summary', label: '요약/신분' },
           { id: 'stats', label: '능력치' },
@@ -1659,10 +1659,10 @@ const CharacterSheet: React.FC<Props> = ({
             key={t.id}
             type="button"
             onClick={() => setHubTab(t.id)}
-            className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black transition-all truncate ${
+            className={`relative py-3 px-1 text-[11px] sm:text-xs font-black transition-all truncate ${
               hubTab === t.id
-                ? 'bg-amber-500 text-slate-950 shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'text-amber-200 after:absolute after:left-3 after:right-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-amber-300 after:to-amber-500 after:shadow-[0_0_10px_rgba(251,191,36,.7)] bg-gradient-to-t from-amber-500/10 to-transparent'
+                : 'text-slate-500 hover:text-slate-200'
             }`}
           >
             {t.label}
@@ -1671,7 +1671,7 @@ const CharacterSheet: React.FC<Props> = ({
       </div>
 
       {/* Main Hub Body - Tabbed Mobile-First Layout */}
-      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 custom-scrollbar bg-slate-900/90 space-y-3.5">
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 custom-scrollbar bg-transparent space-y-3.5">
         
         {/* Major Interactive Hub Tile Grid */}
         {hubTab !== 'summary' && (
@@ -1682,7 +1682,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setActiveModal('stats')}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-amber-500/30 hover:border-amber-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-amber-500/30 hover:border-amber-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 group-hover:scale-110 transition-transform">
@@ -1728,7 +1728,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setActiveModal('equip')}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-cyan-500/30 hover:border-cyan-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-cyan-500/30 hover:border-cyan-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 group-hover:scale-110 transition-transform">
@@ -1750,7 +1750,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setActiveModal('inventory')}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-emerald-500/30 hover:border-emerald-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-emerald-500/30 hover:border-emerald-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">
@@ -1780,7 +1780,7 @@ const CharacterSheet: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setActiveModal('companion')}
-                className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-indigo-500/30 hover:border-indigo-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+                className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-indigo-500/30 hover:border-indigo-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="p-1.5 rounded-lg sm:rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 group-hover:scale-110 transition-transform">
@@ -1816,7 +1816,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setShowPotentialModal(true)}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-purple-500/30 hover:border-purple-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-purple-500/30 hover:border-purple-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/30 group-hover:scale-110 transition-transform">
@@ -1842,7 +1842,7 @@ const CharacterSheet: React.FC<Props> = ({
             type="button"
             onClick={onOpenSocial}
             disabled={!onOpenSocial}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-pink-500/30 hover:border-pink-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-pink-500/30 hover:border-pink-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/30 group-hover:scale-110 transition-transform">
@@ -1865,7 +1865,7 @@ const CharacterSheet: React.FC<Props> = ({
             type="button"
             onClick={onOpenChronicles}
             disabled={!onOpenChronicles}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-amber-500/30 hover:border-amber-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-amber-500/30 hover:border-amber-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 group-hover:scale-110 transition-transform">
@@ -1891,7 +1891,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenSkillBook}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-yellow-500/30 hover:border-yellow-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-yellow-500/30 hover:border-yellow-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 group-hover:scale-110 transition-transform">
@@ -1913,7 +1913,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenWeaponMastery}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-sky-500/30 hover:border-sky-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-sky-500/30 hover:border-sky-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/30 group-hover:scale-110 transition-transform">
@@ -1935,7 +1935,7 @@ const CharacterSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenProfessionMastery}
-            className="group relative p-2.5 sm:p-3 bg-slate-950/80 hover:bg-slate-950 border border-teal-500/30 hover:border-teal-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
+            className="group relative p-2.5 sm:p-3 bg-[#070b16]/80 hover:bg-[#070b16] border border-teal-500/30 hover:border-teal-400 rounded-xl sm:rounded-2xl transition-all shadow-md text-left flex flex-col justify-between active:scale-95 cursor-pointer min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full">
               <div className="p-1.5 rounded-lg sm:rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/30 group-hover:scale-110 transition-transform">
@@ -1958,7 +1958,7 @@ const CharacterSheet: React.FC<Props> = ({
         </div>
         )}
         {hubTab === 'summary' && (
-        <div className="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+        <div className="bg-[#070b16]/60 p-3.5 rounded-2xl border border-white/10 space-y-2.5">
           <div className="flex items-center justify-between text-xs font-bold text-slate-400">
             <span className="flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
               <Activity size={13} className="text-amber-400" /> 핵심 전투 지표
@@ -1967,46 +1967,46 @@ const CharacterSheet: React.FC<Props> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-red-400 block font-medium">STR</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.str}</span>
             </div>
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-purple-400 block font-medium">INT</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.int}</span>
             </div>
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-blue-400 block font-medium">WIS</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.wis}</span>
             </div>
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-emerald-400 block font-medium">DEF</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.def}</span>
             </div>
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-amber-400 block font-medium">AGI</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.agi}</span>
             </div>
-            <div className="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+            <div className="bg-[#0c1324]/80 p-1.5 rounded-xl border border-white/10">
               <span className="text-[10px] text-cyan-400 block font-medium">CTRL</span>
               <span className="font-bold text-slate-100 font-mono">{finalStats.ctrl}</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1 border-t border-slate-800/80">
-            <div className="flex justify-between items-center bg-slate-900/50 px-2 py-1 rounded-lg">
+          <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1 border-t border-white/10">
+            <div className="flex justify-between items-center bg-[#0c1324]/50 px-2 py-1 rounded-lg">
               <span className="text-red-400">P.ATK</span>
               <span className="font-bold font-mono text-slate-200">{derived.pAtk.toFixed(1)}</span>
             </div>
-            <div className="flex justify-between items-center bg-slate-900/50 px-2 py-1 rounded-lg">
+            <div className="flex justify-between items-center bg-[#0c1324]/50 px-2 py-1 rounded-lg">
               <span className="text-purple-400">M.ATK</span>
               <span className="font-bold font-mono text-slate-200">{derived.mAtk.toFixed(1)}</span>
             </div>
-            <div className="flex justify-between items-center bg-slate-900/50 px-2 py-1 rounded-lg">
+            <div className="flex justify-between items-center bg-[#0c1324]/50 px-2 py-1 rounded-lg">
               <span className="text-emerald-400">P.DEF</span>
               <span className="font-bold font-mono text-slate-200">{derived.pDef.toFixed(1)}</span>
             </div>
-            <div className="flex justify-between items-center bg-slate-900/50 px-2 py-1 rounded-lg">
+            <div className="flex justify-between items-center bg-[#0c1324]/50 px-2 py-1 rounded-lg">
               <span className="text-blue-400">M.DEF</span>
               <span className="font-bold font-mono text-slate-200">{derived.mDef.toFixed(1)}</span>
             </div>

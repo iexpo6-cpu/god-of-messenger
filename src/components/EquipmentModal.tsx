@@ -17,7 +17,7 @@ interface Props {
 }
 
 const RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-400 border-slate-700 bg-slate-900/40',
+  [ItemRarity.NORMAL]: 'text-slate-400 border-amber-200/15 bg-[#0c1324]/40',
   [ItemRarity.MAGIC]: 'text-blue-400 border-blue-600/50 bg-blue-950/20',
   [ItemRarity.RARE]: 'text-yellow-400 border-yellow-600/50 bg-yellow-950/20',
   [ItemRarity.EPIC]: 'text-purple-400 border-purple-600/50 bg-purple-950/20',
@@ -244,24 +244,24 @@ export const EquipmentModal: React.FC<Props> = ({
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className={`bg-slate-900 flex flex-col shadow-2xl overflow-hidden pointer-events-auto select-none relative ${
-          isMobile ? 'border-none rounded-none' : 'border border-cyan-500/40 rounded-2xl'
+        className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
+          isMobile ? 'border-none rounded-none' : 'border border-amber-200/25 rounded-3xl'
         }`}
       >
         {/* Header */}
         <div 
           onMouseDown={handleMouseDown}
           onTouchStart={handleTouchStart}
-          className="cursor-move bg-slate-950 px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-800 flex items-center justify-between shrink-0 select-none"
+          className="cursor-move bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3 sm:px-4 py-2 sm:py-3 border-b border-amber-200/15 flex items-center justify-between shrink-0 select-none"
         >
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="p-1.5 bg-cyan-500/10 text-cyan-400 rounded-xl border border-cyan-500/30 shrink-0">
+            <div className="p-1.5 bg-amber-500/10 text-amber-300 rounded-xl border border-amber-300/40 shadow-[0_0_14px_rgba(251,191,36,.2)] shrink-0">
               <Shield size={16} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xs sm:text-sm font-bold text-cyan-400 flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 className="text-xs sm:text-sm font-bold text-amber-100 flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span className="truncate">장착 장비</span>
-                <span className="text-[9px] bg-slate-800 text-slate-300 font-normal px-1.5 py-0.2 rounded border border-slate-700">
+                <span className="text-[9px] bg-[#16203a] text-slate-300 font-normal px-1.5 py-0.2 rounded border border-amber-200/15">
                   {equippedCount} / 8 슬롯
                 </span>
               </h2>
@@ -270,7 +270,7 @@ export const EquipmentModal: React.FC<Props> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition-colors shrink-0 ml-2"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-black/40 border border-white/10 hover:border-amber-300/60 text-slate-300 hover:text-white transition-colors shrink-0 ml-2"
           >
             <X size={15} />
           </button>
@@ -278,7 +278,7 @@ export const EquipmentModal: React.FC<Props> = ({
 
         {/* Quick Navigation Tab Bar */}
         {onChangeModal && (
-          <div className="bg-slate-950 px-3 sm:px-5 py-2 border-b border-slate-800 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
+          <div className="bg-[#070b16]/70 px-3 sm:px-5 py-2 border-b border-amber-200/10 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
             {[
               { key: 'stats', label: '스탯 상태', color: 'text-amber-400 hover:bg-amber-500/10 border-amber-500/20' },
               { key: 'equip', label: '장착 장비', color: 'text-cyan-400 hover:bg-cyan-500/10 border-cyan-500/20' },
@@ -293,8 +293,8 @@ export const EquipmentModal: React.FC<Props> = ({
                   onClick={() => onChangeModal(m.key as any)}
                   className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-black border transition-all flex items-center gap-1.5 shrink-0 ${
                     isActive
-                      ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.12)]'
-                      : `bg-slate-900 border-slate-800 ${m.color}`
+                      ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
+                      : 'bg-white/[.03] border-white/10 text-slate-400 hover:text-slate-100 hover:bg-white/[.07]'
                   }`}
                 >
                   {m.key === 'stats' && <BarChart2 size={13} />}
@@ -309,7 +309,7 @@ export const EquipmentModal: React.FC<Props> = ({
         )}
 
         {/* Bonus Summary Bar */}
-        <div className="bg-slate-950/90 px-3 sm:px-5 py-2 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs shrink-0">
+        <div className="bg-[#070b16]/90 px-3 sm:px-5 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs shrink-0">
           <div className="flex flex-wrap items-center gap-1.5 text-slate-400">
             <span className="font-bold text-cyan-300">🛡️ 장비 스탯:</span>
             {equipBonus.maxHp > 0 && <span className="text-red-400 font-mono font-bold">HP+{equipBonus.maxHp}</span>}
@@ -338,7 +338,7 @@ export const EquipmentModal: React.FC<Props> = ({
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar space-y-3">
           
           {/* [NEW] Compact Title (칭호) Section */}
-          <div className="bg-slate-950/70 p-2.5 sm:p-3 rounded-xl border border-slate-800 transition-all">
+          <div className="bg-[#070b16]/70 p-2.5 sm:p-3 rounded-xl border border-white/10 transition-all">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="p-1.5 bg-amber-500/10 text-amber-400 rounded-lg border border-amber-500/30 shrink-0">
@@ -402,12 +402,12 @@ export const EquipmentModal: React.FC<Props> = ({
             {equippedTitle && (
               <div className="mt-2 pt-2 border-t border-slate-900 flex flex-wrap items-center gap-1.5 text-[9px]">
                 {equippedTitle.stats && Object.entries(equippedTitle.stats).map(([k, v]) => (
-                  <span key={k} className="bg-slate-900 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-900/30 font-mono font-bold">
+                  <span key={k} className="bg-[#0c1324] text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-900/30 font-mono font-bold">
                     {k.toUpperCase()} +{v}
                   </span>
                 ))}
                 {equippedTitle.statMultipliers && Object.entries(equippedTitle.statMultipliers).map(([k, v]) => (
-                  <span key={k} className="bg-slate-900 text-cyan-400 px-1.5 py-0.5 rounded border border-cyan-900/30 font-mono font-bold">
+                  <span key={k} className="bg-[#0c1324] text-cyan-400 px-1.5 py-0.5 rounded border border-cyan-900/30 font-mono font-bold">
                     {k.toUpperCase()} +{Math.round(Number(v) * 100)}%
                   </span>
                 ))}
@@ -421,14 +421,14 @@ export const EquipmentModal: React.FC<Props> = ({
 
             {/* Collapsible Simple Title Selector */}
             {showTitlePicker && (
-              <div className="mt-2.5 pt-2.5 border-t border-slate-800/80 animate-in fade-in duration-150">
+              <div className="mt-2.5 pt-2.5 border-t border-white/10 animate-in fade-in duration-150">
                 <div className="text-[10px] font-bold text-slate-400 mb-1.5 flex items-center justify-between">
                   <span>보유 중인 칭호 목록</span>
                   <span className="text-[9px] text-slate-500 font-normal">원하는 칭호를 클릭하여 바로 장착하세요.</span>
                 </div>
 
                 {availableTitlesList.length === 0 ? (
-                  <div className="p-3 text-center bg-slate-900/60 rounded-lg border border-slate-800/60 text-xs text-slate-500">
+                  <div className="p-3 text-center bg-[#0c1324]/60 rounded-lg border border-white/10 text-xs text-slate-500">
                     보유 중인 칭호가 없습니다. (퀘스트, 토너먼트, 승급 과업 등을 달성하여 칭호를 획득할 수 있습니다)
                   </div>
                 ) : (
@@ -441,12 +441,12 @@ export const EquipmentModal: React.FC<Props> = ({
                           className={`p-2 rounded-lg border text-left transition-all flex items-center justify-between gap-2 ${
                             isEquipped
                               ? 'bg-amber-950/40 border-amber-500 shadow-sm'
-                              : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                              : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className={`text-[8px] font-bold px-1 py-0.2 rounded border ${RARITY_COLORS[t.rarity] || 'text-slate-400 border-slate-700'}`}>
+                              <span className={`text-[8px] font-bold px-1 py-0.2 rounded border ${RARITY_COLORS[t.rarity] || 'text-slate-400 border-amber-200/15'}`}>
                                 {t.rarity}
                               </span>
                               <span className={`text-xs font-bold truncate ${isEquipped ? 'text-amber-300' : 'text-slate-200'}`}>
@@ -472,7 +472,7 @@ export const EquipmentModal: React.FC<Props> = ({
                             onClick={() => handleTitleChange(isEquipped ? undefined : t.id)}
                             className={`px-2 py-1 rounded text-[10px] font-bold transition-all shrink-0 ${
                               isEquipped
-                                ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                ? 'bg-[#16203a] text-slate-300 hover:bg-slate-700'
                                 : 'bg-amber-600 hover:bg-amber-500 text-white shadow'
                             }`}
                           >
@@ -493,13 +493,13 @@ export const EquipmentModal: React.FC<Props> = ({
             {/* Standard 7 Equipment Slots */}
             {slots.map(({ key, label, item, icon: Icon }) => {
               const uiConfig = item?.elementalType ? (SHINRYOKU_UI_CONFIG[item.elementalType] || SHINRYOKU_UI_CONFIG.default) : null;
-              const rarityStyle = item ? (RARITY_COLORS[item.rarity] || 'text-slate-300 border-slate-700 bg-slate-900/40') : '';
+              const rarityStyle = item ? (RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#0c1324]/40') : '';
 
               return (
                 <div 
                   key={key}
                   className={`p-2.5 sm:p-3 rounded-xl border transition-all relative group flex flex-col justify-between min-h-[96px] sm:min-h-[105px] ${
-                    item ? `${rarityStyle} shadow-sm` : 'border-dashed border-slate-800 bg-slate-950/40'
+                    item ? `${rarityStyle} shadow-sm` : 'border-dashed border-white/10 bg-[#070b16]/40'
                   }`}
                 >
                   {/* Top: Slot Label & Unequip */}
@@ -520,7 +520,7 @@ export const EquipmentModal: React.FC<Props> = ({
 
                   {/* Middle: Thumbnail & Title/Info */}
                   <div className="flex items-start gap-2 min-w-0">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[#070b16] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
                       {item ? (
                         <img src={getItemImage(item)} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       ) : (
@@ -541,11 +541,11 @@ export const EquipmentModal: React.FC<Props> = ({
                             {item.enhancement ? <span className="text-amber-400 font-mono text-[10px] shrink-0">+{item.enhancement}</span> : null}
                           </h4>
                           <div className="flex items-center gap-1 text-[8px] sm:text-[9px] text-slate-400 mt-1 flex-wrap">
-                            <span className="bg-slate-950/80 px-1 py-0.2 rounded border border-slate-800 font-mono">
+                            <span className="bg-[#070b16]/80 px-1 py-0.2 rounded border border-white/10 font-mono">
                               {item.rarity}
                             </span>
                             {item.weaponType && (
-                              <span className="bg-slate-950/80 px-1 py-0.2 rounded border border-slate-800 text-slate-300">
+                              <span className="bg-[#070b16]/80 px-1 py-0.2 rounded border border-white/10 text-slate-300">
                                 {WEAPON_TYPE_KOREAN[item.weaponType] || item.weaponType}
                               </span>
                             )}
@@ -566,11 +566,11 @@ export const EquipmentModal: React.FC<Props> = ({
 
                   {/* Bottom: Stats & Tooltip */}
                   {item && (
-                    <div className="mt-2 pt-1.5 border-t border-slate-800/80 flex flex-wrap gap-1 text-[8px] sm:text-[9px]">
+                    <div className="mt-2 pt-1.5 border-t border-white/10 flex flex-wrap gap-1 text-[8px] sm:text-[9px]">
                       {item.stats && Object.entries(item.stats).slice(0, 3).map(([k, v]) => {
                         const enhancedVal = getEnhancedStatValue(Number(v), item.enhancement, k);
                         return (
-                          <span key={k} className="bg-slate-950 px-1.5 py-0.2 rounded border border-slate-800 font-mono font-bold text-slate-300">
+                          <span key={k} className="bg-[#070b16] px-1.5 py-0.2 rounded border border-white/10 font-mono font-bold text-slate-300">
                             {k.toUpperCase()} +{enhancedVal}
                           </span>
                         );
@@ -591,7 +591,7 @@ export const EquipmentModal: React.FC<Props> = ({
             <div className={`p-2.5 sm:p-3 rounded-xl border transition-all relative group flex flex-col justify-between min-h-[96px] sm:min-h-[105px] ${
               character.mountedMonsterId 
                 ? 'text-amber-400 border-amber-500/50 bg-amber-950/20 shadow-sm' 
-                : 'border-dashed border-slate-800 bg-slate-950/40'
+                : 'border-dashed border-white/10 bg-[#070b16]/40'
             }`}>
               <div className="flex items-center justify-between gap-1 mb-1.5">
                 <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-tight truncate">
@@ -609,7 +609,7 @@ export const EquipmentModal: React.FC<Props> = ({
               </div>
 
               <div className="flex items-start gap-2 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[#070b16] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden relative shadow-inner">
                   {character.mountedMonsterId && character.mountedMonster ? (
                     <img 
                       src={character.mountedMonster.monsterData?.visualUrl || character.mountedMonster.visualUrl || character.mountedMonster.appearance || ''} 
@@ -628,7 +628,7 @@ export const EquipmentModal: React.FC<Props> = ({
                         {character.mountedMonster.name}
                       </h4>
                       <div className="flex items-center gap-1 text-[8px] sm:text-[9px] text-slate-400 mt-1">
-                        <span className="bg-slate-950/80 px-1 py-0.2 rounded border border-slate-800 text-amber-400 font-mono font-bold">
+                        <span className="bg-[#070b16]/80 px-1 py-0.2 rounded border border-white/10 text-amber-400 font-mono font-bold">
                           Lv.{character.mountedMonster.level}
                         </span>
                         <span className="text-slate-400 truncate">
@@ -645,7 +645,7 @@ export const EquipmentModal: React.FC<Props> = ({
               </div>
 
               {character.mountedMonsterId && character.mountedMonster && (
-                <div className="mt-2 pt-1.5 border-t border-slate-800/80 text-[8px] sm:text-[9px] text-amber-300/90 flex items-center gap-1 truncate">
+                <div className="mt-2 pt-1.5 border-t border-white/10 text-[8px] sm:text-[9px] text-amber-300/90 flex items-center gap-1 truncate">
                   <span>🐎 이동 및 전투 보너스 적용 중</span>
                 </div>
               )}
@@ -655,10 +655,10 @@ export const EquipmentModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-950 px-4 sm:px-6 py-2.5 sm:py-3 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="bg-[#070b16] px-4 sm:px-6 py-2.5 sm:py-3 border-t border-white/10 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-colors"
+            className="px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-amber-200/15 transition-colors"
           >
             확인 및 닫기
           </button>

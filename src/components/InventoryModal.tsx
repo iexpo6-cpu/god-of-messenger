@@ -25,7 +25,7 @@ interface Props {
 type InvTabType = 'all' | 'equip' | 'consumable' | 'etc' | 'favorite';
 
 const RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-300 border-slate-700/80 bg-slate-900/60',
+  [ItemRarity.NORMAL]: 'text-slate-300 border-amber-200/15 bg-[#0c1324]/60',
   [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500/50 bg-blue-950/25',
   [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500/50 bg-yellow-950/25',
   [ItemRarity.EPIC]: 'text-purple-400 border-purple-500/50 bg-purple-950/25',
@@ -473,8 +473,8 @@ export const InventoryModal: React.FC<Props> = memo(({
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className={`bg-slate-900 flex flex-col shadow-2xl overflow-hidden pointer-events-auto select-none relative ${
-          isMobile ? 'rounded-2xl border border-emerald-500/40 shadow-emerald-950/50' : 'border border-emerald-500/40 rounded-2xl'
+        className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
+          isMobile ? 'rounded-2xl border border-amber-200/25' : 'border border-amber-200/25 rounded-3xl'
         }`}
       >
         
@@ -482,19 +482,19 @@ export const InventoryModal: React.FC<Props> = memo(({
         <div 
           onMouseDown={handleMouseDown}
           onTouchStart={handleTouchStart}
-          className="sticky top-0 z-50 cursor-move bg-slate-950 px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-slate-800 flex items-center justify-between shrink-0 gap-2 select-none shadow-md"
+          className="sticky top-0 z-50 cursor-move bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-amber-200/15 flex items-center justify-between shrink-0 gap-2 select-none shadow-md"
         >
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="p-1.5 sm:p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/30 shrink-0">
+            <div className="p-1.5 sm:p-2 bg-amber-500/10 text-amber-300 rounded-xl border border-amber-300/40 shadow-[0_0_14px_rgba(251,191,36,.2)] shrink-0">
               <Backpack size={18} className="sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h2 className="text-sm sm:text-base font-black text-emerald-400 truncate">
+                <h2 className="text-sm sm:text-base font-black text-amber-100 truncate">
                   가방
                 </h2>
                 <span className={`text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full border font-mono font-bold shrink-0 ${
-                  isFull ? 'bg-red-950 text-red-400 border-red-700 animate-pulse' : 'bg-slate-800 text-slate-300 border-slate-700'
+                  isFull ? 'bg-red-950 text-red-400 border-red-700 animate-pulse' : 'bg-[#16203a] text-slate-300 border-amber-200/15'
                 }`}>
                   {character.inventory.length}/{maxCapacity}
                 </span>
@@ -503,14 +503,14 @@ export const InventoryModal: React.FC<Props> = memo(({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 flex items-center gap-1 text-amber-400 font-mono text-[10px] sm:text-[11px] font-bold shadow-inner">
+            <div className="bg-[#070b16] px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1 text-amber-400 font-mono text-[10px] sm:text-[11px] font-bold shadow-inner">
               <Coins size={12} className="text-amber-500 shrink-0" />
               <span>{character.money.toLocaleString()} G</span>
             </div>
             {/* [모바일 최적화] 한눈에 들어오는 큼직한 닫기(X) 액션 버튼 */}
             <button
               onClick={onClose}
-              className="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-black rounded-xl transition-all active:scale-90 shadow-lg shadow-rose-950/60 shrink-0 flex items-center gap-1 cursor-pointer border border-rose-400/60"
+              className="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-black/40 hover:bg-black/60 text-slate-200 hover:text-white font-black rounded-full transition-all active:scale-90 shrink-0 flex items-center gap-1 cursor-pointer border border-white/15 hover:border-amber-300/60"
               aria-label="가방 닫기"
               title="가방 닫기"
             >
@@ -522,7 +522,7 @@ export const InventoryModal: React.FC<Props> = memo(({
 
         {/* Quick Navigation Tab Bar */}
         {onChangeModal && (
-          <div className="bg-slate-950 px-3 py-1.5 sm:px-6 sm:py-2 border-b border-slate-800/80 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth shrink-0">
+          <div className="bg-[#070b16]/70 px-3 py-1.5 sm:px-6 sm:py-2 border-b border-amber-200/10 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth shrink-0">
             {[
               { key: 'stats', label: '스탯 상태', color: 'text-amber-400 hover:bg-amber-500/10 border-amber-500/20' },
               { key: 'equip', label: '장착 장비', color: 'text-cyan-400 hover:bg-cyan-500/10 border-cyan-500/20' },
@@ -537,8 +537,8 @@ export const InventoryModal: React.FC<Props> = memo(({
                   onClick={() => onChangeModal(m.key as any)}
                   className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-black border transition-all flex items-center gap-1 shrink-0 ${
                     isActive
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
-                      : `bg-slate-900 border-slate-800 ${m.color}`
+                      ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
+                      : 'bg-white/[.03] border-white/10 text-slate-400 hover:text-slate-100 hover:bg-white/[.07]'
                   }`}
                 >
                   {m.key === 'stats' && <BarChart2 size={10} className="sm:w-[12px] sm:h-[12px]" />}
@@ -554,7 +554,7 @@ export const InventoryModal: React.FC<Props> = memo(({
 
         {/* 전투 퀵 숏컷 바 (인벤토리 모달 연동 - 터치 최적화) */}
         {onUpdateCharacter && (
-          <div className="bg-slate-950/95 px-2.5 py-1.5 sm:px-4 border-b border-slate-800/80 shrink-0 flex items-center justify-between gap-2 overflow-hidden">
+          <div className="bg-[#070b16]/95 px-2.5 py-1.5 sm:px-4 border-b border-white/10 shrink-0 flex items-center justify-between gap-2 overflow-hidden">
             <div className="flex items-center gap-1 shrink-0 select-none">
               <Zap size={9} className="text-amber-400 fill-amber-400 animate-pulse shrink-0" />
               <span className="text-[8.5px] sm:text-[9px] font-bold text-slate-300">퀵 숏컷</span>
@@ -600,9 +600,9 @@ export const InventoryModal: React.FC<Props> = memo(({
                     className={`relative rounded flex items-center justify-center transition-all w-[24px] h-[24px] sm:w-[26px] sm:h-[26px] shrink-0 border ${
                       hasValue
                         ? isItem 
-                          ? 'bg-gradient-to-b from-emerald-950/80 to-slate-900 border-emerald-500/40 hover:border-emerald-400 active:scale-95 text-slate-100 cursor-pointer'
-                          : 'bg-gradient-to-b from-indigo-950/80 to-slate-900 border-indigo-500/40 hover:border-indigo-400 active:scale-95 text-slate-100 cursor-pointer'
-                        : 'bg-slate-950/30 border-slate-800/60 text-slate-700 border-dashed'
+                          ? 'bg-gradient-to-b from-emerald-950/80 to-[#0c1324] border-emerald-500/40 hover:border-emerald-400 active:scale-95 text-slate-100 cursor-pointer'
+                          : 'bg-gradient-to-b from-indigo-950/80 to-[#0c1324] border-indigo-500/40 hover:border-indigo-400 active:scale-95 text-slate-100 cursor-pointer'
+                        : 'bg-[#070b16]/30 border-white/10 text-slate-700 border-dashed'
                     }`}
                   >
                     <span className="absolute bottom-0 right-0.5 text-[5px] font-mono text-slate-500 select-none pointer-events-none leading-none">
@@ -640,7 +640,7 @@ export const InventoryModal: React.FC<Props> = memo(({
         )}
 
         {/* Filters & Search Toolbar */}
-        <div className="bg-slate-950/80 px-2.5 py-2 sm:px-6 sm:py-2.5 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2 shrink-0">
+        <div className="bg-[#070b16]/80 px-2.5 py-2 sm:px-6 sm:py-2.5 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-2 shrink-0">
           {/* Tabs */}
           <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 shrink-0">
             <button
@@ -648,7 +648,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'all'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
               }`}
             >
               전체 ({character.inventory.length})
@@ -658,7 +658,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'equip'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
               }`}
             >
               장비
@@ -668,7 +668,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'consumable'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
               }`}
             >
               소비
@@ -678,7 +678,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'etc'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
               }`}
             >
               기타
@@ -688,7 +688,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border flex items-center gap-1 shrink-0 ${
                 activeTab === 'favorite'
                   ? 'bg-amber-950/80 text-amber-300 border-amber-500/60 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
               }`}
             >
               <Star size={9} className="text-amber-400 fill-amber-400" />
@@ -704,14 +704,14 @@ export const InventoryModal: React.FC<Props> = memo(({
               placeholder="아이템 이름/종류 검색..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900 text-slate-200 text-[10px] sm:text-xs pl-7 pr-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500/50"
+              className="w-full bg-[#0c1324] text-slate-200 text-[10px] sm:text-xs pl-7 pr-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border border-white/10 focus:outline-none focus:border-emerald-500/50"
             />
           </div>
         </div>
 
         {/* Equipment Slot Sub-filter Bar */}
         {activeTab === 'equip' && (
-          <div className="bg-slate-950/90 px-2.5 py-1.5 sm:px-6 border-b border-slate-800/80 flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth shrink-0">
+          <div className="bg-[#070b16]/90 px-2.5 py-1.5 sm:px-6 border-b border-white/10 flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth shrink-0">
             <span className="text-[9px] sm:text-[10px] font-bold text-emerald-400 shrink-0 mr-1">부위 정렬:</span>
             {[
               { key: 'all', label: '전체' },
@@ -729,8 +729,8 @@ export const InventoryModal: React.FC<Props> = memo(({
                 onClick={() => setEquipSlotFilter(slot.key as any)}
                 className={`px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-bold rounded-md sm:rounded-lg transition-all border shrink-0 ${
                   equipSlotFilter === slot.key
-                    ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
-                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                    ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_12px_rgba(251,191,36,.3)]'
+                    : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
                 }`}
               >
                 {slot.label}
@@ -741,14 +741,14 @@ export const InventoryModal: React.FC<Props> = memo(({
 
         {/* Auto Sell Area (Responsive, Mobile Compact) */}
         {onAutoSell && (
-          <div className="bg-slate-950/60 px-2.5 py-1.5 sm:px-6 sm:py-2.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-xs shrink-0">
+          <div className="bg-[#070b16]/60 px-2.5 py-1.5 sm:px-6 sm:py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-1.5 text-xs shrink-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-bold text-slate-400 flex items-center gap-1 text-[9.5px] sm:text-xs shrink-0">
                 <Sparkles size={10} className="text-amber-400 shrink-0" /> 자동판매:
               </span>
               
               {/* 등급 선택 */}
-              <div className="flex items-center bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-lg shrink-0">
+              <div className="flex items-center bg-[#0c1324] border border-white/10 px-1.5 py-0.5 rounded-lg shrink-0">
                 <select 
                   value={autoSellRarity} 
                   onChange={(e) => setAutoSellRarity(e.target.value as ItemRarity)}
@@ -769,12 +769,12 @@ export const InventoryModal: React.FC<Props> = memo(({
                   { key: 'consumable', label: '소비' },
                   { key: 'etc', label: '기타' }
                 ].map((cat) => (
-                  <label key={cat.key} className="flex items-center gap-0.5 cursor-pointer bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-lg text-[9px] sm:text-[10px] select-none">
+                  <label key={cat.key} className="flex items-center gap-0.5 cursor-pointer bg-[#0c1324] border border-white/10 px-1.5 py-0.5 rounded-lg text-[9px] sm:text-[10px] select-none">
                     <input 
                       type="checkbox" 
                       checked={autoSellCategories.includes(cat.key)} 
                       onChange={() => handleAutoSellCategoryToggle(cat.key)}
-                      className="rounded border-slate-800 bg-slate-950 text-emerald-500 focus:ring-0 focus:ring-offset-0 w-2.5 h-2.5"
+                      className="rounded border-white/10 bg-[#070b16] text-emerald-500 focus:ring-0 focus:ring-offset-0 w-2.5 h-2.5"
                     />
                     <span className={autoSellCategories.includes(cat.key) ? 'text-emerald-400 font-bold' : 'text-slate-400'}>{cat.label}</span>
                   </label>
@@ -792,10 +792,10 @@ export const InventoryModal: React.FC<Props> = memo(({
         )}
 
         {/* Body Content (MapleStory-style 바둑판 격자) */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar flex flex-col gap-4 bg-slate-950/40">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar flex flex-col gap-4 bg-[#070b16]/40">
           
           {/* 가방 바둑판 격자 영역 (메이플스토리 감성) */}
-          <div className="bg-slate-950 p-3.5 rounded-xl border-2 border-amber-900/50 shadow-inner flex justify-center">
+          <div className="bg-black/30 p-3.5 rounded-2xl border border-amber-200/15 shadow-[inset_0_2px_12px_rgba(0,0,0,.6)] flex justify-center">
             <div className="flex flex-wrap gap-1.5 justify-center max-h-[320px] sm:max-h-[380px] overflow-y-auto pr-1 custom-scrollbar w-full">
               {(() => {
                 const rendered = groupedItems.map((grouped, slotIdx) => {
@@ -803,7 +803,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                   const isEquippable = equipTypes.includes(item.type);
                   const isConsumable = consumTypes.includes(item.type);
                   const primaryIndex = indices[0];
-                  const rarityStyle = RARITY_COLORS[item.rarity] || 'text-slate-300 border-slate-700 bg-slate-900/50';
+                  const rarityStyle = RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#0c1324]/50';
                   const isSelected = selectedItemInfo && selectedItemInfo.item.name === item.name && selectedItemInfo.item.rarity === item.rarity;
 
                   return (
@@ -824,7 +824,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                       }}
                       className={`w-12 h-12 sm:w-14 sm:h-14 rounded border relative p-1 transition-all flex items-center justify-center cursor-pointer select-none group/slot ${rarityStyle} ${
                         isSelected 
-                          ? 'ring-2 ring-emerald-400 border-emerald-400 scale-[1.03] bg-slate-900 shadow-[0_0_12px_rgba(52,211,153,0.4)]' 
+                          ? 'ring-2 ring-emerald-400 border-emerald-400 scale-[1.03] bg-[#0c1324] shadow-[0_0_12px_rgba(52,211,153,0.4)]' 
                           : 'hover:border-slate-400 hover:scale-[1.01]'
                       }`}
                     >
@@ -835,19 +835,19 @@ export const InventoryModal: React.FC<Props> = memo(({
                       />
 
                       {item.locked && (
-                        <div className="absolute top-0.5 left-0.5 bg-slate-950/90 p-0.5 rounded text-red-500 border border-red-900/30 z-10 scale-75 origin-top-left">
+                        <div className="absolute top-0.5 left-0.5 bg-[#070b16]/90 p-0.5 rounded text-red-500 border border-red-900/30 z-10 scale-75 origin-top-left">
                           <Lock size={9} />
                         </div>
                       )}
 
                       {!item.locked && item.favorite && (
-                        <div className="absolute top-0.5 left-0.5 bg-slate-950/90 p-0.5 rounded text-amber-400 border border-amber-900/30 z-10 scale-75 origin-top-left">
+                        <div className="absolute top-0.5 left-0.5 bg-[#070b16]/90 p-0.5 rounded text-amber-400 border border-amber-900/30 z-10 scale-75 origin-top-left">
                           <Star size={9} fill="currentColor" />
                         </div>
                       )}
 
                       {count > 1 && (
-                        <div className="absolute bottom-0.5 right-0.5 bg-slate-950/90 text-slate-100 text-[8px] font-bold font-mono px-1 rounded border border-slate-700/60 leading-none z-10">
+                        <div className="absolute bottom-0.5 right-0.5 bg-[#070b16]/90 text-slate-100 text-[8px] font-bold font-mono px-1 rounded border border-amber-200/15 leading-none z-10">
                           {count}
                         </div>
                       )}
@@ -871,7 +871,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                   rendered.push(
                     <div 
                       key={`empty-${slotIdx}`}
-                      className="w-12 h-12 sm:w-14 sm:h-14 rounded border border-slate-800/80 bg-slate-950/70 hover:bg-slate-900/20 transition-colors flex items-center justify-center text-slate-800/40 font-mono text-[9px] select-none"
+                      className="w-12 h-12 sm:w-14 sm:h-14 rounded border border-white/10 bg-[#070b16]/70 hover:bg-[#0c1324]/20 transition-colors flex items-center justify-center text-slate-800/40 font-mono text-[9px] select-none"
                     >
                       {slotIdx + 1}
                     </div>
@@ -884,7 +884,7 @@ export const InventoryModal: React.FC<Props> = memo(({
           </div>
 
           {/* 선택한 아이템 전용 조작 패널 */}
-          <div className="bg-slate-950/90 rounded-2xl border border-slate-800/80 p-3.5 sm:p-4 shadow-lg shrink-0">
+          <div className="bg-[#070b16]/90 rounded-2xl border border-white/10 p-3.5 sm:p-4 shadow-lg shrink-0">
             {selectedItemInfo ? (() => {
               const { item, indices, count } = selectedItemInfo;
               const sellPrice = calculateItemPrice(item);
@@ -899,10 +899,10 @@ export const InventoryModal: React.FC<Props> = memo(({
               return (
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in slide-in-from-bottom-2 duration-150">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 overflow-hidden flex items-center justify-center p-1 shrink-0 relative">
+                    <div className="w-12 h-12 rounded-xl bg-[#0c1324] border border-amber-200/15 overflow-hidden flex items-center justify-center p-1 shrink-0 relative">
                       <FastImage src={getItemImage(item)} className="w-full h-full object-contain" alt="" />
                       {count > 1 && (
-                        <div className="absolute bottom-1 right-1 bg-slate-950 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-slate-800">
+                        <div className="absolute bottom-1 right-1 bg-[#070b16] text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-white/10">
                           {count}
                         </div>
                       )}
@@ -917,7 +917,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1">
-                        <span className="font-bold text-[9px] uppercase px-1 py-0.2 rounded bg-slate-900 border border-slate-800">{item.rarity}</span>
+                        <span className="font-bold text-[9px] uppercase px-1 py-0.2 rounded bg-[#0c1324] border border-white/10">{item.rarity}</span>
                         <span>|</span>
                         <span className="text-slate-300 font-bold">{item.type}</span>
                         {item.elementalType && uiConfig && (
@@ -966,7 +966,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 cursor-pointer ${
                           item.locked 
                             ? 'bg-red-950/80 text-red-400 border-red-800/60' 
-                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                            : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
                         }`}
                       >
                         {item.locked ? <Lock size={12} className="text-red-400" /> : <Unlock size={12} />}
@@ -984,7 +984,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 cursor-pointer ${
                           item.favorite 
                             ? 'bg-amber-950/80 text-amber-300 border-amber-600/60' 
-                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                            : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
                         }`}
                       >
                         <Star size={12} className={item.favorite ? "text-amber-400 fill-amber-400" : ""} />
@@ -999,7 +999,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 cursor-pointer ${
                           isShortcutEquipped
                             ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-400'
-                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                            : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
                         }`}
                       >
                         <Zap size={12} className={isShortcutEquipped ? 'fill-current text-slate-950' : 'text-amber-400'} />
@@ -1017,7 +1017,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                       disabled={!!item.locked}
                       className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                         item.locked 
-                          ? 'bg-slate-950/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
+                          ? 'bg-[#070b16]/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
                           : 'bg-blue-950/60 hover:bg-blue-900 text-blue-300 border-blue-800'
                       }`}
                     >
@@ -1035,7 +1035,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         disabled={!!item.locked}
                         className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           item.locked 
-                            ? 'bg-slate-950/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
+                            ? 'bg-[#070b16]/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
                             : 'bg-blue-900/80 hover:bg-blue-800 text-blue-100 border-blue-700'
                         }`}
                       >
@@ -1053,7 +1053,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                       disabled={!!item.locked}
                       className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 cursor-pointer ${
                         item.locked 
-                          ? 'bg-slate-950/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
+                          ? 'bg-[#070b16]/50 text-slate-600 border-slate-900 cursor-not-allowed opacity-50'
                           : 'bg-red-950/60 hover:bg-red-900 text-red-400 border-red-900'
                       }`}
                     >
@@ -1083,16 +1083,16 @@ export const InventoryModal: React.FC<Props> = memo(({
         {/* Mobile Detail Modal / Bottom Sheet */}
         {mobileDetailItem && (
           <div 
-            className="sm:hidden fixed inset-0 z-[130] bg-slate-950/80 backdrop-blur-sm flex flex-col justify-end p-0"
+            className="sm:hidden fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex flex-col justify-end p-0"
             onClick={() => setMobileDetailItem(null)}
           >
             <div 
-              className="bg-slate-900 border-t border-emerald-500/50 rounded-t-2xl p-4 max-h-[80vh] overflow-y-auto space-y-3 shadow-[0_-10px_30px_rgba(0,0,0,0.9)] animate-in slide-in-from-bottom duration-200"
+              className="bg-[#0c1324] border-t border-emerald-500/50 rounded-t-2xl p-4 max-h-[80vh] overflow-y-auto space-y-3 shadow-[0_-10px_30px_rgba(0,0,0,0.9)] animate-in slide-in-from-bottom duration-200"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#070b16] border border-white/10 overflow-hidden shrink-0">
                     <FastImage src={getItemImage(mobileDetailItem.item)} alt="" className="w-full h-full object-cover" />
                   </div>
                   <div>
@@ -1101,17 +1101,17 @@ export const InventoryModal: React.FC<Props> = memo(({
                       {mobileDetailItem.item.enhancement ? <span className="text-amber-400 font-mono">+{mobileDetailItem.item.enhancement}</span> : null}
                     </h3>
                     <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
-                      <span className="font-mono px-1.5 py-0.5 bg-slate-950 rounded border border-slate-800">{mobileDetailItem.item.rarity}</span>
-                      <span className="px-1.5 py-0.5 bg-slate-950 rounded border border-slate-800 text-slate-300">{mobileDetailItem.item.type}</span>
+                      <span className="font-mono px-1.5 py-0.5 bg-[#070b16] rounded border border-white/10">{mobileDetailItem.item.rarity}</span>
+                      <span className="px-1.5 py-0.5 bg-[#070b16] rounded border border-white/10 text-slate-300">{mobileDetailItem.item.type}</span>
                       {mobileDetailItem.item.elementalType && (
-                        <span className="px-1.5 py-0.5 bg-slate-950 rounded border border-slate-800 text-emerald-400">{mobileDetailItem.item.elementalType}</span>
+                        <span className="px-1.5 py-0.5 bg-[#070b16] rounded border border-white/10 text-emerald-400">{mobileDetailItem.item.elementalType}</span>
                       )}
                     </div>
                   </div>
                 </div>
                 <button 
                   onClick={() => setMobileDetailItem(null)}
-                  className="p-1 bg-slate-800 text-slate-300 rounded-lg"
+                  className="p-1 bg-[#16203a] text-slate-300 rounded-lg"
                 >
                   <X size={16} />
                 </button>
@@ -1119,7 +1119,7 @@ export const InventoryModal: React.FC<Props> = memo(({
 
               {/* Description & Effect */}
               {mobileDetailItem.item.description && (
-                <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 text-xs text-slate-300 leading-relaxed">
+                <div className="bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10 text-xs text-slate-300 leading-relaxed">
                   {mobileDetailItem.item.description}
                 </div>
               )}
@@ -1132,7 +1132,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                     {Object.entries(mobileDetailItem.item.stats).map(([k, v]) => {
                       const enhancedVal = getEnhancedStatValue(Number(v), mobileDetailItem.item.enhancement, k);
                       return (
-                        <div key={k} className="bg-slate-950 px-2 py-1 rounded-lg border border-slate-800 flex justify-between items-center text-[10px]">
+                        <div key={k} className="bg-[#070b16] px-2 py-1 rounded-lg border border-white/10 flex justify-between items-center text-[10px]">
                           <span className="text-slate-400 font-mono">{k.toUpperCase()}</span>
                           <span className="text-amber-300 font-bold font-mono">+{enhancedVal}</span>
                         </div>
@@ -1158,7 +1158,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                 const isSame = equipped === mobileDetailItem.item || (equipped.name === mobileDetailItem.item.name && equipped.enhancement === mobileDetailItem.item.enhancement && equipped.rarity === mobileDetailItem.item.rarity);
 
                 return (
-                  <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/30 text-xs">
+                  <div className="bg-[#070b16] p-2.5 rounded-xl border border-amber-500/30 text-xs">
                     <div className="text-[10px] text-amber-400 font-bold mb-1 flex items-center justify-between">
                       <span className="flex items-center gap-1"><Shield size={11} /> 현재 착용 중인 장비</span>
                       <span className="text-[9px] font-mono text-slate-400">{equipped.rarity}</span>
@@ -1172,7 +1172,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               })()}
 
               {/* Price & Count */}
-              <div className="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between text-xs font-mono">
+              <div className="bg-[#070b16] px-3 py-2 rounded-xl border border-white/10 flex items-center justify-between text-xs font-mono">
                 <span className="text-slate-400">판매 가격 (개당)</span>
                 <span className="text-amber-400 font-bold flex items-center gap-1">
                   <Coins size={12} className="text-amber-500" />
@@ -1249,10 +1249,10 @@ export const InventoryModal: React.FC<Props> = memo(({
         )}
 
         {/* Footer */}
-        <div className="bg-slate-950 px-3 py-2.5 sm:px-6 sm:py-3.5 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="bg-[#070b16] px-3 py-2.5 sm:px-6 sm:py-3.5 border-t border-white/10 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto text-center justify-center px-5 py-2 sm:py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition-colors"
+            className="w-full sm:w-auto text-center justify-center px-5 py-2 sm:py-2.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-bold rounded-xl border border-amber-200/15 transition-colors"
           >
             확인 및 닫기
           </button>

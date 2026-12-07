@@ -475,8 +475,8 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
     return (
       <div className={`rounded-xl border transition-all duration-200 overflow-hidden ${
         isSelected 
-          ? 'bg-slate-900 border-amber-500/80 shadow-lg shadow-amber-950/30' 
-          : 'bg-slate-900/90 border-slate-700/80 hover:border-slate-500 hover:bg-slate-800/80'
+          ? 'bg-[#0c1324] border-amber-500/80 shadow-lg shadow-amber-950/30' 
+          : 'bg-[#0c1324]/90 border-amber-200/15 hover:border-slate-500 hover:bg-[#16203a]/80'
       }`}>
         <button
           type="button"
@@ -485,7 +485,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
           aria-expanded={isSelected}
         >
           <div className="flex items-center text-slate-300 min-w-0 pr-2">
-            <div className={`p-2 rounded-lg bg-slate-950 border border-slate-800 shrink-0 mr-3 ${color}`}>
+            <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 shrink-0 mr-3 ${color}`}>
               <Icon size={18} />
             </div>
             <div className="flex flex-col min-w-0">
@@ -530,21 +530,21 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
             <span className="text-slate-100 font-mono font-bold text-base sm:text-lg">
               {value}
             </span>
-            <div className={`p-1 rounded text-slate-400 transition-transform duration-200 ${isSelected ? 'rotate-180 text-amber-400 bg-amber-950/50' : 'bg-slate-800/50'}`}>
+            <div className={`p-1 rounded text-slate-400 transition-transform duration-200 ${isSelected ? 'rotate-180 text-amber-400 bg-amber-950/50' : 'bg-[#16203a]/50'}`}>
               <ChevronDown size={14} />
             </div>
           </div>
         </button>
 
         {isSelected && info && (
-          <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-slate-800/80 bg-slate-950/70 text-xs animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-white/10 bg-[#070b16]/70 text-xs animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="space-y-2 mt-1">
               <div className="flex items-start gap-1.5 text-slate-200">
                 <Info size={14} className="text-amber-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed break-keep">{info.desc}</p>
               </div>
 
-              <div className="bg-slate-900/90 rounded-lg p-2.5 border border-slate-800 space-y-1">
+              <div className="bg-[#0c1324]/90 rounded-lg p-2.5 border border-white/10 space-y-1">
                 <div className="flex items-center gap-1 text-[11px] font-bold text-amber-400">
                   <span>산출 공식</span>
                 </div>
@@ -553,7 +553,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                 </p>
               </div>
 
-              <div className="bg-slate-900/60 rounded-lg p-2 border border-slate-800/60 text-[11px] text-slate-400">
+              <div className="bg-[#0c1324]/60 rounded-lg p-2 border border-white/10 text-[11px] text-slate-400">
                 <span className="text-slate-300 font-semibold">전투 효과: </span>
                 <span className="break-keep">{info.effect}</span>
               </div>
@@ -575,13 +575,13 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
         />
       )}
 
-      <div className="bg-slate-950 w-full max-w-md rounded-xl border border-slate-600 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 flex flex-col max-h-[95vh] sm:max-h-[85vh]">
-        <div className="p-3 sm:p-4 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center shrink-0">
+      <div className="bg-[#070b16] w-full max-w-md rounded-xl border border-amber-200/25 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 flex flex-col max-h-[95vh] sm:max-h-[85vh]">
+        <div className="p-3 sm:p-4 border-b border-white/10 bg-[#0c1324]/50 flex justify-between items-center shrink-0">
           <h3 className="text-lg sm:text-xl font-bold text-amber-500 font-cinzel flex items-center">
             {showAilmentGuide ? <BookOpen className="mr-2" size={20} /> : <Target className="mr-2" size={20} />}
             {showAilmentGuide ? '상태이상 도감' : '상세 능력치'}
           </h3>
-          <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors">
+          <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors">
             <X size={20} className="sm:w-6 sm:h-6" />
           </button>
         </div>
@@ -595,7 +595,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                 </div>
 
                 {activeMasteryInfo && (
-                    <div className="bg-slate-800/50 p-3 rounded-lg border border-amber-900/50 flex justify-between items-center mb-2">
+                    <div className="bg-[#16203a]/50 p-3 rounded-lg border border-amber-900/50 flex justify-between items-center mb-2">
                         <div className="flex items-center text-amber-500 font-bold text-sm">
                             <TrendingUp size={16} className="mr-2"/>
                             {WEAPON_TYPE_KOREAN[activeMasteryInfo.type] || activeMasteryInfo.type} 숙련도
@@ -614,7 +614,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                     const tierBonus = getCombatStyleBonusPercent(styleInfo.tier);
 
                     return (
-                        <div className="bg-slate-900/90 border border-amber-900/50 p-3.5 rounded-xl space-y-2 mb-3 shadow-md">
+                        <div className="bg-[#0c1324]/90 border border-amber-900/50 p-3.5 rounded-xl space-y-2 mb-3 shadow-md">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Sword size={16} className="text-amber-400" />
@@ -627,7 +627,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                                         특화 보너스 적용 (+{tierBonus}%)
                                     </span>
                                 ) : (
-                                    <span className="text-[10px] font-bold bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">
+                                    <span className="text-[10px] font-bold bg-[#16203a] text-slate-400 px-2 py-0.5 rounded border border-amber-200/15">
                                         특화 무기 미장착
                                     </span>
                                 )}
@@ -638,7 +638,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                             </p>
 
                             {isSpecialtyEquipped && styleDetails.bonusTextList.length > 0 ? (
-                                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800">
+                                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
                                     {styleDetails.bonusTextList.map((txt, idx) => (
                                         <span key={idx} className="text-[10px] font-bold bg-emerald-900/60 text-emerald-200 px-2 py-0.5 rounded border border-emerald-700/50">
                                             {txt}
@@ -646,7 +646,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                                     ))}
                                 </div>
                             ) : (
-                                <p className="text-[10px] text-amber-400/80 italic pt-1 border-t border-slate-800/80">
+                                <p className="text-[10px] text-amber-400/80 italic pt-1 border-t border-white/10">
                                     * 특화 무기를 장착하면 계열 기본 공격력/마법력 +{tierBonus}% 및 고유 능력치 보너스가 능력치에 반영됩니다.
                                 </p>
                             )}
@@ -834,15 +834,15 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                 </div>
                 
                 {/* 적용 중인 버프 효과 (버프 스킬 및 버프 아이템) */}
-                <div className="bg-slate-900/95 p-3.5 sm:p-4 rounded-xl border border-slate-700/80 shadow-md space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div className="bg-[#0c1324]/95 p-3.5 sm:p-4 rounded-xl border border-amber-200/15 shadow-md space-y-3">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
                         <div className="flex items-center gap-2">
                             <Sparkle size={16} className="text-amber-400" />
                             <h4 className="text-xs sm:text-sm font-bold text-slate-100">
                                 적용 중인 버프 효과
                             </h4>
                         </div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#16203a] text-amber-300 border border-amber-200/15">
                             {categorizedStatusList.length}개 활성화
                         </span>
                     </div>
@@ -852,7 +852,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                             {categorizedStatusList.map((status, idx) => {
                                 const StatusIcon = status.icon;
                                 return (
-                                    <div key={idx} className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80 flex flex-col gap-1.5 transition-colors hover:border-slate-700">
+                                    <div key={idx} className="bg-[#070b16]/70 p-2.5 rounded-lg border border-white/10 flex flex-col gap-1.5 transition-colors hover:border-amber-200/15">
                                         <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-1.5 min-w-0">
                                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${status.categoryColor}`}>
@@ -863,7 +863,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                                                     {status.name}
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] font-medium text-slate-400 shrink-0 flex items-center gap-1 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                                            <span className="text-[10px] font-medium text-slate-400 shrink-0 flex items-center gap-1 bg-[#0c1324] px-1.5 py-0.5 rounded border border-white/10">
                                                 <Clock size={10} className="text-slate-500" />
                                                 {status.durationText}
                                             </span>
@@ -888,14 +888,14 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                             })}
                         </div>
                     ) : (
-                        <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-800/60 text-center">
+                        <div className="bg-[#070b16]/40 p-3 rounded-lg border border-white/10 text-center">
                             <p className="text-xs text-slate-400">현재 활성화된 버프 스킬이나 버프 아이템 효과가 없습니다.</p>
                             <p className="text-[10px] text-slate-500 mt-0.5">영약, 비약, 음식 또는 버프 스킬을 사용하면 효과가 여기에 표시됩니다.</p>
                         </div>
                     )}
 
                     {/* 인연 버프 상태 */}
-                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
                         <span className="text-slate-400 text-[11px] flex items-center gap-1">
                             <Heart size={12} className="text-pink-400 fill-current" /> 인연 버프
                         </span>
@@ -911,8 +911,8 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
 
                 {/* 보유 패시브 버프 스킬 섹션 */}
                 {passiveBuffSkills.length > 0 && (
-                    <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-1.5">
+                    <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-white/10 space-y-2">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                             <div className="flex items-center gap-1.5">
                                 <Sparkles size={14} className="text-purple-400" />
                                 <h4 className="text-xs font-bold text-purple-300">
@@ -923,7 +923,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                         </div>
                         <div className="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar pr-0.5">
                             {passiveBuffSkills.map((skill, idx) => (
-                                <div key={idx} className="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80 flex justify-between items-center text-xs">
+                                <div key={idx} className="bg-[#070b16]/60 p-2 rounded-lg border border-white/10 flex justify-between items-center text-xs">
                                     <div className="min-w-0 pr-2">
                                         <p className="font-bold text-white text-[11px] truncate">{skill.name}</p>
                                         <p className="text-[10px] text-slate-400 leading-snug line-clamp-1">{skill.description || (skill as any).desc || (skill as any).effectDesc || '상시 능력치 강화'}</p>
@@ -940,15 +940,15 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                     </div>
                 )}
 
-                <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-1 text-[10px] text-slate-500 leading-relaxed">
+                <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 space-y-1 text-[10px] text-slate-500 leading-relaxed">
                     {bondSkills && bondSkills.length > 0 && (
-                        <div className="bg-slate-950/50 p-3 rounded-lg border border-pink-500/20 mb-3">
+                        <div className="bg-[#070b16]/50 p-3 rounded-lg border border-pink-500/20 mb-3">
                             <p className="font-bold text-pink-400 text-[10px] flex items-center gap-2 mb-2">
                                 <Sparkles size={12}/> 보유 인연 스킬 ({bondSkills.length})
                             </p>
                             <div className="space-y-1.5 max-h-32 overflow-y-auto custom-scrollbar pr-1">
                                 {bondSkills.map((skill, idx) => (
-                                    <div key={idx} className="bg-slate-900/80 p-2 rounded border border-slate-800 flex justify-between items-center">
+                                    <div key={idx} className="bg-[#0c1324]/80 p-2 rounded border border-white/10 flex justify-between items-center">
                                         <div>
                                             <p className="text-[11px] font-bold text-white">{skill.name}</p>
                                             <p className="text-[9px] text-slate-500 italic">{skill.companionName} 동행</p>
@@ -982,7 +982,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                     <p>• 제어 저항력 = 제어력 비례 (상대 제어 관통력 차감 및 상태이상 방어)</p>
                 </div>
                 
-                <div className="pt-4 border-t border-slate-800 space-y-3">
+                <div className="pt-4 border-t border-white/10 space-y-3">
                     <button 
                         onClick={() => setShowElementalModal(true)}
                         className="w-full py-4 bg-gradient-to-r from-indigo-900/40 to-blue-900/40 hover:from-indigo-900/60 hover:to-blue-900/60 text-indigo-300 rounded-xl font-bold text-sm border border-indigo-500/30 flex items-center justify-center transition-all shadow-lg group"
@@ -993,7 +993,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                     
                     <button 
                         onClick={() => setShowAilmentGuide(true)}
-                        className="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs border border-slate-600 hover:border-slate-500 flex items-center justify-center transition-colors"
+                        className="w-full py-3 mt-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs border border-amber-200/25 hover:border-slate-500 flex items-center justify-center transition-colors"
                     >
                         <BookOpen size={16} className="mr-2" /> 상태이상 도감 확인
                     </button>
@@ -1010,12 +1010,12 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
                   
                   <div className="space-y-3">
                       {(Object.entries(STATUS_AILMENTS_DATA) as [string, { desc: string, duration: string }][]).map(([name, data]) => (
-                          <div key={name} className="bg-slate-900/50 p-3 rounded border border-slate-800">
+                          <div key={name} className="bg-[#0c1324]/50 p-3 rounded border border-white/10">
                               <div className="flex justify-between items-center mb-1">
                                   <span className="text-amber-500 font-bold text-sm flex items-center">
                                       <AlertCircle size={12} className="mr-1.5"/> {name}
                                   </span>
-                                  <span className="text-slate-500 text-[10px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                                  <span className="text-slate-500 text-[10px] bg-[#0c1324] px-1.5 py-0.5 rounded border border-white/10">
                                       {data.duration}
                                   </span>
                               </div>

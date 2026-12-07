@@ -34,7 +34,7 @@ const ElementalStatsModal: React.FC<Props> = ({ name, stats, elementalStats, onC
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in pointer-events-auto">
-      <div className="bg-slate-900 border border-indigo-500 w-full max-w-2xl rounded-3xl shadow-[0_0_50px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden max-h-[85vh]">
+      <div className="bg-[#0c1324] border border-indigo-500 w-full max-w-2xl rounded-3xl shadow-[0_0_50px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden max-h-[85vh]">
         
         {/* Header */}
         <div className="p-5 border-b border-indigo-900/50 bg-indigo-950/30 flex justify-between items-center shrink-0">
@@ -54,7 +54,7 @@ const ElementalStatsModal: React.FC<Props> = ({ name, stats, elementalStats, onC
 
         <div className="p-6 overflow-y-auto custom-scrollbar space-y-6">
             {/* 공식 및 보너스 요약 */}
-            <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/20 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/20 flex flex-col md:flex-row justify-between items-center gap-4">
                 <div className="space-y-1 text-center md:text-left">
                     <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter flex items-center gap-1 justify-center md:justify-start">
                         <Info size={12} className="text-indigo-400"/> 기본 곱셈 연산
@@ -116,7 +116,7 @@ const ElementalStatsModal: React.FC<Props> = ({ name, stats, elementalStats, onC
                 </div>
             </div>
             
-            <div className="bg-slate-950 p-4 rounded-2xl border border-white/5">
+            <div className="bg-[#070b16] p-4 rounded-2xl border border-white/5">
                 <p className="text-[10px] text-slate-500 leading-relaxed italic text-center">
                     * 최종 속성 수치는 제어(CTRL) 보너스와 장착 중인 장비/타이틀의 보너스가 합산된 결과입니다.<br/>
                     * 전투 시 가해지는 데미지는 [공격자의 해당속성 피해 / 방어자의 해당속성 저항] 비율에 의해 증폭되거나 감쇄됩니다.
@@ -124,7 +124,7 @@ const ElementalStatsModal: React.FC<Props> = ({ name, stats, elementalStats, onC
             </div>
         </div>
 
-        <div className="p-4 bg-slate-950 border-t border-white/5 text-center">
+        <div className="p-4 bg-[#070b16] border-t border-white/5 text-center">
             <button 
                 onClick={onClose}
                 className="px-10 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs shadow-lg transition-all active:scale-95"

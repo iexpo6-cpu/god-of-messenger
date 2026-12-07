@@ -40,7 +40,7 @@ const ELEMENT_COLORS: Record<string, { text: string; bg: string; border: string;
   '광휘계': { text: 'text-yellow-200', bg: 'bg-yellow-950/20', border: 'border-yellow-400/30', iconColor: 'text-yellow-200 animate-pulse' },
   '태양계': { text: 'text-orange-400', bg: 'bg-orange-950/30', border: 'border-orange-500/30', iconColor: 'text-orange-400' },
   '월광계': { text: 'text-indigo-300', bg: 'bg-indigo-950/30', border: 'border-indigo-500/30', iconColor: 'text-indigo-300' },
-  '무기강화계': { text: 'text-slate-400', bg: 'bg-slate-900/30', border: 'border-slate-500/30', iconColor: 'text-slate-400' },
+  '무기강화계': { text: 'text-slate-400', bg: 'bg-[#0c1324]/30', border: 'border-slate-500/30', iconColor: 'text-slate-400' },
   '신체강화계': { text: 'text-rose-400', bg: 'bg-rose-950/30', border: 'border-rose-500/30', iconColor: 'text-rose-400' },
   '강철계': { text: 'text-zinc-400', bg: 'bg-zinc-900/30', border: 'border-zinc-500/30', iconColor: 'text-zinc-400' },
 };
@@ -76,12 +76,12 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
   const elementList = Object.keys(SHINRYOKU_AFFINITY);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-fadeIn">
       {/* Container - Mobile-optimized, max height bound, full-width scrolling logic */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl h-[90vh] sm:h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-[#0c1324] border border-white/10 rounded-xl w-full max-w-2xl h-[90vh] sm:h-[80vh] flex flex-col shadow-2xl overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-3.5 border-b border-slate-800 bg-slate-950/80 shrink-0">
+        <div className="flex items-center justify-between p-3.5 border-b border-white/10 bg-[#070b16]/80 shrink-0">
           <div className="flex items-center gap-2">
             <Info size={16} className="text-amber-400" />
             <h3 className="text-sm font-bold text-slate-100 font-cinzel">신력 계통 정보 및 상성표</h3>
@@ -89,7 +89,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
           <button 
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-100 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-slate-400 hover:text-slate-100 p-1 rounded-lg hover:bg-[#16203a] transition-colors"
           >
             <X size={16} />
           </button>
@@ -100,7 +100,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
           
           {/* Current Element Indicator */}
           {currentType && currentType !== '미개방' && (
-            <div className={`p-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${ELEMENT_COLORS[currentType]?.bg || 'bg-slate-950/40'} ${ELEMENT_COLORS[currentType]?.border || 'border-slate-800'}`}>
+            <div className={`p-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${ELEMENT_COLORS[currentType]?.bg || 'bg-[#070b16]/40'} ${ELEMENT_COLORS[currentType]?.border || 'border-white/10'}`}>
               <div className="flex items-center gap-2">
                 {getShinryokuIcon(currentType, 16)}
                 <span className="text-xs font-bold text-slate-300">
@@ -118,7 +118,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
           )}
 
           {/* Quick Info Rule Box */}
-          <div className="bg-slate-950/50 border border-slate-800/80 p-2.5 rounded-lg text-[11px] leading-relaxed text-slate-400 flex items-start gap-2 select-none">
+          <div className="bg-[#070b16]/50 border border-white/10 p-2.5 rounded-lg text-[11px] leading-relaxed text-slate-400 flex items-start gap-2 select-none">
             <AlertCircle size={13} className="text-amber-500 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-slate-200 mb-0.5">상성 전투 룰</p>
@@ -139,7 +139,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
                 {elementList.map((type) => {
                   const isSelected = selectedType === type;
                   const isCurrent = currentType === type;
-                  const colors = ELEMENT_COLORS[type] || { text: 'text-slate-400', bg: 'bg-slate-950/20', border: 'border-slate-800' };
+                  const colors = ELEMENT_COLORS[type] || { text: 'text-slate-400', bg: 'bg-[#070b16]/20', border: 'border-white/10' };
 
                   return (
                     <button
@@ -149,7 +149,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
                       className={`flex items-center gap-1.5 p-2 rounded text-left transition-all min-h-[36px] sm:min-h-[40px] border text-xs ${
                         isSelected 
                           ? `${colors.bg} ${colors.border} font-bold ring-1 ring-slate-700` 
-                          : 'bg-slate-950/20 border-slate-800/60 hover:bg-slate-800/40 text-slate-400'
+                          : 'bg-[#070b16]/20 border-white/10 hover:bg-[#16203a]/40 text-slate-400'
                       }`}
                     >
                       {getShinryokuIcon(type, 11)}
@@ -166,10 +166,10 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
             </div>
 
             {/* Selected Element Detail Panel */}
-            <div className="md:col-span-3 bg-slate-950/60 border border-slate-800 rounded-lg p-3 sm:p-4 space-y-4">
+            <div className="md:col-span-3 bg-[#070b16]/60 border border-white/10 rounded-lg p-3 sm:p-4 space-y-4">
               
               {/* Element Header */}
-              <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+              <div className="flex items-center gap-2 border-b border-white/10 pb-2">
                 {getShinryokuIcon(selectedType, 20)}
                 <div>
                   <h4 className={`text-sm font-extrabold ${ELEMENT_COLORS[selectedType]?.text || 'text-slate-100'}`}>
@@ -182,7 +182,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
               {/* Lore Description */}
               <div className="space-y-1">
                 <span className="text-[10px] font-bold text-slate-400 block">계통 설명</span>
-                <p className="text-xs text-slate-300 leading-relaxed bg-slate-900/50 p-2.5 rounded border border-slate-800/40">
+                <p className="text-xs text-slate-300 leading-relaxed bg-[#0c1324]/50 p-2.5 rounded border border-white/10">
                   {lore}
                 </p>
               </div>
@@ -195,7 +195,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
                     {statuses.map((st) => (
                       <span 
                         key={st}
-                        className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700/80 text-slate-200 font-medium"
+                        className="text-[9.5px] px-2 py-0.5 rounded-full bg-[#16203a] border border-amber-200/15 text-slate-200 font-medium"
                       >
                         {st}
                       </span>
@@ -205,7 +205,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
               )}
 
               {/* Matchup Graph */}
-              <div className="space-y-3 pt-1 border-t border-slate-800/60">
+              <div className="space-y-3 pt-1 border-t border-white/10">
                 
                 {/* Dealt Strong Against */}
                 <div className="space-y-1">
@@ -266,11 +266,11 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-slate-800 bg-slate-950/80 text-center shrink-0">
+        <div className="p-3 border-t border-white/10 bg-[#070b16]/80 text-center shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs transition-colors"
+            className="w-full sm:w-auto px-6 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-100 font-bold text-xs transition-colors"
           >
             확인 및 닫기
           </button>

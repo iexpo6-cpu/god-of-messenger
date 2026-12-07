@@ -242,7 +242,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         return { 
           label: '일반 게시물', 
           icon: <MessageSquare size={11} />, 
-          style: 'bg-slate-800 text-slate-300 border-slate-700' 
+          style: 'bg-[#16203a] text-slate-300 border-amber-200/15' 
         };
     }
   };
@@ -278,7 +278,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
       {/* 인터뷰 요청 목록 오버레이 */}
       {showInterviewList && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
-          <div className="bg-slate-900 border border-amber-500/40 rounded-3xl w-full max-w-lg h-[65vh] shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-gradient-to-b from-[#0c1324] to-[#070b16] border border-amber-200/25 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] rounded-3xl w-full max-w-lg h-[65vh] flex flex-col overflow-hidden">
             <div className="p-5 border-b border-amber-500/20 bg-amber-950/30 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-amber-600/30 border border-amber-500/40 rounded-2xl text-amber-300">
@@ -291,7 +291,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
               </div>
               <button 
                 onClick={() => setShowInterviewList(false)} 
-                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
               >
                 <X size={20}/>
               </button>
@@ -300,7 +300,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
             <div className="flex-1 overflow-y-auto p-5 space-y-3 custom-scrollbar">
               {character.pendingInterviews && character.pendingInterviews.length > 0 ? (
                 character.pendingInterviews.map((int) => (
-                  <div key={int.id} className="bg-slate-950 p-4 rounded-2xl border border-slate-800 hover:border-amber-500/50 transition-all flex flex-col gap-3">
+                  <div key={int.id} className="bg-[#070b16] p-4 rounded-2xl border border-white/10 hover:border-amber-500/50 transition-all flex flex-col gap-3">
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="font-bold text-white text-sm">{int.topic}</h4>
@@ -311,7 +311,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     <div className="flex gap-2">
                       <button 
                         onClick={() => handleDeclineInterview(int.id)}
-                        className="flex-1 py-2 bg-slate-900 hover:bg-red-950/50 text-slate-400 hover:text-red-400 rounded-xl text-xs font-bold transition-all border border-slate-800"
+                        className="flex-1 py-2 bg-[#0c1324] hover:bg-red-950/50 text-slate-400 hover:text-red-400 rounded-xl text-xs font-bold transition-all border border-white/10"
                       >
                         거절
                       </button>
@@ -332,7 +332,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
               )}
             </div>
 
-            <div className="p-4 bg-slate-950 border-t border-slate-800 flex gap-2 items-center">
+            <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2 items-center">
               <Info size={15} className="text-amber-400 shrink-0"/>
               <p className="text-[11px] text-slate-400 leading-snug">
                 인터뷰 수락 시 당신의 위엄도에 비례한 거액의 출연료를 획득합니다.
@@ -343,17 +343,17 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
       )}
 
       {/* 메인 모달 컨테이너 */}
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-6xl h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+      <div className="bg-gradient-to-b from-[#0c1324] to-[#070b16] border border-amber-200/25 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] w-full max-w-6xl h-[88vh] rounded-3xl flex flex-col overflow-hidden relative">
         
         {/* 모달 헤더 */}
-        <div className="px-6 py-4 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-amber-200/15 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center gap-2 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-indigo-600/20 border border-indigo-500/30 rounded-2xl text-indigo-400">
+            <div className="p-2.5 bg-amber-500/10 border border-amber-300/40 rounded-2xl text-amber-300 shadow-[0_0_14px_rgba(251,191,36,.2)]">
               <Radio size={22} className="animate-pulse" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white tracking-wide">세상의 소리 & 여론 정보망</h2>
-              <p className="text-xs text-indigo-400 font-medium">차원 너머의 소문과 진실</p>
+              <div className="text-[9px] tracking-[0.4em] text-amber-200/70 font-cinzel">WORLD REACTIONS</div><h2 className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 tracking-wide">세상의 소리 & 여론 정보망</h2>
+              <p className="text-xs text-slate-400 font-medium">차원 너머의 소문과 진실</p>
             </div>
           </div>
 
@@ -376,7 +376,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
               disabled={isLoading || (!canRefresh && activeTab !== 'saved')}
               className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 border text-xs font-bold ${
                 isLoading || (!canRefresh && activeTab !== 'saved') 
-                  ? 'bg-slate-800/50 border-slate-800 text-slate-500 opacity-60 cursor-not-allowed' 
+                  ? 'bg-[#16203a]/50 border-white/10 text-slate-500 opacity-60 cursor-not-allowed' 
                   : 'bg-indigo-600/20 hover:bg-indigo-600/30 border-indigo-500/40 text-indigo-300'
               }`}
             >
@@ -386,7 +386,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
             <button 
               onClick={onClose} 
-              className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+              className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors"
             >
               <X size={22} />
             </button>
@@ -394,15 +394,15 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         </div>
 
         {/* 탭 네비게이션 */}
-        <div className="flex bg-slate-950/60 border-b border-slate-800 px-4 overflow-x-auto no-scrollbar shrink-0 gap-1">
+        <div className="flex bg-[#070b16]/60 border-b border-white/10 px-4 overflow-x-auto no-scrollbar shrink-0 gap-1">
           {(Object.entries(CATEGORY_MAP) as [TabType, string][]).map(([id, label]) => (
             <button
               key={id}
               onClick={() => { setActiveTab(id); setSelectedPost(null); }}
               className={`px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 flex items-center gap-2 ${
                 activeTab === id 
-                  ? 'text-indigo-400 border-indigo-500 bg-indigo-950/20' 
-                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/50'
+                  ? 'text-amber-200 border-amber-300 bg-gradient-to-t from-amber-500/10 to-transparent' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
               }`}
             >
               {getTabIcon(id)}
@@ -415,7 +415,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         <div className="flex-1 flex overflow-hidden">
           
           {/* 좌측 게시글 목록 */}
-          <div className={`flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3 bg-slate-900/30 ${selectedPost ? 'hidden md:block' : 'block'}`}>
+          <div className={`flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3 bg-[#0c1324]/30 ${selectedPost ? 'hidden md:block' : 'block'}`}>
             
             {isLoading ? (
               <div className="h-full flex flex-col items-center justify-center space-y-3">
@@ -443,8 +443,8 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     }}
                     className={`w-full text-left p-4 rounded-2xl border transition-all flex flex-col gap-2.5 relative overflow-hidden group cursor-pointer ${
                       selectedPost?.id === post.id 
-                        ? 'bg-indigo-950/40 border-indigo-500/80 shadow-md' 
-                        : 'bg-slate-950/80 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900/60'
+                        ? 'bg-amber-500/10 border-amber-300/70 shadow-[0_0_14px_rgba(251,191,36,.18)]' 
+                        : 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15 hover:bg-[#0c1324]/60'
                     } ${isRecruitPost ? 'border-emerald-500/20' : ''}`}
                   >
                     <div className="flex justify-between items-start gap-2">
@@ -462,7 +462,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                           className={`p-1.5 rounded-lg border transition-all ${
                             isSaved 
                               ? 'bg-amber-950/60 border-amber-500/60 text-amber-400' 
-                              : 'bg-slate-900 border-slate-800 text-slate-500 hover:text-amber-400'
+                              : 'bg-[#0c1324] border-white/10 text-slate-500 hover:text-amber-400'
                           }`}
                           title={isSaved ? "보관 취소" : "보관하기"}
                         >
@@ -482,7 +482,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     </h4>
                     
                     <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <div className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] shrink-0">👤</div>
+                      <div className="w-5 h-5 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-[10px] shrink-0">👤</div>
                       <span className="font-semibold text-slate-300">{post.author}</span>
                       <span className="text-[11px] text-slate-500">({post.authorTitle})</span>
                       {(isArticle || post.location) && (
@@ -510,14 +510,14 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
           </div>
 
           {/* 우측 게시글 상세 보기 */}
-          <div className={`w-full md:w-[480px] border-l border-slate-800 bg-slate-950/50 flex flex-col ${
+          <div className={`w-full md:w-[480px] border-l border-white/10 bg-[#070b16]/50 flex flex-col ${
             selectedPost ? 'flex animate-in slide-in-from-right-4' : 'hidden md:flex'
           }`}>
             {selectedPost ? (
               <div className="flex flex-1 flex-col overflow-hidden">
                 
                 {/* 게시글 상단 Header */}
-                <div className="p-5 border-b border-slate-800 bg-slate-900/60">
+                <div className="p-5 border-b border-white/10 bg-[#0c1324]/60">
                   <div className="flex justify-between items-center mb-3">
                     <button 
                       onClick={() => setSelectedPost(null)} 
@@ -531,7 +531,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                         className={`p-1.5 rounded-lg border transition-all ${
                           isPostSaved(selectedPost.id) 
                             ? 'bg-amber-950/60 border-amber-500/60 text-amber-400' 
-                            : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                            : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:text-white'
                         }`}
                       >
                         <Bookmark size={16} className={isPostSaved(selectedPost.id) ? 'fill-current' : ''} />
@@ -542,7 +542,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                   <h3 className="text-lg font-bold text-white mb-3 leading-snug">{selectedPost.title}</h3>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm shadow-inner shrink-0">👤</div>
+                    <div className="w-8 h-8 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-sm shadow-inner shrink-0">👤</div>
                     <div>
                       <div className="text-xs font-bold text-white">{selectedPost.author}</div>
                       <div className="text-[11px] text-slate-400">{selectedPost.authorTitle}</div>
@@ -565,7 +565,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     </div>
                   )}
 
-                  <div className="text-xs leading-relaxed whitespace-pre-wrap p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-slate-200">
+                  <div className="text-xs leading-relaxed whitespace-pre-wrap p-4 rounded-2xl bg-[#0c1324]/80 border border-white/10 text-slate-200">
                     {selectedPost.content}
                   </div>
 
@@ -576,7 +576,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                     <div className="space-y-2.5">
                       {selectedPost.comments.map((comment, i) => (
-                        <div key={i} className="bg-slate-900/60 p-3 rounded-xl border border-slate-800/60">
+                        <div key={i} className="bg-[#0c1324]/60 p-3 rounded-xl border border-white/10">
                           <div className="flex justify-between items-center mb-1">
                             <span className="text-xs font-bold text-indigo-300">{comment.author}</span>
                             <span className="text-[10px] text-slate-500">{comment.time}</span>
@@ -599,7 +599,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 </div>
 
                 {/* 댓글 작성 Input */}
-                <div className="p-3.5 bg-slate-950 border-t border-slate-800 shrink-0">
+                <div className="p-3.5 bg-[#070b16] border-t border-white/10 shrink-0">
                   <form onSubmit={handleAddComment} className="relative flex items-center gap-2">
                     <input 
                       type="text" 
@@ -607,12 +607,12 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                       onChange={(e) => setCommentInput(e.target.value)}
                       placeholder="댓글을 입력하세요..."
                       disabled={isTypingReply}
-                      className="flex-1 bg-slate-900 border border-slate-700 rounded-xl py-2 px-4 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all shadow-inner disabled:opacity-50"
+                      className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-xl py-2 px-4 text-xs text-white focus:outline-none focus:border-amber-300/70 transition-all shadow-inner disabled:opacity-50"
                     />
                     <button 
                       type="submit"
                       disabled={!commentInput.trim() || isTypingReply}
-                      className="p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl disabled:opacity-30 disabled:grayscale transition-all shadow-md active:scale-95 shrink-0"
+                      className="p-2 bg-gradient-to-b from-amber-200 to-amber-400 hover:brightness-110 text-slate-950 rounded-xl disabled:opacity-30 disabled:grayscale transition-all shadow-md active:scale-95 shrink-0"
                     >
                       <Send size={15} />
                     </button>
@@ -634,16 +634,16 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         </div>
 
         {/* 푸터 플레이어 정보 바 */}
-        <div className="p-3 bg-slate-950 border-t border-slate-800 flex flex-wrap justify-center gap-3 shrink-0">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
+        <div className="p-3 bg-[#070b16] border-t border-white/10 flex flex-wrap justify-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-[#0c1324] px-3 py-1 rounded-lg border border-white/10">
             <Star size={12} className="text-amber-400" />
             <span>레벨 {character.level} {character.job}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-[#0c1324] px-3 py-1 rounded-lg border border-white/10">
             <Award size={12} className="text-indigo-400" />
             <span>명성치: {character.mercenaryData?.reputation?.toLocaleString() || 0}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-[#0c1324] px-3 py-1 rounded-lg border border-white/10">
             <Medal size={12} className="text-cyan-400" />
             <span>공훈치: {character.militaryData?.merit?.toLocaleString() || 0}</span>
           </div>

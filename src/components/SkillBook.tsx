@@ -61,7 +61,7 @@ export const getSkillElement = (skill: { name: string, description?: string, eff
 };
 
 const TIER_CONFIG: Record<string, { color: string, border: string, bg: string, icon: any, label: string, maxRatio: number }> = {
-  [ClassTier.NONE]: { color: 'text-slate-400', border: 'border-slate-500', bg: 'bg-slate-900/40', icon: User, label: '미해방', maxRatio: 100 },
+  [ClassTier.NONE]: { color: 'text-slate-400', border: 'border-slate-500', bg: 'bg-[#0c1324]/40', icon: User, label: '미해방', maxRatio: 100 },
   [ClassTier.FIRST]: { color: 'text-amber-400', border: 'border-amber-500', bg: 'bg-amber-950/40', icon: Flame, label: '퍼스트 클래스', maxRatio: 150 },
   [ClassTier.SECOND]: { color: 'text-cyan-400', border: 'border-cyan-500', bg: 'bg-cyan-950/40', icon: Zap, label: '세컨드 클래스', maxRatio: 500 },
   [ClassTier.LAST]: { color: 'text-purple-400', border: 'border-purple-500', bg: 'bg-purple-950/40', icon: Crown, label: '라스트 클래스', maxRatio: 2000 },
@@ -1917,14 +1917,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
     if (sb.mAtkRate) badges.push(<span key="lmAtk" className="px-1.5 py-0.5 bg-cyan-950/50 text-cyan-300 rounded text-[9px] font-mono">마공 +{(sb.mAtkRate * 100).toFixed(1)}%</span>);
     if (sb.pDefRate) badges.push(<span key="lpDef" className="px-1.5 py-0.5 bg-blue-950/50 text-blue-300 rounded text-[9px] font-mono">물방 +{(sb.pDefRate * 100).toFixed(1)}%</span>);
     if (sb.mDefRate) badges.push(<span key="lmDef" className="px-1.5 py-0.5 bg-indigo-950/50 text-indigo-300 rounded text-[9px] font-mono">마방 +{(sb.mDefRate * 100).toFixed(1)}%</span>);
-    if (sb.str) badges.push(<span key="lstr" className="px-1.5 py-0.5 bg-slate-800 text-amber-300 rounded text-[9px] font-mono">STR +{sb.str}</span>);
-    if (sb.int) badges.push(<span key="lint" className="px-1.5 py-0.5 bg-slate-800 text-cyan-300 rounded text-[9px] font-mono">INT +{sb.int}</span>);
-    if (sb.wis) badges.push(<span key="lwis" className="px-1.5 py-0.5 bg-slate-800 text-blue-300 rounded text-[9px] font-mono">WIS +{sb.wis}</span>);
-    if (sb.def) badges.push(<span key="ldef" className="px-1.5 py-0.5 bg-slate-800 text-emerald-300 rounded text-[9px] font-mono">DEF +{sb.def}</span>);
-    if (sb.agi) badges.push(<span key="lagi" className="px-1.5 py-0.5 bg-slate-800 text-teal-300 rounded text-[9px] font-mono">AGI +{sb.agi}</span>);
-    if (sb.ctrl) badges.push(<span key="lctrl" className="px-1.5 py-0.5 bg-slate-800 text-purple-300 rounded text-[9px] font-mono">CTRL +{sb.ctrl}</span>);
-    if (sb.maxHp) badges.push(<span key="lhp" className="px-1.5 py-0.5 bg-slate-800 text-green-300 rounded text-[9px] font-mono">HP +{sb.maxHp}</span>);
-    if (sb.maxMp) badges.push(<span key="lmp" className="px-1.5 py-0.5 bg-slate-800 text-sky-300 rounded text-[9px] font-mono">MP +{sb.maxMp}</span>);
+    if (sb.str) badges.push(<span key="lstr" className="px-1.5 py-0.5 bg-[#16203a] text-amber-300 rounded text-[9px] font-mono">STR +{sb.str}</span>);
+    if (sb.int) badges.push(<span key="lint" className="px-1.5 py-0.5 bg-[#16203a] text-cyan-300 rounded text-[9px] font-mono">INT +{sb.int}</span>);
+    if (sb.wis) badges.push(<span key="lwis" className="px-1.5 py-0.5 bg-[#16203a] text-blue-300 rounded text-[9px] font-mono">WIS +{sb.wis}</span>);
+    if (sb.def) badges.push(<span key="ldef" className="px-1.5 py-0.5 bg-[#16203a] text-emerald-300 rounded text-[9px] font-mono">DEF +{sb.def}</span>);
+    if (sb.agi) badges.push(<span key="lagi" className="px-1.5 py-0.5 bg-[#16203a] text-teal-300 rounded text-[9px] font-mono">AGI +{sb.agi}</span>);
+    if (sb.ctrl) badges.push(<span key="lctrl" className="px-1.5 py-0.5 bg-[#16203a] text-purple-300 rounded text-[9px] font-mono">CTRL +{sb.ctrl}</span>);
+    if (sb.maxHp) badges.push(<span key="lhp" className="px-1.5 py-0.5 bg-[#16203a] text-green-300 rounded text-[9px] font-mono">HP +{sb.maxHp}</span>);
+    if (sb.maxMp) badges.push(<span key="lmp" className="px-1.5 py-0.5 bg-[#16203a] text-sky-300 rounded text-[9px] font-mono">MP +{sb.maxMp}</span>);
     if (sb.critRate) badges.push(<span key="lcrit" className="px-1.5 py-0.5 bg-amber-950/50 text-amber-300 rounded text-[9px] font-mono">치명타 +{(sb.critRate * 100).toFixed(1)}%</span>);
     if (sb.critDmg) badges.push(<span key="lcdmg" className="px-1.5 py-0.5 bg-orange-950/50 text-orange-300 rounded text-[9px] font-mono">치명피해 +{(sb.critDmg > 1 ? sb.critDmg : sb.critDmg * 100).toFixed(1)}%</span>);
     if (sb.accRate) badges.push(<span key="lacc" className="px-1.5 py-0.5 bg-lime-950/50 text-lime-300 rounded text-[9px] font-mono">명중 +{(sb.accRate * 100).toFixed(1)}%</span>);
@@ -1969,14 +1969,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
     if (sum.mAtkRate > 0) items.push(<span key="cmAtk" className="px-2 py-0.5 bg-cyan-950/70 text-cyan-300 rounded border border-cyan-800/40 text-[10px] font-mono font-bold">마공 +{(sum.mAtkRate * 100).toFixed(1)}%</span>);
     if (sum.pDefRate > 0) items.push(<span key="cpDef" className="px-2 py-0.5 bg-blue-950/70 text-blue-300 rounded border border-blue-800/40 text-[10px] font-mono font-bold">물방 +{(sum.pDefRate * 100).toFixed(1)}%</span>);
     if (sum.mDefRate > 0) items.push(<span key="cmDef" className="px-2 py-0.5 bg-indigo-950/70 text-indigo-300 rounded border border-indigo-800/40 text-[10px] font-mono font-bold">마방 +{(sum.mDefRate * 100).toFixed(1)}%</span>);
-    if (sum.str > 0) items.push(<span key="cstr" className="px-2 py-0.5 bg-slate-800 text-amber-300 rounded border border-slate-700 text-[10px] font-mono font-bold">STR +{sum.str}</span>);
-    if (sum.int > 0) items.push(<span key="cint" className="px-2 py-0.5 bg-slate-800 text-cyan-300 rounded border border-slate-700 text-[10px] font-mono font-bold">INT +{sum.int}</span>);
-    if (sum.wis > 0) items.push(<span key="cwis" className="px-2 py-0.5 bg-slate-800 text-blue-300 rounded border border-slate-700 text-[10px] font-mono font-bold">WIS +{sum.wis}</span>);
-    if (sum.def > 0) items.push(<span key="cdef" className="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded border border-slate-700 text-[10px] font-mono font-bold">DEF +{sum.def}</span>);
-    if (sum.agi > 0) items.push(<span key="cagi" className="px-2 py-0.5 bg-slate-800 text-teal-300 rounded border border-slate-700 text-[10px] font-mono font-bold">AGI +{sum.agi}</span>);
-    if (sum.ctrl > 0) items.push(<span key="cctrl" className="px-2 py-0.5 bg-slate-800 text-purple-300 rounded border border-slate-700 text-[10px] font-mono font-bold">CTRL +{sum.ctrl}</span>);
-    if (sum.maxHp > 0) items.push(<span key="chp" className="px-2 py-0.5 bg-slate-800 text-green-300 rounded border border-slate-700 text-[10px] font-mono font-bold">HP +{sum.maxHp}</span>);
-    if (sum.maxMp > 0) items.push(<span key="cmp" className="px-2 py-0.5 bg-slate-800 text-sky-300 rounded border border-slate-700 text-[10px] font-mono font-bold">MP +{sum.maxMp}</span>);
+    if (sum.str > 0) items.push(<span key="cstr" className="px-2 py-0.5 bg-[#16203a] text-amber-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">STR +{sum.str}</span>);
+    if (sum.int > 0) items.push(<span key="cint" className="px-2 py-0.5 bg-[#16203a] text-cyan-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">INT +{sum.int}</span>);
+    if (sum.wis > 0) items.push(<span key="cwis" className="px-2 py-0.5 bg-[#16203a] text-blue-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">WIS +{sum.wis}</span>);
+    if (sum.def > 0) items.push(<span key="cdef" className="px-2 py-0.5 bg-[#16203a] text-emerald-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">DEF +{sum.def}</span>);
+    if (sum.agi > 0) items.push(<span key="cagi" className="px-2 py-0.5 bg-[#16203a] text-teal-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">AGI +{sum.agi}</span>);
+    if (sum.ctrl > 0) items.push(<span key="cctrl" className="px-2 py-0.5 bg-[#16203a] text-purple-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">CTRL +{sum.ctrl}</span>);
+    if (sum.maxHp > 0) items.push(<span key="chp" className="px-2 py-0.5 bg-[#16203a] text-green-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">HP +{sum.maxHp}</span>);
+    if (sum.maxMp > 0) items.push(<span key="cmp" className="px-2 py-0.5 bg-[#16203a] text-sky-300 rounded border border-amber-200/15 text-[10px] font-mono font-bold">MP +{sum.maxMp}</span>);
     if (sum.critRate > 0) items.push(<span key="ccrit" className="px-2 py-0.5 bg-amber-950/70 text-amber-300 rounded border border-amber-800/40 text-[10px] font-mono font-bold">치명타 +{(sum.critRate * 100).toFixed(1)}%</span>);
     if (sum.critDmg > 0) items.push(<span key="ccdmg" className="px-2 py-0.5 bg-orange-950/70 text-orange-300 rounded border border-orange-800/40 text-[10px] font-mono font-bold">치명피해 +{(sum.critDmg > 1 ? sum.critDmg : sum.critDmg * 100).toFixed(1)}%</span>);
     if (sum.accRate > 0) items.push(<span key="cacc" className="px-2 py-0.5 bg-lime-950/70 text-lime-300 rounded border border-lime-800/40 text-[10px] font-mono font-bold">명중 +{(sum.accRate * 100).toFixed(1)}%</span>);
@@ -1988,11 +1988,11 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
   return (
     <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
-      <div className={`bg-slate-900 w-full max-w-4xl h-[85vh] rounded-2xl border border-slate-700 shadow-2xl flex flex-col md:flex-row overflow-hidden transition-all duration-500 ${showContent ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <div className="w-full md:w-64 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 flex md:flex-col overflow-x-auto md:overflow-visible shrink-0">
+      <div className={`bg-[#0c1324] w-full max-w-4xl h-[85vh] rounded-3xl border border-amber-200/25 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col md:flex-row overflow-hidden transition-all duration-500 ${showContent ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+        <div className="w-full md:w-64 bg-gradient-to-b from-[#0f1830] to-[#070b16] border-b md:border-b-0 md:border-r border-amber-200/15 flex md:flex-col overflow-x-auto md:overflow-visible shrink-0">
             <div className="p-6 hidden md:block">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-cinzel text-slate-200 flex items-center"><BookOpen className="mr-2 text-amber-500" /> 스킬북</h2>
+                <h2 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 flex items-center"><BookOpen className="mr-2 text-amber-300" /> 스킬북</h2>
                 <button
                   type="button"
                   id="btn-sidebar-skill-craft-help"
@@ -2012,15 +2012,15 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                     if (!config) return null;
                     const isActive = activeTab === tier;
                     return (
-                        <button key={tier} onClick={() => { setActiveTab(tier); setCreationStep('none'); }} className={`flex-1 md:flex-none p-3 md:p-4 text-left flex items-center transition-all border-b md:border-b-0 md:border-l-4 ${isActive ? `${config.bg} ${config.color} ${config.border} border-b-2 md:border-b-0` : 'bg-transparent text-slate-500 border-transparent hover:bg-slate-900 hover:text-slate-300'}`}>
+                        <button key={tier} onClick={() => { setActiveTab(tier); setCreationStep('none'); }} className={`flex-1 md:flex-none p-3 md:p-4 text-left flex items-center transition-all border-b md:border-b-0 md:border-l-4 ${isActive ? `${config.bg} ${config.color} ${config.border} border-b-2 md:border-b-0` : 'bg-transparent text-slate-500 border-transparent hover:bg-white/5 hover:text-slate-200'}`}>
                             <config.icon size={18} className="mr-2 shrink-0" /><span className="text-sm font-bold whitespace-nowrap">{config.label}</span>
                         </button>
                     );
                 })}
             </div>
-            <div className="p-4 mt-auto border-t border-slate-800 hidden md:block">
+            <div className="p-4 mt-auto border-t border-white/10 hidden md:block">
                  {isCombatStyleTab ? (
-                     <div className="w-full py-3 px-2 bg-slate-950/80 border border-slate-800 text-slate-400 rounded flex flex-col items-center justify-center text-center">
+                     <div className="w-full py-3 px-2 bg-[#070b16]/80 border border-white/10 text-slate-400 rounded flex flex-col items-center justify-center text-center">
                          <Crosshair size={16} className="mb-1 text-amber-500" />
                          <span className="font-bold text-xs text-amber-300">전투계열 고유 스킬</span>
                          <span className="text-[10px] mt-1 text-slate-500 leading-tight">전투계열 훈련 및 장착을 통해 스킬과 패시브가 부여됩니다.</span>
@@ -2041,7 +2041,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                          <button onClick={() => { resetForm(); setCreationStep('select'); }} className="w-full py-3 bg-amber-900/20 hover:bg-amber-900/40 border border-amber-800/50 text-amber-200 rounded flex items-center justify-center font-bold text-xs transition-all group animate-pulse"><PlusCircle size={16} className="mr-2 group-hover:text-amber-100" /><span>신규 스킬 창조</span></button>
                      )
                  ) : (
-                     <div className="w-full py-3 bg-slate-900 border border-slate-800 text-slate-600 rounded flex flex-col items-center justify-center text-xs">
+                     <div className="w-full py-3 bg-[#0c1324] border border-white/10 text-slate-600 rounded flex flex-col items-center justify-center text-xs">
                         <Lock size={14} className="mb-1 opacity-50" />
                         <span className="font-bold">슬롯 잠김</span>
                         {!isClassUnlocked && (<span className="text-[10px] mt-1 text-amber-500/70">클래스 해방 필요</span>)}
@@ -2052,8 +2052,8 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
             </div>
         </div>
 
-        <div className="flex-1 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-slate-900 overflow-hidden">
-            <div className="p-4 md:p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/80 backdrop-blur shrink-0">
+        <div className="flex-1 flex flex-col bg-gradient-to-b from-[#0c1324] to-[#070b16] overflow-hidden">
+            <div className="p-4 md:p-6 border-b border-amber-200/15 flex justify-between items-center bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] backdrop-blur shrink-0">
                 <div>
                     <div className="flex items-center gap-2 flex-wrap">
                         <h3 className={`text-lg md:text-xl font-bold ${currentTierConfig.color}`}>
@@ -2090,7 +2090,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                             {canCreateSkill ? <PlusCircle size={24} className="animate-pulse" /> : <Lock size={24} />}
                         </button>
                     )}
-                    <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="p-2 hover:bg-[#16203a] rounded-full text-slate-400 hover:text-white transition-colors"><X size={24} /></button>
                 </div>
             </div>
 
@@ -2107,7 +2107,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                         <div className="space-y-4">
                             {/* 전투 숏컷 설정 바 (최대 10개) */}
                             {onUpdateCharacter && (
-                                <div className="bg-slate-950/90 p-2 md:p-3 rounded-xl border border-amber-500/40 shadow-lg">
+                                <div className="bg-[#070b16]/90 p-2 md:p-3 rounded-xl border border-amber-500/40 shadow-lg">
                                     <div className="flex items-center justify-between mb-1.5 px-0.5">
                                         <div className="flex items-center gap-1.5">
                                             <Zap size={14} className="text-amber-400 fill-amber-400 animate-pulse shrink-0" />
@@ -2164,9 +2164,9 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     className={`relative p-0.5 sm:p-1 rounded-lg border flex flex-col items-center justify-between min-h-[44px] md:min-h-[54px] transition-all cursor-pointer ${
                                                         matchingSkill || matchingItem
                                                             ? isItem 
-                                                                ? 'bg-gradient-to-b from-emerald-950/80 to-slate-950 border-emerald-500/60 hover:border-emerald-400 text-slate-100 shadow-sm'
-                                                                : 'bg-gradient-to-b from-indigo-950/80 to-slate-950 border-indigo-500/60 hover:border-indigo-400 text-slate-100 shadow-sm'
-                                                            : 'bg-slate-950/50 border-slate-800/80 text-slate-600 border-dashed hover:border-slate-700'
+                                                                ? 'bg-gradient-to-b from-emerald-950/80 to-[#070b16] border-emerald-500/60 hover:border-emerald-400 text-slate-100 shadow-sm'
+                                                                : 'bg-gradient-to-b from-indigo-950/80 to-[#070b16] border-indigo-500/60 hover:border-indigo-400 text-slate-100 shadow-sm'
+                                                            : 'bg-[#070b16]/50 border-white/10 text-slate-600 border-dashed hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     <span className="absolute top-0.5 left-0.5 text-[6.5px] md:text-[7.5px] font-mono font-bold text-amber-400/90 z-10">
@@ -2187,7 +2187,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                 <X size={8} />
                                                             </button>
 
-                                                            <div className={`w-4 h-4 md:w-5 md:h-5 rounded border ${isItem ? 'border-emerald-400/50' : 'border-indigo-400/50'} overflow-hidden bg-slate-900 flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
+                                                            <div className={`w-4 h-4 md:w-5 md:h-5 rounded border ${isItem ? 'border-emerald-400/50' : 'border-indigo-400/50'} overflow-hidden bg-[#0c1324] flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
                                                                 {isItem ? (
                                                                     matchingItem ? (
                                                                         <img src={getItemImage(matchingItem)} alt={matchingItem.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -2222,8 +2222,8 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                             {isCombatStyleTab ? (
                                 <div className="space-y-6">
                                     {/* 1. 현재 장착 전투계열 카드 */}
-                                    <div className="bg-slate-950/90 border border-amber-500/40 p-4 sm:p-5 rounded-2xl shadow-xl">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                                    <div className="bg-[#070b16]/90 border border-amber-500/40 p-4 sm:p-5 rounded-2xl shadow-xl">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-600/50 flex items-center justify-center text-amber-400 shrink-0">
                                                     <Crosshair size={22} />
@@ -2232,7 +2232,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     <div className="flex items-center gap-2 flex-wrap">
                                                         <span className="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-500/40">현재 장착 계열</span>
                                                         {equippedStyleConfig && (
-                                                            <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700 font-mono">
+                                                            <span className="text-[10px] bg-[#16203a] text-slate-300 px-2 py-0.5 rounded border border-amber-200/15 font-mono">
                                                                 {equippedStyleConfig.tier}단계 ({equippedStyleConfig.rootStyle || character.combatStyle})
                                                             </span>
                                                         )}
@@ -2252,7 +2252,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         {character.combatStyle && equippedSkillSet ? (
                                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
                                                 {/* [A] 고유 액티브 오의 스킬 */}
-                                                <div className="bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
+                                                <div className="bg-[#0c1324]/80 border border-white/10 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
                                                     <div>
                                                         <div className="flex items-start justify-between gap-2 mb-2.5">
                                                             <div className="flex items-center gap-2.5">
@@ -2298,7 +2298,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                     className={`text-[10px] flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-bold transition-all shrink-0 ${
                                                                         (character.skillShortcuts || []).includes(equippedSkillSet.equippedActive.name)
                                                                             ? 'bg-amber-950 border-amber-500 text-amber-300 shadow-sm'
-                                                                            : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-amber-300 border-slate-700'
+                                                                            : 'bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-amber-300 border-amber-200/15'
                                                                     }`}
                                                                     title="전투 스킬 숏컷 번호 지정"
                                                                 >
@@ -2317,16 +2317,16 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         </p>
                                                     </div>
 
-                                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-slate-800/80 text-xs">
-                                                        <div className="bg-slate-950/90 p-2 rounded-xl border border-slate-800/80 flex flex-col justify-center">
+                                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-white/10 text-xs">
+                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
                                                             <span className="text-[10px] text-slate-400 block whitespace-nowrap">소모 MP</span>
                                                             <span className="font-mono font-bold text-blue-400 whitespace-nowrap">{equippedSkillSet.equippedActive.mpCost} MP</span>
                                                         </div>
-                                                        <div className="bg-slate-950/90 p-2 rounded-xl border border-slate-800/80 flex flex-col justify-center">
+                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
                                                             <span className="text-[10px] text-slate-400 block whitespace-nowrap">위력 계수</span>
                                                             <span className="font-mono font-bold text-amber-400 whitespace-nowrap">{equippedSkillSet.equippedActive.powerRatio}%</span>
                                                         </div>
-                                                        <div className="bg-slate-950/90 p-2 rounded-xl border border-slate-800/80 flex flex-col justify-center">
+                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
                                                             <span className="text-[10px] text-slate-400 block whitespace-nowrap">신력 속성</span>
                                                             {(() => {
                                                                 const activeElem = getSkillElement(equippedSkillSet.equippedActive, character.shinryokuType);
@@ -2336,7 +2336,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                 );
                                                             })()}
                                                         </div>
-                                                        <div className="bg-slate-950/90 p-2 rounded-xl border border-slate-800/80 flex flex-col justify-center">
+                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
                                                             <span className="text-[10px] text-slate-400 block whitespace-nowrap">스킬 등급</span>
                                                             <span className="font-mono font-bold text-purple-300 text-xs truncate whitespace-nowrap">
                                                                 {equippedSkillSet.equippedActive.tier || '전투계열'}
@@ -2346,7 +2346,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 </div>
 
                                                 {/* [B] 고유 장착 전용 패시브 */}
-                                                <div className="bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
+                                                <div className="bg-[#0c1324]/80 border border-white/10 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
                                                     <div>
                                                         <div className="flex items-start justify-between gap-2 mb-2.5">
                                                             <div className="flex items-center gap-2.5">
@@ -2368,7 +2368,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     </div>
 
                                                     {equippedSkillSet.equippedPassive.statBonus && (
-                                                        <div className="pt-2 border-t border-slate-800/80">
+                                                        <div className="pt-2 border-t border-white/10">
                                                             <span className="text-[10px] text-slate-400 block mb-1.5 font-bold uppercase">장착 강화 스탯 보정</span>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                 {renderEquippedStatBadges(equippedSkillSet.equippedPassive.statBonus)}
@@ -2378,7 +2378,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="mt-4 p-4 text-center bg-slate-900/50 border border-slate-800 rounded-xl text-slate-500 text-xs">
+                                            <div className="mt-4 p-4 text-center bg-[#0c1324]/50 border border-white/10 rounded-xl text-slate-500 text-xs">
                                                 장착 중인 전투계열이 없습니다. 전투계열 훈련소나 상태창에서 습득한 계열을 장착하세요.
                                             </div>
                                         )}
@@ -2400,7 +2400,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                         {/* 총 누적 보너스 요약 카드 */}
                                         {unlockedStyles.length > 0 && (
-                                            <div className="bg-gradient-to-br from-slate-950 to-slate-900 border border-amber-500/30 p-3.5 sm:p-4 rounded-xl shadow-md">
+                                            <div className="bg-gradient-to-br from-[#070b16] to-[#0c1324] border border-amber-500/30 p-3.5 sm:p-4 rounded-xl shadow-md">
                                                 <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1.5 mb-2">
                                                     <TrendingUp size={13} />
                                                     총 누적 보유 효과 합산 요약
@@ -2413,7 +2413,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                         {/* 해금된 전투 계열 목록 카드 그리드 */}
                                         {unlockedStyles.length === 0 ? (
-                                            <div className="text-center py-12 text-slate-600 bg-slate-950/30 border border-slate-800/60 rounded-xl">
+                                            <div className="text-center py-12 text-slate-600 bg-[#070b16]/30 border border-white/10 rounded-xl">
                                                 <p className="text-sm">습득한 전투계열이 없습니다.</p>
                                                 <p className="text-xs mt-1">도시의 [전투계열 훈련소]에서 다양한 전투계열을 습득해보세요.</p>
                                             </div>
@@ -2431,13 +2431,13 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                             className={`p-3.5 rounded-xl border transition-all ${
                                                                 isCurrentlyEquipped
                                                                     ? 'bg-amber-950/20 border-amber-500/60 shadow-md'
-                                                                    : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                                                                    : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
                                                             }`}
                                                         >
                                                             <div className="flex items-center justify-between gap-2 mb-1.5">
                                                                 <div className="flex items-center gap-2">
                                                                     <h4 className="font-bold text-sm text-slate-100">{style}</h4>
-                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">
+                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 font-mono border border-amber-200/15">
                                                                         {tier}단계
                                                                     </span>
                                                                     {isCurrentlyEquipped && (
@@ -2456,7 +2456,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                             </p>
 
                                                             {skillSet?.learnedPassive.statBonus && (
-                                                                <div className="flex flex-wrap gap-1 pt-1.5 border-t border-slate-800/60">
+                                                                <div className="flex flex-wrap gap-1 pt-1.5 border-t border-white/10">
                                                                     {renderLearnedStatBadges(skillSet.learnedPassive.statBonus)}
                                                                 </div>
                                                             )}
@@ -2471,14 +2471,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                 <div className="grid grid-cols-1 gap-4">
 
                                 {isEnhanceTier && (
-                                    <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/30 border border-amber-500/30 rounded-xl p-3 sm:p-4 shadow-md space-y-3">
+                                    <div className="bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/30 border border-amber-500/30 rounded-xl p-3 sm:p-4 shadow-md space-y-3">
                                         <div className="flex items-center justify-between flex-wrap gap-2">
                                             <div className="flex items-center gap-2">
                                                 <Sparkles className="text-amber-400" size={18} />
                                                 <h4 className="font-bold text-sm sm:text-base text-amber-200">
                                                     {currentTierConfig.label} 스킬 슬롯 목록
                                                 </h4>
-                                                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-500/40 text-amber-300 font-bold">
+                                                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#070b16]/80 border border-amber-500/40 text-amber-300 font-bold">
                                                     {currentSkillCount} / {maxSkills} 슬롯
                                                 </span>
                                             </div>
@@ -2526,8 +2526,8 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         key={slotNum} 
                                                         className={`p-2.5 rounded-lg border text-xs flex flex-col justify-between transition-all ${
                                                             isOccupied 
-                                                                ? 'bg-slate-950/80 border-amber-900/60 text-slate-200' 
-                                                                : 'bg-slate-950/40 border-dashed border-slate-700/70 text-slate-400'
+                                                                ? 'bg-[#070b16]/80 border-amber-900/60 text-slate-200' 
+                                                                : 'bg-[#070b16]/40 border-dashed border-amber-200/15 text-slate-400'
                                                         }`}
                                                     >
                                                         <div className="flex items-center justify-between gap-1 mb-1">
@@ -2537,7 +2537,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                             <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                                                                 isOccupied
                                                                     ? isEnhance ? 'bg-amber-950/80 text-amber-300 border border-amber-600/50' : 'bg-rose-950/80 text-rose-300 border border-rose-600/50'
-                                                                    : 'bg-slate-800 text-slate-400'
+                                                                    : 'bg-[#16203a] text-slate-400'
                                                             }`}>
                                                                 {isOccupied ? (isEnhance ? '기존 스킬 강화' : `${currentTierConfig.label} 스킬`) : '빈 슬롯'}
                                                             </span>
@@ -2560,14 +2560,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => { resetForm(); setCreationStep('select'); }}
-                                                                    className="flex-1 py-1 rounded bg-slate-900 hover:bg-rose-950/60 text-rose-300 border border-slate-800 hover:border-rose-700 font-bold text-[10px] transition-colors"
+                                                                    className="flex-1 py-1 rounded bg-[#0c1324] hover:bg-rose-950/60 text-rose-300 border border-white/10 hover:border-rose-700 font-bold text-[10px] transition-colors"
                                                                 >
                                                                     새 스킬
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setIsFinalEnhanceOpen(true)}
-                                                                    className="flex-1 py-1 rounded bg-slate-900 hover:bg-amber-950/60 text-amber-300 border border-slate-800 hover:border-amber-700 font-bold text-[10px] transition-colors"
+                                                                    className="flex-1 py-1 rounded bg-[#0c1324] hover:bg-amber-950/60 text-amber-300 border border-white/10 hover:border-amber-700 font-bold text-[10px] transition-colors"
                                                                 >
                                                                     스킬 강화
                                                                 </button>
@@ -2581,7 +2581,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                 )}
 
                                 {/* 스킬 타입 퀵 필터 칩 */}
-                                <div className="col-span-full flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80 mb-2 flex-wrap">
+                                <div className="col-span-full flex items-center justify-between gap-2 pb-2.5 border-b border-white/10 mb-2 flex-wrap">
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         {[
                                             { id: 'ALL', label: '전체' },
@@ -2597,7 +2597,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all active:scale-95 ${
                                                     selectedSkillTypeFilter === item.id
                                                         ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                                                        : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800'
+                                                        : 'bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-slate-200 border border-white/10'
                                                 }`}
                                             >
                                                 {item.label}
@@ -2711,18 +2711,18 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                     }
 
                                     return (
-                                    <div key={idx} className="bg-slate-900/60 border border-slate-700/60 p-4 rounded-xl hover:border-slate-500 transition-all group shadow-md flex flex-col justify-between">
+                                    <div key={idx} className="bg-[#0c1324]/60 border border-amber-200/15 p-4 rounded-xl hover:border-slate-500 transition-all group shadow-md flex flex-col justify-between">
                                         <div>
                                             <div className="flex justify-between items-start mb-2.5">
                                                 <div className="flex items-center gap-3">
                                                     {/* 스킬 썸네일 */}
                                                     <div className="relative shrink-0">
                                                         {skill.imageUrl ? (
-                                                            <div className="w-10 h-10 rounded-lg border border-slate-700 bg-slate-950 overflow-hidden shadow-inner flex items-center justify-center">
+                                                            <div className="w-10 h-10 rounded-lg border border-amber-200/15 bg-[#070b16] overflow-hidden shadow-inner flex items-center justify-center">
                                                                 <img src={skill.imageUrl} alt={skill.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                             </div>
                                                         ) : (
-                                                            <div className={`p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 group-hover:${currentTierConfig.color} transition-colors shadow-inner flex items-center justify-center w-10 h-10`}>
+                                                            <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 text-slate-400 group-hover:${currentTierConfig.color} transition-colors shadow-inner flex items-center justify-center w-10 h-10`}>
                                                                 {(() => {
                                                                     const IconComp = getSkillIconComponent(skill);
                                                                     return <IconComp size={20} />;
@@ -2890,7 +2890,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                              className={`text-[10px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl border font-bold transition-all shrink-0 ${
                                                                  (character.skillShortcuts || []).includes(skill.name)
                                                                      ? 'bg-amber-950/90 border-amber-500 text-amber-300 shadow-md shadow-amber-950'
-                                                                     : 'bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-amber-300 border-slate-800 hover:border-slate-700'
+                                                                     : 'bg-[#070b16] hover:bg-[#16203a] text-slate-400 hover:text-amber-300 border-white/10 hover:border-amber-200/15'
                                                              }`}
                                                              title="전투 스킬 숏컷 번호 지정 등록"
                                                          >
@@ -2906,7 +2906,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                             </div>
 
                                             {/* Description */}
-                                            <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-800/60 mb-3">
+                                            <div className="bg-[#070b16]/40 p-3 rounded-lg border border-white/10 mb-3">
                                                 <p className="text-xs text-slate-300 leading-relaxed italic">"{skill.description}"</p>
                                             </div>
 
@@ -2918,7 +2918,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     const elemConfig = SHINRYOKU_UI_CONFIG[skillElement] || SHINRYOKU_UI_CONFIG.default;
                                                     const auraLabel = getAuraDisplayLabel(skillElement);
                                                     return (
-                                                        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs bg-slate-950/70 border-slate-800">
+                                                        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs bg-[#070b16]/70 border-white/10">
                                                             <span className="text-slate-400 flex items-center gap-1.5 font-medium">
                                                                 <Sparkles size={13} className={elemConfig.text} />
                                                                 <span>신력 속성 및 기운:</span>
@@ -3014,7 +3014,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                                 {/* Detailed Effect Breakdown */}
                                                 {isBuff && (
-                                                    <div className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-emerald-900/30 flex items-center justify-between gap-2 text-xs">
+                                                    <div className="bg-[#070b16]/60 px-3 py-1.5 rounded-lg border border-emerald-900/30 flex items-center justify-between gap-2 text-xs">
                                                         <span className="text-slate-400 shrink-0 font-medium">버프 강화 효과:</span>
                                                         <span className="text-emerald-300 font-mono text-right font-medium">
                                                             {skill.effectFormula || `아군 능력치 +${currentRatio}% 강화`}
@@ -3065,7 +3065,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 })()}
 
                                                 {isDebuff && (
-                                                    <div className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-purple-900/30 flex items-center justify-between gap-2 text-xs">
+                                                    <div className="bg-[#070b16]/60 px-3 py-1.5 rounded-lg border border-purple-900/30 flex items-center justify-between gap-2 text-xs">
                                                         <span className="text-slate-400 shrink-0 font-medium">디버프 약화 효과:</span>
                                                         <span className="text-purple-300 font-mono text-right font-medium">
                                                             {skill.effectFormula || `적 대상 능력치 -${currentRatio}% 약화`}
@@ -3074,7 +3074,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 )}
 
                                                 {isAttack && skill.effectFormula && (
-                                                    <div className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-red-900/30 flex items-center justify-between gap-2 text-xs">
+                                                    <div className="bg-[#070b16]/60 px-3 py-1.5 rounded-lg border border-red-900/30 flex items-center justify-between gap-2 text-xs">
                                                         <span className="text-slate-400 shrink-0 font-medium">연산/부가 효과:</span>
                                                         <span className="text-amber-400/90 font-mono text-right font-medium">
                                                             {skill.effectFormula}
@@ -3085,7 +3085,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         </div>
 
                                         {/* Mastery progress */}
-                                        <div className="bg-slate-950/80 rounded-lg p-2.5 border border-slate-800 flex flex-col justify-center mt-auto">
+                                        <div className="bg-[#070b16]/80 rounded-lg p-2.5 border border-white/10 flex flex-col justify-center mt-auto">
                                             <div className="flex justify-between items-center mb-1 text-xs">
                                                 <span className="text-[10px] text-slate-500 uppercase font-bold flex items-center">
                                                     <TrendingUp size={11} className="mr-1 text-amber-500"/> 숙련도 (Mastery)
@@ -3098,7 +3098,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     )}
                                                 </span>
                                             </div>
-                                            <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                            <div className="h-1.5 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                 <div 
                                                     className={`h-full transition-all duration-500 ${isMaxLevel ? 'bg-gradient-to-r from-emerald-500 to-amber-400' : 'bg-gradient-to-r from-amber-700 to-amber-500'}`} 
                                                     style={{ width: `${masteryPercent}%` }}
@@ -3117,20 +3117,20 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                     {creationStep === 'select' && (
                          <div className="flex flex-col items-center justify-center h-full min-h-[300px] p-4">
                              <div className={`grid grid-cols-1 ${isEnhanceTier ? 'md:grid-cols-3 max-w-2xl' : 'md:grid-cols-2 max-w-lg'} gap-4 md:gap-6 w-full`}>
-                                 <button onClick={() => { resetForm(); setCreationStep('custom'); }} className="bg-slate-900 border border-slate-700 hover:border-amber-500 hover:bg-slate-800 p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-amber-900/20">
-                                     <div className="p-4 bg-slate-950 rounded-full mb-4 group-hover:scale-110 transition-transform border border-slate-800 group-hover:border-amber-500/50"><PenTool size={32} className="text-slate-400 group-hover:text-amber-400" /></div>
+                                 <button onClick={() => { resetForm(); setCreationStep('custom'); }} className="bg-[#0c1324] border border-amber-200/15 hover:border-amber-500 hover:bg-[#16203a] p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-amber-900/20">
+                                     <div className="p-4 bg-[#070b16] rounded-full mb-4 group-hover:scale-110 transition-transform border border-white/10 group-hover:border-amber-500/50"><PenTool size={32} className="text-slate-400 group-hover:text-amber-400" /></div>
                                      <h3 className="text-xl font-bold text-slate-200 group-hover:text-amber-400 mb-2">직접 설계</h3>
                                      <p className="text-xs text-slate-500 text-center">이름, 위력, 코스트를<br/>직접 자유롭게 설정합니다.</p>
                                  </button>
-                                 <button onClick={handleFullAIGeneration} disabled={isGenerating} className="bg-slate-900 border border-slate-700 hover:border-indigo-500 hover:bg-slate-800 p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-indigo-900/20 relative overflow-hidden">
+                                 <button onClick={handleFullAIGeneration} disabled={isGenerating} className="bg-[#0c1324] border border-amber-200/15 hover:border-indigo-500 hover:bg-[#16203a] p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-indigo-900/20 relative overflow-hidden">
                                      {isGenerating && <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center"><Loader2 size={32} className="animate-spin text-indigo-400"/></div>}
-                                     <div className="p-4 bg-slate-950 rounded-full mb-4 group-hover:scale-110 group-hover:rotate-12 transition-transform border border-indigo-500/50"><Dices size={32} className="text-slate-400 group-hover:text-indigo-400" /></div>
+                                     <div className="p-4 bg-[#070b16] rounded-full mb-4 group-hover:scale-110 group-hover:rotate-12 transition-transform border border-indigo-500/50"><Dices size={32} className="text-slate-400 group-hover:text-indigo-400" /></div>
                                      <h3 className="text-xl font-bold text-slate-200 group-hover:text-indigo-400 mb-2">AI 자동 생성</h3>
                                      <p className="text-xs text-slate-500 text-center">AI가 캐릭터 컨셉에 맞춰<br/>완벽한 스킬을 제안합니다.</p>
                                  </button>
                                  {isEnhanceTier && (
-                                     <button onClick={() => { setCreationStep('none'); setIsFinalEnhanceOpen(true); }} className="bg-slate-900 border border-slate-700 hover:border-rose-500 hover:bg-slate-800 p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-rose-900/20">
-                                         <div className="p-4 bg-slate-950 rounded-full mb-4 group-hover:scale-110 transition-transform border border-slate-800 group-hover:border-rose-500/50"><Sparkles size={32} className="text-slate-400 group-hover:text-rose-400" /></div>
+                                     <button onClick={() => { setCreationStep('none'); setIsFinalEnhanceOpen(true); }} className="bg-[#0c1324] border border-amber-200/15 hover:border-rose-500 hover:bg-[#16203a] p-6 md:p-8 rounded-2xl flex flex-col items-center justify-center group transition-all duration-300 shadow-xl hover:shadow-rose-900/20">
+                                         <div className="p-4 bg-[#070b16] rounded-full mb-4 group-hover:scale-110 transition-transform border border-white/10 group-hover:border-rose-500/50"><Sparkles size={32} className="text-slate-400 group-hover:text-rose-400" /></div>
                                          <h3 className="text-xl font-bold text-slate-200 group-hover:text-rose-400 mb-2">기존 스킬 강화</h3>
                                          <p className="text-xs text-slate-500 text-center">{currentTierConfig.label} 스킬 슬롯을 소모하여<br/>기존 스킬을 대폭 강화합니다.</p>
                                      </button>
@@ -3141,7 +3141,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                     )}
 
                        {creationStep === 'custom' && (
-                        <div className="w-full bg-slate-900 border border-amber-500/30 rounded-xl p-4 md:p-6 shadow-2xl animate-in fade-in slide-in-from-bottom-4 mb-10">
+                        <div className="w-full bg-[#0c1324] border border-amber-500/30 rounded-xl p-4 md:p-6 shadow-2xl animate-in fade-in slide-in-from-bottom-4 mb-10">
                             <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-bold text-amber-100 flex items-center"><PenTool className="mr-2 text-amber-500" size={18}/> 커스텀 스킬</h3><div className="flex gap-2"><button onClick={handleAutoNameFill} disabled={isGenerating} className="text-[10px] flex items-center bg-indigo-900/30 hover:bg-indigo-900/50 text-indigo-300 px-2 py-1 rounded border border-indigo-500/30 transition-colors">{isGenerating ? <Loader2 size={10} className="animate-spin mr-1"/> : <RefreshCw size={10} className="mr-1"/>}이름 추천</button><button onClick={handleDescriptionSuggestion} disabled={isGenerating || !customSkillName} className="text-[10px] flex items-center bg-purple-900/30 hover:bg-purple-900/50 text-purple-300 px-2 py-1 rounded border border-purple-500/30 transition-colors disabled:opacity-30">{isGenerating ? <Loader2 size={10} className="animate-spin mr-1"/> : <Brain size={10} className="mr-1"/>}AI 설명 추천</button></div></div>
                             
                             {isFinalActiveTab && (
@@ -3173,18 +3173,18 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                             <button 
                                                 onClick={handleNameSuggestion} 
                                                 disabled={isNameLoading || !customSkillDesc.trim()}
-                                                className="text-[8px] bg-slate-800 hover:bg-slate-700 text-amber-400 px-1.5 py-0.5 rounded border border-slate-700 transition-colors disabled:opacity-30"
+                                                className="text-[8px] bg-[#16203a] hover:bg-slate-700 text-amber-400 px-1.5 py-0.5 rounded border border-amber-200/15 transition-colors disabled:opacity-30"
                                             >
                                                 {isNameLoading ? <Loader2 size={8} className="animate-spin inline mr-1"/> : <Sparkles size={8} className="inline mr-1"/>}
                                                 설명기반 이름 추천
                                             </button>
                                         </div>
-                                        <input type="text" value={customSkillName} onChange={(e) => setCustomSkillName(e.target.value)} placeholder="스킬 이름 입력" className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-slate-200 focus:border-amber-500 outline-none font-bold" />
+                                        <input type="text" value={customSkillName} onChange={(e) => setCustomSkillName(e.target.value)} placeholder="스킬 이름 입력" className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-slate-200 focus:border-amber-500 outline-none font-bold" />
                                      </div>
                                      <div>
                                         <label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">Type</label>
                                         <select 
-                                            className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-slate-200 focus:border-amber-500 outline-none" 
+                                            className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-slate-200 focus:border-amber-500 outline-none" 
                                             value={customSkillType} 
                                             onChange={(e) => {
                                                 const nextType = e.target.value as SkillType;
@@ -3302,12 +3302,12 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                 
                                 {/* Skill Icon Selection with visual thumbnail */}
-                                <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
+                                <div className="bg-[#070b16] p-3.5 rounded-lg border border-white/10">
                                     <div className="flex justify-between items-center mb-2.5">
                                         <label className="text-[10px] uppercase text-slate-500 font-bold">스킬 아이콘 썸네일 선택</label>
                                         <div className="flex items-center gap-1.5">
                                             <span className="text-[9px] text-slate-500">미리보기:</span>
-                                            <div className="p-1 rounded bg-slate-900 border border-amber-500/50 text-amber-400">
+                                            <div className="p-1 rounded bg-[#0c1324] border border-amber-500/50 text-amber-400">
                                                 {(() => {
                                                     const found = BASE_ICONS.find(bi => bi.name === selectedIcon);
                                                     const IconComp = found ? found.icon : Sword;
@@ -3328,7 +3328,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     className={`p-1.5 rounded border flex flex-col items-center justify-center transition-all ${
                                                         isSelected 
                                                             ? 'bg-amber-950/40 border-amber-500 text-amber-400 font-bold scale-102' 
-                                                            : 'bg-slate-900 border-slate-850 text-slate-500 hover:text-slate-300 hover:border-slate-700'
+                                                            : 'bg-[#0c1324] border-white/10 text-slate-500 hover:text-slate-300 hover:border-amber-200/15'
                                                     }`}
                                                 >
                                                     <IconComp size={16} />
@@ -3344,13 +3344,13 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                      <div>
                                         <label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">대상 지정</label>
                                         <div className="grid grid-cols-2 gap-2">
-                                            <button onClick={() => setCustomTargetType('single')} className={`text-[10px] p-2 rounded border flex flex-col items-center ${customTargetType === 'single' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-500'}`}><Target size={14} className="mb-1"/>단일</button>
-                                            <button onClick={() => setCustomTargetType('aoe')} className={`text-[10px] p-2 rounded border flex flex-col items-center ${customTargetType === 'aoe' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-500'}`}><Crosshair size={14} className="mb-1"/>광역</button>
+                                            <button onClick={() => setCustomTargetType('single')} className={`text-[10px] p-2 rounded border flex flex-col items-center ${customTargetType === 'single' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-[#070b16] border-amber-200/15 text-slate-500'}`}><Target size={14} className="mb-1"/>단일</button>
+                                            <button onClick={() => setCustomTargetType('aoe')} className={`text-[10px] p-2 rounded border flex flex-col items-center ${customTargetType === 'aoe' ? 'bg-amber-900/40 border-amber-500 text-amber-200' : 'bg-[#070b16] border-amber-200/15 text-slate-500'}`}><Crosshair size={14} className="mb-1"/>광역</button>
                                         </div>
                                         {customTargetType === 'aoe' && <p className="text-[10px] text-red-400 mt-1">* 광역 스킬: {customSkillType === SkillType.DEBUFF ? '제한된 효과' : '위력 상한 감소'}, MP 소모 3배.</p>}
 
                                         {/* BG3 전장 스킬 범위 (TargetRadius / Cone / Square / Target) 설정 */}
-                                        <div className="mt-2.5 p-2.5 rounded-lg bg-slate-900/90 border border-sky-500/35 space-y-2">
+                                        <div className="mt-2.5 p-2.5 rounded-lg bg-[#0c1324]/90 border border-sky-500/35 space-y-2">
                                             <div className="flex items-center justify-between">
                                                 <span className="text-[10px] font-black text-sky-300">🎯 전장 스킬 범위 (Zone) 설정</span>
                                                 {(customSkillType === SkillType.PHYSICAL || customSkillType === SkillType.MAGIC) && (
@@ -3397,7 +3397,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                     className={`py-1.5 px-1 rounded text-[10px] font-bold border transition-all ${
                                                                         (customZoneConfig.zoneType || 'target') === zOpt.key
                                                                             ? 'bg-sky-600/35 border-sky-400 text-sky-100'
-                                                                            : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-200'
+                                                                            : 'bg-[#070b16] border-amber-200/15 text-slate-400 hover:text-slate-200'
                                                                     }`}
                                                                 >
                                                                     {zOpt.label}
@@ -3497,7 +3497,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                 : opt.id === 'dash'
                                                                                     ? 'bg-cyan-600/80 border-cyan-300 text-white shadow'
                                                                                     : 'bg-slate-700 border-slate-400 text-white'
-                                                                            : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                                                                            : 'bg-[#0c1324]/80 border-amber-200/15 text-slate-400 hover:text-slate-200'
                                                                     }`}
                                                                 >
                                                                     <span>{opt.label}</span>
@@ -3525,7 +3525,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                      className={`py-1.5 px-1 text-xs font-bold rounded border transition-all text-center ${
                                                          attackSkillEffectType === 'ailment'
                                                              ? 'bg-purple-600 text-white border-purple-400 shadow-md'
-                                                             : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                                                             : 'bg-[#0c1324] text-slate-400 border-amber-200/15 hover:text-slate-200'
                                                      }`}
                                                  >
                                                      상태이상 부여
@@ -3539,7 +3539,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                      className={`py-1.5 px-1 text-xs font-bold rounded border transition-all text-center ${
                                                          attackSkillEffectType === 'buff'
                                                              ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
-                                                             : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                                                             : 'bg-[#0c1324] text-slate-400 border-amber-200/15 hover:text-slate-200'
                                                      }`}
                                                  >
                                                      버프 효과 선택
@@ -3553,7 +3553,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                      className={`py-1.5 px-1 text-xs font-bold rounded border transition-all text-center ${
                                                          attackSkillEffectType === 'debuff'
                                                              ? 'bg-rose-600 text-white border-rose-400 shadow-md'
-                                                             : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                                                             : 'bg-[#0c1324] text-slate-400 border-amber-200/15 hover:text-slate-200'
                                                      }`}
                                                  >
                                                      디버프 효과 선택
@@ -3584,7 +3584,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                          const canPickRestricted = [ClassTier.LAST, ClassTier.FINAL].includes(activeTab as ClassTier);
                                                          if (isRestricted && !canPickRestricted) return null;
                                                          return (
-                                                             <button key={`${ailment}-${aIdx}`} onClick={() => setSelectedAilment(selectedAilment === ailment ? '' : ailment)} className={`text-[10px] px-2 py-1 rounded border transition-colors ${selectedAilment === ailment ? 'bg-purple-600 text-white border-purple-400' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-purple-500'}`}>{ailment}</button>
+                                                             <button key={`${ailment}-${aIdx}`} onClick={() => setSelectedAilment(selectedAilment === ailment ? '' : ailment)} className={`text-[10px] px-2 py-1 rounded border transition-colors ${selectedAilment === ailment ? 'bg-purple-600 text-white border-purple-400' : 'bg-[#0c1324] text-slate-400 border-amber-200/15 hover:border-purple-500'}`}>{ailment}</button>
                                                          );
                                                      })}
                                                  </div>
@@ -3607,7 +3607,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                                  <div className="flex gap-2">
                                                      <select 
-                                                         className="flex-1 bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-slate-200 outline-none" 
+                                                         className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded p-1.5 text-xs text-slate-200 outline-none" 
                                                          value={selectedBuffType} 
                                                          onChange={(e) => setSelectedBuffType(e.target.value)}
                                                      >
@@ -3641,14 +3641,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                      const remainingAttackBuffCap = Math.max(0, attackBuffCap - attackBuffTotalVal);
                                                      return (
                                                          <div className="space-y-2 mt-2">
-                                                             <div className="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                                                             <div className="bg-[#0c1324]/90 p-2.5 rounded-lg border border-white/10 space-y-1.5">
                                                                  <div className="flex justify-between items-center text-xs">
                                                                      <span className="font-bold text-amber-400">부가 버프 비율 합산</span>
                                                                      <span className="font-mono text-slate-300">
                                                                          <strong className="text-amber-400">{attackBuffTotalVal}%</strong> / {attackBuffCap}% (여유: {remainingAttackBuffCap}%)
                                                                      </span>
                                                                  </div>
-                                                                 <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                                                 <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
                                                                      <div 
                                                                          className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-300" 
                                                                          style={{ width: `${Math.min(100, (attackBuffTotalVal / Math.max(1, attackBuffCap)) * 100)}%` }}
@@ -3665,7 +3665,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                      const otherSum = buffEffects.reduce((s, e, i) => i === idx ? s : s + (e.value || 0), 0);
                                                                      const slotCap = Math.max(0, attackBuffCap - otherSum);
                                                                      return (
-                                                                         <div key={idx} className="bg-slate-950 p-2 rounded border border-slate-800 flex flex-col gap-1.5">
+                                                                         <div key={idx} className="bg-[#070b16] p-2 rounded border border-white/10 flex flex-col gap-1.5">
                                                                              <div className="flex justify-between items-center">
                                                                                  <span className="text-[10px] text-amber-400 font-bold">
                                                                                      {ef.type === 'STAT_BOOST' ? (STAT_DISPLAY_NAMES[ef.targetStat || ''] || ef.targetStat || '스탯') : 
@@ -3683,7 +3683,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                      <select 
                                                                                          value={ef.targetStat || 'STR'} 
                                                                                          onChange={(e) => updateBuffEffect(idx, 'targetStat', e.target.value)}
-                                                                                         className="bg-slate-900 border border-slate-700 rounded text-[10px] p-1 text-slate-200"
+                                                                                         className="bg-[#0c1324] border border-amber-200/15 rounded text-[10px] p-1 text-slate-200"
                                                                                      >
                                                                                          {BUFF_STATS.map(stat => (
                                                                                              <option key={stat} value={stat}>{STAT_DISPLAY_NAMES[stat] || stat}</option>
@@ -3695,7 +3695,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                          max={Math.max(0, slotCap)} 
                                                                                          value={Math.min(ef.value, Math.max(0, slotCap))} 
                                                                                          onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                         className="flex-1 accent-amber-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                                         className="flex-1 accent-amber-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                                      />
                                                                                      <span className="text-[10px] font-mono text-amber-400 font-bold">{Math.min(ef.value, Math.max(0, slotCap))}%</span>
                                                                                  </div>
@@ -3711,7 +3711,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                           max={Math.max(0, slotCap)} 
                                                                                           value={Math.min(ef.value, Math.max(0, slotCap))} 
                                                                                           onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                          className="flex-1 accent-cyan-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                                          className="flex-1 accent-cyan-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                                       />
                                                                                       <span className="text-[10px] font-mono text-cyan-400 font-bold">{Math.min(ef.value, Math.max(0, slotCap))}%</span>
                                                                                   </div>
@@ -3725,7 +3725,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                           <select 
                                                                                               value={ef.targetElement || (ef.type === 'ELEMENTAL_RES_BOOST' ? '모든 속성' : '화염계')} 
                                                                                               onChange={(e) => updateBuffEffect(idx, 'targetElement', e.target.value)}
-                                                                                              className="bg-slate-900 border border-slate-700 rounded text-[10px] p-1 text-slate-200"
+                                                                                              className="bg-[#0c1324] border border-amber-200/15 rounded text-[10px] p-1 text-slate-200"
                                                                                           >
                                                                                               {ef.type === 'ELEMENTAL_RES_BOOST' && (
                                                                                                   <option value="모든 속성">모든 속성 (1/2 상한)</option>
@@ -3740,7 +3740,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                               max={Math.max(0, effectiveSlotCap)} 
                                                                                               value={Math.min(ef.value, Math.max(0, effectiveSlotCap))} 
                                                                                               onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                              className="flex-1 accent-amber-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                                              className="flex-1 accent-amber-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                                           />
                                                                                           <span className="text-[10px] font-mono text-amber-400 font-bold">{Math.min(ef.value, Math.max(0, effectiveSlotCap))}%</span>
                                                                                           {isAllRes && (
@@ -3751,7 +3751,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                               })()}
 
                                                                              {(ef.type === 'HP_RECOV' || ef.type === 'MP_RECOV') && (
-                                                                                 <div className="flex flex-col gap-1 w-full bg-slate-900/60 p-1.5 rounded border border-amber-900/30">
+                                                                                 <div className="flex flex-col gap-1 w-full bg-[#0c1324]/60 p-1.5 rounded border border-amber-900/30">
                                                                                      <div className="flex gap-2 items-center">
                                                                                          <input 
                                                                                              type="range" 
@@ -3759,7 +3759,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                              max={Math.max(0, slotCap)} 
                                                                                              value={Math.min(ef.value, Math.max(0, slotCap))} 
                                                                                              onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                             className="flex-1 accent-amber-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                                             className="flex-1 accent-amber-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                                          />
                                                                                          <span className="text-[10px] font-mono text-amber-400 font-bold">{Math.min(ef.value, Math.max(0, slotCap))}%</span>
                                                                                      </div>
@@ -3806,7 +3806,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                  className={`text-[10px] py-1.5 px-2 rounded border text-center transition-all ${
                                                                      isSelected
                                                                          ? 'bg-rose-700 text-white border-rose-400 font-bold shadow-md'
-                                                                         : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                                                                         : 'bg-[#0c1324] text-slate-400 border-amber-200/15 hover:text-slate-200'
                                                                  }`}
                                                              >
                                                                  {opt.name}
@@ -3815,7 +3815,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                      })}
                                                  </div>
 
-                                                 <div className="flex gap-2 items-center bg-slate-950 p-2.5 rounded border border-slate-800">
+                                                 <div className="flex gap-2 items-center bg-[#070b16] p-2.5 rounded border border-white/10">
                                                      <span className="text-xs font-bold text-rose-400 shrink-0">
                                                          {getAttackDebuffKoreanName(selectedAttackDebuffStat)}:
                                                      </span>
@@ -3825,7 +3825,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                          max={getAttackSkillDebuffCap(customTargetType, isFinalActiveTab ? finalBonusSteps : 0)}
                                                          value={Math.min(attackDebuffValue, getAttackSkillDebuffCap(customTargetType, isFinalActiveTab ? finalBonusSteps : 0))}
                                                          onChange={(e) => setAttackDebuffValue(parseInt(e.target.value))}
-                                                         className="flex-1 accent-rose-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                         className="flex-1 accent-rose-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                      />
                                                      <span className="text-xs font-mono text-rose-400 font-bold shrink-0">
                                                          -{Math.min(attackDebuffValue, getAttackSkillDebuffCap(customTargetType, isFinalActiveTab ? finalBonusSteps : 0))}%
@@ -3842,7 +3842,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                 {/* PASSIVE CONFIG */}
                                 {customSkillType === SkillType.PASSIVE ? (
-                                    <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-4">
+                                    <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-4">
                                         {/* 카테고리 선택: 스탯 / 전투 / 특수(4차 전용) */}
                                         <div>
                                             <label className="block text-[10px] uppercase text-slate-400 mb-1 font-bold">패시브 스킬 카테고리</label>
@@ -3850,7 +3850,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 <button 
                                                     type="button"
                                                     onClick={() => { setPassiveCategory('STAT'); setSpecialPassiveCode(''); }}
-                                                    className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'STAT' ? 'bg-indigo-900/50 border-indigo-500 text-indigo-300' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}
+                                                    className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'STAT' ? 'bg-indigo-900/50 border-indigo-500 text-indigo-300' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}
                                                 >
                                                     스탯 증가
                                                 </button>
@@ -3858,7 +3858,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     type="button"
                                                     onClick={() => { setPassiveCategory('COMBAT'); setSpecialPassiveCode(''); }}
                                                     disabled={activeTab === ClassTier.FIRST || activeTab === ClassTier.NONE}
-                                                    className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'COMBAT' ? 'bg-red-900/50 border-red-500 text-red-300' : 'bg-slate-900 border border-slate-700 text-slate-500'} ${activeTab === ClassTier.FIRST || activeTab === ClassTier.NONE ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                                    className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'COMBAT' ? 'bg-red-900/50 border-red-500 text-red-300' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'} ${activeTab === ClassTier.FIRST || activeTab === ClassTier.NONE ? 'opacity-30 cursor-not-allowed' : ''}`}
                                                 >
                                                     전투 효과 {(activeTab === ClassTier.FIRST || activeTab === ClassTier.NONE) && '🔒'}
                                                 </button>
@@ -3866,7 +3866,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     <button 
                                                         type="button"
                                                         onClick={() => { setPassiveCategory('SPECIAL'); setSpecialPassiveCode(specialPassives[0].code); setCustomSkillDesc(specialPassives[0].desc); }}
-                                                        className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'SPECIAL' ? 'bg-amber-900/50 border-amber-500 text-amber-300' : 'bg-slate-900 border border-slate-700 text-slate-500'}`}
+                                                        className={`flex-1 py-1.5 text-xs font-bold rounded border ${passiveCategory === 'SPECIAL' ? 'bg-amber-900/50 border-amber-500 text-amber-300' : 'bg-[#0c1324] border border-amber-200/15 text-slate-500'}`}
                                                     >
                                                         신력 특수 개방
                                                     </button>
@@ -3895,7 +3895,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                             setCustomSkillName(p.name);
                                                                         }}
                                                                         disabled={hasThisSkill}
-                                                                        className={`w-full text-left p-2 rounded border text-xs flex flex-col ${specialPassiveCode === p.code ? 'bg-amber-950/50 border-amber-500 text-amber-200' : hasThisSkill ? 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed opacity-50' : 'bg-slate-900 border border-slate-700 text-slate-400 hover:border-amber-500/50'}`}
+                                                                        className={`w-full text-left p-2 rounded border text-xs flex flex-col ${specialPassiveCode === p.code ? 'bg-amber-950/50 border-amber-500 text-amber-200' : hasThisSkill ? 'bg-[#070b16] border-white/10 text-slate-600 cursor-not-allowed opacity-50' : 'bg-[#0c1324] border border-amber-200/15 text-slate-400 hover:border-amber-500/50'}`}
                                                                     >
                                                                         <span className="font-bold">{p.name} {hasThisSkill ? '보유중' : ''}</span>
                                                                         <span className="text-[9px] opacity-70">{p.desc}</span>
@@ -3914,14 +3914,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     return (
                                                         <div className="bg-indigo-950/20 p-3 rounded border border-indigo-500/30 space-y-3">
                                                             {/* 슬롯 및 합산 헤더 */}
-                                                            <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                                                            <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-white/10 space-y-1.5">
                                                                 <div className="flex justify-between items-center text-xs">
                                                                     <span className="font-bold text-indigo-300">패시브 효과 비율 합산</span>
                                                                     <span className="font-mono text-slate-300">
                                                                         <strong className="text-indigo-400">{totalPassiveVal}%</strong> / {passiveCap}% (여유: {remainingPassiveCap}%)
                                                                     </span>
                                                                 </div>
-                                                                <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                                                <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
                                                                     <div 
                                                                         className="h-full bg-gradient-to-r from-indigo-600 to-cyan-400 transition-all duration-300" 
                                                                         style={{ width: `${Math.min(100, (totalPassiveVal / Math.max(1, passiveCap)) * 100)}%` }}
@@ -3957,7 +3957,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                     const currentCat = ef.category || passiveCategory;
 
                                                                     return (
-                                                                        <div key={idx} className="bg-slate-900/90 p-2.5 rounded border border-slate-700/80 flex flex-col gap-2">
+                                                                        <div key={idx} className="bg-[#0c1324]/90 p-2.5 rounded border border-amber-200/15 flex flex-col gap-2">
                                                                             <div className="flex justify-between items-center">
                                                                                 <div className="flex items-center gap-1.5">
                                                                                     <span className="text-[10px] font-bold text-indigo-300 bg-indigo-950 px-1.5 py-0.5 rounded border border-indigo-800">
@@ -3968,7 +3968,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                         <button 
                                                                                             type="button"
                                                                                             onClick={() => updatePassiveEffect(idx, 'category', 'STAT')}
-                                                                                            className={`px-1.5 py-0.5 rounded border font-bold ${currentCat === 'STAT' ? 'bg-indigo-800 text-white border-indigo-400' : 'bg-slate-950 text-slate-500 border-slate-800'}`}
+                                                                                            className={`px-1.5 py-0.5 rounded border font-bold ${currentCat === 'STAT' ? 'bg-indigo-800 text-white border-indigo-400' : 'bg-[#070b16] text-slate-500 border-white/10'}`}
                                                                                         >
                                                                                             스탯
                                                                                         </button>
@@ -3976,7 +3976,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                             type="button"
                                                                                             onClick={() => updatePassiveEffect(idx, 'category', 'COMBAT')}
                                                                                             disabled={activeTab === ClassTier.FIRST || activeTab === ClassTier.NONE}
-                                                                                            className={`px-1.5 py-0.5 rounded border font-bold ${currentCat === 'COMBAT' ? 'bg-red-800 text-white border-red-400' : 'bg-slate-950 text-slate-500 border-slate-800'} disabled:opacity-30`}
+                                                                                            className={`px-1.5 py-0.5 rounded border font-bold ${currentCat === 'COMBAT' ? 'bg-red-800 text-white border-red-400' : 'bg-[#070b16] text-slate-500 border-white/10'} disabled:opacity-30`}
                                                                                         >
                                                                                             전투
                                                                                         </button>
@@ -3996,7 +3996,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                                                             {/* 드롭다운 타겟 선택 */}
                                                                             <select 
-                                                                                className="w-full bg-slate-950 border border-slate-700 rounded p-1 text-xs text-slate-200 outline-none"
+                                                                                className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1 text-xs text-slate-200 outline-none"
                                                                                 value={ef.target}
                                                                                 onChange={(e) => updatePassiveEffect(idx, 'target', e.target.value)}
                                                                             >
@@ -4029,13 +4029,13 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                                                             {/* 속성 세부 선택 (속성 피해/저항 시) */}
                                                                             {currentCat === 'COMBAT' && (ef.target === 'EleAtk' || ef.target === 'EleRes') && (
-                                                                                <div className="flex flex-wrap gap-1 bg-slate-950/60 p-1.5 rounded border border-slate-800">
+                                                                                <div className="flex flex-wrap gap-1 bg-[#070b16]/60 p-1.5 rounded border border-white/10">
                                                                                     {(isFinalTier && ef.target === 'EleRes' ? [...SHINRYOKU_TYPES_LIST, '모든 속성'] : SHINRYOKU_TYPES_LIST).map((el, elIdx) => (
                                                                                         <button
                                                                                             key={`${el}-${elIdx}`}
                                                                                             type="button"
                                                                                             onClick={() => updatePassiveEffect(idx, 'element', el)}
-                                                                                            className={`text-[9px] px-2 py-0.5 rounded border transition-all ${(ef.element || selectedPassiveElement) === el ? 'bg-indigo-600 border-indigo-400 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-500'}`}
+                                                                                            className={`text-[9px] px-2 py-0.5 rounded border transition-all ${(ef.element || selectedPassiveElement) === el ? 'bg-indigo-600 border-indigo-400 text-white font-bold' : 'bg-[#0c1324] border-white/10 text-slate-500'}`}
                                                                                         >
                                                                                             {el}
                                                                                         </button>
@@ -4044,14 +4044,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                             )}
 
                                                                             {/* 수치 조절 슬라이더 */}
-                                                                            <div className="flex gap-2 items-center bg-slate-950 p-1.5 rounded border border-slate-800">
+                                                                            <div className="flex gap-2 items-center bg-[#070b16] p-1.5 rounded border border-white/10">
                                                                                 <input 
                                                                                     type="range" 
                                                                                     min="1" 
                                                                                     max={maxForSlot} 
                                                                                     value={Math.min(ef.value || 5, maxForSlot)} 
                                                                                     onChange={(e) => updatePassiveEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                    className="flex-1 accent-indigo-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                                    className="flex-1 accent-indigo-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                                 />
                                                                                 <span className="text-xs font-mono text-indigo-300 font-bold w-12 text-right">
                                                                                     +{Math.min(ef.value || 5, maxForSlot)}%
@@ -4066,7 +4066,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 })()}
 
                                                 {/* 발동 조건 설정 */}
-                                                <div className="bg-slate-900/80 p-2.5 rounded border border-slate-800 space-y-2">
+                                                <div className="bg-[#0c1324]/80 p-2.5 rounded border border-white/10 space-y-2">
                                                     <div className="flex items-center justify-between">
                                                         <label className="text-[10px] font-bold text-slate-300 flex items-center gap-1.5">
                                                             <input 
@@ -4083,7 +4083,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     
                                                     {passiveHasCondition && (
                                                         <select 
-                                                            className="w-full bg-slate-950 border border-indigo-900/50 rounded p-1 text-xs text-indigo-300 outline-none"
+                                                            className="w-full bg-[#070b16] border border-indigo-900/50 rounded p-1 text-xs text-indigo-300 outline-none"
                                                             value={passiveWeaponCondition}
                                                             onChange={(e) => setPassiveWeaponCondition(e.target.value as WeaponType)}
                                                         >
@@ -4096,13 +4096,13 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                             </div>
                                         )}
 
-                                        <div className="bg-black/40 p-2 rounded border border-slate-800">
+                                        <div className="bg-black/40 p-2 rounded border border-white/10">
                                             <label className="text-[9px] text-slate-400 block mb-0.5 font-bold">적용 공식 미리보기</label>
                                             <span className="text-xs font-mono text-cyan-400 break-words">{getFormulaPreview()}</span>
                                         </div>
                                     </div>
                                 ) : customSkillType === SkillType.CLONE ? (
-                                      <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-3 animate-in fade-in">
+                                      <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-3 animate-in fade-in">
                                           <div>
                                               <label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">분신 이름</label>
                                               <input 
@@ -4110,7 +4110,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                   value={summonName} 
                                                   onChange={(e) => setSummonName(e.target.value)} 
                                                   placeholder="예: 그림자 분신, 환영 분신, 무간 분신체" 
-                                                  className="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500"
+                                                  className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500"
                                               />
                                           </div>
 
@@ -4131,7 +4131,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                           </div>
                                       </div>
                                  ) : customSkillType === SkillType.SUMMON ? (
-                                      <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-3 animate-in fade-in">
+                                      <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-3 animate-in fade-in">
                                           <div>
                                               <label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">소환수 이름</label>
                                               <input 
@@ -4139,7 +4139,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                   value={summonName} 
                                                   onChange={(e) => setSummonName(e.target.value)} 
                                                   placeholder="예: 불의 정령, 암흑 늑대, 환수 드래곤" 
-                                                  className="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500"
+                                                  className="w-full bg-[#070b16] border border-amber-200/15 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500"
                                               />
                                           </div>
 
@@ -4165,7 +4165,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                   <button 
                                                       type="button"
                                                       onClick={() => setSummonPowerLevel('low')} 
-                                                      className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'low' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500'}`}
+                                                      className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'low' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}
                                                   >
                                                       세컨드 클래스 (50%)
                                                   </button>
@@ -4179,7 +4179,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                            setSummonPowerLevel('medium');
                                                        }} 
                                                        disabled={activeTab === ClassTier.SECOND}
-                                                       className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'medium' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500'} disabled:opacity-40 disabled:cursor-not-allowed`}
+                                                       className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'medium' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'} disabled:opacity-40 disabled:cursor-not-allowed`}
                                                    >
                                                        라스트 클래스 (75%) {activeTab === ClassTier.SECOND ? '🔒' : ''}
                                                    </button>
@@ -4193,7 +4193,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                            setSummonPowerLevel('high');
                                                        }} 
                                                        disabled={activeTab === ClassTier.SECOND || activeTab === ClassTier.LAST}
-                                                       className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'high' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500'} disabled:opacity-40 disabled:cursor-not-allowed`}
+                                                       className={`flex-1 py-1.5 text-xs font-bold rounded border ${summonPowerLevel === 'high' ? 'bg-indigo-900/60 border-indigo-500 text-indigo-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'} disabled:opacity-40 disabled:cursor-not-allowed`}
                                                    >
                                                        파이널 클래스 (100%) {[ClassTier.SECOND, ClassTier.LAST].includes(activeTab as ClassTier) ? '🔒' : ''}
                                                    </button>
@@ -4210,7 +4210,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                       max="5" 
                                                       value={summonDuration} 
                                                       onChange={(e) => setSummonDuration(parseInt(e.target.value))} 
-                                                      className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                                                      className="flex-1 h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer accent-purple-500"
                                                   />
                                                   <span className="text-xs font-bold text-purple-300 font-mono w-12 text-right">{summonDuration}턴</span>
                                               </div>
@@ -4227,7 +4227,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                           className={`text-[10px] px-2 py-1 rounded border flex items-center gap-1 transition-all ${
                                                               summonImageUrl === preset.url 
                                                                   ? 'bg-purple-900/80 border-purple-400 text-purple-200 font-bold' 
-                                                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                                                                  : 'bg-[#0c1324] border-amber-200/15 text-slate-400 hover:text-slate-200'
                                                           }`}
                                                       >
                                                           <img src={preset.url} alt={preset.name} className="w-4 h-4 rounded object-cover" />
@@ -4241,9 +4241,9 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                       value={summonImageUrl} 
                                                       onChange={(e) => setSummonImageUrl(e.target.value)} 
                                                       placeholder="https://... 이미지 링크 입력" 
-                                                      className="flex-1 bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500 w-full"
+                                                      className="flex-1 bg-[#070b16] border border-amber-200/15 rounded p-1.5 text-xs text-slate-200 outline-none focus:border-purple-500 w-full"
                                                   />
-                                                  <label className="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-3 py-1.5 rounded text-xs whitespace-nowrap flex items-center gap-1 shrink-0">
+                                                  <label className="cursor-pointer bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-slate-200 px-3 py-1.5 rounded text-xs whitespace-nowrap flex items-center gap-1 shrink-0">
                                                       <Upload size={12} /> 파일 업로드
                                                       <input 
                                                           type="file" 
@@ -4262,7 +4262,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                       />
                                                   </label>
                                               </div>
-                                              <div className="mt-2 flex items-center gap-3 bg-slate-900/80 p-2 rounded border border-purple-900/50">
+                                              <div className="mt-2 flex items-center gap-3 bg-[#0c1324]/80 p-2 rounded border border-purple-900/50">
                                                   <img 
                                                       src={summonImageUrl || getDefaultSummonImageUrl(summonName, customSkillElement)} 
                                                       alt="소환수 미리보기" 
@@ -4278,21 +4278,21 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                           </div>
                                       </div>
                                  ) : customSkillType === SkillType.DEBUFF ? (
-                                    <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-3">
+                                    <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-3">
                                         {(() => {
                                             const totalDebuffVal = debuffEffects.reduce((s, ef) => s + ((ef.type === 'STAT' || !ef.type) ? (ef.value || 0) : 0), 0);
                                             const remainingDebuffCap = Math.max(0, debuffStatCap - totalDebuffVal);
                                             return (
                                                 <div className="bg-red-900/10 p-3 rounded border border-red-500/20 space-y-3">
                                                     {/* 헤더 및 슬롯 진행도 바 */}
-                                                    <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                                                    <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-white/10 space-y-1.5">
                                                         <div className="flex justify-between items-center text-xs">
                                                              <span className="font-bold text-red-400">능력치 감소율 합산</span>
                                                              <span className="font-mono text-slate-300">
                                                                  <strong className="text-red-400">{totalDebuffVal}%</strong> / {debuffStatCap}% (슬롯당 최대: {debuffBaseCap}%, 여유: {remainingDebuffCap}%)
                                                              </span>
                                                         </div>
-                                                        <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                                        <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
                                                              <div 
                                                                  className="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-300" 
                                                                  style={{ width: `${Math.min(100, (totalDebuffVal / Math.max(1, debuffStatCap)) * 100)}%` }}
@@ -4322,11 +4322,11 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                              const isAccEva = isAccOrEvaStat(ef.stat || '');
                                                              const slotMax = getDebuffSlotMaxAllowed(activeTab, customTargetType, debuffEffects.length, otherSum, isAccEva, false, isFinalActiveTab ? finalBonusSteps : 0);
                                                              return (
-                                                                 <div key={idx} className="bg-slate-900/90 p-2.5 rounded border border-slate-700/80 flex flex-col gap-2">
+                                                                 <div key={idx} className="bg-[#0c1324]/90 p-2.5 rounded border border-amber-200/15 flex flex-col gap-2">
                                                                      <div className="flex justify-between items-center">
                                                                          <div className="flex items-center gap-2">
                                                                              <span className="text-[10px] text-slate-400 font-bold">슬롯 {idx + 1}</span>
-                                                                             <div className="flex bg-slate-950 rounded border border-slate-800 p-0.5">
+                                                                             <div className="flex bg-[#070b16] rounded border border-white/10 p-0.5">
                                                                                  <button 
                                                                                      type="button" 
                                                                                      onClick={() => updateDebuffEffect(idx, 'type', 'STAT')}
@@ -4359,7 +4359,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                          <div className="flex flex-col gap-2">
                                                                              <div className="flex items-center gap-2">
                                                                                  <select 
-                                                                                     className="bg-slate-950 border border-slate-800 text-xs rounded p-1 text-slate-200 outline-none flex-1"
+                                                                                     className="bg-[#070b16] border border-white/10 text-xs rounded p-1 text-slate-200 outline-none flex-1"
                                                                                      value={ef.stat || 'P.Atk'}
                                                                                      onChange={(e) => updateDebuffEffect(idx, 'stat', e.target.value)}
                                                                                  >
@@ -4381,7 +4381,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                                      max={Math.max(1, slotMax)} 
                                                                                      value={Math.min(ef.value || 1, Math.max(1, slotMax))} 
                                                                                      onChange={(e) => updateDebuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                                     className="flex-1 accent-red-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer" 
+                                                                                     className="flex-1 accent-red-500 h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer" 
                                                                                  />
                                                                                  <span className="text-xs text-red-300 font-mono w-12 text-right font-bold">-{Math.min(ef.value || 1, Math.max(1, slotMax))}%</span>
                                                                              </div>
@@ -4389,7 +4389,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                      ) : (
                                                                          <div className="flex items-center gap-2">
                                                                              <select 
-                                                                                 className="bg-slate-950 border border-slate-800 text-xs rounded p-1 text-purple-200 outline-none flex-1"
+                                                                                 className="bg-[#070b16] border border-white/10 text-xs rounded p-1 text-purple-200 outline-none flex-1"
                                                                                  value={ef.ailment || STATUS_AILMENTS_LIST[0]}
                                                                                  onChange={(e) => updateDebuffEffect(idx, 'ailment', e.target.value)}
                                                                              >
@@ -4416,23 +4416,23 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                             );
                                         })()}
 
-                                        <div className="bg-black/40 p-2.5 rounded border border-slate-800">
+                                        <div className="bg-black/40 p-2.5 rounded border border-white/10">
                                             <label className="text-[10px] text-slate-400 block mb-0.5 font-bold">효과 공식 미리보기</label>
                                             <span className="text-xs font-mono text-amber-400 break-all">{getFormulaPreview()}</span>
                                         </div>
                                     </div>
                                 ) : customSkillType === SkillType.BUFF ? (
-                                    <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-3">
+                                    <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-3">
                                         <div>
                                             <label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">버프 대상</label>
                                             <div className="grid grid-cols-2 gap-2">
-                                                <button type="button" onClick={() => setBuffTargetType('single')} className={`text-xs p-2 rounded border flex flex-col items-center transition-colors ${buffTargetType === 'single' ? 'bg-green-900/40 border-green-500 text-green-200 font-bold' : 'bg-slate-950 border-slate-700 text-slate-500'}`}><UserCheck size={14} className="mb-1"/>아군 단일</button>
-                                                <button type="button" onClick={() => setBuffTargetType('aoe')} className={`text-xs p-2 rounded border flex flex-col items-center transition-colors ${buffTargetType === 'aoe' ? 'bg-green-900/40 border-green-500 text-green-200 font-bold' : 'bg-slate-950 border-slate-700 text-slate-500'}`}><Crosshair size={14} className="mb-1"/>아군 전체</button>
+                                                <button type="button" onClick={() => setBuffTargetType('single')} className={`text-xs p-2 rounded border flex flex-col items-center transition-colors ${buffTargetType === 'single' ? 'bg-green-900/40 border-green-500 text-green-200 font-bold' : 'bg-[#070b16] border-amber-200/15 text-slate-500'}`}><UserCheck size={14} className="mb-1"/>아군 단일</button>
+                                                <button type="button" onClick={() => setBuffTargetType('aoe')} className={`text-xs p-2 rounded border flex flex-col items-center transition-colors ${buffTargetType === 'aoe' ? 'bg-green-900/40 border-green-500 text-green-200 font-bold' : 'bg-[#070b16] border-amber-200/15 text-slate-500'}`}><Crosshair size={14} className="mb-1"/>아군 전체</button>
                                             </div>
                                             <p className="text-[10px] text-blue-400 mt-1">* {buffTargetType === 'single' ? '단일 대상: 수치 효율 높음' : '전체 대상: 수치 효율 낮음, MP 소모 3배'}</p>
 
                                             {/* 버프 스킬 전장 범위 (단일: TargetRadius / 광역: Target + AreaRadius 고정) */}
-                                            <div className="mt-2 p-2.5 rounded-lg bg-slate-900/90 border border-emerald-500/35 space-y-1.5">
+                                            <div className="mt-2 p-2.5 rounded-lg bg-[#0c1324]/90 border border-emerald-500/35 space-y-1.5">
                                                 <div className="flex items-center justify-between text-[10px]">
                                                     <span className="font-black text-emerald-300">🎯 버프 전장 범위 설정</span>
                                                     {buffTargetType === 'aoe' && (
@@ -4458,7 +4458,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
-                                            <select className="flex-1 bg-slate-900 border border-slate-700 rounded p-1 text-xs text-slate-300 outline-none" value={selectedBuffType} onChange={(e) => setSelectedBuffType(e.target.value)}>
+                                            <select className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded p-1 text-xs text-slate-300 outline-none" value={selectedBuffType} onChange={(e) => setSelectedBuffType(e.target.value)}>
                                                 <option value="STAT_BOOST">스탯 증가 (%)</option>
                                                  <option value="ELEMENTAL_DMG_BOOST">속성 피해 증가 (%)</option>
                                                  <option value="ELEMENTAL_RES_BOOST">속성 저항 증가 (%)</option>
@@ -4539,14 +4539,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         </div>
 
                                         {/* 버프 비율 합산 진행도 바 */}
-                                        <div className="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                                        <div className="bg-[#0c1324]/90 p-2.5 rounded-lg border border-white/10 space-y-1.5">
                                              <div className="flex justify-between items-center text-xs">
                                                  <span className="font-bold text-green-400">버프 비율 합산</span>
                                                  <span className="font-mono text-slate-300">
                                                      <strong className="text-emerald-400">{buffEffects.reduce((s, ef) => s + (ef.value || 0), 0)}%</strong> / {buffValueCap}% (슬롯당 최대: {buffBaseCap}%, 여유: {Math.max(0, buffValueCap - buffEffects.reduce((s, ef) => s + (ef.value || 0), 0))}%)
                                                  </span>
                                              </div>
-                                             <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                             <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
                                                  <div 
                                                      className="h-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-300" 
                                                      style={{ width: `${Math.min(100, (buffEffects.reduce((s, ef) => s + (ef.value || 0), 0) / Math.max(1, buffValueCap)) * 100)}%` }}
@@ -4564,7 +4564,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                                          <div className="space-y-3">
                                              {buffEffects.map((ef, idx) => (
-                                                 <div key={idx} className="bg-slate-900 p-2 rounded border border-slate-700 flex flex-col gap-2">
+                                                 <div key={idx} className="bg-[#0c1324] p-2 rounded border border-amber-200/15 flex flex-col gap-2">
                                                      <div className="flex justify-between items-center">
                                                          <div className="flex items-center gap-2">
                                                              <span className="text-[10px] text-amber-500 font-bold">{ef.type.replace('_', ' ')}</span>
@@ -4579,7 +4579,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         return (
                                                             <div className="flex gap-2 items-center">
                                                                 <select 
-                                                                    className="bg-slate-950 border border-slate-800 text-[10px] rounded p-1 text-slate-300 w-28" 
+                                                                    className="bg-[#070b16] border border-white/10 text-[10px] rounded p-1 text-slate-300 w-28" 
                                                                     value={ef.targetStat} 
                                                                     onChange={(e) => {
                                                                         const newStat = e.target.value;
@@ -4612,7 +4612,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                     max={Math.max(1, slotCap)} 
                                                                     value={Math.min(ef.value || 5, Math.max(1, slotCap))} 
                                                                     onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                    className="flex-1 accent-green-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                    className="flex-1 accent-green-500 h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                 />
                                                                 <span className="text-xs text-green-300 font-mono w-10 text-right">{Math.min(ef.value || 5, Math.max(1, slotCap))}%</span>
                                                                 {isStatAccEva && <span className="text-[8px] text-amber-400 bg-amber-950/80 px-1 py-0.5 rounded border border-amber-800/40">1.5x</span>}
@@ -4627,7 +4627,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                          return (
                                                              <div className="flex gap-2 items-center">
                                                                  <select 
-                                                                     className="bg-slate-950 border border-slate-800 text-[10px] rounded p-1 text-slate-300 w-36 outline-none" 
+                                                                     className="bg-[#070b16] border border-white/10 text-[10px] rounded p-1 text-slate-300 w-36 outline-none" 
                                                                      value={ef.targetElement || SHINRYOKU_TYPES_LIST[0]} 
                                                                      onChange={(e) => {
                                                                          const val = e.target.value;
@@ -4653,7 +4653,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                      max={Math.max(1, slotCap)} 
                                                                      value={Math.min(ef.value || 10, Math.max(1, slotCap))} 
                                                                      onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                     className="flex-1 accent-green-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                     className="flex-1 accent-green-500 h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                  />
                                                                  <span className="text-xs text-green-300 font-mono w-10 text-right">+{Math.min(ef.value || 10, Math.max(1, slotCap))}%</span>
                                                              </div>
@@ -4663,7 +4663,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         const otherSum = buffEffects.reduce((s, e, i) => i === idx || e.type === 'CLEANSE' ? s : s + (e.value || 0), 0);
                                                         const slotCap = getBuffSlotMaxAllowed(activeTab, buffTargetType, buffEffects.length, otherSum, false);
                                                         return (
-                                                            <div className="flex flex-col gap-1 w-full bg-slate-900/60 p-2 rounded border border-blue-900/40">
+                                                            <div className="flex flex-col gap-1 w-full bg-[#0c1324]/60 p-2 rounded border border-blue-900/40">
                                                                 <div className="flex gap-2 items-center">
                                                                     <input 
                                                                         type="range" 
@@ -4671,7 +4671,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                         max={Math.max(1, slotCap)} 
                                                                         value={Math.min(ef.value, Math.max(1, slotCap))} 
                                                                         onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                        className="flex-1 accent-blue-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                        className="flex-1 accent-blue-500 h-2 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                     />
                                                                     <span className="text-xs text-blue-300 font-mono w-10 text-right font-bold">{Math.min(ef.value, Math.max(1, slotCap))}%</span>
                                                                 </div>
@@ -4705,7 +4705,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                         max={Math.max(1, slotCap)} 
                                                                         value={Math.min(ef.value, Math.max(1, slotCap))} 
                                                                         onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                        className="flex-1 accent-cyan-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                        className="flex-1 accent-cyan-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                     />
                                                                     <span className="text-xs text-cyan-300 font-mono w-8">{Math.min(ef.value, Math.max(1, slotCap))}%</span>
                                                                 </div>
@@ -4734,7 +4734,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                         max={slotCap} 
                                                                         value={Math.min(ef.value, slotCap)} 
                                                                         onChange={(e) => updateBuffEffect(idx, 'value', parseInt(e.target.value))} 
-                                                                        className="flex-1 accent-amber-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                                                                        className="flex-1 accent-amber-500 h-1.5 bg-[#16203a] rounded-lg appearance-none cursor-pointer"
                                                                     />
                                                                     <span className="text-[10px] font-mono text-amber-300 w-20 text-right">
                                                                         {ef.value}% / {resCap}%
@@ -4743,7 +4743,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                             </div>
                                                         );
                                                     })()}
-                                                    {ef.type === 'CLEANSE' && ( <div className="grid grid-cols-4 gap-1">{STATUS_AILMENTS_LIST.map((ailment, cIdx) => (<button key={`${ailment}-${cIdx}`} onClick={() => toggleBuffAilment(idx, ailment)} disabled={!ef.ailments?.includes(ailment) && (ef.ailments?.length || 0) >= cleanseLimit} className={`text-[8px] px-1 py-0.5 rounded border ${ef.ailments?.includes(ailment) ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-slate-900 border border-slate-800 text-slate-500'} disabled:opacity-30`}>{ailment}</button>))}</div> )}
+                                                    {ef.type === 'CLEANSE' && ( <div className="grid grid-cols-4 gap-1">{STATUS_AILMENTS_LIST.map((ailment, cIdx) => (<button key={`${ailment}-${cIdx}`} onClick={() => toggleBuffAilment(idx, ailment)} disabled={!ef.ailments?.includes(ailment) && (ef.ailments?.length || 0) >= cleanseLimit} className={`text-[8px] px-1 py-0.5 rounded border ${ef.ailments?.includes(ailment) ? 'bg-indigo-900 border-indigo-500 text-white' : 'bg-[#0c1324] border border-white/10 text-slate-500'} disabled:opacity-30`}>{ailment}</button>))}</div> )}
                                                 </div>
                                             ))}
                                         </div>
@@ -4774,15 +4774,15 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
                                             />
                                         </div>
-                                        <div className="bg-black/40 p-2 rounded border border-slate-800">
+                                        <div className="bg-black/40 p-2 rounded border border-white/10">
                                             <label className="text-[9px] text-slate-500 block mb-0.5">적용 공식 미리보기</label>
                                             <span className="text-xs font-mono text-purple-300">{getFormulaPreview()}</span>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="bg-slate-950/50 p-3 rounded border border-slate-800 space-y-4">
+                                    <div className="bg-[#070b16]/50 p-3 rounded border border-white/10 space-y-4">
                                         <div><label className="block text-[10px] uppercase text-slate-500 mb-1 font-bold">위력 계수: {customPowerRatio}% <span className="text-amber-500 ml-2 text-[9px]">(등급 상한: {adjustedMaxRatio}%)</span></label><input type="range" min="10" max={adjustedMaxRatio} step="5" value={customPowerRatio} onChange={(e) => setCustomPowerRatio(parseInt(e.target.value))} className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500"/></div>
-                                        <div className="bg-black/40 p-2 rounded border border-slate-800"><label className="text-[9px] text-slate-500 block mb-0.5">적용 공식 미리보기</label><span className="text-xs font-mono text-amber-500">{getFormulaPreview()}</span></div>
+                                        <div className="bg-black/40 p-2 rounded border border-white/10"><label className="text-[9px] text-slate-500 block mb-0.5">적용 공식 미리보기</label><span className="text-xs font-mono text-amber-500">{getFormulaPreview()}</span></div>
                                     </div>
                                 )}
 
@@ -4792,11 +4792,11 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         value={customSkillDesc}
                                         onChange={(e) => setCustomSkillDesc(e.target.value)}
                                         placeholder="스킬에 대한 설명을 입력하세요 (예: 검에 불꽃을 둘러 강력하게 베어낸다.)"
-                                        className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-slate-200 focus:border-amber-500 outline-none resize-none h-16"
+                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded p-2 text-xs text-slate-200 focus:border-amber-500 outline-none resize-none h-16"
                                     />
                                 </div>
 
-                                <div className="mt-4 pt-4 pb-10 border-t border-slate-700 flex justify-between items-center">
+                                <div className="mt-4 pt-4 pb-10 border-t border-amber-200/15 flex justify-between items-center">
                                     <div className="text-xs font-mono text-blue-400 font-bold bg-blue-950/30 px-2 py-1 rounded border border-blue-900/50">
                                         예상 소모 마나: {customMpCost} <span className="text-[8px] text-slate-500">(자동 계산)</span>
                                     </div>
@@ -5010,34 +5010,34 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                      {creationStep === 'ai_result' && generatedSkill && (
                          <div className="flex flex-col items-center justify-center h-full animate-in fade-in zoom-in-95">
-                             <div className="bg-slate-900 border border-indigo-500 p-6 rounded-xl max-w-md w-full shadow-[0_0_30px_rgba(99,102,241,0.3)]">
+                             <div className="bg-[#0c1324] border border-indigo-500 p-6 rounded-xl max-w-md w-full shadow-[0_0_30px_rgba(99,102,241,0.3)]">
                                  <h3 className="text-xl font-bold text-indigo-400 mb-4 text-center">AI 제안 스킬</h3>
                                  <div className="space-y-3 mb-6">
-                                     <div className="bg-slate-950 p-3 rounded border border-slate-800">
+                                     <div className="bg-[#070b16] p-3 rounded border border-white/10">
                                          <label className="text-[9px] text-slate-500 uppercase font-bold block mb-1">스킬명</label>
                                          <p className="text-slate-200 font-bold">{generatedSkill.name}</p>
                                      </div>
-                                     <div className="bg-slate-950 p-3 rounded border border-slate-800">
+                                     <div className="bg-[#070b16] p-3 rounded border border-white/10">
                                          <label className="text-[9px] text-slate-500 uppercase font-bold block mb-1">스킬 설명</label>
                                          <p className="text-xs text-slate-300 leading-relaxed">"{generatedSkill.description}"</p>
                                      </div>
                                      <div className="flex gap-3">
-                                         <div className="flex-1 bg-slate-950 p-3 rounded border border-slate-800">
+                                         <div className="flex-1 bg-[#070b16] p-3 rounded border border-white/10">
                                              <label className="text-[9px] text-slate-500 uppercase font-bold block mb-1">타입</label>
                                              <p className="text-xs text-amber-400 font-mono">{generatedSkill.type}</p>
                                          </div> 
-                                         <div className="flex-1 bg-slate-950 p-3 rounded border border-slate-800">
+                                         <div className="flex-1 bg-[#070b16] p-3 rounded border border-white/10">
                                              <label className="text-[9px] text-slate-500 uppercase font-bold block mb-1">소모</label>
                                              <p className="text-xs text-blue-400 font-mono">{(generatedSkill.type === SkillType.PASSIVE || (generatedSkill.type as string) === '패시브') ? 0 : generatedSkill.mpCost} MP</p>
                                          </div>
                                      </div>
-                                     <div className="bg-slate-950 p-3 rounded border border-slate-800">
+                                     <div className="bg-[#070b16] p-3 rounded border border-white/10">
                                          <label className="text-[9px] text-slate-500 uppercase font-bold block mb-1">스킬 효과</label>
                                          <p className="text-xs text-green-400 font-mono">{generatedSkill.effectFormula}</p>
                                      </div>
                                  </div>
                                  <div className="flex gap-3">
-                                     <button onClick={() => setCreationStep('none')} className="flex-1 py-3 text-slate-400 hover:text-white border border-slate-700 rounded">버리기</button>
+                                     <button onClick={() => setCreationStep('none')} className="flex-1 py-3 text-slate-400 hover:text-white border border-amber-200/15 rounded">버리기</button>
                                      <button 
                                         onClick={() => handleLearn({
                                             name: generatedSkill.name,
@@ -5065,8 +5065,8 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
         </div>
       </div>
       {isGenerating && (
-          <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 animate-in fade-in duration-300">
-              <div className="bg-slate-900 border border-amber-500/30 p-6 rounded-2xl w-full max-w-sm text-center space-y-4 shadow-2xl relative overflow-hidden">
+          <div className="fixed inset-0 bg-[#070b16]/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 animate-in fade-in duration-300">
+              <div className="bg-[#0c1324] border border-amber-500/30 p-6 rounded-2xl w-full max-w-sm text-center space-y-4 shadow-2xl relative overflow-hidden">
                   <div className="absolute -top-10 -left-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl animate-pulse"></div>
                   <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl animate-pulse"></div>
 
@@ -5086,7 +5086,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                   </div>
 
                   <div className="space-y-1 relative">
-                      <div className="h-2 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                      <div className="h-2 w-full bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                           <div 
                               className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 animate-pulse transition-all duration-150"
                               style={{ width: '100%' }}

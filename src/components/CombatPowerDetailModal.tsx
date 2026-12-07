@@ -87,11 +87,11 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm text-slate-100 animate-fadeIn">
       <div 
-        className="w-full max-w-md bg-slate-950 border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar relative"
+        className="w-full max-w-md bg-[#070b16] border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 모달 헤더 */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
               <Zap size={18} />
@@ -107,7 +107,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
                     ? 'bg-blue-950/60 text-blue-300 border-blue-500/40'
                     : battleRole === '서포터'
                     ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40'
-                    : 'bg-slate-900 text-slate-400 border-slate-700'
+                    : 'bg-[#0c1324] text-slate-400 border-amber-200/15'
                 }`}>
                   {battleRole}
                 </span>
@@ -120,7 +120,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition border border-slate-800 active:scale-95"
+            className="p-1.5 rounded-xl bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-white transition border border-white/10 active:scale-95"
           >
             <X size={18} />
           </button>
@@ -129,7 +129,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
         {/* 전투력 비교 요약 카드 */}
         <div className="grid grid-cols-2 gap-2.5">
           {/* 순수 전투력 */}
-          <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 rounded-xl p-3 flex flex-col justify-between">
+          <div className="bg-gradient-to-br from-emerald-950/60 to-[#0c1324] border border-emerald-500/40 rounded-xl p-3 flex flex-col justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300 flex items-center gap-1">
               <Sparkles size={12} className="text-emerald-400" />
               순수 전투력
@@ -145,7 +145,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
           </div>
 
           {/* 종합 전투력 */}
-          <div className="bg-gradient-to-br from-amber-950/60 to-slate-900 border border-amber-500/40 rounded-xl p-3 flex flex-col justify-between">
+          <div className="bg-gradient-to-br from-amber-950/60 to-[#0c1324] border border-amber-500/40 rounded-xl p-3 flex flex-col justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-amber-300 flex items-center gap-1">
               <Zap size={12} className="text-amber-400" />
               종합 전투력
@@ -168,27 +168,27 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
             순수 기본 능력치
           </span>
           <div className="grid grid-cols-3 gap-1.5">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">STR</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.str}</div>
             </div>
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">AGI</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.agi}</div>
             </div>
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">INT</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.int}</div>
             </div>
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">WIS</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.wis}</div>
             </div>
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">DEF</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.def}</div>
             </div>
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
+            <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-2 text-center">
               <div className="text-[10px] font-bold text-slate-400">CTRL</div>
               <div className="font-mono font-extrabold text-emerald-300 text-sm mt-0.5">{baseStats.ctrl}</div>
             </div>
@@ -197,9 +197,9 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
 
         {/* 전투력 보너스 & 구성 세부 항목 */}
         <div className="space-y-2">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5 text-xs">
+          <div className="bg-[#0c1324]/80 border border-white/10 rounded-xl p-3 space-y-2.5 text-xs">
             {/* 장비 및 승마 보너스 */}
-            <div className="flex justify-between items-center pb-2 border-b border-slate-800/80">
+            <div className="flex justify-between items-center pb-2 border-b border-white/10">
               <span className="text-slate-300 font-medium">장비 및 승마 보너스</span>
               <span className="font-mono font-bold text-amber-300">
                 +{equipmentBuffDifference > 0 ? equipmentBuffDifference.toLocaleString() : 0} 전투력
@@ -207,7 +207,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
             </div>
 
             {/* 패시브 스킬 항목 */}
-            <div className="pb-2 border-b border-slate-800/80 space-y-1.5">
+            <div className="pb-2 border-b border-white/10 space-y-1.5">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-1.5 text-slate-300 font-medium">
                   <BookOpen size={13} className="text-purple-400" />
@@ -229,12 +229,12 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
               {showPassiveDetail && (
                 <div className="mt-2 space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1 pt-1">
                   {passiveSkills.length === 0 ? (
-                    <div className="text-[11px] text-slate-500 italic p-2 bg-slate-950/50 rounded-lg text-center">
+                    <div className="text-[11px] text-slate-500 italic p-2 bg-[#070b16]/50 rounded-lg text-center">
                       적용 중인 패시브 스킬이 없습니다.
                     </div>
                   ) : (
                     passiveSkills.map((skill, idx) => (
-                      <div key={skill.id || skill.name || idx} className="bg-slate-950/80 border border-purple-500/20 rounded-lg p-2 space-y-0.5">
+                      <div key={skill.id || skill.name || idx} className="bg-[#070b16]/80 border border-purple-500/20 rounded-lg p-2 space-y-0.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-purple-300 text-[11px] flex items-center gap-1">
                             <span>{skill.name}</span>
@@ -281,12 +281,12 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
               {showBuffDetail && (
                 <div className="mt-2 space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1 pt-1">
                   {activeBuffs.length === 0 ? (
-                    <div className="text-[11px] text-slate-500 italic p-2 bg-slate-950/50 rounded-lg text-center">
+                    <div className="text-[11px] text-slate-500 italic p-2 bg-[#070b16]/50 rounded-lg text-center">
                       적용 중인 버프가 없습니다.
                     </div>
                   ) : (
                     activeBuffs.map((buff, idx) => (
-                      <div key={buff.name + idx} className="bg-slate-950/80 border border-cyan-500/20 rounded-lg p-2 space-y-0.5">
+                      <div key={buff.name + idx} className="bg-[#070b16]/80 border border-cyan-500/20 rounded-lg p-2 space-y-0.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-cyan-300 text-[11px]">{buff.name}</span>
                           {buff.duration !== undefined && (
@@ -306,7 +306,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
         </div>
 
         {/* 순수 전투력 설명 안내 */}
-        <div className="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3 text-[11px] text-slate-300 leading-relaxed space-y-1">
+        <div className="bg-[#0c1324]/90 border border-amber-500/30 rounded-xl p-3 text-[11px] text-slate-300 leading-relaxed space-y-1">
           <div className="font-bold text-amber-300 flex items-center gap-1">
             <HelpCircle size={13} className="text-amber-400 shrink-0" />
             순수 전투력 계산 규정 안내

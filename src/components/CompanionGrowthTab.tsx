@@ -26,20 +26,20 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
     if (!isCustom) {
         return (
             <div className="space-y-6 p-4">
-                <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 text-center flex flex-col items-center justify-center space-y-4 max-w-lg mx-auto my-6 shadow-xl">
+                <div className="bg-[#070b16]/80 p-6 rounded-2xl border border-white/10 text-center flex flex-col items-center justify-center space-y-4 max-w-lg mx-auto my-6 shadow-xl">
                     <div className="w-16 h-16 rounded-full bg-amber-950/40 border border-amber-500/30 flex items-center justify-center text-amber-500 shadow-inner">
                         <Lock size={32} />
                     </div>
                     <div className="space-y-1">
                         <h3 className="text-base font-bold text-slate-100 flex items-center justify-center gap-2">
-                            성장 설정 잠금 <span className="text-xs px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 font-normal">일반 동료</span>
+                            성장 설정 잠금 <span className="text-xs px-2 py-0.5 rounded bg-[#16203a] border border-amber-200/15 text-slate-400 font-normal">일반 동료</span>
                         </h3>
                         <p className="text-xs text-slate-400 leading-relaxed max-w-md">
                             일반 동료는 레벨업 시 자신의 <strong>신력 계통 및 클래스</strong>에 맞추어 스킬을 <strong>자동으로 습득</strong>하고 성장합니다.
                         </p>
                     </div>
 
-                    <div className="w-full bg-slate-900/90 rounded-xl p-4 border border-slate-800 text-left space-y-2.5 text-xs text-slate-300">
+                    <div className="w-full bg-[#0c1324]/90 rounded-xl p-4 border border-white/10 text-left space-y-2.5 text-xs text-slate-300">
                         <div className="flex items-center gap-2 text-amber-400 font-bold">
                             <Sparkles size={14} className="shrink-0" />
                             <span>일반 동료 성장 방식</span>
@@ -316,12 +316,12 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                     <span className="font-bold flex items-center gap-1.5">
                         <Sparkles size={14} className="text-amber-400" /> {actionMessage}
                     </span>
-                    <button onClick={() => setActionMessage(null)} className="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 bg-slate-900 rounded">닫기</button>
+                    <button onClick={() => setActionMessage(null)} className="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 bg-[#0c1324] rounded">닫기</button>
                 </div>
             )}
 
             {/* 자동 성장 스위치 카드 */}
-            <div className="bg-slate-950/80 p-4 rounded-2xl border border-purple-900/40 space-y-4 shadow-md">
+            <div className="bg-[#070b16]/80 p-4 rounded-2xl border border-purple-900/40 space-y-4 shadow-md">
                 <div className="flex justify-between items-center">
                     <h3 className="text-xs font-bold text-slate-200 flex items-center gap-2">
                         <Sparkles size={16} className="text-purple-400" /> {isMonster ? '마물 동료 자동 성장 모드 설정' : '커스텀 동료 자동 성장 모드 설정'}
@@ -347,7 +347,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                     ].map((mode) => {
                         const isAuto = growthSettings[mode.key as keyof typeof growthSettings] === 'auto';
                         return (
-                            <div key={mode.key} className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col justify-between gap-2">
+                            <div key={mode.key} className="bg-[#0c1324] p-3 rounded-xl border border-white/10 flex flex-col justify-between gap-2">
                                 <div>
                                     <span className="font-bold text-slate-200 block text-xs">{mode.title}</span>
                                     <span className="text-[10px] text-slate-400 block mt-0.5 leading-tight">{mode.desc}</span>
@@ -357,7 +357,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     className={`w-full py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1 ${
                                         isAuto 
                                             ? 'bg-purple-600 text-white shadow-md shadow-purple-950 border border-purple-400' 
-                                            : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200'
+                                            : 'bg-[#16203a] text-slate-400 border border-amber-200/15 hover:text-slate-200'
                                     }`}
                                 >
                                     {isAuto ? <CheckCircle size={14} /> : null}
@@ -370,8 +370,8 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
             </div>
 
             {/* 스탯 포인트 분배 및 비중 설정 구역 */}
-            <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-4">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 pb-3 border-b border-slate-800">
+            <div className="bg-[#070b16]/80 p-4 rounded-2xl border border-white/10 space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 pb-3 border-b border-white/10">
                     <div>
                         <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
                             <Dumbbell size={16} className="text-amber-400" /> 스탯 분배 및 자동 분배 비중 설정
@@ -410,7 +410,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                             const statValue = (currentStats as any)[key] || (key === 'hp' ? currentStats.maxHp : key === 'mp' ? currentStats.maxMp : 0);
 
                             return (
-                                <div key={key} className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 flex flex-col justify-between gap-2 hover:border-slate-700 transition-all">
+                                <div key={key} className="bg-[#0c1324]/90 p-3 rounded-xl border border-white/10 flex flex-col justify-between gap-2 hover:border-amber-200/15 transition-all">
                                     <div>
                                         <div className="flex justify-between items-center mb-1">
                                             <span className={`font-bold text-xs ${info.color}`}>{info.label}</span>
@@ -420,7 +420,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 비중 조절 스태퍼 */}
-                                    <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                                    <div className="space-y-1.5 pt-2 border-t border-white/10">
                                         <div className="flex items-center justify-between text-[10px] text-slate-400">
                                             <span>자동 비중</span>
                                             <div className="flex items-center gap-1">
@@ -430,7 +430,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                                         const newDist = { ...currentDist, [key]: Math.max(0, (currentDist[key] || 0) - 1) };
                                                         updateSettings({ statDistribution: newDist });
                                                     }}
-                                                    className="w-5 h-5 bg-slate-800 hover:bg-slate-700 rounded text-slate-200 flex items-center justify-center font-bold"
+                                                    className="w-5 h-5 bg-[#16203a] hover:bg-slate-700 rounded text-slate-200 flex items-center justify-center font-bold"
                                                 >
                                                     <Minus size={10} />
                                                 </button>
@@ -444,7 +444,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                                             updateSettings({ statDistribution: newDist });
                                                         }
                                                     }}
-                                                    className="w-5 h-5 bg-slate-800 hover:bg-slate-700 rounded text-slate-200 flex items-center justify-center font-bold"
+                                                    className="w-5 h-5 bg-[#16203a] hover:bg-slate-700 rounded text-slate-200 flex items-center justify-center font-bold"
                                                 >
                                                     <Plus size={10} />
                                                 </button>
@@ -486,14 +486,14 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
 
                 {/* 남은 수동 스탯 포인트 적용 버튼 */}
                 {companion.statPoints > 0 && (
-                    <div className="pt-3 border-t border-slate-800 flex justify-between items-center">
+                    <div className="pt-3 border-t border-white/10 flex justify-between items-center">
                         <span className="text-xs text-slate-400">
                             설정한 투입 스탯 포인트: <strong className="text-indigo-300 font-bold font-mono">{Object.values(statAllocation).reduce((a, b) => a + b, 0)} P</strong> / {companion.statPoints} P
                         </span>
                         <button
                             onClick={handleApplyManualStats}
                             disabled={Object.values(statAllocation).reduce((a, b) => a + b, 0) <= 0}
-                            className="py-2 px-5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-xl font-bold text-xs transition-all shadow-lg active:scale-95"
+                            className="py-2 px-5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white rounded-xl font-bold text-xs transition-all shadow-lg active:scale-95"
                         >
                             스탯 투자 확정
                         </button>
@@ -504,8 +504,8 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
             {/* 진화 / 클래스 자동 해방 및 조건 검증 구역 */}
             {isMonster ? (
                 /* 몬스터 진화 조건 및 진화 관리 구역 */
-                <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-4">
-                    <div className="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div className="bg-[#070b16]/80 p-4 rounded-2xl border border-white/10 space-y-4">
+                    <div className="flex justify-between items-center pb-3 border-b border-white/10">
                         <div>
                             <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
                                 <Sparkles size={16} className="text-amber-400" /> 진화 조건 및 진화 관리
@@ -521,7 +521,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
 
                     {targetMonsterStage && monsterEvoConfig ? (
                         <div className="space-y-3">
-                            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                            <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-white/10 space-y-2">
                                 <div className="flex justify-between items-center">
                                     <span className="font-bold text-slate-200 text-xs">다음 목표 진화 단계: <strong className="text-amber-400">{monsterEvoConfig.nextLabel}</strong></span>
                                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${isMonsterAllConditionsMet ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-red-950 text-red-300 border-red-800'}`}>
@@ -532,7 +532,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                 {/* 4대 조건 체크리스트 (레벨, 친밀도, 전투력, 진화 준비) */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                                     {/* 1. 레벨 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterLevelMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterLevelMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">레벨 조건</span>
                                             <span className="font-bold">Lv.{companion.level} / Lv.{monsterEvoConfig.reqLevel}</span>
@@ -541,7 +541,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 2. 친밀도 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterAffectionMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterAffectionMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">친밀도 조건</span>
                                             <span className="font-bold">{companion.affection ?? 50} / {monsterEvoConfig.reqAffection}</span>
@@ -550,7 +550,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 3. 전투력 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterCpMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterCpMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">전투력 조건</span>
                                             <span className="font-bold">{cp.toLocaleString()} / {monsterEvoConfig.reqCp.toLocaleString()}</span>
@@ -559,7 +559,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 4. 진화 상태 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterAllConditionsMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isMonsterAllConditionsMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">진화 상태</span>
                                             <span className="font-bold">{isMonsterAllConditionsMet ? '진화 가능' : '성장 진행 중'}</span>
@@ -593,8 +593,8 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                 </div>
             ) : (
                 /* 휴머노이드 클래스 자동 해방 및 조건 검증 구역 */
-                <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-4">
-                    <div className="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div className="bg-[#070b16]/80 p-4 rounded-2xl border border-white/10 space-y-4">
+                    <div className="flex justify-between items-center pb-3 border-b border-white/10">
                         <div>
                             <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
                                 <ShieldCheck size={16} className="text-emerald-400" /> 클래스 해방 조건 및 각성 관리
@@ -610,7 +610,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
 
                     {targetTier ? (
                         <div className="space-y-3">
-                            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                            <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-white/10 space-y-2">
                                 <div className="flex justify-between items-center">
                                     <span className="font-bold text-slate-200 text-xs">다음 목표 클래스: <strong className="text-amber-400">{nextTierName}</strong></span>
                                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${isAllConditionsMet ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-red-950 text-red-300 border-red-800'}`}>
@@ -621,7 +621,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                 {/* 4대 조건 체크리스트 (레벨, 전투력, 시련, 잠재력) */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                                     {/* 1. 레벨 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isLevelMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isLevelMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">레벨 조건</span>
                                             <span className="font-bold">Lv.{companion.level} / Lv.{reqLevel}</span>
@@ -630,7 +630,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 2. 전투력 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isCpMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isCpMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">전투력 조건</span>
                                             <span className="font-bold">{cp.toLocaleString()} / {reqCp.toLocaleString()}</span>
@@ -639,7 +639,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 3. 클래스 시련 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isTrialMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isTrialMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">시련 달성 여부</span>
                                             <span className="font-bold">{trialName}</span>
@@ -648,7 +648,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                                     </div>
 
                                     {/* 4. 한계 잠재력 조건 */}
-                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isPotentialMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                                    <div className={`p-2.5 rounded-lg border flex items-center justify-between text-xs ${isPotentialMet ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' : 'bg-[#070b16] border-white/10 text-slate-400'}`}>
                                         <div>
                                             <span className="block text-[10px] text-slate-400">잠재 자질 조건</span>
                                             <span className="font-bold">{companionPotential} / 필요: {reqPotentialName}</span>
@@ -683,7 +683,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
             )}
 
             {/* 스킬 자동 획득 선호 설정 구역 */}
-            <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div className="bg-[#070b16]/80 p-4 rounded-2xl border border-white/10 space-y-3">
                 <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <Zap size={16} className="text-cyan-400" /> 스킬 자동 획득 선호 유형
                 </h3>
@@ -693,7 +693,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
                 <select 
                     value={growthSettings.preferredSkillType}
                     onChange={(e) => updateSettings({ preferredSkillType: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl text-xs text-white p-3 font-bold focus:border-cyan-500 outline-none"
+                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl text-xs text-white p-3 font-bold focus:border-cyan-500 outline-none"
                 >
                     <option value="physical">물리 공격 스킬</option>
                     <option value="magic">마법 공격 스킬</option>

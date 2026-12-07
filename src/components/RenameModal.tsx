@@ -51,13 +51,13 @@ export const RenameModal: React.FC<RenameModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#070b16]/85 backdrop-blur-sm animate-fadeIn">
       <div 
-        className="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
+        className="w-full max-w-sm bg-[#0c1324] border border-amber-500/40 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
               <Edit2 size={18} />
@@ -74,7 +74,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-all"
+            className="p-1.5 text-slate-400 hover:text-white bg-[#16203a] hover:bg-slate-700 rounded-lg transition-all"
           >
             <X size={18} />
           </button>
@@ -96,7 +96,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
               placeholder="새 이름 입력"
               maxLength={12}
               autoFocus
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-500 transition-colors placeholder:text-slate-600"
+              className="w-full px-3.5 py-2.5 bg-[#070b16] border border-amber-200/15 rounded-xl text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-500 transition-colors placeholder:text-slate-600"
             />
             {error && (
               <p className="text-xs font-semibold text-red-400 mt-1.5">
@@ -110,7 +110,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 transition-all active:scale-95"
+              className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-amber-200/15 transition-all active:scale-95"
             >
               취소
             </button>

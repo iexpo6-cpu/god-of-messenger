@@ -5005,10 +5005,10 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
             <div className="flex flex-1 overflow-hidden relative">
                 {sceneType !== 'combat' && (
                     <div className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-200 ${isMobileMenuOpen ? 'visible opacity-100 bg-black/75 backdrop-blur-sm' : 'invisible opacity-0 pointer-events-none'}`} onClick={() => setIsMobileMenuOpen(false)}>
-                        <div className={`w-full sm:max-w-3xl h-[92vh] sm:h-[88vh] flex flex-col relative bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden transition-transform duration-200 ${isMobileMenuOpen ? 'translate-y-0 sm:scale-100' : 'translate-y-6 sm:scale-95'}`} onClick={(e) => e.stopPropagation()}>
+                        <div className={`w-full sm:max-w-3xl h-[92vh] sm:h-[88vh] flex flex-col relative bg-[#070b16] border border-amber-200/25 rounded-t-3xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden transition-transform duration-200 ${isMobileMenuOpen ? 'translate-y-0 sm:scale-100' : 'translate-y-6 sm:scale-95'}`} onClick={(e) => e.stopPropagation()}>
                             <button 
                                 onClick={() => setIsMobileMenuOpen(false)} 
-                                className="absolute top-2.5 right-2.5 text-slate-200 hover:text-white bg-slate-800/95 hover:bg-slate-700 p-2 rounded-full z-[110] shadow-2xl border border-slate-600 active:scale-95 cursor-pointer"
+                                className="absolute top-2.5 right-2.5 text-slate-200 hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full z-[110] shadow-2xl border border-white/15 hover:border-amber-300/60 active:scale-95 cursor-pointer backdrop-blur"
                                 title="캐릭터 시트 닫기"
                             >
                                 <X size={18} />
