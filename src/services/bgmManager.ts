@@ -179,6 +179,43 @@ class BgmManager {
     }
   }
 
+  private themeAudio: HTMLAudioElement | null = null;
+  private themeUrl: string | null = null;
+
+  /**
+   * 캐릭터 전용 테마곡 (BG3 전투에서 그 캐릭터 차례).
+   * 주소를 주면 배경 음악을 멈추고 테마곡을 처음부터 재생, null이면 테마곡을 끄고 배경 음악을 이어 간다.
+   */
+  public playTheme(url: string | null) {
+    if (typeof window === 'undefined') return;
+    if (!url) {
+      if (this.themeAudio) {
+        this.themeAudio.pause();
+        this.themeAudio.src = '';
+        this.themeAudio = null;
+      }
+      this.themeUrl = null;
+      this.setSuppressed(false);
+      return;
+    }
+    this.setSuppressed(true);
+    if (!this.themeAudio) {
+      this.themeAudio = new Audio();
+      this.themeAudio.loop = true;
+    }
+    const vol = Math.max(0, Math.min(1, getStoredBgmVolume() / 100));
+    this.themeAudio.volume = vol;
+    this.themeAudio.muted = vol === 0;
+    if (this.themeUrl !== url || this.themeAudio.paused) {
+      this.themeAudio.src = url;
+      this.themeUrl = url;
+      this.themeAudio.currentTime = 0;
+      this.themeAudio.play().catch(() => {
+        // 자동재생이 막히면 다음 차례에 다시 시도된다
+      });
+    }
+  }
+
   /** 다른 음악(전투 중 캐릭터 테마곡)이 나오는 동안 멈췄다가, 끝나면 이어서 재생한다 */
   public setSuppressed(on: boolean) {
     if (this.suppressed === on) return;

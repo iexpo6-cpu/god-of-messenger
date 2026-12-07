@@ -644,6 +644,22 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
     const isPlayerTurn = Boolean(activeUnit && activeUnit.team === 'ally' && !battleEnded);
 
+    // 캐릭터 전용 테마곡: 테마곡이 있는 플레이어·커스텀 동료의 차례에는 그 곡, 다른 차례에는 전투 곡
+    const activeThemeUrl = useMemo(() => {
+        if (!activeUnit || battleEnded) return null;
+        if (activeUnit.id === 'bg3_player') return (character as any)?.bgmUrl || null;
+        if (activeUnit.id.startsWith('bg3_comp_')) {
+            const compId = activeUnit.id.slice('bg3_comp_'.length);
+            const comp: any = (character?.companions || []).find((c: any) => String(c?.id) === compId);
+            return comp?.isCustom && comp?.bgmUrl ? comp.bgmUrl : null;
+        }
+        return null;
+    }, [activeUnit?.id, battleEnded, character]);
+    useEffect(() => {
+        bgmManager.playTheme(activeThemeUrl);
+    }, [activeThemeUrl]);
+    useEffect(() => () => bgmManager.playTheme(null), []);
+
     const currentTargeting: Bg3SkillTargeting | null = useMemo(() => {
         if (!activeUnit) return null;
         if (actionMode === 'attack') return getBg3SkillTargeting(activeUnit, null);
