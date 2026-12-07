@@ -3,17 +3,18 @@ import { Character, Item, ItemRarity, Companion, SimpleStudent } from '../types'
 import { 
   X, Book, Crown, Package, Users, History, ScrollText, Gem, 
   Ghost, Sparkles, Sword, Heart, Shield, Award, Calendar, Search, Filter,
-  Flame, HeartHandshake, Zap, Trophy, UserX, ShieldCheck
+  Flame, HeartHandshake, Zap, Trophy, UserX, ShieldCheck, Film
 } from 'lucide-react';
 import { getYear } from '../utils';
 import FamilyTreeModal from './FamilyTreeModal';
+import SceneAlbumPanel from './SceneAlbumPanel';
 
 interface Props {
   character: Character;
   onClose: () => void;
 }
 
-type TabType = 'timeline' | 'lineage' | 'romance' | 'rivalry' | 'legacy' | 'gallery';
+type TabType = 'timeline' | 'lineage' | 'romance' | 'rivalry' | 'legacy' | 'gallery' | 'album';
 
 const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
   const [activeTab, setActiveTab] = useState<TabType>('timeline');
@@ -568,6 +569,17 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
               {groupedRelics.length}
             </span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('album')}
+            className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
+              activeTab === 'album'
+                ? 'text-amber-400 border-amber-500 bg-amber-500/10'
+                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/50'
+            }`}
+          >
+            <Film size={16} /> 추억 앨범
+          </button>
         </div>
 
         {/* Content Area */}
@@ -1099,6 +1111,9 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
               </div>
             </div>
           )}
+
+          {/* TAB: 추억 앨범 */}
+          {activeTab === 'album' && <SceneAlbumPanel character={character} />}
 
         </div>
 

@@ -5,6 +5,7 @@
 import { Character } from '../types';
 import type { EventSceneActor, EventSceneScript, StageFx } from './choiceEventScenes';
 import type { ResultData } from '../components/ActionResultModal';
+import { voiceLine } from './sceneVoice';
 
 type Line = { speaker: string; text: string; fx?: StageFx };
 
@@ -172,11 +173,12 @@ export const buildDispatchReturnScene = (char: Character, comp: any, result: Res
         { speaker: 'narrator', text: good ? `멀리서 깃발이 보인다. ${n}이(가) 돌아왔다!` : `${n}이(가) 지친 발걸음으로 돌아왔다.`, fx: good ? 'march' : undefined },
         {
             speaker: 'comp',
+            // 동료 기질·호감도에 따라 말투가 달라진다 (대성공은 기존 환호 대사 유지)
             text: good
                 ? great
                     ? pick([`${p}님! 대성공입니다! 기대 이상의 성과를 들고 왔어요!`, '다녀왔습니다! 이번엔 정말 운이 좋았어요!'])
-                    : pick([`다녀왔습니다, ${p}님. 임무 완수했어요!`, '무사히 돌아왔습니다. 성과도 챙겨 왔어요.'])
-                : pick([`면목 없습니다, ${p}님… 이번엔 실패했어요.`, '죄송합니다… 생각보다 훨씬 힘들었어요.']),
+                    : voiceLine(comp, 'return_good', [`다녀왔습니다, ${p}님. 임무 완수했어요!`, '무사히 돌아왔습니다. 성과도 챙겨 왔어요.'], p)
+                : voiceLine(comp, 'return_bad', [`면목 없습니다, ${p}님… 이번엔 실패했어요.`, '죄송합니다… 생각보다 훨씬 힘들었어요.'], p),
             fx: good ? (great ? 'success' : undefined) : 'fail',
         },
     ];

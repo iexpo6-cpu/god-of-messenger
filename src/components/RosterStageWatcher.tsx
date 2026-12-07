@@ -15,6 +15,7 @@ import { consumeSkipJoinScene, subscribeGlobalStage } from '../services/globalSt
 import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
 import { FACILITIES_INFO } from '../constants';
 import { buildCompanionDeathScene } from '../services/lifeMomentStageScenes';
+import { enqueueScene } from '../services/scenePreferences';
 
 interface Props {
     character: Character | null;
@@ -29,7 +30,16 @@ const rosterOf = (c: Character | null) => [...(c?.companions || []), ...(c?.inac
 
 const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
     const prevRef = useRef<{ charId?: string; date?: string; roster: Map<string, any> } | null>(null);
-    const [queue, setQueue] = useState<EventSceneScript[]>([]);
+    const [queue, setQueueRaw] = useState<EventSceneScript[]>([]);
+    /** 재생할 때마다 늘어나는 번호 (같은 id의 장면이 연달아 와도 새로 그리도록) */
+    const [playSeq, setPlaySeq] = useState(0);
+    // 새 장면은 중요도 순서·상한·종류별 설정에 맞춰 끼워 넣는다
+    const setQueue = useCallback((fn: (q: EventSceneScript[]) => EventSceneScript[]) => {
+        setQueueRaw(q => {
+            const added = fn([]);
+            return added.reduce((acc, s) => enqueueScene(acc, s), q);
+        });
+    }, []);
     /** 이미 임종 장면을 띄운 동료 (isDead로 남아 있다가 나중에 명단에서 빠질 때 두 번 띄우지 않도록) */
     const mournedRef = useRef<Set<string>>(new Set());
 
@@ -106,19 +116,28 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
     // 다른 창에서 보낸 연출 (창이 닫혀도 이어서 재생)
     useEffect(() => subscribeGlobalStage(sc => setQueue(q => [...q, sc])), []);
 
-    const next = useCallback(() => setQueue(q => q.slice(1)), []);
+    const next = useCallback(() => {
+        setQueueRaw(q => q.slice(1));
+        setPlaySeq(n => n + 1);
+    }, []);
+    const skipAll = useCallback(() => {
+        setQueueRaw([]);
+        setPlaySeq(n => n + 1);
+    }, []);
 
     if (!enabled || !character || queue.length === 0) return null;
     const sc = queue[0];
     return (
         <EventSceneStage
-            key={sc.eventId}
+            key={`${sc.eventId}_${playSeq}`}
             script={sc}
             character={character}
             onDone={next}
             finishLabel={queue.length > 1 ? '다음' : '닫기'}
             approachText="누군가 다가온다…"
             zIndex={1020}
+            pendingCount={queue.length - 1}
+            onSkipAll={skipAll}
         />
     );
 };

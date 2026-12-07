@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character } from '../types';
 import type { EventSceneScript, StageFx } from '../services/choiceEventScenes';
 import { DIRECTION_ROW_MAP, loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../services/rpgSpriteManifest';
+import { getScenePrefs, isSceneAllowed, recordSceneToAlbum } from '../services/scenePreferences';
 
 const WALK_MS = 1100;
 
@@ -208,12 +209,26 @@ interface Props {
     approachText?: string;
     /** 다른 창 위에 겹쳐 띄울 때 더 높은 층 (기본 1000) */
     zIndex?: number;
+    /** 뒤에 기다리는 장면 수 (있으면 '모두 건너뛰기' 버튼을 보인다) */
+    pendingCount?: number;
+    /** 기다리는 장면까지 한꺼번에 넘긴다 */
+    onSkipAll?: () => void;
+    /** 추억 앨범에서 다시 보기: 설정과 상관없이 보여 주고 앨범에 또 남기지 않는다 */
+    replay?: boolean;
 }
 
-const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLabel = '선택하기', approachText = '누군가 다가온다…', zIndex }) => {
+/** 빠른 진행: 인물 등장 시간과 대사 자동 넘김 간격 */
+const FAST_WALK_MS = 250;
+const FAST_LINE_MS = 1700;
+
+const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLabel = '선택하기', approachText = '누군가 다가온다…', zIndex, pendingCount = 0, onSkipAll, replay = false }) => {
     const [arrived, setArrived] = useState(false);
     const [talking, setTalking] = useState(false);
     const [lineIdx, setLineIdx] = useState(0);
+    // 설정은 장면이 뜨는 순간 기준으로 고정한다
+    const [allowed] = useState(() => replay || isSceneAllowed(script));
+    const [fast] = useState(() => getScenePrefs().fast);
+    const walkMs = fast ? FAST_WALK_MS : WALK_MS;
     const doneRef = useRef(false);
     const finish = useCallback(() => {
         if (doneRef.current) return;
@@ -221,15 +236,29 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
         onDone();
     }, [onDone]);
 
+    // 설정에서 끈 장면은 바로 넘긴다 (선택지가 걸린 이벤트도 흐름은 그대로 이어진다)
+    useEffect(() => {
+        if (!allowed) finish();
+        else if (!replay) recordSceneToAlbum((character as any)?.id, character?.currentDate, script);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     useEffect(() => {
         const t = window.setTimeout(() => setArrived(true), 30);
         return () => window.clearTimeout(t);
     }, []);
     useEffect(() => {
         if (!arrived) return;
-        const t = window.setTimeout(() => setTalking(true), WALK_MS);
+        const t = window.setTimeout(() => setTalking(true), walkMs);
         return () => window.clearTimeout(t);
-    }, [arrived]);
+    }, [arrived, walkMs]);
+
+    // 빠른 진행: 마지막 대사 전까지 자동으로 넘긴다 (마지막은 직접 눌러 닫는다)
+    useEffect(() => {
+        if (!fast || !talking || lineIdx >= script.lines.length - 1) return;
+        const t = window.setTimeout(() => setLineIdx(i => i + 1), FAST_LINE_MS);
+        return () => window.clearTimeout(t);
+    }, [fast, talking, lineIdx, script.lines.length]);
 
     const advance = useCallback(() => {
         if (!talking) {
@@ -285,6 +314,8 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     const glowActorIdx = script.actors.findIndex(a => a.key === glowKey);
     const beamLeft = glowActorIdx >= 0 ? targets[glowActorIdx] || '62%' : '28%';
 
+    if (!allowed) return null;
+
     return (
         <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
@@ -314,7 +345,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
                             className="absolute bottom-1 -translate-x-1/2 flex flex-col items-center"
                             style={{
                                 left: arrived ? targets[i] || '84%' : `${112 + i * 10}%`,
-                                transition: `left ${WALK_MS}ms linear`,
+                                transition: `left ${walkMs}ms linear`,
                             }}
                         >
                             {speaking && (
@@ -356,16 +387,32 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
 
             {/* 대화창 */}
             <div className="absolute left-1/2 -translate-x-1/2 bottom-4 w-[94%] max-w-2xl">
-                <button
-                    type="button"
-                    onClick={e => {
-                        e.stopPropagation();
-                        finish();
-                    }}
-                    className="absolute -top-8 right-0 px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200"
-                >
-                    건너뛰기 ⏭
-                </button>
+                <div className="absolute -top-8 right-0 flex gap-1.5">
+                    {pendingCount > 0 && onSkipAll && (
+                        <button
+                            type="button"
+                            onClick={e => {
+                                e.stopPropagation();
+                                if (doneRef.current) return;
+                                doneRef.current = true;
+                                onSkipAll();
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-[11px] font-bold text-rose-100"
+                        >
+                            모두 건너뛰기 ⏭⏭ ({pendingCount + 1})
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={e => {
+                            e.stopPropagation();
+                            finish();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200"
+                    >
+                        건너뛰기 ⏭
+                    </button>
+                </div>
                 <div className="min-h-[116px] rounded-2xl bg-slate-950/95 border-2 border-amber-500/60 shadow-2xl px-4 py-3 cursor-pointer">
                     {line ? (
                         <>

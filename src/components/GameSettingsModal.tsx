@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import CreditsPanel from './settings/CreditsPanel';
+import SceneSettingsPanel from './settings/SceneSettingsPanel';
 import { 
   X, 
   Palette, 
@@ -763,6 +764,9 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
+
+                {/* 이야기 장면 연출 설정 */}
+                <SceneSettingsPanel />
 
                 {/* 일반동료 상호교류 설정 토글 */}
                 <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">

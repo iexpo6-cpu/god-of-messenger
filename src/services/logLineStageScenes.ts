@@ -11,6 +11,7 @@
 import { Character } from '../types';
 import type { EventSceneScript } from './choiceEventScenes';
 import { stageKit, StageLine } from './lifeMomentStageScenes';
+import { temperamentOf, voiceLine } from './sceneVoice';
 
 const { pick, person, extra, script } = stageKit;
 
@@ -33,8 +34,8 @@ export const buildCompanionRomanceScene = (char: Character, line: string): Event
     if (kind === '사랑') {
         return script('comp_love', '💞', `연인 탄생 — ${A.name} · ${B.name}`, actors, [
             { speaker: 'narrator', text: '노을 진 기지 뒤편. 두 사람이 한참을 망설이며 마주 서 있다.' },
-            { speaker: 'a', text: pick(['저기… 나, 너 좋아해.', '이제 그만 돌려 말할게. 좋아해.']) },
-            { speaker: 'b', text: pick(['…바보. 나도야.', '그 말, 계속 기다렸어.']), fx: 'hearts' },
+            { speaker: 'a', text: voiceLine(findPerson(char, pair[1]), 'confess', ['저기… 나, 너 좋아해.', '이제 그만 돌려 말할게. 좋아해.']) },
+            { speaker: 'b', text: voiceLine(findPerson(char, pair[2]), 'confess_reply', ['…바보. 나도야.', '그 말, 계속 기다렸어.']), fx: 'hearts' },
             { speaker: 'narrator', text: `${A.name}와(과) ${B.name}이(가) 연인이 되었다!`, fx: 'cheer' },
         ], { ambientFx: 'hearts' });
     }
@@ -121,6 +122,9 @@ export const buildLettersScene = (char: Character, letters: { kind: string; name
     sorted.forEach(l => {
         lines.push({ speaker: 'narrator', text: `— ${l.kind} ${l.name}의 편지 —` });
         lines.push({ speaker: 'narrator', text: `"${pick(LETTER_TEXT[l.kind] || LETTER_TEXT.동료)}"`, fx: l.kind === '배우자' || l.kind === '연인' ? 'hearts' : undefined });
+        // 보낸 사람의 기질이 드러나는 추신 (성격 정보가 있을 때만)
+        const writer = findPerson(char, l.name);
+        if (temperamentOf(writer)) lines.push({ speaker: 'narrator', text: voiceLine(writer, 'letter_ps', []) });
     });
     lines.push({ speaker: 'player', text: pick(['…답장 써야겠다.', '편지 한 장에 힘이 나네.']) });
     return script('letters', '✉️', '도착한 편지', [post], lines);
@@ -139,6 +143,7 @@ export const buildHomeStaffScene = (char: Character, kind: 'housekeeper' | 'chef
     return script(kind === 'chef' ? 'home_chef' : 'home_keeper', kind === 'chef' ? '🍳' : '🧹', `${kind === 'chef' ? '요리사' : '하우스키퍼'} 승급 — ${s.name}`, [s], [
         { speaker: 'narrator', text: kind === 'chef' ? '부엌에서 근사한 냄새가 풍겨 온다.' : '반짝반짝 윤이 나는 복도 끝에서 누군가 걸어온다.' },
         { speaker: 's', text: kind === 'chef' ? `보세요! 이제 저도 [${detail}] 요리사예요!` : `집 관리 실력을 인정받아 [${detail}](으)로 승급했어요!` },
+        { speaker: 's', text: temperamentOf(findPerson(char, name)) ? voiceLine(findPerson(char, name), 'promoted', []) : '' },
         { speaker: 'player', text: pick(['대단한데! 앞으로도 잘 부탁해.', '역시 믿고 맡길 만했어.']) },
         { speaker: 'narrator', text: `${s.name}이(가) [${detail}](으)로 승급했다!`, fx: 'success' },
     ]);

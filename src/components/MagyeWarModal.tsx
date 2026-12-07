@@ -4,7 +4,6 @@ import { Character, DiplomaticStatus, NationRelation, MilitaryRank, Companion, J
 import { X, Globe, ShieldAlert, Gavel, ShieldCheck, AlertTriangle, Flame, Target, TrendingUp, TrendingDown, Info, Medal, TowerControl, ChevronRight, Activity, Coins, Package, Zap, Gift, Sword, Crown, Skull, UserCheck, MessageSquare, Loader2, Lock, Clock, Trees, PawPrint, Ghost, RefreshCw, CloudSun, Sparkles, CheckCircle } from 'lucide-react';
 import { attemptDeescalation, DIPLOMACY_GIFT_COST } from '../services/diplomacyService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
-import { playGlobalStage } from '../services/globalStage';
 import { buildDiplomacyScene } from '../services/worldAffairsStageScenes';
 import FrontlineModal from './FrontlineModal';
 import VassalManagementModal from './VassalManagementModal';
@@ -148,14 +147,16 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
             rel.occupation = 0;
             newChar.militaryData!.diplomacy![target] = rel;
             onUpdateCharacter(newChar, `[마계 침공] ${target}에 대한 대규모 침공 명령을 하달했습니다!`);
-            // 확인 직후 결과창이 바로 닫히므로 장면은 전역 무대로 띄운다
-            playGlobalStage(buildDiplomacyScene(character, 'magye_war', target));
-            setResultData({
-                type: 'destroy',
-                title: '전쟁 개시',
-                message: `제국의 군단이 ${target} 국경을 넘기 시작했습니다.`,
-                items: [{ label: '상태', after: '전쟁 중' }]
-            });
+            // 확인 버튼이 이 함수를 부른 뒤 곧바로 결과창을 닫으므로, 닫힌 다음에 결과창을 띄운다
+            setTimeout(() => {
+                setResultData({
+                    type: 'destroy',
+                    title: '전쟁 개시',
+                    message: `제국의 군단이 ${target} 국경을 넘기 시작했습니다.`,
+                    items: [{ label: '상태', after: '전쟁 중' }],
+                    stage: buildDiplomacyScene(character, 'magye_war', target),
+                });
+            }, 100);
         });
     };
 
