@@ -26,6 +26,27 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
 
     const effectiveCollapsed = isCombat ? true : isCollapsed;
 
+    // 신탁 카드만 따로 접기 (의뢰 목록은 그대로 보면서 신탁 목표만 한 줄로)
+    const [isGuideCollapsed, setIsGuideCollapsed] = React.useState(() => {
+        try {
+            return typeof window !== 'undefined' && localStorage.getItem('quest_tracker_guide_collapsed') === 'true';
+        } catch {
+            return false;
+        }
+    });
+    const toggleGuideCollapsed = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setIsGuideCollapsed(prev => {
+            const next = !prev;
+            try {
+                localStorage.setItem('quest_tracker_guide_collapsed', String(next));
+            } catch {
+                // Ignore quota error
+            }
+            return next;
+        });
+    };
+
     const handleToggleCollapse = () => {
         if (isCombat) return;
         setIsCollapsed(prev => {
@@ -147,7 +168,15 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                             </span>
                         )}
                     </div>
-                    {!isCombat && (effectiveCollapsed ? <ChevronRight size={15} className="text-slate-500 shrink-0" /> : <ChevronDown size={15} className="text-slate-500 shrink-0" />)}
+                    {!isCombat && (
+                        <span
+                            className="flex items-center gap-0.5 text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/60 border border-slate-700/60 rounded px-1.5 py-0.5 shrink-0"
+                            title={effectiveCollapsed ? '퀘스트 창 펼치기' : '퀘스트 창 접기'}
+                        >
+                            {effectiveCollapsed ? '펼치기' : '접기'}
+                            {effectiveCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+                        </span>
+                    )}
                 </div>
 
                 <AnimatePresence>
@@ -165,21 +194,31 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                                         onClick={(e) => { e.stopPropagation(); onOpenOracle?.(); }}
                                         title="엘라의 신탁 열기"
                                     >
-                                        <div className="flex items-center gap-1.5 mb-1.5">
+                                        <div className={`flex items-center gap-1.5 ${isGuideCollapsed ? '' : 'mb-1.5'}`}>
                                             <Sun size={13} className="text-amber-400 shrink-0" />
-                                            <span className={`text-[11px] font-bold truncate ${guide.path === 'dark' ? 'text-red-300' : 'text-amber-300'}`}>
+                                            <span className={`flex-1 min-w-0 text-[11px] font-bold truncate ${guide.path === 'dark' ? 'text-red-300' : 'text-amber-300'}`}>
                                                 {guide.path
                                                     ? GUIDE_PATH_LABEL[guide.path]
                                                     : forkReady ? '신탁 · 갈림길' : `신탁 ${guide.act}막 「${guideActInfo.title}」`}
                                             </span>
+                                            {isGuideCollapsed && guideObjectives.length > 0 && (
+                                                <span className="text-[9px] text-slate-400 shrink-0">목표 {guideObjectives.length}</span>
+                                            )}
+                                            <button
+                                                onClick={toggleGuideCollapsed}
+                                                className="text-slate-500 hover:text-amber-300 shrink-0 p-0.5 -m-0.5"
+                                                title={isGuideCollapsed ? '신탁 펼치기' : '신탁 접기'}
+                                            >
+                                                {isGuideCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+                                            </button>
                                         </div>
-                                        {forkReady && (
+                                        {!isGuideCollapsed && forkReady && (
                                             <div className="text-[10px] leading-snug mb-1">
                                                 <div className="text-amber-200 font-bold">★ 신계의 길 / 마계의 길 선택</div>
                                                 <div className="text-slate-500 italic truncate">눌러서 엘라의 신탁을 열고 길을 고르세요.</div>
                                             </div>
                                         )}
-                                        {guideObjectives.length > 0 ? (
+                                        {isGuideCollapsed ? null : guideObjectives.length > 0 ? (
                                             <div className="space-y-1">
                                                 {guideObjectives.map(o => (
                                                     <div key={o.id} className="text-[10px] leading-snug">

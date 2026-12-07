@@ -301,21 +301,66 @@ const PLAZA_ROWS = 20;
 const ROOM_COLS = 18;
 const ROOM_ROWS = 13;
 
-/** 광장에 돌아가며 나오는 일반 학생 명단 (시간대마다 4명) */
-const PLAZA_STUDENT_POOL: { ko: string; gender: 'male' | 'female'; role: string; level: number; line: string }[] = [
-    { ko: '한소희', gender: 'female', role: '초급 레귤러스 1학년', level: 4, line: '오늘 첫 실기 수업이라 엄청 떨려요! 기초 검술 자세부터 열심히 연습하고 있어요.' },
-    { ko: '박지훈', gender: 'male', role: '중급 검술부 에이스', level: 28, line: '중급부 연무장은 시설이 꽤 좋아요. 대련 상대가 필요하면 언제든 말 걸어주세요!' },
-    { ko: '이서연', gender: 'female', role: '고급 아카데미 수석', level: 52, line: '고급 레귤러스에서는 졸업 후 기사단이나 용병 길드로 바로 진출할 수 있는 실전 과정을 배웁니다.' },
-    { ko: '송시우', gender: 'male', role: '고급부 안내 위원', level: 46, line: '{city} 레귤러스 학교 지구에 오신 걸 환영합니다. 각 학부 건물은 재학생과 파견 교관만 출입할 수 있습니다.' },
-    { ko: '김민준', gender: 'male', role: '초급 레귤러스 3학년', level: 13, line: '곧 중급부 진급 시험이 있어요! 도서관에서 기초 마법 이론을 더 보고 가려고요.' },
-    { ko: '최유진', gender: 'female', role: '중급 도서부원', level: 22, line: '요즘 레귤러스 대도서관에 고대 신력에 관한 희귀 서적이 새로 들어왔대요.' },
-    { ko: '정다온', gender: 'female', role: '초급 레귤러스 2학년', level: 8, line: '매점 빵이 오늘 일찍 다 팔렸대요… 내일은 더 빨리 가야지!' },
-    { ko: '류건', gender: 'male', role: '중급 마법학부', level: 25, line: '마력 순환 과제를 밤새 했더니 손끝이 아직도 찌릿찌릿해요.' },
-    { ko: '문채아', gender: 'female', role: '고급 아카데미 궁술 전공', level: 44, line: '졸업 전에 대륙 궁술 대회에 한 번은 꼭 나가 보고 싶어요.' },
-    { ko: '오하준', gender: 'male', role: '초급 레귤러스 1학년', level: 5, line: '형, 누나들 대련하는 거 보면 언젠가 저도 저렇게 될 수 있을까요?' },
-    { ko: '배윤서', gender: 'female', role: '중급 학생회 서기', level: 24, line: '다음 달 축제 준비 때문에 학생회가 정신이 없어요. 도와줄 사람 구해요!' },
-    { ko: '진태민', gender: 'male', role: '고급부 창술 전공', level: 49, line: '실전 과제로 근교 몬스터 토벌에 다녀왔어. 생각보다 만만치 않더라.' }
-];
+/**
+ * 학생 나이: 학부 기준 나이 + 학년 (초급 11~13세 · 중급 14~16세 · 고급 17~19세).
+ * 반 친구를 만드는 generateClassmates(utils/npcGeneration)와 같은 기준이다.
+ */
+const SCHOOL_TIER_BASE_AGE: Record<'Elementary' | 'Middle' | 'High', number> = { Elementary: 10, Middle: 13, High: 16 };
+const SCHOOL_TIER_LABEL: Record<'Elementary' | 'Middle' | 'High', string> = { Elementary: '초급', Middle: '중급', High: '고급' };
+const schoolStudentAge = (tier: 'Elementary' | 'Middle' | 'High', grade: number) => SCHOOL_TIER_BASE_AGE[tier] + Math.max(1, Math.min(3, grade || 1));
+
+/**
+ * 교정에서 만난 인물의 나이.
+ * 역할 문구에 "(15세)"가 있으면 그대로, 없으면 역할의 학부(초급·중급·고급)·학년으로,
+ * 그것도 없으면 지금 있는 학부(광장이면 내 학부)와 내 학년으로 정한다. 교사는 32세.
+ */
+const resolveCampusNpcAge = (
+    actor: { role?: string; isTeacher?: boolean },
+    fallbackTier: string | null | undefined,
+    fallbackGrade: number | undefined
+): number => {
+    if (actor.isTeacher) return 32;
+    const role = actor.role || '';
+    const explicit = role.match(/(\d{1,2})세/);
+    if (explicit) return parseInt(explicit[1], 10);
+    const tierOf = (s: string): 'Elementary' | 'Middle' | 'High' | null =>
+        /초급|Elementary/.test(s) ? 'Elementary' : /중급|Middle/.test(s) ? 'Middle' : /고급|High|University/.test(s) ? 'High' : null;
+    const tier = tierOf(role) || tierOf(String(fallbackTier || '')) || 'Elementary';
+    const gradeInRole = role.match(/(\d)학년/);
+    return schoolStudentAge(tier, gradeInRole ? parseInt(gradeInRole[1], 10) : fallbackGrade || 1);
+};
+
+type PlazaStudent = { ko: string; gender: 'male' | 'female'; tier: 'Elementary' | 'Middle' | 'High'; grade: number; title: string; level: number; line: string };
+
+/** 광장에 돌아가며 나오는 일반 학생 명단 — 초급·중급·고급 학부별로 나이에 맞는 학생들 */
+const PLAZA_STUDENTS_BY_TIER: Record<'Elementary' | 'Middle' | 'High', PlazaStudent[]> = {
+    Elementary: [
+        { ko: '한소희', gender: 'female', tier: 'Elementary', grade: 1, title: '', level: 4, line: '오늘 첫 실기 수업이라 엄청 떨려요! 기초 검술 자세부터 열심히 연습하고 있어요.' },
+        { ko: '오하준', gender: 'male', tier: 'Elementary', grade: 1, title: '', level: 5, line: '형, 누나들 대련하는 거 보면 언젠가 저도 저렇게 될 수 있을까요?' },
+        { ko: '정다온', gender: 'female', tier: 'Elementary', grade: 2, title: '', level: 8, line: '매점 빵이 오늘 일찍 다 팔렸대요… 내일은 더 빨리 가야지!' },
+        { ko: '나은별', gender: 'female', tier: 'Elementary', grade: 2, title: '', level: 9, line: '쉬는 시간에 분수대에서 친구들이랑 술래잡기했어요! 선생님한테 들킬 뻔했어요.' },
+        { ko: '김민준', gender: 'male', tier: 'Elementary', grade: 3, title: '', level: 13, line: '곧 중급부 진급 시험이 있어요! 도서관에서 기초 마법 이론을 더 보고 가려고요.' },
+        { ko: '유도윤', gender: 'male', tier: 'Elementary', grade: 3, title: '달리기 대표', level: 12, line: '초급부 대표로 학교 대항 달리기에 나가요. 응원해 주실 거죠?' },
+    ],
+    Middle: [
+        { ko: '서하람', gender: 'female', tier: 'Middle', grade: 1, title: '', level: 18, line: '중급부 올라오니까 과제가 확 늘었어요. 초급 때가 그립네요.' },
+        { ko: '기태오', gender: 'male', tier: 'Middle', grade: 1, title: '', level: 19, line: '이번 학기부터 실전 대련 수업이 시작돼요. 긴장되지만 기대돼요!' },
+        { ko: '최유진', gender: 'female', tier: 'Middle', grade: 2, title: '도서부원', level: 22, line: '요즘 레귤러스 대도서관에 고대 신력에 관한 희귀 서적이 새로 들어왔대요.' },
+        { ko: '배윤서', gender: 'female', tier: 'Middle', grade: 2, title: '학생회 서기', level: 24, line: '다음 달 축제 준비 때문에 학생회가 정신이 없어요. 도와줄 사람 구해요!' },
+        { ko: '류건', gender: 'male', tier: 'Middle', grade: 2, title: '마법학부', level: 25, line: '마력 순환 과제를 밤새 했더니 손끝이 아직도 찌릿찌릿해요.' },
+        { ko: '박지훈', gender: 'male', tier: 'Middle', grade: 3, title: '검술부 에이스', level: 28, line: '중급부 연무장은 시설이 꽤 좋아요. 대련 상대가 필요하면 언제든 말 걸어주세요!' },
+    ],
+    High: [
+        { ko: '위서진', gender: 'female', tier: 'High', grade: 1, title: '', level: 35, line: '고급부 첫 학기인데 벌써 기사단 견학 신청서를 냈어요.' },
+        { ko: '남도하', gender: 'male', tier: 'High', grade: 1, title: '', level: 36, line: '졸업하면 용병 길드에 들어갈 생각이야. 지금부터 의뢰 경험을 쌓는 중이지.' },
+        { ko: '문채아', gender: 'female', tier: 'High', grade: 2, title: '궁술 전공', level: 44, line: '졸업 전에 대륙 궁술 대회에 한 번은 꼭 나가 보고 싶어요.' },
+        { ko: '송시우', gender: 'male', tier: 'High', grade: 3, title: '안내 위원', level: 46, line: '{city} 레귤러스 학교 지구에 오신 걸 환영합니다. 각 학부 건물은 재학생과 파견 교관만 출입할 수 있습니다.' },
+        { ko: '진태민', gender: 'male', tier: 'High', grade: 3, title: '창술 전공', level: 49, line: '실전 과제로 근교 몬스터 토벌에 다녀왔어. 생각보다 만만치 않더라.' },
+        { ko: '이서연', gender: 'female', tier: 'High', grade: 3, title: '수석', level: 52, line: '고급 레귤러스에서는 졸업 후 기사단이나 용병 길드로 바로 진출할 수 있는 실전 과정을 배웁니다.' },
+    ],
+};
+const plazaStudentRole = (sp: PlazaStudent) =>
+    `${SCHOOL_TIER_LABEL[sp.tier]} ${sp.grade}학년${sp.title ? ` ${sp.title}` : ''} (${schoolStudentAge(sp.tier, sp.grade)}세)`;
 
 /** 기숙사 사생 명단 (성별별, 시간대마다 2명씩 — 야간엔 귀가 학생 2명 추가) */
 const DORM_RESIDENT_POOL: Record<'male' | 'female', { ko: string; line: string; nightLine: string }[]> = {
@@ -776,17 +821,29 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             { tx: 20.5, ty: 11.2 },
             { tx: 22.8, ty: 14.0 }
         ];
-        const plazaPool = PLAZA_STUDENT_POOL.filter(sp => !classmateNameSet.has(sp.ko));
-        const genericActors: SchoolNpcActor[] = pickPool(plazaPool, plazaSpots.length, 0).map((sp, idx) => ({
-            id: `stu_plaza_${sp.ko}`,
-            npcLevel: sp.level,
-            name: isKorean ? sp.ko : generateName(nation),
-            role: sp.role,
-            tx: plazaSpots[idx].tx,
-            ty: plazaSpots[idx].ty,
-            gender: sp.gender,
-            dialogue: sp.line.replace('{city}', city)
-        }));
+        // 자리마다 학부를 정해 초급·중급·고급 학생이 고르게 섞이도록 (마지막 자리는 시간대마다 학부가 바뀐다)
+        const tierOrder: ('Elementary' | 'Middle' | 'High')[] = ['Elementary', 'Middle', 'High'];
+        const spotTiers = [...tierOrder, tierOrder[rotationSlot % 3]];
+        const used = new Set<string>();
+        const genericActors: SchoolNpcActor[] = plazaSpots
+            .map((spot, idx) => {
+                const tier = spotTiers[idx];
+                const pool = PLAZA_STUDENTS_BY_TIER[tier].filter(sp => !classmateNameSet.has(sp.ko) && !used.has(sp.ko));
+                if (!pool.length) return null;
+                const sp = pickPool(pool, 1, idx)[0];
+                used.add(sp.ko);
+                return {
+                    id: `stu_plaza_${sp.ko}`,
+                    npcLevel: sp.level,
+                    name: isKorean ? sp.ko : generateName(nation),
+                    role: plazaStudentRole(sp),
+                    tx: spot.tx,
+                    ty: spot.ty,
+                    gender: sp.gender,
+                    dialogue: sp.line.replace('{city}', city)
+                } as SchoolNpcActor;
+            })
+            .filter((a): a is SchoolNpcActor => !!a);
         // 내 반 학우도 2명 광장에 나와 있다 (교정 학우 4명 다음 순번)
         const mateSpots = [
             { tx: 8.5, ty: 13.5 },
@@ -799,7 +856,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 return {
                     id: cm.id || `plaza_mate_${idx}`,
                     name: cm.name,
-                    role: `같은 반 학우`,
+                    role: `같은 반 학우${cm.age ? ` (${cm.age})` : ''}`,
                     tx: spot.tx,
                     ty: spot.ty,
                     gender: cm.gender === '여성' ? 'female' : 'male',
@@ -873,7 +930,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             return {
                 id: cm.id || `campus_mate_${idx}`,
                 name: cm.name,
-                role: `${tierLabel} ${gradeNum}학년 ${classNum}반 학우`,
+                role: `${tierLabel} ${gradeNum}학년 ${classNum}반 학우${cm.age ? ` (${cm.age})` : ''}`,
                 tx: coords.tx,
                 ty: coords.ty,
                 gender: cm.gender === '여성' ? 'female' : 'male',
@@ -910,7 +967,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             .map((sp, idx) => ({
                 id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
                 name: isKorean ? sp.ko : generateName(nation),
-                role: sp.role,
+                role: `${sp.role} (${resolveCampusNpcAge({ role: sp.role }, activeSchoolTier, 1)}세)`,
                 tx: sp.tx,
                 ty: sp.ty,
                 gender: sp.gender,
@@ -3138,14 +3195,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     newChar.clubData?.clubMembers?.find(m => m.id === npcId || m.name === activeDialogue.name);
                                                 const matchedHt = activeDialogue.isTeacher ? newChar.schoolData?.homeroomTeacher : undefined;
                                                 const sourcePerson = matchedCm || matchedHt;
-                                                const tierBaseAge = activeSchoolTier === 'Elementary' ? 10 : activeSchoolTier === 'Middle' ? 13 : 16;
-                                                const roleGradeMatch = activeDialogue.role?.match(/(\d)학년/);
-                                                const resolvedGrade = roleGradeMatch
-                                                    ? parseInt(roleGradeMatch[1], 10)
-                                                    : (activeDormRoom?.grade || newChar.schoolData?.grade || 1);
-                                                const expectedAge = sourcePerson?.age || (activeDialogue.isTeacher ? '32세' : `${tierBaseAge + resolvedGrade}세`);
+                                                // 역할 문구의 나이·학부·학년을 먼저 본다 (광장에서는 학부가 정해져 있지 않아 고급 나이로 잡히던 문제)
+                                                const roleAge = resolveCampusNpcAge(
+                                                    activeDialogue,
+                                                    activeSchoolTier || newChar.schoolData?.tier,
+                                                    activeDormRoom?.grade || newChar.schoolData?.grade || 1
+                                                );
+                                                const expectedAge = sourcePerson?.age || `${roleAge}세`;
                                                 const curYearNum = parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000;
-                                                const parsedAgeNum = parseInt(String(expectedAge).replace(/[^0-9]/g, ''), 10) || (activeDialogue.isTeacher ? 32 : tierBaseAge + resolvedGrade);
+                                                const parsedAgeNum = parseInt(String(expectedAge).replace(/[^0-9]/g, ''), 10) || roleAge;
                                                 const expectedBirthYear = sourcePerson?.birthYear || (curYearNum - parsedAgeNum);
                                                 const expectedGender = sourcePerson?.gender || (activeDialogue.gender === 'male' ? '남성' : '여성');
                                                 const expectedClassType = sourcePerson?.classType || (activeDialogue.isTeacher ? '교사' : JobType.STUDENT);
@@ -3176,7 +3234,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     finalAff = Math.min(100, (ex.affection || 0) + 5);
                                                     ex.affection = finalAff;
                                                     ex.isPastConnection = true;
-                                                    if (!ex.birthYear) ex.birthYear = expectedBirthYear;
+                                                    // 광장·교정의 일반 학생은 예전에 나이가 잘못 저장됐을 수 있어 역할 기준 나이로 바로잡는다
+                                                    if (!ex.birthYear || (!sourcePerson && /^(stu_plaza_|campus_stu_)/.test(String(npcId)))) ex.birthYear = expectedBirthYear;
                                                     ex.age = ex.birthYear ? `${Math.max(0, curYearNum - ex.birthYear)}세` : expectedAge;
                                                     ex.gender = expectedGender;
                                                     ex.classType = expectedClassType;
@@ -3269,7 +3328,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                         const compGender = src?.gender || (activeDialogue.gender === 'male' ? '남성' : '여성');
                                                         const compStats = src?.stats ? { ...src.stats, maxHp: (src.stats as any).maxHp || src.stats.hp || lv * 20, mp: (src.stats as any).mp || 50, maxMp: (src.stats as any).maxMp || 50 } : generateCompanionStats(lv);
                                                         const curYr = parseInt((character.currentDate || '2000-01-01').split('-')[0], 10) || 2000;
-                                                        const parsedAge = parseInt(String(src?.age || '18').replace(/[^0-9]/g, ''), 10) || 18;
+                                                        const roleAge = resolveCampusNpcAge(activeDialogue, activeSchoolTier || character.schoolData?.tier, character.schoolData?.grade || 1);
+                                                        const parsedAge = parseInt(String(src?.age || roleAge).replace(/[^0-9]/g, ''), 10) || roleAge;
                                                         const newComp: Companion = {
                                                             id: src?.id || npcId,
                                                             name: activeDialogue.name,
@@ -3460,7 +3520,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                             const studentObj: SimpleStudent = {
                                                 id: activeDialogue.id || `campus_${activeDialogue.name}`,
                                                 name: activeDialogue.name,
-                                                age: activeDialogue.isTeacher ? '32세' : '18세',
+                                                age:
+                                                    (character.schoolData?.classmates?.find(c => c.id === activeDialogue.id || c.name === activeDialogue.name)?.age) ||
+                                                    `${resolveCampusNpcAge(activeDialogue, activeSchoolTier || character.schoolData?.tier, character.schoolData?.grade || 1)}세`,
                                                 gender: activeDialogue.gender === 'male' ? '남성' : '여성',
                                                 race: '인간',
                                                 nation,

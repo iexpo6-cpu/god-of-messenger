@@ -1329,7 +1329,10 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             let logMsg = `강의를 성공적으로 마쳤습니다. (총 성장 기여도: ${totalGain})`;
             
             // [NEW] 학생들에게 스탯 영향 및 인연 등록
-            const students = school.classmates && school.classmates.length > 0 ? [...school.classmates] : generateClassmates(character.nation, 5);
+            // 반 친구가 없을 때 만드는 수강생도 내 학부·학년·올해 기준 나이로 (예전엔 학부 없이 2000년 기준이라 나이가 틀어졌다)
+            const students = school.classmates && school.classmates.length > 0
+                ? [...school.classmates]
+                : generateClassmates(character.nation, 5, school.tier, school.grade, [], 1, undefined, true, getYear(character.currentDate || '2000-01-01'));
             
             // Ensure socialNetwork is initialized and cloned
             const currentNetwork = character.socialNetwork || [];
