@@ -1,4 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
+import type { EventSceneScript } from '../services/choiceEventScenes';
+import EventSceneStage from './EventSceneStage';
+import { useCharacterContext } from '../context/GameContext';
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, ShieldAlert, Sparkles, TrendingUp, HelpCircle } from 'lucide-react';
 
 export interface ResultData {
@@ -8,6 +11,8 @@ export interface ResultData {
     items?: { label: string, before?: string | number, after: string | number, color?: string, isMastery?: boolean }[];
     continueText?: string;
     cancelText?: string;
+    /** 결과 창보다 먼저 재생할 연출 (인물이 걸어와 대사를 주고받는다) */
+    stage?: EventSceneScript | null;
 }
 
 interface Props {
@@ -17,7 +22,24 @@ interface Props {
 }
 
 const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
+    const { character } = useCharacterContext();
+    // 같은 연출을 두 번 틀지 않도록, 이미 본 대본을 기억한다
+    const [playedStage, setPlayedStage] = useState<EventSceneScript | null>(null);
     if (!data) return null;
+    if (data.stage && character && playedStage !== data.stage) {
+        const st = data.stage;
+        return (
+            <EventSceneStage
+                key={st.eventId}
+                script={st}
+                character={character}
+                onDone={() => setPlayedStage(st)}
+                finishLabel="결과 보기"
+                approachText="장면이 시작된다…"
+                zIndex={1010}
+            />
+        );
+    }
 
     const config = {
         success: { 
