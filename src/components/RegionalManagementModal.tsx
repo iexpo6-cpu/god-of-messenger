@@ -7,6 +7,7 @@ import {
     ShieldAlert, Swords, Castle, Sparkles, Plus, Trash2, Mail, Eye, Bell, Flame
 } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDefenseDispatchScene, findPersonById } from '../services/baseLifeStageScenes';
 import { addDays, generateName, generateCompanionStats, generateMilitaryLevelByRank, getYear, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
 import { INITIAL_BASE, WORLD_GEOGRAPHY, MILITARY_RANK_THRESHOLD } from '@/constants';
 import { 
@@ -570,6 +571,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: (dispatch.failChance || 0) > 0 ? 'warning' : 'success',
                 title: '비상 요격 부대 출동 및 파견',
+                stage: buildDefenseDispatchScene(character, 'depart', city, dispatch.threatTitle, dispatch.garrisonIds.map(id => findPersonById(character, id))),
                 message: `${city} 주둔 방어군이 긴급 위협 사태 토벌을 위해 전방 작전지로 출격했습니다. 작전 기간(${dispatch.durationDays}일) 동안 파견 상태로 유지되며, 토벌 완료 후 대원들과 함께 군공 및 보상을 획득합니다.`,
                 items: [
                     { label: '토벌 목표', after: dispatch.threatTitle },
@@ -614,6 +616,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
                 setResultData({
                     type: 'destroy',
                     title: '작전 실패 및 대원 전사',
+                    stage: buildDefenseDispatchScene(character, 'fail', city, currentDispatch.threatTitle, [], rewardSummary.casualties || []),
                     message: `${city} 주둔 방어군이 권장 전투력 열세로 인해 '${currentDispatch.threatTitle}' 토벌에 실패하고 적의 맹공에 전원 전사하였습니다... 도시 위협도가 폭증하고 치안이 악화되었습니다.`,
                     items: [
                         { label: '작전 결과', after: '패배 및 전멸' },
@@ -639,6 +642,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'success',
                 title: '비상 파견 작전 완수 및 부대 복귀',
+                stage: buildDefenseDispatchScene(character, 'success', city, currentDispatch.threatTitle, currentDispatch.garrisonIds.map(id => findPersonById(character, id))),
                 message: `${city} 주둔 방어군이 수일간의 전방 격전 끝에 위협을 완전히 소탕하고 무사히 영지로 복귀했습니다!`,
                 items: [
                     { label: '격퇴 사태', after: currentDispatch.threatTitle },
