@@ -8,6 +8,7 @@
  * - 고강화: +10 이상 강화 · 초월 · 신화 옵션 · 옵션 최대 레벨 개방
  * - 종족 도시: 자원 공급 계약 · 비기 전수
  * - 기지: 파티 · 동료와 교류
+ * - 가족·생사: 동료의 죽음(임종·비보) · 아이 탄생 · 가문 승계
  * 보상·수치는 건드리지 않고, 이미 정해진 결과를 장면으로 보여 주기만 한다.
  */
 import { Character } from '../types';
@@ -356,6 +357,76 @@ export const buildRaceContractScene = (
     lines.push({ speaker: s.speaker, text: pick(['…느껴진다.', '이게… 그 비기!']), fx: race === 'elf' ? 'petals' : 'sparks' });
     lines.push({ speaker: 'narrator', text: `${s.name}이(가) [${opts.skillName || ''}]을(를) 익혔다.`, fx: 'success' });
     return script(`race_skill_${race}`, info.emoji, `비기 전수 — ${opts.skillName || ''}`, [r, ...s.actors], lines);
+};
+
+// ───────────── 동료의 죽음 ─────────────
+/** 자연사·급사·암살로 세상을 떠난 동료. reason은 deathTimeEngine이 정한 사인 그대로 */
+export const buildCompanionDeathScene = (char: Character, comp: any, reason: string): EventSceneScript => {
+    const n = comp?.name || '동료';
+    const c = person('c', comp, n);
+    const murdered = /살해/.test(reason);
+    const peaceful = /별세|영면/.test(reason) && !murdered;
+    if (peaceful) {
+        const lines: Line[] = [
+            { speaker: 'narrator', text: `조용한 방, 희미한 촛불 아래. ${n}이(가) 가쁜 숨을 고르며 당신의 손을 찾는다.`, fx: 'shadow' },
+            { speaker: 'c', text: pick([`…함께 걸어온 길, 정말 즐거웠어. 고마워.`, `울지 마… 나는 충분히 행복했으니까.`, `먼저 가서… 기다리고 있을게.`]) },
+            { speaker: 'player', text: pick(['…가지 마. 아직 같이 할 게 많잖아.', '고마웠어. 정말로… 고마웠어.']) },
+            { speaker: 'narrator', text: '맞잡은 손에서 천천히 힘이 빠져나간다. 촛불이 한 번 흔들리고, 꺼졌다.' },
+            { speaker: 'narrator', text: `${n} — ${reason}. 그 이름은 추모의 묘역에 새겨진다.`, fx: 'fail' },
+        ];
+        return script('companion_death_peaceful', '🕯️', `영면 — ${n}`, [c], lines, { ambientFx: 'shadow' });
+    }
+    const messenger = extra('m', '전령', 'male');
+    const killer = murdered ? (reason.match(/'([^']+)'/)?.[1] || '') : '';
+    const lines: Line[] = [
+        { speaker: 'narrator', text: '문이 거칠게 열리고, 숨이 턱까지 찬 전령이 무릎을 꿇는다.', fx: 'shadow' },
+        { speaker: 'm', text: murdered ? `비보입니다…! ${n}님께서… 자객 '${killer}'의 기습을 받아…!` : `비보입니다…! ${n}님께서… ${reason.replace(/(으로|하여)?\s*(사망|요절|전사)$/, '')}…!` },
+        { speaker: 'player', text: murdered ? pick([`…'${killer}'. 그 이름, 절대 잊지 않는다.`, '누가… 누가 감히…!']) : pick(['…거짓말이지?', '어제까지만 해도 웃고 있었잖아…']) },
+        { speaker: 'narrator', text: `${n} — ${reason}.`, fx: 'fail' },
+    ];
+    if (murdered && killer) lines.push({ speaker: 'narrator', text: `'${killer}'이(가) 원수로 인물 관계망에 새겨졌다.` });
+    return script(murdered ? 'companion_death_murder' : 'companion_death_sudden', '🥀', `비보 — ${n}`, [messenger], lines, { ambientFx: 'shadow' });
+};
+
+// ───────────── 아이 탄생 ─────────────
+export const buildBirthScene = (
+    char: Character,
+    childName: string,
+    childGender: string,
+    partner: any | null,
+    opts: { playerIsMother?: boolean; blessed?: boolean } = {}
+): EventSceneScript => {
+    const actors = partner ? [person('s', partner)] : [];
+    const isGirl = /여|female/i.test(childGender || '');
+    const lines: Line[] = [
+        { speaker: 'narrator', text: '긴 밤이 지나고, 새벽빛이 창을 물들일 무렵—' },
+        { speaker: 'narrator', text: '“응애—!” 우렁찬 울음소리가 집 안을 가득 채운다.', fx: 'hearts' },
+    ];
+    if (opts.playerIsMother) {
+        lines.push({ speaker: 'player', text: pick(['…안녕, 아가. 엄마야.', '이렇게… 작구나. 이렇게 따뜻하구나.']) });
+        if (partner) lines.push({ speaker: 's', text: pick(['고생했어… 정말, 정말 고생했어.', '우리 아이야… 우리 아이라고!']) });
+    } else {
+        if (partner) lines.push({ speaker: 's', text: pick(['봐요, 당신 닮았어요.', '안아 볼래요? 조심, 조심…']) });
+        lines.push({ speaker: 'player', text: pick(['…내가 아빠라니.', '안녕, 아가. 세상에 온 걸 환영해.', '평생 지켜 줄게.']) });
+    }
+    lines.push({ speaker: 'narrator', text: `${isGirl ? '딸' : '아들'} '${childName}' 탄생!`, fx: 'success' });
+    if (opts.blessed) lines.push({ speaker: 'narrator', text: '아이의 이마 위로 신비한 빛이 맴돌다 스며든다. 축복받은 아이다!', fx: 'holy' });
+    return script('family_birth', '👶', `새 생명의 탄생 — ${childName}`, actors, lines, { ambientFx: opts.blessed ? 'holy' : 'petals' });
+};
+
+// ───────────── 가문 승계 ─────────────
+/** 승계 직후의 캐릭터 기준: 'player' 화자는 새 가주(후계자)다 */
+export const buildSuccessionScene = (predecessorName: string, successorName: string, inheritedSkillName?: string): EventSceneScript => {
+    const elder = extra('e', '가문의 원로', 'male');
+    const lines: Line[] = [
+        { speaker: 'narrator', text: `전대 가주 ${predecessorName}의 장례가 끝난 이튿날. 가문의 사당에 향이 피어오른다.`, fx: 'shadow' },
+        { speaker: 'e', text: `${predecessorName} 님의 뜻에 따라, 오늘부터 ${successorName} 님을 이 가문의 주인으로 모십니다.` },
+        { speaker: 'narrator', text: '선대가 쓰던 가문의 인장이 새 주인의 손에 놓인다.', fx: 'holy' },
+    ];
+    if (inheritedSkillName) lines.push({ speaker: 'narrator', text: `대대로 내려온 가문의 비기 [${inheritedSkillName}]이(가) 피를 타고 이어진다.`, fx: 'transform' });
+    lines.push({ speaker: 'player', text: pick([`…선대께서 지켜 온 이름. 이제 제가 짊어지겠습니다.`, `지켜봐 주세요. 이 가문, 더 높이 세우겠습니다.`]) });
+    lines.push({ speaker: 'narrator', text: `새 가주 ${successorName} 즉위.`, fx: 'success' });
+    return script('family_succession', '🏯', `가문 승계 — ${successorName}`, [elder], lines, { ambientFx: 'holy' });
 };
 
 // ───────────── 기지 파티 · 교류 ─────────────

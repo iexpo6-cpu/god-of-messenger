@@ -106,6 +106,8 @@ import { generateDivineWarEnemies, generateLootedStaff, DIVINE_WAR_CONSTANTS } f
 import { updateQuestProgress } from './services/questService';
 import { resolvePostCombatEvents } from './services/combatPostResolutionService';
 import { performSuccession } from './services/deathTimeEngine';
+import { playGlobalStage } from './services/globalStage';
+import { buildSuccessionScene } from './services/lifeMomentStageScenes';
 import { NATION_THEMES, HUNT_LEVEL_BANDS, getMonsterPoolForBand, getMonsterInfo } from './monsterfield';
 import { generateTravelMonsterAmbush } from './services/travelAmbushService';
 import { getUnreadMailCount } from './services/mailboxService';
@@ -638,6 +640,8 @@ const App: React.FC = () => {
     const nextCharacter = performSuccession(character, successor, inheritedSkill);
     setCharacter(nextCharacter);
     addToLog(`[가문 승계] 전대 가주의 의지를 이어받아 ${successor.name}이(가) 새로운 가주로 즉위했습니다.${inheritedSkill ? ` 가문의 비기 '${inheritedSkill.name}'이(가) 전수되었습니다.` : ""}`);
+    // 즉위식 장면 (장면 속 'player'는 이미 새 가주)
+    playGlobalStage(buildSuccessionScene(character.name, successor.name, inheritedSkill?.name));
   };
    const handleWeddingGiftConfirm = (quantity: number) => {
       if (!weddingGiftData) return;

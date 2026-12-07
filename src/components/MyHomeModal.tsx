@@ -5,6 +5,7 @@ import { X, Heart, MessageCircle, Moon, Coffee, Home, Sparkles, LogOut, Baby, Sh
 import { addDays, generateName, extractSurname, generateNameWithSurname, getYear, calculateFinalStats } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { buildHomeExpandScene } from '../services/baseLifeStageScenes';
+import { buildBirthScene } from '../services/lifeMomentStageScenes';
 import ChildCareModal from './ChildCareModal';
 import FamilyTreeModal from './FamilyTreeModal';
 import { advanceGameTime, getTimeOfDay } from '../services/gameTimeService';
@@ -390,7 +391,8 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
             message: isBlessed 
                 ? `가문에 전설적인 재능을 가진 아이가 태어났습니다! 이 아이는 성장이 남들보다 2배 빠릅니다.`
                 : `새로운 가족이 생겼습니다.\n아이는 기지 숙소에서 무럭무럭 자랄 것입니다.`,
-            items: [{ label: '이름', after: child.name }, { label: '성별', after: child.gender }, { label: '특성', after: isBlessed ? '축복받음 성장률 두배' : '일반' }]
+            items: [{ label: '이름', after: child.name }, { label: '성별', after: child.gender }, { label: '특성', after: isBlessed ? '축복받음 성장률 두배' : '일반' }],
+            stage: buildBirthScene(character, child.name, child.gender, spouseToUpdate, { playerIsMother: birthEvent.isPlayer, blessed: isBlessed }),
         });
     };
 

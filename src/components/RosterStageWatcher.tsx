@@ -4,6 +4,7 @@
  * 저장 불러오기·새 게임처럼 명단이 통째로 바뀌는 경우는 연출하지 않는다.
  * 창이 바로 닫히는 곳에서 playGlobalStage로 보낸 연출도 여기서 재생한다.
  * 기지 공사(본부·시설·주택·부지·방어 시설)가 끝나는 순간도 기지 상태 변화로 잡아 완공 장면을 띄운다.
+ * 동료가 노환·지병·암살로 세상을 떠나면(사인이 남은 경우) 임종·비보 장면을 띄운다.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Character } from '../types';
@@ -13,6 +14,7 @@ import EventSceneStage from './EventSceneStage';
 import { subscribeGlobalStage } from '../services/globalStage';
 import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
 import { FACILITIES_INFO } from '../constants';
+import { buildCompanionDeathScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character | null;
@@ -28,6 +30,8 @@ const rosterOf = (c: Character | null) => [...(c?.companions || []), ...(c?.inac
 const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
     const prevRef = useRef<{ charId?: string; date?: string; roster: Map<string, any> } | null>(null);
     const [queue, setQueue] = useState<EventSceneScript[]>([]);
+    /** 이미 임종 장면을 띄운 동료 (isDead로 남아 있다가 나중에 명단에서 빠질 때 두 번 띄우지 않도록) */
+    const mournedRef = useRef<Set<string>>(new Set());
 
     useEffect(() => {
         const roster = rosterOf(character);
@@ -40,13 +44,30 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
 
         const joined = roster.filter(c => !prev.roster.has(c.id));
         const left = [...prev.roster.values()].filter(c => !now.has(c.id));
-        if (joined.length + left.length === 0 || joined.length > MAX_DIFF || left.length > MAX_DIFF) return;
+
+        // 자연사·급사·암살로 세상을 떠난 동료 (deathTimeEngine이 사인을 남긴 경우만, 전사·처단은 각자 연출이 있다)
+        const deceased: any[] = (character as any).deceasedCompanions || [];
+        const deaths = [...prev.roster.values()]
+            .filter(p => !p.isDead && !mournedRef.current.has(p.id) && !isMonsterCompanion(p))
+            .map(p => {
+                const cur = now.get(p.id) || deceased.find(d => d?.id === p.id);
+                return cur?.isDead && cur.purgedReason && !/임무 중 전사|처단/.test(cur.purgedReason) ? { ...p, ...cur } : null;
+            })
+            .filter(Boolean) as any[];
+        if (deaths.length > 0 && deaths.length <= MAX_DIFF) {
+            deaths.forEach(d => mournedRef.current.add(d.id));
+            setQueue(q => [...q, ...deaths.map(d => buildCompanionDeathScene(character, d, d.purgedReason))]);
+        }
+        const deadIds = new Set(deaths.map(d => d.id));
+        const leftAlive = left.filter(c => !deadIds.has(c.id));
+
+        if (joined.length + leftAlive.length === 0 || joined.length > MAX_DIFF || leftAlive.length > MAX_DIFF) return;
 
         const social = character.socialNetwork || [];
         const scenes: EventSceneScript[] = [];
 
         // 호감도가 떨어져 떠난 동료만 (전사·은퇴·파견 등은 각자 연출이 따로 있다)
-        left.forEach(c => {
+        leftAlive.forEach(c => {
             const entry: any = social.find(s => s.id === c.id);
             if (!entry?.isPastConnection || !/호감도 하락/.test(String(entry.originName || ''))) return;
             if (isMonsterCompanion(c) || isChildCompanion(c)) return;
