@@ -3,6 +3,7 @@
  * - 여러 날이 한꺼번에 지나면 "N일 경과", 달·해가 바뀌면 계절과 함께 더 크게 알린다
  * - 클릭은 아래 화면으로 그대로 통과하고, 몇 초 뒤 저절로 사라진다
  * - 저장 불러오기·새 게임(날짜가 되돌아가거나 캐릭터가 바뀜)일 때는 띄우지 않는다
+ * - 설정 > 날짜 변경 알림으로 끌 수 있다 (localStorage 'shinryoku_day_banner')
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Character } from '../types';
@@ -46,10 +47,36 @@ interface Banner {
 
 const SHOW_MS = 2200;
 
+const SETTING_KEY = 'shinryoku_day_banner';
+const SETTING_EVENT = 'shinryoku-day-banner-change';
+const readSetting = () => {
+    try {
+        return localStorage.getItem(SETTING_KEY) !== 'false';
+    } catch {
+        return true;
+    }
+};
+
 const DayChangeBanner: React.FC<Props> = ({ character, enabled }) => {
     const prevRef = useRef<{ id?: string; date?: string } | null>(null);
     const [banner, setBanner] = useState<Banner | null>(null);
     const [visible, setVisible] = useState(false);
+    const [settingOn, setSettingOn] = useState(readSetting);
+
+    // 설정 창에서 켜고 끄면 바로 반영
+    useEffect(() => {
+        const sync = () => {
+            const on = readSetting();
+            setSettingOn(on);
+            if (!on) setBanner(null);
+        };
+        window.addEventListener(SETTING_EVENT, sync);
+        window.addEventListener('storage', sync);
+        return () => {
+            window.removeEventListener(SETTING_EVENT, sync);
+            window.removeEventListener('storage', sync);
+        };
+    }, []);
 
     useEffect(() => {
         const date = character?.currentDate;
@@ -59,6 +86,7 @@ const DayChangeBanner: React.FC<Props> = ({ character, enabled }) => {
         const a = parse(prev.date);
         const b = parse(date);
         if (!a || !b || b.t <= a.t) return; // 되돌아감 = 불러오기
+        if (!readSetting()) return;
         const elapsed = Math.round((b.t - a.t) / 86400000);
         setBanner({
             key: date,
@@ -84,7 +112,7 @@ const DayChangeBanner: React.FC<Props> = ({ character, enabled }) => {
         };
     }, [banner, enabled]);
 
-    if (!banner || !enabled) return null;
+    if (!banner || !enabled || !settingOn) return null;
     const season = SEASONS[seasonIdx(banner.mo)];
     const big = banner.newMonth || banner.newYear;
 
