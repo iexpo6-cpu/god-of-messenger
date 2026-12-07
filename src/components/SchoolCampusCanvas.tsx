@@ -37,6 +37,7 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 import { SpriteWalker } from './EventSceneStage';
+import { getCachedSpriteFacePortrait, isSpriteFacePortrait, makeSpriteFacePortrait } from '../services/spriteFacePortrait';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { drawTiledLayers, loadTiledMap, TiledMapRuntime } from '../services/tiledMapLoader';
 import SchoolModal, { SchoolZone } from './SchoolModal';
@@ -611,21 +612,92 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         return null;
     }, [character.schoolData, character.currentDate]);
 
+    /** 맵에서 이 학생을 그릴 때 쓰는 스프라이트 (초상화도 같은 스프라이트에서 얼굴을 딴다) */
+    const resolveStudentSprite = useCallback(
+        (id: string | undefined, name: string, gender: RpgSpriteGenderKey = 'female') =>
+            resolveEntityRpgSprite({ id, name, gender } as any, region, nation),
+        [region, nation]
+    );
+
     const resolveNpcVisual = useCallback(
         (id: string | undefined, name: string, gender: RpgSpriteGenderKey = 'female', isTeacher?: boolean): string => {
             if (isTeacher && character.schoolData?.homeroomTeacher?.visualUrl) {
                 return character.schoolData.homeroomTeacher.visualUrl;
             }
             const cm = character.schoolData?.classmates?.find(c => (id && c.id === id) || c.name === name);
-            if (cm?.visualUrl) return cm.visualUrl;
             const sn = character.socialNetwork?.find(s => (id && s.id === id) || s.name === name);
-            if (sn?.visualUrl) return sn.visualUrl;
             const cp = character.companions?.find(c => (id && c.id === id) || c.name === name);
-            if (cp?.visualUrl) return cp.visualUrl;
+            const stored = cm?.visualUrl || sn?.visualUrl || cp?.visualUrl;
+            if (!isTeacher) {
+                // 학생: 일반 초상화 묶음엔 나이 구분이 없어 노인 얼굴이 뽑히기도 하므로, 맵 스프라이트 얼굴을 쓴다
+                if (isSpriteFacePortrait(stored)) return stored as string;
+                const face = getCachedSpriteFacePortrait(resolveStudentSprite(id, name, gender).url);
+                if (face) return face;
+            }
+            if (stored) return stored;
             return generateDefaultVisualUrl(name, nation, getRaceByNation(nation), gender === 'male' ? '남성' : '여성');
         },
-        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, nation]
+        [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, nation, resolveStudentSprite]
     );
+
+    // 대화창을 연 학생의 얼굴 초상화를 미리 만들어 둔다 (교류·영입 때 바로 저장할 수 있게)
+    useEffect(() => {
+        if (!activeDialogue || activeDialogue.isTeacher) return;
+        void makeSpriteFacePortrait(resolveStudentSprite(activeDialogue.id, activeDialogue.name, activeDialogue.gender || 'female').url);
+    }, [activeDialogue, resolveStudentSprite]);
+
+    // 예전에 일반 초상화(나이 구분 없음)로 저장된 학생들 — 반 친구·학교에서 사귄 인연·학교에서 영입한 동료 — 을
+    // 맵 스프라이트 얼굴 초상화로 한 번 바꿔 둔다
+    const latestCharRef = useRef(character);
+    latestCharRef.current = character;
+    const portraitMigratedRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (portraitMigratedRef.current === character.id) return;
+        portraitMigratedRef.current = character.id;
+        const classmateIds = new Set((character.schoolData?.classmates || []).map(c => c.id).filter(Boolean));
+        const SCHOOL_ID = /^(stu_plaza_|campus_stu_|plaza_mate_|campus_mate_|dorm_mate_|npc_stu|campus_)/;
+        const isSchoolStudent = (p: { id?: string; classType?: string; job?: string }) =>
+            Boolean(p.id) && (classmateIds.has(p.id as string) || (SCHOOL_ID.test(String(p.id)) && p.classType !== '교사'));
+        const toGender = (g?: string): RpgSpriteGenderKey => (g === '남성' || g === '남' ? 'male' : 'female');
+
+        type Job = { kind: 'cm' | 'sn' | 'cp'; id: string; spriteUrl: string };
+        const jobs: Job[] = [];
+        (character.schoolData?.classmates || []).forEach(c => {
+            if (c.id && !isSpriteFacePortrait(c.visualUrl)) jobs.push({ kind: 'cm', id: c.id, spriteUrl: resolveStudentSprite(c.id, c.name, toGender(c.gender)).url });
+        });
+        (character.socialNetwork || []).forEach(s => {
+            if (s.id && isSchoolStudent(s as any) && !isSpriteFacePortrait(s.visualUrl)) jobs.push({ kind: 'sn', id: s.id, spriteUrl: resolveStudentSprite(s.id, s.name, toGender(s.gender)).url });
+        });
+        (character.companions || []).forEach(c => {
+            if (!c.id || c.customSpriteUrl || !isSchoolStudent(c as any) || isSpriteFacePortrait(c.visualUrl)) return;
+            // 동료는 파티에서 보이는 자기 스프라이트 얼굴로
+            jobs.push({ kind: 'cp', id: c.id, spriteUrl: resolveEntityRpgSprite(c as any, region, nation).url });
+        });
+        if (jobs.length === 0) return;
+
+        let cancelled = false;
+        Promise.all(jobs.map(j => makeSpriteFacePortrait(j.spriteUrl).then(url => ({ ...j, url })))).then(results => {
+            if (cancelled) return;
+            const done = results.filter(r => r.url);
+            if (done.length === 0) return;
+            const latest = latestCharRef.current;
+            const pick = (kind: Job['kind'], id?: string) => done.find(r => r.kind === kind && r.id === id)?.url;
+            const next: Character = {
+                ...latest,
+                schoolData: latest.schoolData
+                    ? { ...latest.schoolData, classmates: (latest.schoolData.classmates || []).map(c => { const u = pick('cm', c.id); return u ? { ...c, visualUrl: u } : c; }) }
+                    : latest.schoolData,
+                socialNetwork: (latest.socialNetwork || []).map(s => { const u = pick('sn', s.id); return u ? { ...s, visualUrl: u } : s; }),
+                companions: (latest.companions || []).map(c => { const u = pick('cp', c.id); return u ? { ...c, visualUrl: u } : c; }),
+            };
+            onUpdateCharacter(next);
+        });
+        return () => {
+            cancelled = true;
+            portraitMigratedRef.current = null;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [character.id]);
 
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
     const academyTileCulture = useMemo(() => resolveAcademyTileCulture(cultureKey), [cultureKey]);
@@ -3235,7 +3307,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 const expectedBirthYear = sourcePerson?.birthYear || (curYearNum - parsedAgeNum);
                                                 const expectedGender = sourcePerson?.gender || (activeDialogue.gender === 'male' ? '남성' : '여성');
                                                 const expectedClassType = sourcePerson?.classType || (activeDialogue.isTeacher ? '교사' : JobType.STUDENT);
-                                                const expectedVisual = sourcePerson?.visualUrl || resolveNpcVisual(npcId, activeDialogue.name, expectedGender === '남성' ? 'male' : 'female', activeDialogue.isTeacher);
+                                                // 학생은 얼굴 초상화(맵 스프라이트) 우선, 선생님은 기존 초상화
+                                                const expectedVisual = activeDialogue.isTeacher
+                                                    ? sourcePerson?.visualUrl || resolveNpcVisual(npcId, activeDialogue.name, expectedGender === '남성' ? 'male' : 'female', true)
+                                                    : resolveNpcVisual(npcId, activeDialogue.name, expectedGender === '남성' ? 'male' : 'female', activeDialogue.isTeacher);
 
                                                 if (idx === -1) {
                                                     const newNpc: SimpleStudent = {
@@ -3291,7 +3366,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                     const lv = activeDialogue.npcLevel || Math.max(4, character.level || 5);
                                                     const maxHp = Math.max(140, lv * 45);
                                                     const npcGender: RpgSpriteGenderKey = activeDialogue.gender || 'female';
-                                                    const npcSprite = resolveEntityRpgSprite({ gender: npcGender } as any, region, nation);
+                                                    // 맵에서 보던 그 학생 모습 그대로 대련 상대로
+                                                    const npcSprite = resolveStudentSprite(activeDialogue.id, activeDialogue.name, npcGender);
                                                     const npcVisual = resolveNpcVisual(activeDialogue.id, activeDialogue.name, npcGender, activeDialogue.isTeacher);
                                                     const enemy = {
                                                         id: `spar_${activeDialogue.id || activeDialogue.name}`,
@@ -3372,7 +3448,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                             maxExp: lv * 100,
                                                             personality: src?.personality || '성실함',
                                                             appearance: src?.appearance || '단정한 교복',
-                                                            visualUrl: src?.visualUrl || resolveNpcVisual(npcId, activeDialogue.name, compGender === '남성' ? 'male' : 'female'),
+                                                            visualUrl: resolveNpcVisual(npcId, activeDialogue.name, compGender === '남성' ? 'male' : 'female'),
+                                                            // 학교에서 보던 모습 그대로 파티에서도 보이게 스프라이트를 고정
+                                                            rpgSpriteKey: (src as any)?.rpgSpriteKey || resolveStudentSprite(activeDialogue.id, activeDialogue.name, compGender === '남성' ? 'male' : 'female').key,
                                                             stats: compStats as any,
                                                             affection: curAff,
                                                             combatStyle: src?.combatStyle || activeDialogue.combatStyle || CombatStyle.SWORDSMAN,
