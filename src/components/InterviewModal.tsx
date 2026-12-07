@@ -28,16 +28,18 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
 
   const handleSelectOption = (idx: number) => {
     const option = currentQuestion.options[idx];
-    setFinalRewards(prev => ({
-        merit: prev.merit + (option.meritGain || 0),
-        rep: prev.rep + (option.repGain || 0),
-        infamy: prev.infamy + (option.infamyGain || 0)
-    }));
+    // 마지막 답변까지 정산에 들어가도록 누적값을 바로 계산해서 넘긴다
+    const nextRewards = {
+        merit: finalRewards.merit + (option.meritGain || 0),
+        rep: finalRewards.rep + (option.repGain || 0),
+        infamy: finalRewards.infamy + (option.infamyGain || 0)
+    };
+    setFinalRewards(nextRewards);
 
     const newAnswers = [...answers, idx];
     setAnswers(newAnswers);
 
-    proceedToNext(newAnswers);
+    proceedToNext(newAnswers, nextRewards);
   };
 
   const handleCustomSubmit = async () => {
@@ -47,17 +49,18 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
       try {
           const evalResult = await evaluateInterviewAnswer(currentQuestion.question, customInput, character, data.interviewer);
           
-          setFinalRewards(prev => ({
-              merit: prev.merit + evalResult.meritGain,
-              rep: prev.rep + evalResult.repGain,
-              infamy: prev.infamy + evalResult.infamyGain
-          }));
+          const nextRewards = {
+              merit: finalRewards.merit + evalResult.meritGain,
+              rep: finalRewards.rep + evalResult.repGain,
+              infamy: finalRewards.infamy + evalResult.infamyGain
+          };
+          setFinalRewards(nextRewards);
 
           const newAnswers = [...answers, customInput];
           setAnswers(newAnswers);
           setCustomInput('');
-          
-          proceedToNext(newAnswers);
+
+          proceedToNext(newAnswers, nextRewards);
       } catch (e) {
           alert("답변을 분석하는 데 실패했습니다.");
       } finally {
@@ -65,15 +68,15 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
       }
   };
 
-  const proceedToNext = (updatedAnswers: (number | string)[]) => {
+  const proceedToNext = (updatedAnswers: (number | string)[], rewards: typeof finalRewards) => {
       if (currentQuestionIdx < data.questions.length - 1) {
           setCurrentQuestionIdx(prev => prev + 1);
       } else {
-          applyFinalResults();
+          applyFinalResults(rewards);
       }
   };
 
-  const applyFinalResults = () => {
+  const applyFinalResults = (finalRewards: { merit: number; rep: number; infamy: number }) => {
     setIsFinished(true);
     
     const newChar = { ...character };
