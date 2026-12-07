@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Character, Companion, Item, ItemRarity, JobType, DispatchMission, AlchemistRank } from '../types';
 import { X, FlaskConical, Users, Clock, CheckCircle, ArrowRight, Package, Coins, Sparkles, AlertCircle, PlusCircle, TrendingUp, Heart, Zap, Shield, Sparkle, RefreshCw, Lock } from 'lucide-react';
 import { addDays, calculateTotalAlchemyProduction, getAlchemistRankFromLevel, getAlchemyRankLabel, calculateFinalStats } from '../utils';
+import { buildCraftScene } from '../services/companionStageScenes';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 
 interface Props {
@@ -866,7 +867,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                     { label: '완성 아이템', after: `${newItem.name} × ${qty}개` },
                     { label: '등급', after: newItem.rarity },
                     { label: '숙련도 상승', after: `+${gain}${isGreatSuccess ? ' (대성공!)' : ''}` }
-                ]
+                ],
+                stage: isGreatSuccess ? buildCraftScene(character, comp, 'alchemy', 'great', newItem.name) : null,
             };
         } else {
             logMsg = `[조제 실패] ${comp.name} 연금술사가 포션 제조에 실패했습니다. (약초 폭발)`;
@@ -874,7 +876,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                 type: 'failure',
                 title: '조제 실패',
                 message: `${comp.name} 연금술사가 조제 과정에서 재료를 소실했습니다.`,
-                items: [{ label: '결과', after: '실패' }]
+                items: [{ label: '결과', after: '실패' }],
+                stage: buildCraftScene(character, comp, 'alchemy', 'fail', '시약'),
             };
         }
 

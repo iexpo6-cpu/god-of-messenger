@@ -9,6 +9,8 @@ import { Character, Companion, BattleRole, SecondaryBattleRole, Skill, SkillType
 import { calculateFinalStats, getActorDerivedStats } from '../utils';
 import { advanceGameTime } from '../services/gameTimeService';
 import { prepareSparringMatch } from '../services/sparringCombatService';
+import { useResultStage } from './EventSceneStage';
+import { buildSparringScene } from '../services/companionStageScenes';
 import { SECONDARY_ROLES_BY_PARENT, SECONDARY_ROLE_INFOS, canTrainSecondaryRole } from '../services/roleBonusService';
 
 interface SparringArenaModalProps {
@@ -58,6 +60,8 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
   }, [character.companions, character.inactiveCompanions]);
 
   const instructor = allCompanions.find(c => c.id === instructorId);
+  // 대련이 끝나면 두 사람이 맞붙는 장면 → 결과 탭
+  const { playStage, stageNode } = useResultStage(character, '결과 보기');
   const instructorBonus = useMemo(() => {
     if (!instructor) return 0;
     const stats = calculateFinalStats(instructor).finalStats;
@@ -491,6 +495,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
     const resultMsg = `[전술 모의 대련] ${partner.name}과의 실전 대련 완료 (${isPlayerWin ? '승리' : '패배'})! (시간 +${timeMinutes}분) [${selectedPlayerRole}] 숙련도 +${playerRoleGain}, [${partnerRole}] 숙련도 +${partnerRoleGain}, 호감도 +${affectionGain}`;
     onUpdateCharacter(finalChar, resultMsg, timeRes.dailyReport);
     setActiveTab('result');
+    playStage(buildSparringScene(character, 'player', partner, isPlayerWin ? 'a' : 'b', '모의 대련', typeof quote === 'string' ? quote : undefined));
   };
 
   // 모의 대련장 연속 훈련 처리 핸들러 (사용자 지정 횟수 지원)
@@ -659,6 +664,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans animate-in fade-in">
+      {stageNode}
       <div 
         id="sparring-arena-container"
         className="w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-slate-950 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden"

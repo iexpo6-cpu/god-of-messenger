@@ -321,6 +321,7 @@ interface DismantleGroup {
     indices: number[];
 }
 
+import { buildCraftScene } from '../services/companionStageScenes';
 import { getItemImage as getRpgItemImage } from '../services/rpgIconService';
 
 const getItemImage = (item: Item) => getRpgItemImage(item);
@@ -1049,7 +1050,18 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                   { label: '성공 수령', after: `${successCount}개` },
                   { label: '실패', after: `${failCount}개` },
                   ...(expResult.leveledUp ? [{ label: '숙련도 상승!', after: `Lv.${expResult.oldLevel} -> Lv.${expResult.newLevel}`, color: 'text-yellow-400' }] : [])
-              ] 
+              ],
+              // 대성공·전부 실패일 때만 조제 장면
+              stage:
+                  isGreatSuccess || successCount === 0
+                      ? buildCraftScene(
+                            character,
+                            [...(character.companions || []), ...(character.inactiveCompanions || [])].find(c => c.id === mission.companionId) || null,
+                            'alchemy',
+                            isGreatSuccess ? 'great' : 'fail',
+                            String(finalName)
+                        )
+                      : null,
           } 
       });
   };
