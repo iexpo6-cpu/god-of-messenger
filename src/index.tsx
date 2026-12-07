@@ -35,8 +35,16 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+
+// 개발 서버 전용 테스터 (?tester=school) — 배포 빌드에서는 이 분기가 통째로 빠진다
+if ((import.meta as any).env.DEV && new URLSearchParams(window.location.search).get('tester') === 'school') {
+  import('./dev/SchoolTester').then(({ default: SchoolTester }) => {
+    root.render(<SchoolTester />);
+  });
+} else {
+  root.render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+}

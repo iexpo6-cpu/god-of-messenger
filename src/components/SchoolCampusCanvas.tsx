@@ -940,41 +940,53 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             };
         });
 
-        // 다른 반·다른 학년 학생: 큰 명단에서 시간대마다 4명씩 돌아가며
-        const extraPool = [
-            { ko: '윤하늘', gender: 'female' as const, role: `${tierLabel} 1학년`, line: '교무실 앞 산책로가 정말 예쁘지 않나요? 잠깐 쉬어가기 좋아요!' },
-            { ko: '서준혁', gender: 'male' as const, role: `${tierLabel} 2학년 검술부`, line: '실전 연무장에서 다들 열심히 훈련하고 있어! 너도 참가해볼래?' },
-            { ko: '강민지', gender: 'female' as const, role: `${tierLabel} 3학년 도서부`, line: '대도서관에 신력 이론 서적이 많이 들어왔으니 꼭 들러보세요.' },
-            { ko: '박시우', gender: 'male' as const, role: `${tierLabel} 2학년 학생회`, line: '동아리동에서 신규 부원을 모집하고 있어요. 관심 있으면 들러보세요!' },
-            { ko: '홍예나', gender: 'female' as const, role: `${tierLabel} 2학년 마법부`, line: '기숙사 창가에서 별 보면서 마력 명상하는 게 요즘 낙이에요.' },
-            { ko: '추동하', gender: 'male' as const, role: `${tierLabel} 3학년 선도부`, line: '복도에서 뛰지 마세요! …아, 농담이에요. 오늘은 봐줄게요.' },
-            { ko: '남궁린', gender: 'female' as const, role: `${tierLabel} 1학년 전학생`, line: '전학 온 지 얼마 안 돼서 아직 길이 헷갈려요. 강의실이 어느 쪽이죠?' },
-            { ko: '허진욱', gender: 'male' as const, role: `${tierLabel} 2학년 궁술부`, line: '오늘 과녁 정중앙에 세 발 연속 꽂았어! 기분 최고야.' },
-            { ko: '탁소율', gender: 'female' as const, role: `${tierLabel} 3학년 학생회`, line: '이번 학기 행사 일정표 나왔어요. 게시판 꼭 확인하세요!' },
-            { ko: '마경태', gender: 'male' as const, role: `${tierLabel} 1학년`, line: '점심 먹고 나니까 졸려요… 다음 수업 버틸 수 있을까.' }
+        // 다른 반·다른 학년 학생: 1·2·3학년에서 2명씩, 시간대마다 돌아가며 (같은 학년이면 '다른 반')
+        const extraPool: { ko: string; gender: 'male' | 'female'; grade: number; title: string; line: string }[] = [
+            { ko: '윤하늘', gender: 'female', grade: 1, title: '', line: '교무실 앞 산책로가 정말 예쁘지 않나요? 잠깐 쉬어가기 좋아요!' },
+            { ko: '남궁린', gender: 'female', grade: 1, title: '전학생', line: '전학 온 지 얼마 안 돼서 아직 길이 헷갈려요. 강의실이 어느 쪽이죠?' },
+            { ko: '마경태', gender: 'male', grade: 1, title: '', line: '점심 먹고 나니까 졸려요… 다음 수업 버틸 수 있을까.' },
+            { ko: '엄지유', gender: 'female', grade: 1, title: '', line: '입학식 날 길을 잃어서 울 뻔했는데, 이제 교정은 다 외웠어요!' },
+            { ko: '서준혁', gender: 'male', grade: 2, title: '검술부', line: '실전 연무장에서 다들 열심히 훈련하고 있어! 너도 참가해볼래?' },
+            { ko: '박시우', gender: 'male', grade: 2, title: '학생회', line: '동아리동에서 신규 부원을 모집하고 있어요. 관심 있으면 들러보세요!' },
+            { ko: '홍예나', gender: 'female', grade: 2, title: '마법부', line: '기숙사 창가에서 별 보면서 마력 명상하는 게 요즘 낙이에요.' },
+            { ko: '허진욱', gender: 'male', grade: 2, title: '궁술부', line: '오늘 과녁 정중앙에 세 발 연속 꽂았어! 기분 최고야.' },
+            { ko: '강민지', gender: 'female', grade: 3, title: '도서부', line: '대도서관에 신력 이론 서적이 많이 들어왔으니 꼭 들러보세요.' },
+            { ko: '추동하', gender: 'male', grade: 3, title: '선도부', line: '복도에서 뛰지 마세요! …아, 농담이에요. 오늘은 봐줄게요.' },
+            { ko: '탁소율', gender: 'female', grade: 3, title: '학생회', line: '이번 학기 행사 일정표 나왔어요. 게시판 꼭 확인하세요!' },
+            { ko: '피승민', gender: 'male', grade: 3, title: '', line: '졸업 전에 후배들한테 연무장 비법 좀 전수해 주고 싶은데, 관심 있어?' }
         ];
-        const extraSpots = [
-            { tx: Math.floor(c * 0.16), ty: Math.floor(r * 0.46) },
-            { tx: Math.floor(c * 0.84), ty: Math.floor(r * 0.46) },
-            { tx: Math.floor(c * 0.82), ty: Math.floor(r * 0.86) },
-            { tx: Math.floor(c * 0.18), ty: Math.floor(r * 0.86) }
+        // 학년별 자리: 1학년 위쪽 양옆, 2학년 아래쪽 양옆, 3학년 아래 건물 사이
+        const extraSpots: { tx: number; ty: number; grade: number }[] = [
+            { tx: Math.floor(c * 0.16), ty: Math.floor(r * 0.46), grade: 1 },
+            { tx: Math.floor(c * 0.84), ty: Math.floor(r * 0.46), grade: 1 },
+            { tx: Math.floor(c * 0.18), ty: Math.floor(r * 0.86), grade: 2 },
+            { tx: Math.floor(c * 0.82), ty: Math.floor(r * 0.86), grade: 2 },
+            { tx: Math.floor(c * 0.36), ty: Math.floor(r * 0.66), grade: 3 },
+            { tx: Math.floor(c * 0.64), ty: Math.floor(r * 0.66), grade: 3 }
         ];
-        const extraPoolFree = extraPool.filter(sp => !classmateNameSet.has(sp.ko));
-        const extraStart = ((rotationSlot + 3) * extraSpots.length) % Math.max(1, extraPoolFree.length);
-        const extraActors: SchoolNpcActor[] = extraSpots
-            .slice(0, extraPoolFree.length)
-            .map((spot, i) => ({ ...extraPoolFree[(extraStart + i) % extraPoolFree.length], ...spot }))
-            .map((sp, idx) => ({
-                id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
-                name: isKorean ? sp.ko : generateName(nation),
-                role: `${sp.role} (${resolveCampusNpcAge({ role: sp.role }, activeSchoolTier, 1)}세)`,
-                tx: sp.tx,
-                ty: sp.ty,
-                gender: sp.gender,
-                dialogue: sp.line,
-                canBondAndSpar: true,
-                npcLevel: Math.max(3, (character.level || 5) + idx)
-            }));
+        const extraActors: SchoolNpcActor[] = [];
+        [1, 2, 3].forEach(g => {
+            const pool = extraPool.filter(sp => sp.grade === g && !classmateNameSet.has(sp.ko));
+            const spots = extraSpots.filter(s => s.grade === g);
+            if (!pool.length) return;
+            const start = ((rotationSlot + g) * spots.length) % pool.length;
+            spots.slice(0, pool.length).forEach((spot, i) => {
+                const sp = pool[(start + i) % pool.length];
+                const sameGrade = g === gradeNum;
+                const role = `${tierLabel} ${g}학년${sameGrade ? ' 다른 반' : ''}${sp.title ? ` ${sp.title}` : ''}`;
+                extraActors.push({
+                    id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
+                    name: isKorean ? sp.ko : generateName(nation),
+                    role: `${role} (${resolveCampusNpcAge({ role }, activeSchoolTier, g)}세)`,
+                    tx: spot.tx,
+                    ty: spot.ty,
+                    gender: sp.gender,
+                    dialogue: sp.line,
+                    canBondAndSpar: true,
+                    npcLevel: Math.max(3, (character.level || 5) + extraActors.length)
+                });
+            });
+        });
 
         const campusRivals: SchoolNpcActor[] = [];
         if (activeEternalRival && !rivalAtPlaza && !classActors.some(ca => ca.name === activeEternalRival.name)) {
