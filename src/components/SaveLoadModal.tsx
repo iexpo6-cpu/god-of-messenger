@@ -892,46 +892,151 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 font-sans">
-      <div className="bg-slate-900 w-full max-w-xl rounded-[2.5rem] border border-slate-700 shadow-2xl flex flex-col relative overflow-hidden">
-        
-        {/* Header */}
-        <div className="p-6 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-500/10 rounded-xl">
-                {mode === 'save' ? <Save className="text-amber-500"/> : <Download className="text-amber-500"/>}
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-white leading-none">
-                  {mode === 'save' ? '데이터 보관' : '데이터 복원'}
-                </h2>
-                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">Memory Matrix Storage</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-all">
-                <X size={24} />
-            </button>
+  // 가장 최근에 저장된 칸 (자동 저장 0 포함) — '최근' 표시용
+  const latestSlotNum = (() => {
+    let best = -1;
+    let bestAt = 0;
+    const consider = (n: number, d: any) => {
+      const t = d?.timestamp ? new Date(d.timestamp).getTime() : 0;
+      if (d?.character && t > bestAt) { bestAt = t; best = n; }
+    };
+    consider(0, autoSaveSlot);
+    slots.forEach((d, i) => consider(i + 1, d));
+    return best;
+  })();
+
+  /** 저장 칸 카드: 초상화 · 이름 · 레벨 · 직업 · 위치 · 게임 속 날짜 · 저장 시각 */
+  const renderSlotCard = (opts: { slotNum: number; data: any; disabled?: boolean; onClick: () => void }) => {
+    const { slotNum, data, disabled, onClick } = opts;
+    const isAuto = slotNum === 0;
+    const ch = data?.character;
+    const isLatest = !!ch && slotNum === latestSlotNum;
+    const slotLabel = isAuto ? 'AUTO' : String(slotNum).padStart(2, '0');
+    const place = ch ? [ch.currentLocation?.city, ch.currentLocation?.nation].filter(Boolean)[0] : '';
+    const job = ch ? (ch.classType || ch.job || ch.classTier) : '';
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        className={`group/slot flex-1 min-w-0 text-left relative overflow-hidden rounded-2xl border transition-all duration-200 flex items-stretch
+          ${disabled ? 'opacity-50 cursor-not-allowed border-white/5 bg-slate-950/30' :
+            ch
+              ? `cursor-pointer bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/60 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,.45)] ${isLatest ? 'border-amber-300/50' : 'border-white/10'} hover:border-amber-300/70`
+              : 'cursor-pointer border-dashed border-white/10 bg-slate-950/25 hover:border-amber-200/40 hover:bg-slate-900/50'
+          }`}
+      >
+        {/* 왼쪽 칸 번호 */}
+        <div className={`w-14 sm:w-16 shrink-0 flex flex-col items-center justify-center border-r ${
+          isAuto ? 'border-violet-300/15 bg-violet-500/10 text-violet-200' : ch ? 'border-amber-200/10 bg-amber-500/[.07] text-amber-200' : 'border-white/5 text-slate-600'
+        }`}>
+          <span className={`font-cinzel font-black leading-none ${isAuto ? 'text-[11px] tracking-widest' : 'text-xl sm:text-2xl'}`}>{slotLabel}</span>
+          <span className="text-[9px] mt-1 opacity-70 font-bold">{isAuto ? '자동' : '슬롯'}</span>
         </div>
 
-        {/* Tabs */}
-        <div className="flex bg-slate-950/50 border-b border-slate-800 shrink-0">
-            {[
-              { id: 'slots', icon: Database, label: '저장 슬롯 (자동 동기화)' },
-              { id: 'file', icon: FileDown, label: '파일 관리' }
-            ].map(tab => (
-              <button 
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 py-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 ${activeTab === tab.id ? 'text-amber-500 border-amber-500 bg-slate-800' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
-              >
-                  <tab.icon size={14}/> {tab.label}
-              </button>
-            ))}
+        {ch ? (
+          <div className="flex-1 min-w-0 flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
+            {/* 초상화 */}
+            <div className={`relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl overflow-hidden border ${isLatest ? 'border-amber-300/60' : 'border-white/15'} bg-gradient-to-b from-slate-700 to-slate-900`}>
+              {/* 그림을 못 불러와도 빈칸이 되지 않게 아이콘을 깔아 둔다 */}
+              <UserIcon size={22} className="absolute inset-0 m-auto text-slate-400" />
+              {ch.visualUrl && (
+                <img src={ch.visualUrl} alt={ch.name} className="relative w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-extrabold text-white text-base sm:text-lg truncate">{ch.name}</span>
+                <span className="shrink-0 text-[10px] font-black text-amber-200 bg-amber-500/15 border border-amber-300/30 px-1.5 py-0.5 rounded-md">Lv.{ch.level}</span>
+                {isLatest && <span className="shrink-0 text-[9px] font-black text-slate-950 bg-amber-300 px-1.5 py-0.5 rounded-md">최근</span>}
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                {job && <span className="flex items-center gap-1 truncate"><Sword size={10} className="text-rose-400 shrink-0" />{job}</span>}
+                {place && <span className="truncate">📍 {place}</span>}
+                {ch.currentDate && <span className="truncate">🗓 {ch.currentDate}</span>}
+              </div>
+              <div className="mt-1 text-[10px] text-slate-500 flex items-center gap-1">
+                <Clock size={10} className="shrink-0" />
+                {data.timestamp ? new Date(data.timestamp).toLocaleString() : '저장 시각 모름'}
+              </div>
+            </div>
+            <div className={`hidden sm:flex shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
+              mode === 'save' ? 'text-sky-200 border-sky-300/30 bg-sky-500/10' : 'text-amber-200 border-amber-300/30 bg-amber-500/10'
+            } opacity-0 group-hover/slot:opacity-100`}>
+              {mode === 'save' ? '덮어쓰기' : '불러오기'}
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex items-center justify-center gap-2 py-5 text-slate-500 group-hover/slot:text-amber-100/80 transition-colors">
+            {isAuto ? (
+              <span className="text-xs font-bold text-center px-3">자동 저장 기록 없음 <span className="block text-[10px] font-medium text-slate-600 mt-0.5">자동 저장이 켜져 있으면 모험 중에 저절로 남습니다</span></span>
+            ) : mode === 'save' ? (
+              <span className="text-sm font-bold flex items-center gap-1.5"><Save size={14} /> 빈 슬롯 — 여기에 기록하기</span>
+            ) : (
+              <span className="text-sm font-bold">빈 슬롯</span>
+            )}
+          </div>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 font-sans">
+      <div className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-amber-200/15 shadow-[0_30px_80px_rgba(0,0,0,.6)] flex flex-col relative overflow-hidden bg-slate-950 animate-in fade-in slide-in-from-bottom-4 duration-200">
+
+        {/* Header: 시작 화면과 같은 신계 그림을 흐릿하게 깔고 제목 */}
+        <div className="relative shrink-0 overflow-hidden">
+            <img
+                src="assets/visuals/title/title_bg.jpg"
+                alt=""
+                onError={(e) => {
+                    const img = e.currentTarget as HTMLImageElement;
+                    if (!img.src.includes('shingye_god_abode')) img.src = 'assets/visuals/backgrounds/shingye/shingye_god_abode.jpg';
+                }}
+                className="absolute inset-0 w-full h-full object-cover object-[50%_35%] scale-110 blur-[1px] opacity-60"
+                draggable={false}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-950/40" />
+            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/50 to-transparent" />
+            <div className="relative px-5 sm:px-7 pt-5 pb-4 flex justify-between items-start gap-3">
+                <div className="min-w-0">
+                    <div className="text-[10px] tracking-[0.4em] text-amber-200/80 font-cinzel">{mode === 'save' ? 'RECORD YOUR DESTINY' : 'RETURN TO YOUR DESTINY'}</div>
+                    <h2 className="mt-1 text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 drop-shadow">
+                        {mode === 'save' ? '저장하기' : '불러오기'}
+                    </h2>
+                    <p className="mt-1 text-[11px] text-slate-300/80">
+                        {mode === 'save' ? '기록을 남길 슬롯을 고르세요.' : '돌아갈 기록을 고르세요.'}
+                    </p>
+                </div>
+                <button onClick={onClose} className="shrink-0 text-slate-300 hover:text-white p-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/10 transition-all cursor-pointer" title="닫기">
+                    <X size={20} />
+                </button>
+            </div>
+
+            {/* Tabs */}
+            <div className="relative flex gap-1 px-4 sm:px-6">
+                {[
+                  { id: 'slots', icon: Database, label: '저장 슬롯' },
+                  { id: 'file', icon: FileDown, label: '파일 관리' }
+                ].map(tab => (
+                  <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id as any)}
+                      className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center gap-1.5 cursor-pointer ${
+                        activeTab === tab.id
+                          ? 'bg-slate-950 text-amber-200 border border-b-0 border-amber-200/20'
+                          : 'text-slate-400 hover:text-slate-100 border border-transparent'
+                      }`}
+                  >
+                      <tab.icon size={13}/> {tab.label}
+                  </button>
+                ))}
+            </div>
         </div>
 
         {/* Content */}
-        <div className="p-6 flex-1 overflow-y-auto custom-scrollbar max-h-[65vh] bg-slate-900/50 relative">
+        <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar bg-gradient-to-b from-slate-950 to-slate-900 relative">
             {accountSyncMsg && (
               <div className="mb-3 px-3 py-2 bg-cyan-950/30 border border-cyan-500/30 rounded-xl flex items-center justify-between gap-2 text-[11px] text-cyan-200">
                 <div className="flex items-center gap-2 min-w-0">
@@ -960,14 +1065,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             {activeTab === 'slots' && (
                 <div className="space-y-4 animate-in fade-in slide-in-from-top-1">
                     {/* 세이브/로드 기능 안내 범례 (Legend) */}
-                    <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl text-xs space-y-1.5 text-slate-400">
-                        <div className="font-bold text-slate-200 flex items-center gap-1.5">
-                            <Database size={14} className="text-amber-500" />
-                            <span>데이터 저장 및 클라우드 가이드</span>
-                        </div>
-                        <p className="text-[10.5px] leading-relaxed text-slate-500">
-                          각 슬롯을 클릭하면 기기에 로컬 데이터를 <span className="text-slate-300 font-semibold">{mode === 'save' ? '저장' : '불러오기'}</span>할 수 있습니다. 
-                          {currentUser && " 슬롯 우측 버튼을 통해 클라우드와 백업/복원 연동이 가능합니다."}
+                    <div className="px-4 py-3 bg-white/[.03] border border-white/10 rounded-2xl text-xs space-y-1.5 text-slate-400">
+                        <p className="text-[11px] leading-relaxed text-slate-400 flex items-start gap-1.5">
+                          <Database size={13} className="text-amber-300/80 shrink-0 mt-0.5" />
+                          <span>
+                            슬롯을 누르면 {mode === 'save' ? '이 기기에 ' : '이 기기에서 '}<span className="text-amber-100 font-semibold">{mode === 'save' ? '저장' : '불러옵'}</span>{mode === 'save' ? '합니다.' : '니다.'}
+                            {currentUser ? ' 오른쪽 버튼으로 클라우드에 백업하거나 클라우드에서 되살릴 수 있어요.' : ' 로그인하면 클라우드 백업도 쓸 수 있어요.'}
+                          </span>
                         </p>
                         {currentUser && (
                           <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60 text-[10px]">
@@ -1082,122 +1186,54 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                     {/* 자동 저장 슬롯 (Auto Save Slot) */}
                     {(mode === 'load' || autoSaveSlot) && (
                         <div className="relative flex gap-2">
-                            <button
-                                type="button"
-                                disabled={mode === 'save'}
-                                onClick={() => {
+                            {renderSlotCard({
+                                slotNum: 0,
+                                data: autoSaveSlot,
+                                disabled: mode === 'save',
+                                onClick: () => {
                                     if (mode === 'load' && autoSaveSlot) {
                                         onSelectSlot(0);
                                     }
-                                }}
-                                className={`flex-1 text-left p-4 sm:p-5 rounded-3xl border transition-all duration-200 relative overflow-hidden
-                                    ${mode === 'save'
-                                        ? 'bg-slate-950/40 border-slate-900 text-slate-500 cursor-not-allowed opacity-60'
-                                        : autoSaveSlot
-                                            ? 'bg-gradient-to-r from-purple-950/20 to-slate-900 border-purple-900/60 hover:border-purple-400 hover:bg-slate-800 shadow-lg'
-                                            : 'bg-slate-950/20 border-slate-900 border-dashed text-slate-600'
-                                    }`}
-                            >
-                                <div className="absolute top-2.5 right-3.5 sm:top-3 sm:right-4 text-[8px] sm:text-[9px] font-mono text-purple-400 font-extrabold uppercase tracking-widest bg-purple-950/50 px-1.5 py-0.5 rounded border border-purple-900/30">
-                                    AUTO SAVE
-                                </div>
-
-                                {autoSaveSlot ? (
-                                    <div className="flex items-center space-x-3 sm:space-x-5">
-                                        <div className="p-2 sm:p-3 bg-purple-950/60 rounded-2xl border border-purple-800/50 text-purple-400 shadow-inner shrink-0">
-                                            <Save size={20} className="sm:w-7 sm:h-7" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
-                                              <span className="self-start text-[8px] sm:text-[10px] bg-purple-900/30 text-purple-400 px-1.5 sm:px-2 py-0.5 rounded border border-purple-800/40 font-bold whitespace-nowrap">
-                                                  Lv.{autoSaveSlot.character.level}
-                                              </span>
-                                              <span className="font-bold text-slate-100 text-sm sm:text-lg truncate">{autoSaveSlot.character.name}</span>
-                                            </div>
-                                            <div className="text-[9px] sm:text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                                <span className="flex items-center"><Sword size={10} className="mr-1 text-red-500 shrink-0"/> {autoSaveSlot.character.classTier}</span>
-                                                <span className="text-slate-700 hidden sm:inline">•</span>
-                                                <span className="flex items-center"><Clock size={10} className="mr-1 text-purple-400 shrink-0"/> {new Date(autoSaveSlot.timestamp).toLocaleString()}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center py-4 text-slate-600">
-                                        <span className="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase">No Auto Save Found</span>
-                                        <span className="text-[8px] mt-1 opacity-50 font-bold text-center">자동 저장 기능이 켜져 있을 때 모험 진행 중 자동 백업됩니다.</span>
-                                    </div>
-                                )}
-                            </button>
+                                },
+                            })}
                         </div>
                     )}
+
+                    <div className="flex items-center gap-3 pt-1">
+                        <span className="text-[10px] font-bold tracking-[0.3em] text-slate-500">SLOTS</span>
+                        <span className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent" />
+                    </div>
 
                     {[...Array(10)].map((_, idx) => {
                         const slotNum = idx + 1;
                         const data = slots[idx];
-                        
-                        return (
-                            <div key={slotNum} className="relative group flex gap-2">
-                                <button
-                                    onClick={() => initiateLocalSlotPreview(slotNum)}
-                                    className={`flex-1 text-left p-5 rounded-3xl border transition-all duration-200 relative overflow-hidden
-                                        ${data 
-                                            ? 'bg-slate-800 border-slate-700 hover:border-amber-500 hover:bg-slate-700 shadow-lg' 
-                                            : 'bg-slate-900/30 border-slate-800 border-dashed hover:border-slate-600'
-                                        }`}
-                                >
-                                    <div className="absolute top-3 right-4 text-[10px] font-mono text-slate-600 font-bold uppercase tracking-widest">
-                                        Slot {slotNum}
-                                    </div>
 
-                                    {data ? (
-                                        <div className="flex items-center space-x-5">
-                                            <div className="p-3 bg-slate-950 rounded-2xl border border-slate-700 text-amber-500 shadow-inner">
-                                                <UserIcon size={28} />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                  <span className="text-[10px] bg-amber-950 text-amber-500 px-2 py-0.5 rounded border border-amber-900/50 font-bold">
-                                                      Lv.{data.character.level}
-                                                  </span>
-                                                  <span className="font-bold text-slate-100 text-lg truncate">{data.character.name}</span>
-                                                </div>
-                                                <div className="text-[10px] text-slate-400 flex items-center gap-2">
-                                                    <span className="flex items-center"><Sword size={10} className="mr-1 text-red-500"/> {data.character.classTier}</span>
-                                                    <span className="text-slate-700">•</span>
-                                                    <span className="flex items-center"><Clock size={10} className="mr-1 text-indigo-400"/> {new Date(data.timestamp).toLocaleString()}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-col items-center justify-center py-6 text-slate-600 group-hover:text-slate-400 transition-colors">
-                                            <span className="text-[10px] font-bold tracking-widest uppercase">Empty Slot</span>
-                                            {mode === 'save' && <span className="text-[8px] mt-1 opacity-50 font-bold">CLICK TO RECORD DESTINY</span>}
-                                        </div>
-                                    )}
-                                </button>
-                                
-                                {currentUser && (
-                                  <div className="flex flex-col gap-1.5 justify-center min-w-[72px] sm:min-w-[84px] shrink-0">
+                        return (
+                            <div key={slotNum} className="relative flex gap-2">
+                                {renderSlotCard({ slotNum, data, onClick: () => initiateLocalSlotPreview(slotNum) })}
+
+                                {currentUser && (data || cloudSlotsInfo[slotNum]) && (
+                                  <div className="flex flex-col gap-1.5 justify-center w-[64px] sm:w-[76px] shrink-0">
                                     {data && (
-                                      <button 
+                                      <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); initiateCloudPushPreview(slotNum); }}
                                         title="기기 데이터를 클라우드로 백업"
-                                        className="flex flex-col items-center justify-center py-2 px-1 bg-blue-900/30 border border-blue-800 hover:bg-blue-800 text-blue-300 hover:text-white rounded-2xl transition-all shadow-md h-full"
+                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-sky-500/10 border border-sky-300/25 hover:bg-sky-500/25 text-sky-200 rounded-xl transition-all cursor-pointer"
                                       >
-                                        <FileUp size={16} className="mb-0.5 text-blue-400 shrink-0" />
-                                        <span className="text-[8.5px] font-extrabold tracking-tight whitespace-nowrap">클라우드 백업</span>
+                                        <FileUp size={14} className="mb-0.5 shrink-0" />
+                                        <span className="text-[9px] font-extrabold tracking-tight whitespace-nowrap">클라우드 백업</span>
                                       </button>
                                     )}
                                     {cloudSlotsInfo[slotNum] && (
-                                      <button 
+                                      <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); initiateCloudPullPreview(slotNum); }}
                                         title={`클라우드 데이터 불러오기 (${new Date(cloudSlotsInfo[slotNum].timestamp).toLocaleDateString()})`}
-                                        className="flex flex-col items-center justify-center py-2 px-1 bg-amber-950/30 border border-amber-800 hover:bg-amber-800 text-amber-400 hover:text-white rounded-2xl transition-all shadow-md h-full"
+                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-amber-500/10 border border-amber-300/25 hover:bg-amber-500/25 text-amber-200 rounded-xl transition-all cursor-pointer"
                                       >
-                                        <FileDown size={16} className="mb-0.5 text-amber-500 shrink-0" />
-                                        <span className="text-[8.5px] font-extrabold tracking-tight whitespace-nowrap">클라우드 복원</span>
+                                        <FileDown size={14} className="mb-0.5 shrink-0" />
+                                        <span className="text-[9px] font-extrabold tracking-tight whitespace-nowrap">클라우드 복원</span>
                                       </button>
                                     )}
                                   </div>
@@ -2243,12 +2279,15 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             onClose={() => setIsPrivacyModalOpen(false)} 
         />
 
-        <div className="p-4 bg-slate-950 border-t border-white/5 text-center shrink-0">
-             <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">
-                 {activeTab === 'slots' 
-                    ? (mode === 'save' ? "Click a slot to backup your destiny" : "Choose a point in time to return")
-                    : activeTab === 'code' ? "Transfer your data via Dimension Code" : activeTab === 'cloud' ? "Cloud Sync Protocol Active" : "Hardware data storage protocol active"}
+        <div className="px-4 py-3 bg-slate-950 border-t border-amber-200/10 flex items-center justify-between gap-3 shrink-0" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+             <p className="text-[10px] text-slate-500 font-cinzel tracking-[0.25em] truncate">
+                 {activeTab === 'slots'
+                    ? (mode === 'save' ? "RECORD YOUR DESTINY" : "CHOOSE A MOMENT TO RETURN")
+                    : "SAVE FILE ARCHIVE"}
              </p>
+             <button onClick={onClose} className="shrink-0 px-4 py-1.5 rounded-lg text-xs font-bold text-slate-300 border border-white/10 hover:bg-white/5 hover:text-white cursor-pointer">
+                 닫기
+             </button>
         </div>
       </div>
     </div>
