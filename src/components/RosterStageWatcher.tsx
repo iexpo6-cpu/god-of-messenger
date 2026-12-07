@@ -1,0 +1,83 @@
+/**
+ * 동료 명단을 지켜보다가 새 동료가 들어오면 합류 인사를, 호감도가 떨어져 떠나면 작별 장면을 띄운다.
+ * 영입 경로(여관·길드·성전·인맥·용병단…)가 많아 각 창을 고치는 대신 명단 변화로 한 번에 처리한다.
+ * 저장 불러오기·새 게임처럼 명단이 통째로 바뀌는 경우는 연출하지 않는다.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Character } from '../types';
+import type { EventSceneScript } from '../services/choiceEventScenes';
+import { buildDepartureScene, buildRecruitScene, isChildCompanion, isMonsterCompanion } from '../services/companionStageScenes';
+import EventSceneStage from './EventSceneStage';
+
+interface Props {
+    character: Character | null;
+    /** 전투 중에는 쌓아 두었다가 끝나면 보여 준다 */
+    enabled: boolean;
+}
+
+/** 한 번에 이만큼 넘게 바뀌면 불러오기·대규모 개편으로 보고 연출하지 않는다 */
+const MAX_DIFF = 3;
+
+const rosterOf = (c: Character | null) => [...(c?.companions || []), ...(c?.inactiveCompanions || [])].filter(Boolean) as any[];
+
+const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
+    const prevRef = useRef<{ charId?: string; date?: string; roster: Map<string, any> } | null>(null);
+    const [queue, setQueue] = useState<EventSceneScript[]>([]);
+
+    useEffect(() => {
+        const roster = rosterOf(character);
+        const now = new Map(roster.map(c => [c.id, c]));
+        const prev = prevRef.current;
+        prevRef.current = { charId: character?.id, date: character?.currentDate, roster: now };
+        if (!character || !prev || prev.charId !== character.id) return;
+        // 날짜가 되돌아갔다면 예전 저장을 불러온 것
+        if (prev.date && character.currentDate && character.currentDate < prev.date) return;
+
+        const joined = roster.filter(c => !prev.roster.has(c.id));
+        const left = [...prev.roster.values()].filter(c => !now.has(c.id));
+        if (joined.length + left.length === 0 || joined.length > MAX_DIFF || left.length > MAX_DIFF) return;
+
+        const social = character.socialNetwork || [];
+        const scenes: EventSceneScript[] = [];
+
+        // 호감도가 떨어져 떠난 동료만 (전사·은퇴·파견 등은 각자 연출이 따로 있다)
+        left.forEach(c => {
+            const entry: any = social.find(s => s.id === c.id);
+            if (!entry?.isPastConnection || !/호감도 하락/.test(String(entry.originName || ''))) return;
+            if (isMonsterCompanion(c) || isChildCompanion(c)) return;
+            scenes.push(buildDepartureScene(character, { ...c, ...entry }));
+        });
+
+        joined.forEach(c => {
+            if (isMonsterCompanion(c) || isChildCompanion(c) || c.isTemporary) return;
+            const wasPast = social.some((s: any) => s.id === c.id && s.isPastConnection);
+            // 반겨 줄 기존 동료: 가장 친한 현역 동료
+            const greeter =
+                [...prev.roster.values()]
+                    .filter(o => now.has(o.id) && !isMonsterCompanion(o) && !isChildCompanion(o))
+                    .sort((a, b) => (b.affection || 0) - (a.affection || 0))[0] || null;
+            scenes.push(buildRecruitScene(character, c, greeter, wasPast));
+        });
+
+        if (scenes.length) setQueue(q => [...q, ...scenes]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [character?.id, character?.companions, character?.inactiveCompanions]);
+
+    const next = useCallback(() => setQueue(q => q.slice(1)), []);
+
+    if (!enabled || !character || queue.length === 0) return null;
+    const sc = queue[0];
+    return (
+        <EventSceneStage
+            key={sc.eventId}
+            script={sc}
+            character={character}
+            onDone={next}
+            finishLabel={queue.length > 1 ? '다음' : '닫기'}
+            approachText="누군가 다가온다…"
+            zIndex={1020}
+        />
+    );
+};
+
+export default RosterStageWatcher;

@@ -206,9 +206,11 @@ interface Props {
     finishLabel?: string;
     /** 인물이 걸어오는 동안 보이는 안내 (기본: 누군가 다가온다…) */
     approachText?: string;
+    /** 다른 창 위에 겹쳐 띄울 때 더 높은 층 (기본 1000) */
+    zIndex?: number;
 }
 
-const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLabel = '선택하기', approachText = '누군가 다가온다…' }) => {
+const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLabel = '선택하기', approachText = '누군가 다가온다…', zIndex }) => {
     const [arrived, setArrived] = useState(false);
     const [talking, setTalking] = useState(false);
     const [lineIdx, setLineIdx] = useState(0);
@@ -284,7 +286,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     const beamLeft = glowActorIdx >= 0 ? targets[glowActorIdx] || '62%' : '28%';
 
     return (
-        <div className="fixed inset-0 z-[1000] select-none" onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
+        <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/30 to-slate-950/90" />
             {script.ambientFx && <StageFxLayer fx={script.ambientFx} ambient />}
