@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { bgmManager } from '../../services/bgmManager';
 import { Character, ClassTier, Companion, Enemy, JobType, Skill, SkillType } from '../../types';
 import { SHINRYOKU_AFFINITY } from '../../constants';
 import {
@@ -432,6 +433,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         isEnemyTarget: boolean;
         isRevive: boolean;
     } | null>(null);
+
+    // 전투 캔버스가 열려 있는 동안은 어디서 열렸든(본 화면·전쟁 전술 창) 전투 음악, 닫히면 원래 곡으로
+    useEffect(() => bgmManager.pushOverride('battle'), []);
 
     // 전투 시작 및 아군 턴 전환 시 항상 [자유이동] 모드가 우선 선택되도록 강제 초기화!
     useEffect(() => {

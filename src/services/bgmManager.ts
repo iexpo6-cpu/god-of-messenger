@@ -116,10 +116,38 @@ class BgmManager {
     this._unlockHandler = null;
   }
 
+  /** 화면이 정한 기본 곡 */
+  private baseTrack: BgmTrackId | null = null;
+  /** 잠시 덮어쓰는 곡 (BG3 전투 캔버스처럼 창 안에서 열리는 전투) — 마지막 것이 우선 */
+  private overrides: { id: number; track: BgmTrackId }[] = [];
+  private overrideSeq = 0;
+
+  /** 화면의 기본 곡을 정한다. 덮어쓰는 곡이 있으면 그쪽이 끝난 뒤에 돌아온다. */
   public play(trackId: BgmTrackId) {
+    this.baseTrack = trackId;
+    this.shouldPlay = true;
+    this.apply();
+  }
+
+  /** 열려 있는 동안 이 곡을 우선 재생한다. 돌려받은 함수를 부르면 원래 곡으로 돌아간다. */
+  public pushOverride(trackId: BgmTrackId): () => void {
+    const id = ++this.overrideSeq;
+    this.overrides.push({ id, track: trackId });
+    this.apply();
+    return () => {
+      this.overrides = this.overrides.filter(o => o.id !== id);
+      this.apply();
+    };
+  }
+
+  private apply() {
+    const track = this.overrides[this.overrides.length - 1]?.track || this.baseTrack;
+    if (track && this.shouldPlay) this.switchTo(track);
+  }
+
+  private switchTo(trackId: BgmTrackId) {
     if (typeof window === 'undefined') return;
     this.ensureInit();
-    this.shouldPlay = true;
 
     if (!this.audio || this.currentTrack !== trackId) {
       if (this.audio) {
