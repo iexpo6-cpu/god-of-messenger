@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { calculateTotalHousingCapacity, calculateMaxHousingCount, HOUSE_TYPE_CONFIG, getCompanionChefRank, canChefManageHouse, calculateDailyFoodConsumption, getHousekeeperRankByLevel, calculateFinalStats, HOUSEKEEPER_PROMOTION_WIS_REQ } from '../utils';
+import { useResultStage } from './EventSceneStage';
+import { buildPromotionScene } from '../services/companionStageScenes';
 import { 
     getHouseConstructionDuration, 
     calculateCompletionDateTime, 
@@ -41,6 +43,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 }) => {
     // 탭: 'houses' (주택 관리), 'residents' (거주자 목록), 'housekeepers' (하우스키퍼 관리)
     const [activeTab, setActiveTab] = useState<'houses' | 'residents' | 'housekeepers'>('houses');
+    // 하우스키퍼 승급 같은 순간을 보여 주는 무대
+    const { playStage, stageNode } = useResultStage(character, '닫기');
     
     // 리스트 뷰 모드: 'grid' | 'list'
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -833,6 +837,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md">
+            {stageNode}
             <motion.div 
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -1763,6 +1768,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 };
 
                                                 onUpdateCharacter(updatedChar, `[하우스키퍼 승급] ${comp.name}이(가) [${nextRankCfg.label}] (으)로 승급했습니다!`);
+                                                playStage(buildPromotionScene(character, comp, `${nextRankCfg.label}`, { announcer: '집사장', field: '하우스키퍼 승급', emoji: '🏠' }));
                                             };
 
                                             return (

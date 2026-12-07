@@ -5,6 +5,7 @@ import { X, Skull, Flame, ShieldAlert, CheckCircle, Info, Lock, Loader2, Sparkle
 import { checkGeneralPromotionEligibility, performGeneralPromotion, PROMOTE_STAT_BOOST } from '../magyepromote';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import AppearanceChoiceModal from './AppearanceChoiceModal';
+import { buildPromotionScene } from '../services/companionStageScenes';
 import { getDivineOrDemonJobVisualUrl } from '../services/visualManager';
 
 interface Props {
@@ -78,7 +79,12 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 { label: '국적 확인', after: '임페리얼 제국' },
                 ...(nextJob === JobType.DEMON_GOD ? [{ label: '외형 상태', after: chosenVisualUrl === baseVisual ? '기존 외형 유지' : '마신 외형 적용' }] : []),
                 { label: '능력치 보너스', after: `All Stats +${isRebellion ? 2000 : PROMOTE_STAT_BOOST}` }
-            ]
+            ],
+            stage: buildPromotionScene(character, isPlayer ? null : (selectedTarget?.entity as any) || null, String(nextJob || ''), {
+                announcer: isRebellion ? '마계 원로' : '마계 전령',
+                field: isRebellion ? '마신 등극' : '제너럴 서열 찬탈',
+                emoji: '😈',
+            }),
         });
     };
 

@@ -19,6 +19,7 @@ import MilitaryTrainingModal from './MilitaryTrainingModal';
 import NationalDiplomacyModal from './NationalDiplomacyModal'; 
 import WarTacticsModal from './WarTacticsModal'; 
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility, getCompanionCP } from '../services/companionGrowthService';
+import { buildPromotionScene } from '../services/companionStageScenes';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props {
@@ -695,7 +696,13 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                 { label: '이전 계급', after: currentR },
                 { label: '현재 계급', after: nextRank },
                 { label: '누적 공적치', after: `${merit.toLocaleString()} 공적치` }
-            ] 
+            ],
+            stage: buildPromotionScene(
+                character,
+                isPlayer ? null : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === targetId) || null,
+                String(nextRank),
+                { announcer: '사령관', field: '진급 심사', emoji: '🎖️' }
+            ),
         });
     };
 

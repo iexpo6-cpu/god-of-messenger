@@ -8,6 +8,7 @@ import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { useResultStage } from './EventSceneStage';
 import { buildForgeScene } from '../services/milestoneStageScenes';
+import { buildPromotionScene } from '../services/companionStageScenes';
 import { applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
 // [ADDED] Props interface for BlacksmithModal
@@ -629,7 +630,8 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             items: [
                 { label: '등급', before: currentRank, after: config.nextRank },
                 { label: '계수(효율)', before: config.coef, after: BS_RANK_CONFIG[config.nextRank].coef }
-            ]
+            ],
+            stage: buildPromotionScene(character, smith, `${config.nextRank} 대장장이`, { announcer: '대장장이 조합장', field: '대장장이 승급', emoji: '🔨' }),
         });
     };
 
