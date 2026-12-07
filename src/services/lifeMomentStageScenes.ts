@@ -429,6 +429,50 @@ export const buildSuccessionScene = (predecessorName: string, successorName: str
     return script('family_succession', '🏯', `가문 승계 — ${successorName}`, [elder], lines, { ambientFx: 'holy' });
 };
 
+// ───────────── 옛 인연의 소식 (전령·배달부·음유시인이 전해 준다) ─────────────
+/** 일지 한 줄이 옛 인연·인맥의 근황 소식인지 (라이벌·동료 본인 소식은 제외) */
+export const isConnectionNewsLine = (line: string): boolean => {
+    const l = line.trim();
+    if (/^\[(입신양명|인연 소식|인연 경사|인연 비보)\]/.test(l)) return true;
+    return /^\[소식\]/.test(l) && /인연|동창|옛 친구|가문에 경사/.test(l);
+};
+
+const NEWS_BEARERS: { name: string; gender: 'male' | 'female'; open: string[]; close: string[] }[] = [
+    { name: '왕실 전령', gender: 'male', open: ['급히 전할 소식이 있어 달려왔습니다!', '전령입니다! 소식을 가져왔습니다.'], close: ['이상입니다. 그럼 다음 길을 서두르겠습니다!'] },
+    { name: '우편 배달부', gender: 'female', open: ['편지 왔어요~! 옛 친구분들 소식이에요.', '안녕하세요! 오늘도 소식 한 아름 배달 왔습니다!'], close: ['답장 쓰시면 제가 또 들를게요!'] },
+    { name: '떠돌이 음유시인', gender: 'male', open: ['♪ 길 위에서 들은 이야기 하나 들려드릴까요?', '여행하며 주워들은 소문이 있지요. 한번 들어 보시렵니까?'], close: ['♪ 이야기는 바람을 타고 또 흘러가겠지요.'] },
+];
+
+/** 소식 한 줄을 전달자가 말하는 문장으로 바꾼다 */
+const newsToSpeech = (line: string): string =>
+    line
+        .trim()
+        .replace(/^\[[^\]]+\]\s*/, '')
+        .replace(/\[([^\]]+)\]/g, '$1')
+        .replace(/'([^']+)'/g, '$1');
+
+export const buildConnectionNewsScene = (char: Character, news: string[]): EventSceneScript => {
+    const bearer = pick(NEWS_BEARERS);
+    const b = extra('b', bearer.name, bearer.gender);
+    const shown = news.slice(0, 3);
+    const toneOf = (l: string): StageFx | undefined =>
+        /비보|영면|살해|별세|사망/.test(l) ? 'shadow' : /경사|결혼|백년가약|태어났/.test(l) ? 'hearts' : /입신양명|승급|임관|각성|개화|돌파|이름을 떨/.test(l) ? 'success' : undefined;
+    const lines: Line[] = [
+        { speaker: 'narrator', text: bearer.name === '떠돌이 음유시인' ? '류트 소리와 함께 낯선 나그네가 다가와 모자를 벗는다.' : '문을 두드리는 소리. 먼지투성이 가방을 멘 사람이 숨을 고른다.' },
+        { speaker: 'b', text: pick(bearer.open) },
+        ...shown.map(l => ({ speaker: 'b', text: newsToSpeech(l), fx: toneOf(l) })),
+    ];
+    if (news.length > shown.length) lines.push({ speaker: 'b', text: `그 밖에도 ${news.length - shown.length}건의 소식이 더 있습니다. (일지에 적어 두었습니다)` });
+    lines.push({ speaker: 'b', text: pick(bearer.close) });
+    const sad = shown.some(l => toneOf(l) === 'shadow');
+    const happy = shown.some(l => toneOf(l) === 'success' || toneOf(l) === 'hearts');
+    lines.push({
+        speaker: 'player',
+        text: sad && !happy ? pick(['…그랬구나. 한번 찾아가 봐야겠어.', '…세월이 참 빠르네.']) : sad ? pick(['좋은 소식도, 슬픈 소식도 있구나…', '다들 각자의 길을 걷고 있구나.']) : pick(['다들 잘 지내는구나. 다행이다.', '하하, 대단한데? 나도 분발해야겠어.', '반가운 이름들이네.']),
+    });
+    return script('connection_news', bearer.name === '떠돌이 음유시인' ? '🎶' : '📜', '옛 인연의 소식', [b], lines, { ambientFx: sad && !happy ? 'shadow' : undefined });
+};
+
 // ───────────── 기지 파티 · 교류 ─────────────
 export const buildBaseGatheringScene = (char: Character, kind: 'party' | 'interaction', members: any[], choice?: string): EventSceneScript => {
     const actors = members.filter(Boolean).slice(0, kind === 'party' ? 3 : 1).map((m, i) => person(`m${i}`, m));

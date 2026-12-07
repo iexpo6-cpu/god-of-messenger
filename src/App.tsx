@@ -95,6 +95,7 @@ import { checkAndTriggerDateEvent } from './services/relationshipEventService';
 import { processImmediateLevelUp } from './services/levelUpHelper';
 import { processTimeSkip } from './services/timeEngine';
 import { useMonthlyWorldNews } from './hooks/useMonthlyWorldNews';
+import { useConnectionNewsStage } from './hooks/app/useConnectionNewsStage';
 import { handleMagyeDemotion } from './magyeInternalWarSystem';
 import { returnMonsterToFarm, recruitMonster } from './services/monsterManager';
 import { AFRICA_BOSSES, AMERICA_BOSSES, ASIA_BOSSES, DETAILED_BOSSES, DIVINE_REALM_BOSSES, EUROPE_BOSSES, FANTASY_BOSSES, SEASONAL_BOSSES, generateBossMonster } from './bossMonsters';
@@ -146,6 +147,7 @@ const App: React.FC = () => {
 
   useElixirTimer(setCharacter, addToLog, view);
   useMonthlyWorldNews(character, view, setCharacter, setWorldNewsList);
+  useConnectionNewsStage(messages, character, view);
 
   useEffect(() => {
     if (view === 'game' && sceneType === 'combat') {
