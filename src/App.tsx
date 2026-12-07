@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { isSupabaseConfigured } from './services/supabaseClient';
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
 import { useUiPreferences } from './hooks/app/useUiPreferences';
@@ -4981,7 +4982,12 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
       <StartScreen 
         onNewGame={handleNewGame} 
         onContinue={() => { setSaveLoadMode('load'); setIsSaveLoadOpen(true); }}
-        onContinueSlot={(slotNum) => { setSaveLoadMode('load'); void handleSaveLoadSlotSelection(slotNum, 'load'); }}
+        onContinueSlot={(slotNum) => {
+          setSaveLoadMode('load');
+          // 로그인 + Supabase 연동 중이면 저장/불러오기 창을 거쳐야 계정 클라우드 자동 동기화가 돈다
+          if (currentUser?.uid && isSupabaseConfigured()) { setIsSaveLoadOpen(true); return; }
+          void handleSaveLoadSlotSelection(slotNum, 'load');
+        }}
         currentUser={currentUser}
         keysDisabled={isSaveLoadOpen || isAuthModalOpen || !!resultModalData || isLoading}
         onOpenAuth={(mode) => {
