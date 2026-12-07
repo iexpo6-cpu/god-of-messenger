@@ -5,6 +5,7 @@ import { calculateInventorySize, calculateTotalStorageCapacity, calculateTotalHo
 import { checkAndInitializeLiberationEligibility, getCompanionCP, getCompanionPureCP } from '../services/companionGrowthService';
 import { advanceGameTime, getTimeOfDay } from '../services/gameTimeService';
 import { getCompanionRoutine } from '../services/npcRoutineService';
+import { buildCookingScene } from '../services/baseLifeStageScenes';
 import { DailyFacilityHomework } from './base/DailyFacilityHomework';
 import { ResidentFacilityModal, getResidentDutySummary } from './base/ResidentFacilityModal';
 import { BaseExteriorRemodelPanel } from './base/BaseExteriorRemodelPanel';
@@ -2934,9 +2935,14 @@ const BaseModal: React.FC<Props> = ({
                                             ...res.levelUps.map(lu => ({ 
                                                 label: `${lu.name} 요리 숙련도 상승!`, 
                                                 after: `Lv.${lu.oldLevel} -> Lv.${lu.newLevel}`, 
-                                                color: 'text-yellow-400' 
+                                                color: 'text-yellow-400'
                                             }))
-                                        ]
+                                        ],
+                                        stage: buildCookingScene(
+                                            character,
+                                            [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.name === res.levelUps[0]?.name) || null,
+                                            res.item.name
+                                        )
                                     }
                                 });
                             }

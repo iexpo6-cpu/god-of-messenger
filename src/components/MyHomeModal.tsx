@@ -4,6 +4,7 @@ import { Character, Companion, ClassTier, PregnancyData, RelationType, HouseType
 import { X, Heart, MessageCircle, Moon, Coffee, Home, Sparkles, LogOut, Baby, Shield, Smile, GitBranch, UserPlus, Zap, ArrowUpCircle } from 'lucide-react';
 import { addDays, generateName, extractSurname, generateNameWithSurname, getYear, calculateFinalStats } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildHomeExpandScene } from '../services/baseLifeStageScenes';
 import ChildCareModal from './ChildCareModal';
 import FamilyTreeModal from './FamilyTreeModal';
 import { advanceGameTime, getTimeOfDay } from '../services/gameTimeService';
@@ -164,7 +165,8 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
             items: [
                 { label: '레벨', before: `Lv.${currentLevel}`, after: `Lv.${nextLevel}` },
                 { label: '수용 정원', before: `${myHomeData.capacity}명`, after: `${newCapacity}명` }
-            ]
+            ],
+            stage: buildHomeExpandScene(character, nextLevel, newCapacity, spouses[0] || otherResidents[0] || null)
         });
     };
 
