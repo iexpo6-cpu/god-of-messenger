@@ -4980,9 +4980,11 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
   {view === 'start' && (
       <StartScreen 
         onNewGame={handleNewGame} 
-        onContinue={() => { setSaveLoadMode('load'); setIsSaveLoadOpen(true); }} 
+        onContinue={() => { setSaveLoadMode('load'); setIsSaveLoadOpen(true); }}
+        onContinueSlot={(slotNum) => { setSaveLoadMode('load'); void handleSaveLoadSlotSelection(slotNum, 'load'); }}
         currentUser={currentUser}
-        onOpenAuth={(mode) => { 
+        keysDisabled={isSaveLoadOpen || isAuthModalOpen || !!resultModalData || isLoading}
+        onOpenAuth={(mode) => {
           setAuthModalMode(mode);
           setIsAuthModalOpen(true);
         }}

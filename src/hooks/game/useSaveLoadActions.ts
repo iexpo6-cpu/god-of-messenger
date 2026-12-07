@@ -41,7 +41,7 @@ interface SaveLoadParams {
 
 export const useSaveLoadActions = (params: SaveLoadParams) => {
   const {
-    character, messages, choices, sceneType, saveLoadMode, justLoadedRef,
+    character, messages, choices, sceneType, saveLoadMode: saveLoadModeState, justLoadedRef,
     setCharacter, setCharacterSafe, setMessages, setChoices, setView, setIsLoading, setSceneType,
     setResultModalData, setIsSaveLoadOpen, setIsSkillBookOpen, setIsDevModeOpen,
     setSelectedCompanionIndex, setPendingEvolutionTier, setIsBaseModalOpen,
@@ -121,7 +121,9 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
     setView('creation'); setCharacter(INITIAL_CHARACTER); setMessages([]); setChoices([]); 
   };
 
-  const handleSaveLoadSlotSelection = async (slotNum: number) => {
+  /** modeOverride: 시작 화면 '이어하기'처럼 저장/불러오기 창을 거치지 않고 바로 부를 때 */
+  const handleSaveLoadSlotSelection = async (slotNum: number, modeOverride?: 'save' | 'load') => {
+      const saveLoadMode = modeOverride ?? saveLoadModeState;
       if (slotNum === 0 && saveLoadMode === 'save') {
           setResultModalData({
               type: 'warning',
