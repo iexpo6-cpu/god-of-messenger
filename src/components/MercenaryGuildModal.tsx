@@ -22,6 +22,7 @@ import { getMessengerVisualUrl } from '../messengerofgodvisual';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { sanitizeYoungStudents, sanitizeYoungStudent } from '../services/studentMentoringService';
 import { buildPromotionScene } from '../services/companionStageScenes';
+import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props { 
@@ -775,7 +776,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         newChar.job = JobType.MERCENARY; 
         newChar.mercenaryData = { rank: MercenaryRank.F, registeredDate: character.currentDate || '2000-01-01', completedQuests: 0, reputation: 0, guildId: loc.city, isGroupLeader: false, activeQuests: [], availableQuests: [] };
         onUpdateCharacter(newChar, `[용병 길드] ${loc.city} 지부 용병 등록 완료 및 직업이 용병으로 변경되었습니다.`);
-        setResultData({ type: 'success', title: '용병 등록 완료', message: '이제 길드 게시판의 의뢰를 수주할 수 있습니다. 당신의 직업은 이제 [용병]입니다.', items: [ { label: '초기 등급', after: 'F급' }, { label: '변경된 직업', after: '용병' } ] });
+        setResultData({ type: 'success', title: '용병 등록 완료', message: '이제 길드 게시판의 의뢰를 수주할 수 있습니다. 당신의 직업은 이제 [용병]입니다.', items: [ { label: '초기 등급', after: 'F급' }, { label: '변경된 직업', after: '용병' } ], stage: buildCareerMilestoneScene(character, 'merc_register', { city: loc.city }) });
         setActiveTab('board');
     };
 

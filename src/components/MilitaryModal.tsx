@@ -20,6 +20,8 @@ import NationalDiplomacyModal from './NationalDiplomacyModal';
 import WarTacticsModal from './WarTacticsModal'; 
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility, getCompanionCP } from '../services/companionGrowthService';
 import { buildPromotionScene } from '../services/companionStageScenes';
+import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
+import { playGlobalStage } from '../services/globalStage';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props {
@@ -497,7 +499,11 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
             type: 'success', 
             title: '입대 완료', 
             message: `${targetName} 대원이 군인 신분으로 전환되었습니다.`, 
-            items: [{ label: '성함', after: targetName }, { label: '계급', after: '이등병' }] 
+            items: [{ label: '성함', after: targetName }, { label: '계급', after: '이등병' }],
+            stage: buildCareerMilestoneScene(character, 'enlist', {
+                entity: selectedEnlisteeId === 'player' ? null : [...newChar.companions, ...(newChar.inactiveCompanions || [])].find(c => c.id === selectedEnlisteeId) || null,
+                nation: loc.nation,
+            }),
         });
         setActiveTab('duty');
         setSelectedEnlisteeId(null);
@@ -549,6 +555,8 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
             newChar.companions = newChar.companions.map(processMember).filter(c => c !== null) as Companion[];
             if (newChar.inactiveCompanions) newChar.inactiveCompanions = newChar.inactiveCompanions.map(processMember).filter(c => c !== null) as Companion[];
             onUpdateCharacter(newChar, `[군대] 전역 처리가 완료되었습니다. (동료 설득 결과: ${stayCount}명 잔류, ${leaveCount}명 이탈 및 관계망 등록)`);
+            // 결과창 직후 창이 닫히므로 장면은 앱 전체 무대로 띄운다
+            playGlobalStage(buildCareerMilestoneScene(character, 'discharge', { stay: stayCount, leave: leaveCount }));
             setResultData({ type: 'success', title: '전역 완료 및 동료 설득', message: '군 복무를 마치고 사회로 돌아왔습니다. 일부 군인 동료들은 당신의 전역을 따르지 않고 군에 남거나 각자의 길을 떠났습니다. 이탈한 인원들은 과거 인연으로 기록됩니다.', items: [{ label: '잔류 동료', after: `${stayCount}명` }, { label: '이탈 동료', after: `${leaveCount}명` }, { label: '변경된 직업', after: JobType.UNEMPLOYED }] });
             onClose();
         });

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Character, MagyeRevolt, Enemy, JobType, Companion } from '../types';
 import { X, Skull, Flame, ShieldAlert, Sword, Users,Info, ShieldCheck, AlertTriangle, Loader2, Sparkles, Crown, Zap, ChevronRight, TrendingDown } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildWarOutcomeScene } from '../services/lifeMomentStageScenes';
 import { handleMagyeDemotion } from '../magyeInternalWarSystem';
 
 interface Props {
@@ -72,7 +73,12 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
                         { label: '승률', after: `${successRate}%` },
                         { label: '공포도 상승', after: '+200' },
                         { label: '타락도 상승', after: '+100' }
-                    ]
+                    ],
+                    stage: buildWarOutcomeScene(character, 'revolt', true, {
+                        place: revolt.city,
+                        enemy: revolt.rebelLeaderName,
+                        members: personnel ? [...personnel.executionerIds, ...personnel.overseerIds].map(id => allComps.find(c => c.id === id)) : [],
+                    }),
                 });
             } else {
                 // 패배 시 강등 처리
@@ -86,7 +92,8 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
                     message: `반란군이 성전을 점령했습니다. 당신은 비참하게 쫓겨나 서열에서 밀려났습니다.`,
                     items: [
                         { label: '변경된 직업', before: character.job, after: newChar.job }
-                    ]
+                    ],
+                    stage: buildWarOutcomeScene(character, 'revolt', false, { place: revolt.city, enemy: revolt.rebelLeaderName }),
                 });
             }
             setIsSimulating(false);

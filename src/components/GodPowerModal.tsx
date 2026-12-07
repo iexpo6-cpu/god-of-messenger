@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { Character, Companion, Item, Stats, JobType, SkillType, Skill } from '../types';
 import { X, Sparkles, Star, Zap, Sword, Shield, Heart,ArrowRight, Activity, Brain, Users, Lock, User, CheckCircle, Coins, Package, Target, Loader2, Info, AlertTriangle, Crown, Flame, ShieldCheck, HeartPulse, Infinity, ChevronRight, Calculator } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineGrantScene } from '../services/lifeMomentStageScenes';
 import { IMMUNE_JOBS } from '../services/deathTimeEngine';
 import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 
@@ -111,6 +112,10 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
 
     const apotheosisCost = getApotheosisCost();
 
+    // 장면용: 선택 대상이 본인이면 null, 동료면 그 동료
+    const findStageTarget = () =>
+        selectedTargetId === 'player' ? null : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === selectedTargetId) || null;
+
     const handleGrantPower = () => {
         if (!selectedTarget || selectedTarget.forbidden || primordialCount < 1) return;
 
@@ -171,7 +176,8 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     { label: '대상', after: finalName },
                     { label: '전 능력치', after: `+${statBoost}` },
                     { label: '생명/마력', after: `+${resourceBoost}` }
-                ]
+                ],
+                stage: buildDivineGrantScene(character, 'light', findStageTarget(), { statBoost }),
             });
             setIsProcessing(false);
         }, 1500);
@@ -227,7 +233,8 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     { label: '대상', after: finalName },
                     { label: '부여 권능', after: '영생' },
                     { label: '소모 제물', after: '태초의 빛 1개' }
-                ]
+                ],
+                stage: buildDivineGrantScene(character, 'immortal', findStageTarget()),
             });
             setIsProcessing(false);
         }, 1500);
@@ -313,7 +320,8 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     items: [
                         { label: '기술명', after: `[신] ${targetSkill.name}` },
                         { label: '위력', before: `${targetSkill.powerRatio}%`, after: `${targetSkill.powerRatio * 2}%` }
-                    ]
+                    ],
+                    stage: buildDivineGrantScene(character, 'apotheosis', findStageTarget(), { skillName: targetSkill.name }),
                 });
             } else {
                 onUpdateCharacter(newChar, `[신격화 실패] ${selectedTarget.name}의 기술 신격화 도중 기운이 흩어졌습니다. (재료 소실)`);
@@ -321,7 +329,8 @@ const GodPowerModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter 
                     type: 'failure',
                     title: '신격화 실패',
                     message: '신성한 기운을 다스리는 데 실패했습니다. 막대한 제물이 허공으로 흩어졌습니다.',
-                    items: [{ label: '결과', after: '제물 소실' }]
+                    items: [{ label: '결과', after: '제물 소실' }],
+                    stage: buildDivineGrantScene(character, 'apotheosis_fail', findStageTarget(), { skillName: targetSkill.name }),
                 });
             }
             

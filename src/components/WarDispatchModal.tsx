@@ -5,6 +5,7 @@ import { X, Send, Users, CheckCircle, Target, Loader2, Info, Sword, Shield, Tren
 import { WORLD_GEOGRAPHY, MILITARY_RANK_ORDER, QUEST_DANGER_INDEX } from '../constants';
 import { addDays } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildWarOutcomeScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -210,7 +211,11 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                     items: [
                         { label: '전선 점유율', after: '+5% (상승)' },
                         { label: '단원 획득 경험치', after: `+${expGain.toLocaleString()} EXP` }
-                    ]
+                    ],
+                    stage: buildWarOutcomeScene(character, 'invasion', true, {
+                        place: targetCity,
+                        members: participants.map((id: string) => allComps.find(c => c.id === id)),
+                    }),
                 });
             } else {
                 // [NEW] 실패 시 모든 참가자에 대해 개별 사망 확률 계산: 10% + (100 - 능력치합*0.01)%
@@ -250,7 +255,8 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
                     items: [
                         { label: '결과', after: '패배' },
                         ...(casualties.length > 0 ? [{ label: '전사자', after: `${casualties.length}명` }] : [])
-                    ]
+                    ],
+                    stage: buildWarOutcomeScene(character, 'invasion', false, { place: targetCity, casualties }),
                 });
             }
             setIsProcessing(false);

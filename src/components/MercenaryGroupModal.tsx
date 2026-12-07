@@ -6,6 +6,7 @@ import { addDays, generateName, generateCompanionStats, generateLevelByRank, get
 import { NATION_THEMES, HUNT_LEVEL_BANDS } from '../monsterfield';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
 import MercenaryTrainingModal from './MercenaryTrainingModal'; // [ADDED]
 import { QUEST_RANK_INDEX, QUEST_DANGER_INDEX, SHINRYOKU_TYPES_LIST, MERCENARY_RANK_SCORE, COMBAT_STYLE_CONFIG } from '../constants';
 
@@ -203,7 +204,11 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             items: [
                 { label: '용병단 이름', after: groupNameInput },
                 { label: '초기 단원', after: `${selectedMemberIds.length}명` }
-            ]
+            ],
+            stage: buildCareerMilestoneScene(character, 'merc_group', {
+                groupName: groupNameInput.trim(),
+                members: [...character.companions, ...(character.inactiveCompanions || [])].filter(c => selectedMemberIds.includes(c.id)),
+            }),
         });
     };
 

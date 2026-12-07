@@ -8,6 +8,8 @@ import { chatWithStudent } from '../services/geminiService';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { buildGiftScene } from '../services/companionStageScenes';
+import { buildSchoolLifeScene } from '../services/lifeMomentStageScenes';
+import { playGlobalStage } from '../services/globalStage';
 import TournamentModal from './TournamentModal';
 import ClubModal from './ClubModal';
 import LectureModal from './LectureModal';
@@ -225,9 +227,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 type: 'levelup', 
                 title: '진급 축하!', 
                 message: `${school.grade + 1}학년으로 진급했습니다!`, 
-                items: [{ label: '학년', before: `${school.grade}학년`, after: `${school.grade + 1}학년` }] 
+                items: [{ label: '학년', before: `${school.grade}학년`, after: `${school.grade + 1}학년` }]
             });
-            onClose(); 
+            // 창이 바로 닫히므로 진급식 장면은 앱 전체 무대로 띄운다
+            playGlobalStage(buildSchoolLifeScene(character, 'advance', { grade: school.grade + 1, classmates: school.classmates }));
+            onClose();
         } else {
             setShowGraduationOptions(true);
         }
@@ -703,7 +707,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     { label: '전체 호감도', after: `반 급우 전원 +${affGain} ♥` },
                     { label: '컨디션', after: 'HP / MP 완전 회복' },
                     { label: '소요 시간', after: '1일 경과' }
-                ]
+                ],
+                stage: buildSchoolLifeScene(character, 'party', { classmates: [...school.classmates].sort(() => Math.random() - 0.5) }),
             });
             setShowSocialModal(false);
             return;
@@ -761,7 +766,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     ] : []),
                     { label: '비용', after: `-${cost} Gold` },
                     { label: '소요 시간', after: '1일 경과' }
-                ]
+                ],
+                stage: buildSchoolLifeScene(character, 'tea', { target }),
             });
             setShowSocialModal(false);
             if (viewingStudent?.id === target.id) {
@@ -796,7 +802,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     { label: '대전 상대', after: targetStudent ? targetStudent.name : '학급 친구들' },
                     { label: '호감도 상승', after: `+${affGain} ♥` },
                     { label: '소요 시간', after: '1일 경과' }
-                ]
+                ],
+                stage: buildSchoolLifeScene(character, 'boardgame', { target: targetStudent }),
             });
             setShowSocialModal(false);
             return;
@@ -823,7 +830,8 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 items: [
                     { label: '학급 전원 호감도', after: `+${affGain} ♥` },
                     { label: '소요 시간', after: '1일 경과' }
-                ]
+                ],
+                stage: buildSchoolLifeScene(character, 'cleaning', { classmates: [...school.classmates].sort(() => Math.random() - 0.5) }),
             });
             setShowSocialModal(false);
             return;

@@ -6,6 +6,7 @@ import { generateName, generateCompanionStats, getTierByLevel, assignRandomComba
 import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE, NATION_DATA, COMBAT_STYLE_CONFIG, QUEST_RANK_INDEX, QUEST_DANGER_INDEX, HUMANOID_CLASSES, getHumanoidClassByTier } from '../constants';
 import { NATION_THEMES } from '../monsterfield';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
@@ -396,7 +397,8 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                 { label: '30일 총 공급량', after: `총 ${totalYield.toLocaleString()}개` },
                 { label: '소모 평판', after: `-${totalCostRep}점` },
                 { label: '계약 만료일', after: newChar.elfWoodContractEndDate }
-            ]
+            ],
+            stage: buildRaceContractScene(character, 'elf', 'supply', { resource: '목재', daily: dailyYield }),
         });
     };
 
@@ -583,12 +585,13 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
         setResultData({ 
             type: 'success', 
             title: '기술 전수 성공', 
-            message: `${targetName}이(가) 엘프의 고대 기술을 익혔습니다.`, 
+            message: `${targetName}이(가) 엘프의 고대 기술을 익혔습니다.`,
             items: [
                 { label: '대상', after: targetName },
                 { label: '기술명', after: skillName },
                 { label: '소모 마정석', after: costMana }
-            ] 
+            ],
+            stage: buildRaceContractScene(character, 'elf', 'skill', { target: targetId === 'player' ? null : targetEntity, skillName }),
         });
         setSkillTargetPicker(null);
     };

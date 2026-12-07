@@ -6,6 +6,7 @@ import { SHINRYOKU_UI_CONFIG, ENHANCEMENT_CAPS, ENHANCEMENT_CONFIG, SHINRYOKU_TY
 import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 import { getEnhancedStatValue, getMythicOptionDescription } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildHighEnhanceScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -158,7 +159,8 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                         items: [
                             { label: '강화 수치', before: `+${prev}`, after: `+${updatedItem.enhancement}` },
                             { label: '성공 확률', after: `${rate.toFixed(1)}%` }
-                        ]
+                        ],
+                        stage: updatedItem.enhancement >= 10 ? buildHighEnhanceScene(character, 'temple', 'enhance', updatedItem.name, `+${prev} → +${updatedItem.enhancement} 강화 대성공`) : undefined,
                     });
                 } else if (type === 'transcend') {
                     const prevMax = updatedItem.maxEnhancement || ENHANCEMENT_CAPS[ItemRarity.MYTHTIC];
@@ -167,7 +169,8 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                         type: 'levelup',
                         title: '장비 초월 성공',
                         message: `${updatedItem.name}의 한계치가 확장되었습니다.`,
-                        items: [{ label: '최대 강화도', before: `+${prevMax}`, after: `+${updatedItem.maxEnhancement}` }]
+                        items: [{ label: '최대 강화도', before: `+${prevMax}`, after: `+${updatedItem.maxEnhancement}` }],
+                        stage: buildHighEnhanceScene(character, 'temple', 'transcend', updatedItem.name, `최대 강화도 +${prevMax} → +${updatedItem.maxEnhancement}`),
                     });
                 } else if (type === 'special' && selectedOption) {
                     const prevOption = updatedItem.mythicOption;
@@ -176,7 +179,8 @@ const TempleEquipmentModal: React.FC<Props> = ({ character, templeElement, onClo
                         type: 'success',
                         title: '특별 옵션 부여 완료',
                         message: `${updatedItem.name}에 신화 특별 옵션이 깃들었습니다.`,
-                        items: [{ label: '특별 옵션', before: prevOption || '없음', after: selectedOption }]
+                        items: [{ label: '특별 옵션', before: prevOption || '없음', after: selectedOption }],
+                        stage: buildHighEnhanceScene(character, 'temple', 'option', updatedItem.name, selectedOption),
                     });
                 }
                 nextInventory[newIdx] = updatedItem; // 새 배열의 정확한 위치에 업데이트된 아이템 삽입

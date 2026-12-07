@@ -4,6 +4,7 @@ import { Character, JobType, Companion } from '../types';
 import { X, Skull, Flame, ShieldAlert, CheckCircle, Lock, Loader2, Sparkles, Crown, Zap, Sword, AlertTriangle, Users, ChevronRight } from 'lucide-react';
 import { checkMagyeAwakeningEligibility, performMagyeAwakening, MAGYE_AWAKENING_CONFIG, checkAnyGeneral11Exists } from '../magyeawakening';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineGrantScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -41,7 +42,8 @@ const MagyeAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     items: [
                         { label: '변경된 직업', after: MAGYE_AWAKENING_CONFIG.TARGET_JOB },
                         { label: '능력치 대폭 상승', after: `All Stats +${MAGYE_AWAKENING_CONFIG.SUCCESS_STAT_BOOST}` }
-                    ]
+                    ],
+                    stage: buildDivineGrantScene(character, 'general', selectedTargetId === 'player' ? null : selectedTarget.entity),
                 });
             } else {
                 alert(result.message);

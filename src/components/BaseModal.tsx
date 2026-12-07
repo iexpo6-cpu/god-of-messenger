@@ -6,6 +6,7 @@ import { checkAndInitializeLiberationEligibility, getCompanionCP, getCompanionPu
 import { advanceGameTime, getTimeOfDay } from '../services/gameTimeService';
 import { getCompanionRoutine } from '../services/npcRoutineService';
 import { buildCookingScene } from '../services/baseLifeStageScenes';
+import { buildBaseGatheringScene } from '../services/lifeMomentStageScenes';
 import { DailyFacilityHomework } from './base/DailyFacilityHomework';
 import { ResidentFacilityModal, getResidentDutySummary } from './base/ResidentFacilityModal';
 import { BaseExteriorRemodelPanel } from './base/BaseExteriorRemodelPanel';
@@ -1735,7 +1736,8 @@ const BaseModal: React.FC<Props> = ({
                     { label: '호감도', after: '+2 (참여자)' },
                     { label: 'HP/MP', after: '전원 회복' },
                     { label: '날짜', after: '1일 경과' }
-                ]
+                ],
+                stage: buildBaseGatheringScene(character, 'party', selectedIndices.map(idx => character.inactiveCompanions?.[idx]).filter(Boolean)),
             }
         });
         setIsPartyModalOpen(false);
@@ -1784,7 +1786,8 @@ const BaseModal: React.FC<Props> = ({
                 items: [
                     { label: '호감도', after: `+${affectChange}` },
                     { label: '날짜', after: '1일 경과' }
-                ]
+                ],
+                stage: buildBaseGatheringScene(character, 'interaction', [targetComp], choice),
             }
         });
         setInteractionTarget(null);

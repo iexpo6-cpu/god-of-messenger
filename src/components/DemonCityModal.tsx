@@ -6,6 +6,7 @@ import { generateName, generateCompanionStats, getTierByLevel, addDays, assignRa
 import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE, NATION_DATA, NATION_NAMES, COMBAT_STYLE_CONFIG, QUEST_RANK_INDEX, QUEST_DANGER_INDEX, HUMANOID_CLASSES, getHumanoidClassByTier } from '../constants';
 import { NATION_THEMES } from '../monsterfield';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
@@ -585,7 +586,8 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                 { label: '30일 총 공급량', after: `총 ${totalYield.toLocaleString()}개` },
                 { label: '소모 신용도', after: `-${totalCostRep}점` },
                 { label: '계약 만료일', after: newChar.demonMiningContractEndDate }
-            ]
+            ],
+            stage: buildRaceContractScene(character, 'demon', 'supply', { resource: '마정석', daily: dailyYield }),
         });
     };
 

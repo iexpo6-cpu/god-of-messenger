@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Character, Enemy, TemplePersonnel, Companion, JobType } from '../types';
 import { X, ShieldAlert, Sword, Users, ShieldCheck, AlertTriangle, Loader2, Flame, Skull, Target, Info, Crown, Sparkles } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildWarOutcomeScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -46,6 +47,11 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
         personnel.maidIds.forEach(id => defenseScore += getStatsSum(id) * 1.0);
     }
 
+    // 장면에 등장할 방어 대원 (수호기사 우선)
+    const defenders = personnel
+        ? [...personnel.knightIds, ...personnel.butlerIds, ...personnel.maidIds].map(id => allComps.find(c => c.id === id)).filter(Boolean)
+        : [];
+
     const boss = event.enemies[0];
     const bossLevel = boss?.level || 100;
     
@@ -78,7 +84,8 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
                     items: [
                         { label: '승률', after: `${successRate}%` },
                         { label: '위엄도 상승', after: `+${majestyGain}` }
-                    ]
+                    ],
+                    stage: buildWarOutcomeScene(character, 'temple', true, { enemy: event.source, members: defenders }),
                 });
             } else {
                 setIsFailed(true);
@@ -86,7 +93,8 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
                     type: 'failure',
                     title: '방어선 붕괴',
                     message: '대원들이 침공을 막아내지 못하고 후퇴했습니다!\n적군이 성전 내부로 진입하고 있습니다. 사자가 직접 나서야 합니다!',
-                    items: [{ label: '승률', after: `${successRate}%` }, { label: '결과', after: '방어 실패' }]
+                    items: [{ label: '승률', after: `${successRate}%` }, { label: '결과', after: '방어 실패' }],
+                    stage: buildWarOutcomeScene(character, 'temple', false, { enemy: event.source, members: defenders }),
                 });
             }
             setIsSimulating(false);

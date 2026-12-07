@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Character, Companion, JobType, ActiveStatus } from '../types';
 import { processInnRest } from '../services/timeEngine';
+import { buildInnScene } from '../services/lifeMomentStageScenes';
+import { playGlobalStage } from '../services/globalStage';
 import { 
   DETAILED_BOSSES, 
   EUROPE_BOSSES, 
@@ -293,6 +295,7 @@ export const InnModal: React.FC<InnModalProps> = ({
 
     setUnlockedRumors(prev => ({ ...prev, [rumorKey]: true }));
     onUpdateCharacter(newChar, `[여관 소문] 정보상에게 ${selectedNation} ${selectedCity} 지역 보스 소문을 청취했습니다.`);
+    playGlobalStage(buildInnScene(character, 'rumor', null, { place: `${selectedNation} ${selectedCity}` }));
     setModalResult({
       title: '소문 획득',
       message: `정보상에게 ${selectedNation} ${selectedCity} 지역 보스의 신력 계통, 권장 레벨, 희귀 전리품 정보를 구했습니다.`,
@@ -322,6 +325,7 @@ export const InnModal: React.FC<InnModalProps> = ({
     setHasBoughtDrinkForWanderer(true);
 
     onUpdateCharacter(newChar, `[여관 술집] 방랑 인물 ${wanderingNpc.name}에게 술 한잔을 대접하여 호감도가 +${boostAmount} 상승했습니다.`);
+    playGlobalStage(buildInnScene(character, 'wanderer', wanderingNpc));
     setTavernMessage(`'${wanderingNpc.name}'에게 고급 술 한 잔을 건넸습니다. 상대방이 기분 좋게 웃으며 마음을 열었습니다. (호감도 +${boostAmount} 상승)`);
   };
 
@@ -398,6 +402,7 @@ export const InnModal: React.FC<InnModalProps> = ({
       ...(systemLogs || [])
     ];
     onUpdateCharacter(updatedCharacter, drinkLogs, dailyReport);
+    playGlobalStage(buildInnScene(character, 'drink', target));
     setModalResult({
       title: '술자리 성공',
       message: `'${target.name}'와(과) 여관 술집에서 즐거운 시간을 나누며 하룻밤을 보냈습니다. (호감도 +${boostAmount} 상승, [사기 충천] 효과 발동, 1일 경과)`,

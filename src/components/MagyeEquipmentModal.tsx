@@ -4,6 +4,7 @@ import { X, Sparkles, Sword, Zap, Shield, Crown, Target, AlertTriangle, ArrowUp,
 import { ENHANCEMENT_CAPS, ENHANCEMENT_CONFIG } from '../constants';
 import { getMagyeOptionDescription } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildHighEnhanceScene } from '../services/lifeMomentStageScenes';
 
 interface Props {
     character: Character;
@@ -97,13 +98,13 @@ const MagyeEquipmentModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                         const key = k as keyof Stats;
                         if (typeof updatedItem.stats![key] === 'number') updatedItem.stats![key]! += 50;
                     });
-                    setResultData({ type: 'success', title: '마계 강화 성공!', message: `${updatedItem.name}이(가) 마계의 힘으로 강화되었습니다.`, items: [{ label: '강화 수치', after: `+${updatedItem.enhancement}` }] });
+                    setResultData({ type: 'success', title: '마계 강화 성공!', message: `${updatedItem.name}이(가) 마계의 힘으로 강화되었습니다.`, items: [{ label: '강화 수치', after: `+${updatedItem.enhancement}` }], stage: updatedItem.enhancement >= 10 ? buildHighEnhanceScene(character, 'magye', 'enhance', updatedItem.name, `+${updatedItem.enhancement} 강화 성공`) : undefined });
                 } else if (type === 'transcend') {
                     updatedItem.maxEnhancement = (updatedItem.maxEnhancement || ENHANCEMENT_CAPS[ItemRarity.MYTHTIC]) + 1;
-                    setResultData({ type: 'levelup', title: '마계 초월 성공', message: `${updatedItem.name}의 한계치가 확장되었습니다.`, items: [{ label: '최대 강화도', after: `+${updatedItem.maxEnhancement}` }] });
+                    setResultData({ type: 'levelup', title: '마계 초월 성공', message: `${updatedItem.name}의 한계치가 확장되었습니다.`, items: [{ label: '최대 강화도', after: `+${updatedItem.maxEnhancement}` }], stage: buildHighEnhanceScene(character, 'magye', 'transcend', updatedItem.name, `최대 강화도 +${updatedItem.maxEnhancement}`) });
                 } else if (type === 'special' && selectedOption) {
                     updatedItem.mythicOption = selectedOption;
-                    setResultData({ type: 'success', title: '특별 옵션 부여 완료', message: `${updatedItem.name}에 마계의 저주가 깃들었습니다.`, items: [{ label: '특별 옵션', after: selectedOption }] });
+                    setResultData({ type: 'success', title: '특별 옵션 부여 완료', message: `${updatedItem.name}에 마계의 저주가 깃들었습니다.`, items: [{ label: '특별 옵션', after: selectedOption }], stage: buildHighEnhanceScene(character, 'magye', 'option', updatedItem.name, selectedOption) });
                 }
                 newChar.inventory[newChar.inventory.findIndex(i => i === targetItemObj)] = updatedItem;
                 onUpdateCharacter(newChar, `[마계 장비 관리] ${selectedEntry.name} ${type} 성공!`);

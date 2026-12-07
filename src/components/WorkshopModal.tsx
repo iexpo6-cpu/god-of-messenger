@@ -65,6 +65,7 @@ export const getCrystalKey = (rarity: ItemRarity): keyof BaseResources => {
 };
 
 import { buildCraftScene } from '../services/companionStageScenes';
+import { buildHighEnhanceScene } from '../services/lifeMomentStageScenes';
 import { getItemImage as getRpgItemImage } from '../services/rpgIconService';
 
 export const getItemImage = (item: Item) => getRpgItemImage(item);
@@ -975,7 +976,9 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                       items: [
                           ...resultItems,
                           ...(expResult.leveledUp ? [{ label: '숙련도 상승!', after: `Lv.${expResult.oldLevel} -> Lv.${expResult.newLevel}`, color: 'text-yellow-400' }] : [])
-                      ]
+                      ],
+                      // +10 이상 고강화만 장면 (자주 하는 저강화는 결과창만)
+                      stage: nextLevel >= 10 ? buildHighEnhanceScene(character, 'workshop', 'enhance', item.name, `+${currentEnh} → +${nextLevel} 강화 성공`, assignee || null) : undefined,
                   }
               });
           } else {
@@ -1144,7 +1147,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                       type: 'success',
                       title: '★ 연속 강화 성공! ★',
                       message: `${item.name}이(가) ${result.attempts}회 시도 만에 +${result.finalEnhancement} 강화에 성공했습니다!`,
-                      items
+                      items,
+                      stage: result.finalEnhancement >= 10 ? buildHighEnhanceScene(character, 'workshop', 'enhance', item.name, `${result.attempts}회 만에 +${result.finalEnhancement} 강화 성공`, assignee || null) : undefined,
                   }
               });
           } else {
@@ -1315,7 +1319,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                           { label: '최대 레벨', before: `Lv.${currentMaxLevel}`, after: `Lv.${nextMaxLevel}` },
                           { label: '소모 철광석', after: `${ironCost.toLocaleString()}개` },
                           { label: '소모 마정석', after: `${manaCost.toLocaleString()}개` }
-                      ]
+                      ],
+                      stage: buildHighEnhanceScene(character, 'workshop', 'unlock', item.name, `${optName} 최대 레벨 Lv.${currentMaxLevel} → Lv.${nextMaxLevel} 개방`, assignee || null),
                   }
               });
               onUpdateCharacter(newChar, `[시스템] ${optName} 옵션 최대 레벨 Lv.${nextMaxLevel} 개방 성공!`);
