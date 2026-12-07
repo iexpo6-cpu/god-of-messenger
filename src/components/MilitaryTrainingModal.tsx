@@ -4,6 +4,7 @@ import { Character, Companion, Stats, JobType, MilitaryRank } from '../types';
 import { X, Dumbbell, Shield, Sword, Activity, Brain, Target, Zap, Loader2, Sparkles, Users, CheckCircle, Smile, Flame } from 'lucide-react';
 import { generateDefaultVisualUrl } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildTroopTrainingScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
     character: Character;
@@ -141,7 +142,8 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     { label: '훈련 항목', after: statName },
                     { label: '보정 성공률', after: `${finalSuccessRate}% (보너스 +${commanderStatBonus}%)` },
                     { label: '소모 예산', after: `-${totalCost.toLocaleString()} 골드` }
-                ]
+                ],
+                stage: buildTroopTrainingScene(character, effectiveCommander.name, config.label, successNames),
             });
             setIsProcessing(false);
         }, 1200);

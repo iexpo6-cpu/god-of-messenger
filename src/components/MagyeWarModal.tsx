@@ -4,6 +4,8 @@ import { Character, DiplomaticStatus, NationRelation, MilitaryRank, Companion, J
 import { X, Globe, ShieldAlert, Gavel, ShieldCheck, AlertTriangle, Flame, Target, TrendingUp, TrendingDown, Info, Medal, TowerControl, ChevronRight, Activity, Coins, Package, Zap, Gift, Sword, Crown, Skull, UserCheck, MessageSquare, Loader2, Lock, Clock, Trees, PawPrint, Ghost, RefreshCw, CloudSun, Sparkles, CheckCircle } from 'lucide-react';
 import { attemptDeescalation, DIPLOMACY_GIFT_COST } from '../services/diplomacyService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { playGlobalStage } from '../services/globalStage';
+import { buildDiplomacyScene } from '../services/worldAffairsStageScenes';
 import FrontlineModal from './FrontlineModal';
 import VassalManagementModal from './VassalManagementModal';
 import { MILITARY_RANK_ORDER, MAGYE_LEADERS, NATION_INFO, TEMPLE_MESSENGER_MAP, WORLD_GEOGRAPHY } from '../constants';
@@ -118,7 +120,8 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                 type: 'success',
                 title: '회유 성공',
                 message: `${target}의 지도층이 제국의 막대한 자금력 앞에 흔들리고 있습니다.`,
-                items: [{ label: '긴장도 하락', after: `-${reduction}%` }]
+                items: [{ label: '긴장도 하락', after: `-${reduction}%` }],
+                stage: buildDiplomacyScene(character, 'magye_lure', target),
             });
         } else {
             setResultData({
@@ -145,6 +148,8 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
             rel.occupation = 0;
             newChar.militaryData!.diplomacy![target] = rel;
             onUpdateCharacter(newChar, `[마계 침공] ${target}에 대한 대규모 침공 명령을 하달했습니다!`);
+            // 확인 직후 결과창이 바로 닫히므로 장면은 전역 무대로 띄운다
+            playGlobalStage(buildDiplomacyScene(character, 'magye_war', target));
             setResultData({
                 type: 'destroy',
                 title: '전쟁 개시',

@@ -4,6 +4,7 @@ import { Character, DiplomaticStatus, NationRelation, MilitaryRank, Companion, J
 import { X, Globe, ShieldAlert, ShieldCheck, AlertTriangle, Flame, TrendingUp, TrendingDown, Info, Medal, TowerControl, ChevronRight, Activity, Coins, Package, Zap, Gift, Sword, Crown, Skull, UserCheck, MessageSquare, Loader2, Lock, Clock } from 'lucide-react';
 import { attemptDeescalation, DIPLOMACY_GIFT_COST } from '../services/diplomacyService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDiplomacyScene } from '../services/worldAffairsStageScenes';
 import FrontlineModal from './FrontlineModal';
 import VassalManagementModal from './VassalManagementModal';
 import { MILITARY_RANK_ORDER, MAGYE_LEADERS } from '../constants';
@@ -85,7 +86,8 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                 items: [
                     { label: '긴장도 하락', after: `-${reduction}%` },
                     { label: '소모 골드', after: `-${DIPLOMACY_GIFT_COST.gold.toLocaleString()}G` }
-                ]
+                ],
+                stage: buildDiplomacyScene(character, 'gift', target),
             });
         } else {
             const newChar = { ...character };
@@ -154,7 +156,8 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     { label: '대상 국가', after: target },
                     { label: '외교 상태', before: '적대', after: '전쟁 (WAR)' },
                     { label: '국가 긴장도', after: '100% (최대)' }
-                ]
+                ],
+                stage: buildDiplomacyScene(character, 'war', target),
             });
         }, 100);
     };
@@ -207,7 +210,8 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                         { label: '협상 사절', after: envoy.name },
                         { label: '외교 상태', after: '중립 (Neutral)' },
                         { label: '성공 확률', after: `${chance}%` }
-                    ]
+                    ],
+                    stage: buildDiplomacyScene(character, 'truce', selectedNation, { envoy }),
                 });
             } else {
                 const rel = { ...newChar.militaryData!.diplomacy![selectedNation] };
@@ -224,7 +228,8 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     type: 'failure',
                     title: '협상 결렬',
                     message: `사절 ${envoy.name}이(가) 빈손으로 복귀했습니다. 적의 의지는 아직 꺾이지 않았습니다.`,
-                    items: [{ label: '성공 확률', after: `${chance}%` }]
+                    items: [{ label: '성공 확률', after: `${chance}%` }],
+                    stage: buildDiplomacyScene(character, 'truce_fail', selectedNation, { envoy }),
                 });
             }
             

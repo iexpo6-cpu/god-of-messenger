@@ -4,6 +4,7 @@ import { Character, Enemy, CombatState } from '../types';
 import { X, Flame, Skull, Sparkles, Sword, Coins, ShieldAlert, Crown, AlertTriangle, Loader2, Gift, Gem } from 'lucide-react';
 import { DIVINE_WAR_CONSTANTS, generateDivineWarEnemies } from '../divineWarSystem';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDivineGiftScene } from '../services/worldAffairsStageScenes';
 import { TEMPLE_MESSENGER_MAP, WORLD_GEOGRAPHY } from '../constants';
 import StrategicMapCanvas, { getTempleStrategicPos, StrategicArrow, StrategicNode } from './map/StrategicMapCanvas';
 import { getSuccessionTrialStatus, generateSuccessionTrialEnemies, SUCCESSION_TRIAL_TYPE } from '../services/guideEndingService';
@@ -62,7 +63,8 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
                     { label: '친밀도', before: relation.affection, after: relation.affection + boost },
                     { label: '소모 골드', after: `-${(GIFT_COST_GOLD / 10000).toLocaleString()}만 G` },
                     { label: '소모 마정석', after: `-${GIFT_COST_CRYSTAL.toLocaleString()}개` }
-                ]
+                ],
+                stage: buildDivineGiftScene(character, targetName, isGod),
             });
             setIsProcessing(false);
         }, 800);

@@ -5,6 +5,7 @@ import { X, ShieldAlert, Target, Users, CheckCircle, ShieldCheck, Flame, Skull, 
 import { QUEST_DANGER_INDEX } from '../constants';
 import { addDays } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildDispatchReturnScene } from '../services/milestoneStageScenes';
 
 interface Props {
     character: Character;
@@ -183,7 +184,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
         }
 
         onUpdateCharacter(newChar, logMsg);
-        setResultData(result);
+        setResultData({ ...result, stage: buildDispatchReturnScene(character, comp, result, '작전') });
     };
 
     const activeSpecialDispatches = character.base?.dispatched?.filter(d => d.id.startsWith('spec_disp_')) || [];

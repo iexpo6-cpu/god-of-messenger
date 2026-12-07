@@ -5,6 +5,7 @@ import { X, Shield, Sword, Crown, MapPin, Users, Send, Target, Medal, AlertTrian
 import { WORLD_GEOGRAPHY, MILITARY_RANK_ORDER, SHINRYOKU_TYPES_LIST, MILITARY_RANK_THRESHOLD } from '../constants';
 import { generateName, generateCompanionStats, getTierByLevel, generateMilitaryLevelByRank, addDays, getYear, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildAppointmentScene } from '../services/worldAffairsStageScenes';
 import MilitaryDispatchModal from './MilitaryDispatchModal';
 import MilitarySpecialDispatchModal from './MilitarySpecialDispatchModal';
 
@@ -329,7 +330,8 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 type: 'success',
                 title: '보직 임명 완료',
                 message: `${targetOfficer.name} 대원을 ${selectedCity}의 ${jobTitle}(으)로 임명했습니다.`,
-                items: [{ label: '대상', after: targetOfficer.name }, { label: '부임지', after: selectedCity }, { label: '보직', after: jobTitle }]
+                items: [{ label: '대상', after: targetOfficer.name }, { label: '부임지', after: selectedCity }, { label: '보직', after: jobTitle }],
+                stage: buildAppointmentScene(character, 'military', targetOfficer, jobTitle, selectedCity || undefined),
             });
             setIsProcessing(false);
         }, 1000);

@@ -7,6 +7,7 @@ import { SHINRYOKU_TYPES_LIST, HUMANOID_CLASSES, NATION_DATA, TEMPLE_MESSENGER_M
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { useResultStage } from './EventSceneStage';
 import { buildTempleVisitorsScene } from '../services/milestoneStageScenes';
+import { buildTempleAudienceScene } from '../services/worldAffairsStageScenes';
 import { convertVisitorToEnemy } from '../templevisitors';
 import { CHARACTER_PRESETS } from '../appearance';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
@@ -392,7 +393,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                 { label: '신앙심 상승', after: '+80' },
                 { label: '성전 위엄도', after: '+30' },
                 { label: '관계망 등록', after: '과거 인연으로 영구 등록' }
-            ]
+            ],
+            stage: buildTempleAudienceScene(character, 'subjugate', activeVisitor),
         });
 
         onUpdateCharacter(newChar, `[성전 탄원] ${activeVisitor.name}의 마수 토벌 탄원을 해결하여 과거 인연으로 등록되었습니다.`);
@@ -449,7 +451,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                 { label: '신앙심 대폭 상승', after: '+150' },
                 { label: '성전 위엄도', after: '+50' },
                 { label: '관계망 등록', after: '과거 인연으로 영구 등록' }
-            ]
+            ],
+            stage: buildTempleAudienceScene(character, 'relief', activeVisitor),
         });
 
         onUpdateCharacter(newChar, `[성전 구호] ${activeVisitor.name}에게 구호 자원을 지원하여 과거 인연으로 등록되었습니다.`);
@@ -473,7 +476,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             items: [
                 { label: '신앙심 상승', after: '+30' },
                 { label: '관계망 등록', after: '과거 인연으로 영구 등록' }
-            ]
+            ],
+            stage: buildTempleAudienceScene(character, 'blessing', activeVisitor),
         });
 
         onUpdateCharacter(newChar, `[성전 축복] ${activeVisitor.name}에게 축복을 내리고 과거 인연으로 등록했습니다.`);

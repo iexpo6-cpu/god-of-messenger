@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Character, Enemy, Companion, RelationType, Stats } from '../types';
 import { X, Skull, Sword, Shield, AlertTriangle, HeartCrack, Gavel, ArrowRight, UserMinus, UserCheck, Flame, UserPlus } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildRivalResolutionScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
     character: Character;
@@ -121,7 +122,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
             message: `전투에서 승리하여 ${targetNpc.name}을(를) 굴복시켰으나, 상대의 마음속에는 깊은 증오가 싹텄습니다.`,
             items: [
                 { label: '호감도', after: '-30' },
-            ]
+            ],
+            stage: buildRivalResolutionScene(character, targetNpc, 'worsen'),
         });
     };
 
@@ -171,7 +173,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
             items: [
                 { label: '악명 상승', after: `+${infamyGain}` },
                 { label: '상태', after: '고인' }
-            ]
+            ],
+            stage: buildRivalResolutionScene(character, targetNpc, 'execute', { infamy: infamyGain }),
         });
     };
 
@@ -192,7 +195,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
             items: [
                 { label: '호감도', after: '+10' },
                 { label: '존중도', after: '+10' }
-            ]
+            ],
+            stage: buildRivalResolutionScene(character, targetNpc, 'spare'),
         });
     };
 
@@ -219,7 +223,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                 { label: '존중도', after: '+10' },
                 { label: '긴장도', after: '-10' },
                 { label: '호감도', after: '+10' }
-            ]
+            ],
+            stage: buildRivalResolutionScene(character, targetNpc, 'respect'),
         });
     };
 
@@ -246,7 +251,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                 { label: '긴장도', after: '+30' },
                 { label: '호감도', after: '-20' },
                 { label: '존중도', after: '-10' }
-            ]
+            ],
+            stage: buildRivalResolutionScene(character, targetNpc, 'humiliate'),
         });
     };
 

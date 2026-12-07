@@ -5,6 +5,7 @@ import { X, Skull, Flame, Sword, Crown, Zap, AlertTriangle, Info, Loader2, Spark
 import { checkGeneralPromotionEligibility, performGeneralPromotion, PROMOTE_STAT_BOOST } from '../magyepromote';
 import { generateBossMonster } from '../bossMonsters';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildRebellionPreludeScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
     character: Character;
@@ -31,7 +32,8 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             items: [
                 { label: '목표 서열', after: '마계의 신 (Demon God)' },
                 { label: '처단 대상', after: '마신 임페리얼' }
-            ]
+            ],
+            stage: buildRebellionPreludeScene(character),
         });
     };
 

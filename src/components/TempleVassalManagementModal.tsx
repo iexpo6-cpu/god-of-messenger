@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Character, DivineDiplomacyStatus, DivineRelation, JobType, Companion, ClassTier, ItemRarity } from '../types';
 import { X, Gavel, Coins, Zap, Package, Skull, AlertTriangle, Flame, UserMinus, ShieldAlert, Loader2, Sparkles, Crown, Link, Lock, UserPlus } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildTempleVassalScene } from '../services/worldAffairsStageScenes';
+import { skipJoinSceneFor } from '../services/globalStage';
 import { getYear, generateName, generateCompanionStats, getTierByLevel, assignRandomCombatStyle } from '../utils';
 import { SHINRYOKU_TYPES_LIST, HUMANOID_CLASSES } from '../constants';
 
@@ -74,7 +76,8 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                     { label: '획득 골드', after: `${rewards.gold.toLocaleString()} G` },
                     { label: '획득 마정석', after: `+${rewards.manaCrystal}` },
                     { label: '악명 상승', after: '+50' }
-                ]
+                ],
+                stage: buildTempleVassalScene(character, 'plunder', targetNation, { loot: `${rewards.gold.toLocaleString()} G · 마정석 ${rewards.manaCrystal}` }),
             });
             setIsProcessing(false);
         }, 1500);
@@ -158,7 +161,9 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
             newChar.templeDiplomacy![targetNation].lastEnslaveYear = currentYear;
             newChar.infamy = (newChar.infamy || 0) + 100;
 
-            onUpdateCharacter(newChar, `[인재 강탈] ${targetNation}의 핵심 전력인 ${name}을(를) 노예로 길들여 영입했습니다.`);
+            // 노예화 장면이 합류 장면을 대신하므로 동료 합류 장면은 건너뛴다
+            skipJoinSceneFor(preppedSlave.id);
+            onUpdateCharacter(newChar, `[인재 강탈]${targetNation}의 핵심 전력인 ${name}을(를) 노예로 길들여 영입했습니다.`);
             setResultData({
                 type: 'levelup',
                 title: '국가 인재 노예화',
@@ -167,7 +172,8 @@ const TempleVassalManagementModal: React.FC<Props> = ({ character, targetNation,
                     { label: '영입 인원', after: slave.name },
                     { label: '레벨', after: `Lv.${targetLevel}` },
                     { label: '악명 상승', after: '+100' }
-                ]
+                ],
+                stage: buildTempleVassalScene(character, 'enslave', targetNation, { slave: preppedSlave }),
             });
             setIsProcessing(false);
         }, 2000);

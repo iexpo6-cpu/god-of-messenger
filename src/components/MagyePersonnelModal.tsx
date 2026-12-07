@@ -4,6 +4,7 @@ import { Character, Companion, DominionData, MagyePersonnel, JobType } from '../
 import { X, Skull, Users, UserPlus, UserMinus, Shield, Star, Crown, Heart, Info, CheckCircle, AlertTriangle, MessageCircle, Gem, TrendingUp, Lock, Flame, ShieldAlert, ShieldCheck, TowerControl, Gavel, Zap } from 'lucide-react';
 import { SHINRYOKU_UI_CONFIG, MAX_PARTY_SIZE, INITIAL_BASE } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildAppointmentScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
     character: Character;
@@ -91,7 +92,8 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
             type: 'success',
             title: '보직 임명 완료',
             message: `${member.name}이(가) ${city} 지배를 위한 핵심 보직을 맡게 되었습니다. 업무 중에는 파티 합류가 제한됩니다.`,
-            items: [{ label: '임명 보직', after: roleCfg.label }]
+            items: [{ label: '임명 보직', after: roleCfg.label }],
+            stage: buildAppointmentScene(character, 'magye', member, roleCfg.label, city),
         });
         setSelectedRole(null);
     };

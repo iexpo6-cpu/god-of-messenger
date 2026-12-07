@@ -6,6 +6,7 @@ import { TEMPLE_ROLES, TempleRole, checkTempleEligibility, checkRoleGender } fro
 import { TEMPLE_MESSENGER_MAP, INITIAL_BASE } from '../constants';
 import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildAppointmentScene } from '../services/worldAffairsStageScenes';
 import DivineResourceModal from './DivineResourceModal';
 import DivineRitualModal from './DivineRitualModal'; 
 import TempleDefenseModal from './TempleDefenseModal'; 
@@ -191,7 +192,8 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
             type: 'success',
             title: '인사 발령 완료',
             message: `${member.name} 대원이 성전의 '${roleCfg.label}' 보직을 맡게 되었습니다.`,
-            items: [{ label: '임명 보직', after: roleCfg.label }]
+            items: [{ label: '임명 보직', after: roleCfg.label }],
+            stage: buildAppointmentScene(character, 'temple', member, roleCfg.label),
         });
         setSelectedRole(null);
     };

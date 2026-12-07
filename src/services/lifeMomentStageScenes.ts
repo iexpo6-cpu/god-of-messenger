@@ -57,6 +57,10 @@ const subject = (char: Character, entity: any | null, key = 't'): { speaker: str
 const nameList = (names: string[], max = 4) =>
     names.length > max ? `${names.slice(0, max).join(', ')} 외 ${names.length - max}명` : names.join(', ');
 
+/** 다른 장면 모듈(worldAffairsStageScenes 등)이 같은 도우미를 쓰도록 공개 */
+export const stageKit = { pick, person, extra, script, subject, nameList };
+export type StageLine = Line;
+
 // ───────────── 인생 전환점 ─────────────
 export const buildCareerMilestoneScene = (
     char: Character,
