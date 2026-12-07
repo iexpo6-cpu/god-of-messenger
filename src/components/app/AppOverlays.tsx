@@ -16,6 +16,7 @@ import { motion } from 'framer-motion';
 import { WarAndMagyeModalsLayer } from '../modals/WarAndMagyeModalsLayer';
 import ChoiceEventSceneOverlay from '../ChoiceEventSceneOverlay';
 import RosterStageWatcher from '../RosterStageWatcher';
+import DayChangeBanner from '../DayChangeBanner';
 import React from 'react';
 import { type User } from 'firebase/auth';
 import { type ResultData } from '../ActionResultModal';
@@ -996,6 +997,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
       {/* 선택형 이벤트 연출: 얽힌 인물이 걸어와 대사를 한 뒤 선택 창 */}
       <ChoiceEventSceneOverlay character={character} enabled={sceneType !== 'combat' && !isChoiceEventBlockedForMinor} />
       <RosterStageWatcher character={character} enabled={sceneType !== 'combat'} />
+      <DayChangeBanner character={character} enabled={sceneType === 'normal'} />
 
       {/* [NEW] Choice Event Modal */}
       {character.pendingChoiceEvent && character.pendingChoiceEvent.id !== heldChoiceEventId && !isChoiceEventBlockedForMinor && (
