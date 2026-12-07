@@ -207,193 +207,246 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
   };
 
   const theme = getThemeVars();
+  /** 단계별 빛깔 (후광·테두리) */
+  const tierHex =
+    tier === ClassTier.FIRST ? '16,185,129'
+    : tier === ClassTier.SECOND ? '59,130,246'
+    : tier === ClassTier.LAST ? '244,63,94'
+    : tier === ClassTier.FINAL ? '245,158,11'
+    : '148,163,184';
+  const who = subject?.name || character?.name || '';
+  const currentJob = (subject?.job ?? character?.job) || '';
+  const selectedTypeInfo = SHINRYOKU_TYPES.find(t => t.id === selectedType);
+  const selectedAffinity = selectedType ? SHINRYOKU_AFFINITY[selectedType] : undefined;
+  const canSubmit = !!name.trim() && !!desc.trim() && !(isFirstClass && !selectedType);
+  const stepNo = (n: number) => (isFirstClass ? n : n - 1);
+
+  const StepTitle = ({ n, title, right }: { n: number; title: string; right?: React.ReactNode }) => (
+    <div className="flex items-center justify-between gap-2 mb-2">
+      <div className="flex items-center gap-2 min-w-0">
+        <span
+          className="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black font-cinzel border"
+          style={{ borderColor: `rgba(${tierHex},.6)`, background: `rgba(${tierHex},.12)`, color: `rgb(${tierHex})` }}
+        >
+          {n}
+        </span>
+        <h3 className="text-sm font-extrabold text-white truncate">{title}</h3>
+      </div>
+      {right}
+    </div>
+  );
 
   return (
-    <div className="fixed inset-0 z-[250] flex items-start sm:items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300 overflow-y-auto py-2 sm:py-6">
+    <div className="fixed inset-0 z-[250] flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-md sm:p-4 animate-in fade-in duration-300">
       {stageNode}
       {actionResult && (
-        <ActionResultModal 
-          data={actionResult} 
-          onClose={() => setActionResult(null)} 
+        <ActionResultModal
+          data={actionResult}
+          onClose={() => setActionResult(null)}
         />
       )}
 
-      <div className={`w-full max-w-2xl bg-slate-900 border ${theme.wrapper} rounded-2xl p-2.5 sm:p-6 md:p-8 text-center relative overflow-hidden sm:my-auto max-h-[96vh] sm:max-h-[92vh] flex flex-col transition-all duration-700 ease-out shrink-0`}>
-        
-        {/* Animated Background */}
-        <div className={`absolute inset-0 bg-gradient-to-br ${theme.bgOverlay} pointer-events-none transition-all duration-700`}></div>
-        {tier === ClassTier.FINAL && (
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 pointer-events-none animate-pulse"></div>
-        )}
+      <div
+        className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col relative overflow-hidden rounded-t-3xl sm:rounded-3xl border bg-slate-950 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300"
+        style={{ borderColor: `rgba(${tierHex},.45)`, boxShadow: `0 0 60px rgba(${tierHex},.25), 0 30px 80px rgba(0,0,0,.7)` }}
+      >
+        {/* 머리: 후광 + 단계 메달 */}
+        <div className="relative shrink-0 overflow-hidden px-5 pt-6 pb-5 text-center">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: `radial-gradient(ellipse at 50% 0%, rgba(${tierHex},.38), transparent 65%), linear-gradient(to bottom, rgba(${tierHex},.10), transparent)` }}
+          />
+          {tier === ClassTier.FINAL && (
+            <div
+              className="absolute inset-0 pointer-events-none opacity-60 animate-pulse"
+              style={{ backgroundImage: 'radial-gradient(1px 1px at 20% 30%, #fde68a, transparent), radial-gradient(1px 1px at 70% 20%, #f5d0fe, transparent), radial-gradient(1.5px 1.5px at 85% 60%, #fde68a, transparent), radial-gradient(1px 1px at 35% 75%, #f5d0fe, transparent), radial-gradient(1.5px 1.5px at 55% 45%, #fff, transparent)' }}
+            />
+          )}
+          {/* 빛줄기 */}
+          <div
+            className="absolute left-1/2 -top-10 w-[420px] h-[260px] -translate-x-1/2 pointer-events-none opacity-40 animate-[spin_40s_linear_infinite]"
+            style={{ background: `conic-gradient(from 0deg, transparent 0 8%, rgba(${tierHex},.35) 10%, transparent 12% 33%, rgba(${tierHex},.3) 35%, transparent 37% 58%, rgba(${tierHex},.35) 60%, transparent 62% 83%, rgba(${tierHex},.3) 85%, transparent 87%)`, maskImage: 'radial-gradient(circle, #000 20%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 20%, transparent 70%)' }}
+          />
 
-        {/* Inner Glow */}
-        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-[100px] ${theme.glow} pointer-events-none transition-colors duration-700`}></div>
-
-        {onClose && (
-          <button 
-            type="button"
-            onClick={onClose}
-            className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 transition-colors"
-          >
-            <X size={18} className="sm:w-[20px] sm:h-[20px]" />
-          </button>
-        )}
-
-        <div className="relative z-10 flex flex-col flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pr-1 pt-0.5 sm:pt-1">
-            {tier === ClassTier.FINAL ? (
-                <Stars size={30} className={`mx-auto ${theme.iconColor} mb-1 sm:mb-3 animate-spin-slow sm:w-[48px] sm:h-[48px]`} />
-            ) : (
-                <Crown size={28} className={`mx-auto ${theme.iconColor} mb-1 sm:mb-2 animate-bounce sm:w-[40px] sm:h-[40px]`} />
-            )}
-            
-            <h2 className={`text-base sm:text-2xl md:text-3xl font-black ${theme.title} mb-1 sm:mb-2 tracking-wide transition-colors duration-700`}>클래스 해방 및 각성</h2>
-            <div className="flex justify-center mb-2 sm:mb-4">
-                <span className={`px-2.5 py-0.5 sm:px-4 sm:py-1 rounded-full text-[10px] sm:text-sm font-bold tracking-widest uppercase border ${theme.subtitle} transition-all duration-700`}>
-                {tier} 해방
-                </span>
-            </div>
-
-            {isFirstClass && (
-            <div className="mb-2.5 sm:mb-5 bg-slate-950/70 p-2 sm:p-4 rounded-xl border border-emerald-900/50 text-left relative overflow-hidden shrink-0">
-                <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-                <h3 className="text-emerald-200 font-bold mb-1 sm:mb-1.5 flex items-center justify-center text-xs sm:text-base">
-                    <Sparkles size={14} className="mr-1.5 text-emerald-400 sm:w-[16px] sm:h-[16px]"/> 신력 계통 각성
-                </h3>
-                <p className="text-[10px] sm:text-xs text-slate-400 mb-2 sm:mb-3 text-center leading-tight">
-                    잠재된 힘을 깨울 시간입니다. 근원이 될 신력을 선택하십시오.
-                </p>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5 sm:gap-2 max-h-48 sm:max-h-56 overflow-y-auto p-1 custom-scrollbar">
-                        {SHINRYOKU_TYPES.map((type) => {
-                            const Icon = type.icon;
-                            const isSelected = selectedType === type.id;
-                            const affinity = SHINRYOKU_AFFINITY[type.id];
-                            
-                            return (
-                                <button
-                                    key={type.id}
-                                    type="button"
-                                    onClick={() => setSelectedType(type.id)}
-                                    className={`relative group flex flex-col items-center justify-center p-1.5 sm:p-2.5 rounded-lg border transition-all duration-200 min-h-[50px] sm:min-h-[68px] ${
-                                        isSelected 
-                                        ? 'bg-emerald-900/50 border-emerald-400 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.3)] scale-[1.02] z-10' 
-                                        : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:bg-slate-800 hover:border-slate-500'
-                                    }`}
-                                >
-                                    <Icon size={14} className="mb-0.5 sm:mb-1.5 sm:w-[18px] sm:h-[18px]" />
-                                    <span className="text-[9px] sm:text-[11px] font-bold whitespace-nowrap">{type.name}</span>
-                                    
-                                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-44 bg-black/95 text-slate-200 text-[10px] p-2 rounded-lg border border-slate-700 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl hidden sm:block">
-                                        <div className="font-bold text-emerald-400 border-b border-slate-700 pb-1 mb-1">{type.name}</div>
-                                        <div className="text-left space-y-0.5">
-                                            <div className="flex">
-                                                <span className="text-green-400 w-8 shrink-0">우세:</span>
-                                                <span className="text-slate-300">{affinity?.strong.join(', ') || '-'}</span>
-                                            </div>
-                                            <div className="flex">
-                                                <span className="text-red-400 w-8 shrink-0">열세:</span>
-                                                <span className="text-slate-300">{affinity?.weak.join(', ') || '-'}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </button>
-                            );
-                        })}
-                </div>
-            </div>
-            )}
-            
-            <div className="space-y-2.5 sm:space-y-4 text-left relative z-10 shrink-0">
-                <div className="flex flex-col sm:flex-row sm:justify-end gap-1.5 sm:gap-2">
-                    <button 
-                        type="button" 
-                        onClick={handleAiSuggestion} 
-                        disabled={isGenerating || (isFirstClass && !selectedType)}
-                        className="text-[11px] flex items-center justify-center bg-indigo-900/50 hover:bg-indigo-800 text-indigo-200 px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-lg border border-indigo-500/50 transition-colors disabled:opacity-50 min-h-[32px] sm:min-h-[36px]"
-                    >
-                        {isGenerating ? <Loader2 size={12} className="animate-spin mr-1"/> : <Brain size={12} className="mr-1"/>}
-                        이름 및 설명 추천
-                    </button>
-                </div>
-                
-                <div className="bg-black/20 p-2.5 sm:p-3 rounded-xl border border-white/5">
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-1.5 sm:mb-2 gap-1 sm:gap-2">
-                        <label className={`text-[11px] sm:text-xs font-bold ${theme.label} flex items-center`}>
-                            <Crown size={12} className="mr-1 opacity-70" /> 새로운 클래스 이름
-                        </label>
-                        <button 
-                            type="button" 
-                            onClick={handleNameSuggestion}
-                            disabled={isNameLoading || !desc.trim() || (isFirstClass && !selectedType)}
-                            className="text-[10px] w-full sm:w-auto justify-center flex items-center bg-white/5 hover:bg-white/10 text-white/70 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded border border-white/10 transition-colors disabled:opacity-30"
-                        >
-                            {isNameLoading ? <Loader2 size={10} className="animate-spin mr-1"/> : <Sparkles size={10} className="mr-1"/>}
-                            설명 기반 추천
-                        </button>
-                    </div>
-                    <input 
-                        type="text" 
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder={isFirstClass ? "예: 화염 검사" : "클래스 이름 입력"}
-                        className={`w-full bg-slate-950/80 border border-slate-700/50 rounded-lg p-2.5 sm:p-3 text-white ${theme.inputFocus} outline-none transition-all font-bold text-xs sm:text-sm`}
-                    />
-                </div>
-            
-                <div className="bg-black/20 p-2.5 sm:p-3 rounded-xl border border-white/5">
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-1.5 sm:mb-2 gap-1 sm:gap-2">
-                        <label className={`text-[11px] sm:text-xs font-bold ${theme.label} flex items-center`}>
-                            <Sparkle size={12} className="mr-1 opacity-70" /> 능력에 대한 묘사
-                        </label>
-                        <button 
-                            type="button" 
-                            onClick={handleDescSuggestion}
-                            disabled={isDescLoading || !name.trim() || (isFirstClass && !selectedType)}
-                            className="text-[10px] w-full sm:w-auto justify-center flex items-center bg-white/5 hover:bg-white/10 text-white/70 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded border border-white/10 transition-colors disabled:opacity-30"
-                        >
-                            {isDescLoading ? <Loader2 size={10} className="animate-spin mr-1"/> : <Sparkle size={10} className="mr-1"/>}
-                            이름 기반 추천
-                        </button>
-                    </div>
-                    <textarea 
-                        value={desc}
-                        onChange={(e) => setDesc(e.target.value)}
-                        placeholder={isFirstClass ? "예: 불꽃을 검에 휘감아 폭발적인 화염 타격을 입힌다." : "능력 묘사 입력"}
-                        className={`w-full bg-slate-950/80 border border-slate-700/50 rounded-lg p-2.5 sm:p-3 text-slate-200 ${theme.inputFocus} outline-none transition-all resize-none h-16 sm:h-20 text-xs sm:text-sm`}
-                    />
-                </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-2 mt-3 sm:mt-6 relative z-10 pt-1 sm:pt-2 shrink-0">
-            {onClose && (
-                <button
-                type="button"
-                onClick={onClose}
-                className="w-full sm:w-1/3 bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-bold py-2.5 sm:py-3 rounded-lg border border-slate-600 transition-all text-xs sm:text-sm"
-                >
-                나중에
-                </button>
-            )}
-            <button 
-                type="button"
-                onClick={() => {
-                if (name.trim() && desc.trim()) {
-                    if (isFirstClass && !selectedType) return;
-                    if (stage) return;
-                    if (character) {
-                        // 변신 연출이 끝나면 전직 확정
-                        playStage(buildClassEvolutionScene(character, subject || null, tier, name.trim()), () => onSubmit(name, desc, selectedType));
-                    } else {
-                        onSubmit(name, desc, selectedType);
-                    }
-                }
-                }}
-                disabled={!name.trim() || !desc.trim() || (isFirstClass && !selectedType)}
-                className={`${onClose ? 'w-full sm:w-2/3' : 'w-full'} bg-gradient-to-r ${theme.btnBg} text-white font-bold py-2.5 sm:py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 text-xs sm:text-base border border-white/10`}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-black/40 border border-white/10 text-slate-300 hover:text-white hover:border-white/30 transition-colors"
+              aria-label="닫기"
             >
-                {tier === ClassTier.FINAL ? <Stars size={16} className="animate-spin-slow sm:w-[18px] sm:h-[18px]" /> : <Sparkles size={16} className="sm:w-[18px] sm:h-[18px]" />}
-                <span>각성 완료</span>
+              <X size={18} />
             </button>
+          )}
+
+          <div className="relative">
+            <div
+              className="mx-auto w-16 h-16 rounded-full flex items-center justify-center border-2"
+              style={{ borderColor: `rgba(${tierHex},.8)`, background: `radial-gradient(circle, rgba(${tierHex},.35), rgba(2,6,23,.9) 70%)`, boxShadow: `0 0 30px rgba(${tierHex},.5)` }}
+            >
+              {tier === ClassTier.FINAL
+                ? <Stars size={30} className={`${theme.iconColor} animate-spin-slow`} />
+                : <Crown size={28} className={theme.iconColor} />}
             </div>
+            <div className="mt-3 text-[10px] tracking-[0.45em] font-cinzel" style={{ color: `rgba(${tierHex},.95)` }}>CLASS AWAKENING</div>
+            <h2 className={`mt-1 text-2xl sm:text-3xl font-black ${theme.title}`}>클래스 해방 및 각성</h2>
+            <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
+              <span className={`px-3 py-0.5 rounded-full text-[11px] sm:text-xs font-bold tracking-widest border ${theme.subtitle}`}>
+                {tier} 해방
+              </span>
+              {who && (
+                <span className="text-[11px] sm:text-xs text-slate-300">
+                  <b className="text-white">{who}</b>
+                  {currentJob && <span className="text-slate-400"> · 지금 {currentJob}</span>}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 본문 */}
+        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 sm:px-6 pb-4 space-y-3 text-left">
+          {isFirstClass && (
+            <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
+              <StepTitle n={1} title="근원이 될 신력 계통" right={<span className="text-[10.5px] text-slate-500 shrink-0">잠재된 힘을 깨울 시간입니다</span>} />
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                {SHINRYOKU_TYPES.map((type) => {
+                  const Icon = type.icon;
+                  const isSelected = selectedType === type.id;
+                  return (
+                    <button
+                      key={type.id}
+                      type="button"
+                      onClick={() => setSelectedType(type.id)}
+                      title={type.desc}
+                      className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl border transition-all ${
+                        isSelected
+                          ? 'bg-emerald-500/15 border-emerald-300/80 text-emerald-100 shadow-[0_0_14px_rgba(16,185,129,.35)]'
+                          : 'bg-slate-900/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-white/25'
+                      }`}
+                    >
+                      <Icon size={17} />
+                      <span className="text-[10px] font-bold whitespace-nowrap">{type.name.replace('계', '')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* 고른 계통 설명 + 상성 (모바일도 볼 수 있게 항상 표시) */}
+              <div className="mt-2.5 rounded-xl border border-white/10 bg-black/30 px-3 py-2 min-h-[52px]">
+                {selectedTypeInfo ? (
+                  <>
+                    <div className="flex items-center gap-2 text-[12px]">
+                      <selectedTypeInfo.icon size={14} className="text-emerald-300 shrink-0" />
+                      <b className="text-emerald-100">{selectedTypeInfo.name}</b>
+                      <span className="text-slate-400 truncate">{selectedTypeInfo.desc}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px]">
+                      <span><span className="text-green-400 font-bold">우세</span> <span className="text-slate-300">{selectedAffinity?.strong.join(', ') || '-'}</span></span>
+                      <span><span className="text-red-400 font-bold">열세</span> <span className="text-slate-300">{selectedAffinity?.weak.join(', ') || '-'}</span></span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[11.5px] text-slate-500 leading-[36px] text-center">계통을 하나 고르면 설명과 상성이 여기 나와요.</p>
+                )}
+              </div>
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
+            <StepTitle
+              n={stepNo(2)}
+              title="새로운 클래스 이름"
+              right={
+                <button
+                  type="button"
+                  onClick={handleNameSuggestion}
+                  disabled={isNameLoading || !desc.trim() || (isFirstClass && !selectedType)}
+                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors disabled:opacity-30 shrink-0"
+                >
+                  {isNameLoading ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
+                  묘사로 이름 추천
+                </button>
+              }
+            />
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={isFirstClass ? "예: 화염 검사" : "클래스 이름 입력"}
+              className={`w-full bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-3 text-white ${theme.inputFocus} outline-none transition-all font-black text-base`}
+            />
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
+            <StepTitle
+              n={stepNo(3)}
+              title="능력에 대한 묘사"
+              right={
+                <button
+                  type="button"
+                  onClick={handleDescSuggestion}
+                  disabled={isDescLoading || !name.trim() || (isFirstClass && !selectedType)}
+                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors disabled:opacity-30 shrink-0"
+                >
+                  {isDescLoading ? <Loader2 size={11} className="animate-spin" /> : <Sparkle size={11} />}
+                  이름으로 묘사 추천
+                </button>
+              }
+            />
+            <textarea
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              placeholder={isFirstClass ? "예: 불꽃을 검에 휘감아 폭발적인 화염 타격을 입힌다." : "능력 묘사 입력"}
+              className={`w-full bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-3 text-slate-200 ${theme.inputFocus} outline-none transition-all resize-none h-24 text-sm leading-relaxed`}
+            />
+          </section>
+
+          <button
+            type="button"
+            onClick={handleAiSuggestion}
+            disabled={isGenerating || (isFirstClass && !selectedType)}
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-indigo-400/40 bg-indigo-500/[.07] hover:bg-indigo-500/[.14] text-indigo-200 text-[12px] font-bold transition-colors disabled:opacity-40"
+          >
+            {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Brain size={14} />}
+            AI에게 이름과 묘사 함께 추천받기
+          </button>
+        </div>
+
+        {/* 아래 고정 줄 */}
+        <div
+          className="shrink-0 flex gap-2 px-4 sm:px-6 pt-3 border-t border-white/10 bg-slate-950/95"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-1/3 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-sm transition-colors"
+            >
+              나중에
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (name.trim() && desc.trim()) {
+                if (isFirstClass && !selectedType) return;
+                if (stage) return;
+                if (character) {
+                  // 변신 연출이 끝나면 전직 확정
+                  playStage(buildClassEvolutionScene(character, subject || null, tier, name.trim()), () => onSubmit(name, desc, selectedType));
+                } else {
+                  onSubmit(name, desc, selectedType);
+                }
+              }
+            }}
+            disabled={!canSubmit}
+            className={`${onClose ? 'flex-1' : 'w-full'} py-3 rounded-xl bg-gradient-to-r ${theme.btnBg} text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 border border-white/15 transition-all active:scale-[.98] disabled:opacity-45 disabled:cursor-not-allowed`}
+            style={canSubmit ? { boxShadow: `0 6px 26px rgba(${tierHex},.45)` } : undefined}
+          >
+            {tier === ClassTier.FINAL ? <Stars size={18} className="animate-spin-slow" /> : <Sparkles size={18} />}
+            <span>{name.trim() ? `'${name.trim()}'(으)로 각성` : '각성 완료'}</span>
+          </button>
         </div>
       </div>
     </div>

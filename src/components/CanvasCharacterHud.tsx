@@ -105,6 +105,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
     const hpPct = Math.min(100, (hp / maxHp) * 100);
     const mpPct = Math.min(100, (mp / maxMp) * 100);
     const expPct = Math.min(100, (exp / maxExp) * 100);
+    const hpLow = hpPct <= 25;
 
     const toggleButton = (
         <button
@@ -114,7 +115,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                 toggleCollapsed();
             }}
             onPointerDown={e => e.stopPropagation()}
-            className="pointer-events-auto shrink-0 w-5 h-5 flex items-center justify-center rounded-md bg-slate-800/90 border border-slate-600/80 text-slate-300 hover:text-white hover:bg-slate-700 text-[10px] leading-none"
+            className="pointer-events-auto shrink-0 w-5 h-5 flex items-center justify-center rounded-md bg-white/5 border border-white/10 text-slate-300 hover:text-amber-100 hover:border-amber-300/60 text-[10px] leading-none transition-colors"
             title={collapsed ? '상태창 펼치기' : '상태창 접기'}
             aria-label={collapsed ? '상태창 펼치기' : '상태창 접기'}
             aria-expanded={!collapsed}
@@ -123,22 +124,48 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
         </button>
     );
 
+    /** 얼굴 (초상화가 없으면 이름 첫 글자) */
+    const portrait = (px: number) => (
+        <div
+            className="relative shrink-0 rounded-xl overflow-hidden bg-slate-800 border border-amber-300/50 shadow-[0_0_10px_rgba(251,191,36,.18)]"
+            style={{ width: px, height: px }}
+        >
+            {character.visualUrl ? (
+                <img src={character.visualUrl} alt="" className="w-full h-full object-cover object-top" referrerPolicy="no-referrer" draggable={false} />
+            ) : (
+                <span className="absolute inset-0 flex items-center justify-center text-amber-200 font-black" style={{ fontSize: px * 0.42 }}>
+                    {(character.name || '?').slice(0, 1)}
+                </span>
+            )}
+            {hpLow && <span className="absolute inset-0 bg-rose-600/25 animate-pulse" />}
+        </div>
+    );
+
+    /** 게임식 막대 */
+    const bar = (pct: number, fill: string, h: string) => (
+        <div className={`relative flex-1 ${h} rounded-full bg-black/55 ring-1 ring-white/10 overflow-hidden`}>
+            <div
+                className={`h-full rounded-full ${fill} shadow-[inset_0_1px_0_rgba(255,255,255,.35)] transition-[width] duration-500`}
+                style={{ width: `${pct}%` }}
+            />
+        </div>
+    );
+
+    const panelCls = 'bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-200/20 shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-md';
+
     if (collapsed) {
         const debuffCount = statusEffects.filter((eff: any) => eff.isDebuff || STATUS_AILMENTS_LIST.includes(eff.name || eff.type || '')).length;
         return (
             <div
-                className={`flex items-center gap-1.5 px-1.5 py-1 rounded-xl bg-slate-950/88 border border-slate-700/80 shadow-lg backdrop-blur-sm text-[10px] text-slate-200 pointer-events-none select-none w-fit ${className}`}
+                className={`flex items-center gap-1.5 pl-1 pr-1.5 py-1 rounded-2xl ${panelCls} text-[10px] text-slate-200 pointer-events-none select-none w-fit ${className}`}
             >
-                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black">
-                    Lv.{character.level}
+                {portrait(28)}
+                <span className="font-cinzel font-black text-amber-200 leading-none">
+                    <span className="text-[8px] text-amber-200/60 mr-px">Lv</span>{character.level}
                 </span>
-                <div className="flex flex-col gap-0.5 w-14" title={`HP ${hp}/${maxHp} · MP ${mp}/${maxMp}`}>
-                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-rose-600 to-red-400" style={{ width: `${hpPct}%` }} />
-                    </div>
-                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-blue-600 to-sky-400" style={{ width: `${mpPct}%` }} />
-                    </div>
+                <div className="flex flex-col gap-[3px] w-16" title={`HP ${hp}/${maxHp} · MP ${mp}/${maxMp}`}>
+                    {bar(hpPct, 'bg-gradient-to-r from-rose-600 to-red-400', 'h-[5px]')}
+                    {bar(mpPct, 'bg-gradient-to-r from-blue-600 to-sky-400', 'h-[5px]')}
                 </div>
                 {debuffCount > 0 && <span className="text-rose-300 font-bold">⚠{debuffCount}</span>}
                 {pointBadges}
@@ -150,57 +177,61 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
 
     return (
         <div
-            className={`px-2.5 py-2 rounded-xl bg-slate-950/88 border border-slate-700/80 shadow-lg backdrop-blur-sm text-[10px] text-slate-200 space-y-1.5 pointer-events-none select-none w-[268px] ${className}`}
+            className={`p-2 rounded-2xl ${panelCls} text-[10px] text-slate-200 space-y-1.5 pointer-events-none select-none w-[272px] ${className}`}
         >
-            <div className="flex items-center justify-between gap-1.5 font-black">
-                <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300">
+            <div className="flex items-center gap-2">
+                <div className="relative">
+                    {portrait(42)}
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 rounded-md bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 text-[9px] font-black font-cinzel leading-[14px] shadow whitespace-nowrap">
                         Lv.{character.level}
                     </span>
-                    <span className="text-slate-300 font-bold truncate">{character.age || '?'}</span>
-                    {pointBadges}
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0 font-bold">
-                    <span className="text-yellow-300">{(character.money || 0).toLocaleString()}G</span>
-                    <span className={fatigue >= 80 ? 'text-rose-400' : fatigue >= 50 ? 'text-amber-300' : 'text-emerald-300'}>
-                        피로 {fatigue}%
-                    </span>
-                    {toggleButton}
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-[12px] font-black text-white truncate">{character.name}</span>
+                        <span className="text-slate-400 font-bold shrink-0">{character.age || '?'}</span>
+                        <span className="ml-auto">{toggleButton}</span>
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-1 font-bold flex-wrap">
+                        <span className="px-1.5 py-px rounded-md bg-yellow-400/10 border border-yellow-300/25 text-yellow-200">
+                            {(character.money || 0).toLocaleString()}G
+                        </span>
+                        <span
+                            className={`px-1.5 py-px rounded-md border ${fatigue >= 80 ? 'bg-rose-500/10 border-rose-400/30 text-rose-300' : fatigue >= 50 ? 'bg-amber-500/10 border-amber-400/30 text-amber-200' : 'bg-emerald-500/10 border-emerald-400/25 text-emerald-200'}`}
+                        >
+                            피로 {fatigue}%
+                        </span>
+                        {pointBadges}
+                    </div>
                 </div>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-[5px]">
                 <div className="flex items-center gap-1.5">
-                    <span className="w-6 text-[9px] font-bold text-rose-300 shrink-0">HP</span>
-                    <div className="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-rose-600 to-red-400" style={{ width: `${hpPct}%` }} />
-                    </div>
-                    <span className="text-[9px] font-mono tabular-nums text-slate-300 min-w-[78px] text-right shrink-0">
+                    <span className="w-6 text-[9px] font-black text-rose-300 shrink-0">HP</span>
+                    {bar(hpPct, 'bg-gradient-to-r from-rose-600 to-red-400', 'h-2.5')}
+                    <span className={`text-[9px] font-mono tabular-nums min-w-[70px] text-right shrink-0 ${hpLow ? 'text-rose-300' : 'text-slate-200'}`}>
                         {hp}/{maxHp}
                     </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                    <span className="w-6 text-[9px] font-bold text-sky-300 shrink-0">MP</span>
-                    <div className="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-blue-600 to-sky-400" style={{ width: `${mpPct}%` }} />
-                    </div>
-                    <span className="text-[9px] font-mono tabular-nums text-slate-300 min-w-[78px] text-right shrink-0">
+                    <span className="w-6 text-[9px] font-black text-sky-300 shrink-0">MP</span>
+                    {bar(mpPct, 'bg-gradient-to-r from-blue-600 to-sky-400', 'h-2.5')}
+                    <span className="text-[9px] font-mono tabular-nums text-slate-200 min-w-[70px] text-right shrink-0">
                         {mp}/{maxMp}
                     </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                    <span className="w-6 text-[9px] font-bold text-emerald-300 shrink-0">EXP</span>
-                    <div className="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-emerald-600 to-lime-400" style={{ width: `${expPct}%` }} />
-                    </div>
-                    <span className="text-[9px] font-mono tabular-nums text-slate-400 min-w-[78px] text-right shrink-0">
+                    <span className="w-6 text-[9px] font-black text-amber-200 shrink-0">EXP</span>
+                    {bar(expPct, 'bg-gradient-to-r from-amber-500 to-yellow-300', 'h-1.5')}
+                    <span className="text-[9px] font-mono tabular-nums text-slate-400 min-w-[70px] text-right shrink-0">
                         {exp}/{maxExp}
                     </span>
                 </div>
             </div>
 
             {statusEffects.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-0.5 border-t border-slate-800/80">
+                <div className="flex flex-wrap gap-1 pt-1 border-t border-white/10">
                     {statusEffects.slice(0, 6).map((eff: any, idx: number) => {
                         const name = eff.name || eff.type || '';
                         const isDebuff = Boolean(eff.isDebuff) || STATUS_AILMENTS_LIST.includes(name);
@@ -235,7 +266,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                         return (
                             <span
                                 key={eff.id || `${name}_${idx}`}
-                                className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${badgeClass}`}
+                                className={`px-1.5 py-0.5 rounded-md border text-[9px] font-bold ${badgeClass}`}
                             >
                                 {icon} {name}
                                 {durationLabel}
@@ -245,7 +276,7 @@ export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(
                 </div>
             )}
 
-            {children && <div className="pt-1 border-t border-slate-800/80">{children}</div>}
+            {children && <div className="pt-1 border-t border-white/10">{children}</div>}
         </div>
     );
 });

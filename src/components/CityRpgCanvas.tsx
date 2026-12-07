@@ -1972,20 +1972,20 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowQuickBar(v => !v)}
-                        className="pointer-events-auto mb-1 px-2.5 py-0.5 rounded-lg bg-slate-950/88 border border-slate-700/80 text-[10px] font-bold text-slate-300 hover:text-amber-300 flex items-center gap-1 shadow"
+                        className="pointer-events-auto mb-1 px-3 py-0.5 rounded-full bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-200/25 text-[10px] font-bold text-amber-100/90 hover:text-white hover:border-amber-300/60 flex items-center gap-1 shadow-[0_4px_14px_rgba(0,0,0,.45)] backdrop-blur-md"
                     >
                         <MapIcon size={11} className="text-amber-400" />
                         <span>빠른 이동</span>
                         {showQuickBar ? <ChevronDown size={11} /> : <ChevronUp size={11} />}
                     </button>
                     {showQuickBar && (
-                        <div className="pointer-events-auto max-w-full overflow-x-auto flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-slate-950/92 border border-slate-700/80 backdrop-blur-md shadow-xl custom-scrollbar">
+                        <div className="pointer-events-auto max-w-full overflow-x-auto flex items-center gap-1.5 px-2 py-1.5 rounded-2xl bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-200/20 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] custom-scrollbar">
                             {mapData.portals.map(pt => (
                                 <button
                                     key={pt.id}
                                     type="button"
                                     onClick={() => triggerPortalAction(pt)}
-                                    className="px-2 sm:px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 text-[10px] sm:text-[10.5px] font-bold text-slate-200 whitespace-nowrap flex items-center gap-1 transition-all active:scale-95 shrink-0"
+                                    className="px-2 sm:px-2.5 py-1 rounded-xl bg-white/[.04] hover:bg-white/[.09] border border-white/10 hover:border-amber-300/60 text-[10px] sm:text-[10.5px] font-bold text-slate-200 whitespace-nowrap flex items-center gap-1 transition-all active:scale-95 shrink-0"
                                 >
                                     <span>{pt.iconText}</span>
                                     <span>{pt.label}</span>

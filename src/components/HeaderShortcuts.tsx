@@ -192,7 +192,7 @@ export const HeaderShortcuts: React.FC<HeaderShortcutsProps> = ({ unreadMailCoun
     const categories: ShortcutCategory[] = ['기능', '장소', '시스템'];
 
     return (
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 bg-slate-950/90 p-1.5 sm:p-2 rounded-xl sm:rounded-2xl border border-slate-800/95 backdrop-blur-md shadow-xl max-w-[92vw] sm:max-w-[72vw] select-none shrink-0 relative z-[110]">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 bg-gradient-to-b from-slate-900/90 to-slate-950/90 p-1.5 sm:p-2 rounded-2xl border border-amber-200/20 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] max-w-[92vw] sm:max-w-[72vw] select-none shrink-0 relative z-[110]">
             {/* Pinned Shortcut Action Buttons */}
             {pinnedIds.map(id => {
                 const def = ALL_SHORTCUTS.find(s => s.id === id);
@@ -205,7 +205,7 @@ export const HeaderShortcuts: React.FC<HeaderShortcutsProps> = ({ unreadMailCoun
                     <button
                         key={id}
                         onClick={() => onAction(id)}
-                        className={`relative w-8 h-8 sm:w-10 sm:h-10 lg:w-auto lg:h-auto lg:px-3 lg:py-2 bg-slate-900/90 hover:bg-slate-850 border border-slate-700/80 hover:border-slate-600 rounded-xl flex items-center justify-center lg:justify-start gap-1.5 text-xs font-bold transition-all active:scale-95 shadow-sm cursor-pointer select-none shrink-0 ${def.colorClass}`}
+                        className={`relative w-8 h-8 sm:w-10 sm:h-10 lg:w-auto lg:h-auto lg:px-3 lg:py-2 bg-white/[.04] hover:bg-white/[.09] border border-white/10 hover:border-amber-300/50 rounded-xl flex items-center justify-center lg:justify-start gap-1.5 text-xs font-bold transition-all active:scale-95 shadow-sm cursor-pointer select-none shrink-0 ${def.colorClass}`}
                         title={def.label}
                     >
                         <IconComponent size={15} className="shrink-0 sm:size-[18px]" />
@@ -234,7 +234,7 @@ export const HeaderShortcuts: React.FC<HeaderShortcutsProps> = ({ unreadMailCoun
             {/* Shortcut Settings (Star / Pin) Button */}
             <button
                 onClick={() => setIsConfigOpen(true)}
-                className="w-8 h-8 sm:w-10 sm:h-10 bg-slate-900/70 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/50 rounded-xl text-slate-400 hover:text-amber-400 flex items-center justify-center transition-all active:scale-95 shadow-sm cursor-pointer shrink-0"
+                className="w-8 h-8 sm:w-10 sm:h-10 bg-white/[.03] hover:bg-white/[.08] border border-dashed border-white/15 hover:border-amber-300/50 rounded-xl text-slate-400 hover:text-amber-400 flex items-center justify-center transition-all active:scale-95 shadow-sm cursor-pointer shrink-0"
                 title="즐겨찾기 숏컷 설정"
             >
                 <Star size={16} className={pinnedIds.length > 0 ? "fill-amber-500/20 text-amber-400" : ""} />

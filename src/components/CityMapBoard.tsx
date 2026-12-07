@@ -772,7 +772,7 @@ const CityMapBoard: React.FC<Props> = ({
                 {/* Header Card: Location, Date, Time & Time-of-Day Badge */}
                 <div 
                     onClick={() => setIsQuickTravelOpen(true)}
-                    className={`bg-slate-950/88 border border-slate-800/80 hover:border-amber-500/70 hover:bg-slate-900/90 cursor-pointer py-2 rounded-xl sm:rounded-2xl shadow-xl backdrop-blur-md transition-all group ${isFullCanvasMode
+                    className={`bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-200/20 shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] hover:border-amber-300/60 cursor-pointer py-2 rounded-2xl backdrop-blur-md transition-all group ${isFullCanvasMode
                         // 모바일 맵 화면: 오른쪽 위 ★·기능·메뉴 버튼(약 x=160부터)과 겹치지 않게 폭을 줄인다
                         ? 'mt-0 px-2.5 sm:px-3 min-w-0 max-w-[148px] sm:min-w-[240px] sm:max-w-xs overflow-hidden'
                         : 'mt-1.5 sm:mt-2.5 px-3 min-w-[240px] max-w-[290px] sm:max-w-xs'}`}
@@ -936,7 +936,7 @@ const CityMapBoard: React.FC<Props> = ({
                         type="button"
                         onClick={onOpenCharacterSheet}
                         // 모바일 맵 화면에선 ★·기능·메뉴 버튼 뒤에 가려지므로 숨김 ('기능 → 내 정보'로 열 수 있음)
-                        className={`ml-1.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/50 hover:border-amber-400 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl backdrop-blur-md items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${isFullCanvasMode ? 'mt-0.5 hidden sm:flex' : 'flex mt-1 sm:mt-2.5'}`}
+                        className={`ml-1.5 sm:ml-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-200/25 hover:border-amber-300/70 text-amber-100 hover:text-white text-[10px] sm:text-[11px] font-black shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-md items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${isFullCanvasMode ? 'mt-0.5 hidden sm:flex' : 'flex mt-1 sm:mt-2.5'}`}
                         title="캐릭터 정보 / 인벤토리 / 동료 시트 열기"
                     >
                         <Users2 size={12} className="text-amber-400" />
