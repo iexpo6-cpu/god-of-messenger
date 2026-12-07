@@ -3,6 +3,8 @@ import { Character, Companion, Skill, SkillType, ClassTier } from '../types';
 import { X, Sparkles, Sword, Shield, Skull, Zap, ChevronRight, CheckCircle2, AlertCircle, ArrowLeft, Plus, RotateCcw } from 'lucide-react';
 import { getNextAvailableFinalSkillSlot } from '../services/finalClassLevelScalingService';
 import { calculateEnhancedSkillMpCost, MP_REDUCTION_PER_LEVEL_PER_STACK } from '../services/aoeSkillEnhanceService';
+import { buildBreakthroughScene } from '../services/companionStageScenes';
+import { playGlobalStage } from '../services/globalStage';
 import { getZoneCapsForTier, resolveEffectiveSkillZone } from '../services/skillZoneService';
 
 const BUFF_SLOT_OPTIONS = [
@@ -621,7 +623,15 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
         }
 
         const slotMsg = isFinalTier ? `파이널 클래스 제 ${nextSlot}슬롯` : `${currentTierName} 스킬 슬롯`;
-        alert(`[${selectedSkill.name}] 스킬이 ${slotMsg}을 소모하여 성공적으로 강화되었습니다! (누적 +${newCount}단계)`);
+        // 알림창 대신 강화 장면 (창이 닫혀도 앱 무대에서 이어서 재생)
+        const isCompanionTarget = !Array.isArray((character as any).companions);
+        const enhanceScene = buildBreakthroughScene(
+            character as any,
+            isCompanionTarget ? character : null,
+            `[${selectedSkill.name}] +${newCount} 강화`
+        );
+        enhanceScene.lines.push({ speaker: 'narrator', text: `${slotMsg}을(를) 소모해 스킬이 강화되었다. (누적 +${newCount}단계)` });
+        playGlobalStage(enhanceScene);
         setSelectedOption('');
         onClose();
     };

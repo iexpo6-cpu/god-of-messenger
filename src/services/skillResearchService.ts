@@ -2,6 +2,8 @@ import { Character, Companion, Skill, BondSkill, ClassTier, JobType } from '../t
 import { calculateTotalLabLevel, calculateResearcherBonus, gainProfessionExp } from '../utils';
 import { advanceGameTime } from './gameTimeService';
 import { getReducedMpCostOnLevelUp } from './skillMpService';
+import type { EventSceneScript } from './choiceEventScenes';
+import { buildBreakthroughScene, buildSkillResearchScene } from './companionStageScenes';
 
 export interface SkillResearchExecutionResult {
     updatedCharacter: Character;
@@ -15,8 +17,18 @@ export interface SkillResearchExecutionResult {
         title: string;
         message: string;
         items: { label: string; before?: string; after: string }[];
+        /** 결과 창보다 먼저 재생할 연구 장면 */
+        stage?: EventSceneScript | null;
     };
 }
+
+/** 장면에 나올 연구원: 동료가 직접 연구하면 그 동료, 아니면 기지의 연구원 동료 */
+const researcherFor = (character: Character, target: any) => {
+    if (target && target !== character) return target;
+    return [...(character.companions || []), ...(character.inactiveCompanions || [])].find(
+        c => c && (c.job === JobType.RESEARCHER || (c.job as string) === '연구원')
+    ) || null;
+};
 
 /**
  * 연구원의 숙련도 및 연구소 레벨에 따른 소요 시간 단축 비율을 계산합니다.
@@ -253,7 +265,17 @@ export function executeSkillResearch(
             message: leveledUp
                 ? `${skill.name}의 숙련도가 정점에 도달하여 레벨이 상승했습니다! (${researchMinutes}분 소요)`
                 : `${skill.name}의 숙련도가 향상되었습니다. (${researchMinutes}분 소요)`,
-            items: resultItems
+            items: resultItems,
+            // 자주 하는 연마라 레벨 업·대성공일 때만, 일괄 연마 중에는 생략
+            stage:
+                !options?.skipTimeAdvance && (leveledUp || isGreatSuccess)
+                    ? buildSkillResearchScene(
+                          character,
+                          researcherFor(character, targetEntity),
+                          leveledUp ? `${skill.name} Lv.${nextLevel}` : skill.name,
+                          isGreatSuccess ? 'great' : 'success'
+                      )
+                    : null,
         }
     };
 }
@@ -419,7 +441,8 @@ export function executeSkillLimitBreak(
                 items: [
                     { label: '최대 레벨', before: `Lv.${maxLevel}`, after: `Lv.${newMaxLevel}` },
                     { label: '소요 시간', after: `${limitBreakMinutes}분` }
-                ]
+                ],
+                stage: buildBreakthroughScene(character, targetEntity === character ? null : targetEntity, `[${skill.name}] 한계 돌파`),
             }
         };
     } else {
@@ -442,7 +465,8 @@ export function executeSkillLimitBreak(
                 items: [
                     { label: '현재 최대 레벨', after: `Lv.${maxLevel}` },
                     { label: '소요 시간', after: `${limitBreakMinutes}분` }
-                ]
+                ],
+                stage: buildBreakthroughScene(character, targetEntity === character ? null : targetEntity, `[${skill.name}] 한계 돌파`, false),
             }
         };
     }
