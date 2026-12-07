@@ -981,6 +981,43 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
     );
   };
 
+  /** 확인 창 안의 기록 카드 (무엇을 → 어디에) */
+  const renderPreviewRecord = (opts: { caption: string; data: any; tone: 'new' | 'old'; timeText?: string; emptyText: string }) => {
+    const { caption, data, tone, timeText, emptyText } = opts;
+    const ch = data?.character;
+    const isNew = tone === 'new';
+    return (
+      <div className={`rounded-2xl border p-3 ${isNew ? 'border-amber-300/40 bg-amber-500/[.08]' : 'border-white/10 bg-white/[.03]'}`}>
+        <div className={`text-[10px] font-bold mb-2 ${isNew ? 'text-amber-200' : 'text-slate-400'}`}>{caption}</div>
+        {ch ? (
+          <div className="flex items-center gap-3">
+            <div className={`relative w-11 h-11 shrink-0 rounded-xl overflow-hidden border ${isNew ? 'border-amber-300/50' : 'border-white/15'} bg-gradient-to-b from-slate-700 to-slate-900`}>
+              <UserIcon size={20} className="absolute inset-0 m-auto text-slate-400" />
+              {ch.visualUrl && (
+                <img src={ch.visualUrl} alt="" className="relative w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={`font-extrabold truncate ${isNew ? 'text-white' : 'text-slate-300'}`}>{ch.name}</span>
+                <span className="shrink-0 text-[10px] font-black text-amber-200 bg-amber-500/15 border border-amber-300/30 px-1.5 rounded-md">Lv.{ch.level}</span>
+              </div>
+              <div className="text-[10.5px] text-slate-400 truncate mt-0.5">
+                {[ch.classType || ch.classTier, ch.currentLocation?.city, ch.currentDate].filter(Boolean).join(' · ')}
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              {typeof ch.money === 'number' && <div className="text-[11px] font-bold text-amber-300">{ch.money.toLocaleString()} G</div>}
+              <div className="text-[9.5px] text-slate-500 mt-0.5">{timeText || (data.timestamp ? new Date(data.timestamp).toLocaleString() : '')}</div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-slate-500 py-1">{emptyText}</div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 font-sans">
       <div className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-amber-200/15 shadow-[0_30px_80px_rgba(0,0,0,.6)] flex flex-col relative overflow-hidden bg-slate-950 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -1619,229 +1656,172 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 </div>
             )}
 
-            {activeTab === 'file' && (
-                <div className="space-y-8 animate-in fade-in">
-                    <div className="text-center bg-slate-950/50 p-6 rounded-3xl border border-slate-800">
-                        <FileDown size={40} className="mx-auto text-amber-500 mb-4"/>
-                        <h3 className="text-lg font-bold text-white mb-2">세이브 파일로 내보내기</h3>
-                        <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-                            코드가 너무 길어 복사하기 번거롭다면 파일로 저장하세요.
-                        </p>
-
-                        {/* 모바일 최적화 미디어 및 이펙트 프레임 포함 토글 옵션 */}
-                        <div className="max-w-md mx-auto mb-6 space-y-2">
-                            <div 
-                                onClick={() => setIncludeMediaInExport(!includeMediaInExport)}
-                                className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 select-none active:scale-[0.99] ${
-                                    includeMediaInExport 
-                                        ? 'bg-amber-950/30 border-amber-500/50 text-amber-200' 
-                                        : 'bg-slate-950/60 border-slate-800 text-slate-400'
-                                }`}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
-                                        includeMediaInExport ? 'bg-amber-600 border-amber-400 text-white' : 'border-slate-700 bg-slate-900'
-                                    }`}>
-                                        {includeMediaInExport && <CheckCircle size={14} />}
-                                    </div>
-                                    <div className="text-left">
-                                        <p className="text-xs font-bold text-white">스킬 미디어 (영상 및 이미지) 포함</p>
-                                        <p className="text-[10px] text-slate-400 mt-0.5">
-                                            {includeMediaInExport ? '스킬 영상과 이미지를 보존하여 내보냅니다.' : '미포함 시 영상, 이미지 및 이펙트 프레임이 모두 제외되어 초경량으로 내보냅니다.'}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {includeMediaInExport && (
-                                <div 
-                                    onClick={() => setIncludeFrameAnimationInExport(!includeFrameAnimationInExport)}
-                                    className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 select-none active:scale-[0.99] ${
-                                        includeFrameAnimationInExport 
-                                            ? 'bg-amber-950/40 border-amber-400/60 text-amber-200' 
-                                            : 'bg-slate-950/50 border-slate-800/80 text-slate-400'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
-                                            includeFrameAnimationInExport ? 'bg-amber-600 border-amber-400 text-white' : 'border-slate-700 bg-slate-900'
-                                        }`}>
-                                            {includeFrameAnimationInExport && <CheckCircle size={14} />}
-                                        </div>
-                                        <div className="text-left">
-                                            <p className="text-xs font-bold text-white">스킬 이펙트 프레임 포함</p>
-                                            <p className="text-[10px] text-slate-400 mt-0.5">
-                                                {includeFrameAnimationInExport 
-                                                    ? '커스텀 이펙트 프레임 이미지를 포함합니다 (세이브 용량이 크게 증가할 수 있습니다).' 
-                                                    : '이펙트 프레임 이미지를 제외하여 세이브 용량을 대폭 줄입니다.'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-5 gap-3">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                                <button
-                                    key={num}
-                                    disabled={!slots[num-1] || isProcessing}
-                                    onClick={() => handleSaveToFile(num)}
-                                    className={`py-3 rounded-xl border flex flex-col items-center gap-1 transition-all ${slots[num-1] ? 'bg-amber-900/30 border-amber-600 text-amber-200 hover:bg-amber-800' : 'bg-slate-900 border border-slate-800 text-slate-600 cursor-not-allowed'}`}
-                                >
-                                    <span className="text-[10px] font-bold uppercase">{num}</span>
-                                    <FileDown size={16}/>
-                                </button>
-                            ))}
+            {activeTab === 'file' && (() => {
+                /** 섹션 제목 줄 */
+                const SectionHead = ({ icon, title, desc, tone = 'amber' }: { icon: React.ReactNode; title: string; desc: string; tone?: 'amber' | 'sky' | 'cyan' }) => (
+                    <div className="flex items-start gap-3">
+                        <div className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border ${
+                            tone === 'sky' ? 'bg-sky-500/10 border-sky-300/30 text-sky-200' : tone === 'cyan' ? 'bg-cyan-500/10 border-cyan-300/30 text-cyan-200' : 'bg-amber-500/10 border-amber-300/30 text-amber-200'
+                        }`}>{icon}</div>
+                        <div className="min-w-0">
+                            <h3 className="text-sm font-extrabold text-white">{title}</h3>
+                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{desc}</p>
                         </div>
                     </div>
-                    <div className="text-center bg-slate-950/50 p-6 rounded-3xl border border-slate-800">
-                        <FileUp size={40} className="mx-auto text-indigo-400 mb-4"/>
-                        <h3 className="text-lg font-bold text-white mb-2">세이브 파일 불러오기</h3>
-                        <p className="text-xs text-slate-500 mb-6">
-                            이전에 저장한 ".sav" 파일을 선택하여 데이터를 복구합니다.
-                        </p>
-                        <input 
-                            type="file" 
+                );
+                /** 켜고 끄는 스위치 줄 */
+                const ToggleRow = ({ on, onToggle, title, desc }: { on: boolean; onToggle: () => void; title: string; desc: string }) => (
+                    <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 text-left px-3 py-2.5 rounded-xl border border-white/10 bg-white/[.03] hover:bg-white/[.06] transition-colors cursor-pointer">
+                        <span className="min-w-0">
+                            <span className="block text-xs font-bold text-slate-100">{title}</span>
+                            <span className="block text-[10.5px] text-slate-400 mt-0.5">{desc}</span>
+                        </span>
+                        <span className={`relative w-10 h-6 shrink-0 rounded-full transition-colors ${on ? 'bg-amber-400' : 'bg-slate-700'}`}>
+                            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
+                        </span>
+                    </button>
+                );
+                /** 슬롯 고르기 격자 (번호 + 캐릭터 이름) */
+                const SlotPicker = ({ onPick, isEnabled, renderExtra, busySlot }: { onPick: (n: number) => void; isEnabled: (n: number) => boolean; renderExtra?: (n: number) => React.ReactNode; busySlot?: number | null }) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
+                            const d = slots[num - 1];
+                            const enabled = isEnabled(num);
+                            return (
+                                <button
+                                    key={num}
+                                    type="button"
+                                    disabled={!enabled}
+                                    onClick={() => onPick(num)}
+                                    className={`rounded-xl border px-2 py-2 text-left transition-all ${
+                                        busySlot === num ? 'border-amber-300/70 bg-amber-500/15 animate-pulse' :
+                                        enabled ? 'border-white/10 bg-white/[.04] hover:border-amber-300/50 hover:bg-amber-500/10 cursor-pointer' : 'border-white/5 bg-transparent opacity-40 cursor-not-allowed'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-cinzel font-black text-amber-200 text-sm">{String(num).padStart(2, '0')}</span>
+                                        {renderExtra?.(num)}
+                                    </div>
+                                    <div className="text-[10.5px] text-slate-300 truncate mt-0.5">{d?.character ? `${d.character.name} · Lv.${d.character.level}` : '빈 슬롯'}</div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                );
+                const card = 'rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/80 to-slate-950/60 p-4 sm:p-5 space-y-4';
+                return (
+                <div className="space-y-4 animate-in fade-in">
+                    {/* 파일로 내보내기 */}
+                    <div className={card}>
+                        <SectionHead icon={<FileDown size={18} />} title="파일로 내보내기" desc="슬롯 기록을 .sav 파일로 내려받아 따로 보관하거나 다른 기기로 옮깁니다." />
+                        <div className="space-y-2">
+                            <ToggleRow
+                                on={includeMediaInExport}
+                                onToggle={() => setIncludeMediaInExport(!includeMediaInExport)}
+                                title="스킬 영상·이미지 포함"
+                                desc={includeMediaInExport ? '스킬 영상과 이미지를 그대로 담습니다.' : '영상·이미지·이펙트 프레임을 빼고 아주 가볍게 내보냅니다.'}
+                            />
+                            {includeMediaInExport && (
+                                <ToggleRow
+                                    on={includeFrameAnimationInExport}
+                                    onToggle={() => setIncludeFrameAnimationInExport(!includeFrameAnimationInExport)}
+                                    title="스킬 이펙트 프레임 포함"
+                                    desc={includeFrameAnimationInExport ? '직접 만든 이펙트 프레임도 담습니다 (파일이 크게 늘 수 있어요).' : '이펙트 프레임을 빼서 파일 크기를 크게 줄입니다.'}
+                                />
+                            )}
+                        </div>
+                        <div>
+                            <div className="text-[10px] font-bold tracking-[0.25em] text-slate-500 mb-2">내보낼 슬롯</div>
+                            <SlotPicker
+                                onPick={(n) => handleSaveToFile(n)}
+                                isEnabled={(n) => !!slots[n - 1] && !isProcessing}
+                                renderExtra={(n) => slots[n - 1] ? <FileDown size={13} className="text-amber-200/80" /> : null}
+                            />
+                        </div>
+                    </div>
+
+                    {/* 파일 불러오기 */}
+                    <div className={card}>
+                        <SectionHead icon={<FileUp size={18} />} title="파일 불러오기" desc='예전에 내보낸 ".sav" 파일을 골라 슬롯에 되살립니다.' tone="sky" />
+                        <input
+                            type="file"
                             accept=".sav,.txt"
                             onChange={handleLoadFromFile}
                             ref={fileInputRef}
                             className="hidden"
                         />
-                        <button 
+                        <button
+                            type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isProcessing}
-                            className="px-10 py-4 bg-indigo-700 hover:bg-indigo-600 text-white rounded-2xl font-bold shadow-xl flex items-center justify-center gap-2 mx-auto transition-all active:scale-95"
+                            className="w-full py-6 rounded-2xl border-2 border-dashed border-sky-300/30 bg-sky-500/[.06] hover:bg-sky-500/[.12] hover:border-sky-300/60 text-sky-100 flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-[.99]"
                         >
-                            <FileUp size={20}/> 파일 선택하기
+                            <FileUp size={24} className="text-sky-200" />
+                            <span className="text-sm font-extrabold">파일 고르기</span>
+                            <span className="text-[10.5px] text-slate-400">.sav · .txt</span>
                         </button>
                         {importCode && (
-                          <div className="mt-5 pt-4 border-t border-slate-800 space-y-2.5 text-left">
-                            <div className="flex items-center justify-between text-xs font-bold text-indigo-300">
-                              <span>불러온 파일을 덮어씌울 슬롯 선택</span>
-                              <button
-                                type="button"
-                                onClick={() => setImportCode('')}
-                                className="text-[10px] text-slate-400 hover:text-white"
-                              >
-                                취소
-                              </button>
+                            <div className="rounded-xl border border-sky-300/30 bg-sky-500/[.07] p-3 space-y-2.5">
+                                <div className="flex items-center justify-between text-xs font-bold text-sky-100">
+                                    <span>불러온 파일을 넣을 슬롯을 고르세요</span>
+                                    <button type="button" onClick={() => setImportCode('')} className="text-[11px] text-slate-400 hover:text-white cursor-pointer">취소</button>
+                                </div>
+                                <SlotPicker onPick={(n) => handleImport(n)} isEnabled={() => !isProcessing} />
+                                <p className="text-[10.5px] text-rose-200/80">기록이 있는 슬롯을 고르면 그 기록은 파일 내용으로 바뀝니다.</p>
                             </div>
-                            <div className="grid grid-cols-5 gap-2">
-                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                                <button
-                                  key={num}
-                                  type="button"
-                                  disabled={isProcessing}
-                                  onClick={() => handleImport(num)}
-                                  className="py-2.5 rounded-xl bg-indigo-900/40 hover:bg-indigo-700 border border-indigo-500/40 text-indigo-100 text-xs font-bold transition-all"
-                                >
-                                  슬롯 {num}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
                         )}
                     </div>
 
-                    {/* 세이브 용량 다이어트 마법사 섹션 */}
-                    <div className="h-px bg-slate-800 my-8"></div>
-                    <div className="bg-slate-950/40 p-6 rounded-3xl border border-slate-800/80 space-y-4">
-                        <div className="flex items-center gap-2">
-                            <Database className="text-amber-500" size={20} />
-                            <div className="text-left">
-                                <h4 className="text-sm font-bold text-white">세이브 파일 용량 다이어트</h4>
-                                <p className="text-[10px] text-slate-500 mt-0.5">각 슬롯 내 고용량 이미지들을 일괄 디코딩 및 리사이징 압축합니다.</p>
-                            </div>
-                        </div>
+                    {/* 세이브 용량 줄이기 */}
+                    <div className={card}>
+                        <SectionHead icon={<Database size={18} />} title="세이브 용량 줄이기" desc="스킬에 넣었던 큰 이미지와 이펙트 프레임을 작게(최대 128px) 줄여, 저장·클라우드 속도를 크게 높입니다. 화질은 조금 낮아집니다." />
 
-                        {/* 진행중 상태 표시 */}
                         {compressingSlot !== null && compressionProgress && (
-                            <div className="p-4 bg-amber-950/20 border border-amber-500/30 rounded-2xl space-y-2.5 animate-pulse">
+                            <div className="p-3 rounded-xl border border-amber-300/30 bg-amber-500/[.07] space-y-2">
                                 <div className="flex justify-between items-center text-[11px] font-bold">
-                                    <span className="text-amber-400">{compressingSlot}번 슬롯 압축 진행 중</span>
-                                    <span className="text-amber-300">{compressionProgress.current} / {compressionProgress.total}</span>
+                                    <span className="text-amber-200">{compressingSlot}번 슬롯 줄이는 중</span>
+                                    <span className="text-amber-100">{compressionProgress.current} / {compressionProgress.total}</span>
                                 </div>
-                                <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
-                                    <div 
-                                        className="bg-amber-500 h-full transition-all duration-300"
+                                <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden">
+                                    <div
+                                        className="bg-gradient-to-r from-amber-400 to-amber-200 h-full transition-all duration-300"
                                         style={{ width: `${Math.round((compressionProgress.current / compressionProgress.total) * 100)}%` }}
-                                    ></div>
+                                    />
                                 </div>
-                                <p className="text-[9px] text-slate-400 font-medium text-center">{compressionProgress.label}</p>
+                                <p className="text-[10px] text-slate-400 text-center">{compressionProgress.label}</p>
                             </div>
                         )}
 
-                        {/* 완료 결과 표시 */}
                         {compressionResult && (
-                            <div className="p-4 bg-emerald-950/30 border border-emerald-500/30 rounded-2xl space-y-2 text-center animate-in fade-in zoom-in-95">
-                                <p className="text-xs font-bold text-emerald-400">{compressionResult.slotNum}번 슬롯 용량 축소 성공!</p>
-                                <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-400 font-mono">
-                                    <div className="bg-slate-950/50 p-2 rounded-xl">
-                                        <p className="text-[9px] text-slate-500">압축 전</p>
-                                        <p className="font-bold text-slate-300">{(compressionResult.originalSize / 1024).toFixed(1)} KB</p>
-                                    </div>
-                                    <div className="bg-slate-950/50 p-2 rounded-xl">
-                                        <p className="text-[9px] text-slate-500">압축 후</p>
-                                        <p className="font-bold text-emerald-400">{(compressionResult.compressedSize / 1024).toFixed(1)} KB</p>
-                                    </div>
+                            <div className="p-3 rounded-xl border border-emerald-300/30 bg-emerald-500/[.07] space-y-2 text-center animate-in fade-in zoom-in-95">
+                                <p className="text-xs font-bold text-emerald-200">{compressionResult.slotNum}번 슬롯 용량을 줄였어요!</p>
+                                <div className="flex items-center justify-center gap-3 text-[11px] font-mono">
+                                    <span className="text-slate-400">{(compressionResult.originalSize / 1024).toFixed(1)} KB</span>
+                                    <span className="text-slate-500">→</span>
+                                    <span className="font-bold text-emerald-300">{(compressionResult.compressedSize / 1024).toFixed(1)} KB</span>
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">-{compressionResult.ratio}%</span>
                                 </div>
-                                <p className="text-[10px] text-emerald-300 font-bold">
-                                    전체 용량이 {compressionResult.ratio}% 절감되어 세이브/클라우드 속도가 대폭 향상되었습니다.
-                                </p>
                             </div>
                         )}
 
-                        <p className="text-[10.5px] text-slate-400 leading-relaxed text-left">
-                            과거에 스킬 제작 시 등록했던 고용량 이미지 및 수십 개의 이펙트 프레임을 최대 128픽셀의 콤팩트한 크기로 리사이징하고, 저품질 JPEG로 압축 변환합니다. 화질이 미세하게 낮아지는 대신 세이브 파일과 클라우드의 전송 속도가 최대 10배 비약적으로 향상됩니다.
-                        </p>
-
-                        <div className="space-y-2">
-                            <p className="text-[10px] font-bold text-slate-500 text-left uppercase tracking-wider">압축할 슬롯 선택</p>
-                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
-                                    const hasData = !!slots[num - 1];
-                                    const isThisCompressing = compressingSlot === num;
-                                    return (
-                                        <button
-                                            key={num}
-                                            disabled={!hasData || compressingSlot !== null}
-                                            onClick={() => handleCompressSlotMedia(num)}
-                                            className={`py-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
-                                                isThisCompressing 
-                                                    ? 'bg-amber-950/40 border-amber-500 text-amber-200 animate-pulse' 
-                                                    : hasData 
-                                                        ? 'bg-slate-900 hover:bg-amber-950/10 border-slate-800 hover:border-amber-900/40 text-slate-300' 
-                                                        : 'bg-slate-950 border-slate-950 text-slate-700 cursor-not-allowed'
-                                            }`}
-                                        >
-                                            <span className="text-[10px] font-bold">{num}번 슬롯</span>
-                                            <span className="text-[9px] font-mono text-slate-500">
-                                                {hasData ? `${(JSON.stringify(slots[num - 1]).length / 1024).toFixed(0)}KB` : '비어있음'}
-                                            </span>
-                                            {hasData && (
-                                                <span className="text-[8px] px-1.5 py-0.5 bg-amber-500/10 text-amber-400 rounded border border-amber-500/20 font-bold active:scale-95">압축하기</span>
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                        <div>
+                            <div className="text-[10px] font-bold tracking-[0.25em] text-slate-500 mb-2">줄일 슬롯</div>
+                            <SlotPicker
+                                onPick={(n) => handleCompressSlotMedia(n)}
+                                isEnabled={(n) => !!slots[n - 1] && compressingSlot === null}
+                                busySlot={compressingSlot}
+                                renderExtra={(n) => slots[n - 1] ? (
+                                    <span className="text-[9.5px] font-mono text-slate-400">{(JSON.stringify(slots[n - 1]).length / 1024).toFixed(0)}KB</span>
+                                ) : null}
+                            />
                         </div>
                     </div>
 
-                    {/* Google Drive 중복 이미지 정리 섹션 */}
+                    {/* Google Drive 중복 이미지 정리 */}
                     {currentUser && (
-                      <div className="bg-slate-950/40 p-6 rounded-3xl border border-slate-800/80 space-y-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 text-left">
-                            <Trash2 className="text-cyan-400 shrink-0" size={18} />
-                            <div>
-                              <h4 className="text-sm font-bold text-white">Google Drive 중복 이미지 정리</h4>
-                              <p className="text-[10px] text-slate-500 mt-0.5">
-                                드라이브 `custom_images` 폴더에 동일 해시로 중복 저장된 이미지 사본을 1개만 남기고 일괄 삭제합니다.
-                              </p>
-                            </div>
-                          </div>
+                      <div className={card}>
+                        <div className="flex items-start justify-between gap-3">
+                          <SectionHead icon={<Trash2 size={18} />} title="구글 드라이브 중복 이미지 정리" desc="드라이브 custom_images 폴더에 똑같은 이미지가 여러 장 있으면 한 장만 남기고 지웁니다." tone="cyan" />
                           <button
                             type="button"
                             disabled={dedupLoading}
@@ -1867,24 +1847,25 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                 setDedupLoading(false);
                               }
                             }}
-                            className="px-3.5 py-2 rounded-xl bg-cyan-900/50 hover:bg-cyan-800/70 border border-cyan-500/40 text-cyan-200 text-xs font-bold shrink-0 flex items-center gap-1.5 disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-300/30 text-cyan-100 text-xs font-bold shrink-0 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                           >
                             {dedupLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                             {dedupLoading ? '정리 중...' : '중복 정리'}
                           </button>
                         </div>
                         {dedupResult && (
-                          <div className="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-[11px] text-cyan-200 font-medium text-left">
+                          <div className="px-3 py-2 rounded-xl bg-white/[.04] border border-white/10 text-[11px] text-cyan-100">
                             {dedupResult}
                           </div>
                         )}
                       </div>
                     )}
                 </div>
-            )}
+                );
+            })()}
 
             {isProcessing && (
-                <div className="absolute inset-0 bg-black/90 z-[150] flex flex-col items-center justify-center backdrop-blur-md rounded-[2rem] p-6 text-center">
+                <div className="fixed inset-0 bg-slate-950/90 z-[150] flex flex-col items-center justify-center backdrop-blur-sm p-6 text-center">
                     <div className="relative mb-6">
                         <div className="absolute inset-0 bg-amber-500/30 blur-3xl opacity-30 animate-pulse"></div>
                         <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center border border-amber-500/30 shadow-inner relative z-10 animate-bounce">
@@ -1941,8 +1922,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmSyncAll && (
-                <div className="absolute inset-0 bg-black/80 z-[120] flex items-center justify-center backdrop-blur-md rounded-[2rem] p-8">
-                    <div className="bg-slate-900 border border-indigo-500 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                    <div className="bg-slate-950 border border-amber-200/20 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto border border-indigo-500/20">
                             <RefreshCw className="text-indigo-400 animate-spin-slow" size={32} />
                         </div>
@@ -1957,13 +1938,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmSyncAll(false)}
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl font-bold transition-all"
+                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
                             <button 
                                 onClick={executePullFromCloud}
-                                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold shadow-lg shadow-indigo-500/20 transition-all active:scale-95"
+                                className="flex-1 py-3 rounded-xl font-black text-slate-950 bg-gradient-to-r from-amber-300 via-amber-200 to-amber-300 hover:brightness-110 transition-all active:scale-95 cursor-pointer"
                             >
                                 동기화 시작
                             </button>
@@ -1973,8 +1954,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmBackupAll && (
-                <div className="absolute inset-0 bg-black/80 z-[120] flex items-center justify-center backdrop-blur-md rounded-[2rem] p-8">
-                    <div className="bg-slate-900 border border-amber-500 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                    <div className="bg-slate-950 border border-amber-200/20 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/20">
                             <Cloud className="text-amber-500" size={32} />
                         </div>
@@ -1989,13 +1970,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmBackupAll(false)}
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl font-bold transition-all"
+                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
                             <button 
                                 onClick={executeBackupAll}
-                                className="flex-1 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-2xl font-bold shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+                                className="flex-1 py-3 rounded-xl font-black text-slate-950 bg-gradient-to-r from-amber-300 via-amber-200 to-amber-300 hover:brightness-110 transition-all active:scale-95 cursor-pointer"
                             >
                                 백업 시작
                             </button>
@@ -2005,8 +1986,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmClearCloud && (
-                <div className="absolute inset-0 bg-black/80 z-[120] flex items-center justify-center backdrop-blur-md rounded-[2rem] p-8">
-                    <div className="bg-slate-900 border border-red-500 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                    <div className="bg-slate-950 border border-rose-400/30 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto border border-red-500/20">
                             <Trash2 className="text-red-500" size={32} />
                         </div>
@@ -2021,13 +2002,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmClearCloud(false)}
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl font-bold transition-all"
+                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
                             <button 
                                 onClick={executeClearCloud}
-                                className="flex-1 py-3 bg-red-600 hover:bg-red-500 text-white rounded-2xl font-bold shadow-lg shadow-red-500/20 transition-all active:scale-95"
+                                className="flex-1 py-3 rounded-xl font-black text-white bg-rose-600 hover:bg-rose-500 transition-all active:scale-95 cursor-pointer"
                             >
                                 무조건 삭제
                             </button>
@@ -2036,210 +2017,77 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 </div>
             )}
 
-            {/* 세이브/로드 미리보기 확인 모달 (Save/Load Preview Confirmation Modal) */}
-            {previewState && (
-                <div className="absolute inset-0 bg-black/90 z-[140] flex items-center justify-center backdrop-blur-md rounded-[2rem] p-4 sm:p-6 overflow-y-auto">
-                    <div className="bg-slate-900 border-2 border-amber-500/50 rounded-3xl p-5 sm:p-6 w-full max-w-md shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
-                        
-                        {/* Title */}
-                        <div className="text-center space-y-1.5 border-b border-slate-800 pb-3">
-                            <div className="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/20">
-                                {previewState.type === 'local_save' && <Save className="text-blue-400" size={24} />}
-                                {previewState.type === 'local_load' && <Download className="text-emerald-400" size={24} />}
-                                {previewState.type === 'cloud_backup' && <FileUp className="text-blue-400 animate-bounce" size={24} />}
-                                {previewState.type === 'cloud_restore' && <FileDown className="text-amber-500 animate-bounce" size={24} />}
+            {/* 세이브/로드 미리보기 확인 창 — 무엇을(위) → 어디에(아래) 덮어쓰는지 보여 주고 확인 */}
+            {previewState && (() => {
+                const t = previewState.type;
+                const meta = {
+                    local_save: { title: '이 슬롯에 저장할까요?', sub: '지금 진행 중인 모험을 이 기기의 슬롯에 기록합니다.', icon: <Save size={20} />, confirm: '저장하기', warn: '저장하면 이 슬롯에 있던 기록은 지워지고 되돌릴 수 없습니다.' },
+                    local_load: { title: '이 기록을 불러올까요?', sub: '이 기기에 저장된 시점부터 모험을 다시 이어갑니다.', icon: <Download size={20} />, confirm: '불러오기', warn: '불러오면 지금 진행 중인 내용(저장하지 않은 부분)은 사라집니다.' },
+                    cloud_backup: { title: '클라우드에 백업할까요?', sub: '이 슬롯의 기록을 클라우드에 올려, 다른 기기에서도 되살릴 수 있게 합니다.', icon: <FileUp size={20} />, confirm: '백업하기', warn: '클라우드에 있던 같은 슬롯의 기록은 이 기록으로 바뀝니다.' },
+                    cloud_restore: { title: '클라우드에서 되살릴까요?', sub: '클라우드에 보관된 기록을 이 기기의 슬롯으로 가져옵니다.', icon: <FileDown size={20} />, confirm: '되살리기', warn: '이 기기의 같은 슬롯 기록은 클라우드 기록으로 바뀌며 되돌릴 수 없습니다.' },
+                }[t];
+                const slotLabel = previewState.slotNum === 0 ? '자동 저장' : `슬롯 ${String(previewState.slotNum).padStart(2, '0')}`;
+                const cloudTime = cloudSlotsInfo[previewState.slotNum] ? new Date(cloudSlotsInfo[previewState.slotNum].timestamp).toLocaleString() : undefined;
+                return (
+                <div className="fixed inset-0 bg-black/70 z-[140] flex items-end sm:items-center justify-center backdrop-blur-sm sm:p-6" onClick={() => setPreviewState(null)}>
+                    <div
+                        className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-slate-950 border border-amber-200/20 rounded-t-3xl sm:rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,.6)] animate-in fade-in slide-in-from-bottom-4 duration-200"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+                    >
+                        {/* 제목 */}
+                        <div className="relative px-5 pt-5 pb-4 border-b border-white/10 bg-gradient-to-b from-amber-500/10 to-transparent">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 border border-amber-300/30 text-amber-200 flex items-center justify-center">
+                                    {meta.icon}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="text-[10px] font-cinzel tracking-[0.3em] text-amber-200/80">{slotLabel}</div>
+                                    <h3 className="text-lg font-black text-white leading-tight">{meta.title}</h3>
+                                </div>
                             </div>
-                            <h3 className="text-base sm:text-lg font-bold text-slate-100">
-                                {previewState.type === 'local_save' && `슬롯 ${previewState.slotNum} 로컬 저장 미리보기`}
-                                {previewState.type === 'local_load' && `슬롯 ${previewState.slotNum} 로컬 불러오기 미리보기`}
-                                {previewState.type === 'cloud_backup' && `슬롯 ${previewState.slotNum} 클라우드 백업 미리보기`}
-                                {previewState.type === 'cloud_restore' && `슬롯 ${previewState.slotNum} 클라우드 복원 미리보기`}
-                            </h3>
-                            <p className="text-[10.5px] text-slate-400 leading-normal">
-                                {previewState.type === 'local_save' && "현재 진행 중인 데이터를 기기의 슬롯에 저장합니다."}
-                                {previewState.type === 'local_load' && "기기에 저장된 슬롯 데이터로 모험을 다시 이어서 시작합니다."}
-                                {previewState.type === 'cloud_backup' && "로컬 슬롯의 여정을 구름 너머 클라우드 성좌에 백업합니다."}
-                                {previewState.type === 'cloud_restore' && "성좌에 보관 중인 여정의 기록을 현재 기기 슬롯에 복원합니다."}
-                            </p>
+                            <p className="mt-2 text-[11.5px] text-slate-400 leading-relaxed">{meta.sub}</p>
                         </div>
 
-                        {/* Preview Cards / Comparisons */}
-                        <div className="space-y-3 max-h-[30vh] overflow-y-auto pr-1">
-                            {/* Type-specific Comparison */}
-                            {previewState.type === 'local_save' && (
-                                <div className="space-y-3">
-                                    {/* Source: Current Game State */}
-                                    <div className="p-3 bg-blue-950/20 border border-blue-500/20 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-blue-400 uppercase tracking-wider">새로 저장할 데이터 (현재 진행 상태)</span>
-                                        {previewState.newData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-200">{previewState.newData.character.name}</span>
-                                                    <span className="text-slate-400 ml-2">Lv.{previewState.newData.character.level}</span>
-                                                    <p className="text-[10px] text-slate-500 mt-0.5">{previewState.newData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-500">{previewState.newData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-400 mt-0.5">지금 이 순간</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500">데이터가 존재하지 않습니다.</p>
-                                        )}
-                                    </div>
-
-                                    {/* Target: Existing Slot Data */}
-                                    <div className="p-3 bg-slate-950/50 border border-slate-800 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">덮어씌워질 기존 슬롯 데이터</span>
-                                        {previewState.localData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-300">{previewState.localData.character.name}</span>
-                                                    <span className="text-slate-400 ml-2">Lv.{previewState.localData.character.level}</span>
-                                                    <p className="text-[10px] text-slate-500 mt-0.5">{previewState.localData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-600/80">{previewState.localData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-500 mt-0.5">{new Date(previewState.localData.timestamp).toLocaleString()}</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-600 italic py-1">비어 있는 슬롯 (안전하게 저장 가능)</p>
-                                        )}
-                                    </div>
-                                </div>
+                        {/* 무엇을 → 어디에 */}
+                        <div className="px-5 py-4 space-y-2">
+                            {t === 'local_save' && (<>
+                                {renderPreviewRecord({ caption: '새로 저장할 기록 (지금 진행 상태)', data: previewState.newData, tone: 'new', timeText: '지금 이 순간', emptyText: '저장할 데이터가 없습니다.' })}
+                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
+                                {renderPreviewRecord({ caption: '지금 이 슬롯에 있는 기록', data: previewState.localData, tone: 'old', emptyText: '빈 슬롯 — 지워지는 기록 없이 안전하게 저장됩니다.' })}
+                            </>)}
+                            {t === 'local_load' && (
+                                renderPreviewRecord({ caption: '불러올 기록', data: previewState.localData, tone: 'new', emptyText: '데이터가 없습니다.' })
                             )}
-
-                            {previewState.type === 'local_load' && (
-                                <div className="space-y-3">
-                                    <div className="p-4 bg-emerald-950/20 border border-emerald-500/20 rounded-2xl space-y-2">
-                                        <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider">불러올 세이브 데이터</span>
-                                        {previewState.localData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-100 text-sm">{previewState.localData.character.name}</span>
-                                                    <span className="text-slate-300 ml-2 font-mono">Lv.{previewState.localData.character.level}</span>
-                                                    <p className="text-[11px] text-slate-400 mt-1">{previewState.localData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-500">{previewState.localData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-400 mt-1 flex items-center justify-end"><Clock size={9} className="mr-1"/> {new Date(previewState.localData.timestamp).toLocaleString()}</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500">데이터가 존재하지 않습니다.</p>
-                                        )}
-                                    </div>
+                            {t === 'cloud_backup' && (<>
+                                {renderPreviewRecord({ caption: '클라우드에 올릴 기록 (이 기기)', data: previewState.localData, tone: 'new', emptyText: '이 기기에 기록이 없습니다.' })}
+                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
+                                <div className="rounded-2xl border border-white/10 bg-white/[.03] p-3">
+                                    <div className="text-[10px] font-bold mb-1 text-slate-400">지금 클라우드에 있는 기록</div>
+                                    <div className="text-xs text-slate-300">{cloudTime ? `${cloudTime}에 백업된 기록` : '없음 — 처음 백업합니다.'}</div>
                                 </div>
-                            )}
+                            </>)}
+                            {t === 'cloud_restore' && (<>
+                                {renderPreviewRecord({ caption: '가져올 클라우드 기록', data: previewState.newData, tone: 'new', timeText: cloudTime, emptyText: '클라우드 기록을 읽지 못했습니다.' })}
+                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
+                                {renderPreviewRecord({ caption: '지금 이 기기 슬롯에 있는 기록', data: previewState.localData, tone: 'old', emptyText: '빈 슬롯 — 지워지는 기록 없이 안전하게 가져옵니다.' })}
+                            </>)}
 
-                            {previewState.type === 'cloud_backup' && (
-                                <div className="space-y-3">
-                                    {/* Source: Local Data */}
-                                    <div className="p-3 bg-blue-950/20 border border-blue-500/20 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-blue-400 uppercase tracking-wider">클라우드에 백업할 로컬 데이터</span>
-                                        {previewState.localData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-200">{previewState.localData.character.name}</span>
-                                                    <span className="text-slate-400 ml-2">Lv.{previewState.localData.character.level}</span>
-                                                    <p className="text-[10px] text-slate-500 mt-0.5">{previewState.localData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-500">{previewState.localData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-400 mt-0.5">{new Date(previewState.localData.timestamp).toLocaleString()}</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500">로컬 데이터가 없습니다.</p>
-                                        )}
-                                    </div>
-
-                                    {/* Target: Cloud Timestamp */}
-                                    <div className="p-3 bg-slate-950/50 border border-slate-800 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">덮어씌워질 기존 클라우드 기록</span>
-                                        {cloudSlotsInfo[previewState.slotNum] ? (
-                                            <div className="flex justify-between items-center text-xs py-1">
-                                                <span className="font-medium text-slate-300">구름 성좌에 기록 존재</span>
-                                                <span className="text-[10px] text-amber-600 font-mono">
-                                                    {new Date(cloudSlotsInfo[previewState.slotNum].timestamp).toLocaleString()}
-                                                </span>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-600 italic py-1">클라우드 기록 없음 (최초 백업)</p>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-
-                            {previewState.type === 'cloud_restore' && (
-                                <div className="space-y-3">
-                                    {/* Source: Fetched Cloud Data */}
-                                    <div className="p-3 bg-amber-950/20 border border-amber-500/20 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-amber-400 uppercase tracking-wider">가져올 클라우드 데이터 (복원 대상)</span>
-                                        {previewState.newData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-100">{previewState.newData.character.name}</span>
-                                                    <span className="text-slate-300 ml-2">Lv.{previewState.newData.character.level}</span>
-                                                    <p className="text-[10px] text-slate-400 mt-0.5">{previewState.newData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-500">{previewState.newData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-400 mt-0.5">
-                                                        {cloudSlotsInfo[previewState.slotNum] 
-                                                            ? new Date(cloudSlotsInfo[previewState.slotNum].timestamp).toLocaleString()
-                                                            : '기록 완료'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500">클라우드 데이터 구문 분석 중 오류 발생</p>
-                                        )}
-                                    </div>
-
-                                    {/* Target: Local Data to Overwrite */}
-                                    <div className="p-3 bg-slate-950/50 border border-slate-800 rounded-2xl space-y-1">
-                                        <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">덮어씌워질 로컬 슬롯 데이터</span>
-                                        {previewState.localData ? (
-                                            <div className="flex justify-between items-center text-xs">
-                                                <div>
-                                                    <span className="font-bold text-slate-300">{previewState.localData.character.name}</span>
-                                                    <span className="text-slate-400 ml-2">Lv.{previewState.localData.character.level}</span>
-                                                    <p className="text-[10px] text-slate-500 mt-0.5">{previewState.localData.character.classTier}</p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-bold text-amber-600/80">{previewState.localData.character.money.toLocaleString()} Gold</p>
-                                                    <p className="text-[9px] text-slate-500 mt-0.5">{new Date(previewState.localData.timestamp).toLocaleString()}</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-600 italic py-1">비어 있는 슬롯 (안전하게 복원 가능)</p>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                            {/* 주의 */}
+                            <div className="mt-2 rounded-xl border border-rose-400/25 bg-rose-500/[.07] px-3 py-2.5 flex gap-2">
+                                <AlertTriangle className="text-rose-300 shrink-0 mt-0.5" size={14} />
+                                <p className="text-[11px] text-rose-200/90 leading-relaxed">{meta.warn}</p>
+                            </div>
                         </div>
 
-                        {/* Warning text */}
-                        <div className="bg-red-950/15 border border-red-900/30 rounded-2xl p-3 flex gap-2">
-                            <AlertTriangle className="text-red-400 shrink-0 mt-0.5" size={15} />
-                            <p className="text-[10px] sm:text-[10.5px] text-red-300 leading-relaxed font-medium">
-                                {previewState.type === 'local_save' && "저장 완료 시 로컬 슬롯의 기존 세이브 기록은 즉시 지워지며 절대 복구할 수 없습니다."}
-                                {previewState.type === 'local_load' && "불러오기 완료 시, 현재 진행 중인 내용은 소멸하고 이 시점의 기록에서부터 다시 여정이 이어집니다."}
-                                {previewState.type === 'cloud_backup' && "백업 시 클라우드 성좌의 기록은 덮어씌워집니다. 전 세계 어디서나 이 시점부터 클라우드 복원이 활성화됩니다."}
-                                {previewState.type === 'cloud_restore' && "복원 시 기기 내부의 로컬 세이브 파일이 성좌 세이브 파일로 완전 대체되며 되돌릴 수 없습니다."}
-                            </p>
-                        </div>
-
-                        {/* Confirm & Cancel Buttons */}
-                        <div className="flex gap-2.5 pt-1.5">
+                        {/* 버튼 */}
+                        <div className="px-5 pb-5 flex gap-2.5">
                             <button
                                 type="button"
                                 onClick={() => setPreviewState(null)}
-                                className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl font-bold transition-all text-xs"
+                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold text-sm transition-all cursor-pointer"
                             >
-                                취소하기
+                                취소
                             </button>
                             <button
                                 type="button"
@@ -2255,23 +2103,15 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                         handlePullSingleFromCloudConfirmed(previewState.slotNum, previewState.newData);
                                     }
                                 }}
-                                className={`flex-1 py-3 rounded-2xl font-bold transition-all text-xs text-white shadow-lg ${
-                                    previewState.type === 'local_save' ? 'bg-blue-600 hover:bg-blue-500 shadow-blue-500/10' :
-                                    previewState.type === 'local_load' ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/10' :
-                                    previewState.type === 'cloud_backup' ? 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/10' :
-                                    'bg-amber-600 hover:bg-amber-500 shadow-amber-500/10'
-                                }`}
+                                className="flex-[1.4] py-3 rounded-xl font-black text-sm text-slate-950 bg-gradient-to-r from-amber-300 via-amber-200 to-amber-300 hover:brightness-110 shadow-[0_6px_20px_rgba(251,191,36,.25)] transition-all active:scale-[.98] cursor-pointer"
                             >
-                                {previewState.type === 'local_save' && "저장 실행"}
-                                {previewState.type === 'local_load' && "불러오기 실행"}
-                                {previewState.type === 'cloud_backup' && "클라우드 백업 실행"}
-                                {previewState.type === 'cloud_restore' && "클라우드 복원 실행"}
+                                {meta.confirm}
                             </button>
                         </div>
-
                     </div>
                 </div>
-            )}
+                );
+            })()}
         </div>
         
         <PrivacyPolicyModal 
