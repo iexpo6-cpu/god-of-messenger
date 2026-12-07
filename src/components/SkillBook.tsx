@@ -37,6 +37,7 @@ import {
   getFinalPassiveCombatCap
 } from '../services/finalClassLevelScalingService';
 
+import { buildSkillResearchScene } from '../services/companionStageScenes';
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
 
 
@@ -1210,7 +1211,14 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                   { label: '습득 스킬', after: skill.name },
                   { label: '클래스', after: activeTab },
                   ...(skill.consumedShard ? [{ label: '소모 재료', after: `${skill.consumedShard} 조각 ${requiredShardCount}개` }] : [])
-              ]
+              ],
+              // 동료가 배우면 그 동료가, 플레이어면 연구원이 새 술식을 완성하는 장면
+              stage: buildSkillResearchScene(
+                  (playerCharacter || character) as any,
+                  Array.isArray((character as any).companions) ? null : character,
+                  skill.name,
+                  'success'
+              ),
           }
       });
 

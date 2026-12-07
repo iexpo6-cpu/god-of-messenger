@@ -2,12 +2,14 @@
  * 동료 명단을 지켜보다가 새 동료가 들어오면 합류 인사를, 호감도가 떨어져 떠나면 작별 장면을 띄운다.
  * 영입 경로(여관·길드·성전·인맥·용병단…)가 많아 각 창을 고치는 대신 명단 변화로 한 번에 처리한다.
  * 저장 불러오기·새 게임처럼 명단이 통째로 바뀌는 경우는 연출하지 않는다.
+ * 창이 바로 닫히는 곳에서 playGlobalStage로 보낸 연출도 여기서 재생한다.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Character } from '../types';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 import { buildDepartureScene, buildRecruitScene, isChildCompanion, isMonsterCompanion } from '../services/companionStageScenes';
 import EventSceneStage from './EventSceneStage';
+import { subscribeGlobalStage } from '../services/globalStage';
 
 interface Props {
     character: Character | null;
@@ -62,6 +64,9 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
         if (scenes.length) setQueue(q => [...q, ...scenes]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [character?.id, character?.companions, character?.inactiveCompanions]);
+
+    // 다른 창에서 보낸 연출 (창이 닫혀도 이어서 재생)
+    useEffect(() => subscribeGlobalStage(sc => setQueue(q => [...q, sc])), []);
 
     const next = useCallback(() => setQueue(q => q.slice(1)), []);
 

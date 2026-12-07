@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Character, Companion, ClassTier, Enemy, Skill, SkillType } from '../types';
 import { getCompanionCP, getCompanionPureCP, checkAndInitializeLiberationEligibility, isMonsterCompanion } from '../services/companionGrowthService';
+import { useResultStage } from './EventSceneStage';
+import { buildBreakthroughScene } from '../services/companionStageScenes';
 import { X, Sparkles, Info, Shield, Zap, Sword, Flame, Lock, CheckCircle, AlertCircle, User, Users, ChevronRight, Award, Crosshair, ArrowUpCircle, Layers, Coins, Gem, Leaf, Mountain, Pickaxe } from 'lucide-react';
 
 interface Props {
@@ -968,6 +970,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
     const [compSortBy, setCompSortBy] = useState<'cp_desc' | 'cp_asc' | 'level_desc' | 'level_asc' | 'potential_desc' | 'name_asc'>('cp_desc');
     const [compFilterBy, setCompFilterBy] = useState<'all' | 'appraised' | 'unappraised' | 'custom' | 'normal' | 'ready'>('all');
     const [compSearchQuery, setCompSearchQuery] = useState('');
+    // 돌파 순간: 대상이 빛에 휩싸이는 무대
+    const { playStage, stageNode } = useResultStage(character, '닫기');
 
     React.useEffect(() => {
         if (initialTab) {
@@ -1226,6 +1230,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
         onUpdateCharacter(newChar, `[기지 잠재력 돌파소] ${comp.name} 대원이 ${costConfig.label} 잠재력 돌파에 성공했습니다!`);
         showFeedback(successMsg);
+        playStage(buildBreakthroughScene(character, comp, `${costConfig.label} 잠재력 돌파`));
     };
 
     // 플레이어 잠재력 돌파 핸들러
@@ -1270,6 +1275,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
         onUpdateCharacter(newChar, `[잠재력 돌파] 플레이어의 잠재력이 ${costConfig.label}로 각성되었습니다! 이제 ${costConfig.label} 시련에 도전할 수 있습니다.`);
         showFeedback(`🌟 당신의 잠재력이 [${costConfig.label}]로 각성되었습니다! 이제 ${costConfig.label} 시련에 도전할 수 있습니다.`);
+        playStage(buildBreakthroughScene(character, null, `${costConfig.label} 잠재력 돌파`));
     };
 
     // 클래스 시련 환영/모형 생성 및 전투 개시 (도전자 신력 계통에 맞춘 1:1 결투)
@@ -1319,6 +1325,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
+            {stageNode}
             <div className="bg-slate-950 border border-slate-800 rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-800/80 bg-slate-900/60 shrink-0">
