@@ -9,6 +9,8 @@ import { NATION_LEADERS } from '../worldData';
 import { generateName, generateCompanionStats, generateNameWithSurname, generateDefaultVisualUrl, getRaceByNation } from '../utils';
 import { ITEM_PREFIXES, RARITY_VALUE_RANGE } from '../itemPools';
 import { NATION_SPECIFIC_ITEMS, SHOP_INVENTORY } from '../ItemData';
+import { playGlobalStage } from '../services/globalStage';
+import { buildRoyalAudienceScene } from '../services/baseLifeStageScenes';
 
 interface Props {
     character: Character;
@@ -77,6 +79,7 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
         };
 
         onUpdateCharacter(newChar, `[국왕 알현] ${nation}의 국왕에게 100만 골드를 기부하여 친선을 표시했습니다. 호감도 +${gain} (현재: ${newFavorability})`);
+        playGlobalStage(buildRoyalAudienceScene(character, 'goodwill', leaderInfo, { favorGain: gain }));
     };
 
     const kingEscortQuest = (character.mercenaryData?.activeQuests || [])
@@ -348,7 +351,8 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
         };
 
         onUpdateCharacter(newChar, `[왕실 보물고] ${currentYear}년의 보물 하사. 전설급 아이템 [${newItem.name}]을(를) 획득했습니다!`);
-        alert(`[${newItem.name}]을(를) 획득했습니다! 인벤토리를 확인하세요. (올해 이용 완료)`);
+        // 알림창 대신 하사 장면으로 보여 준다 (장면 마지막 줄에 인벤토리·올해 이용 완료 안내)
+        playGlobalStage(buildRoyalAudienceScene(character, 'treasury', leaderInfo, { itemName: newItem.name }));
     };
 
     const getRoyalPersonnel = () => {
@@ -475,7 +479,8 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
         };
 
         onUpdateCharacter(newChar, `[왕실 인물 소개] ${name} (${desc})님을 소개받아 과거의 인연으로 등록되었습니다. (올해 이용 완료)`);
-        alert(`${name}님을 소개받았습니다. 과거의 인연으로 등록되었습니다.`);
+        // 알림창 대신 소개 장면으로 보여 준다
+        playGlobalStage(buildRoyalAudienceScene(character, 'personnel', leaderInfo, { personName: name, personDesc: desc, personGender: newConnection.gender }));
         setSelectedPersonIndex(null);
     };
 
