@@ -32,7 +32,7 @@ import {
   Heart,
   Info,
   Keyboard,
-  RotateCcw
+  RotateCcw, CalendarDays
 } from 'lucide-react';
 import type { ShortcutId } from './HeaderShortcuts';
 import {
@@ -194,6 +194,21 @@ const GameSettingsModalComponent: React.FC<Props> = ({
       localStorage.setItem('shinryoku_show_dpad', String(val));
     } catch {}
     window.dispatchEvent(new CustomEvent('shinryoku-canvas-controls-change'));
+  };
+  // 날짜가 바뀔 때 화면 가운데 큰 날짜 카드 (기본 켜짐)
+  const [dayBannerEnabled, setDayBannerEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('shinryoku_day_banner') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const handleToggleDayBanner = (val: boolean) => {
+    setDayBannerEnabled(val);
+    try {
+      localStorage.setItem('shinryoku_day_banner', String(val));
+    } catch {}
+    window.dispatchEvent(new CustomEvent('shinryoku-day-banner-change'));
   };
   const handleToggleTouchMove = (val: boolean) => {
     setTouchMoveEnabled(val);
@@ -881,6 +896,45 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                       }`}
                     >
                       기본
+                    </button>
+                  </div>
+                </div>
+
+                {/* 날짜 변경 알림 토글 */}
+                <div className="p-2.5 bg-slate-950 border border-slate-800/90 rounded-xl flex items-center justify-between gap-3 pt-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`p-1.5 rounded-lg border shrink-0 ${
+                      dayBannerEnabled
+                        ? 'bg-amber-950/60 border-amber-500/30 text-amber-400'
+                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                    }`}>
+                      <CalendarDays size={15} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-slate-200 block truncate">날짜 변경 알림</span>
+                      <span className="text-[10px] text-slate-400 block truncate">
+                        {dayBannerEnabled ? '날짜가 바뀌면 화면 가운데에 큰 날짜 카드 표시' : '날짜 카드를 띄우지 않음'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex bg-slate-900 rounded-lg p-0.5 border border-slate-800 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDayBanner(true)}
+                      className={`px-3 py-1 text-[10px] font-bold rounded ${
+                        dayBannerEnabled ? 'bg-amber-600 text-white' : 'text-slate-500 hover:text-slate-300'
+                      }`}
+                    >
+                      켜기
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDayBanner(false)}
+                      className={`px-3 py-1 text-[10px] font-bold rounded ${
+                        !dayBannerEnabled ? 'bg-slate-800 text-amber-300' : 'text-slate-500 hover:text-slate-300'
+                      }`}
+                    >
+                      끄기
                     </button>
                   </div>
                 </div>
