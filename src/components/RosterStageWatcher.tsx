@@ -15,12 +15,14 @@ import { consumeSkipJoinScene, subscribeGlobalStage } from '../services/globalSt
 import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
 import { FACILITIES_INFO } from '../constants';
 import { buildCompanionDeathScene } from '../services/lifeMomentStageScenes';
-import { enqueueScene } from '../services/scenePreferences';
+import { AlbumEntry, buildMissedDigestScene, enqueueScene, subscribeSceneAlbum, syncSceneAlbumWithSave } from '../services/scenePreferences';
 
 interface Props {
     character: Character | null;
     /** 전투 중에는 쌓아 두었다가 끝나면 보여 준다 */
     enabled: boolean;
+    /** 추억 앨범이 바뀌면 캐릭터 데이터(sceneAlbum)에 담아 저장 파일에 싣는다 */
+    onAlbumChange?: (charId: string, album: AlbumEntry[]) => void;
 }
 
 /** 한 번에 이만큼 넘게 바뀌면 불러오기·대규모 개편으로 보고 연출하지 않는다 */
@@ -28,18 +30,23 @@ const MAX_DIFF = 3;
 
 const rosterOf = (c: Character | null) => [...(c?.companions || []), ...(c?.inactiveCompanions || [])].filter(Boolean) as any[];
 
-const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
+const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange }) => {
     const prevRef = useRef<{ charId?: string; date?: string; roster: Map<string, any> } | null>(null);
     const [queue, setQueueRaw] = useState<EventSceneScript[]>([]);
     /** 재생할 때마다 늘어나는 번호 (같은 id의 장면이 연달아 와도 새로 그리도록) */
     const [playSeq, setPlaySeq] = useState(0);
+    /** 장면이 몰려 대기열에서 밀려난 장면 (대기열이 비면 "그동안의 소식" 한 장면으로 모아 보여 준다) */
+    const missedRef = useRef<EventSceneScript[]>([]);
+    const noteMissed = useCallback((s: EventSceneScript) => {
+        if (!missedRef.current.includes(s)) missedRef.current.push(s);
+    }, []);
     // 새 장면은 중요도 순서·상한·종류별 설정에 맞춰 끼워 넣는다
     const setQueue = useCallback((fn: (q: EventSceneScript[]) => EventSceneScript[]) => {
         setQueueRaw(q => {
             const added = fn([]);
-            return added.reduce((acc, s) => enqueueScene(acc, s), q);
+            return added.reduce((acc, s) => enqueueScene(acc, s, noteMissed), q);
         });
-    }, []);
+    }, [noteMissed]);
     /** 이미 임종 장면을 띄운 동료 (isDead로 남아 있다가 나중에 명단에서 빠질 때 두 번 띄우지 않도록) */
     const mournedRef = useRef<Set<string>>(new Set());
 
@@ -116,11 +123,39 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
     // 다른 창에서 보낸 연출 (창이 닫혀도 이어서 재생)
     useEffect(() => subscribeGlobalStage(sc => setQueue(q => [...q, sc])), []);
 
+    // 추억 앨범 ↔ 저장 파일: 불러온 저장의 앨범은 브라우저 앨범에 합치고, 브라우저 앨범이 바뀌면 캐릭터 데이터에 옮겨 담는다
+    const charIdRef = useRef<string | undefined>(character?.id);
+    charIdRef.current = character?.id;
+    const onAlbumChangeRef = useRef(onAlbumChange);
+    onAlbumChangeRef.current = onAlbumChange;
+    useEffect(() => {
+        if (!character?.id) return;
+        const merged = syncSceneAlbumWithSave(character.id, character.sceneAlbum as AlbumEntry[] | undefined);
+        if (merged) onAlbumChangeRef.current?.(character.id, merged);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [character?.id, character?.sceneAlbum]);
+    useEffect(
+        () =>
+            subscribeSceneAlbum((charId, list) => {
+                if (charId && charId === charIdRef.current) onAlbumChangeRef.current?.(charId, list);
+            }),
+        []
+    );
+
     const next = useCallback(() => {
-        setQueueRaw(q => q.slice(1));
+        // 마지막 장면이 끝났는데 밀려난 장면이 있으면 요약 장면을 이어서 보여 준다
+        if (queue.length <= 1 && missedRef.current.length > 0) {
+            const digest = buildMissedDigestScene(missedRef.current);
+            missedRef.current = [];
+            setQueueRaw(digest ? [digest] : []);
+        } else {
+            setQueueRaw(q => q.slice(1));
+        }
         setPlaySeq(n => n + 1);
-    }, []);
+    }, [queue.length]);
+    // 모두 건너뛰기는 밀려난 장면까지 함께 넘긴다
     const skipAll = useCallback(() => {
+        missedRef.current = [];
         setQueueRaw([]);
         setPlaySeq(n => n + 1);
     }, []);

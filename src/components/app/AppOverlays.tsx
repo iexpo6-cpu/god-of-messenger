@@ -996,7 +996,11 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
 
       {/* 선택형 이벤트 연출: 얽힌 인물이 걸어와 대사를 한 뒤 선택 창 */}
       <ChoiceEventSceneOverlay character={character} enabled={sceneType !== 'combat' && !isChoiceEventBlockedForMinor} />
-      <RosterStageWatcher character={character} enabled={sceneType !== 'combat'} />
+      <RosterStageWatcher
+        character={character}
+        enabled={sceneType !== 'combat'}
+        onAlbumChange={(charId, album) => setCharacter(prev => (prev && prev.id === charId ? { ...prev, sceneAlbum: album } : prev))}
+      />
       <DayChangeBanner character={character} enabled={sceneType === 'normal'} />
 
       {/* [NEW] Choice Event Modal */}

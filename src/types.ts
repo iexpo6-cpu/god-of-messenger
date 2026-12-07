@@ -1852,6 +1852,8 @@ export interface TacticalPreset {
 export interface Character {
   id?: string;
   name: string;
+  /** 추억 앨범: 다시 볼 수 있게 남긴 큰 사건 장면 (services/scenePreferences AlbumEntry) */
+  sceneAlbum?: { id: string; savedAt: number; gameDate?: string; script: any }[];
   levelCapUnlockCount?: number; // 초월의 성소에서 개별 해방한 누적 횟수
   levelCapUnlockBonus?: number; // 초월의 성소에서 개별 해방한 누적 최대 레벨 보너스
   breakGauge?: number; // 전투 중 현재 신력 실드 칸 수

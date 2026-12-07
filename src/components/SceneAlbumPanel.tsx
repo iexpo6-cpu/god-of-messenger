@@ -10,7 +10,8 @@ import { AlbumEntry, loadSceneAlbum, removeSceneFromAlbum } from '../services/sc
 const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
     const charId = (character as any)?.id;
     const [version, setVersion] = useState(0);
-    const album = useMemo(() => loadSceneAlbum(charId), [charId, version]);
+    // 저장 파일의 앨범이 브라우저 앨범에 합쳐지면(character.sceneAlbum 변화) 다시 읽는다
+    const album = useMemo(() => loadSceneAlbum(charId), [charId, version, character?.sceneAlbum]);
     const [playing, setPlaying] = useState<AlbumEntry | null>(null);
 
     return (
