@@ -6,6 +6,7 @@ import { chatWithStudent, chatWithVisitor, chatWithSocialBond } from '../service
 import { addDays, getTierByLevel, generateCompanionStats,getYear, calculateAgeFromYear, assignRandomCombatStyle } from '../utils';
 import { MAX_PARTY_SIZE, getHumanoidClassByTier, SHINRYOKU_TYPES_LIST } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildRecruitRejectScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
     character: Character;
@@ -215,8 +216,9 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                 items: [
                     { label: '현재 호감도', after: `${npc.affection} (마이너스)` },
                     { label: '결과', after: '심한 모욕을 당함' }
-                ]
-            }); 
+                ],
+                stage: buildRecruitRejectScene(character, npc, selectedLine, true),
+            });
             return;
         }
 
@@ -257,7 +259,8 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                 type: 'failure',
                 title: '영입 실패',
                 message: `${npc.name}: "제안은 감사하지만, 아직은 때가 아닌 것 같습니다. 조금 더 지켜보도록 하죠."`,
-                items: [{ label: '성공 확률', after: `${successChance.toFixed(1)}%` }]
+                items: [{ label: '성공 확률', after: `${successChance.toFixed(1)}%` }],
+                stage: buildRecruitRejectScene(character, npc, '제안은 감사하지만, 아직은 때가 아닌 것 같습니다. 조금 더 지켜보도록 하죠.', false),
             });
             return;
         }

@@ -109,6 +109,7 @@ import { resolvePostCombatEvents } from './services/combatPostResolutionService'
 import { performSuccession } from './services/deathTimeEngine';
 import { playGlobalStage } from './services/globalStage';
 import { buildSuccessionScene } from './services/lifeMomentStageScenes';
+import { buildEscortScene } from './services/worldAffairsStageScenes';
 import { NATION_THEMES, HUNT_LEVEL_BANDS, getMonsterPoolForBand, getMonsterInfo } from './monsterfield';
 import { generateTravelMonsterAmbush } from './services/travelAmbushService';
 import { getUnreadMailCount } from './services/mailboxService';
@@ -2449,6 +2450,7 @@ useEffect(() => {
                   : "\n군 지휘관: '목적지 도착 완료! 대열과 물류를 완벽히 지켜내었군. 수고 많았다!'";
               questCompletedMessage = "\n[퀘스트 완료] " + startedEscort.title + "을(를) 성공적으로 완수했습니다!\n보상: " + (startedEscort.rewardGold || 0).toLocaleString() + "G, EXP +" + (startedEscort.rewardExp || 0).toLocaleString() + thankYouMessage;
               addToLog(questCompletedMessage);
+              playGlobalStage(buildEscortScene(newChar, 'arrive', startedEscort));
           }
 
           setCharacter(newChar);
@@ -2611,6 +2613,7 @@ useEffect(() => {
 
                       questCompletedMessage = `\n[퀘스트 완료] ${startedEscort.title}을(를) 성공적으로 완수했습니다!\n보상: ${(startedEscort.rewardGold || 0).toLocaleString()}G, EXP +${(startedEscort.rewardExp || 0).toLocaleString()}${thankYouMessage}`;
                       addToLog(questCompletedMessage);
+                      playGlobalStage(buildEscortScene(newChar, 'arrive', startedEscort));
                   }
 
                   setCharacter(newChar);

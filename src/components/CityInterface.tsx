@@ -15,6 +15,7 @@ import ShopModal from './ShopModal';
 import SchoolModal from './SchoolModal';
 import AuctionModal from './AuctionModal';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildEscortScene } from '../services/worldAffairsStageScenes';
 import HuntMapModal from './HuntMapModal';
 import DungeonModal from './DungeonModal';
 import InstantDungeonModal from './InstantDungeonModal';
@@ -470,7 +471,8 @@ const CityInterface: React.FC<Props> = ({
                     { label: '목적지 도시', after: res.quest.destination?.city || '알 수 없음' },
                     { label: '목적지 국가', after: res.quest.destination?.nation || '자국' },
                     { label: '예상 보상', after: `${(res.quest.rewardGold || 0).toLocaleString()}G / ${(res.quest.rewardExp || 0).toLocaleString()}EXP` }
-                ]
+                ],
+                stage: buildEscortScene(character, 'depart', res.quest, res.targetName),
             });
         } else {
             setResultData({

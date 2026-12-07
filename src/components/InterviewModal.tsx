@@ -4,6 +4,7 @@ import { Character, InterviewData, InterviewQuestion } from '../types';
 import { X, Mic2, MessageCircle, Send, Award, TrendingUp, Skull, ShieldAlert, Info, Loader2, Star, Sparkles, CheckCircle, ChevronRight, Coins } from 'lucide-react';
 import { evaluateInterviewAnswer } from '../services/geminiService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildInterviewScene } from '../services/worldAffairsStageScenes';
 
 interface Props {
   character: Character;
@@ -106,7 +107,8 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
         ...(finalRewards.rep !== 0 ? [{ label: '명성치(RP) 변동', after: (finalRewards.rep > 0 ? '+' : '') + finalRewards.rep }] : []),
         ...(finalRewards.merit !== 0 ? [{ label: '공적치(Merit) 변동', after: (finalRewards.merit > 0 ? '+' : '') + finalRewards.merit }] : []),
         ...(finalRewards.infamy !== 0 ? [{ label: '악명도(Infamy) 변동', after: (finalRewards.infamy > 0 ? '+' : '') + finalRewards.infamy }] : [])
-      ]
+      ],
+      stage: buildInterviewScene(character, data.interviewer, data.topic, finalRewards),
     });
   };
 

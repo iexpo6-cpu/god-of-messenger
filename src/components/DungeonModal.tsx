@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Character, Enemy } from '../types';
 import { 
     X, Sword, Shield, Clock, Calendar, Sun, ChevronRight, Skull, Crown, Heart, Loader2, 
@@ -13,6 +13,8 @@ import { advanceGameTime } from '../services/gameTimeService';
 import { handleDungeonDefeatRecovery } from '../services/dungeonDefeatService';
 import { RescueGratitudeModal, RescuedPersonInfo } from './RescueGratitudeModal';
 import { createRescuedPersonData } from '../services/rescuePersonService';
+import { playGlobalStage } from '../services/globalStage';
+import { buildAbyssSealScene } from '../services/worldAffairsStageScenes';
 import DungeonRpgCanvas, { resolveDungeonAssetUrl, DungeonFloatingText } from './DungeonRpgCanvas';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { getSpriteCssUrl } from '../services/spriteRecolorService';
@@ -67,6 +69,8 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
     const [dayChangeNotice, setDayChangeNotice] = useState<string | null>(null);
     const [floatingNotice, setFloatingNotice] = useState<DungeonFloatingText | null>(null);
     const [gimmickToast, setGimmickToast] = useState<string | null>(null);
+    // 결계에 막히는 장면은 층마다 한 번만 보여 준다
+    const sealSceneFloorsRef = useRef<Set<number>>(new Set());
     const [viewMode, setViewMode] = useState<'rpg' | 'classic'>(() => {
         try {
             const saved = localStorage.getItem('shinryoku_dungeon_view_mode');
@@ -357,6 +361,10 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                     title: '봉인된 심연의 결계',
                     desc: `강력한 고대 결계가 보스 제단을 막고 있습니다! (활성화된 룬석: ${currentGrid.activeRunesCount} / ${currentGrid.totalRunesRequired})`
                 });
+                if (!sealSceneFloorsRef.current.has(currentFloor)) {
+                    sealSceneFloorsRef.current.add(currentFloor);
+                    playGlobalStage(buildAbyssSealScene(activeChar, 'blocked', currentGrid.activeRunesCount, currentGrid.totalRunesRequired));
+                }
                 setGridState(currentGrid);
                 setSelectedTile(targetTile);
                 return;
@@ -492,6 +500,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
             setGridState(nextGrid);
             setSelectedTile({ ...targetTile });
             syncGridToCharacter(nextGrid, activeChar, `[봉인 해제] 고대 신화 결계의 봉인석을 해제했습니다 (${runes}/${total})`);
+            if (total > 0 && runes === total) playGlobalStage(buildAbyssSealScene(activeChar, 'broken', runes, total));
             return;
         }
 

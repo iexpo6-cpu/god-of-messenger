@@ -5,6 +5,7 @@ import { COMBAT_STYLE_CONFIG } from '../constants';
 import { X, Users, Heart, Sword, Shield, AlertTriangle, Users2, User, Sparkles, TrendingUp, HeartCrack, Smile, Crown, UserCheck, MessageCircle, Handshake, Dumbbell, Loader2, GraduationCap, Landmark, LayoutGrid, Info, Send, Mail, UserMinus, Skull, Target, Layers, History, Medal, Award, Gavel, GitBranch, ArrowLeft, Zap, Calendar, MapPin, ChevronDown, ChevronUp, ArrowUpDown, CheckCircle2, AlertCircle, HelpCircle, Lock } from 'lucide-react';
 import { mediateCompanionRelation } from '../services/relationService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { buildSeverTiesScene, buildMediationFailScene } from '../services/worldAffairsStageScenes';
 import MessageModal from './MessageModal';
 import { addDays, calculateTotalStats, getBondBonus, getPersonLocation, calculateAgeFromYear, getYear } from '../utils';
 import CompanionFamilyTreeModal from './CompanionFamilyTreeModal';
@@ -610,7 +611,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 }
                 setResultData({ 
                     type: 'failure', title: '중재 실패', message: result.log, 
-                    items: [{ label: '성공 확률', after: `${result.chance}%` }, { label: '소요 시간', after: '1일' }] 
+                    items: [{ label: '성공 확률', after: `${result.chance}%` }, { label: '소요 시간', after: '1일' }],
+                    stage: buildMediationFailScene(character, selectedComp, targetComp),
                 });
             }
             setIsMediating(false);
@@ -637,7 +639,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 type: 'destroy',
                 title: '인연 단절',
                 message: `${activeTarget.name}와의 모든 연줄을 끊었습니다. 이제 그는 당신의 인생에서 없는 사람이 되었습니다.`,
-                items: [{ label: '상태', after: '영구 삭제' }]
+                items: [{ label: '상태', after: '영구 삭제' }],
+                stage: buildSeverTiesScene(character, activeTarget),
             });
             setSelectedId('player');
         }

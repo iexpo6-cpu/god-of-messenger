@@ -188,6 +188,106 @@ export const buildDivineGiftScene = (char: Character, targetName: string, isGod:
         { speaker: 'narrator', text: '예물이 빛으로 녹아 하늘로 올라간다. 상대의 기운이 한결 온화해졌다.', fx: 'holy' },
     ], { ambientFx: 'holy' });
 
+// ───────────── 호송 · 호위 의뢰 ─────────────
+const escortClient = (type?: string, name?: string) => {
+    if (type === 'EscortKing') return extra('e', name || '국왕', 'male');
+    if (type === 'EscortNoble') return extra('e', name || '귀족', 'male');
+    if (type === 'MilitaryDiplomaticEscort') return extra('e', name || '외교 사절단장', 'male');
+    if (type === 'MilitaryEscort') return extra('e', name || '군 지휘관', 'male');
+    return extra('e', name || '상단주', 'male');
+};
+
+export const buildEscortScene = (char: Character, kind: 'depart' | 'arrive', quest: any, clientName?: string): EventSceneScript => {
+    const e = escortClient(quest?.type, clientName);
+    const dest = quest?.destination?.city || '목적지';
+    const isKing = quest?.type === 'EscortKing';
+    if (kind === 'depart') {
+        return script('escort_depart', '🛡️', `호위 출발 — ${quest?.title || ''}`, [e], [
+            { speaker: 'narrator', text: '성문 앞. 짐을 실은 마차와 호위 대열이 출발을 기다린다.', fx: 'march' },
+            { speaker: 'e', text: isKing ? `${dest}까지, 그대에게 짐의 목숨을 맡기겠다.` : pick([`${dest}까지 잘 부탁드립니다.`, '길이 험하다고 들었습니다. 믿고 따르겠습니다.']) },
+            { speaker: 'player', text: pick(['털끝 하나 다치지 않게 모시겠습니다.', '제 뒤에서 떨어지지만 마십시오.']) },
+            { speaker: 'narrator', text: `${dest}을(를) 향한 여정이 시작되었다.` },
+        ]);
+    }
+    return script('escort_arrive', '🏁', `호위 완수 — ${dest}`, [e], [
+        { speaker: 'narrator', text: `${dest}의 성문이 보인다. 긴 여정 끝에 대열이 무사히 도착했다.`, fx: 'march' },
+        {
+            speaker: 'e',
+            text: isKing
+                ? '수고했다. 그대의 호위 덕분에 무사히 도착할 수 있었다.'
+                : quest?.type === 'MilitaryEscort'
+                ? '대열과 물류를 완벽히 지켜냈군. 수고 많았다!'
+                : pick(['생명을 걸고 지켜 주셔서 고맙습니다!', '덕분에 무사히 왔습니다. 이 은혜는 잊지 않겠습니다.']),
+        },
+        { speaker: 'narrator', text: `약속된 보상 — ${(quest?.rewardGold || 0).toLocaleString()}G · EXP +${(quest?.rewardExp || 0).toLocaleString()}`, fx: 'success' },
+    ]);
+};
+
+// ───────────── 인연 단절 · 중재 실패 · 거절 ─────────────
+export const buildSeverTiesScene = (char: Character, target: any): EventSceneScript => {
+    const t = person('t', target, '상대');
+    return script('sever_ties', '✂️', `인연 단절 — ${t.name}`, [t], [
+        { speaker: 'narrator', text: `${t.name}과(와) 마주 선 채, 한동안 아무 말도 오가지 않는다.` },
+        { speaker: 'player', text: pick(['…여기까지 하자. 다시는 볼 일 없을 거야.', '우리 인연은 오늘로 끝이다.']) },
+        { speaker: 't', text: pick(['…그래. 잘 지내라.', '그렇게 쉽게 끊어 낼 수 있는 사이였구나.']) },
+        { speaker: 'narrator', text: '등을 돌린 두 사람의 발소리가 서로 멀어진다. 모든 연줄이 끊어졌다.', fx: 'shadow' },
+    ], { ambientFx: 'shadow' });
+};
+
+export const buildMediationFailScene = (char: Character, a: any, b: any): EventSceneScript => {
+    const A = person('a', a, '동료');
+    const B = person('b', b, '동료');
+    return script('mediation_fail', '💢', `중재 실패 — ${A.name} · ${B.name}`, [A, B], [
+        { speaker: 'player', text: '둘 다 잠깐만. 얘기 좀 하자.' },
+        { speaker: 'a', text: pick([`${B.name}이(가) 먼저 시작한 거야!`, '이번만큼은 못 넘어가.']) },
+        { speaker: 'b', text: pick(['웃기지 마. 누가 할 소리를!', '…말해 봐야 소용없어.']) },
+        { speaker: 'narrator', text: '두 사람은 끝내 서로를 외면한 채 자리를 떴다.', fx: 'fail' },
+    ]);
+};
+
+export const buildRecruitRejectScene = (char: Character, npc: any, line: string, harsh: boolean): EventSceneScript => {
+    const n = person('n', npc, '상대');
+    return script(harsh ? 'recruit_insult' : 'recruit_reject', harsh ? '💢' : '🙅', `${harsh ? '처참한 거절' : '영입 거절'} — ${n.name}`, [n], [
+        { speaker: 'player', text: pick(['우리와 함께 가지 않겠어?', '네 힘이 필요해. 동료가 되어 줘.']) },
+        { speaker: 'n', text: line.replace(/^"|"$/g, ''), fx: harsh ? 'fail' : undefined },
+        { speaker: 'narrator', text: harsh ? `${n.name}이(가) 차갑게 등을 돌린다. 오히려 사이만 더 나빠졌다.` : `${n.name}이(가) 미안한 듯 고개를 숙인다. 다음 달에 다시 물어볼 수 있다.`, fx: harsh ? 'shadow' : undefined },
+    ]);
+};
+
+// ───────────── 언론 인터뷰 ─────────────
+export const buildInterviewScene = (char: Character, interviewer: string, topic: string, delta: { rep: number; merit: number; infamy: number }): EventSceneScript => {
+    const r = extra('r', interviewer || '기자', 'female');
+    const good = delta.rep + delta.merit > 0 && delta.infamy <= 0;
+    const bad = delta.infamy > 0;
+    return script('interview', '🎤', `인터뷰 — ${topic}`, [r], [
+        { speaker: 'narrator', text: '번쩍, 번쩍— 카메라 플래시가 쉴 새 없이 터진다.', fx: 'sparks' },
+        { speaker: 'r', text: `오늘 '${topic}'에 대해 솔직한 이야기, 감사했습니다.` },
+        { speaker: 'player', text: pick(['제 진심이 잘 전해졌으면 좋겠네요.', '하고 싶은 말은 다 했습니다.']) },
+        {
+            speaker: 'narrator',
+            text: bad ? '다음 날 신문 1면. 자극적인 제목과 함께 논란이 번져 간다.' : good ? '다음 날 신문 1면. 당신의 이야기가 대륙 곳곳에서 화제가 되었다.' : '다음 날, 인터뷰 기사가 조용히 실렸다.',
+            fx: bad ? 'shadow' : good ? 'cheer' : undefined,
+        },
+    ]);
+};
+
+// ───────────── 봉인된 심연의 결계 ─────────────
+export const buildAbyssSealScene = (char: Character, kind: 'blocked' | 'broken', runes: number, total: number): EventSceneScript => {
+    if (kind === 'blocked') {
+        return script('abyss_seal', '🔮', '봉인된 심연의 결계', [], [
+            { speaker: 'narrator', text: '보스 제단으로 이어진 문 앞, 보랏빛 결계가 벽처럼 솟아 있다.', fx: 'shadow' },
+            { speaker: 'narrator', text: '손을 뻗자 찌릿한 반발력이 튕겨 낸다. 고대 룬 문자가 붉게 빛난다.', fx: 'fail' },
+            { speaker: 'player', text: pick(['…이대로는 못 들어가겠군.', '어딘가에 이 결계를 받치는 봉인석이 있을 거야.']) },
+            { speaker: 'narrator', text: `활성화된 봉인석 ${runes} / ${total} — 층 곳곳의 봉인석을 모두 해제하라.` },
+        ], { ambientFx: 'shadow' });
+    }
+    return script('abyss_seal_broken', '💥', '결계 붕괴', [], [
+        { speaker: 'narrator', text: `마지막 봉인석이 빛을 내뿜는다. ${total}개의 룬이 일제히 공명한다.`, fx: 'transform' },
+        { speaker: 'narrator', text: '쩌적— 멀리서 유리가 깨지는 듯한 굉음. 보스 제단을 막던 결계가 무너져 내린다!', fx: 'sparks' },
+        { speaker: 'player', text: pick(['길이 열렸다. 가자.', '이제 놈과 마주할 차례다.']) },
+    ], { ambientFx: 'shadow' });
+};
+
 // ───────────── 부대 합동 훈련 ─────────────
 export const buildTroopTrainingScene = (char: Character, commanderName: string, drill: string, successNames: string[]): EventSceneScript => {
     const cmd = extra('c', commanderName || '지휘관', 'male');
