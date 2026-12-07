@@ -3,6 +3,7 @@
  * 영입 경로(여관·길드·성전·인맥·용병단…)가 많아 각 창을 고치는 대신 명단 변화로 한 번에 처리한다.
  * 저장 불러오기·새 게임처럼 명단이 통째로 바뀌는 경우는 연출하지 않는다.
  * 창이 바로 닫히는 곳에서 playGlobalStage로 보낸 연출도 여기서 재생한다.
+ * 기지 공사(본부·시설·주택·부지·방어 시설)가 끝나는 순간도 기지 상태 변화로 잡아 완공 장면을 띄운다.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Character } from '../types';
@@ -10,6 +11,8 @@ import type { EventSceneScript } from '../services/choiceEventScenes';
 import { buildDepartureScene, buildRecruitScene, isChildCompanion, isMonsterCompanion } from '../services/companionStageScenes';
 import EventSceneStage from './EventSceneStage';
 import { subscribeGlobalStage } from '../services/globalStage';
+import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
+import { FACILITIES_INFO } from '../constants';
 
 interface Props {
     character: Character | null;
@@ -64,6 +67,19 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled }) => {
         if (scenes.length) setQueue(q => [...q, ...scenes]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [character?.id, character?.companions, character?.inactiveCompanions]);
+
+    // 기지 공사 완공: 시간 엔진·기지 창 등 어디서 끝나든 "공사 중 → 완공" 변화를 보고 한 번만 연출한다
+    const prevBaseRef = useRef<{ charId?: string; date?: string; base: any } | null>(null);
+    useEffect(() => {
+        const prev = prevBaseRef.current;
+        prevBaseRef.current = { charId: character?.id, date: character?.currentDate, base: character?.base };
+        if (!character || !prev || prev.charId !== character.id || !prev.base || !character.base) return;
+        if (prev.date && character.currentDate && character.currentDate < prev.date) return;
+        const done = diffCompletedConstructions(prev.base, character.base, type => FACILITIES_INFO.find(f => f.id === type)?.name || type);
+        if (done.length === 0 || done.length > 6) return;
+        setQueue(q => [...q, buildConstructionCompleteScene(character, done)]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [character?.id, character?.base]);
 
     // 다른 창에서 보낸 연출 (창이 닫혀도 이어서 재생)
     useEffect(() => subscribeGlobalStage(sc => setQueue(q => [...q, sc])), []);
