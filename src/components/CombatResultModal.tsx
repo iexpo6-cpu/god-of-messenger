@@ -229,33 +229,39 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
-                    className={`relative w-full max-w-lg bg-[#070b16] border ${
-                        isVictory ? 'border-emerald-500/30 shadow-emerald-950/20' : 'border-rose-950 shadow-rose-950/20'
-                    } rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh] md:max-h-[85vh] animate-in fade-in duration-200`}
+                    className={`relative w-full max-w-xl bg-[#0c1324] border ${
+                        isVictory ? 'border-amber-200/25' : 'border-rose-400/25'
+                    } rounded-2xl ${
+                        isVictory
+                            ? 'shadow-[0_0_60px_rgba(251,191,36,.16),0_30px_80px_rgba(0,0,0,.75)]'
+                            : 'shadow-[0_0_60px_rgba(225,29,72,.14),0_30px_80px_rgba(0,0,0,.75)]'
+                    } overflow-hidden flex flex-col max-h-[90vh] md:max-h-[85vh] animate-in fade-in duration-200`}
                 >
                     {/* Header Decorative Background */}
-                    <div className={`absolute top-0 left-0 right-0 h-40 bg-gradient-to-b ${
-                        isVictory ? 'from-emerald-950/40 to-transparent' : 'from-rose-950/40 to-transparent'
+                    <div className={`absolute top-0 left-0 right-0 h-56 bg-gradient-to-b ${
+                        isVictory ? 'from-amber-500/[.14] via-amber-500/[.04] to-transparent' : 'from-rose-600/[.16] via-rose-900/[.05] to-transparent'
                     } pointer-events-none`} />
 
                     {/* Header */}
-                    <div className="relative p-5 pb-3 flex items-center justify-between border-b border-white/10 z-10 shrink-0">
+                    <div className="relative px-5 py-3 flex items-center justify-between border-b border-amber-200/10 bg-gradient-to-b from-[#0f1830]/80 to-transparent z-10 shrink-0">
                         <div className="flex items-center gap-2.5">
-                            <div className={`p-2 rounded-xl ${
-                                isVictory ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30' : 'bg-rose-950/80 text-rose-400 border border-rose-500/30'
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                                isVictory
+                                    ? 'bg-gradient-to-b from-amber-300/25 to-amber-600/10 text-amber-200 border-amber-300/40'
+                                    : 'bg-gradient-to-b from-rose-400/20 to-rose-800/10 text-rose-300 border-rose-400/40'
                             }`}>
-                                <Award size={20} className={isVictory ? "" : ""} />
+                                <Award size={18} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-slate-100 tracking-tight">전투 결과 보고서</h2>
-                                <p className="text-xs text-slate-400">결투 및 대치 성과 내역</p>
+                                <h2 className="text-base font-black text-slate-50 tracking-tight">전투 결과 보고서</h2>
+                                <p className="text-[11px] text-amber-100/50">결투 및 대치 성과 내역</p>
                             </div>
                         </div>
-                        <button 
-                            onClick={onClose} 
-                            className="p-1.5 hover:bg-[#0c1324]/80 rounded-lg text-slate-400 hover:text-slate-200 border border-transparent hover:border-white/10 transition-all cursor-pointer"
+                        <button
+                            onClick={onClose}
+                            className="w-9 h-9 rounded-full bg-black/40 border border-white/10 hover:border-amber-300/60 text-slate-300 hover:text-amber-100 flex items-center justify-center transition-all cursor-pointer"
                         >
-                            <X size={18} />
+                            <X size={17} />
                         </button>
                     </div>
 
@@ -267,22 +273,57 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                             initial={{ y: -10, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.1 }}
-                            className={`p-5 rounded-2xl border text-center ${
-                                isVictory 
-                                ? 'bg-emerald-950/30 border-emerald-500/20 text-emerald-300' 
-                                : 'bg-rose-950/30 border-rose-500/20 text-rose-300'
+                            className={`relative overflow-hidden px-5 py-6 rounded-2xl border text-center ${
+                                isVictory
+                                ? 'bg-gradient-to-b from-[#16203a] to-[#0f1830] border-amber-300/30'
+                                : 'bg-gradient-to-b from-[#2a0f18] to-[#150a12] border-rose-400/30'
                             }`}
                         >
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-2 bg-[#070b16]/80 border border-white/10">
-                                {isVictory ? <Sparkles size={12} className="text-yellow-400" /> : <AlertCircle size={12} />}
-                                {isVictory ? 'Victory' : 'Defeat'}
+                            {/* 뒤에서 도는 빛살 */}
+                            <motion.div
+                                className="absolute left-1/2 top-1/2 w-[520px] h-[520px] -ml-[260px] -mt-[260px] pointer-events-none opacity-60"
+                                style={{
+                                    background: isVictory
+                                        ? 'repeating-conic-gradient(from 0deg, rgba(251,191,36,.14) 0deg 8deg, transparent 8deg 24deg)'
+                                        : 'repeating-conic-gradient(from 0deg, rgba(225,29,72,.10) 0deg 8deg, transparent 8deg 24deg)',
+                                    WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)',
+                                    maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)'
+                                }}
+                                animate={{ rotate: 360 }}
+                                transition={{ repeat: Infinity, duration: 40, ease: 'linear' }}
+                            />
+                            {/* 위아래 금선 */}
+                            <div className={`absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent ${isVictory ? 'via-amber-300' : 'via-rose-400'} to-transparent`} />
+                            <div className={`absolute bottom-0 left-6 right-6 h-px bg-gradient-to-r from-transparent ${isVictory ? 'via-amber-300/60' : 'via-rose-400/60'} to-transparent`} />
+
+                            <div className="relative">
+                                <motion.div
+                                    initial={{ scale: 0.6, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ delay: 0.15, type: 'spring', stiffness: 260, damping: 16 }}
+                                    className={`mx-auto mb-2 w-12 h-12 rounded-full flex items-center justify-center border-2 ${
+                                        isVictory
+                                            ? 'bg-gradient-to-b from-amber-200 to-amber-500 border-amber-100 text-slate-950 shadow-[0_0_24px_rgba(251,191,36,.55)]'
+                                            : 'bg-gradient-to-b from-rose-400 to-rose-700 border-rose-200/70 text-white shadow-[0_0_24px_rgba(225,29,72,.45)]'
+                                    }`}
+                                >
+                                    {isVictory ? <Crown size={22} /> : <AlertCircle size={22} />}
+                                </motion.div>
+                                <div className={`text-[10px] font-black tracking-[.45em] mb-1 ${isVictory ? 'text-amber-200/80' : 'text-rose-300/80'}`}>
+                                    {isVictory ? 'VICTORY' : 'DEFEAT'}
+                                </div>
+                                <h3
+                                    className={`text-3xl font-black tracking-[.3em] text-transparent bg-clip-text ${
+                                        isVictory ? 'bg-gradient-to-b from-amber-50 via-amber-200 to-amber-500' : 'bg-gradient-to-b from-rose-100 via-rose-300 to-rose-600'
+                                    }`}
+                                    style={{ filter: isVictory ? 'drop-shadow(0 0 14px rgba(251,191,36,.35))' : 'drop-shadow(0 0 14px rgba(225,29,72,.35))' }}
+                                >
+                                    {isVictory ? '전투 승리' : '전투 패배'}
+                                </h3>
+                                <p className="text-xs text-slate-300/80 mt-1.5">
+                                    {isVictory ? '모든 적을 격퇴하고 승리를 거머쥐었습니다!' : '체력이 소진되어 퇴각을 감행했습니다.'}
+                                </p>
                             </div>
-                            <h3 className="text-2xl font-black tracking-widest uppercase">
-                                {isVictory ? '전 투 승 리' : '전 투 패 배'}
-                            </h3>
-                            <p className="text-xs text-slate-400 mt-1">
-                                {isVictory ? '모든 적을 격퇴하고 승리를 거머쥐었습니다!' : '체력이 소진되어 퇴각을 감행했습니다.'}
-                            </p>
                         </motion.div>
 
                         {/* Gold & Base Exp Summary Card */}
@@ -291,20 +332,20 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                 initial={{ y: 5, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
                                 transition={{ delay: 0.2 }}
-                                className="flex flex-col gap-3"
+                                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
                             >
                                 {/* Gold Card */}
-                                <div className="bg-[#0c1324]/60 border border-white/10 rounded-xl p-3.5 space-y-2">
-                                    <div className="flex items-center justify-between gap-3">
+                                <div className="relative overflow-hidden bg-gradient-to-br from-amber-500/[.10] via-[#0f1830] to-[#0f1830] border border-amber-300/25 rounded-xl p-3.5 space-y-2">
+                                    <div className="flex items-center justify-between gap-3 flex-wrap">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-lg bg-amber-950/50 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                                                <Coins size={18} />
+                                            <div className="w-11 h-11 rounded-full bg-gradient-to-b from-amber-200 to-amber-500 border border-amber-100 flex items-center justify-center text-slate-950 shrink-0 shadow-[0_0_14px_rgba(251,191,36,.4)]">
+                                                <Coins size={19} />
                                             </div>
                                             <div>
-                                                <p className="text-[10px] text-slate-500 font-medium">
-                                                    획득 골드 {(goldMultiplier > 1.0 || goldBonus > 0) ? '(골드 보너스/버프 적용됨)' : ''}
+                                                <p className="text-[10px] text-amber-100/60 font-bold tracking-wider">
+                                                    획득 골드 {(goldMultiplier > 1.0 || goldBonus > 0) ? '(보너스 적용)' : ''}
                                                 </p>
-                                                <p className="text-base font-bold text-amber-400">+{accumulatedGold.toLocaleString()}G</p>
+                                                <p className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-50 to-amber-400 leading-tight">+{accumulatedGold.toLocaleString()}G</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -334,17 +375,17 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                 </div>
 
                                 {/* Exp Card */}
-                                <div className="bg-[#0c1324]/60 border border-white/10 rounded-xl p-3.5 space-y-2">
-                                    <div className="flex items-center justify-between gap-3">
+                                <div className="relative overflow-hidden bg-gradient-to-br from-indigo-500/[.12] via-[#0f1830] to-[#0f1830] border border-indigo-300/25 rounded-xl p-3.5 space-y-2">
+                                    <div className="flex items-center justify-between gap-3 flex-wrap">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-lg bg-indigo-950/50 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
-                                                <Award size={18} />
+                                            <div className="w-11 h-11 rounded-full bg-gradient-to-b from-indigo-300 to-indigo-600 border border-indigo-100/70 flex items-center justify-center text-white shrink-0 shadow-[0_0_14px_rgba(129,140,248,.4)]">
+                                                <Award size={19} />
                                             </div>
                                             <div>
-                                                <p className="text-[10px] text-slate-500 font-medium">
-                                                    획득 총 EXP {(expMultiplier > 1.0 || expBonus > 0) ? '(경험치 보너스/버프 적용됨)' : ''}
+                                                <p className="text-[10px] text-indigo-100/60 font-bold tracking-wider">
+                                                    획득 총 EXP {(expMultiplier > 1.0 || expBonus > 0) ? '(보너스 적용)' : ''}
                                                 </p>
-                                                <p className="text-base font-bold text-indigo-400">+{accumulatedExp.toLocaleString()}</p>
+                                                <p className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-b from-indigo-50 to-indigo-300 leading-tight">+{accumulatedExp.toLocaleString()}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -378,8 +419,11 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                         {/* Experience Progress List */}
                         <div className="space-y-3">
                             <div className="flex justify-between items-center pl-1">
-                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">성장 및 경험치 획득 현황</h4>
-                                <span className="text-[10px] text-indigo-400 flex items-center gap-1 font-semibold ">
+                                <h4 className="text-xs font-black text-amber-200/90 tracking-widest flex items-center gap-2">
+                                    <span className="w-1 h-3.5 rounded-full bg-gradient-to-b from-amber-200 to-amber-500" />
+                                    성장 및 경험치 획득 현황
+                                </h4>
+                                <span className="text-[10px] text-slate-400 flex items-center gap-1 font-semibold ">
                                     <Info size={11} /> 캐릭터 클릭 시 스킬/무기 숙련도 변화 확인
                                 </span>
                             </div>
@@ -398,15 +442,21 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                             initial={{ x: -10, opacity: 0 }}
                                             animate={{ x: 0, opacity: 1 }}
                                             transition={{ delay: 0.25 + index * 0.05 }}
-                                            className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-4 space-y-3.5 transition-all relative overflow-hidden"
+                                            className={`bg-[#0f1830] border rounded-xl p-4 space-y-3.5 transition-all relative overflow-hidden ${
+                                                hasLeveledUp ? 'border-amber-300/45 shadow-[0_0_18px_rgba(251,191,36,.15)]' : 'border-amber-200/10'
+                                            }`}
                                         >
                                             {/* Glow overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/5 to-indigo-500/0 pointer-events-none" />
+                                            <div className={`absolute inset-0 bg-gradient-to-r pointer-events-none ${
+                                                hasLeveledUp ? 'from-amber-400/[.08] via-transparent to-amber-400/[.04]' : 'from-indigo-500/0 via-indigo-500/5 to-indigo-500/0'
+                                            }`} />
 
                                             {/* Header */}
                                             <div className="flex justify-between items-center relative z-10">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-8 h-8 rounded-lg bg-[#16203a] text-indigo-400 flex items-center justify-center font-bold overflow-hidden border border-amber-200/15">
+                                                    <div className={`w-10 h-10 rounded-full bg-[#16203a] text-indigo-400 flex items-center justify-center font-bold overflow-hidden border-2 ${
+                                                        hasLeveledUp ? 'border-amber-300 shadow-[0_0_10px_rgba(251,191,36,.5)]' : 'border-amber-200/20'
+                                                    }`}>
                                                         {fState.visualUrl ? (
                                                             <img src={fState.visualUrl} className="w-full h-full object-cover" alt={fState.name} referrerPolicy="no-referrer" />
                                                         ) : (
@@ -423,9 +473,16 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                                     {hasLeveledUp && (
                                                         <>
                                                             <ChevronRight size={12} className="text-slate-600" />
-                                                            <span className="text-xs font-black text-amber-400 flex items-center gap-0.5">
-                                                                Lv.{fState.level} 
-                                                                <span className="text-[9px] font-black bg-amber-500 text-slate-950 px-1 rounded ">UP</span>
+                                                            <span className="text-sm font-black text-amber-300 flex items-center gap-1">
+                                                                Lv.{fState.level}
+                                                                <motion.span
+                                                                    initial={{ scale: 0 }}
+                                                                    animate={{ scale: [0, 1.25, 1] }}
+                                                                    transition={{ delay: 0.9 + index * 0.05, duration: 0.45 }}
+                                                                    className="text-[9px] font-black bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full border border-amber-100 shadow-[0_0_10px_rgba(251,191,36,.6)]"
+                                                                >
+                                                                    LEVEL UP
+                                                                </motion.span>
                                                             </span>
                                                         </>
                                                     )}
@@ -624,8 +681,12 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                         {/* Loot Grid */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between pl-1">
-                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                                    <Sparkles size={14} className="text-amber-400" /> 수확한 전리품 목록
+                                <h4 className="text-xs font-black text-amber-200/90 tracking-widest flex items-center gap-2">
+                                    <span className="w-1 h-3.5 rounded-full bg-gradient-to-b from-amber-200 to-amber-500" />
+                                    수확한 전리품 목록
+                                    {accumulatedLoot.length > 0 && (
+                                        <span className="px-1.5 rounded-full bg-amber-300/15 border border-amber-300/30 text-amber-200 text-[10px]">{accumulatedLoot.length}</span>
+                                    )}
                                 </h4>
                                 <span className="text-[10px] text-slate-500 flex items-center gap-1">
                                     <Info size={11} /> 클릭 시 장비 세부정보 확인
@@ -880,7 +941,8 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                     </div>
 
                     {/* Footer */}
-                    <div className="p-4 border-t border-white/10 bg-[#070b16]/90 shrink-0 z-10 flex flex-col sm:flex-row gap-2">
+                    <div className="relative p-4 border-t border-amber-200/15 bg-gradient-to-t from-[#070b16] to-[#0c1324] shrink-0 z-10 flex flex-col sm:flex-row gap-2">
+                        <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/50 to-transparent" />
                         {data.suddenEvent && onTriggerSuddenEvent ? (
                             <button
                                 onClick={() => onTriggerSuddenEvent(data.suddenEvent)}
@@ -907,18 +969,18 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                             onClose();
                                             onContinueBattle();
                                         }}
-                                        className="flex-1 py-3 px-4 bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-black text-sm rounded-xl transition-all shadow-lg active:scale-98 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+                                        className="flex-1 py-3 px-4 bg-[#16203a] hover:bg-[#1c2848] border border-amber-300/40 hover:border-amber-200/80 text-amber-100 font-black text-sm rounded-xl transition-all shadow-lg active:scale-98 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
                                     >
-                                        <Compass size={18} className="text-slate-950 shrink-0" />
+                                        <Compass size={18} className="text-amber-300 shrink-0" />
                                         <span>전투 계속하기</span>
                                     </button>
                                 )}
                                 <button 
                                     onClick={onClose}
                                     className={`flex-1 py-3 px-4 font-bold text-sm rounded-xl transition-all shadow-lg active:scale-98 cursor-pointer text-center whitespace-nowrap ${
-                                        isVictory 
-                                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white' 
-                                        : 'bg-gradient-to-r from-[#16203a] to-slate-700 hover:from-slate-700 hover:to-slate-600 text-slate-200'
+                                        isVictory
+                                        ? 'bg-gradient-to-b from-amber-200 to-amber-400 hover:from-amber-100 hover:to-amber-300 text-slate-950 font-black border border-amber-100 shadow-[0_0_16px_rgba(251,191,36,.35)]'
+                                        : 'bg-[#16203a] hover:bg-[#1c2848] border border-rose-300/30 hover:border-rose-300/60 text-slate-100'
                                     }`}
                                 >
                                     확인
@@ -949,7 +1011,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className={`relative w-full max-w-sm rounded-2xl bg-[#090d16] border p-5 flex flex-col space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
+                            className={`relative w-full max-w-sm rounded-2xl bg-[#0c1324] border p-5 flex flex-col space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto ${
                                 isDetailedItem
                                 ? 'border-2 border-amber-400 bg-gradient-to-b from-amber-950/40 via-[#090d16] to-[#090d16] shadow-[0_0_35px_rgba(251,191,36,0.45)] ring-1 ring-amber-300/40'
                                 : getRarityDetails(selectedItem.rarity).bgClass
@@ -1255,18 +1317,18 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 100 }}
                                 transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                                className="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[#070b16] border border-white/10 p-5 flex flex-col space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] max-h-[85vh] sm:max-h-[80vh] overflow-hidden z-10"
+                                className="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[#0c1324] border border-amber-200/20 p-5 flex flex-col space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] max-h-[85vh] sm:max-h-[80vh] overflow-hidden z-10"
                             >
                                 {/* Header Drag Bar for Mobile Visual Cue */}
                                 <div className="w-12 h-1 bg-[#16203a] rounded-full mx-auto shrink-0 sm:hidden mb-1" />
 
                                 {/* Header Backdrop Decorative Glow */}
-                                <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-indigo-950/20 to-transparent pointer-events-none" />
+                                <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830]/40 to-transparent pointer-events-none" />
 
                                 {/* Header */}
                                 <div className="relative flex justify-between items-center z-10 pb-2 border-b border-white/10 shrink-0">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="w-9 h-9 rounded-xl bg-indigo-950/80 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                                        <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-amber-300/25 to-amber-600/10 border border-amber-300/40 text-amber-200 flex items-center justify-center">
                                             <Swords size={18} />
                                         </div>
                                         <div>
@@ -1276,7 +1338,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                     </div>
                                     <button
                                         onClick={() => setSelectedParticipantId(null)}
-                                        className="p-2 bg-[#0c1324]/80 hover:bg-[#16203a] text-slate-400 hover:text-slate-100 rounded-xl border border-white/10 cursor-pointer shrink-0 transition-all active:scale-95"
+                                        className="w-9 h-9 flex items-center justify-center bg-black/40 text-slate-300 hover:text-amber-100 rounded-full border border-white/10 hover:border-amber-300/60 cursor-pointer shrink-0 transition-all active:scale-95"
                                     >
                                         <X size={16} />
                                     </button>
@@ -1292,7 +1354,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                             onClick={() => setSelectedParticipantTab('combatStyle')}
                                             className={`py-2 px-1 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                                                 selectedParticipantTab === 'combatStyle'
-                                                    ? 'bg-amber-500 text-slate-950 shadow-md'
+                                                    ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
                                                     : 'text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                                             }`}
                                         >
@@ -1304,11 +1366,11 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                             onClick={() => setSelectedParticipantTab('weapon')}
                                             className={`py-2 px-1 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                                                 selectedParticipantTab === 'weapon'
-                                                    ? 'bg-indigo-600 text-white shadow-md'
+                                                    ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
                                                     : 'text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                                             }`}
                                         >
-                                            <Swords size={13} className={selectedParticipantTab === 'weapon' ? 'text-white' : 'text-indigo-400'} />
+                                            <Swords size={13} className={selectedParticipantTab === 'weapon' ? 'text-slate-950' : 'text-indigo-400'} />
                                             <span>무기 숙련도</span>
                                         </button>
                                         <button
@@ -1316,11 +1378,11 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                                             onClick={() => setSelectedParticipantTab('skills')}
                                             className={`py-2 px-1 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                                                 selectedParticipantTab === 'skills'
-                                                    ? 'bg-emerald-600 text-white shadow-md'
+                                                    ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
                                                     : 'text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                                             }`}
                                         >
-                                            <Sparkle size={13} className={selectedParticipantTab === 'skills' ? 'text-white' : 'text-emerald-400'} />
+                                            <Sparkle size={13} className={selectedParticipantTab === 'skills' ? 'text-slate-950' : 'text-emerald-400'} />
                                             <span>스킬 숙련도</span>
                                         </button>
                                     </div>
