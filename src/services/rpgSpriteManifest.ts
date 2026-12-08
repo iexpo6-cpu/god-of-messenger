@@ -602,8 +602,26 @@ export const normalizeUploadedSpriteFile = async (
 // 인메모리 스프라이트 이미지 캐시
 const spriteImageCache = new Map<string, HTMLImageElement | 'error'>();
 const loadingPromises = new Map<string, Promise<HTMLImageElement | null>>();
+// 실패 기록: 새로고침 직후 요청이 몰릴 때 한 번 실패한 이미지가 영영 안 뜨지 않도록 잠시 뒤 다시 시도한다
+const spriteErrorInfo = new Map<string, { at: number; count: number }>();
+const SPRITE_RETRY_MAX = 6;
+const spriteRetryDelay = (count: number) => Math.min(30000, 1500 * 2 ** Math.max(0, count - 1));
+const markSpriteError = (url: string) => {
+    const prev = spriteErrorInfo.get(url);
+    spriteErrorInfo.set(url, { at: Date.now(), count: (prev?.count ?? 0) + 1 });
+    spriteImageCache.set(url, 'error');
+};
+/** 실패로 기록된 주소가 다시 시도할 때가 됐으면 실패 표시를 지우고 true */
+const clearSpriteErrorIfRetryDue = (url: string): boolean => {
+    const info = spriteErrorInfo.get(url);
+    if (!info || info.count > SPRITE_RETRY_MAX) return false;
+    if (Date.now() - info.at < spriteRetryDelay(info.count)) return false;
+    spriteImageCache.delete(url);
+    return true;
+};
 
 export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null> => {
+    if (spriteImageCache.get(url) === 'error') clearSpriteErrorIfRetryDue(url);
     const cached = spriteImageCache.get(url);
     if (cached === 'error') return Promise.resolve(null);
     if (cached) return Promise.resolve(cached);
@@ -619,7 +637,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
             .then(dataUrl => new Promise<HTMLImageElement | null>((resolve) => {
                 const useFallback = () => {
                     loadRpgSpriteImage(lpc.fallbackUrl).then(fb => {
-                        spriteImageCache.set(url, fb || 'error');
+                        if (fb) spriteImageCache.set(url, fb); else markSpriteError(url);
                         loadingPromises.delete(url);
                         resolve(fb);
                     });
@@ -649,7 +667,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
             const dataUrl = baseImg ? recolorImageToDataUrl(baseImg, recolor.rules) : null;
             if (!dataUrl) {
                 // 색을 바꿀 수 없으면 원본이라도 보여준다
-                spriteImageCache.set(url, baseImg || 'error');
+                if (baseImg) spriteImageCache.set(url, baseImg); else markSpriteError(url);
                 loadingPromises.delete(url);
                 resolve(baseImg);
                 return;
@@ -662,7 +680,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
                 resolve(img);
             };
             img.onerror = () => {
-                spriteImageCache.set(url, baseImg || 'error');
+                if (baseImg) spriteImageCache.set(url, baseImg); else markSpriteError(url);
                 loadingPromises.delete(url);
                 resolve(baseImg);
             };
@@ -677,11 +695,12 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
         img.crossOrigin = 'anonymous';
         img.onload = () => {
             spriteImageCache.set(url, img);
+            spriteErrorInfo.delete(url);
             loadingPromises.delete(url);
             resolve(img);
         };
         img.onerror = () => {
-            spriteImageCache.set(url, 'error');
+            markSpriteError(url);
             loadingPromises.delete(url);
             resolve(null);
         };
@@ -695,8 +714,8 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
 export const getCachedRpgSpriteImage = (url: string): HTMLImageElement | null => {
     const cached = spriteImageCache.get(url);
     if (!cached || cached === 'error') {
-        // 색 교체·LPC 합성 주소는 아직 만들어지지 않았으면 만들기 시작한다 (다음 프레임부터 표시)
-        if (!cached && url && (parseRecolorUrl(url) || parseLpcSpriteUrl(url))) void loadRpgSpriteImage(url);
+        // 아직 없으면 불러오기 시작하고, 실패했던 것은 잠시 뒤 다시 시도한다 (다음 프레임부터 표시)
+        if (url && (!cached || clearSpriteErrorIfRetryDue(url))) void loadRpgSpriteImage(url);
         return null;
     }
     return cached;

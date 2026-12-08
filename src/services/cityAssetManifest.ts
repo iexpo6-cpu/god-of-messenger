@@ -406,8 +406,19 @@ export const getPropAssetUrl = (pack: PropPackKey, part: string): string => {
 // 인메모리 이미지 캐시 (없는 PNG는 한 번만 404 후 'error' 캐싱해 네트워크 재요청 방지)
 const assetCache = new Map<string, HTMLImageElement | 'error'>();
 const pendingLoads = new Map<string, Promise<HTMLImageElement | null>>();
+// 실패 기록: 요청이 몰려 일시적으로 실패한 PNG는 잠시 뒤 몇 번 더 시도한다 (정말 없는 PNG는 3번 뒤 포기)
+const assetErrorInfo = new Map<string, { at: number; count: number }>();
+const ASSET_RETRY_MAX = 3;
+const clearAssetErrorIfRetryDue = (url: string): boolean => {
+    const info = assetErrorInfo.get(url);
+    if (!info || info.count > ASSET_RETRY_MAX) return false;
+    if (Date.now() - info.at < 2000 * 2 ** (info.count - 1)) return false;
+    assetCache.delete(url);
+    return true;
+};
 
 export const loadCityAssetImage = (url: string): Promise<HTMLImageElement | null> => {
+    if (assetCache.get(url) === 'error') clearAssetErrorIfRetryDue(url);
     const cached = assetCache.get(url);
     if (cached === 'error') return Promise.resolve(null);
     if (cached) return Promise.resolve(cached);
@@ -420,10 +431,13 @@ export const loadCityAssetImage = (url: string): Promise<HTMLImageElement | null
         img.crossOrigin = 'anonymous';
         img.onload = () => {
             assetCache.set(url, img);
+            assetErrorInfo.delete(url);
             pendingLoads.delete(url);
             resolve(img);
         };
         img.onerror = () => {
+            const prev = assetErrorInfo.get(url);
+            assetErrorInfo.set(url, { at: Date.now(), count: (prev?.count ?? 0) + 1 });
             assetCache.set(url, 'error');
             pendingLoads.delete(url);
             resolve(null);
@@ -437,6 +451,10 @@ export const loadCityAssetImage = (url: string): Promise<HTMLImageElement | null
 
 export const getCachedCityAssetImage = (url: string): HTMLImageElement | null => {
     const cached = assetCache.get(url);
-    if (!cached || cached === 'error') return null;
+    if (cached === 'error') {
+        if (clearAssetErrorIfRetryDue(url)) void loadCityAssetImage(url);
+        return null;
+    }
+    if (!cached) return null;
     return cached;
 };
