@@ -6,6 +6,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble, getSeasonFromDate } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { MONSTER_DETECT_RADIUS, drawMonsterAlertMark } from '../utils/monsterChaseHelper';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -79,6 +80,7 @@ interface FieldMonsterNode {
     wanderTimer: number;
     dir: 'left' | 'right';
     respawnTimer: number; // > 0 means defeated & waiting to respawn
+    isAlerted?: boolean;
 }
 
 interface FieldPropNode {
@@ -870,16 +872,18 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         break;
                     }
 
-                    // Patrol / light aggro chase when player is very close
-                    if (!pauseEncountersRef.current && distToPlayer < CITY_TILE_SIZE * 2.8 && Date.now() > battleGraceRef.current) {
-                        const nx = m.px + ((p.x - m.px) / distToPlayer) * 58 * dt;
-                        const ny = m.py + ((p.y - m.py) / distToPlayer) * 58 * dt;
+                    // Patrol / aggro chase when player is detected
+                    if (!pauseEncountersRef.current && distToPlayer < MONSTER_DETECT_RADIUS && Date.now() > battleGraceRef.current) {
+                        m.isAlerted = true;
+                        const nx = m.px + ((p.x - m.px) / Math.max(1, distToPlayer)) * 62 * dt;
+                        const ny = m.py + ((p.y - m.py) / Math.max(1, distToPlayer)) * 62 * dt;
                         if (!isBlocked(nx, ny)) {
                             m.px = nx;
                             m.py = ny;
                             m.dir = p.x < m.px ? 'left' : 'right';
                         }
                     } else {
+                        m.isAlerted = false;
                         m.wanderTimer -= dt;
                         if (m.targetPx !== null && m.targetPy !== null) {
                             const dx = m.targetPx - m.px;
@@ -1136,6 +1140,10 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         ctx.fillRect(mx - lw / 2, my + 14, lw, 12);
                         ctx.fillStyle = m.isElite ? '#fde047' : '#fca5a5';
                         ctx.fillText(mLabel, mx, my + 23);
+
+                        if (m.isAlerted) {
+                            drawMonsterAlertMark(ctx, mx, my - 30 + bob, now);
+                        }
                     });
                 }
 

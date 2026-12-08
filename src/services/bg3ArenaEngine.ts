@@ -242,13 +242,13 @@ export const computeAgiMoveMeters = (agi: number, jobBonus = 0): number => {
 
 const inferBg3Mobility = (jobStr: string, isBoss: boolean, agi: number): { moveMeters: number; attackRangeMeters: number } => {
     const j = (jobStr || '').toLowerCase();
-    if (isBoss) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 4.5 };
-    if (/궁수|사수|아처|레인저|저격/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0.5), attackRangeMeters: 12.0 };
-    if (/마법|메이지|술사|도사|사제|성녀|신관|현자|비전|네크로/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 10.0 };
-    if (/암살|닌자|기마|기수|척후|질풍/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 2.5), attackRangeMeters: 3.2 };
-    if (/창|랜서|드래곤|기사|장군|제너럴/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 3.8 };
-    if (/방패|중장|강철|골렘|수호/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, -0.8), attackRangeMeters: 3.0 };
-    return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 3.2 };
+    if (isBoss) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 5.8 };
+    if (/궁수|사수|아처|레인저|저격|거너|헌터|만티코어|하피/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0.5), attackRangeMeters: 12.0 };
+    if (/마법|메이지|술사|도사|사제|성녀|신관|현자|비전|네크로|리치|정령|엘리멘탈|드래곤|와이번|피닉스|천사|세라핌|마왕/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 10.0 };
+    if (/암살|닌자|기마|기수|척후|질풍/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 2.5), attackRangeMeters: 4.5 };
+    if (/창|랜서|기사|장군|제너럴|거인|타이탄|골렘|베히모스/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, 1.0), attackRangeMeters: 5.5 };
+    if (/방패|중장|강철|수호/.test(j)) return { moveMeters: computeAgiMoveMeters(agi, -0.8), attackRangeMeters: 4.5 };
+    return { moveMeters: computeAgiMoveMeters(agi, 0), attackRangeMeters: 4.5 };
 };
 
 const inferEnemyTokenPart = (enemyName: string, isBoss: boolean, region?: string, idx: number = 0): string => {
@@ -721,12 +721,13 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
     const shinryokuType = resolveBg3AttackShinryoku(unit.element, skill);
     const vfxColor = skill?.vfxColor || BG3_SHINRYOKU_COLORS[shinryokuType] || '#f59e0b';
 
-    // 일반공격: 장착 무기별 고유 사거리 유지, 타겟팅은 항상 단일(single)로 1명만 정확히 공격!
+    // 일반공격: 장착 무기별 고유 사거리 및 유닛 기본 사거리 중 높은 값 적용, 타겟팅은 항상 단일(single)
     if (!skill) {
         const wep = resolveWeaponBasicAttackZone(unit.sourceEntity);
+        const effectiveRange = Math.max(wep.rangeMeters, unit.attackRangeMeters || 0);
         return {
             shape: 'single',
-            rangeMeters: wep.rangeMeters,
+            rangeMeters: effectiveRange,
             aoeRadiusMeters: 0,
             coneAngleDeg: 60,
             squareWidthMeters: 0,
@@ -734,7 +735,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
             isSupport: false,
             isSummon: false,
             isDebuff: false,
-            isRanged: wep.isRanged,
+            isRanged: wep.isRanged || effectiveRange >= 8.0,
             shinryokuType,
             vfxColor
         };

@@ -43,8 +43,8 @@ interface Props {
   initialTargetLocationName?: string;
   /** 도보 탐험 필드에서 현재 도시의 던전 입장 */
   onOpenDungeon?: () => void;
-  /** 도보 탐험 필드에서 현재 도시의 야외 사냥터 입장 */
-  onOpenHuntingGround?: () => void;
+  /** 도보 탐험 필드에서 현재 체류 지역의 야외 사냥터 입장 */
+  onOpenHuntingGround?: (loc?: Location) => void;
 }
 
 type ViewLevel = 'world' | 'continent' | 'nation';
@@ -1796,10 +1796,10 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             setIsOverlandMode(false);
                             onOpenDungeon();
                         } : undefined}
-                        onOpenHuntingGround={onOpenHuntingGround ? () => {
+                        onOpenHuntingGround={onOpenHuntingGround ? (loc) => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setIsOverlandMode(false);
-                            onOpenHuntingGround();
+                            onOpenHuntingGround(loc);
                         } : undefined}
                     />
                 </div>

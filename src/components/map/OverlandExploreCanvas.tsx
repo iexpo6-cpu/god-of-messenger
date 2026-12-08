@@ -38,6 +38,7 @@ import { getNationRegionAndPos } from './StrategicMapCanvas';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
 import { OVERLAND_HUNTING_SITE_TILE } from '../../utils/outskirtsEvents';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
+import { MONSTER_DETECT_RADIUS, drawMonsterAlertMark } from '../../utils/monsterChaseHelper';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -73,7 +74,7 @@ interface OverlandExploreCanvasProps {
     /** 현재 도시의 던전 입장 (야외 시설이라 도시 지도 대신 도보 탐험 필드에 배치) */
     onOpenDungeon?: () => void;
     /** 현재 도시의 야외 사냥터 입장 */
-    onOpenHuntingGround?: () => void;
+    onOpenHuntingGround?: (loc?: Location) => void;
     /** 필드의 항구·비행선 정류장·차원 포탈에서 탑승 → 목적지 선택. pos는 돌아올 때 설 자리(px) */
     onBoardTransport?: (kind: OverlandTransportKind, pos: { x: number; y: number }) => void;
     /** 탑승을 취소하고 필드로 돌아올 때 설 자리(px) */
@@ -165,6 +166,7 @@ interface OverlandMonster {
     dir: 'left' | 'right';
     wanderTimer: number;
     respawnTimer: number;
+    isAlerted?: boolean;
 }
 
 interface BorderNotice {
@@ -256,14 +258,30 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const region = activeRegion;
     const nation = activeNation;
 
+    const postBattleGraceRef = useRef<boolean>((() => {
+        try {
+            const raw = sessionStorage.getItem('shinryoku_overland_resume');
+            const parsed = raw ? JSON.parse(raw) : null;
+            return Boolean(parsed?.charId === character.id && parsed?.postBattle);
+        } catch {
+            return false;
+        }
+    })());
+
     useEffect(() => {
         // One-shot consume: once OverlandExploreCanvas mounts back after combat, clear the resume token
         try {
             const raw = sessionStorage.getItem('shinryoku_overland_resume');
             if (raw) {
-                const parsed = JSON.parse(raw);
+                const parsed = raw ? JSON.parse(raw) : null;
                 if (parsed?.charId === character.id) {
                     sessionStorage.removeItem('shinryoku_overland_resume');
+                    if (parsed?.postBattle) {
+                        graceRef.current = Date.now() + 5000;
+                        setToastMsg('🛡️ 전투 종료 후 5초간 몬스터 조우가 유예됩니다.');
+                        const t = setTimeout(() => setToastMsg(prev => (prev?.includes('5초간 몬스터 조우') ? null : prev)), 4000);
+                        return () => clearTimeout(t);
+                    }
                 }
             }
         } catch {}
@@ -513,11 +531,14 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
     const merchantPos = useMemo(() => ({ tx: 18.2, ty: 11.2, name: '유랑 상단장' }), []);
 
-    // 던전·야외 사냥터는 실제 현재 위치 도시에 속하므로, 그 도시가 있는 국가 필드에서만 표시
+    // 야외 사냥터는 현재 탐험 중인 지역/도시 기준으로 항상 표시하고, 던전은 현재 위치 도시 기준으로 표시
     const fieldSites = useMemo(() => {
         const loc = character.currentLocation;
-        if (!loc || loc.nation !== nation || loc.city !== curCity) return [];
-        return FIELD_SITES.filter(s => (s.kind === 'dungeon' ? !!onOpenDungeon : !!onOpenHuntingGround)).map(s => ({
+        const isAtCurrentCity = Boolean(loc && loc.nation === nation && loc.city === curCity);
+        return FIELD_SITES.filter(s => {
+            if (s.kind === 'hunting') return Boolean(onOpenHuntingGround);
+            return isAtCurrentCity && Boolean(onOpenDungeon);
+        }).map(s => ({
             ...s,
             label: `${curCity} ${s.name}`
         }));
@@ -635,7 +656,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const cameraRef = useRef({ x: 0, y: 0 });
-    const graceRef = useRef<number>(Date.now() + 1200);
+    const graceRef = useRef<number>(Date.now() + (postBattleGraceRef.current ? 5000 : 1200));
 
     useEffect(() => {
         const el = containerRef.current;
@@ -737,7 +758,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         for (const fs of fieldSites) {
             if (Math.hypot((fs.tx + 0.5) * CITY_TILE_SIZE - p.x, (fs.ty + 0.5) * CITY_TILE_SIZE - p.y) <= CITY_TILE_SIZE * 1.55) {
                 if (fs.kind === 'dungeon') onOpenDungeon?.();
-                else onOpenHuntingGround?.();
+                else onOpenHuntingGround?.({ region, nation, city: curCity });
                 return;
             }
         }
@@ -796,7 +817,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                             targetDestination: targetDestination || null,
                             playerX: p.x,
                             playerY: p.y,
-                            playerDir: p.dir
+                            playerDir: p.dir,
+                            postBattle: true
                         })
                     );
                 } catch {}
@@ -956,11 +978,15 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             for (const m of monstersRef.current) {
                 if (m.respawnTimer > 0) {
                     m.respawnTimer = Math.max(0, m.respawnTimer - dt);
+                    m.isAlerted = false;
                     continue;
                 }
-                if (Date.now() > graceRef.current && Math.hypot(m.px - p.x, m.py - p.y) <= CITY_TILE_SIZE * 0.72) {
+                const distToPlayer = Math.hypot(m.px - p.x, m.py - p.y);
+                const canEngage = Date.now() > graceRef.current;
+                if (canEngage && distToPlayer <= CITY_TILE_SIZE * 0.72) {
                     m.respawnTimer = 10;
-                    graceRef.current = Date.now() + 2000;
+                    m.isAlerted = false;
+                    graceRef.current = Date.now() + 5000;
                     p.targetX = null;
                     p.targetY = null;
                     try {
@@ -975,7 +1001,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                                 targetDestination: targetDestination || null,
                                 playerX: p.x,
                                 playerY: p.y,
-                                playerDir: p.dir
+                                playerDir: p.dir,
+                                postBattle: true
                             })
                         );
                     } catch {}
@@ -983,24 +1010,44 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     onTriggerBattle(enemies, `[도보 탐험] ${nation} 가도를 배회하던 ${m.name} 무리와 조우했습니다!`);
                     break;
                 }
-                m.wanderTimer -= dt;
-                if (m.targetPx !== null && m.targetPy !== null) {
-                    const dx = m.targetPx - m.px;
-                    const dy = m.targetPy - m.py;
-                    const d = Math.hypot(dx, dy);
-                    if (d < 4) {
-                        m.targetPx = null;
-                        m.targetPy = null;
-                    } else {
-                        m.px += (dx / d) * 38 * dt;
-                        m.py += (dy / d) * 38 * dt;
-                        m.dir = dx < 0 ? 'left' : 'right';
+
+                if (canEngage && distToPlayer < MONSTER_DETECT_RADIUS) {
+                    m.isAlerted = true;
+                    const nx = m.px + ((p.x - m.px) / Math.max(1, distToPlayer)) * 60 * dt;
+                    const ny = m.py + ((p.y - m.py) / Math.max(1, distToPlayer)) * 60 * dt;
+                    if (!inSea(nx, ny)) {
+                        m.px = Math.max(CITY_TILE_SIZE, Math.min((COLS - 1) * CITY_TILE_SIZE, nx));
+                        m.py = Math.max(CITY_TILE_SIZE, Math.min((ROWS - 1) * CITY_TILE_SIZE, ny));
+                        m.dir = p.x < m.px ? 'left' : 'right';
                     }
-                } else if (m.wanderTimer <= 0) {
-                    m.wanderTimer = 2 + Math.random() * 2.5;
-                    const ang = Math.random() * Math.PI * 2;
-                    m.targetPx = m.homePx + Math.cos(ang) * 52;
-                    m.targetPy = m.homePy + Math.sin(ang) * 52;
+                } else {
+                    m.isAlerted = false;
+                    m.wanderTimer -= dt;
+                    if (m.targetPx !== null && m.targetPy !== null) {
+                        const dx = m.targetPx - m.px;
+                        const dy = m.targetPy - m.py;
+                        const d = Math.hypot(dx, dy);
+                        if (d < 4) {
+                            m.targetPx = null;
+                            m.targetPy = null;
+                        } else {
+                            const nx = m.px + (dx / d) * 38 * dt;
+                            const ny = m.py + (dy / d) * 38 * dt;
+                            if (!inSea(nx, ny)) {
+                                m.px = nx;
+                                m.py = ny;
+                                m.dir = dx < 0 ? 'left' : 'right';
+                            } else {
+                                m.targetPx = null;
+                                m.targetPy = null;
+                            }
+                        }
+                    } else if (m.wanderTimer <= 0) {
+                        m.wanderTimer = 2 + Math.random() * 2.5;
+                        const ang = Math.random() * Math.PI * 2;
+                        m.targetPx = m.homePx + Math.cos(ang) * 52;
+                        m.targetPy = m.homePy + Math.sin(ang) * 52;
+                    }
                 }
             }
 
@@ -1502,6 +1549,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.fillStyle = '#fca5a5';
                     ctx.textAlign = 'center';
                     ctx.fillText(`${m.name} (Lv.${m.levelRange[0]}~${m.levelRange[1]})`, m.px, m.py + 22);
+                    if (m.isAlerted) {
+                        drawMonsterAlertMark(ctx, m.px, m.py - 30 + bob, now);
+                    }
                 });
 
                 // Next Waypoint Gate Portal (varies by route direction)

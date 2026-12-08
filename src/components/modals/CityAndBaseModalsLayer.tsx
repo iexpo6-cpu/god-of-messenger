@@ -180,12 +180,24 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
               setMapInitialTargetLocationName(undefined);
               setIsDungeonOpen(true);
             }}
-            onOpenHuntingGround={() => {
+            onOpenHuntingGround={(targetLoc) => {
               setIsMapOpen(false);
               setMapMode('travel');
               setMapInitialTargetLocationName(undefined);
-              // 사냥터 정보 창(HuntMapModal)이 아니라 메인 화면의 야외 사냥터 캔버스로 바로 들어간다
-              requestOpenOutskirtsCanvas();
+              if (
+                targetLoc &&
+                (targetLoc.nation !== character.currentLocation?.nation ||
+                  targetLoc.city !== character.currentLocation?.city)
+              ) {
+                handleUpdateCharacter(
+                  { ...character, currentLocation: targetLoc },
+                  `[야외 사냥터] ${targetLoc.nation} ${targetLoc.city} 야외 사냥터로 진입합니다.`
+                );
+                window.setTimeout(() => requestOpenOutskirtsCanvas(), 30);
+              } else {
+                // 사냥터 정보 창(HuntMapModal)이 아니라 메인 화면의 야외 사냥터 캔버스로 바로 들어간다
+                requestOpenOutskirtsCanvas();
+              }
             }}
           />
         </Suspense>

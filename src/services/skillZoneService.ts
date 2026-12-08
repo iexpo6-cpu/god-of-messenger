@@ -316,11 +316,17 @@ export const resolveWeaponBasicAttackZone = (entity: Character | Companion | Ene
         case 'Heavy':
             return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 12.0, areaRadius: 3.2, isRanged: true };
         default: {
-            const jobStr = String((entity as any)?.job || (entity as any)?.name || '').toLowerCase();
-            if (/궁수|사수|아처|저격|레인저/.test(jobStr)) return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 12.0, isRanged: true };
-            if (/마법|메이지|술사|사제|신관|현자|네크로/.test(jobStr)) return { weaponLabel: '마법 탄환', shape: 'single', rangeMeters: 10.0, isRanged: true };
-            if (/창|랜서/.test(jobStr)) return { weaponLabel: '창술', shape: 'single', rangeMeters: 5.0, isRanged: false };
-            return { weaponLabel: '근접 타격', shape: 'single', rangeMeters: 3.2, isRanged: false };
+            const jobStr = String((entity as any)?.job || (entity as any)?.classType || (entity as any)?.name || '').toLowerCase();
+            if (/궁수|사수|아처|저격|레인저|거너|건슬링어|스나이퍼|헌터|만티코어|하피/.test(jobStr)) {
+                return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 12.0, isRanged: true };
+            }
+            if (/마법|메이지|술사|사제|신관|현자|네크로|리치|정령|엘리멘탈|페어리|세이렌|위치|워록|드루이드|소서러|주술|환술|유령|밴시|드래곤|와이번|히드라|피닉스|천사|세라핌|마왕|군주/.test(jobStr)) {
+                return { weaponLabel: '원거리 마력/브레스', shape: 'single', rangeMeters: 10.0, isRanged: true };
+            }
+            if (/창|랜서|거인|타이탄|골렘|베히모스|크라켄|오거|트롤/.test(jobStr)) {
+                return { weaponLabel: '장거리 강타', shape: 'single', rangeMeters: 5.5, isRanged: false };
+            }
+            return { weaponLabel: '기본 타격', shape: 'single', rangeMeters: 4.5, isRanged: false };
         }
     }
 };
