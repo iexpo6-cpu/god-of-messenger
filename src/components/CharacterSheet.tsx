@@ -665,18 +665,26 @@ const CharacterSheet: React.FC<Props> = ({
     setShowCompanion(requestedPanel.panel === 'companion');
   }, [requestedPanel]);
 
+  // 스탯·장비·가방·동료 창은 한 번에 하나만: 위쪽 탭으로 옮기면 보던 창은 닫힌다
+  const switchPanel = (m: 'stats' | 'equip' | 'inventory' | 'companion') => {
+    setShowStats(m === 'stats');
+    setShowEquip(m === 'equip');
+    setShowInventory(m === 'inventory');
+    setShowCompanion(m === 'companion');
+  };
+
   useEffect(() => {
     if (activeModal === 'stats') {
-      setShowStats(true);
+      switchPanel('stats');
       setActiveModal(null);
     } else if (activeModal === 'equip') {
-      setShowEquip(true);
+      switchPanel('equip');
       setActiveModal(null);
     } else if (activeModal === 'inventory') {
-      setShowInventory(true);
+      switchPanel('inventory');
       setActiveModal(null);
     } else if (activeModal === 'companion') {
-      setShowCompanion(true);
+      switchPanel('companion');
       setActiveModal(null);
     }
   }, [activeModal]);
@@ -1023,12 +1031,7 @@ const CharacterSheet: React.FC<Props> = ({
           character={character}
           onClose={() => setShowStats(false)}
           onIncreaseStat={onIncreaseStat}
-          onChangeModal={(m) => {
-            if (m === 'stats') setShowStats(true);
-            else if (m === 'equip') setShowEquip(true);
-            else if (m === 'inventory') setShowInventory(true);
-            else if (m === 'companion') setShowCompanion(true);
-          }}
+          onChangeModal={switchPanel}
         />
       )}
 
@@ -1037,12 +1040,7 @@ const CharacterSheet: React.FC<Props> = ({
           character={character}
           onClose={() => setShowEquip(false)}
           onUnequipItem={onUnequipItem}
-          onChangeModal={(m) => {
-            if (m === 'stats') setShowStats(true);
-            else if (m === 'equip') setShowEquip(true);
-            else if (m === 'inventory') setShowInventory(true);
-            else if (m === 'companion') setShowCompanion(true);
-          }}
+          onChangeModal={switchPanel}
           onUpdateCharacter={onUpdateCharacter}
           onEquipTitle={(titleId) => onUpdateCharacter?.({ ...character, equippedTitleId: titleId })}
         />
@@ -1059,12 +1057,7 @@ const CharacterSheet: React.FC<Props> = ({
           onToggleLock={onToggleItemLock}
           onToggleFavorite={onToggleItemFavorite}
           onAutoSell={onAutoSellItems}
-          onChangeModal={(m) => {
-            if (m === 'stats') setShowStats(true);
-            else if (m === 'equip') setShowEquip(true);
-            else if (m === 'inventory') setShowInventory(true);
-            else if (m === 'companion') setShowCompanion(true);
-          }}
+          onChangeModal={switchPanel}
           onUpdateCharacter={onUpdateCharacter}
         />
       )}
@@ -1081,12 +1074,7 @@ const CharacterSheet: React.FC<Props> = ({
           onUpdateCharacter={onUpdateCharacter}
           onZoom={setZoomedImg}
           onToggleFavoriteCompanion={onToggleFavoriteCompanion}
-          onChangeModal={(m) => {
-            if (m === 'stats') setShowStats(true);
-            else if (m === 'equip') setShowEquip(true);
-            else if (m === 'inventory') setShowInventory(true);
-            else if (m === 'companion') setShowCompanion(true);
-          }}
+          onChangeModal={switchPanel}
         />
       )}
 
