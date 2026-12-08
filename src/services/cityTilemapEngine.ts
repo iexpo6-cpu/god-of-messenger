@@ -732,14 +732,30 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
         doorX: cx - 1, doorY: rows - 1, roofColor: '#1e40af', accentColor: '#60a5fa', iconText: '🗺️'
     });
 
-    // 문 앞 도로 연결
+    // 문 앞 도로 연결: 곧장 아래로 내려가 큰길·광장에 닿으면 그 길이만큼 길을 깐다
+    // (예전엔 2칸만 깔아서 풀밭 한가운데서 길이 끊겼다). 닿지 못하면 예전처럼 2칸만.
+    const doorPathTiles = new Set<string>();
+    const isWalkway = (t: CityTileKind) => t === 'road' || t === 'royal_road' || t === 'plaza';
     portals.forEach(p => {
         if (p.doorY < rows - 1) {
-            for (let y = p.doorY + 1; y <= Math.min(rows - 2, p.doorY + 2); y++) {
-                if (!solid[y][p.doorX] && tiles[y][p.doorX] === 'grass') {
-                    tiles[y][p.doorX] = 'road';
+            const run: number[] = [];
+            let connected = false;
+            for (let y = p.doorY + 1; y <= rows - 2 && run.length <= 10; y++) {
+                if (solid[y][p.doorX]) break;
+                if (isWalkway(tiles[y][p.doorX]) && y > p.doorY + 1) {
+                    connected = true;
+                    break;
                 }
+                if (tiles[y][p.doorX] !== 'grass' && !isWalkway(tiles[y][p.doorX])) break;
+                run.push(y);
             }
+            const ys = connected ? run : run.filter(y => y <= p.doorY + 2);
+            ys.forEach(y => {
+                if (tiles[y][p.doorX] === 'grass') {
+                    tiles[y][p.doorX] = 'road';
+                    doorPathTiles.add(`${p.doorX},${y}`);
+                }
+            });
         }
     });
 
@@ -762,7 +778,8 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
     lamps.forEach(l => {
         if (
             l.x > 0 && l.x < cols - 1 && l.y > 0 && l.y < rows - 1 &&
-            !solid[l.y][l.x] && tiles[l.y][l.x] !== 'door' && tiles[l.y][l.x] !== 'portal'
+            !solid[l.y][l.x] && tiles[l.y][l.x] !== 'door' && tiles[l.y][l.x] !== 'portal' &&
+            !doorPathTiles.has(`${l.x},${l.y}`)
         ) {
             tiles[l.y][l.x] = 'lamp';
             solid[l.y][l.x] = true;

@@ -491,8 +491,9 @@ export function drawBackAlleyStreetMouth(
     const mx = bx + bw / 2;
     const half = ts * 0.75;
     const top = Math.min(by - 14, mouthTop);
+    const roofTop = by - 6; // 건물 지붕은 성벽 바로 아래에 붙인다
     const bottom = by + bh;
-    const faceTop = bottom - ts * 1.9;
+    const faceTop = bottom - ts * 1.7;
 
     // 골목 안쪽 (깊어질수록 어둡게)
     const deep = ctx.createLinearGradient(0, top, 0, bottom);
@@ -534,8 +535,8 @@ export function drawBackAlleyStreetMouth(
         ctx.fillRect(x1 + 3, bottom - 2, w, 6);
         // 기와 지붕 (줄마다 반 칸씩 엇갈린 기와)
         ctx.fillStyle = '#2f3547';
-        ctx.fillRect(x1, top, w, faceTop - top);
-        for (let y = top, row = 0; y < faceTop - 4; y += 6, row++) {
+        ctx.fillRect(x1, roofTop, w, faceTop - roofTop);
+        for (let y = roofTop, row = 0; y < faceTop - 4; y += 6, row++) {
             for (let tx = x1 + (row % 2 ? 0 : -5); tx < x2; tx += 10) {
                 const sx = Math.max(x1, tx);
                 const ex = Math.min(x2, tx + 9);

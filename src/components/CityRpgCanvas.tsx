@@ -1146,12 +1146,64 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                             } else {
                                 ctx.drawImage(groundTex.waterFrames[waterFrameIdx], px, py);
                             }
-                            // 연못 가장자리 석축 테두리
-                            ctx.fillStyle = '#475569';
-                            if (y > 0 && mapData.tiles[y - 1][x] !== 'water') ctx.fillRect(px, py, ts, 3);
-                            if (y < mapData.rows - 1 && mapData.tiles[y + 1][x] !== 'water') ctx.fillRect(px, py + ts - 3, ts, 3);
-                            if (x > 0 && mapData.tiles[y][x - 1] !== 'water') ctx.fillRect(px, py, 3, ts);
-                            if (x < mapData.cols - 1 && mapData.tiles[y][x + 1] !== 'water') ctx.fillRect(px + ts - 3, py, 3, ts);
+                            // 연못 다듬기: 깊이감(가운데 진하게) + 연잎 + 가끔 퍼지는 물결 + 두꺼운 돌 테두리
+                            const wTop = y > 0 && mapData.tiles[y - 1][x] !== 'water';
+                            const wBottom = y < mapData.rows - 1 && mapData.tiles[y + 1][x] !== 'water';
+                            const wLeft = x > 0 && mapData.tiles[y][x - 1] !== 'water';
+                            const wRight = x < mapData.cols - 1 && mapData.tiles[y][x + 1] !== 'water';
+                            const edgeCount = Number(wTop) + Number(wBottom) + Number(wLeft) + Number(wRight);
+                            ctx.fillStyle = `rgba(8, 47, 73, ${edgeCount === 0 ? 0.32 : 0.18})`;
+                            ctx.fillRect(px, py, ts, ts);
+                            if (wTop) {
+                                // 위쪽 돌 테두리 아래로 지는 그림자
+                                ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+                                ctx.fillRect(px, py + 5, ts, 6);
+                            }
+                            const seedW = (x * 73856093) ^ (y * 19349663);
+                            if ((seedW & 7) === 1 || (seedW & 7) === 4) {
+                                // 연잎 (+ 가끔 분홍 연꽃)
+                                const lx = px + 10 + (seedW & 15);
+                                const ly = py + 12 + ((seedW >> 4) & 11);
+                                ctx.fillStyle = '#2f7d32';
+                                ctx.beginPath();
+                                ctx.arc(lx, ly, 6, 0.35, Math.PI * 2 - 0.1);
+                                ctx.lineTo(lx, ly);
+                                ctx.fill();
+                                ctx.fillStyle = 'rgba(255,255,255,0.12)';
+                                ctx.fillRect(lx - 3, ly - 3, 3, 1);
+                                if ((seedW & 7) === 4) {
+                                    ctx.fillStyle = '#f9a8d4';
+                                    ctx.beginPath();
+                                    ctx.arc(lx + 1, ly - 1, 2.5, 0, Math.PI * 2);
+                                    ctx.fill();
+                                }
+                            }
+                            const ripT = ((now * 0.0004 + (seedW & 255) / 255) % 1);
+                            if ((seedW & 3) === 2) {
+                                ctx.strokeStyle = `rgba(224, 242, 254, ${0.35 * (1 - ripT)})`;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.ellipse(px + ts / 2, py + ts / 2, 3 + ripT * 12, 1.5 + ripT * 5, 0, 0, Math.PI * 2);
+                                ctx.stroke();
+                            }
+                            // 돌 테두리 (윗면 밝게, 아랫줄 어둡게)
+                            const rim = 5;
+                            const drawRim = (rx: number, ry: number, rw: number, rh: number) => {
+                                ctx.fillStyle = '#64748b';
+                                ctx.fillRect(rx, ry, rw, rh);
+                                ctx.fillStyle = '#94a3b8';
+                                ctx.fillRect(rx, ry, rw, 1.5);
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+                                if (rw > rh) {
+                                    for (let sx = rx + 9; sx < rx + rw; sx += 12) ctx.fillRect(sx, ry, 1, rh);
+                                } else {
+                                    for (let sy = ry + 9; sy < ry + rh; sy += 12) ctx.fillRect(rx, sy, rw, 1);
+                                }
+                            };
+                            if (wTop) drawRim(px, py, ts, rim);
+                            if (wBottom) drawRim(px, py + ts - rim, ts, rim);
+                            if (wLeft) drawRim(px, py, rim, ts);
+                            if (wRight) drawRim(px + ts - rim, py, rim, ts);
                         } else if (t === 'wall') {
                             if (isImgReady(aiWall)) ctx.drawImage(aiWall, px, py, ts, ts);
                             else ctx.drawImage(groundTex.wall, px, py);

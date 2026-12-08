@@ -11,6 +11,7 @@ import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import { SHOP_INVENTORY, NATION_SPECIFIC_ITEMS, getCityScroll } from '../ItemData';
 import {
     getCachedCityAssetImage,
+    getCultureAssetUrl,
     getInteriorPropSpriteUrl,
     getTerrainTileUrl,
     loadCityAssetImage,
@@ -47,6 +48,14 @@ import {
     drawBackAlleyStreetMouth,
     isBackAlleyFloor
 } from './district/backAlleyScene';
+import {
+    addStreetDecorSolids,
+    decorBaseY,
+    drawStreetDecor,
+    drawStreetGate,
+    drawStreetHedge,
+    getStreetDecor
+} from './district/districtStreetDecor';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
 export type VisualDistrictKind = 'Commercial' | 'Residential' | 'RoyalCourt';
@@ -437,8 +446,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 roofColor: '#334155',
                 wallColor: '#475569',
                 accentColor: '#ef4444',
+                // 성벽 바로 아래(1~3행)에 붙인 골목 입구. 앞(4~5행)은 거리로 이어지는 짧은 자갈길
                 tileX: 7,
-                tileY: 3,
+                tileY: 1,
                 tileW: 4,
                 tileH: 3
             },
@@ -744,9 +754,13 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         [buildings, activeBuildingId]
     );
 
+    const hasBackAlley = district === 'Residential';
+    const streetDecor = useMemo(() => getStreetDecor(hasBackAlley), [hasBackAlley]);
+
     const solidSet = useMemo(() => {
         const set = new Set<string>();
         if (!activeBuildingId) {
+            addStreetDecorSolids(set, streetDecor);
             for (let x = 0; x < STREET_COLS; x++) {
                 set.add(`${x},0`);
                 if (x < 10 || x > 13) set.add(`${x},${STREET_ROWS - 1}`);
@@ -756,9 +770,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 set.add(`${STREET_COLS - 1},${y}`);
             }
             buildings.forEach(b => {
-                // 뒷골목 입구는 성벽까지 이어진 건물 덩어리라 뒤쪽 칸도 막는다
-                const startY = b.id === 'back_alley' ? 1 : b.tileY;
-                for (let y = startY; y < b.tileY + b.tileH; y++) {
+                for (let y = b.tileY; y < b.tileY + b.tileH; y++) {
                     for (let x = b.tileX; x < b.tileX + b.tileW; x++) {
                         set.add(`${x},${y}`);
                     }
@@ -811,7 +823,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             memorialGraves.forEach(g => set.add(`${g.tx},${g.ty}`));
         }
         return set;
-    }, [activeBuildingId, buildings, memorialGraves]);
+    }, [activeBuildingId, buildings, memorialGraves, streetDecor]);
 
     const openServiceModal = useCallback(
         (id: BuildingId) => {
@@ -1006,6 +1018,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         (['ground', 'road', 'plaza', 'wall'] as TerrainTilePart[]).forEach(p => {
             loadCityAssetImage(getTerrainTileUrl(cultureKey, p));
         });
+        loadCityAssetImage(getCultureAssetUrl(cultureKey, 'tree'));
+        loadCityAssetImage(getCultureAssetUrl(cultureKey, 'lamp'));
         buildings.forEach(b => loadCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`)));
         [
             'interior_tavern_bar',
@@ -1426,7 +1440,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 }
                                 continue;
                             }
-                            const isRoad = r >= 6 && r <= 8;
+                            if (isGate) continue; // 출구는 아래에서 돌 문으로
+                            // 뒷골목 입구 앞에서 큰길까지 이어지는 짧은 자갈길
+                            const isAlleyPath = hasBackAlley && (r === 4 || r === 5) && (c === 8 || c === 9);
+                            const isRoad = (r >= 6 && r <= 8) || isAlleyPath;
                             const isPlaza = c >= 10 && c <= 13 && r >= 6;
                             const tileImg = isPlaza ? plazaImg : isRoad ? roadImg : groundImg;
                             if (tileImg?.complete && tileImg.naturalWidth > 0) {
@@ -1435,12 +1452,16 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 ctx.fillStyle = isRoad ? '#64748b' : '#3f6212';
                                 ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                             }
-                            if (isGate) {
-                                ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-                                ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
+                            if (isAlleyPath) {
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                                if (c === 8) ctx.fillRect(x, y, 2, CITY_TILE_SIZE);
+                                else ctx.fillRect(x + CITY_TILE_SIZE - 2, y, 2, CITY_TILE_SIZE);
                             }
                         }
                     }
+                    const isNightStreet = getNightAlpha(character.currentTime).isNight;
+                    drawStreetHedge(ctx, CITY_TILE_SIZE, STREET_COLS, hasBackAlley ? [7, 10] : undefined);
+                    drawStreetGate(ctx, CITY_TILE_SIZE, STREET_ROWS, 10, 13, roadImg, isNightStreet, now);
 
                     // Street Buildings
                     buildings.forEach(b => {
@@ -1450,10 +1471,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         const bh = b.tileH * CITY_TILE_SIZE;
                         const customPng = getCachedCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`));
                         if (b.id === 'back_alley') {
-                            // 뒷골목은 건물이 아니라 두 건물 사이로 난 좁은 골목 입구
-                            // 바깥 성벽에 붙여서, 골목이 성벽을 뚫고 이어지게 (1행부터 건물 아래까지)
-                            const wallBy = CITY_TILE_SIZE;
-                            drawBackAlleyStreetMouth(ctx, bx, wallBy, bw, by + bh - wallBy, CITY_TILE_SIZE, now, 0);
+                            // 뒷골목은 건물이 아니라, 성벽에 딱 붙은 두 건물 사이로 난 좁은 골목.
+                            // 골목은 성벽(0행)을 뚫고 이어진다
+                            drawBackAlleyStreetMouth(ctx, bx, by, bw, bh, CITY_TILE_SIZE, now, 0);
                         } else if (customPng && customPng.complete && customPng.naturalWidth > 0) {
                             ctx.imageSmoothingEnabled = true;
                             ctx.imageSmoothingQuality = 'low';
@@ -1469,13 +1489,15 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         ctx.textAlign = 'center';
                         const title = isClosed ? `🔒 ${b.label} (마감)` : `${b.icon} ${b.label}`;
                         const tw = Math.max(82, ctx.measureText(title).width + 14);
+                        // 골목 이름판은 성벽 위가 아니라 골목 입구 위(처마 높이)에
+                        const ly = b.id === 'back_alley' ? by + CITY_TILE_SIZE * 0.55 : by;
                         ctx.fillStyle = isClosed ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
-                        ctx.fillRect(bx + bw / 2 - tw / 2, by - 22, tw, 18);
+                        ctx.fillRect(bx + bw / 2 - tw / 2, ly - 22, tw, 18);
                         ctx.strokeStyle = isClosed ? '#ef4444' : b.accentColor;
                         ctx.lineWidth = 1.2;
-                        ctx.strokeRect(bx + bw / 2 - tw / 2, by - 22, tw, 18);
+                        ctx.strokeRect(bx + bw / 2 - tw / 2, ly - 22, tw, 18);
                         ctx.fillStyle = isClosed ? '#fecaca' : '#fef3c7';
-                        ctx.fillText(title, bx + bw / 2, by - 9);
+                        ctx.fillText(title, bx + bw / 2, ly - 9);
                     });
 
                     ctx.font = 'bold 11px sans-serif';
@@ -1832,7 +1854,21 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     { y: p.y, isPlayer: true as const, n: null as DistrictNpcNode | null }
                 ].sort((a, b) => a.y - b.y);
 
+                // 거리 소품(나무·가로등·벤치·화단)은 배우와 앞뒤를 맞춰 그린다
+                const decorQueue = !activeBuildingId
+                    ? [...streetDecor].sort((a, b) => decorBaseY(a, CITY_TILE_SIZE) - decorBaseY(b, CITY_TILE_SIZE))
+                    : [];
+                const nightForDecor = getNightAlpha(character.currentTime).isNight;
+                const treeImg = getCachedCityAssetImage(getCultureAssetUrl(cultureKey, 'tree'));
+                const lampImg = getCachedCityAssetImage(getCultureAssetUrl(cultureKey, 'lamp'));
+                const flushDecorUntil = (yLimit: number) => {
+                    while (decorQueue.length > 0 && decorBaseY(decorQueue[0], CITY_TILE_SIZE) <= yLimit) {
+                        drawStreetDecor(ctx, decorQueue.shift()!, CITY_TILE_SIZE, now, nightForDecor, treeImg, lampImg);
+                    }
+                };
+
                 actors.forEach(act => {
+                    flushDecorUntil(act.y + 12);
                     if (act.isPlayer) {
                         partyTrailRef.current.update(p.x, p.y, p.dir);
                         drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
@@ -1882,6 +1918,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
                     ctx.fillText(label, ax, ay + 24);
                 });
+                flushDecorUntil(Infinity);
 
                 if (activeBuildingId === 'back_alley') {
                     drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y);
@@ -1966,6 +2003,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         commercialOpState.isOpen,
         cultureKey,
         district,
+        hasBackAlley,
+        streetDecor,
         viewportSize,
         playerSpriteUrl,
         character.name,
