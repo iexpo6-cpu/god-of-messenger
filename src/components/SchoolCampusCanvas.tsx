@@ -40,6 +40,7 @@ import { SpriteWalker } from './EventSceneStage';
 import { getCachedSpriteFacePortrait, isSpriteFacePortrait, makeSpriteFacePortrait } from '../services/spriteFacePortrait';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { drawTiledLayers, loadTiledMap, TiledMapRuntime } from '../services/tiledMapLoader';
+import { drawStreetGate } from './district/districtStreetDecor';
 import SchoolModal, { SchoolZone } from './SchoolModal';
 import ClubModal from './ClubModal';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
@@ -2329,8 +2330,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                 if (tiledBg) {
                     drawTiledLayers(ctx, tiledBg, false);
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
-                    ctx.fillRect(exitMin * ts, (rows - 1) * ts, (exitMax - exitMin + 1) * ts, ts);
+                    // 야외(광장·교정) 출구: 노란 칸 대신 돌 문턱 + 등 달린 문기둥. 실내는 바닥 타일만으로 충분
+                    if (!activeRoom) {
+                        drawStreetGate(ctx, ts, rows, exitMin, exitMax, null, isSchoolNight, now, false);
+                    }
                 } else for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * ts;
@@ -2512,9 +2515,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                     ctx.drawImage(partDoorImg, x, y, ts, ts);
                                 } else if (doorImg?.complete && doorImg.naturalWidth > 0) {
                                     ctx.drawImage(doorImg, x, y, ts, ts);
-                                } else {
-                                    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
-                                    ctx.fillRect(x, y, ts, ts);
                                 }
                             }
                             continue;
@@ -2531,11 +2531,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             ctx.fillStyle = isRoad ? '#64748b' : (r + c) % 2 === 0 ? '#22543d' : '#276749';
                             ctx.fillRect(x, y, ts, ts);
                         }
-                        if (isGate) {
-                            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-                            ctx.fillRect(x, y, ts, ts);
-                        }
                     }
+                }
+                if (!tiledBg && !activeRoom) {
+                    drawStreetGate(ctx, ts, rows, exitMin, exitMax, roadImg, isSchoolNight, now, true);
                 }
 
                 if (!activeRoom && !tiledBg) {
@@ -2816,15 +2815,18 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 }
 
                 // Exit Gate Label
-                const exitCx = Math.floor(cols / 2) * ts;
+                // 야외 출구는 3칸(가운데±1) 한가운데에 맞춤
+                const exitCx = (Math.floor(cols / 2) + (activeRoom ? 0 : 0.5)) * ts;
+                const exitText = activeRoom ? '🚪 학교 교정으로' : activeSchoolTier ? '🚪 학교 광장으로' : '🚪 도시로 복귀';
                 ctx.font = 'bold 11px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(
-                    activeRoom ? '🚪 학교 교정으로' : activeSchoolTier ? '🚪 학교 광장으로' : '🚪 도시로 복귀',
-                    exitCx,
-                    (rows - 1) * ts - 8
-                );
+                const exitW = ctx.measureText(exitText).width + 16;
+                ctx.fillStyle = 'rgba(7, 11, 22, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(exitCx - exitW / 2, (rows - 1) * ts - 22, exitW, 18, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText(exitText, exitCx, (rows - 1) * ts - 8);
 
                 // 사건 연출 등장인물
                 const sceneNow = sceneRef.current;

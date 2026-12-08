@@ -31,6 +31,7 @@ import {
 } from '../services/rpgSpriteManifest';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
+import { drawStreetGate } from './district/districtStreetDecor';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
 import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -997,11 +998,12 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                             ctx.fillStyle = isTrail ? huntStyle.trail : (r + c) % 2 === 0 ? huntStyle.groundA : huntStyle.groundB;
                             ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                         }
-                        if (isGate) {
-                            ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
-                            ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
-                        }
                     }
+                }
+                // 출구: 노란 칸 대신 돌 문턱 + 등 달린 문기둥
+                {
+                    const gh = parseHour(character.currentTime);
+                    drawStreetGate(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, null, gh >= 19 || gh < 5, now, false);
                 }
 
                 const ts = CITY_TILE_SIZE;

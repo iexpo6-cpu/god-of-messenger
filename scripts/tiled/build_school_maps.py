@@ -189,9 +189,8 @@ def build_plaza() -> dict:
         (bush, 8, 16, 3, 3), (bush, 17, 16, 3, 3), (small_tree, 5, 15, 2, 3), (small_tree, 21, 16, 2, 3),
     ]:
         pl.try_place(fn, x, y, w, h)
-    # 정문 양옆 가로등
-    lantern(m, 10, 16)
-    lantern(m, 16, 16)
+    # 정문 기둥·등은 SchoolCampusCanvas 코드가 출구 위에 그린다.
+    # (예전 lantern_post는 덤불 자리를 덮어써서 덤불이 잘리고 반쪽 문처럼 보였다)
     flowers(m, [(3, 9), (4, 17), (6, 13), (7, 17), (19, 17), (20, 14), (23, 13), (24, 9), (2, 11), (9, 15), (18, 15)],
             lawn, pl.taken)
     return m.to_tmj({"displayName": "학교 광장"})
@@ -258,8 +257,7 @@ def build_campus(c: int, r: int, label: str) -> dict:
     bottom_y = low_door_row + 2
     for x in range(2, c - 3, 5):
         pl.try_place(bush, x, bottom_y, 3, 3)
-    lantern(m, c // 2 - 4, r - 3)
-    lantern(m, c // 2 + 2, r - 3)
+    # 정문 기둥·등은 코드가 그린다 (lantern_post 제거)
     flower_spots = [(x, y) for x in range(2, c - 2, 3) for y in (up_door_row - 1, low_door_row - 1, r - 2)]
     flowers(m, flower_spots, lawn, pl.taken)
     return m.to_tmj({"displayName": label})

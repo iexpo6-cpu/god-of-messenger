@@ -180,6 +180,36 @@ export function drawStreetHedge(ctx: CanvasRenderingContext2D, ts: number, cols:
     }
 }
 
+/**
+ * 실내 남쪽 출구: 노란 칸 대신 바깥 빛이 들어오는 문틀 (나무 문설주·인방 + 돌 문지방).
+ * c0~c1 열이 출구, 바닥은 이미 깔려 있다고 본다.
+ */
+export function drawIndoorExit(ctx: CanvasRenderingContext2D, ts: number, rows: number, c0: number, c1: number, frame: string = '#4a3222') {
+    const y = (rows - 1) * ts;
+    const gx = c0 * ts;
+    const gw = (c1 - c0 + 1) * ts;
+    // 문밖에서 들어오는 햇빛
+    const light = ctx.createLinearGradient(0, y + ts, 0, y - ts * 1.2);
+    light.addColorStop(0, 'rgba(254, 243, 199, 0.32)');
+    light.addColorStop(1, 'rgba(254, 243, 199, 0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(gx, y - ts * 1.2, gw, ts * 2.2);
+    // 돌 문지방
+    ctx.fillStyle = '#4b4338';
+    ctx.fillRect(gx, y + ts - 8, gw, 8);
+    ctx.fillStyle = '#a8a092';
+    ctx.fillRect(gx, y + ts - 10, gw, 2);
+    // 문설주
+    [gx - 6, gx + gw - 2].forEach(px => {
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillRect(px + 8, y, 4, ts);
+        ctx.fillStyle = frame;
+        ctx.fillRect(px, y - 6, 8, ts + 6);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(px + 1, y - 6, 2, ts + 6);
+    });
+}
+
 /** 남쪽 출구: 노란 칸 대신 돌 문턱 + 양쪽 문기둥 (c0~c1 열이 출구) */
 export function drawStreetGate(
     ctx: CanvasRenderingContext2D,
@@ -189,15 +219,18 @@ export function drawStreetGate(
     c1: number,
     roadImg: HTMLImageElement | null | undefined,
     isNight: boolean,
-    now: number
+    now: number,
+    paintFloor: boolean = true // 바닥이 이미 깔려 있으면(타일맵 등) false
 ) {
     const y = (rows - 1) * ts;
-    for (let c = c0; c <= c1; c++) {
-        const x = c * ts;
-        if (usable(roadImg)) ctx.drawImage(roadImg, x, y, ts, ts);
-        else {
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(x, y, ts, ts);
+    if (paintFloor) {
+        for (let c = c0; c <= c1; c++) {
+            const x = c * ts;
+            if (usable(roadImg)) ctx.drawImage(roadImg, x, y, ts, ts);
+            else {
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(x, y, ts, ts);
+            }
         }
     }
     const gx = c0 * ts;

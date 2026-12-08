@@ -7,6 +7,7 @@ import { generateName } from '../utils';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
+import { drawIndoorExit } from './district/districtStreetDecor';
 import { REGIONAL_MERCENARY_GROUPS, DEFAULT_MERCENARY_GROUPS } from '../worldguild.ts';
 import {
     getCachedCityAssetImage,
@@ -1054,12 +1055,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                             ctx.fillStyle = (r + c) % 2 === 0 ? '#334155' : '#1e293b';
                             ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                         }
-                        if (isExit) {
-                            ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
-                            ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
-                        }
                     }
                 }
+                // 출구: 노란 칸 대신 빛이 들어오는 문틀
+                drawIndoorExit(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, kind === 'Mercenary' ? '#4a3222' : '#334155');
 
                 // Carpet paths (테두리·무늬가 있는 카펫)
                 {

@@ -54,6 +54,7 @@ import {
     drawStreetDecor,
     drawStreetGate,
     drawStreetHedge,
+    drawIndoorExit,
     getStreetDecor
 } from './district/districtStreetDecor';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
@@ -1673,13 +1674,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 const dDoorImg = !isRoyal ? getCachedCityAssetImage('./assets/visuals/district/props/district_wall_door.png') : null;
                                 if (!isRoyal && (c === 8 || c === 9) && dDoorImg?.complete && dDoorImg.naturalWidth > 0) {
                                     ctx.drawImage(dDoorImg, x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
-                                } else {
-                                    ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
-                                    ctx.fillRect(x, y, CITY_TILE_SIZE, CITY_TILE_SIZE);
                                 }
                             }
                         }
                     }
+                    // 출구: 노란 칸 대신 빛이 들어오는 문틀
+                    drawIndoorExit(ctx, CITY_TILE_SIZE, rows, isRoyal ? 9 : 7, isRoyal ? 12 : 10, isRoyal ? '#78350f' : '#4a3222');
 
                     // Carpet runner to exit (non-royal)
                     if (!isRoyal) {
