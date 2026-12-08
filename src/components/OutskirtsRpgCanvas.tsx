@@ -32,6 +32,8 @@ import {
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { drawStreetGate } from './district/districtStreetDecor';
+import { drawFieldPortal } from './outskirts/fieldPortal';
+import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
 import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -1058,48 +1060,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     zones.forEach((z, idx) => {
                         const cx = (z.tx + 0.5) * ts;
                         const cy = (z.ty + 0.5) * ts;
-                        const pulse = 0.65 + 0.35 * Math.sin(now * 0.004 + z.tx);
-
-                        // Outer radial aura
-                        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-                        aura.addColorStop(0, `${z.color}66`);
-                        aura.addColorStop(0.6, `${z.color}22`);
-                        aura.addColorStop(1, 'rgba(0,0,0,0)');
-                        ctx.fillStyle = aura;
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        // Ground shadow
-                        ctx.fillStyle = 'rgba(0,0,0,0.42)';
-                        ctx.beginPath();
-                        ctx.ellipse(cx, cy + 18, 24, 9, 0, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        // Rotating outer rune ring
-                        ctx.save();
-                        ctx.translate(cx, cy);
-                        ctx.rotate(now * 0.0012 * (idx % 2 === 0 ? 1 : -1));
-                        ctx.setLineDash([5, 4]);
-                        ctx.strokeStyle = `${z.color}cc`;
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.arc(0, 0, 26, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.restore();
-
-                        // Inner core circle
-                        ctx.fillStyle = `${z.color}${Math.floor(pulse * 90).toString(16).padStart(2, '0')}`;
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.strokeStyle = z.color;
-                        ctx.lineWidth = 2.5;
-                        ctx.stroke();
-
-                        ctx.font = '18px sans-serif';
+                        drawFieldPortal(ctx, cx, cy, z.color, now, { seed: idx });
                         ctx.textAlign = 'center';
-                        ctx.fillText(idx >= 8 ? '🌋' : idx >= 5 ? '🌀' : '⚔️', cx, cy + 6);
 
                         // Crisp dark-glass nameplate
                         const title = `${z.zone.name}`;
@@ -1108,15 +1070,15 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         const tw = Math.max(76, ctx.measureText(title).width + 18);
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                         ctx.beginPath();
-                        ctx.roundRect(cx - tw / 2, cy - 52, tw, 27, 6);
+                        ctx.roundRect(cx - tw / 2, cy - 62, tw, 27, 6);
                         ctx.fill();
                         ctx.strokeStyle = z.color;
                         ctx.lineWidth = 1.2;
                         ctx.stroke();
                         ctx.fillStyle = '#f8fafc';
-                        ctx.fillText(title, cx, cy - 38);
+                        ctx.fillText(title, cx, cy - 48);
                         ctx.fillStyle = '#fde047';
-                        ctx.fillText(lvlText, cx, cy - 28);
+                        ctx.fillText(lvlText, cx, cy - 38);
                     });
                 } else {
 
@@ -1143,8 +1105,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         ctx.ellipse(mx, my + 12, 14, 6, 0, 0, Math.PI * 2);
                         ctx.fill();
 
-                        const mImg = m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
-                        if (mImg && mImg.complete && mImg.naturalWidth > 0) {
+                        const mSprite = getFieldMonsterSprite(m.visualUrl);
+                        const mImg = !mSprite && m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
+                        if (mSprite) {
+                            drawFieldMonsterSprite(ctx, mSprite, mx, my + 13 + bob, m.isElite ? 50 : 44, m.dir === 'left');
+                        } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
                             ctx.save();
                             ctx.translate(mx, my - 4 + bob);
                             if (m.dir === 'left') ctx.scale(-1, 1);
@@ -1175,28 +1140,19 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 if (activeZone && nextZone) {
                     const nx = (cols / 2) * ts;
                     const ny = 1.7 * ts;
-                    const pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
-                    ctx.fillStyle = `rgba(34, 211, 238, ${0.28 * pulse})`;
-                    ctx.beginPath();
-                    ctx.arc(nx, ny, 26, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#22d3ee';
-                    ctx.lineWidth = 2.5;
-                    ctx.stroke();
-                    ctx.font = '18px sans-serif';
+                    drawFieldPortal(ctx, nx, ny, nextZone.color || '#22d3ee', now, { seed: 11 });
                     ctx.textAlign = 'center';
-                    ctx.fillText('🌀', nx, ny + 6);
 
                     const nextLabel = `다음 영역: ${nextZone.zone.name} (Lv.${nextZone.zone.levelRange[0]}~${nextZone.zone.levelRange[1]})`;
                     ctx.font = 'bold 10px sans-serif';
                     const ntw = Math.max(110, ctx.measureText(nextLabel).width + 14);
                     ctx.fillStyle = 'rgba(8, 51, 68, 0.94)';
-                    ctx.fillRect(nx - ntw / 2, ny + 22, ntw, 15);
+                    ctx.fillRect(nx - ntw / 2, ny + 30, ntw, 15);
                     ctx.strokeStyle = '#22d3ee';
                     ctx.lineWidth = 1;
-                    ctx.strokeRect(nx - ntw / 2, ny + 22, ntw, 15);
+                    ctx.strokeRect(nx - ntw / 2, ny + 30, ntw, 15);
                     ctx.fillStyle = '#a5f3fc';
-                    ctx.fillText(nextLabel, nx, ny + 33);
+                    ctx.fillText(nextLabel, nx, ny + 41);
                 }
 
                 // Exit label
@@ -1213,19 +1169,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     for (const en of tiledEntrancesRef.current) {
                         const ex = en.tx * ts;
                         const ey = en.ty * ts;
-                        const pulse = 0.55 + 0.25 * Math.sin(Date.now() / 260);
-                        const grad = ctx.createRadialGradient(ex, ey, 2, ex, ey, ts * 0.75);
-                        grad.addColorStop(0, `rgba(125, 211, 252, ${0.85 * pulse})`);
-                        grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
-                        ctx.fillStyle = grad;
-                        ctx.beginPath();
-                        ctx.arc(ex, ey, ts * 0.75, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.strokeStyle = `rgba(186, 230, 253, ${pulse})`;
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.ellipse(ex, ey + 4, ts * 0.42, ts * 0.2, 0, 0, Math.PI * 2);
-                        ctx.stroke();
+                        drawFieldPortal(ctx, ex, ey, '#7dd3fc', now, { seed: 7, scale: 0.85 });
                         ctx.font = 'bold 10px sans-serif';
                         ctx.textAlign = 'center';
                         const lw = ctx.measureText(en.label).width + 12;

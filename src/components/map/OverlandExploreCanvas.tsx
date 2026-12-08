@@ -36,6 +36,7 @@ import {
 } from '../../services/travelCalculationService';
 import { getNationRegionAndPos } from './StrategicMapCanvas';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
+import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
 import {
     getHuntBandsForLocation,
     getMonsterInfo,
@@ -1481,8 +1482,11 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.ellipse(m.px, m.py + 12, 14, 6, 0, 0, Math.PI * 2);
                     ctx.fill();
 
-                    const img = m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
-                    if (img && img.complete && img.naturalWidth > 0) {
+                    const sprite = getFieldMonsterSprite(m.visualUrl);
+                    const img = !sprite && m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
+                    if (sprite) {
+                        drawFieldMonsterSprite(ctx, sprite, m.px, m.py + 14 + bob, 44, m.dir === 'left');
+                    } else if (img && img.complete && img.naturalWidth > 0) {
                         ctx.save();
                         ctx.translate(m.px, m.py - 4 + bob);
                         if (m.dir === 'left') ctx.scale(-1, 1);
