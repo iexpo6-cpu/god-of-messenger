@@ -2240,7 +2240,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // Advance Initiative Turn
     const advanceTurn = useCallback(() => {
         if (battleEnded) return;
-        const alive = unitsRef.current.filter(u => u.hp > 0);
+        let alive = unitsRef.current.filter(u => u.hp > 0);
         if (checkBattleOutcome(unitsRef.current, roundNum)) return;
 
         let nextIdx = turnIdx + 1;
@@ -2291,6 +2291,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const surfFx = getBg3SurfaceTurnEffect(u, surfacesRef.current);
                 if (terrainHeal > 0) addFloatText(u.x, u.y - 24, `+${formatCompactKorean(terrainHeal)} HP`, '#4ade80', 0.95);
                 surfFx.texts.forEach((t, ti) => addFloatText(u.x, u.y - 24 - ti * 14, t.text, t.color, 0.95));
+                if (surfFx.texts.length > 0) {
+                    roundLogs.push(`🌋 [${u.name}] 지면 효과: ${surfFx.texts.map(t => t.text).join(' · ')}`);
+                }
 
                 // 2. 소환수 수명 차감
                 const nextSummonTurns = u.isSummon ? (u.summonTurnsLeft ?? 1) - 1 : undefined;
@@ -2411,10 +2414,31 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     buffAtkMult: 1
                 };
             }
+            // 라운드 시작 피해(지면·도트 등)로 쓰러진 유닛 표시
+            const roundStartNow = performance.now();
+            working.forEach(w => {
+                const before = unitsRef.current.find(b => b.id === w.id);
+                if (before && before.hp > 0 && w.hp <= 0 && !w.isSummon) {
+                    roundLogs.push(`💀 [${w.name}]이(가) 지속 피해로 쓰러졌습니다.`);
+                    addFloatText(w.x, w.y - 34, `💀 ${w.name} 쓰러짐`, '#f43f5e', 1.2);
+                    if (w.team === 'enemy') {
+                        deathAtRef.current[w.id] = roundStartNow;
+                        pushDissolveParticles(particlesRef.current, w.x, w.y, w.isBoss ? '#fde047' : '#fda4af', Boolean(w.isBoss));
+                    }
+                }
+            });
             setUnits(working);
             roundLogs.forEach(l => pushCombatLog(l, 'info', nextRound));
             chargeBondGauges(5);
             setRoundNum(nextRound);
+            // 라운드 시작 피해로 승패가 갈렸으면 여기서 끝낸다 (예전엔 확인을 안 해 HP 0인 채 전투가 멈췄음)
+            if (checkBattleOutcome(working, nextRound)) {
+                setInitiativeOrder(nextOrder);
+                return;
+            }
+            // 이번 라운드 시작에 쓰러진 유닛은 순서에서 뺀다
+            alive = working.filter(w => w.hp > 0);
+            nextOrder = nextOrder.filter(id => alive.some(w => w.id === id));
             setInitiativeOrder(nextOrder);
         }
 
