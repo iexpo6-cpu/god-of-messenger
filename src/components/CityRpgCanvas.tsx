@@ -82,6 +82,27 @@ export interface CityRpgCanvasProps {
     onOpenRegionalAdmin?: () => void;
 }
 
+/**
+ * 마지막으로 들어간 입구 기억 (구역·던전·기지 등 다른 캔버스로 나갔다가 돌아오면
+ * 도시 한가운데가 아니라 그 입구 앞에서 다시 시작하게).
+ * 새로고침하면 사라지고, 한 번 쓰면 지운다.
+ */
+let lastCityExit: { cityKey: string; portalId: string; doorX: number; doorY: number } | null = null;
+
+/** 입구 앞(아래쪽 우선)에서 걸을 수 있는 칸을 찾는다. 못 찾으면 null */
+const findTileInFrontOfDoor = (solid: boolean[][], doorX: number, doorY: number): { x: number; y: number } | null => {
+    const rows = solid.length;
+    const cols = solid[0]?.length || 0;
+    const offsets = [[0, 1], [0, 2], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [2, 1], [-2, 1], [0, 3]];
+    for (const [ox, oy] of offsets) {
+        const x = doorX + ox;
+        const y = doorY + oy;
+        if (x < 0 || y < 0 || y >= rows || x >= cols) continue;
+        if (!solid[y][x]) return { x, y };
+    }
+    return null;
+};
+
 interface TrailPoint {
     x: number;
     y: number;
@@ -274,6 +295,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         pendingPortal: null as CityPortalNode | null,
         pendingNpc: null as CityNpcEntity | null
     });
+    // 화면이 열릴 때의 '마지막 입구' (개발 모드에서 효과가 두 번 돌아도 같은 값을 쓰도록 처음 값만 보관)
+    const returnExitRef = useRef(lastCityExit);
     const trailRef = useRef<TrailPoint[]>([]);
     const cityEvents = useMemo<CanvasVisualEvent[]>(
         () => ((character.recentCanvasEvents || []) as CanvasVisualEvent[]).filter(e => e?.domain === 'city'),
@@ -349,8 +372,19 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
     // 도시 전환 시 플레이어·트레일·NPC 초기화
     useEffect(() => {
-        const sx = mapData.spawnPos.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
-        const sy = mapData.spawnPos.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+        let sx = mapData.spawnPos.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+        let sy = mapData.spawnPos.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+        // 이 도시의 입구로 나갔다가 돌아온 경우: 그 입구 앞에서 시작
+        const exit = returnExitRef.current;
+        lastCityExit = null;
+        if (exit && exit.cityKey === `${nation}|${city}`) {
+            const door = mapData.portals.find(pt => pt.id === exit.portalId) || { doorX: exit.doorX, doorY: exit.doorY };
+            const tile = findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY);
+            if (tile) {
+                sx = tile.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+                sy = tile.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+            }
+        }
         playerRef.current = {
             x: sx,
             y: sy,
@@ -500,6 +534,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     // 포탈 실행 핸들러
     const triggerPortalAction = useCallback(
         (portal: CityPortalNode) => {
+            lastCityExit = { cityKey: `${nation}|${city}`, portalId: portal.id, doorX: portal.doorX, doorY: portal.doorY };
             switch (portal.actionType) {
                 case 'district':
                     onEnterCity(portal.district, portal.openHuntMap);
