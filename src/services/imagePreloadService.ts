@@ -96,7 +96,12 @@ export const preloadEssentialGameAssets = async (
     onProgress?.(5, "로컬 비주얼 에셋 인덱싱 중...");
 
     // 1. 로컬 정적 매니페스트 에셋 수집
-    const localUrls = Object.values(LOCAL_VISUAL_MANIFEST);
+    //    지역 배경(장당 약 1MB, 20장 넘음)은 시작에 필요 없으므로 로딩 화면에서 받지 않는다.
+    //    시작 지역(아시아·대한민국) 배경만 먼저 받고, 나머지는 실제로 쓰일 때 불러온다.
+    const START_BACKGROUND_KEYS = new Set(['아시아_배경', '대한민국_배경']);
+    const localUrls = Object.entries(LOCAL_VISUAL_MANIFEST)
+        .filter(([key]) => !key.endsWith('_배경') || START_BACKGROUND_KEYS.has(key))
+        .map(([, url]) => url);
 
     // 2. 초기 훈련 및 스타팅 마물 에셋 수집
     const starterMonsters = [
@@ -111,7 +116,8 @@ export const preloadEssentialGameAssets = async (
         "https://i.ibb.co/VWqv9DKZ/holy-light-butterfly-1794397393983.jpg" // 빛의 나비
     ];
 
-    const targets = Array.from(new Set([...localUrls, ...starterMonsters]));
+    // 외부(i.ibb.co) 이미지는 한 장에 몇 초씩 걸릴 때가 있어 로딩 화면을 붙잡지 않도록 뒤에서 천천히 받는다
+    const targets = Array.from(new Set(localUrls));
 
     await preloadImageBatch(targets, (loaded, total, percent) => {
         const msg = percent < 50 ? "핵심 전투 및 몬스터 일러스트 캐싱 중..." : "초고속 0ms 렌더링 환경 준비 중...";
@@ -119,6 +125,13 @@ export const preloadEssentialGameAssets = async (
     });
 
     onProgress?.(100, "모든 비주얼 에셋 준비 완료!");
+
+    const background = () => { preloadImageBatch(starterMonsters).catch(() => {}); };
+    if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(background, { timeout: 8000 });
+    } else {
+        setTimeout(background, 3000);
+    }
 };
 
 /**

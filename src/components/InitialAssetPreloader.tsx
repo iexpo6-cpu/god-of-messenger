@@ -22,12 +22,17 @@ export const InitialAssetPreloader: React.FC<Props> = ({ onComplete }) => {
 
         let isMounted = true;
 
-        preloadEssentialGameAssets((percent, msg) => {
-            if (isMounted) {
-                setProgress(percent);
-                setStatusMessage(msg);
-            }
-        }).then(() => {
+        // 느린 연결에서도 로딩 화면이 오래 붙잡지 않도록 최대 4초만 기다린다 (남은 이미지는 계속 받아짐)
+        const MAX_WAIT_MS = 4000;
+        Promise.race([
+            preloadEssentialGameAssets((percent, msg) => {
+                if (isMounted) {
+                    setProgress(percent);
+                    setStatusMessage(msg);
+                }
+            }),
+            new Promise<void>(resolve => setTimeout(resolve, MAX_WAIT_MS)),
+        ]).then(() => {
             if (isMounted) {
                 if (typeof window !== 'undefined') {
                     sessionStorage.setItem('INITIAL_ASSETS_PRELOADED', 'true');
