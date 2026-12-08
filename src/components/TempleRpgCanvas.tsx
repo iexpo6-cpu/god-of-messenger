@@ -109,6 +109,11 @@ interface TempleNpc {
     dialogue: string;
     action?: TempleActionKind;
     isGuardian?: boolean;
+    // 런타임 순찰 상태 (플레이어가 다가오면 멈췄다가 같은 자리에서 이어 걷기)
+    patrolPhase?: number;
+    engaged?: boolean;
+    walkFrame?: number;
+    animT?: number;
 }
 
 interface TempleRpgCanvasProps {
@@ -630,7 +635,16 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
     const npcRuntimeRef = useRef<TempleNpc[]>([]);
     useEffect(() => {
-        npcRuntimeRef.current = npcs.map(n => ({ ...n }));
+        // 순찰 궤도의 시작점에 바로 세워서 첫 프레임에 튀지 않게
+        npcRuntimeRef.current = npcs.map((n, idx) => ({
+            ...n,
+            tx: n.homeTx + Math.cos(idx * 1.7) * (n.patrolRadius * 0.45),
+            ty: n.homeTy + Math.sin(idx * 1.7 * 0.7) * (n.patrolRadius * 0.35),
+            patrolPhase: 0,
+            walkFrame: 1,
+            animT: 0,
+            engaged: false
+        }));
     }, [npcs]);
 
     const playerRef = useRef({
@@ -902,14 +916,32 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const nx = n.tx * TILE + TILE / 2;
                         const ny = n.ty * TILE + TILE / 2;
                         const distToP = Math.hypot(p.x - nx, p.y - ny);
-                        if (distToP < TILE * 4.0) {
+                        // 멈춤/재출발 거리를 다르게 둬서 경계에서 덜덜 떨지 않게
+                        n.engaged = n.engaged ? distToP < TILE * 4.6 : distToP < TILE * 3.6;
+                        if (n.engaged) {
                             const pdx = p.x - nx;
                             const pdy = p.y - ny;
                             n.dir = Math.abs(pdx) > Math.abs(pdy) ? (pdx > 0 ? 'right' : 'left') : (pdy > 0 ? 'down' : 'up');
+                            n.walkFrame = 1;
+                            n.animT = 0;
                         } else {
-                            const ang = now * 0.0005 + idx * 1.7;
-                            n.tx = n.homeTx + Math.cos(ang) * (n.patrolRadius * 0.45);
-                            n.ty = n.homeTy + Math.sin(ang * 0.7) * (n.patrolRadius * 0.35);
+                            // 각자 순찰 시간을 따로 흘려서, 멈췄던 자리에서 그대로 이어 걷는다 (순간이동 없음)
+                            n.patrolPhase = (n.patrolPhase ?? 0) + dt * 1000;
+                            const ang = n.patrolPhase * 0.0005 + idx * 1.7;
+                            const nextTx = n.homeTx + Math.cos(ang) * (n.patrolRadius * 0.45);
+                            const nextTy = n.homeTy + Math.sin(ang * 0.7) * (n.patrolRadius * 0.35);
+                            const mdx = nextTx - n.tx;
+                            const mdy = nextTy - n.ty;
+                            n.tx = nextTx;
+                            n.ty = nextTy;
+                            if (Math.abs(mdx) + Math.abs(mdy) > 0.0001) {
+                                n.dir = Math.abs(mdx) > Math.abs(mdy) ? (mdx > 0 ? 'right' : 'left') : (mdy > 0 ? 'down' : 'up');
+                                n.animT = (n.animT ?? 0) + dt;
+                                if (n.animT >= 0.24) {
+                                    n.animT = 0;
+                                    n.walkFrame = ((n.walkFrame ?? 1) + 1) % 3;
+                                }
+                            }
                         }
                         if (distToP < nearND) {
                             nearND = distToP;
@@ -1055,7 +1087,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                 const cellW = spr.naturalWidth / 3;
                                 const cellH = spr.naturalHeight / 4;
                                 const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
-                                ctx.drawImage(spr, cellW, row * cellH, cellW, cellH, nx - drawSize / 2, ny - drawSize / 2 - 4, drawSize, drawSize);
+                                const col = Math.max(0, Math.min(2, n.walkFrame ?? 1));
+                                ctx.drawImage(spr, col * cellW, row * cellH, cellW, cellH, nx - drawSize / 2, ny - drawSize / 2 - 4, drawSize, drawSize);
                             } else {
                                 drawFallbackChibiSprite(ctx, nx, ny + 18, drawSize, n.dir, 1, 'shingye', n.gender);
                             }

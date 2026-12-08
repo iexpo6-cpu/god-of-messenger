@@ -40,6 +40,13 @@ import { BlackMarketModal } from './BlackMarketModal';
 import KingMeetingModal from './KingMeetingModal';
 import FacilityClosedModal from './FacilityClosedModal';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import {
+    drawBackAlleyGround,
+    drawBackAlleyOverhead,
+    drawBackAlleyProps,
+    drawBackAlleyStreetMouth,
+    isBackAlleyFloor
+} from './district/backAlleyScene';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
 export type VisualDistrictKind = 'Commercial' | 'Residential' | 'RoyalCourt';
@@ -617,13 +624,14 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         serviceBuildingId: 'back_alley',
                         stationary: true
                     }),
-                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 3.8, 6.2, 'male'),
-                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야.', 13.6, 6.2, 'female')
+                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 3.8, 7.0, 'male'),
+                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 11.9, 3.5, 'female', { stationary: true })
                 ];
+                // 골목 칸(큰 골목·좌우 샛길) 안에만 세운다
                 const contactSlots = [
-                    { tx: 4.5, ty: 8.2 },
-                    { tx: 6.2, ty: 7.4 },
-                    { tx: 11.5, ty: 8.2 }
+                    { tx: 5.2, ty: 7.8 },
+                    { tx: 7.6, ty: 7.2 },
+                    { tx: 10.4, ty: 8.4 }
                 ];
                 backAlleyTargets.contacts.forEach((contact, idx) => {
                     const slot = contactSlots[idx % contactSlots.length];
@@ -645,9 +653,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     );
                 });
                 const criminalSlots = [
-                    { tx: 13.2, ty: 8.0 },
-                    { tx: 14.5, ty: 7.2 },
-                    { tx: 3.2, ty: 8.4 }
+                    { tx: 2.8, ty: 7.9 },
+                    { tx: 10.3, ty: 5.6 },
+                    { tx: 7.6, ty: 10.0 }
                 ];
                 backAlleyTargets.criminals.forEach((crim, idx) => {
                     const slot = criminalSlots[idx % criminalSlots.length];
@@ -774,6 +782,15 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             [4, 17].forEach(px => {
                 [4, 8, 12].forEach(py => set.add(`${px},${py}`));
             });
+            return set;
+        }
+        if (activeBuildingId === 'back_alley') {
+            // 방이 아니라 골목: 골목 칸 말고는 전부 건물(못 지나감)
+            for (let y = 0; y < INTERIOR_ROWS; y++) {
+                for (let x = 0; x < INTERIOR_COLS; x++) {
+                    if (!isBackAlleyFloor(x, y)) set.add(`${x},${y}`);
+                }
+            }
             return set;
         }
         // Interior room walls & counter
@@ -1430,7 +1447,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         const bw = b.tileW * CITY_TILE_SIZE;
                         const bh = b.tileH * CITY_TILE_SIZE;
                         const customPng = getCachedCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`));
-                        if (customPng && customPng.complete && customPng.naturalWidth > 0) {
+                        if (b.id === 'back_alley') {
+                            // 뒷골목은 건물이 아니라 두 건물 사이로 난 좁은 골목 입구
+                            drawBackAlleyStreetMouth(ctx, bx, by, bw, bh, CITY_TILE_SIZE, now);
+                        } else if (customPng && customPng.complete && customPng.naturalWidth > 0) {
                             ctx.imageSmoothingEnabled = true;
                             ctx.imageSmoothingQuality = 'low';
                             ctx.drawImage(customPng, bx - 6, by - 14, bw + 12, bh + 18);
@@ -1460,9 +1480,57 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     ctx.fillRect(12 * CITY_TILE_SIZE - 56, (STREET_ROWS - 1) * CITY_TILE_SIZE - 20, 112, 18);
                     ctx.fillStyle = '#fde047';
                     ctx.fillText('🚪 도시 광장 출구', 12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE - 7);
+                } else if (activeBuildingId === 'back_alley') {
+                    // 뒷골목: 방이 아니라 좁은 골목 (막다른 곳에 정보상, 오른쪽 샛길 끝에 암시장 문)
+                    const ts = CITY_TILE_SIZE;
+                    drawBackAlleyGround(
+                        ctx,
+                        ts,
+                        cols,
+                        rows,
+                        getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_tile_cobble')),
+                        getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_tile_stone_wall'))
+                    );
+                    drawBackAlleyProps(ctx, ts, now, nightMarketOpen, getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_alley_crates')));
+
+                    // 거리 쪽(남쪽 끝)에서 들어오는 빛
+                    const streetLight = ctx.createLinearGradient(0, (rows - 2) * ts, 0, rows * ts);
+                    streetLight.addColorStop(0, 'rgba(251, 191, 36, 0)');
+                    streetLight.addColorStop(1, 'rgba(251, 191, 36, 0.22)');
+                    ctx.fillStyle = streetLight;
+                    ctx.fillRect(7 * ts, (rows - 2) * ts, 4 * ts, 2 * ts);
+
+                    if (nightMarketOpen) {
+                        const nmx = 14.5 * ts;
+                        const nmy = 4.2 * ts;
+                        const pulse = 0.65 + 0.35 * Math.sin(now * 0.006);
+                        ctx.fillStyle = `rgba(168, 85, 247, ${0.3 * pulse})`;
+                        ctx.beginPath();
+                        ctx.arc(nmx, nmy, 26, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#c084fc';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.font = 'bold 10px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = 'rgba(59, 7, 100, 0.95)';
+                        ctx.fillRect(nmx - 48, nmy + 18, 96, 14);
+                        ctx.fillStyle = '#e9d5ff';
+                        ctx.fillText('🌙 심야 암시장 입구', nmx, nmy + 29);
+                    }
+
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = 'rgba(7, 11, 22, 0.9)';
+                    ctx.fillRect(9 * ts - 56, (rows - 1) * ts - 20, 112, 18);
+                    ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(9 * ts - 56, (rows - 1) * ts - 20, 112, 18);
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillText('↓ 거리로 나가기', 9 * ts, (rows - 1) * ts - 7);
                 } else {
                     // Building Interior Tiles (using d3 seamless floor/wall PNGs)
-                    const isDarkInterior = activeBuildingId === 'back_alley' || activeBuildingId === 'prophet_savas';
+                    const isDarkInterior = activeBuildingId === 'prophet_savas';
                     const floorA = isDarkInterior ? '#1e1b2e' : activeBuildingId === 'memorial' ? '#cbd5e1' : '#78350f';
                     const floorB = isDarkInterior ? '#27233a' : activeBuildingId === 'memorial' ? '#94a3b8' : '#92400e';
                     const wallClr = isDarkInterior ? '#0f172a' : activeBuildingId === 'memorial' ? '#475569' : '#451a03';
@@ -1489,8 +1557,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 ? 'interior_tile_slate'
                                 : activeBuildingId === 'auction_house'
                                     ? 'interior_tile_crimson_carpet'
-                                    : activeBuildingId === 'back_alley'
-                                        ? 'interior_tile_cobble'
                                         : activeBuildingId === 'prophet_savas'
                                             ? 'interior_tile_starry_carpet'
                                             : 'interior_tile_marble';
@@ -1498,7 +1564,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         ? isAsiaCulture
                             ? 'royal_tile_asia_wall'
                             : 'royal_tile_wall'
-                        : activeBuildingId === 'back_alley' || activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial'
+                        : activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial'
                             ? 'interior_tile_stone_wall'
                             : 'interior_tile_wood_wall';
                     const floorTileImg = getCachedCityAssetImage(getInteriorPropSpriteUrl(floorTileKey));
@@ -1520,10 +1586,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 const isBottomCap = r === rows - 1;
                                 const capBase = isRoyal
                                     ? (isAsiaCulture ? '#3b0a0a' : '#1e293b')
-                                    : (activeBuildingId === 'back_alley' || activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial' ? '#1e293b' : '#2a1810');
+                                    : (activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial' ? '#1e293b' : '#2a1810');
                                 const capTrim = isRoyal
                                     ? '#d97706'
-                                    : (activeBuildingId === 'back_alley' || activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial' ? '#475569' : '#5c3a21');
+                                    : (activeBuildingId === 'prophet_savas' || activeBuildingId === 'memorial' ? '#475569' : '#5c3a21');
 
                                 if (r === 1 && !isLeft && !isRight) {
                                     // 정면 벽면 (r === 1 한 줄만 정면 벽 타일 사용)
@@ -1643,8 +1709,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             ? 'interior_auction_podium'
                             : activeBuildingId === 'inn'
                                 ? 'interior_tavern_bar'
-                                : activeBuildingId === 'back_alley'
-                                    ? 'interior_alley_crates'
                                     : activeBuildingId === 'prophet_savas'
                                         ? 'interior_crystal_table'
                                         : activeBuildingId === 'memorial'
@@ -1713,29 +1777,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         ctx.fillRect(14.1 * ts - 46, 9.8 * ts, 92, 13);
                         ctx.fillStyle = '#fde68a';
                         ctx.fillText('🍻 동료와 한잔 (빈자리)', 14.1 * ts, 9.8 * ts + 10);
-                    } else if (activeBuildingId === 'back_alley') {
-                        drawPropSprite('interior_wanted_board', 1.8, 1.8, 2.6, 2.3, '#1e293b', '#ef4444', '📜');
-                        drawPropSprite('interior_wanted_board', 13.6, 1.8, 2.6, 2.3, '#1e293b', '#ef4444', '🗝️');
-                        drawPropSprite('interior_alley_crates', 1.8, 5.6, 2.4, 1.8, '#0f172a', '#dc2626', '📦');
-                        drawPropSprite('interior_alley_crates', 13.8, 5.6, 2.4, 1.8, '#0f172a', '#a855f7', '🏮');
-                        if (nightMarketOpen) {
-                            const nmx = 14.5 * ts;
-                            const nmy = 4.2 * ts;
-                            const pulse = 0.65 + 0.35 * Math.sin(now * 0.006);
-                            ctx.fillStyle = `rgba(168, 85, 247, ${0.35 * pulse})`;
-                            ctx.beginPath();
-                            ctx.arc(nmx, nmy, 28, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.strokeStyle = '#c084fc';
-                            ctx.lineWidth = 2.5;
-                            ctx.stroke();
-                            ctx.font = 'bold 10px sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillStyle = 'rgba(59, 7, 100, 0.95)';
-                            ctx.fillRect(nmx - 48, nmy + 18, 96, 14);
-                            ctx.fillStyle = '#e9d5ff';
-                            ctx.fillText('🌙 심야 암시장 입구', nmx, nmy + 29);
-                        }
                     } else if (activeBuildingId === 'prophet_savas') {
                         drawPropSprite('interior_astrolabe', 1.8, 1.8, 2.4, 2.2, '#312e81', '#818cf8', '🔮');
                         drawPropSprite('interior_astrolabe', 13.8, 1.8, 2.4, 2.2, '#312e81', '#818cf8', '✨');
@@ -1837,6 +1878,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
                     ctx.fillText(label, ax, ay + 24);
                 });
+
+                if (activeBuildingId === 'back_alley') {
+                    drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y);
+                }
 
                 // Night / Sunset Darkness Overlay + Warm Lantern Glow
                 const nightInfo = getNightAlpha(character.currentTime);
@@ -1941,19 +1986,23 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             <CanvasPlaceHint
                 topClass="top-[88px]"
-                text={activeBuilding
-                    ? '안쪽 담당 NPC에게 말을 걸어 시설을 이용하세요 (남쪽 문으로 나가기)'
-                    : '건물에 들어가거나 지역 주민과 대화해 보세요 [Space]'}
+                text={activeBuildingId === 'back_alley'
+                    ? '골목 막다른 곳의 정보상에게 말을 걸어 보세요 (남쪽 끝으로 나가면 거리)'
+                    : activeBuilding
+                        ? '안쪽 담당 NPC에게 말을 걸어 시설을 이용하세요 (남쪽 문으로 나가기)'
+                        : '건물·골목에 들어가거나 지역 주민과 대화해 보세요 [Space]'}
             />
 
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-amber-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
-                    <Sparkles size={15} className="text-amber-400 shrink-0" />
+                    <div className="pointer-events-auto flex items-center gap-2 bg-gradient-to-b from-[#0f1830]/95 to-[#070b16]/95 border border-amber-200/25 rounded-xl px-2.5 py-1 shadow-[0_8px_24px_rgba(0,0,0,.5)] w-fit">
+                    <Sparkles size={15} className="text-amber-300 shrink-0" />
                     <div className="leading-tight">
-                        <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-1.5">
-                            {activeBuilding
+                        <div className="text-xs sm:text-sm font-black text-amber-100 flex items-center gap-1.5">
+                            {activeBuildingId === 'back_alley'
+                                ? `🕶️ ${city} · 어두운 뒷골목`
+                                : activeBuilding
                                 ? `${activeBuilding.icon} ${city} · ${activeBuilding.label} 내부`
                                 : `${city} · ${district === 'Commercial' ? '상업지구 거리' : '거주지구 거리'}`}
                             {!activeBuilding && district === 'Commercial' && !commercialOpState.isOpen && (
@@ -1971,7 +2020,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         <button
                             type="button"
                             onClick={exitBuildingToStreet}
-                            className="px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-700/90 hover:bg-indigo-600 border border-indigo-400/50 text-white flex items-center gap-1.5 shadow-lg"
+                            className="px-3 py-1.5 rounded-xl text-xs font-black bg-[#0f1830]/95 hover:bg-[#16203a] border border-amber-200/25 hover:border-amber-300/60 text-amber-100 flex items-center gap-1.5 shadow-lg transition-colors"
                         >
                             <DoorOpen size={13} /> 거리로 나가기
                         </button>
@@ -1979,7 +2028,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={onExitToCity}
-                        className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-700/90 hover:bg-amber-600 border border-amber-400/50 text-white flex items-center gap-1.5 shadow-lg"
+                        className="px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)] hover:brightness-110 flex items-center gap-1.5"
                     >
                         <DoorOpen size={13} /> 도시 광장으로
                     </button>
@@ -1991,9 +2040,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="px-4 py-2 rounded-full bg-[#070b16]/95 border border-amber-400/70 text-amber-200 text-xs font-black shadow-2xl"
+                        className="px-4 py-2 rounded-full bg-gradient-to-b from-[#0f1830]/95 to-[#070b16]/95 border border-amber-300/60 text-amber-100 text-xs font-black shadow-[0_0_18px_rgba(251,191,36,.18),0_10px_30px_rgba(0,0,0,.6)] hover:border-amber-200 transition-colors"
                     >
-                        [Space / 터치] {nearbyLabel}
+                        <span className="mr-1.5 px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px]">Space</span>
+                        {nearbyLabel}
                     </button>
                 </div>
             )}
@@ -2053,7 +2103,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             {/* NPC Dialogue Card */}
             {selectedNpc && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-[#070b16]/95 border border-indigo-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-gradient-to-b from-[#0f1830]/97 to-[#070b16]/97 border border-amber-200/25 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                             {(() => {
@@ -2061,19 +2111,19 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                                 const cp = character.companions?.find(c => c.name === selectedNpc.name);
                                 const vUrl = (selectedNpc as any).visualUrl || sn?.visualUrl || cp?.visualUrl;
                                 return vUrl ? (
-                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-indigo-400/60 bg-[#0c1324] shrink-0" />
+                                    <img src={vUrl} alt={selectedNpc.name} className="w-12 h-12 rounded-xl object-cover border border-amber-200/40 bg-[#0c1324] shrink-0" />
                                 ) : selectedNpc.spriteUrl ? (
                                     <div
-                                        className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-[#0c1324] shrink-0"
+                                        className="w-12 h-12 rounded-xl border border-amber-200/40 bg-[#0c1324] shrink-0"
                                         style={{ backgroundImage: `url(${getSpriteCssUrl(selectedNpc.spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                     />
                                 ) : null;
                             })()}
                             <div className="flex-1 min-w-0">
                                 <div className="text-sm font-black text-white flex items-center gap-1.5">
-                                    <MessageSquare size={14} className="text-indigo-400" />
+                                    <MessageSquare size={14} className="text-amber-300" />
                                     {selectedNpc.name}
-                                    <span className="text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded">
+                                    <span className="text-[11px] font-bold text-amber-200 bg-[#16203a] border border-amber-200/15 px-2 py-0.5 rounded">
                                         {selectedNpc.role}
                                     </span>
                                 </div>
@@ -2091,7 +2141,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             <button
                                 type="button"
                                 onClick={() => openNpcAction(selectedNpc)}
-                                className="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-black"
+                                className="flex-1 py-2 rounded-lg bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)] hover:brightness-110 text-xs font-black"
                             >
                                 {selectedNpc.actionLabel}
                             </button>
