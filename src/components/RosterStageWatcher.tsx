@@ -49,12 +49,29 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
     }, [noteMissed]);
     /** 이미 임종 장면을 띄운 동료 (isDead로 남아 있다가 나중에 명단에서 빠질 때 두 번 띄우지 않도록) */
     const mournedRef = useRef<Set<string>>(new Set());
+    /** 이미 영입 장면을 본 동료 ID (새롭게 영입할 때 1번만 표시) */
+    const seenRecruitsRef = useRef<{ charId?: string; ids: Set<string> }>({ ids: new Set() });
 
     useEffect(() => {
         const roster = rosterOf(character);
         const now = new Map(roster.map(c => [c.id, c]));
         const prev = prevRef.current;
         prevRef.current = { charId: character?.id, date: character?.currentDate, roster: now };
+
+        if (character?.id && seenRecruitsRef.current.charId !== character.id) {
+            let savedIds: string[] = [];
+            try {
+                const raw = localStorage.getItem(`shinryoku_seen_recruits_${character.id}`);
+                if (raw) savedIds = JSON.parse(raw);
+            } catch {}
+            const nextSet = new Set<string>(Array.isArray(savedIds) ? savedIds : []);
+            roster.forEach(c => { if (c?.id) nextSet.add(c.id); });
+            seenRecruitsRef.current = { charId: character.id, ids: nextSet };
+            try {
+                localStorage.setItem(`shinryoku_seen_recruits_${character.id}`, JSON.stringify([...nextSet]));
+            } catch {}
+        }
+
         if (!character || !prev || prev.charId !== character.id) return;
         // 날짜가 되돌아갔다면 예전 저장을 불러온 것
         if (prev.date && character.currentDate && character.currentDate < prev.date) return;
@@ -94,6 +111,11 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
         joined.forEach(c => {
             if (isMonsterCompanion(c) || isChildCompanion(c) || c.isTemporary) return;
             if (consumeSkipJoinScene(c.id)) return;
+            if (seenRecruitsRef.current.ids.has(c.id)) return;
+            seenRecruitsRef.current.ids.add(c.id);
+            try {
+                localStorage.setItem(`shinryoku_seen_recruits_${character.id}`, JSON.stringify([...seenRecruitsRef.current.ids]));
+            } catch {}
             const wasPast = social.some((s: any) => s.id === c.id && s.isPastConnection);
             // 반겨 줄 기존 동료: 가장 친한 현역 동료
             const greeter =

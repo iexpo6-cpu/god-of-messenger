@@ -8,6 +8,7 @@ import { Character } from '../types';
 import type { EventSceneScript, StageFx } from '../services/choiceEventScenes';
 import { DIRECTION_ROW_MAP, loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../services/rpgSpriteManifest';
 import { getScenePrefs, isSceneAllowed, recordSceneToAlbum } from '../services/scenePreferences';
+import ElementaryBackdrop from './ElementaryBackdrop';
 
 const WALK_MS = 1100;
 
@@ -319,7 +320,11 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     return (
         <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b16]/30 to-[#070b16]/90" />
+            {script.backdrop ? (
+                <ElementaryBackdrop variant={script.backdrop} />
+            ) : (
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b16]/30 to-[#070b16]/90" />
+            )}
             {script.ambientFx && <StageFxLayer fx={script.ambientFx} ambient />}
             {lineFx && lineFx !== script.ambientFx && <StageFxLayer key={`fx_${lineIdx}`} fx={lineFx} beamLeft={beamLeft} />}
 

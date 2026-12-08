@@ -352,12 +352,22 @@ export const encounterTalkLine = (char: Character, npc: any, v: RelationVoice): 
             return pick([`부모님이 너 걱정 많이 하셔. 연락 좀 자주 해, ${c}.`, '다음에 집에 오면 맛있는 거 해 줄게.']);
         case 'rival':
             return pick(['다음엔 정식으로 붙자. 그때까지 약해지지 마.', '아직 네 실력 인정한 거 아니다.']);
-        case 'school':
+        case 'school': {
+            const elemEvents = Object.values(char.schoolData?.elementaryEvents || {});
+            const sharedSports = Boolean(npc?.id && elemEvents.some(e => e?.sportsDayPartnerId === npc.id));
+            const sharedFestival = Boolean(npc?.id && elemEvents.some(e => e?.festivalPartnerId === npc.id));
+            const peerPool = [
+                `그때 기억나? 시험 전날 밤새우다가 둘 다 졸았던 거. 하하!`,
+                `우리 반 애들 요즘 다 뭐 하는지 알아? 나중에 한번 모이자, ${c}.`,
+                ...(sharedSports ? [`어릴 때 초급학교 가을 운동회에서 같이 뛰던 거 생각난다, ${c}! 그때 정말 신났는데.`] : []),
+                ...(sharedFestival ? [`초급학교 학예회 무대 같이 준비하던 때 기억나, ${c}? 지금 생각해도 웃음 나오네!`] : [])
+            ];
             return byRank(v, {
-                peer: pick([`그때 기억나? 시험 전날 밤새우다가 둘 다 졸았던 거. 하하!`, `우리 반 애들 요즘 다 뭐 하는지 알아? 나중에 한번 모이자, ${c}.`]),
+                peer: pick(peerPool),
                 senior: pick([`모르는 거 있으면 언제든 물어봐. 선배 좋다는 게 뭐냐.`, `너 요즘 학교에서 소문 좋더라, ${c}. 선배로서 뿌듯하다.`]),
                 junior: pick([`${c} 덕분에 학교생활 적응 잘했어요. 언제 밥 한번 사 드릴게요!`, `선배 얘기 후배들 사이에서 유명해요. 저도 선배처럼 되고 싶어요.`]),
             });
+        }
         case 'club':
             return byRank(v, {
                 peer: pick(['동아리방 정리 당번 또 나야. 너도 좀 도와주라!', `요즘 동아리 실력 많이 늘었더라, ${c}. 나도 분발해야겠어.`]),

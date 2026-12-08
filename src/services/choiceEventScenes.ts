@@ -42,6 +42,8 @@ export interface EventSceneScript {
     ambientFx?: StageFx;
     /** 변신(transform) 효과로 빛나는 대상: 'player'(기본) 또는 배우 key */
     glowKey?: string;
+    /** 전용 배경 (초급학교 운동장 / 강당 무대 등) */
+    backdrop?: 'sports_field' | 'auditorium_stage';
 }
 
 interface RoleNpc {

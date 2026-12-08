@@ -6,6 +6,7 @@
  */
 
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
+import { WORLD_GEOGRAPHY } from '../constants';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
 import { buildLpcSpriteUrl, composeLpcFromParsed, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
@@ -55,9 +56,20 @@ export const REGION_FALLBACK_PALETTE: Record<RpgSpriteRegionKey, FallbackPalette
     abyssalon: { hair: '#c4b5fd', skin: '#d8dee9', outfit: '#312e81', accent: '#a855f7' },
 };
 
-export const mapRegionToSpriteKey = (region?: string, nation?: string): RpgSpriteRegionKey => {
-    const r = (region || '').trim();
+const findRegionByNation = (nation?: string): string | undefined => {
     const n = (nation || '').trim();
+    if (!n) return undefined;
+    for (const [regionName, nations] of Object.entries(WORLD_GEOGRAPHY || {})) {
+        if (nations && Object.prototype.hasOwnProperty.call(nations, n)) {
+            return regionName;
+        }
+    }
+    return undefined;
+};
+
+export const mapRegionToSpriteKey = (region?: string, nation?: string): RpgSpriteRegionKey => {
+    const n = (nation || '').trim();
+    const r = (region || (n ? findRegionByNation(n) : '') || '').trim();
 
     if (r === '신계') return 'shingye';
     if (r === '마계' || n === '임페리얼 제국') return 'magye';
@@ -358,8 +370,15 @@ export const resolveEntityRpgSprite = (
     entity: RpgSpriteEntity,
     fallbackRegion?: string,
     fallbackNation?: string
+): ResolvedRpgSprite => resolveEntityRpgSpriteInternal(entity, fallbackRegion, fallbackNation, false);
+
+const resolveEntityRpgSpriteInternal = (
+    entity: RpgSpriteEntity,
+    fallbackRegion?: string,
+    fallbackNation?: string,
+    preferFallbackForLocalNpc = false
 ): ResolvedRpgSprite => {
-    const base = resolveBaseEntityRpgSprite(entity, fallbackRegion, fallbackNation);
+    const base = resolveBaseEntityRpgSprite(entity, fallbackRegion, fallbackNation, preferFallbackForLocalNpc);
     // LPC 파츠 조합 외형이 있으면 최우선 (직접 업로드한 스프라이트 제외). 합성 전에는 base 스프라이트가 보인다.
     if (entity?.lpcAppearance?.parts?.length && !entity.customSpriteUrl) {
         const effective = applyEquipmentToLpcAppearance(entity.lpcAppearance, entity.equipment);
@@ -395,7 +414,7 @@ export const resolveNpcRpgSprite = (
         Boolean(entity.lpcAppearance?.parts?.length) ||
         Boolean(entity.spriteRecolor?.rules?.length);
     const seed = `${entity.id || ''}|${entity.name || ''}|${entity.role || ''}`;
-    const base = resolveEntityRpgSprite({ ...entity, id: seed }, fallbackRegion, fallbackNation);
+    const base = resolveEntityRpgSpriteInternal({ ...entity, id: seed }, fallbackRegion, fallbackNation, true);
     if (hasExplicitLook || !entity.role) return base;
 
     const isHumanWorld = (HUMAN_GLOBAL_REGION_KEYS as string[]).includes(base.regionKey);
@@ -408,7 +427,8 @@ export const resolveNpcRpgSprite = (
 const resolveBaseEntityRpgSprite = (
     entity: RpgSpriteEntity,
     fallbackRegion?: string,
-    fallbackNation?: string
+    fallbackNation?: string,
+    preferFallbackForLocalNpc = false
 ): ResolvedRpgSprite => {
     const genderKey = normalizeGenderKey(entity.gender);
 
@@ -445,11 +465,17 @@ const resolveBaseEntityRpgSprite = (
         regionKey = 'abyssalon';
     } else if (raceStr.includes('천사') || raceStr.includes('천족') || raceStr.includes('신족')) {
         regionKey = 'shingye';
-    } else if (entity.region || entity.nation || fallbackRegion || fallbackNation) {
-        regionKey = mapRegionToSpriteKey(entity.region || fallbackRegion, entity.nation || fallbackNation);
+    } else if (entity.region || entity.nation) {
+        // 플레이어·동료는 현재 이동한 맵의 지역(fallbackRegion)이 아니라 자신의 출신 지역·국적을 유지
+        regionKey = mapRegionToSpriteKey(entity.region, entity.nation);
+    } else if (preferFallbackForLocalNpc && (fallbackRegion || fallbackNation)) {
+        // 현지 NPC는 자신이 거주하는 지역·국가 외형을 따름
+        regionKey = mapRegionToSpriteKey(fallbackRegion, fallbackNation);
     } else if (seedStr) {
         const idx = simpleHash(seedStr) % HUMAN_GLOBAL_REGION_KEYS.length;
         regionKey = HUMAN_GLOBAL_REGION_KEYS[idx];
+    } else if (fallbackRegion || fallbackNation) {
+        regionKey = mapRegionToSpriteKey(fallbackRegion, fallbackNation);
     } else {
         regionKey = 'asia';
     }

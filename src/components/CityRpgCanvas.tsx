@@ -21,7 +21,6 @@ import {
     getRpgSpriteUrlByKey,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
-    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -414,8 +413,11 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     useEffect(() => {
         const baseNpcs = npcsRef.current.filter(n => !n.appointment && !n.randomNpc);
         const allKnownNpcs = [
+            ...(character.companions || []),
+            ...(character.inactiveCompanions || []),
             ...(character.socialNetwork || []),
-            ...(character.schoolData?.classmates || [])
+            ...(character.schoolData?.classmates || []),
+            ...(character.clubData?.clubMembers || [])
         ];
         const findWalkableOffset = (slotIdx: number) => {
             const baseX = mapData.spawnPos.x;
@@ -442,10 +444,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
         const apptNpcs = activeAppointments.map((appt, idx) => {
             const matched = allKnownNpcs.find(n => n.id === appt.targetId || n.name === appt.targetName);
-            const resolved = resolveNpcRpgSprite(
-                { id: appt.targetId || appt.id, name: appt.targetName, role: appt.type === 'duel' ? '결투' : '약속', race: matched?.race, gender: matched?.gender },
+            const resolved = resolveEntityRpgSprite(
+                (matched as any) || { id: appt.targetId || appt.id, name: appt.targetName },
                 region,
-                matched?.nation || nation
+                nation
             );
             const { regionKey, genderKey } = resolved;
             const { spawnTx, spawnTy } = findWalkableOffset(idx);
@@ -477,11 +479,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         });
 
         const randomEncounterNpcs = dailyRandomNpcs.map((rNpc, idx) => {
-            const resolved = resolveNpcRpgSprite(
-                { id: rNpc.id, name: rNpc.name, role: '모험가', race: rNpc.race, gender: rNpc.gender },
-                region,
-                rNpc.nation || nation
-            );
+            const resolved = resolveEntityRpgSprite(rNpc as any, region, nation);
             const { regionKey, genderKey } = resolved;
             const { spawnTx, spawnTy } = findWalkableOffset(activeAppointments.length + idx);
             return {

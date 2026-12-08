@@ -43,6 +43,9 @@ import { drawTiledLayers, loadTiledMap, TiledMapRuntime } from '../services/tile
 import { drawStreetGate } from './district/districtStreetDecor';
 import SchoolModal, { SchoolZone } from './SchoolModal';
 import ClubModal from './ClubModal';
+import ElementarySportsDayModal from './ElementarySportsDayModal';
+import ElementaryFestivalModal from './ElementaryFestivalModal';
+import { getElementarySeasonState } from '../services/elementaryEventService';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
 
 const resolveAcademyTileCulture = (cultureKey: string): string => {
@@ -462,6 +465,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [activeDormRoom, setActiveDormRoom] = useState<{ gender: '남성' | '여성'; grade: 1 | 2 | 3; label: string } | null>(() => savedCampusState?.dormRoom || null);
     const [activeClubRoom, setActiveClubRoom] = useState<ClubType | null>(() => savedCampusState?.clubRoom || null);
     const [activeClassRoomSubject, setActiveClassRoomSubject] = useState<ClassroomSubjectType | null>(() => savedCampusState?.classRoomSubject || null);
+    const [openElemModal, setOpenElemModal] = useState<'sports_day' | 'festival' | null>(null);
+    const elemSeason = useMemo(() => getElementarySeasonState(character), [character]);
     useEffect(() => {
         try {
             sessionStorage.setItem(
@@ -2992,6 +2997,34 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </span>
                 )}
                 <div className="ml-auto flex items-center gap-1.5 shrink-0">
+                {activeSchoolTier === 'Elementary' && elemSeason.visible && (
+                    <>
+                        <button
+                            onClick={() => !elemSeason.sportsDayDone && setOpenElemModal('sports_day')}
+                            disabled={elemSeason.sportsDayDone}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap ${
+                                elemSeason.sportsDayDone
+                                    ? 'bg-slate-900/70 border-white/10 text-slate-400 cursor-default'
+                                    : 'bg-amber-950/80 border-amber-400/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer'
+                            }`}
+                            title="초급학교 가을 운동회 (9~10월 학년당 1회)"
+                        >
+                            {elemSeason.sportsDayDone ? '✓ 운동회' : '🏃 운동회'}
+                        </button>
+                        <button
+                            onClick={() => !elemSeason.festivalDone && setOpenElemModal('festival')}
+                            disabled={elemSeason.festivalDone}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap ${
+                                elemSeason.festivalDone
+                                    ? 'bg-slate-900/70 border-white/10 text-slate-400 cursor-default'
+                                    : 'bg-purple-950/80 border-purple-400/60 text-purple-200 hover:bg-purple-900/70 cursor-pointer'
+                            }`}
+                            title="초급학교 가을 학예회 (9~10월 학년당 1회)"
+                        >
+                            {elemSeason.festivalDone ? '✓ 학예회' : '🎭 학예회'}
+                        </button>
+                    </>
+                )}
                 {monthlyTasks && (
                     <button
                         onClick={() => setShowMonthlyTasks(v => !v)}
@@ -4351,6 +4384,20 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </div>
                 )}
 
+                {openElemModal === 'sports_day' && (
+                    <ElementarySportsDayModal
+                        character={character}
+                        onClose={() => setOpenElemModal(null)}
+                        onUpdateCharacter={(newChar, log) => onUpdateCharacter(newChar, log)}
+                    />
+                )}
+                {openElemModal === 'festival' && (
+                    <ElementaryFestivalModal
+                        character={character}
+                        onClose={() => setOpenElemModal(null)}
+                        onUpdateCharacter={(newChar, log) => onUpdateCharacter(newChar, log)}
+                    />
+                )}
                 {openModalZone && activeSchoolTier && (
                     <SchoolModal
                         character={character}

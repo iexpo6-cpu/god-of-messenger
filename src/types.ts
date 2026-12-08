@@ -1734,6 +1734,16 @@ export interface TournamentPostMatchData {
     nextStepMsg?: string;
 }
 
+export interface ElementaryEventRecord {
+    grade: number;
+    sportsDayDone?: boolean;
+    sportsDayWon?: boolean;
+    sportsDayPartnerId?: string;
+    festivalDone?: boolean;
+    festivalKind?: 'play' | 'music' | 'magic';
+    festivalPartnerId?: string;
+}
+
 export interface SchoolData {
     tier: SchoolTier;
     grade: number;
@@ -1761,6 +1771,7 @@ export interface SchoolData {
       lastScholarshipDate?: string; // [NEW] 장학금 수령 기록 (YYYY-MM)
     monthlyTasks?: SchoolMonthlyTasks; // 담임이 내 주는 이번 달 과제
     lastIncidentDate?: string; // 마지막 교내 돌발 사건 날짜 (YYYY-MM-DD)
+    elementaryEvents?: Record<number, ElementaryEventRecord>; // 초급학교 학년별 가을 운동회·학예회 기록
 }
 
 export type SchoolTaskKind = 'class' | 'class_subject' | 'book' | 'bond' | 'spar_win' | 'incident';

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Character, Companion, Enemy, SimpleStudent } from '../types';
-import { X, Heart, MessageCircle, Coffee, UserPlus, Sparkles, MapPin, CheckCircle2, Swords } from 'lucide-react';
+import { Character, ClassTier, CombatStyle, Companion, Enemy, JobType, SimpleStudent } from '../types';
+import { MAX_PARTY_SIZE } from '../constants';
+import { X, Heart, MessageCircle, Coffee, UserPlus, UserCheck, Sparkles, MapPin, CheckCircle2, Swords } from 'lucide-react';
 import { generateIntroducedFriend } from '../services/randomEncounterService';
-import { generateEnemyStats } from '../utils';
+import { generateCompanionStats, generateEnemyStats } from '../utils';
 import { SceneIntroGate } from './EventSceneStage';
 import { buildRandomEncounterScene } from '../services/socialStageScenes';
 import { getRelationVoice, encounterGreeting, encounterTalkLine, bySpeech } from '../services/relationSpeech';
@@ -22,7 +23,7 @@ const RandomEncounterModal: React.FC<Props> = ({
     onUpdateCharacter,
     onBattle
 }) => {
-    const [currentAffection, setCurrentAffection] = useState<number>(npc.affection || 0);
+    const [currentAffection, setCurrentAffection] = useState<number>(Math.min(100, Math.max(-100, npc.affection || 0)));
     const isBadRelation = currentAffection < 0 || (npc as any).isRival;
     const [voice] = useState(() => getRelationVoice(character, npc));
 
@@ -34,7 +35,16 @@ const RandomEncounterModal: React.FC<Props> = ({
     const [talkedToday, setTalkedToday] = useState<boolean>(false);
     const [treatedToday, setTreatedToday] = useState<boolean>(false);
     const [askedIntroToday, setAskedIntroToday] = useState<boolean>(false);
+    const [triedRecruitToday, setTriedRecruitToday] = useState<boolean>(false);
+    const [recruitedSuccess, setRecruitedSuccess] = useState<boolean>(false);
     const [resultMessage, setResultMessage] = useState<string | null>(null);
+
+    const alreadyRecruited =
+        recruitedSuccess ||
+        (character.companions || []).some(c => c.id === npc.id || c.name === npc.name) ||
+        (character.inactiveCompanions || []).some(c => c.id === npc.id || c.name === npc.name);
+    const isRivalNpc = Boolean((npc as any).isEternalRival || (npc as any).isRival);
+    const canOfferRecruit = !alreadyRecruited && !isBadRelation && !isRivalNpc && currentAffection >= 80;
 
     const currentLocation = character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
 
@@ -45,7 +55,7 @@ const RandomEncounterModal: React.FC<Props> = ({
             return;
         }
 
-        const newAffection = currentAffection + 3;
+        const newAffection = Math.min(100, currentAffection + 3);
         const updatedNpc = { ...npc, affection: newAffection };
 
         let newChar = updateNpcInCharacter(character, updatedNpc);
@@ -86,7 +96,7 @@ const RandomEncounterModal: React.FC<Props> = ({
         }
 
         const newMoney = currentMoney - 10000;
-        const newAffection = currentAffection + 8;
+        const newAffection = Math.min(100, currentAffection + 8);
         const updatedNpc = { ...npc, affection: newAffection };
 
         let newChar = updateNpcInCharacter({ ...character, money: newMoney }, updatedNpc);
@@ -211,19 +221,109 @@ const RandomEncounterModal: React.FC<Props> = ({
         onBattle(duelEnemy, 'Duel', `[결투] ${npc.name}과의 결투`);
     };
 
+    // 5. 동료 영입 제안 (호감도 80 이상일 때 가능)
+    const handleRecruit = () => {
+        if (alreadyRecruited) {
+            setResultMessage(`${npc.name}님은 이미 당신의 동료입니다.`);
+            return;
+        }
+        if (triedRecruitToday) {
+            setResultMessage('오늘 이미 동료 영입을 제안했습니다.');
+            return;
+        }
+        if ((character.companions || []).length >= MAX_PARTY_SIZE) {
+            setResultMessage(`파티 인원이 가득 찼습니다! (최대 ${MAX_PARTY_SIZE}명)`);
+            return;
+        }
+
+        setTriedRecruitToday(true);
+        const acceptChance = Math.min(0.95, 0.55 + (currentAffection - 80) * 0.02);
+        if (Math.random() > acceptChance) {
+            setLogText(
+                `"${bySpeech(voice, {
+                    casual: `고마운 제안이지만… 지금은 아직 내 볼일과 수련에 집중하고 싶어. 다음 기회에 꼭 함께하자!`,
+                    polite: `고마운 말씀이지만… 지금은 아직 제가 해결해야 할 일이 남아 있어요. 다음 기회에 꼭 함께하겠습니다.`,
+                    elder: `고마운 제안이지만, 아직은 내가 홀로 정리할 일이 남아 있네. 다음을 기약하세.`,
+                })}"`
+            );
+            setResultMessage(`${npc.name}님이 동료 영입 제안을 정중히 거절했습니다.`);
+            return;
+        }
+
+        const lv = npc.level || Math.max(3, character.level || 5);
+        const compStats = npc.stats
+            ? {
+                ...npc.stats,
+                maxHp: (npc.stats as any).maxHp || npc.stats.hp || lv * 20,
+                mp: (npc.stats as any).mp || 50,
+                maxMp: (npc.stats as any).maxMp || 50
+            }
+            : generateCompanionStats(lv);
+
+        const newComp: Companion = {
+            ...(npc as any),
+            id: npc.id,
+            name: npc.name,
+            age: npc.age || '20세',
+            gender: npc.gender || '여성',
+            race: npc.race || character.race || '인간',
+            nation: npc.nation || currentLocation.nation || '대한민국',
+            job: npc.job || JobType.MERCENARY,
+            level: lv,
+            currentExp: npc.currentExp || 0,
+            maxExp: npc.maxExp || lv * 100,
+            statPoints: npc.statPoints || 0,
+            classType: npc.classType || '모험가',
+            classTier: npc.classTier || ClassTier.NONE,
+            personality: npc.personality || '성실함',
+            appearance: npc.appearance || '단정한 차림',
+            stats: compStats as any,
+            skills: npc.skills || [],
+            equipment: npc.equipment || { weapon: null, body: null, accessory: null },
+            combatStyle: npc.combatStyle || CombatStyle.SWORDSMAN,
+            affection: currentAffection,
+            loyalty: npc.loyalty ?? 50
+        };
+
+        const today = character.currentDate || '2000-01-01';
+        const prevDismissed = (character as any).dismissedRandomEncounters;
+        const prevIds: string[] = prevDismissed?.date === today && Array.isArray(prevDismissed.ids) ? prevDismissed.ids : [];
+        const nextIds = prevIds.includes(npc.id) ? prevIds : [...prevIds, npc.id];
+
+        const baseUpdated = updateNpcInCharacter(character, { ...npc, affection: currentAffection });
+        const nextChar: Character = {
+            ...baseUpdated,
+            companions: [...(baseUpdated.companions || []), newComp],
+            dismissedRandomEncounters: { date: today, ids: nextIds }
+        } as any;
+
+        setRecruitedSuccess(true);
+        setLogText(
+            `"${bySpeech(voice, {
+                casual: `네 제안이라면 기꺼이 함께할게! 앞으로 잘 부탁해, ${character.name}!`,
+                polite: `${character.name}님과 함께라면 든든할 것 같아요. 기꺼이 동료가 되겠습니다!`,
+                elder: `허허, 자네와 함께하는 여정이라면 나도 기꺼이 힘을 보태겠네!`,
+            })}"\n\n` +
+            `🎉 ${npc.name}님이 호감도(${currentAffection})를 바탕으로 파티에 합류했습니다!`
+        );
+        setResultMessage(`${npc.name}님이 동료로 합류했습니다!`);
+        onUpdateCharacter(nextChar, `[동료 영입] 우연한 만남을 계기로 ${npc.name}님이 동료로 합류했습니다! (호감도 ${currentAffection})`);
+    };
+
     // NPC 정보 업데이트 헬퍼 (schoolData / clubData / socialNetwork / inactiveCompanions / templeVisitors 모두 동기화)
     const updateNpcInCharacter = (char: Character, updated: Companion): Character => {
+        const clampedAffection = Math.min(100, Math.max(-100, updated.affection ?? 0));
         const newChar: Character = { ...char };
 
         if (newChar.inactiveCompanions) {
             newChar.inactiveCompanions = newChar.inactiveCompanions.map(c =>
-                c.id === updated.id ? { ...c, affection: updated.affection } : c
+                c.id === updated.id ? { ...c, affection: clampedAffection } : c
             );
         }
 
         if (newChar.socialNetwork) {
             newChar.socialNetwork = newChar.socialNetwork.map(n =>
-                n.id === updated.id ? { ...n, affection: updated.affection } : n
+                n.id === updated.id ? { ...n, affection: clampedAffection } : n
             );
         }
 
@@ -231,7 +331,7 @@ const RandomEncounterModal: React.FC<Props> = ({
             newChar.schoolData = {
                 ...newChar.schoolData,
                 classmates: newChar.schoolData.classmates.map(s =>
-                    s.id === updated.id ? { ...s, affection: updated.affection } : s
+                    s.id === updated.id ? { ...s, affection: clampedAffection } : s
                 )
             };
         }
@@ -240,7 +340,7 @@ const RandomEncounterModal: React.FC<Props> = ({
             newChar.clubData = {
                 ...newChar.clubData,
                 clubMembers: newChar.clubData.clubMembers.map(m =>
-                    m.id === updated.id ? { ...m, affection: updated.affection } : m
+                    m.id === updated.id ? { ...m, affection: clampedAffection } : m
                 )
             };
         }
@@ -249,7 +349,7 @@ const RandomEncounterModal: React.FC<Props> = ({
             const nextVisitors: Record<string, any> = {};
             Object.entries(newChar.base.templeVisitors).forEach(([k, vList]) => {
                 nextVisitors[k] = Array.isArray(vList)
-                    ? vList.map((v: any) => (v.id === updated.id ? { ...v, affection: updated.affection } : v))
+                    ? vList.map((v: any) => (v.id === updated.id ? { ...v, affection: clampedAffection } : v))
                     : vList;
             });
             newChar.base = {
@@ -404,7 +504,28 @@ const RandomEncounterModal: React.FC<Props> = ({
                             </div>
                         </button>
 
-                        {/* 4. 사이가 안 좋은 경우 결투 신청 버튼 */}
+                        {/* 4. 동료 영입 제안 (친밀도 80 이상) */}
+                        {canOfferRecruit && (
+                            <button
+                                onClick={handleRecruit}
+                                disabled={triedRecruitToday}
+                                className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 col-span-1 sm:col-span-2 ${
+                                    triedRecruitToday
+                                        ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-amber-950/60 via-[#0c1324] to-emerald-950/60 border-amber-500/70 hover:border-amber-400 text-amber-200 hover:bg-amber-900/40 active:scale-[0.98]'
+                                }`}
+                            >
+                                <div className="p-2 bg-amber-500/20 rounded-lg text-amber-300 shrink-0">
+                                    <UserCheck size={18} />
+                                </div>
+                                <div>
+                                    <div className="font-bold text-xs sm:text-sm text-amber-200">동료 영입 제안하기 (호감도 {currentAffection})</div>
+                                    <div className="text-[10px] text-amber-300/80 mt-0.5">높은 친밀도를 바탕으로 파티 합류를 요청합니다.</div>
+                                </div>
+                            </button>
+                        )}
+
+                        {/* 5. 사이가 안 좋은 경우 결투 신청 버튼 */}
                         {isBadRelation && (
                             <button
                                 onClick={handleDuel}

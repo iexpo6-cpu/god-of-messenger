@@ -20,7 +20,10 @@ function getDailySeedRandom(dateStr: string, cityStr: string, personId: string):
 export function getDailyRandomEncounters(character: Character, currentLoc: Location | GameLocation): Companion[] {
     if (!currentLoc || !currentLoc.city || !currentLoc.nation) return [];
 
-    const partyIds = new Set((character.companions || []).map(c => c.id));
+    const partyIds = new Set([
+        ...(character.companions || []).map(c => c.id),
+        ...(character.inactiveCompanions || []).map(c => c.id)
+    ]);
     const severedIds = new Set(character.severedRelations || []);
 
     const candidateMap = new Map<string, any>();
@@ -57,27 +60,32 @@ export function getDailyRandomEncounters(character: Character, currentLoc: Locat
     }
 
     const today = character.currentDate || '2000-01-01';
+    // 매번 우연한 만남이 발생하지 않도록 도시·날짜 단위 30% 게이트 적용 (약 3~4일에 한 번꼴)
+    if (getDailySeedRandom(today, currentLoc.city, '__global_gate__') >= 0.30) {
+        return [];
+    }
+
     const dismissedForToday = new Set<string>(
         (character as any).dismissedRandomEncounters?.date === today
             ? ((character as any).dismissedRandomEncounters?.ids || [])
             : []
     );
-    const encounters: Companion[] = [];
+    const scoredCandidates: { person: Companion; score: number }[] = [];
 
     candidateMap.forEach((person) => {
         if (dismissedForToday.has(person.id)) return;
         const personLoc = getPersonLocation(person, character);
         // 위치가 현재 국가/도시와 정확히 일치하는지 검증
         if (personLoc && personLoc.nation === currentLoc.nation && personLoc.city === currentLoc.city) {
-            // 25%의 일일 확률로 오늘 거주지구에서 우연히 노출 (이벤트 발생률 상향)
             const randVal = getDailySeedRandom(today, currentLoc.city, person.id);
-            if (randVal < 0.25) {
-                encounters.push(person as Companion);
-            }
+            scoredCandidates.push({ person: person as Companion, score: randVal });
         }
     });
 
-    return encounters;
+    if (scoredCandidates.length === 0) return [];
+    // 하루 최대 1명만 우연한 만남으로 등장
+    scoredCandidates.sort((a, b) => a.score - b.score);
+    return [scoredCandidates[0].person];
 }
 
 // 무작위 인연 생성용 성/이름 목록
