@@ -1,0 +1,84 @@
+/**
+ * BG3 전투 테스터 (개발 서버 전용): http://localhost:3010/?tester=bg3
+ * 저장 데이터 없이 테스트 캐릭터로 BG3 전투장을 바로 열어 타격 이펙트·컷신을 반복 확인한다.
+ * - 적 수·적 레벨을 바꾸거나 '다시 시작'으로 새 전투를 연다
+ * - 전투 결과는 이 화면 안에서만 기록되고 저장되지 않는다
+ */
+import React, { useState } from 'react';
+import Bg3ArenaCanvas from '../components/bg3/Bg3ArenaCanvas';
+import { INITIAL_CHARACTER } from '../constants';
+import { generateProceduralEnemy } from '../utils/enemyGeneration';
+import type { Character, Enemy } from '../types';
+
+const makeEnemies = (count: number, level: number): Enemy[] =>
+    Array.from({ length: count }, (_, i) => ({ ...generateProceduralEnemy(level), id: `tester_enemy_${Date.now()}_${i}` } as Enemy));
+
+const makeCharacter = (): Character => {
+    const base = INITIAL_CHARACTER as Character;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00' } as Character;
+};
+
+const Bg3Tester: React.FC = () => {
+    const [enemyCount, setEnemyCount] = useState(3);
+    const [enemyLevel, setEnemyLevel] = useState(1);
+    const [seq, setSeq] = useState(0);
+    const [character, setCharacter] = useState<Character>(makeCharacter);
+    const [enemies, setEnemies] = useState<Enemy[]>(() => makeEnemies(3, 1));
+    const [log, setLog] = useState<string[]>([]);
+
+    const restart = (next: { count?: number; level?: number } = {}) => {
+        const c = next.count ?? enemyCount;
+        const l = next.level ?? enemyLevel;
+        setEnemyCount(c);
+        setEnemyLevel(l);
+        setCharacter(makeCharacter());
+        setEnemies(makeEnemies(c, l));
+        setSeq(n => n + 1);
+    };
+
+    const btn = (active: boolean) =>
+        `px-2 py-1 rounded-lg text-xs font-bold border ${active ? 'bg-amber-300 border-amber-100 text-slate-950' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'}`;
+
+    const loc = character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
+
+    return (
+        <div className="w-screen h-screen flex flex-col bg-[#070b16] text-slate-200">
+            <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-white/10 bg-[#0c1324] relative z-[500]">
+                <span className="text-sm font-bold text-amber-300">🧪 BG3 전투 테스터</span>
+                <div className="flex items-center gap-1">
+                    <span className="text-[11px] text-slate-400">적 수</span>
+                    {[1, 2, 3, 5].map(n => (
+                        <button key={n} className={btn(enemyCount === n)} onClick={() => restart({ count: n })}>{n}</button>
+                    ))}
+                </div>
+                <div className="flex items-center gap-1">
+                    <span className="text-[11px] text-slate-400">적 레벨</span>
+                    {[1, 10, 30].map(l => (
+                        <button key={l} className={btn(enemyLevel === l)} onClick={() => restart({ level: l })}>Lv{l}</button>
+                    ))}
+                </div>
+                <button className={btn(false)} onClick={() => restart()}>다시 시작</button>
+                {log[0] && <span className="text-[11px] text-slate-400 truncate">{log[0]}</span>}
+            </div>
+            <div className="flex-1 min-h-0 relative">
+                <Bg3ArenaCanvas
+                    key={seq}
+                    character={character}
+                    companions={[]}
+                    enemies={enemies}
+                    title="테스트 전투"
+                    subtitle="BG3 이펙트 확인용"
+                    region={loc.region}
+                    nation={loc.nation}
+                    city={loc.city}
+                    canFlee
+                    onUpdateCharacter={c => setCharacter(c)}
+                    onComplete={r => setLog(l => [`전투 끝: ${r.isVictory ? '승리' : '패배'} · ${r.turns}턴`, ...l].slice(0, 5))}
+                    onRetreat={() => setLog(l => ['후퇴', ...l].slice(0, 5))}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default Bg3Tester;

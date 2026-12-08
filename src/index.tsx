@@ -36,10 +36,15 @@ if (!rootElement) {
 
 const root = ReactDOM.createRoot(rootElement);
 
-// 개발 서버 전용 테스터 (?tester=school) — 배포 빌드에서는 이 분기가 통째로 빠진다
-if ((import.meta as any).env.DEV && new URLSearchParams(window.location.search).get('tester') === 'school') {
+// 개발 서버 전용 테스터 (?tester=school / ?tester=bg3) — 배포 빌드에서는 이 분기가 통째로 빠진다
+const devTester = (import.meta as any).env.DEV ? new URLSearchParams(window.location.search).get('tester') : null;
+if (devTester === 'school') {
   import('./dev/SchoolTester').then(({ default: SchoolTester }) => {
     root.render(<SchoolTester />);
+  });
+} else if (devTester === 'bg3') {
+  import('./dev/Bg3Tester').then(({ default: Bg3Tester }) => {
+    root.render(<Bg3Tester />);
   });
 } else {
   root.render(

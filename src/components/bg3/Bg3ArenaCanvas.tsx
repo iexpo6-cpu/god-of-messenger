@@ -64,6 +64,7 @@ import {
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
+import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
 import { ItemSelectionModal } from '../combat/ItemSelectionModal';
 import { CombatQuickSlots } from '../combat/CombatQuickSlots';
@@ -257,6 +258,7 @@ interface ParticleFx {
     color: string;
     life: number;
     maxLife: number;
+    kind?: HitParticleKind;
 }
 
 interface FloatTextFx {
@@ -634,6 +636,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
     const hitFlashRef = useRef<Record<string, number>>({});
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
+    // 타격감: 맞는 순간 섬광 · 밀려남 · 아주 짧은 정지 · 치명타 테두리
+    const impactFlashesRef = useRef<ImpactFlash[]>([]);
+    const knockRef = useRef<Record<string, { dx: number; dy: number; start: number; dur: number }>>({});
+    const hitStopUntilRef = useRef(0);
+    const critAtRef = useRef(0);
     const bgImgRef = useRef<HTMLImageElement | null>(null);
     const [, setAssetTick] = useState<number>(0);
 
@@ -864,20 +871,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     }, []);
 
     const spawnParticles = useCallback((x: number, y: number, color: string, count = 18, speed = 3.2) => {
-        for (let i = 0; i < count; i++) {
-            const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-            const spd = speed * (0.45 + Math.random() * 0.9);
-            particlesRef.current.push({
-                x,
-                y,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 0.6,
-                size: 2.5 + Math.random() * 4.5,
-                color,
-                life: 0,
-                maxLife: 24 + Math.floor(Math.random() * 20)
-            });
-        }
+        pushHitParticles(particlesRef.current, x, y, color, count, speed);
     }, []);
 
     const triggerShake = useCallback((intensity = 9, ms = 260) => {
@@ -1139,9 +1133,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     scale: caster.isBoss ? 1.45 : 1.15
                 });
                 hitFlashRef.current[t.id] = impNow + 220;
+                impactFlashesRef.current.push({ x: t.x, y: t.y - 14, color: targeting.vfxColor, startTime: impNow, duration: 170, size: caster.isBoss ? 62 : 46 });
+                knockRef.current[t.id] = { dx: Math.cos(ang) * 11, dy: Math.sin(ang) * 11, start: impNow, dur: 230 };
                 spawnParticles(t.x, t.y, targeting.vfxColor, 18, 3.5);
             });
             triggerShake(8, 220);
+            hitStopUntilRef.current = impNow + (fastMode ? 35 : 65);
         },
         [fastMode, spawnParticles, triggerShake, getTransform, viewportSize]
     );
@@ -1939,6 +1936,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     res.isCrit ? '#fde047' : '#fb7185',
                     res.isCrit ? 1.3 : 1.05
                 );
+                if (res.isCrit) {
+                    critAtRef.current = performance.now();
+                    shakeRef.current = { intensity: 15, until: performance.now() + 340 };
+                }
 
                 // 공격 스킬 부가 디버프/상태이상 SSOT 적용
                 if (skill && nextTargetUnit.hp > 0) {
@@ -3601,6 +3602,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     uy += lunge.dy * p;
                 }
 
+                // 맞으면 살짝 밀려났다 돌아옴
+                const knock = knockRef.current[u.id];
+                if (knock) {
+                    const kt = (now - knock.start) / knock.dur;
+                    if (kt >= 1) delete knockRef.current[u.id];
+                    else {
+                        const kf = knockbackFactor(Math.max(0, kt));
+                        ux += knock.dx * kf;
+                        uy += knock.dy * kf;
+                    }
+                }
+
                 const isSelected = u.id === activeUnitId;
                 const isShared = sharedAllyGroup.includes(u.id);
 
@@ -3638,7 +3651,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const drawY = uy - jumpArcY;
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
-                if (isFlashing) ctx.filter = 'brightness(2.4)';
+                if (isFlashing) ctx.filter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
@@ -4018,58 +4031,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 8. Layer B Live On-Field VFX: Wide Glowing Slash Arcs
             slashArcsRef.current = slashArcsRef.current.filter(s => now - s.startTime < s.duration);
-            slashArcsRef.current.forEach(s => {
-                const t = (now - s.startTime) / s.duration;
-                ctx.save();
-                ctx.translate(s.x, s.y);
-                ctx.rotate(s.angle);
-                ctx.globalAlpha = 1 - t;
-                ctx.strokeStyle = s.color;
-                ctx.lineWidth = 10 * s.scale * (1 - t * 0.5);
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.arc(0, 0, 34 * s.scale, -1.1, 1.1);
-                ctx.stroke();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 3.5 * s.scale;
-                ctx.beginPath();
-                ctx.arc(0, 0, 34 * s.scale, -0.85, 0.85);
-                ctx.stroke();
-                ctx.restore();
-            });
+            slashArcsRef.current.forEach(s => drawHitSlash(ctx, s, now));
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);
-            explosionsRef.current.forEach(ex => {
-                const t = (now - ex.startTime) / ex.duration;
-                const r = ex.maxRadius * (0.18 + t * 0.82);
-                ctx.save();
-                ctx.globalAlpha = 1 - t;
-                ctx.strokeStyle = ex.color;
-                ctx.lineWidth = 7 * (1 - t * 0.7);
-                ctx.beginPath();
-                ctx.arc(ex.x, ex.y, r, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.fillStyle = `${ex.color}33`;
-                ctx.fill();
-                ctx.restore();
-            });
+            explosionsRef.current.forEach(ex => drawHitShockwave(ctx, ex, now));
+
+            // 9.5 타격 섬광
+            impactFlashesRef.current = impactFlashesRef.current.filter(fl => now - fl.startTime < fl.duration);
+            impactFlashesRef.current.forEach(fl => drawImpactFlash(ctx, fl, now));
 
             // 10. Particles
             particlesRef.current = particlesRef.current.filter(pt => pt.life < pt.maxLife);
-            particlesRef.current.forEach(pt => {
-                pt.x += pt.vx;
-                pt.y += pt.vy;
-                pt.vy += 0.08;
-                pt.life += 1;
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
-                ctx.fillStyle = pt.color;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
+            const hitFrozen = now < hitStopUntilRef.current;
+            particlesRef.current.forEach(pt => stepAndDrawParticle(ctx, pt, hitFrozen));
 
             // 10.5 전리품 수루룩 드롭 분수 연출 (몬스터 처치 시 실제 전리품 이미지 + 희귀도 발광 카드!)
             lootDropAnimsRef.current = lootDropAnimsRef.current.filter(ld => now - ld.startTime < ld.duration);
@@ -4145,6 +4120,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             });
 
             ctx.restore(); // end clip
+            drawCritVignette(ctx, viewportSize.w, viewportSize.h, critAtRef.current, now);
             ctx.restore(); // end dpr
 
             rafId = requestAnimationFrame(render);
@@ -4259,8 +4235,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         <div className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
             {/* 보스 입장 / 파이널 클래스 사자 전용 동영상 컷신 오버레이 */}
             {activeVideo && (
-                <div className="fixed inset-0 z-[400] bg-black/95 flex items-center justify-center p-2 sm:p-6">
-                    <div className="relative w-full max-w-5xl aspect-video bg-black rounded-2xl overflow-hidden border-2 border-amber-500/60 shadow-2xl">
+                <div className="fixed inset-0 z-[400] bg-black flex items-center justify-center">
+                    {/* 시네마 띠 + 은은한 금빛 배경 */}
+                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,.10),transparent_65%)]" />
+                    <div className="absolute top-0 left-0 right-0 h-[7%] bg-black z-10 border-b border-amber-200/20" />
+                    <div className="absolute bottom-0 left-0 right-0 h-[7%] bg-black z-10 border-t border-amber-200/20 flex items-center justify-center">
+                        <span className="text-[10px] sm:text-xs font-black tracking-[.4em] text-amber-200/60">CUTSCENE</span>
+                    </div>
+                    <div className="relative w-full max-w-6xl aspect-video bg-black overflow-hidden shadow-[0_0_80px_rgba(251,191,36,.15)]">
+                        {/* 모서리 금장 */}
+                        {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map(c => (
+                            <div key={c} className={`absolute ${c} w-8 h-8 border-amber-300/70 z-20 pointer-events-none`} />
+                        ))}
                         {activeVideo.url?.includes('youtube.com') || activeVideo.url?.includes('youtu.be') ? (
                             <iframe
                                 src={(() => {
@@ -4300,10 +4286,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setActiveVideo(null)}
-                            className="absolute top-3 right-3 z-50 bg-black/75 hover:bg-black text-white w-10 h-10 rounded-full flex items-center justify-center border border-white/25 font-bold"
+                            className="absolute bottom-4 right-4 z-50 flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/60 hover:bg-black/85 border border-amber-200/30 hover:border-amber-300/70 text-amber-100 text-xs font-black tracking-widest backdrop-blur-sm"
                             title="영상 건너뛰기"
                         >
-                            ✕
+                            SKIP ▶▶
                         </button>
                     </div>
                 </div>
