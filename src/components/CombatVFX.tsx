@@ -1894,11 +1894,9 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
 
                         {/* 일러스트 (오른쪽에서 들어옴 — 왼쪽은 전투 정보 패널에 가려지기 쉬워서) */}
                         <motion.div
-                            className="absolute top-1/2 right-0 w-[58%] sm:w-[46%] h-[46%] min-h-[190px] max-h-[340px]"
+                            className="absolute top-1/2 right-2 sm:right-4 w-[50%] sm:w-[44%] h-[72%] min-h-[200px] max-h-[520px] flex items-center justify-end"
                             style={{
-                                translateY: '-50%',
-                                WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%)',
-                                maskImage: 'linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%)'
+                                translateY: '-50%'
                             }}
                             initial={{ x: '40%', opacity: 0 }}
                             animate={{ x: ['40%', '0%', '-3%', '12%'], opacity: [0, 1, 1, 0] }}
@@ -1908,10 +1906,10 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                                 src={vfx.illustrationUrl}
                                 alt={vfx.skillName || 'Skill Cutin'}
                                 referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover object-top"
+                                className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                                 style={{
-                                    WebkitMaskImage: 'linear-gradient(270deg, #000 55%, transparent 100%)',
-                                    maskImage: 'linear-gradient(270deg, #000 55%, transparent 100%)',
+                                    WebkitMaskImage: 'linear-gradient(270deg, #000 84%, transparent 100%)',
+                                    maskImage: 'linear-gradient(270deg, #000 84%, transparent 100%)',
                                     filter: `drop-shadow(0 0 18px ${theme.glow})`
                                 }}
                             />
@@ -1919,7 +1917,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
 
                         {/* 시전자·스킬명 (왼쪽에서 들어와 일러스트 옆에 붙음) */}
                         <motion.div
-                            className="absolute top-1/2 right-[40%] w-[52%] sm:w-[44%] flex flex-col items-end text-right"
+                            className="absolute top-1/2 right-[46%] w-[48%] sm:w-[44%] flex flex-col items-end text-right"
                             style={{ translateY: '-50%' }}
                             initial={{ x: '-40%', opacity: 0 }}
                             animate={{ x: ['-40%', '0%', '2%', '-10%'], opacity: [0, 1, 1, 0] }}
