@@ -756,7 +756,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 set.add(`${STREET_COLS - 1},${y}`);
             }
             buildings.forEach(b => {
-                for (let y = b.tileY; y < b.tileY + b.tileH; y++) {
+                // 뒷골목 입구는 성벽까지 이어진 건물 덩어리라 뒤쪽 칸도 막는다
+                const startY = b.id === 'back_alley' ? 1 : b.tileY;
+                for (let y = startY; y < b.tileY + b.tileH; y++) {
                     for (let x = b.tileX; x < b.tileX + b.tileW; x++) {
                         set.add(`${x},${y}`);
                     }
@@ -1449,7 +1451,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         const customPng = getCachedCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`));
                         if (b.id === 'back_alley') {
                             // 뒷골목은 건물이 아니라 두 건물 사이로 난 좁은 골목 입구
-                            drawBackAlleyStreetMouth(ctx, bx, by, bw, bh, CITY_TILE_SIZE, now);
+                            // 바깥 성벽에 붙여서, 골목이 성벽을 뚫고 이어지게 (1행부터 건물 아래까지)
+                            const wallBy = CITY_TILE_SIZE;
+                            drawBackAlleyStreetMouth(ctx, bx, wallBy, bw, by + bh - wallBy, CITY_TILE_SIZE, now, 0);
                         } else if (customPng && customPng.complete && customPng.naturalWidth > 0) {
                             ctx.imageSmoothingEnabled = true;
                             ctx.imageSmoothingQuality = 'low';
@@ -2013,9 +2017,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} defaultCollapsed />
-                </div>
-                <div className="pointer-events-auto flex items-center gap-1.5">
+                {/* 나가기 버튼: 오른쪽 위는 앱 상단 툴바(☆·기능·메뉴)에 가려져서 장소 표시 바로 아래로 */}
+                <div className="pointer-events-auto flex items-center gap-1.5 w-fit">
                     {activeBuilding && district !== 'RoyalCourt' && (
                         <button
                             type="button"
@@ -2032,6 +2035,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     >
                         <DoorOpen size={13} /> 도시 광장으로
                     </button>
+                </div>
+                <CanvasCharacterHud character={character} defaultCollapsed />
                 </div>
             </div>
 

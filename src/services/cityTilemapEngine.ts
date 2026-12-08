@@ -421,7 +421,8 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
                 : 'door';
         solid[dy][dx] = false;
 
-        if (dy + 1 < rows - 1 && !solid[dy + 1][dx]) {
+        // 왕궁 앞 카펫(royal_road)은 문 앞 도로로 덮지 않는다 (카펫 한 칸이 비던 문제)
+        if (dy + 1 < rows - 1 && !solid[dy + 1][dx] && tiles[dy + 1][dx] !== 'royal_road') {
             tiles[dy + 1][dx] = 'road';
         }
         portals.push(adjusted);

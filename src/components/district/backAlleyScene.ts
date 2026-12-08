@@ -474,7 +474,10 @@ export function drawBackAlleyOverhead(
     ctx.restore();
 }
 
-/** 거리에서 보이는 골목 입구 (건물 대신). bx..bx+bw, by..by+bh 칸을 차지 */
+/**
+ * 거리에서 보이는 골목 입구 (건물 대신). bx..bx+bw, by..by+bh 칸을 차지.
+ * 바깥 성벽에 붙여 그리며, 골목은 성벽(mouthTop부터)을 뚫고 안쪽으로 이어진다.
+ */
 export function drawBackAlleyStreetMouth(
     ctx: CanvasRenderingContext2D,
     bx: number,
@@ -482,13 +485,14 @@ export function drawBackAlleyStreetMouth(
     bw: number,
     bh: number,
     ts: number,
-    now: number
+    now: number,
+    mouthTop: number = by - 14
 ) {
     const mx = bx + bw / 2;
     const half = ts * 0.75;
-    const top = by - 14;
+    const top = Math.min(by - 14, mouthTop);
     const bottom = by + bh;
-    const faceTop = by + ts * 1.15;
+    const faceTop = bottom - ts * 1.9;
 
     // 골목 안쪽 (깊어질수록 어둡게)
     const deep = ctx.createLinearGradient(0, top, 0, bottom);
@@ -501,20 +505,27 @@ export function drawBackAlleyStreetMouth(
     ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
     for (let i = 0; i < 9; i++) {
         const sx = mx - half + 6 + hash(i, 1) * (half * 2 - 12);
-        const sy = by + ts * 1.6 + hash(i, 2) * (bh - ts * 1.7);
+        const sy = faceTop + ts * 0.5 + hash(i, 2) * (bottom - faceTop - ts * 0.6);
         ctx.fillRect(sx, sy, 5, 3);
     }
     // 저 안쪽에 흔들리는 붉은 불빛
     const fl = 0.7 + 0.3 * Math.sin(now * 0.005);
-    const rg = ctx.createRadialGradient(mx + 6, by + ts * 0.5, 1, mx + 6, by + ts * 0.5, 26);
+    const ly = faceTop - ts * 0.9;
+    const rg = ctx.createRadialGradient(mx + 6, ly, 1, mx + 6, ly, 30);
     rg.addColorStop(0, `rgba(239, 68, 68, ${0.55 * fl})`);
     rg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = rg;
-    ctx.fillRect(mx - half, top, half * 2, ts * 1.3);
+    ctx.fillRect(mx - half, ly - 30, half * 2, 60);
     ctx.fillStyle = `rgba(248, 113, 113, ${0.9 * fl})`;
     ctx.beginPath();
-    ctx.arc(mx + 6, by + ts * 0.5, 2.5, 0, Math.PI * 2);
+    ctx.arc(mx + 6, ly, 2.5, 0, Math.PI * 2);
     ctx.fill();
+    // 성벽을 뚫고 지나가는 자리: 양옆 성벽 단면
+    if (mouthTop < by - 14) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.fillRect(mx - half - 2, mouthTop, 2, ts);
+        ctx.fillRect(mx + half, mouthTop, 2, ts);
+    }
 
     // 양옆 건물 (지붕 + 거리 쪽 벽면)
     const drawBlock = (x1: number, x2: number, seed: number, side: 'l' | 'r') => {
@@ -570,8 +581,8 @@ export function drawBackAlleyStreetMouth(
     drawBlock(mx + half, bx + bw + 4, 23, 'r');
 
     // 입구를 가로지르는 빨래줄과 홍등
-    drawLaundryLine(ctx, mx - half - 2, mx + half + 2, by + ts * 0.95, now, 2);
-    drawLantern(ctx, mx - half + 6, by + ts * 1.2, now, 5);
+    drawLaundryLine(ctx, mx - half - 2, mx + half + 2, faceTop - ts * 0.2, now, 2);
+    drawLantern(ctx, mx - half + 6, faceTop + ts * 0.05, now, 5);
 
     // 입구 앞 상자·쓰레기·물웅덩이
     drawCrate(ctx, mx - half - 26, bottom - 18, 18);
