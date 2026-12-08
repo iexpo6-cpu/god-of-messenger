@@ -44,6 +44,8 @@ interface OutskirtsRpgCanvasProps {
     nation: string;
     city: string;
     onExitToCity: () => void;
+    /** 나가면 도시가 아니라 도보 탐험 필드로 나가는 경우 (출구 이름만 바뀜) */
+    exitsToField?: boolean;
     onEnterField: (bandId: string, minLvl: number, maxLvl: number) => void;
     onStartBattle?: (enemies: Enemy[], battleType: string, sourceId?: string) => void;
     pauseEncounters?: boolean;
@@ -203,6 +205,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     nation,
     city,
     onExitToCity,
+    exitsToField,
     onEnterField,
     onStartBattle,
     pauseEncounters = false,
@@ -1160,9 +1163,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                 const exitCx = (activeZone ? Math.floor(cols / 2) : 12) * ts;
-                ctx.fillRect(exitCx - 56, (rows - 1) * ts - 20, 112, 18);
+                ctx.fillRect(exitCx - 66, (rows - 1) * ts - 20, 132, 18);
                 ctx.fillStyle = '#fde047';
-                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : '🚪 도시로 귀환', exitCx, (rows - 1) * ts - 7);
+                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도보 탐험 필드로' : '🚪 도시로 귀환'), exitCx, (rows - 1) * ts - 7);
 
                 // Tiled 맵 입구 (허브에서만)
                 if (!activeZone) {
@@ -1302,6 +1305,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         character.currentTime,
         findNearestZone,
         onExitToCity,
+    exitsToField,
         exitFieldToHub
     ]);
 
@@ -1365,7 +1369,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         onClick={onExitToCity}
                         className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-700/90 hover:bg-amber-600 border border-amber-400/50 text-white flex items-center gap-1.5 shadow-lg"
                     >
-                        <DoorOpen size={13} /> 도시 광장으로
+                        <DoorOpen size={13} /> {exitsToField ? '도보 탐험 필드로' : '도시 광장으로'}
                     </button>
                 </div>
             </div>

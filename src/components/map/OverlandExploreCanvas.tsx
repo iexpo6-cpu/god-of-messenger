@@ -36,6 +36,7 @@ import {
 } from '../../services/travelCalculationService';
 import { getNationRegionAndPos } from './StrategicMapCanvas';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
+import { OVERLAND_HUNTING_SITE_TILE } from '../../utils/outskirtsEvents';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
 import {
     getHuntBandsForLocation,
@@ -98,7 +99,7 @@ const TRANSPORT_STATIONS: Array<{ kind: OverlandTransportKind; tx: number; ty: n
 /** 도보 탐험 필드의 야외 시설(현재 도시 소속) — 현재 도시 포탈(16,10) 주변에 배치 */
 type OverlandFieldSiteKind = 'dungeon' | 'hunting';
 const FIELD_SITES: Array<{ kind: OverlandFieldSiteKind; tx: number; ty: number; icon: string; color: string; name: string }> = [
-    { kind: 'hunting', tx: 12.5, ty: 12.8, icon: '🏕️', color: '#fdba74', name: '야외 사냥터' },
+    { kind: 'hunting', tx: OVERLAND_HUNTING_SITE_TILE.tx, ty: OVERLAND_HUNTING_SITE_TILE.ty, icon: '🏕️', color: '#fdba74', name: '야외 사냥터' },
     { kind: 'dungeon', tx: 20.5, ty: 8, icon: '💀', color: '#f87171', name: '던전' }
 ];
 

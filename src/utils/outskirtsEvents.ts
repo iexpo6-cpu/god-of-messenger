@@ -7,3 +7,36 @@ export const OPEN_OUTSKIRTS_CANVAS_EVENT = 'shinryoku:open-outskirts-canvas';
 export const requestOpenOutskirtsCanvas = () => {
     window.dispatchEvent(new CustomEvent(OPEN_OUTSKIRTS_CANVAS_EVENT));
 };
+
+/** 도보 탐험 필드에서 야외 사냥터 입구가 있는 칸 (현재 도시 포탈 왼쪽 아래) */
+export const OVERLAND_HUNTING_SITE_TILE = { tx: 12.5, ty: 12.8 };
+
+/** 야외 사냥터는 도시 밖이므로, 나가면 도보 탐험 필드로 간다 (신계는 필드를 쓰지 않음) */
+export const outskirtsExitsToField = (region?: string) => (region || '아시아') !== '신계';
+
+/**
+ * 야외 사냥터에서 나갈 때: 도보 탐험 필드가 사냥터 입구 바로 아래에서 시작하도록 이어하기 정보를 남긴다.
+ * (OverlandExploreCanvas·MapModal이 이 정보를 한 번 읽고 지운다)
+ */
+export const prepareOverlandReturnFromOutskirts = (
+    charId: string,
+    loc: { region: string; nation: string; city: string },
+    tileSize = 40
+) => {
+    try {
+        sessionStorage.setItem(
+            'shinryoku_overland_resume',
+            JSON.stringify({
+                charId,
+                savedLocationKey: `${loc.nation}|${loc.city}`,
+                activeRegion: loc.region,
+                activeNation: loc.nation,
+                hopIndex: 0,
+                targetDestination: null,
+                playerX: OVERLAND_HUNTING_SITE_TILE.tx * tileSize + tileSize * 0.5,
+                playerY: (OVERLAND_HUNTING_SITE_TILE.ty + 2.0) * tileSize,
+                playerDir: 'down'
+            })
+        );
+    } catch {}
+};

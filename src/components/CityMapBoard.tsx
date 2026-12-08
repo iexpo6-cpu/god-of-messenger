@@ -24,7 +24,7 @@ import RaceHubCanvas, { RaceHubKind } from './RaceHubCanvas';
 import TiledMapCanvas from './TiledMapCanvas';
 import { getTiledEntrancesFor, TILED_MAPS, TiledEntranceHost, TiledMapEntrance } from '../data/tiledMaps';
 import FacilityClosedModal from './FacilityClosedModal';
-import { OPEN_OUTSKIRTS_CANVAS_EVENT } from '../utils/outskirtsEvents';
+import { OPEN_OUTSKIRTS_CANVAS_EVENT, outskirtsExitsToField, prepareOverlandReturnFromOutskirts } from '../utils/outskirtsEvents';
 import { getActiveWarFronts, getCityAccessState, hasSoldierInParty } from '../services/cityAccessService';
 import { WarClosedGateOverlay, WartimeCityBanner } from './war/WarCityOverlays';
 import { MAGYE_LEADERS } from '../constants';
@@ -1022,7 +1022,13 @@ const CityMapBoard: React.FC<Props> = ({
                                     sessionStorage.removeItem('shinryoku_outskirts_resume');
                                 } catch {}
                                 setIsOutskirtsCanvasOpen(false);
+                                // 야외 사냥터는 도시 밖 → 도시가 아니라 도보 탐험 필드의 사냥터 입구 앞으로 나간다
+                                if (outskirtsExitsToField(loc.region)) {
+                                    prepareOverlandReturnFromOutskirts(character.id, loc);
+                                    onOpenMap();
+                                }
                             }}
+                            exitsToField={outskirtsExitsToField(loc.region)}
                             onStartBattle={onStartBattle}
                             pauseEncounters={pauseEncounters}
                             tiledEntrances={getTiledEntrancesFor('outskirts_hub', loc.city)}
