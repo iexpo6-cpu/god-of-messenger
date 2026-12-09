@@ -28,6 +28,9 @@ interface Props {
 /** 한 번에 이만큼 넘게 바뀌면 불러오기·대규모 개편으로 보고 연출하지 않는다 */
 const MAX_DIFF = 3;
 
+/** 영입 장면 중복 확인 키: ID가 바뀌어 다시 들어와도(재생성·다른 경로 영입) 같은 사람이면 한 번만 */
+const recruitKeys = (c: any): string[] => [c?.id, c?.name ? `name:${c.name}` : ''].filter(Boolean);
+
 const rosterOf = (c: Character | null) => [...(c?.companions || []), ...(c?.inactiveCompanions || [])].filter(Boolean) as any[];
 
 const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange }) => {
@@ -58,17 +61,19 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
         const prev = prevRef.current;
         prevRef.current = { charId: character?.id, date: character?.currentDate, roster: now };
 
-        if (character?.id && seenRecruitsRef.current.charId !== character.id) {
+        // 저장 키: 캐릭터 ID (없는 예전 저장은 이름)
+        const seenKey = character ? `shinryoku_seen_recruits_${character.id || character.name}` : '';
+        if (character && (character.id || character.name) && seenRecruitsRef.current.charId !== (character.id || character.name)) {
             let savedIds: string[] = [];
             try {
-                const raw = localStorage.getItem(`shinryoku_seen_recruits_${character.id}`);
+                const raw = localStorage.getItem(seenKey);
                 if (raw) savedIds = JSON.parse(raw);
             } catch {}
             const nextSet = new Set<string>(Array.isArray(savedIds) ? savedIds : []);
-            roster.forEach(c => { if (c?.id) nextSet.add(c.id); });
-            seenRecruitsRef.current = { charId: character.id, ids: nextSet };
+            roster.forEach(c => recruitKeys(c).forEach(k => nextSet.add(k)));
+            seenRecruitsRef.current = { charId: character.id || character.name, ids: nextSet };
             try {
-                localStorage.setItem(`shinryoku_seen_recruits_${character.id}`, JSON.stringify([...nextSet]));
+                localStorage.setItem(seenKey, JSON.stringify([...nextSet]));
             } catch {}
         }
 
@@ -111,10 +116,11 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
         joined.forEach(c => {
             if (isMonsterCompanion(c) || isChildCompanion(c) || c.isTemporary) return;
             if (consumeSkipJoinScene(c.id)) return;
-            if (seenRecruitsRef.current.ids.has(c.id)) return;
-            seenRecruitsRef.current.ids.add(c.id);
+            const keys = recruitKeys(c);
+            if (keys.some(k => seenRecruitsRef.current.ids.has(k))) return;
+            keys.forEach(k => seenRecruitsRef.current.ids.add(k));
             try {
-                localStorage.setItem(`shinryoku_seen_recruits_${character.id}`, JSON.stringify([...seenRecruitsRef.current.ids]));
+                localStorage.setItem(seenKey, JSON.stringify([...seenRecruitsRef.current.ids]));
             } catch {}
             const wasPast = social.some((s: any) => s.id === c.id && s.isPastConnection);
             // 반겨 줄 기존 동료: 가장 친한 현역 동료
