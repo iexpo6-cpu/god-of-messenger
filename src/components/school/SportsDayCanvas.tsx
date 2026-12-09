@@ -367,12 +367,16 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
     }, [partnerActors, oppActors, captain]);
 
     // 종목이 바뀌면 시작 상태 준비 (소개 화면 뒤에 정지 화면으로 보임)
+    //  - 종목(eventIdx)이 바뀔 때만 초기화한다. 부모가 다시 그려져 학생 목록 배열이 새로 만들어져도
+    //    (렉·자동 저장 등) 경기 도중 출발선으로 되돌아가지 않게 makeSim은 ref로 참조한다.
+    const makeSimRef = useRef(makeSim);
+    makeSimRef.current = makeSim;
     useEffect(() => {
-        simRef.current = makeSim(EVENTS[eventIdx].key);
+        simRef.current = makeSimRef.current(EVENTS[eventIdx].key);
         particlesRef.current = [];
         popupsRef.current = [];
         finishedRef.current = false;
-    }, [eventIdx, makeSim]);
+    }, [eventIdx]);
 
     // 카운트다운
     useEffect(() => {

@@ -27,6 +27,11 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
     const [ceremonyScript, setCeremonyScript] = useState<EventSceneScript | null>(null);
     const [finalSummary, setFinalSummary] = useState<string>('');
 
+    // 경기 중 부모가 다시 그려져도 같은 배열을 넘기도록 고정 (배열이 바뀌면 경기 화면이 다시 준비됨)
+    const gamePartners = useMemo(() => classmates.filter(c => partnerIds.includes(c.id)), [classmates, partnerIds]);
+    const gameOpponents = useMemo(() => classmates.filter(c => !partnerIds.includes(c.id) && !c.isRival), [classmates, partnerIds]);
+    const gameRival = useMemo(() => classmates.find(c => c.isRival && !partnerIds.includes(c.id)) || null, [classmates, partnerIds]);
+
     const togglePartner = (id: string) => {
         setPartnerIds(prev => {
             if (prev.includes(id)) return prev.filter(x => x !== id);
@@ -52,9 +57,9 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
             <SportsDayCanvas
                 character={character}
                 team={team}
-                partners={classmates.filter(c => partnerIds.includes(c.id))}
-                opponents={classmates.filter(c => !partnerIds.includes(c.id) && !c.isRival)}
-                rival={classmates.find(c => c.isRival && !partnerIds.includes(c.id)) || null}
+                partners={gamePartners}
+                opponents={gameOpponents}
+                rival={gameRival}
                 onFinish={handleGamesFinish}
             />
         );
