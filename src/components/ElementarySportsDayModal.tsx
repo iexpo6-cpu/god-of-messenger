@@ -5,6 +5,7 @@ import EventSceneStage from './EventSceneStage';
 import ElementaryBackdrop from './ElementaryBackdrop';
 import SportsDayCanvas, { SportsDayScores } from './school/SportsDayCanvas';
 import { applySportsDayResult, buildSportsDayScene } from '../services/elementaryEventService';
+import { processTimeSkip } from '../services/timeEngine';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 
 interface Props {
@@ -46,9 +47,13 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
         const won = total >= 85;
         const chosenPartners: SimpleStudent[] = classmates.filter(c => partnerIds.includes(c.id));
         const { nextChar, summary } = applySportsDayResult(character, { team, partnerIds, won });
+        const { updatedCharacter, systemLogs } = processTimeSkip(nextChar, 1);
         setFinalSummary(summary);
-        onUpdateCharacter(nextChar, `[초급 가을 운동회] ${summary}`);
-        setCeremonyScript(buildSportsDayScene(nextChar, chosenPartners, team, won));
+        onUpdateCharacter(
+            updatedCharacter,
+            `[초급 가을 운동회] ${summary} (날짜 변경: ${updatedCharacter.currentDate})${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 1).join('\n') : ''}`
+        );
+        setCeremonyScript(buildSportsDayScene(updatedCharacter, chosenPartners, team, won));
         setStep('ceremony');
     };
 

@@ -433,7 +433,7 @@ export const buildBg3AllyUnits = (
         const ctrl = Math.max(10, Math.floor(finalStats.ctrl || 20));
         const jobLabel = String(entity.job || '모험가');
         const mob = inferBg3Mobility(jobLabel, false, agi);
-        const weaponZone = resolveWeaponBasicAttackZone(entity);
+        const weaponZone = resolveWeaponBasicAttackZone(entity, { isEnemy: false });
         const sprite = resolveEntityRpgSprite(entity, region, nation);
         const allSkills = getEntityAllCombatSkills(entity as any).filter(Boolean);
         const passiveBonuses = extractPassiveCombatBonuses(allSkills, maxHp, maxMp, (entity as any).statusEffects);
@@ -618,7 +618,7 @@ export const buildBg3EnemyUnits = (
         const ctrl = Math.max(10, Math.floor(calcFinal?.ctrl || enemy.stats?.ctrl || (enemy.level || 1) * 1.0 + 10));
         const atk = Math.max(20, Math.floor(Math.max(str, intStat) * 1.4 + (enemy.level || 1) * 4));
         const mob = inferBg3Mobility(enemy.name || '', isBoss, agi);
-        const weaponZone = resolveWeaponBasicAttackZone(syncedEnemy);
+        const weaponZone = resolveWeaponBasicAttackZone(syncedEnemy, { isEnemy: true });
         const passiveBonuses = extractPassiveCombatBonuses(enemy.skills || [], maxHp, maxMp, (enemy as any).statusEffects);
         const sprite = resolveEntityRpgSprite(
             { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
@@ -723,7 +723,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
 
     // 일반공격: 장착 무기별 고유 사거리 및 유닛 기본 사거리 중 높은 값 적용, 타겟팅은 항상 단일(single)
     if (!skill) {
-        const wep = resolveWeaponBasicAttackZone(unit.sourceEntity);
+        const wep = resolveWeaponBasicAttackZone(unit.sourceEntity, { isEnemy: unit.team === 'enemy' });
         const effectiveRange = Math.max(wep.rangeMeters, unit.attackRangeMeters || 0);
         return {
             shape: 'single',
@@ -797,7 +797,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
     const eff = resolveEffectiveSkillZone(skill);
     // 장착 무기 사거리는 스킬 사거리에 더하지 않는다 (예전엔 합산돼 총잡이 스킬이 39m까지 늘어났음).
     // 단일·원형 스킬만 "스킬 사거리와 무기 사거리 중 긴 쪽"을 써서 원거리 무기 유저의 장점을 남긴다.
-    const weaponRangeMeters = resolveWeaponBasicAttackZone(unit.sourceEntity).rangeMeters;
+    const weaponRangeMeters = resolveWeaponBasicAttackZone(unit.sourceEntity, { isEnemy: unit.team === 'enemy' }).rangeMeters;
 
     // 보스 / 신화 보스 몬스터 전용 대형 광역 스킬 범위 자동 승격 & 확장!
     if (unit.isBoss && !skill.zoneConfig && !isSupport) {

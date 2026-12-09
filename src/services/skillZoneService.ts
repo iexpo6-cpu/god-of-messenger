@@ -281,10 +281,14 @@ export interface WeaponBasicAttackZone {
     isRanged: boolean;
 }
 
-export const resolveWeaponBasicAttackZone = (entity: Character | Companion | Enemy): WeaponBasicAttackZone => {
+export const resolveWeaponBasicAttackZone = (
+    entity: Character | Companion | Enemy,
+    options?: { isEnemy?: boolean }
+): WeaponBasicAttackZone => {
     const eq = (entity as any)?.equipment;
     const mainWeapon = eq?.weapon || eq?.Weapon;
     const weaponType: WeaponType | undefined = mainWeapon ? getWeaponTypeFromItem(mainWeapon) : undefined;
+    const isEnemyUnit = options?.isEnemy ?? !('companions' in (entity as any) || 'affection' in (entity as any));
 
     switch (weaponType) {
         case 'SubSword':
@@ -316,6 +320,9 @@ export const resolveWeaponBasicAttackZone = (entity: Character | Companion | Ene
         case 'Heavy':
             return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 12.0, areaRadius: 3.2, isRanged: true };
         default: {
+            if (!isEnemyUnit) {
+                return { weaponLabel: '맨손 타격', shape: 'single', rangeMeters: 2.5, isRanged: false };
+            }
             const jobStr = String((entity as any)?.job || (entity as any)?.classType || (entity as any)?.name || '').toLowerCase();
             if (/궁수|사수|아처|저격|레인저|거너|건슬링어|스나이퍼|헌터|만티코어|하피/.test(jobStr)) {
                 return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 12.0, isRanged: true };

@@ -954,9 +954,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
         if (isExamTakenThisMonth) { alert("이번 달에는 이미 시험을 치렀습니다."); return; }
         onClose();
         let prompt = ""; let examName = type === 'midterm' ? "중간고사" : "학말고사";
-        if (school.tier === 'Elementary') prompt = `[시험] ${school.tier} ${examName}: 간단한 훈련용 몬스터 (Lv.3)`;
-        else if (school.tier === 'Middle') prompt = `[시험] ${school.tier} ${examName}: 강화된 훈련용 몬스터 (Lv.10)`;
-        else if (school.tier === 'High') prompt = type === 'midterm' ? `[시험] ${school.tier} ${examName}: 강력한 훈련용 몬스터 (Lv.20)` : `[시험] ${school.tier} ${examName}: 학교 랭킹전 토너먼트 (결승)`;
+        if (school.tier === 'Elementary') prompt = `[시험] ${school.tier} ${examName}: ${type === 'midterm' ? '정예 훈련용 허수아비' : '초등부 실전 평가 골렘'}`;
+        else if (school.tier === 'Middle') prompt = `[시험] ${school.tier} ${examName}: ${type === 'midterm' ? '강화 전투 시뮬레이터' : '중등부 상급 평가 로봇'}`;
+        else if (school.tier === 'High') prompt = type === 'midterm' ? `[시험] ${school.tier} ${examName}: 특급 전투 시뮬레이터` : `[시험] ${school.tier} ${examName}: 학교 랭킹전 토너먼트 (결승)`;
         onAction(prompt);
     };
 

@@ -5,6 +5,7 @@ import EventSceneStage from './EventSceneStage';
 import ElementaryBackdrop from './ElementaryBackdrop';
 import FestivalStageCanvas from './school/FestivalStageCanvas';
 import { applyFestivalResult, buildFestivalScene, FestivalKind, FestivalQuality } from '../services/elementaryEventService';
+import { processTimeSkip } from '../services/timeEngine';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 
 interface Props {
@@ -50,9 +51,13 @@ const ElementaryFestivalModal: React.FC<Props> = ({ character, onClose, onUpdate
             partnerId: partner?.id,
             quality
         });
+        const { updatedCharacter, systemLogs } = processTimeSkip(nextChar, 1);
         setFinalSummary(summary);
-        onUpdateCharacter(nextChar, `[초급 학예회] ${summary}`);
-        setStageScript(buildFestivalScene(nextChar, partner, kind, quality));
+        onUpdateCharacter(
+            updatedCharacter,
+            `[초급 학예회] ${summary} (날짜 변경: ${updatedCharacter.currentDate})${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 1).join('\n') : ''}`
+        );
+        setStageScript(buildFestivalScene(updatedCharacter, partner, kind, quality));
         setStep('stage');
     };
 

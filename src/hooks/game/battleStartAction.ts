@@ -167,20 +167,103 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
             else if (actionText.includes('학말고사')) combatContextType = 'exam_final';
             else combatContextType = 'exam_mid'; 
 
-            let targetLevel = character.level;
-            let monsterName = "시험용 몬스터";
+            const isFinalExam = combatContextType === 'exam_final';
+            const schoolTier = character.schoolData?.tier || (
+                actionText.includes('High') ? 'High' : actionText.includes('Middle') ? 'Middle' : 'Elementary'
+            );
+            const schoolGrade = Math.max(1, character.schoolData?.grade || 1);
+            const playerLvl = Math.max(1, character.level || 1);
 
-            if (actionText.includes('간단한')) { targetLevel = 5; monsterName = "훈련용 허수아비 MK-II"; }
-            else if (actionText.includes('강화된')) { targetLevel = 15; monsterName = "강화 훈련 로봇"; }
-            else if (actionText.includes('강력한')) { targetLevel = 25; monsterName = "전투 시뮬레이터 골렘"; }
-            else if (actionText.includes('토너먼트')) {
-                 targetLevel = Math.max(25, character.level);
-                 monsterName = "강력한 전투용 로봇";
-                 isPvP = true;
-                 actionText += "\n[System Context: School Tournament Final. Non-lethal duel.]";
+            let targetLevel = playerLvl;
+            let monsterName = "시험용 몬스터";
+            let statRank: 'elite' | 'boss' = 'elite';
+            let statBonus = 1.0;
+            let hpBonus = 1.3;
+
+            if (schoolTier === 'Elementary') {
+                targetLevel = isFinalExam
+                    ? Math.max(12 + schoolGrade * 3, Math.floor(playerLvl * 1.0))
+                    : Math.max(8 + schoolGrade * 2, Math.floor(playerLvl * 0.85));
+                monsterName = isFinalExam ? "초등부 실전 평가 골렘" : "정예 훈련용 허수아비 MK-III";
+                statRank = 'elite';
+                statBonus = isFinalExam ? 1.2 : 1.0;
+                hpBonus = isFinalExam ? 1.55 : 1.25;
+            } else if (schoolTier === 'Middle') {
+                targetLevel = isFinalExam
+                    ? Math.max(28 + schoolGrade * 5, Math.floor(playerLvl * 1.15))
+                    : Math.max(22 + schoolGrade * 4, Math.floor(playerLvl * 1.05));
+                monsterName = isFinalExam ? "중등부 상급 평가 로봇" : "강화 전투 시뮬레이터";
+                statRank = 'elite';
+                statBonus = isFinalExam ? 1.35 : 1.15;
+                hpBonus = isFinalExam ? 1.75 : 1.4;
+            } else {
+                // High (고등부)
+                const isTournamentFinal = actionText.includes('토너먼트') || isFinalExam;
+                targetLevel = isTournamentFinal
+                    ? Math.max(48 + schoolGrade * 8, Math.floor(playerLvl * 1.25))
+                    : Math.max(38 + schoolGrade * 6, Math.floor(playerLvl * 1.15));
+                monsterName = isTournamentFinal ? "고등부 결승 수석 시뮬레이터" : "특급 전투 시뮬레이터 골렘";
+                statRank = isTournamentFinal ? 'boss' : 'elite';
+                statBonus = isTournamentFinal ? 1.15 : 1.35;
+                hpBonus = isTournamentFinal ? 1.65 : 1.6;
+                if (isTournamentFinal) {
+                    isPvP = true;
+                    actionText += "\n[System Context: School Tournament Final. Non-lethal duel.]";
+                }
             }
 
-            const stats = generateEnemyStats(targetLevel);
+            const stats = generateEnemyStats(targetLevel, statRank);
+            stats.str = Math.floor(stats.str * statBonus);
+            stats.int = Math.floor(stats.int * statBonus);
+            stats.def = Math.floor(stats.def * statBonus);
+            stats.agi = Math.floor(stats.agi * statBonus);
+            stats.wis = Math.floor(stats.wis * statBonus);
+            stats.ctrl = Math.floor(stats.ctrl * statBonus);
+            stats.hp = Math.floor(stats.hp * hpBonus);
+            stats.maxHp = stats.hp;
+
+            const examSkills = [
+                {
+                    name: isFinalExam ? "실전 제압 강타" : "정밀 타격",
+                    type: SkillType.PHYSICAL,
+                    tier: isFinalExam ? ClassTier.SECOND : ClassTier.FIRST,
+                    mpCost: 15,
+                    level: Math.max(1, Math.floor(targetLevel / 5)),
+                    maxLevel: 10,
+                    currentMastery: 0,
+                    effectFormula: isFinalExam ? "STR*1.65" : "STR*1.4",
+                    powerRatio: isFinalExam ? 165 : 140,
+                    targetType: 'single' as const,
+                    description: "수험생의 방어 태세를 꿰뚫는 시험용 제압 공격입니다."
+                },
+                {
+                    name: schoolTier === 'High' ? "고출력 신력 파동" : "충격 파동",
+                    type: SkillType.MAGIC,
+                    tier: schoolTier === 'High' && isFinalExam ? ClassTier.LAST : ClassTier.SECOND,
+                    mpCost: 25,
+                    level: Math.max(1, Math.floor(targetLevel / 5)),
+                    maxLevel: 10,
+                    currentMastery: 0,
+                    effectFormula: isFinalExam ? "INT*1.7" : "INT*1.45",
+                    powerRatio: isFinalExam ? 170 : 145,
+                    targetType: 'aoe' as const,
+                    description: "전장 전체를 압박하는 시험 평가용 파동 공격입니다."
+                },
+                ...(isFinalExam || schoolTier === 'High' ? [{
+                    name: "시험관의 압박",
+                    type: SkillType.DEBUFF,
+                    tier: ClassTier.SECOND,
+                    mpCost: 20,
+                    level: Math.max(1, Math.floor(targetLevel / 6)),
+                    maxLevel: 10,
+                    currentMastery: 0,
+                    effectFormula: "ATK -20%",
+                    powerRatio: 0,
+                    targetType: 'aoe' as const,
+                    description: "[부가 효과: 위축] 상대의 집중력을 흔들어 공격력을 낮춥니다."
+                }] : [])
+            ];
+
             finalEnemies = [{
                 name: monsterName,
                 level: targetLevel,
@@ -189,8 +272,8 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                 stats: stats,
                 shinryokuType: isPvP ? "무속성" : "강철계",
                 statusEffects: [],
-                skills: [],
-                description: "시험 통과를 위해 격파해야 할 대상입니다."
+                skills: examSkills,
+                description: `${schoolTier === 'Elementary' ? '초등부' : schoolTier === 'Middle' ? '중등부' : '고등부'} ${schoolGrade}학년 ${isFinalExam ? '학말고사' : '중간고사'} 실기 평가 대상입니다.`
             }];
             battleMsg = `[시스템] ${actionText} - ${monsterName} (Lv.${targetLevel}) 등장!`;
         }
