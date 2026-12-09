@@ -32,8 +32,10 @@ interface Props {
 const WAVES = 3;
 const maxHpOf = (e: Character | Companion) => Math.max(1, Math.floor(calculateFinalStats(e as any)?.finalStats?.maxHp || e.stats?.maxHp || 100));
 
+// 수행평가는 던전 토벌보다 조금 어렵게: 마물 레벨 +10%p, 1웨이브부터 3마리 이상, 마지막 웨이브는 정예 + 3마리
+const TB = 0.1;
 const buildWave = (char: Character, wave: number): Enemy[] =>
-    wave === 0 ? makeExamEnemies(char, 'normal', 0) : wave === 1 ? makeExamEnemies(char, 'normal', 2) : [...makeExamEnemies(char, 'elite'), ...makeExamEnemies(char, 'normal', 0).slice(0, 2)];
+    wave === 0 ? makeExamEnemies(char, 'normal', 1, TB) : wave === 1 ? makeExamEnemies(char, 'normal', 2, TB) : [...makeExamEnemies(char, 'elite', 0, TB), ...makeExamEnemies(char, 'normal', 1, TB).slice(0, 3)];
 
 const TeamBattleRun: React.FC<Props> = ({ character, party, leader, onFinish }) => {
     const playerLeads = leader === 'player';

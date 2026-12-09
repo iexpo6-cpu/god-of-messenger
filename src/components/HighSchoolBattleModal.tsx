@@ -143,7 +143,7 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
                 </div>
 
                 <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
-                    {step === 'setup' && done && <div className="text-xs text-amber-300">이번 학기 {isDungeon ? '기말 합동 토벌' : '팀 전투 수행평가'}는 이미 마쳤습니다.</div>}
+                    {step === 'setup' && done && <div className="text-xs text-amber-300">{isDungeon ? '이번 학기 기말 합동 토벌은 이미 마쳤습니다.' : `${st.grade}학년 팀 전투 수행평가는 이미 합격했습니다.`}</div>}
 
                     {step === 'setup' && !done && (
                         <>

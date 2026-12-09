@@ -134,22 +134,23 @@ const namedEnemy = (level: number, name: string, prefix: string, hpMult = 1): En
 };
 
 export type ExamFoeKind = 'normal' | 'elite' | 'boss';
-export const makeExamEnemies = (char: Character, kind: ExamFoeKind, stage = 0): Enemy[] => {
+/** boost: 레벨 배율 가산 (팀 전투 수행평가는 0.1) */
+export const makeExamEnemies = (char: Character, kind: ExamFoeKind, stage = 0, boost = 0): Enemy[] => {
     const lv = Math.max(1, char.level || 1);
     const nation = char.currentLocation?.nation || '대한민국';
     const city = char.currentLocation?.city || '서울';
     const pick = (band: string) => { const p = monsterPool(nation, city, band); return p[Math.floor(Math.random() * p.length)]; };
     const out: Enemy[] = [];
     if (kind === 'boss') {
-        out.push(namedEnemy(Math.round(lv * 0.8), pick('intermediate'), '[시험 보스] ', 4));
-        out.push(namedEnemy(Math.round(lv * 0.55), pick('lower'), '[호위] '));
-        out.push(namedEnemy(Math.round(lv * 0.55), pick('lower'), '[호위] '));
+        out.push(namedEnemy(Math.round(lv * (0.8 + boost)), pick('intermediate'), '[시험 보스] ', 4));
+        out.push(namedEnemy(Math.round(lv * (0.55 + boost)), pick('lower'), '[호위] '));
+        out.push(namedEnemy(Math.round(lv * (0.55 + boost)), pick('lower'), '[호위] '));
     } else if (kind === 'elite') {
-        out.push(namedEnemy(Math.round(lv * 0.7), pick('intermediate'), '[정예] ', 2.2));
-        out.push(namedEnemy(Math.round(lv * 0.5), pick('beginner'), ''));
+        out.push(namedEnemy(Math.round(lv * (0.7 + boost)), pick('intermediate'), '[정예] ', 2.2));
+        out.push(namedEnemy(Math.round(lv * (0.5 + boost)), pick('beginner'), ''));
     } else {
         const n = 2 + Math.min(2, stage) + (Math.random() < 0.4 ? 1 : 0);
-        for (let i = 0; i < n; i++) out.push(namedEnemy(Math.round(lv * (0.5 + stage * 0.04)), pick(stage >= 1 ? 'lower' : 'beginner'), ''));
+        for (let i = 0; i < n; i++) out.push(namedEnemy(Math.round(lv * (0.5 + boost + stage * 0.04)), pick(stage >= 1 ? 'lower' : 'beginner'), ''));
     }
     const counts: Record<string, number> = {};
     return out.map(e => {

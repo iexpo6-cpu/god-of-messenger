@@ -3073,9 +3073,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         <button
                             onClick={() => setOpenHighBattle('team')}
                             className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${highBattle.teamBattleDone ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-orange-950/80 border-orange-400/60 text-orange-200 hover:bg-orange-900/70'}`}
-                            title="수행평가: 팀 전투 (학기당 1회)"
+                            title="수행평가: 팀 전투 (진급 조건 · B등급 이상 합격할 때까지 재응시 가능, 교무실에서도 응시)"
                         >
-                            {highBattle.teamBattleDone ? '✓ 팀 전투' : '⚔ 팀 전투'}
+                            {highBattle.teamBattleDone ? '✓ 팀 전투' : highBattle.teamBattleTried ? '⚔ 팀 전투 재응시' : '⚔ 팀 전투'}
                         </button>
                     </>
                 )}

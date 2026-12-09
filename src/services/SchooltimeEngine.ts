@@ -1,4 +1,5 @@
 
+import { teamBattlePassedForGrade } from './highSchoolBattleService';
 import { Character, SimpleStudent, Stats, Enemy, ClassTier, JobType, RelationType, ChoiceEvent,MilitaryRank,MercenaryRank, CompanionRelation } from '../types';
 import { generateClassmates, generateEnemyStats, generateName, calculateAgeFromYear, updateSocialNetworkGrowth, getYear, generateDefaultVisualUrl, getRaceByNation, calculateFinalStats } from '../utils';
 import { NATION_DATA, MILITARY_RANK_THRESHOLD } from '../constants';
@@ -142,7 +143,7 @@ export const processSchoolAdvancement = (currentRef: Character, prevDate: string
         const nextMarch2 = `${prevYear}-03-02`;
         if (prevDate < nextMarch2 && nextDate >= nextMarch2) {
             const school = currentRef.schoolData;
-            const canAdvance = school.midtermPassed && school.finalPassed;
+            const canAdvance = school.midtermPassed && school.finalPassed && teamBattlePassedForGrade(school);
 
             if (canAdvance) {
                 if (school.grade < 3) {

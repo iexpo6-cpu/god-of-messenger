@@ -2,6 +2,7 @@
  * handleAction의 날짜 경과 처리: 나이 증가, 파견 귀환, 성전 방어 이벤트, 동료 관계, 학교 생활, 포획 몬스터 성장. 갱신된 캐릭터를 돌려준다.
  * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
  */
+import { teamBattlePassedForGrade } from '../../services/highSchoolBattleService';
 import { calculateFinalStats, generateClassmates, getYear, updateSocialNetworkGrowth } from '../../utils';
 import { ActiveStatus, type Character, type DailyReportData, DivineDiplomacyStatus, JobType, type WorldNewsItem } from '../../types';
 import { SHINRYOKU_BREAK_STATUS_NAME } from '../../services/shinryokuBreakService';
@@ -395,7 +396,7 @@ if (!timeAdvancedChar.divineRelations) {
         
         if (prevDate < nextMarch2 && newDate >= nextMarch2) {
             const school = timeAdvancedChar.schoolData;
-            const canAdvance = school.midtermPassed && school.finalPassed;
+            const canAdvance = school.midtermPassed && school.finalPassed && teamBattlePassedForGrade(school);
             
             if (canAdvance) {
                 if (school.grade < 3) {

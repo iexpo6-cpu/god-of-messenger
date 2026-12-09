@@ -1,7 +1,8 @@
 /**
  * 고급 레귤러스 학교 실전 과제
  *  - 합동 던전 토벌 (기말고사 과제): 원하는 학생 최대 3명과 팀(딜러·탱커·서포터)을 이뤄 시험 던전 2층을 탐사하고 보스 토벌 (학기당 1회)
- *  - 팀 전투 수행평가: 3학년이 리더가 되어 1·2학년과 팀을 이뤄 3웨이브를 BG3 전투로 격파 (학기당 1회)
+ *  - 팀 전투 수행평가: 3학년이 리더가 되어 1·2학년과 팀을 이뤄 3웨이브를 BG3 전투로 격파
+ *    · 고급학교 진급(졸업) 조건: 그 학년에 수행평가 B등급 이상 1회. 합격할 때까지 교무실에서 언제든 재응시
  *  전투는 BG3 전투장(Bg3ArenaCanvas)에서 한다.
  */
 import { Character, Item, ItemRarity, SimpleStudent } from '../types';
@@ -21,7 +22,8 @@ export const getHighBattleState = (char: Character) => {
         grade,
         isSenior: grade >= 3,
         dungeonDone: Boolean(rec.dungeonExam?.[semKey(char)]),
-        teamBattleDone: Boolean(rec.teamBattle?.[semKey(char)])
+        teamBattleDone: teamBattlePassedForGrade(char.schoolData),
+        teamBattleTried: Object.keys(rec.teamBattle || {}).some(k => k.startsWith(`${grade}-`))
     };
 };
 
@@ -112,6 +114,13 @@ export const applyDungeonResult = (char: Character, o: DungeonOutcome, teamIds: 
 };
 
 // ───────── 팀 전투 수행평가 ─────────
+/** 고급학교 진급 조건: 현재 학년에 수행평가 B등급 이상을 받았는가 (고급학교가 아니면 항상 true) */
+export const teamBattlePassedForGrade = (school: Character['schoolData'] | undefined): boolean => {
+    if (!school || school.tier !== 'High') return true;
+    const g = school.grade || 1;
+    return Object.entries(school.highEvents?.teamBattle || {}).some(([k, v]: [string, any]) => k.startsWith(`${g}-`) && v && v.grade !== 'C');
+};
+
 export interface TeamBattleOutcome { wavesCleared: number; survivors: number; teamwork: number; knockedOut: boolean }
 
 export const scoreTeamBattle = (o: TeamBattleOutcome) =>
@@ -128,7 +137,9 @@ export const applyTeamBattleResult = (
     const table: Record<BattleGrade, { rep: number; gold: number; stats: Record<string, number> }> = leader
         ? { S: { rep: 22, gold: 4000, stats: { wis: 2, str: 1, def: 1 } }, A: { rep: 15, gold: 2800, stats: { wis: 1, str: 1 } }, B: { rep: 9, gold: 1800, stats: { wis: 1 } }, C: { rep: 4, gold: 800, stats: { def: 1 } } }
         : { S: { rep: 18, gold: 3500, stats: { agi: 2, str: 1 } }, A: { rep: 12, gold: 2400, stats: { agi: 1, str: 1 } }, B: { rep: 8, gold: 1500, stats: { agi: 1 } }, C: { rep: 3, gold: 700, stats: { def: 1 } } };
-    const r = table[g];
+    // 불합격(C) 뒤 재응시에서 또 C면 보상 없음 (반복 보상 방지)
+    const retry = Object.keys(char.schoolData?.highEvents?.teamBattle || {}).some(k => k.startsWith(`${char.schoolData?.grade || 1}-`));
+    const r = retry && g === 'C' ? { rep: 0, gold: 0, stats: {} as Record<string, number> } : table[g];
     let next = addRepGold(addStats(char, r.stats), r.rep, r.gold);
     next = bumpAffection(next, params.teamIds, 10);
     const who = leader ? '후배' : '선배';
@@ -137,6 +148,7 @@ export const applyTeamBattleResult = (
         const he = next.schoolData.highEvents || {};
         next = { ...next, schoolData: { ...next.schoolData, highEvents: { ...he, teamBattle: { ...(he.teamBattle || {}), [semKey(char)]: { grade: g, score, role: params.role, date: char.currentDate || '' } } } } };
     }
-    const summary = `팀 전투 수행평가(${leader ? '리더' : '팀원'}) ${g}등급(${score}점) · ${statText(r.stats)} · 평판 +${r.rep} · +${r.gold.toLocaleString()}G${params.contact ? ` · ${who} ${params.contact.name}와 친해짐` : ''}`;
+    const passText = g === 'C' ? ' · ❌ 불합격(B등급 이상 필요, 교무실에서 재응시)' : ' · ✅ 진급 조건 충족';
+    const summary = `팀 전투 수행평가(${leader ? '리더' : '팀원'}) ${g}등급(${score}점)${passText}${r.gold ? ` · ${statText(r.stats)} · 평판 +${r.rep} · +${r.gold.toLocaleString()}G` : ''}${params.contact ? ` · ${who} ${params.contact.name}와 친해짐` : ''}`;
     return { nextChar: next, summary, grade: g, score };
 };

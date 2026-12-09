@@ -1,4 +1,6 @@
 
+import { getHighBattleState, teamBattlePassedForGrade } from '../services/highSchoolBattleService';
+import HighSchoolBattleModal from './HighSchoolBattleModal';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, SchoolData, SimpleStudent, WeaponType, Companion, ClassTier, TournamentState, Location, SkillType, Stats, JobType, RelationType, SchoolTier } from '../types';
 import { X, BookOpen, GraduationCap, Users, PenTool, Sword, Trophy, Medal, Star, ChevronRight, Activity, Target, Dumbbell, Brain, MessageCircle, Calendar, User, ArrowUpCircle, School, CalendarClock, Building2, Scroll, BedDouble, AlertTriangle, Shield, Eye, Flame, Lock, Sparkles, CheckCircle, UserPlus, ListOrdered, Shuffle, Heart, ArrowRight, MapPin, Globe, LayoutGrid, Send, Loader2, UserCheck, Crown, Coffee, Utensils, Gift, Smile, PartyPopper, Gamepad2 } from 'lucide-react';
@@ -45,6 +47,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     const [currentZone, setCurrentZone] = useState<SchoolZone>(lockedZone || initialZone || (character.job === JobType.STUDENT ? 'Office' : 'Classroom'));
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [selectedWeapon, setSelectedWeapon] = useState<WeaponType>('Sword');
+    const [showTeamBattle, setShowTeamBattle] = useState(false);
     
     // UI State for Modals
     const [viewingStudent, setViewingStudent] = useState<SimpleStudent | null>(null);
@@ -203,7 +206,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     const isTournamentTaken = school.lastTournamentDate === currentYearMonth;
     const warnings = school.warnings || 0;
     const isSuspended = school.penaltyStatus === 'Suspended';
-    const canAdvance = school.midtermPassed && school.finalPassed;
+    const canAdvance = school.midtermPassed && school.finalPassed && teamBattlePassedForGrade(school);
       // [NEW] 성적 텍스트 변환 헬퍼
     const getPlacementText = (round: number) => {
         if (round === 1) return "우승";
@@ -217,7 +220,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
     const handleAdvanceClick = () => {
         if (!canAdvance) {
-            setResultData({ type: 'warning', title: '진급 불가', message: '아직 모든 시험(중간/기말)을 통과하지 못했습니다.', items: [] });
+            setResultData({ type: 'warning', title: '진급 불가', message: !teamBattlePassedForGrade(school) && school.midtermPassed && school.finalPassed ? '팀 전투 수행평가에서 B등급 이상을 받아야 합니다. (교무실에서 언제든 응시)' : '아직 모든 시험(중간/기말)을 통과하지 못했습니다.', items: [] });
             return;
         }
 
@@ -1439,6 +1442,9 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in zoom-in-95">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+      {showTeamBattle && (
+        <HighSchoolBattleModal mode="team" character={character} onClose={() => setShowTeamBattle(false)} onUpdateCharacter={onUpdateCharacter} />
+      )}
             
             {isLecturing && instructorQuest && (
                 <LectureModal
@@ -2999,7 +3005,26 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                         <ArrowUpCircle size={20} className="mr-2"/>
                                         {school.grade < 3 ? "진급 심사" : school.tier === 'High' ? "졸업 심사" : "진학 심사"}
                                     </button>
-                                    {!canAdvance && <p className="text-xs text-center text-slate-500">* 모든 시험(중간/기말)을 통과해야 진급/졸업이 가능합니다.</p>}
+                                    {!canAdvance && <p className="text-xs text-center text-slate-500">* 모든 시험(중간/기말){school.tier === 'High' ? '과 팀 전투 수행평가(B등급 이상)' : ''}를 통과해야 진급/졸업이 가능합니다.</p>}
+
+                                    {school.tier === 'High' && (() => {
+                                        const passed = teamBattlePassedForGrade(school);
+                                        const tried = getHighBattleState(character).teamBattleTried;
+                                        return (
+                                            <div className={`p-3 rounded-lg border text-xs space-y-2 ${passed ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-orange-950/30 border-orange-400/40'}`}>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="font-bold text-orange-100">⚔ 팀 전투 수행평가 · {school.grade}학년</span>
+                                                    <span className={passed ? 'text-emerald-300 font-bold' : 'text-orange-300 font-bold'}>{passed ? '✅ 합격' : tried ? '❌ 재응시 필요' : '미응시'}</span>
+                                                </div>
+                                                <p className="text-slate-400">진급·졸업 조건입니다. B등급 이상이면 합격, 합격할 때까지 언제든 다시 볼 수 있습니다.</p>
+                                                {!passed && (
+                                                    <button onClick={() => setShowTeamBattle(true)} className="w-full py-2.5 rounded-lg bg-gradient-to-r from-orange-600 to-rose-600 hover:from-orange-500 hover:to-rose-500 text-white font-bold">
+                                                        {tried ? '수행평가 재응시' : '수행평가 응시'}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
 
                                     {activeTournamentDef && !isSuspended && (
                                         <button 
