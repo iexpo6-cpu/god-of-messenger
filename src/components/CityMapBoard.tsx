@@ -57,6 +57,13 @@ interface Props {
     onOpenCharacterSheet?: () => void;
     suspendCanvas?: boolean;
     pauseEncounters?: boolean;
+    /** 수학여행 견학: 허용된 구역만 들어가고, 들어가고 나올 때 알려 준다 */
+    tripMode?: {
+        allowedDistricts: string[];
+        onEnterDistrict: (district: string) => void;
+        onReturnToCity: () => void;
+        onBlocked: (district: string) => void;
+    };
 }
 
 const CityMapBoard: React.FC<Props> = ({ 
@@ -79,7 +86,8 @@ const CityMapBoard: React.FC<Props> = ({
     onAction,
     onOpenCharacterSheet,
     suspendCanvas = false,
-    pauseEncounters = false
+    pauseEncounters = false,
+    tripMode
 }) => {
     const [isQuickTravelOpen, setIsQuickTravelOpen] = useState(false);
     const [isMidnightModalOpen, setIsMidnightModalOpen] = useState(false);
@@ -134,6 +142,7 @@ const CityMapBoard: React.FC<Props> = ({
         }, 280);
     };
     const enterTiledMap = (entrance: TiledMapEntrance) => {
+        if (tripMode) { tripMode.onBlocked('Tiled'); return; }
         fadeTransition(() => {
             setOutskirtsReturnTile(null);
             setTiledSession({
@@ -167,6 +176,13 @@ const CityMapBoard: React.FC<Props> = ({
     }, [loc.city, Boolean(character.base)]);
 
     const handleEnterCityDistrict = (district?: DistrictType | 'Gate', openHuntMap?: boolean) => {
+        if (tripMode) {
+            if (openHuntMap || !district || !tripMode.allowedDistricts.includes(district)) {
+                tripMode.onBlocked(district || 'Gate');
+                return;
+            }
+            tripMode.onEnterDistrict(district);
+        }
         if (openHuntMap && !district) {
             onEnterCity(undefined, true);
             return;
@@ -1106,7 +1122,7 @@ const CityMapBoard: React.FC<Props> = ({
                             nation={loc.nation}
                             city={loc.city}
                             tier={tier}
-                            onExitToCity={() => setActiveDistrictCanvas(null)}
+                            onExitToCity={() => { setActiveDistrictCanvas(null); tripMode?.onReturnToCity(); }}
                             onUpdateCharacter={onUpdateCharacter || (() => {})}
                             onBattle={onStartBattle}
                             onAction={onAction}

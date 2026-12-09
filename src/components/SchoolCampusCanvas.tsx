@@ -475,6 +475,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [openMiddleModal, setOpenMiddleModal] = useState<'field' | 'league' | null>(null);
     const [openTripModal, setOpenTripModal] = useState(false);
     const [openHighBattle, setOpenHighBattle] = useState<'dungeon' | 'team' | null>(null);
+    // 행사·과제 창이 열리면 누르고 있던 이동키를 놓은 것으로 (교정 캐릭터가 뒤에서 계속 걷지 않게)
+    useEffect(() => { if (openElemModal || openMiddleModal || openTripModal || openHighBattle) keysRef.current.clear(); }, [openElemModal, openMiddleModal, openTripModal, openHighBattle]);
     const elemSeason = useMemo(() => getElementarySeasonState(character), [character]);
     const middleState = useMemo(() => getMiddleEventState(character), [character]);
     const tripState = useMemo(() => getSchoolTripState(character), [character]);
@@ -2053,7 +2055,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 }
                 return;
             }
-            if (openModalZone || showAttendanceDirect || showReportDirect || activeDivineBook || activeClubApply || showClubVisualModal || activeSubjectRoom || activityProgress) return;
+            if (openModalZone || showAttendanceDirect || showReportDirect || activeDivineBook || activeClubApply || showClubVisualModal || activeSubjectRoom || activityProgress || openElemModal || openMiddleModal || openTripModal || openHighBattle) return;
             const k = e.key.toLowerCase();
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
                 keysRef.current.add(k);
@@ -2075,7 +2077,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('keyup', onKeyUp);
         };
-    }, [openModalZone, showAttendanceDirect, showReportDirect, activeDivineBook, activeClubApply, showClubVisualModal, activeSubjectRoom, activityProgress, activeDialogue, activeRoom, activeSchoolTier, handleInteract, exitRoomToCampus, exitCampusToPlaza, onExitToCity]);
+    }, [openModalZone, showAttendanceDirect, showReportDirect, activeDivineBook, activeClubApply, showClubVisualModal, activeSubjectRoom, activityProgress, openElemModal, openMiddleModal, openTripModal, openHighBattle, activeDialogue, activeRoom, activeSchoolTier, handleInteract, exitRoomToCampus, exitCampusToPlaza, onExitToCity]);
 
     useEffect(() => {
         let rafId = 0;

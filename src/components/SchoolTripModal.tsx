@@ -1,10 +1,10 @@
 /**
- * 고급학교 수학여행 창: 행선지 안내 → 여행지 캔버스 → 결과
+ * 고급학교 수학여행 창: 행선지 안내 → 행선지 도시 견학(실제 도시 캔버스) → 결과
  */
 import React, { useState } from 'react';
 import { Character } from '../types';
 import { Plane, X, CheckCircle2 } from 'lucide-react';
-import SchoolTripCanvas from './school/SchoolTripCanvas';
+import SchoolTripTour from './school/SchoolTripTour';
 import { applySchoolTripResult, getSchoolTripState, pickTripDestination, TripDestination } from '../services/highSchoolEventService';
 
 interface Props {
@@ -21,9 +21,10 @@ const SchoolTripModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
 
     if (step === 'play') {
         return (
-            <SchoolTripCanvas
+            <SchoolTripTour
                 character={character}
                 dest={dest}
+                onUpdateCharacter={onUpdateCharacter}
                 onFinish={o => {
                     const r = applySchoolTripResult(character, o);
                     onUpdateCharacter(r.nextChar, `[고급 수학여행] ${r.summary}`);
@@ -64,8 +65,8 @@ const SchoolTripModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                         <div className="text-[11px] text-slate-300">명소: {dest.landmark}</div>
                                     </div>
                                     <p className="text-xs text-slate-300 leading-relaxed">
-                                        반 친구들, 담임 선생님과 함께 버스를 타고 이웃 나라 수도에 갑니다. 대광장 자유 시간 동안 현지 학생과 이야기하고,
-                                        시장에서 특산품을 받고, 명소 앞에서 기념사진을 찍으세요. 재학 중 한 번뿐입니다.
+                                        반 친구들, 담임 선생님과 함께 버스를 타고 이웃 나라 수도에 갑니다. 그 도시를 직접 걸어 다니며 상업지구 특산품 거리와 거리를 구경하고,
+                                        거주지구에서 현지 학생을 만나고, 도시 거리에서 기념사진을 찍으세요. 다 둘러봤으면 🚌 버스 집합. 재학 중 한 번뿐입니다.
                                     </p>
                                     <div className="text-[11px] text-slate-400">
                                         보상: 견문(교류·특산품·사진, 최대 7)에 따라 WIS·INT 영구 상승과 평판, 특산품 아이템, 현지 학생 친구
