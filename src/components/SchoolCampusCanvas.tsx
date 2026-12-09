@@ -48,6 +48,8 @@ import ElementaryFestivalModal from './ElementaryFestivalModal';
 import { getElementarySeasonState } from '../services/elementaryEventService';
 import MiddleSchoolEventModal from './MiddleSchoolEventModal';
 import { getMiddleEventState } from '../services/middleSchoolEventService';
+import SchoolTripModal from './SchoolTripModal';
+import { getSchoolTripState } from '../services/highSchoolEventService';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
 
 const resolveAcademyTileCulture = (cultureKey: string): string => {
@@ -469,8 +471,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [activeClassRoomSubject, setActiveClassRoomSubject] = useState<ClassroomSubjectType | null>(() => savedCampusState?.classRoomSubject || null);
     const [openElemModal, setOpenElemModal] = useState<'sports_day' | 'festival' | null>(null);
     const [openMiddleModal, setOpenMiddleModal] = useState<'field' | 'league' | null>(null);
+    const [openTripModal, setOpenTripModal] = useState(false);
     const elemSeason = useMemo(() => getElementarySeasonState(character), [character]);
     const middleState = useMemo(() => getMiddleEventState(character), [character]);
+    const tripState = useMemo(() => getSchoolTripState(character), [character]);
     useEffect(() => {
         try {
             sessionStorage.setItem(
@@ -3029,6 +3033,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         </button>
                     </>
                 )}
+                {activeSchoolTier === 'High' && tripState.visible && (
+                    <button
+                        onClick={() => setOpenTripModal(true)}
+                        className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${tripState.eligible ? 'bg-amber-950/80 border-amber-400/60 text-amber-200 hover:bg-amber-900/70' : 'bg-slate-900/70 border-white/10 text-slate-400'}`}
+                        title="고급학교 수학여행 (2학년부터, 재학 중 1회)"
+                    >
+                        {tripState.done ? '✓ 수학여행' : '✈ 수학여행'}
+                    </button>
+                )}
                 {activeSchoolTier === 'Middle' && middleState.visible && (
                     <>
                         <button
@@ -4406,6 +4419,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </div>
                 )}
 
+                {openTripModal && (
+                    <SchoolTripModal character={character} onClose={() => setOpenTripModal(false)} onUpdateCharacter={onUpdateCharacter} />
+                )}
                 {openMiddleModal && (
                     <MiddleSchoolEventModal
                         mode={openMiddleModal}

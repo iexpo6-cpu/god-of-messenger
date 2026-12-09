@@ -1752,6 +1752,11 @@ export interface MiddleSchoolEventRecord {
     clubLeagueWins?: number;
 }
 
+/** 고급학교 행사 기록 */
+export interface HighSchoolEventRecord {
+    schoolTrip?: { grade: number; nation: string; city: string; date: string; insight: number };
+}
+
 export interface SchoolData {
     tier: SchoolTier;
     grade: number;
@@ -1781,6 +1786,7 @@ export interface SchoolData {
     lastIncidentDate?: string; // 마지막 교내 돌발 사건 날짜 (YYYY-MM-DD)
     elementaryEvents?: Record<number, ElementaryEventRecord>; // 초급학교 학년별 가을 운동회·학예회 기록
     middleEvents?: MiddleSchoolEventRecord; // 중급학교 현장 실습·동아리 대항전 기록
+    highEvents?: HighSchoolEventRecord; // 고급학교 수학여행 등 기록
 }
 
 export type SchoolTaskKind = 'class' | 'class_subject' | 'book' | 'bond' | 'spar_win' | 'incident';
