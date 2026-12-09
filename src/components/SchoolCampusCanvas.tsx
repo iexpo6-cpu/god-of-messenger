@@ -46,6 +46,8 @@ import ClubModal from './ClubModal';
 import ElementarySportsDayModal from './ElementarySportsDayModal';
 import ElementaryFestivalModal from './ElementaryFestivalModal';
 import { getElementarySeasonState } from '../services/elementaryEventService';
+import MiddleSchoolEventModal from './MiddleSchoolEventModal';
+import { getMiddleEventState } from '../services/middleSchoolEventService';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
 
 const resolveAcademyTileCulture = (cultureKey: string): string => {
@@ -466,7 +468,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [activeClubRoom, setActiveClubRoom] = useState<ClubType | null>(() => savedCampusState?.clubRoom || null);
     const [activeClassRoomSubject, setActiveClassRoomSubject] = useState<ClassroomSubjectType | null>(() => savedCampusState?.classRoomSubject || null);
     const [openElemModal, setOpenElemModal] = useState<'sports_day' | 'festival' | null>(null);
+    const [openMiddleModal, setOpenMiddleModal] = useState<'field' | 'league' | null>(null);
     const elemSeason = useMemo(() => getElementarySeasonState(character), [character]);
+    const middleState = useMemo(() => getMiddleEventState(character), [character]);
     useEffect(() => {
         try {
             sessionStorage.setItem(
@@ -3025,6 +3029,24 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         </button>
                     </>
                 )}
+                {activeSchoolTier === 'Middle' && middleState.visible && (
+                    <>
+                        <button
+                            onClick={() => setOpenMiddleModal('field')}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${middleState.fieldPracticeDone ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-emerald-950/80 border-emerald-400/60 text-emerald-200 hover:bg-emerald-900/70'}`}
+                            title="교외 현장 실습 (월 1회, 수업 1회 인정)"
+                        >
+                            {middleState.fieldPracticeDone ? '✓ 현장 실습' : '🌲 현장 실습'}
+                        </button>
+                        <button
+                            onClick={() => setOpenMiddleModal('league')}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${middleState.leagueDone ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-sky-950/80 border-sky-400/60 text-sky-200 hover:bg-sky-900/70'}`}
+                            title="동아리 대항전 (학기당 1회)"
+                        >
+                            {middleState.leagueDone ? '✓ 대항전' : '🏆 대항전'}
+                        </button>
+                    </>
+                )}
                 {monthlyTasks && (
                     <button
                         onClick={() => setShowMonthlyTasks(v => !v)}
@@ -4384,6 +4406,14 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </div>
                 )}
 
+                {openMiddleModal && (
+                    <MiddleSchoolEventModal
+                        mode={openMiddleModal}
+                        character={character}
+                        onClose={() => setOpenMiddleModal(null)}
+                        onUpdateCharacter={onUpdateCharacter}
+                    />
+                )}
                 {openElemModal === 'sports_day' && (
                     <ElementarySportsDayModal
                         character={character}

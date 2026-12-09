@@ -1744,6 +1744,14 @@ export interface ElementaryEventRecord {
     festivalPartnerId?: string;
 }
 
+/** 중급학교 교외 현장 실습 · 동아리 대항전 기록 */
+export interface MiddleSchoolEventRecord {
+    lastFieldPracticeMonth?: string; // YYYY-MM (월 1회)
+    fieldPracticeCount?: number;
+    clubLeague?: Record<string, { result: 'champion' | 'runnerup' | 'semifinal' | 'quarterfinal'; club: string; date: string }>; // 키: `${grade}-${semester}`
+    clubLeagueWins?: number;
+}
+
 export interface SchoolData {
     tier: SchoolTier;
     grade: number;
@@ -1772,6 +1780,7 @@ export interface SchoolData {
     monthlyTasks?: SchoolMonthlyTasks; // 담임이 내 주는 이번 달 과제
     lastIncidentDate?: string; // 마지막 교내 돌발 사건 날짜 (YYYY-MM-DD)
     elementaryEvents?: Record<number, ElementaryEventRecord>; // 초급학교 학년별 가을 운동회·학예회 기록
+    middleEvents?: MiddleSchoolEventRecord; // 중급학교 현장 실습·동아리 대항전 기록
 }
 
 export type SchoolTaskKind = 'class' | 'class_subject' | 'book' | 'bond' | 'spar_win' | 'incident';
