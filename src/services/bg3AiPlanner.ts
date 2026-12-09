@@ -191,6 +191,12 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
             if (sk && cur.maxMp > 0) value *= 1 - Math.min(0.25, ((sk.mpCost || 0) / cur.maxMp) * 0.5) * s;
             // 멍청한 실수: 가장 가까운 적만 노림
             if (isBlunder) value = 1 / (1 + distPx(cur.x, cur.y, focus.x, focus.y)) * (canAttack ? 2 : 1);
+            // 전투 역할: 적은 손이 닿는 탱커를 먼저 노리고, 뒤에 있는 서포터는 덜 노린다
+            if (cur.team === 'enemy' && canAttack && !isBlunder) {
+                const role = String((focus.sourceEntity as any)?.battleRole || '');
+                if (role.includes('탱커')) value *= 1.8;
+                else if (role.includes('서포터')) value *= 0.85;
+            }
             // 판단 흔들림 (지능이 낮을수록 큼)
             value *= 1 + (rng() - 0.5) * 1.6 * (1 - s);
 

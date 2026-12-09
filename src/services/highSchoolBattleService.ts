@@ -1,7 +1,8 @@
 /**
  * 고급 레귤러스 학교 실전 과제
- *  - 합동 던전 토벌 (기말고사 과제): 원하는 학생 최대 3명과 팀을 이뤄 저급 던전 3개 방 + 보스 토벌 (학기당 1회)
- *  - 팀 전투 수행평가: 3학년이 리더가 되어 1·2학년과 팀을 이뤄 3웨이브의 적을 쓰러뜨림 (학기당 1회)
+ *  - 합동 던전 토벌 (기말고사 과제): 원하는 학생 최대 3명과 팀(딜러·탱커·서포터)을 이뤄 시험 던전 2층을 탐사하고 보스 토벌 (학기당 1회)
+ *  - 팀 전투 수행평가: 3학년이 리더가 되어 1·2학년과 팀을 이뤄 3웨이브를 BG3 전투로 격파 (학기당 1회)
+ *  전투는 BG3 전투장(Bg3ArenaCanvas)에서 한다.
  */
 import { Character, Item, ItemRarity, SimpleStudent } from '../types';
 import { generateClassmates } from '../utils';
@@ -70,10 +71,16 @@ const addContact = (char: Character, s: SimpleStudent | null | undefined, affect
 };
 
 // ───────── 합동 던전 토벌 ─────────
-export interface DungeonOutcome { roomsCleared: number; bossDown: boolean; survivors: number; timeLeft: number; knockedOut: boolean }
+export interface DungeonOutcome {
+    battlesWon: number; // 이긴 전투 수 (보스 제외)
+    bossDown: boolean;
+    survivors: number; // 끝까지 서 있던 팀원 수
+    markers: number; // 교관이 숨겨 둔 평가 표식 (보물 상자 자리)
+    knockedOut: boolean; // 전멸·후퇴로 중단
+}
 
 export const scoreDungeon = (o: DungeonOutcome) =>
-    Math.round(Math.min(100, o.roomsCleared * 15 + (o.bossDown ? 35 : 0) + o.survivors * 5 + (o.bossDown ? Math.min(5, o.timeLeft / 12) : 0)) - (o.knockedOut ? 10 : 0));
+    Math.max(0, Math.round(Math.min(100, Math.min(30, o.battlesWon * 8) + (o.bossDown ? 40 : 0) + o.survivors * 5 + Math.min(10, o.markers * 5)) - (o.knockedOut ? 10 : 0)));
 
 export const applyDungeonResult = (char: Character, o: DungeonOutcome, teamIds: string[]) => {
     const score = Math.max(0, scoreDungeon(o));

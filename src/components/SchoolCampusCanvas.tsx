@@ -531,6 +531,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [showClubVisualModal, setShowClubVisualModal] = useState(false);
     const [activeSubjectRoom, setActiveSubjectRoom] = useState<typeof CLASSROOM_SUBJECT_ROOMS[number] | null>(null);
     const [selectedWeapon, setSelectedWeapon] = useState<WeaponType>('Sword');
+    // 고급학교 전략학실: 일반 전략학(WIS) 또는 전투 역할 강의(역할 숙련도)
+    const [selectedLecture, setSelectedLecture] = useState<'wis' | '딜러' | '탱커' | '서포터'>('wis');
     const [activityProgress, setActivityProgress] = useState<{ title: string; subtitle: string; progress: number } | null>(null);
     const activeCutsceneRef = useRef<SchoolVisualEvent | null>(null);
     const [activityEventReport, setActivityEventReport] = useState<{
@@ -3964,6 +3966,33 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             <p className="text-xs text-slate-300 leading-relaxed">
                                 {activeSubjectRoom.title}에서 정규 강의를 수강합니다. 수강 시 {activeSubjectRoom.statLabel} 및 경험치(EXP +20)를 획득하며 7일이 경과합니다. (일행 전체 반영)
                             </p>
+                            {activeSubjectRoom.type === 'Strategy' && (activeSchoolTier === 'High' || character.schoolData?.tier === 'High') && (
+                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 space-y-1.5">
+                                    <div className="text-[11px] font-bold text-emerald-300">강의 선택 (고급 과정)</div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        {([
+                                            { k: 'wis', t: '📘 일반 전략학', d: 'WIS 상승' },
+                                            { k: '딜러', t: '⚔ 딜러 전술론', d: '화력 집중·마무리 순서' },
+                                            { k: '탱커', t: '🛡 탱커 전술론', d: '전열 유지·적 시선 끌기' },
+                                            { k: '서포터', t: '✚ 서포터 전술론', d: '치유 타이밍·후방 운용' }
+                                        ] as const).map(l => (
+                                            <button
+                                                key={l.k}
+                                                onClick={() => setSelectedLecture(l.k)}
+                                                className={`p-2 rounded-lg text-left text-[11px] font-bold cursor-pointer border transition-all ${selectedLecture === l.k ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-[#0c1324] text-slate-300 border-amber-200/15 hover:border-slate-500'}`}
+                                            >
+                                                <div>{l.t}</div>
+                                                <div className="text-[10px] font-normal opacity-80">{l.d}</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    {selectedLecture !== 'wis' && (
+                                        <div className="text-[10px] text-slate-400">
+                                            현재 {selectedLecture} 숙련도 {Math.round((character.roleProficiency as any)?.[selectedLecture] || 0)}/100 · 100이 되면 2차 세부 역할을 익힐 수 있습니다.
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                             {activeSubjectRoom.type === 'Weapon' && (
                                 <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 space-y-1.5">
                                     <div className="text-[11px] font-bold text-emerald-300">훈련할 무기 종류 선택</div>
@@ -3986,7 +4015,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             )}
                             <div className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-xs space-y-1">
                                 <div className="flex justify-between"><span className="text-slate-400">수강 비용</span><span className="text-emerald-300 font-bold">무료 (정규 수업)</span></div>
-                                <div className="flex justify-between"><span className="text-slate-400">성장 분야</span><span className="text-amber-300 font-bold">{activeSubjectRoom.type === 'Weapon' ? `${WEAPON_TYPE_KOREAN[selectedWeapon]} 숙련도` : activeSubjectRoom.statLabel} (+7일 경과)</span></div>
+                                <div className="flex justify-between"><span className="text-slate-400">성장 분야</span><span className="text-amber-300 font-bold">{activeSubjectRoom.type === 'Weapon'
+                                    ? `${WEAPON_TYPE_KOREAN[selectedWeapon]} 숙련도`
+                                    : activeSubjectRoom.type === 'Strategy' && selectedLecture !== 'wis' && (activeSchoolTier === 'High' || character.schoolData?.tier === 'High')
+                                        ? `${selectedLecture} 역할 숙련도`
+                                        : activeSubjectRoom.statLabel} (+7일 경과)</span></div>
                             </div>
                             <div className="flex gap-2">
                                 <button onClick={() => setActiveSubjectRoom(null)} className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
@@ -4010,6 +4043,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                         }
                                         const subjSnap = activeSubjectRoom;
                                         const wepSnap = selectedWeapon;
+                                        const lectureSnap = subjSnap.type === 'Strategy' && (activeSchoolTier === 'High' || character.schoolData?.tier === 'High') ? selectedLecture : 'wis';
+                                        const lectureTitle = lectureSnap === 'wis' ? subjSnap.title : `${subjSnap.title} · ${lectureSnap} 전술론`;
                                         setActiveSubjectRoom(null);
 
                                         // 7일 수업 및 SchooltimeEngine 이벤트 사전 시뮬레이션 -> 캔버스 실시간 컷신 연출 후 최종 반영
@@ -4082,6 +4117,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 if (subjSnap.type === 'Combat') { entity.stats.str += val; entity.stats.agi += val; }
                                                 else if (subjSnap.type === 'Magic') { entity.stats.int += 2 * val; }
                                                 else if (subjSnap.type === 'Divine') { entity.stats.ctrl = (entity.stats.ctrl || 10) + 2 * val; }
+                                                else if (subjSnap.type === 'Strategy' && lectureSnap !== 'wis') {
+                                                    // 전투 역할 강의: 역할 숙련도 (무기학 숙련과 같은 폭)
+                                                    if (!entity.roleProficiency) entity.roleProficiency = {};
+                                                    entity.roleProficiency[lectureSnap] = Math.min(100, (entity.roleProficiency[lectureSnap] || 0) + 5 * multiplier + repBonus);
+                                                    if (entity.roleInactivityDays) entity.roleInactivityDays[lectureSnap] = 0;
+                                                }
                                                 else if (subjSnap.type === 'Strategy') { entity.stats.wis += 2 * val; }
                                                 else if (subjSnap.type === 'Physical') {
                                                     const hpGain = 10 * val;
@@ -4122,6 +4163,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                             if (subjSnap.type === 'Combat') gainText = `STR +${val}, AGI +${val}`;
                                             else if (subjSnap.type === 'Magic') gainText = `INT +${2 * val}`;
                                             else if (subjSnap.type === 'Divine') gainText = `CTRL +${2 * val}`;
+                                            else if (subjSnap.type === 'Strategy' && lectureSnap !== 'wis') gainText = `${lectureSnap} 역할 숙련도 +${5 * multiplier + repBonus}`;
                                             else if (subjSnap.type === 'Strategy') gainText = `WIS +${2 * val}`;
                                             else if (subjSnap.type === 'Physical') gainText = `DEF +${2 * val}`;
                                             else if (subjSnap.type === 'Weapon') gainText = `${WEAPON_TYPE_KOREAN[wepSnap]} 숙련도 +${5 * multiplier + repBonus}`;
@@ -4134,7 +4176,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                             activeCutsceneRef.current = visualEvents[0];
                                         }
                                         setActivityProgress({
-                                            title: `🏫 ${subjSnap.title} 수업 진행 중...`,
+                                            title: `🏫 ${lectureTitle} 수업 진행 중...`,
                                             subtitle: visualEvents[0]?.bubbleText || '이론 강의와 실전 수련을 진행하고 있습니다. (7일 경과)',
                                             progress: 15
                                         });
@@ -4147,7 +4189,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 const nextEv = visualEvents[evStep % Math.max(1, visualEvents.length)];
                                                 if (nextEv) activeCutsceneRef.current = nextEv;
                                                 setActivityProgress({
-                                                    title: `🏫 ${subjSnap.title} 수업 진행 중...`,
+                                                    title: `🏫 ${lectureTitle} 수업 진행 중...`,
                                                     subtitle: nextEv?.title || '이론 강의와 실전 수련을 진행하고 있습니다. (7일 경과)',
                                                     progress: pct
                                                 });
@@ -4156,12 +4198,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                                 activeCutsceneRef.current = null;
                                                 const classTask = applySchoolActivity(newChar, { kind: 'class', subject: subjSnap.type });
                                                 holdNewChoiceEvent(character, classTask.char);
-                                                onUpdateCharacter(classTask.char, `[학교 생활] ${subjSnap.title} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}${classTask.suffix}`);
+                                                onUpdateCharacter(classTask.char, `[학교 생활] ${lectureTitle} 수업 완료. (${gainText}) (일행 전체 반영됨) (1주일 경과)${eventMsg}${sysMsg}${classTask.suffix}`);
                                                 setActivityProgress(null);
                                                 // 기간 중 학교 소식은 NPC 연출로 먼저 보여 주고, 끝나면 결과 창
                                                 playSceneQueue(buildSchoolEventScenes(classTask.char, visualEvents), () =>
                                                     setActivityEventReport({
-                                                        title: `🏫 ${subjSnap.title} 수업 완료`,
+                                                        title: `🏫 ${lectureTitle} 수업 완료`,
                                                         gainText,
                                                         events: visualEvents,
                                                         pendingChoice: newChar.pendingChoiceEvent,

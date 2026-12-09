@@ -1,22 +1,24 @@
 /**
  * 고급 레귤러스 학교 실전 과제 창
- *  - dungeon: 합동 던전 토벌 (기말고사 과제) — 같은 반에서 원하는 학생 최대 3명과 팀
+ *  - dungeon: 합동 던전 토벌 (기말고사 과제) — 같은 반에서 원하는 학생 최대 3명과 팀 (딜러·탱커·서포터)
  *  - team   : 팀 전투 수행평가 — 3학년이면 리더로 1·2학년 후배 3명을 뽑고, 1·2학년이면 3학년 선배 리더의 팀에 배정
  */
 import React, { useMemo, useState } from 'react';
 import { Character, SimpleStudent } from '../types';
 import { Swords, KeyRound, X, CheckCircle2 } from 'lucide-react';
-import PartyBattleCanvas from './school/PartyBattleCanvas';
+import ExamDungeonRun from './school/ExamDungeonRun';
+import TeamBattleRun from './school/TeamBattleRun';
 import {
     applyDungeonResult,
     applyTeamBattleResult,
     generateSchoolmates,
     getHighBattleState
 } from '../services/highSchoolBattleService';
+import { EXAM_ROLES, ExamRole, makeExamCompanion, ROLE_INFO, roleOfBattleRole } from '../services/examPartyService';
 
-type Role = 'tank' | 'ranged' | 'healer' | 'melee';
-const ROLE_LABEL: Record<Role, string> = { tank: '🛡 방패', ranged: '🏹 사격', healer: '✚ 치유', melee: '⚔ 검사' };
-const ROLE_CYCLE: Role[] = ['tank', 'melee', 'ranged', 'healer'];
+type Role = ExamRole;
+const ROLE_LABEL: Record<Role, string> = { tank: '🛡 탱커', dealer: '⚔ 딜러', support: '✚ 서포터' };
+const ROLE_CYCLE: Role[] = EXAM_ROLES;
 
 interface Props {
     mode: 'dungeon' | 'team';
@@ -31,6 +33,9 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
     const done = isDungeon ? st.dungeonDone : st.teamBattleDone;
     const [step, setStep] = useState<'setup' | 'play' | 'done'>('setup');
     const [summary, setSummary] = useState('');
+    const myLv = character.level || 1;
+    const nation = character.currentLocation?.nation || '대한민국';
+    const myRole = roleOfBattleRole(character.battleRole as any);
 
     // 후보 목록
     const classmates = useMemo(() => (character.schoolData?.classmates || []).filter(c => !c.isDead && !c.isEternalRival), [character.schoolData?.classmates]);
@@ -49,9 +54,11 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
     }, [mode, st.isSenior]);
 
     const pool: SimpleStudent[] = isDungeon ? classmates.slice(0, 10) : juniors;
+    // 기본 배치: 내 역할을 뺀 나머지 역할부터 채운다
+    const defaultRoles: Role[] = myRole ? [...EXAM_ROLES.filter(r => r !== myRole), 'dealer'] : ['tank', 'dealer', 'support'];
     const [picked, setPicked] = useState<string[]>(() => pool.slice(0, 3).map(p => p.id));
     const [roles, setRoles] = useState<Record<string, Role>>({});
-    const roleOf = (id: string) => roles[id] || (['tank', 'ranged', 'healer'] as Role[])[Math.max(0, picked.indexOf(id)) % 3];
+    const roleOf = (id: string) => roles[id] || defaultRoles[Math.max(0, picked.indexOf(id)) % defaultRoles.length];
     const togglePick = (id: string) => setPicked(prev => (prev.includes(id) ? prev.filter(x => x !== id) : prev.length >= 3 ? [...prev.slice(1), id] : [...prev, id]));
     const cycleRole = (id: string) => setRoles(r => ({ ...r, [id]: ROLE_CYCLE[(ROLE_CYCLE.indexOf(roleOf(id)) + 1) % ROLE_CYCLE.length] }));
 
@@ -60,13 +67,18 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
         const g = m?.match(/(\d)학년/)?.[1];
         return g ? `${g}학년` : '';
     };
+    const levelOf = (s: SimpleStudent) => {
+        const g = parseInt(gradeTag(s) || '0', 10);
+        if (g && g !== st.grade) return Math.max(1, myLv + (g - st.grade) * 4);
+        return Math.max(1, s.level || myLv - 2);
+    };
 
     const allies = useMemo(() => {
         if (seniorTeam) {
             return [
                 { student: seniorTeam.leader, role: 'tank' as Role, tag: '(3학년 리더)' },
-                { student: seniorTeam.mate, role: 'ranged' as Role },
-                { student: seniorTeam.other, role: 'healer' as Role, tag: gradeTag(seniorTeam.other) ? `(${gradeTag(seniorTeam.other)})` : '' }
+                { student: seniorTeam.mate, role: (myRole === 'dealer' ? 'support' : 'dealer') as Role },
+                { student: seniorTeam.other, role: (myRole === 'support' ? 'dealer' : 'support') as Role, tag: gradeTag(seniorTeam.other) ? `(${gradeTag(seniorTeam.other)})` : '' }
             ];
         }
         return picked.map(id => pool.find(p => p.id === id)).filter(Boolean).map(s => ({
@@ -77,20 +89,31 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [seniorTeam, picked, roles, pool]);
 
+    // BG3 전투에 넣을 시험용 동료
+    const party = useMemo(
+        () => allies.map(a => makeExamCompanion(a.student, a.role, a.tag?.includes('3학년 리더') ? myLv + 5 : levelOf(a.student), nation)),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [step === 'play']
+    );
+
     if (step === 'play') {
-        return (
-            <PartyBattleCanvas
+        return isDungeon ? (
+            <ExamDungeonRun
                 character={character}
-                mode={isDungeon ? 'dungeon' : 'waves'}
-                allies={allies}
-                leader={seniorTeam ? 'npc' : 'player'}
-                onFinishDungeon={o => {
+                party={party}
+                onFinish={o => {
                     const r = applyDungeonResult(character, o, allies.map(a => a.student.id));
                     onUpdateCharacter(r.nextChar, `[고급 기말 과제] ${r.summary}`);
                     setSummary(r.summary);
                     setStep('done');
                 }}
-                onFinishWaves={o => {
+            />
+        ) : (
+            <TeamBattleRun
+                character={character}
+                party={party}
+                leader={seniorTeam ? 'npc' : 'player'}
+                onFinish={o => {
                     const r = applyTeamBattleResult(character, o, {
                         role: seniorTeam ? 'member' : 'leader',
                         teamIds: allies.map(a => a.student.id),
@@ -103,7 +126,6 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
             />
         );
     }
-
     const canStart = !done && (seniorTeam ? true : picked.length >= (isDungeon ? 1 : 3));
 
     return (
@@ -127,10 +149,10 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
                         <>
                             <p className="text-xs text-slate-300 leading-relaxed">
                                 {isDungeon
-                                    ? '교관 감독 아래 학교 근교의 저급 던전을 공략합니다. 같은 반에서 함께 갈 학생을 최대 3명 고르고 역할을 정하세요. 방 3개를 지나 보스를 쓰러뜨리면 만점에 가까워집니다.'
+                                    ? '교관 감독 아래 시험 던전 2층을 탐사합니다. 같은 반에서 함께 갈 학생을 최대 3명 고르고 전투 역할(딜러·탱커·서포터)을 정하세요. 마물과 마주치면 BG3 전투, 2층 보스를 쓰러뜨리면 만점에 가까워집니다.'
                                     : st.isSenior
-                                        ? '3학년인 당신이 리더입니다. 1·2학년 후배 중 3명을 뽑아 팀을 꾸리고, 전투 중 지시(집중·방어·돌격)를 내려 3웨이브를 격파하세요.'
-                                        : '3학년 선배가 리더를 맡는 팀에 배정되었습니다. 선배의 지시를 따르며 3웨이브를 격파하세요.'}
+                                        ? '3학년인 당신이 리더입니다. 1·2학년 후배 3명을 뽑아 역할을 정하고, 웨이브마다 적 구성을 보고 작전(집중 공격·방어 진형·돌격)을 정해 3웨이브를 BG3 전투로 격파하세요.'
+                                        : '3학년 선배가 리더를 맡는 팀에 배정되었습니다. 선배가 정한 작전을 따르며 3웨이브를 BG3 전투로 격파하세요.'}
                             </p>
 
                             {seniorTeam ? (
@@ -170,6 +192,17 @@ const HighSchoolBattleModal: React.FC<Props> = ({ mode, character, onClose, onUp
                                     </div>
                                 </div>
                             )}
+
+                            <div className="p-2.5 rounded-xl bg-black/30 border border-white/10 text-[11px] space-y-1">
+                                <div className="text-slate-200 font-bold">
+                                    내 전투 역할: {myRole ? `${ROLE_INFO[myRole].emoji} ${ROLE_INFO[myRole].label}` : '역할 없음'}
+                                    <span className="text-slate-500 font-normal"> (파티 역할·전술 설정에서 지정 · 전략학실 역할 강의로 숙련)</span>
+                                </div>
+                                {EXAM_ROLES.map(r => (
+                                    <div key={r} className={ROLE_INFO[r].color}>{ROLE_INFO[r].emoji} {ROLE_INFO[r].label}: <span className="text-slate-400">{ROLE_INFO[r].desc}</span></div>
+                                ))}
+                                <div className="text-slate-500">탱커·딜러·서포터가 모두 있으면 팀워크 점수가 붙습니다.</div>
+                            </div>
 
                             <div className="text-[11px] text-slate-400">
                                 평가 S·A·B·C 등급에 따라 능력치·평판·상금. {isDungeon ? 'S등급이면 「레귤러스 토벌 우수 휘장」, 함께 간 학생 호감도 상승.' : `함께한 ${st.isSenior ? '후배' : '선배'}가 인맥에 추가됩니다.`}
