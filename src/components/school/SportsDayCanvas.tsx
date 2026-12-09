@@ -9,13 +9,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import {
-    DIRECTION_ROW_MAP,
-    getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
     SpriteDirection
 } from '../../services/rpgSpriteManifest';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
+import { drawChar, drawLabel, walkFrame } from './schoolEventDraw';
 
 export type SportsDayScores = { relay: number; gourd: number; spar: number };
 type EventKey = keyof SportsDayScores;
@@ -77,78 +76,6 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 // ───────────────────────────── 그리기 도우미 ─────────────────────────────
-
-const drawChar = (
-    ctx: CanvasRenderingContext2D,
-    url: string,
-    x: number,
-    y: number,
-    dir: SpriteDirection,
-    frame: number,
-    opts: { scale?: number; band?: string; alpha?: number; lift?: number; shadow?: boolean; flash?: boolean } = {}
-) => {
-    const s = opts.scale ?? 1;
-    const lift = opts.lift ?? 0;
-    ctx.save();
-    if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
-    if (opts.shadow !== false) {
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.beginPath();
-        ctx.ellipse(x, y, 13 * s, 5 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    const top = y - 44 * s - lift;
-    const img = url ? getCachedRpgSpriteImage(url) : null;
-    if (img && img.naturalWidth > 0) {
-        const fw = Math.floor(img.naturalWidth / 3);
-        const fh = Math.floor(img.naturalHeight / 4);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, frame * fw, (DIRECTION_ROW_MAP[dir] ?? 0) * fh, fw, fh, x - 20 * s, top, 40 * s, 44 * s);
-    } else {
-        ctx.fillStyle = '#fcd34d';
-        ctx.beginPath();
-        ctx.arc(x, top + 26 * s, 11 * s, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    if (opts.flash) {
-        ctx.globalCompositeOperation = 'source-atop';
-        ctx.fillStyle = 'rgba(239,68,68,0.45)';
-        ctx.fillRect(x - 20 * s, top, 40 * s, 44 * s);
-        ctx.globalCompositeOperation = 'source-over';
-    }
-    if (opts.band) {
-        // 머리띠 + 뒤로 날리는 끈
-        const by = top + 10 * s;
-        ctx.fillStyle = opts.band;
-        ctx.strokeStyle = 'rgba(15,23,42,0.55)';
-        ctx.lineWidth = 1;
-        ctx.fillRect(x - 9 * s, by, 18 * s, 3.5 * s);
-        ctx.strokeRect(x - 9 * s, by, 18 * s, 3.5 * s);
-        const tail = dir === 'left' ? 1 : -1;
-        const wave = Math.sin(performance.now() * 0.012 + x) * 2 * s;
-        ctx.beginPath();
-        ctx.moveTo(x + tail * 8 * s, by + 1 * s);
-        ctx.lineTo(x + tail * 17 * s, by + 3 * s + wave);
-        ctx.lineTo(x + tail * 15 * s, by + 6 * s + wave);
-        ctx.closePath();
-        ctx.fill();
-    }
-    ctx.restore();
-};
-
-const walkFrame = (moving: boolean, t: number) => (moving ? [0, 1, 2, 1][Math.floor(t * 8) % 4] : 1);
-
-const drawLabel = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, bg: string, fg = '#fff') => {
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
-    const w = ctx.measureText(text).width + 10;
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 11, w, 15, 4);
-    ctx.fill();
-    ctx.fillStyle = fg;
-    ctx.fillText(text, x, y);
-};
 
 /** 공통 운동장: 관중석, 만국기, 청·백 천막, 잔디 줄무늬 */
 const drawSchoolField = (ctx: CanvasRenderingContext2D, t: number, team: Team) => {

@@ -3,6 +3,7 @@ import { Character, SimpleStudent } from '../types';
 import { Sparkles, Music, Wand2, Theater, Users, X, CheckCircle2 } from 'lucide-react';
 import EventSceneStage from './EventSceneStage';
 import ElementaryBackdrop from './ElementaryBackdrop';
+import FestivalStageCanvas from './school/FestivalStageCanvas';
 import { applyFestivalResult, buildFestivalScene, FestivalKind, FestivalQuality } from '../services/elementaryEventService';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 
@@ -12,7 +13,7 @@ interface Props {
     onUpdateCharacter: (nextChar: Character, logMsg: string) => void;
 }
 
-type Step = 'setup' | 'rehearsal' | 'stage' | 'done';
+type Step = 'setup' | 'perform' | 'stage' | 'done';
 
 const FESTIVAL_OPTIONS: { kind: FestivalKind; title: string; desc: string; icon: React.ReactNode }[] = [
     { kind: 'play', title: '영웅 연극 무대', desc: '초대 신의 사자 이야기를 극으로 꾸며 무대에 올립니다 (WIS·AGI)', icon: <Theater size={18} className="text-amber-300" /> },
@@ -31,7 +32,8 @@ const ElementaryFestivalModal: React.FC<Props> = ({ character, onClose, onUpdate
     const [stageScript, setStageScript] = useState<EventSceneScript | null>(null);
     const [finalSummary, setFinalSummary] = useState<string>('');
 
-    const handleRehearsal = (focus: 'harmony' | 'flashy') => {
+    // 무대 완성도(0~100)를 기존 등급 계산의 무작위·연습 방향 몫 대신 넣는다
+    const handleStageFinish = (perf: number) => {
         const statVal =
             kind === 'magic'
                 ? character.stats?.int || 10
@@ -40,7 +42,7 @@ const ElementaryFestivalModal: React.FC<Props> = ({ character, onClose, onUpdate
                     : character.stats?.wis || 10;
         const partner = classmates.find(c => c.id === partnerId) || null;
         const affBonus = (partner?.affection || 0) >= 30 ? 15 : 0;
-        const score = statVal + affBonus + (focus === 'harmony' ? 14 : 10) + Math.floor(Math.random() * 15);
+        const score = statVal + affBonus + Math.round(perf * 0.28);
         const quality: FestivalQuality = score >= 36 ? 'S' : score >= 24 ? 'A' : 'B';
 
         const { nextChar, summary } = applyFestivalResult(character, {
@@ -54,6 +56,16 @@ const ElementaryFestivalModal: React.FC<Props> = ({ character, onClose, onUpdate
         setStep('stage');
     };
 
+    if (step === 'perform') {
+        return (
+            <FestivalStageCanvas
+                character={character}
+                kind={kind}
+                partner={classmates.find(c => c.id === partnerId) || null}
+                onFinish={handleStageFinish}
+            />
+        );
+    }
     if (step === 'stage' && stageScript) {
         return (
             <EventSceneStage
@@ -154,33 +166,12 @@ const ElementaryFestivalModal: React.FC<Props> = ({ character, onClose, onUpdate
                             </div>
 
                             <button
-                                onClick={() => setStep('rehearsal')}
+                                onClick={() => setStep('perform')}
                                 className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-black text-sm shadow-lg"
                             >
-                                🎬 리허설 시작하기
+                                🎬 무대에 오르기
                             </button>
                         </>
-                    )}
-
-                    {step === 'rehearsal' && (
-                        <div className="space-y-3">
-                            <div className="text-sm font-black text-white">무대 직전 마지막 리허설</div>
-                            <p className="text-xs text-slate-300">본 무대에 오르기 전, 마지막 연습 방향을 고르세요.</p>
-                            <button
-                                onClick={() => handleRehearsal('harmony')}
-                                className="w-full p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 hover:border-emerald-400 text-left"
-                            >
-                                <div className="text-xs font-bold text-emerald-200">🤝 파트너와 호흡을 꼼꼼히 맞춘다</div>
-                                <div className="text-[10px] text-slate-400 mt-0.5">안정적인 완성도와 팀워크를 높입니다.</div>
-                            </button>
-                            <button
-                                onClick={() => handleRehearsal('flashy')}
-                                className="w-full p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/40 hover:border-amber-400 text-left"
-                            >
-                                <div className="text-xs font-bold text-amber-200">✨ 과감하고 화려한 연출에 도전한다</div>
-                                <div className="text-[10px] text-slate-400 mt-0.5">강렬한 임팩트로 관객의 시선을 사로잡습니다.</div>
-                            </button>
-                        </div>
                     )}
 
                     {step === 'done' && (
