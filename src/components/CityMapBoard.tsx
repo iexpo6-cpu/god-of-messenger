@@ -207,6 +207,7 @@ const CityMapBoard: React.FC<Props> = ({
             return;
         }
         if (!openHuntMap && district === 'Academic') {
+            if (tripMode) { setIsSchoolCanvasOpen(true); return; }
             try {
                 sessionStorage.setItem('shinryoku_school_resume', JSON.stringify({ charId: character.id, city: loc.city }));
             } catch {}
@@ -1016,7 +1017,9 @@ const CityMapBoard: React.FC<Props> = ({
                             region={loc.region}
                             nation={loc.nation}
                             city={loc.city}
+                            visitor={Boolean(tripMode)}
                             onExitToCity={() => {
+                                if (tripMode) { setIsSchoolCanvasOpen(false); tripMode.onReturnToCity(); return; }
                                 try {
                                     sessionStorage.removeItem('shinryoku_school_resume');
                                     sessionStorage.removeItem('shinryoku_school_campus_state');

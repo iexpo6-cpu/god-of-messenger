@@ -252,6 +252,8 @@ interface SchoolCampusCanvasProps {
     onUpdateCharacter: (newChar: Character, logMsg?: string) => void;
     onAction?: (action: string, mpCost?: number, stateOverride?: Character) => void;
     onStartBattle?: (enemies: any, type?: string, source?: string, targetCity?: string, targetNation?: string) => void;
+    /** 수학여행 견학: 고급학교만 둘러보고, 학교 활동으로 캐릭터가 바뀌지 않으며 교정 위치도 저장하지 않는다 */
+    visitor?: boolean;
 }
 
 interface SchoolBuildingSlot {
@@ -445,10 +447,19 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     nation,
     city,
     onExitToCity,
-    onUpdateCharacter,
+    onUpdateCharacter: rawUpdateCharacter,
     onAction,
-    onStartBattle
+    onStartBattle,
+    visitor = false
 }) => {
+    // 견학 중에는 어떤 학교 활동도 캐릭터를 바꾸지 않는다 (알림만)
+    const onUpdateCharacter = (newChar: Character, logMsg?: string) => {
+        if (!visitor) { rawUpdateCharacter(newChar, logMsg); return; }
+        if (logMsg) {
+            setCampusToast('견학 중이라 이 학교의 수업·활동에는 참여할 수 없어요.');
+            window.setTimeout(() => setCampusToast(null), 2600);
+        }
+    };
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const npcOffsetsRef = useRef<Record<string, { dx: number; dy: number; vx: number; vy: number; timer: number; dir: SpriteDirection }>>({});
@@ -457,6 +468,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
     const savedCampusState = useMemo(() => {
         try {
+            if (visitor) return null;
             const raw = sessionStorage.getItem('shinryoku_school_campus_state');
             if (!raw) return null;
             const p = JSON.parse(raw);
@@ -482,6 +494,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const tripState = useMemo(() => getSchoolTripState(character), [character]);
     const highBattle = useMemo(() => getHighBattleState(character), [character]);
     useEffect(() => {
+        if (visitor) return;
         try {
             sessionStorage.setItem(
                 'shinryoku_school_campus_state',
@@ -607,7 +620,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     const campusPeriodNotice = useMemo<{ kind: 'exam' | 'tournament'; badge: string; detail: string } | null>(() => {
         const sc = character.schoolData;
-        if (!sc) return null;
+        if (!sc || visitor) return null;
         const dateStr = character.currentDate || '1026-01-01';
         const parts = dateStr.split('-');
         const currentMonth = parseInt(parts[1] || '1', 10) || 1;
@@ -630,7 +643,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             return { kind: 'exam', badge: '🏆 기말·진급시험 기간', detail: '교무실에서 기말·진급시험에 응시하세요!' };
         }
         return null;
-    }, [character.schoolData, character.currentDate]);
+    }, [character.schoolData, character.currentDate, visitor]);
 
     /** 맵에서 이 학생을 그릴 때 쓰는 스프라이트 (초상화도 같은 스프라이트에서 얼굴을 딴다) */
     const resolveStudentSprite = useCallback(
@@ -1763,6 +1776,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     const canEnterTier = useCallback(
         (tier: SchoolTier): { allowed: boolean; reason?: string } => {
+            if (visitor) return tier === 'High' ? { allowed: true } : { allowed: false, reason: '수학여행 견학은 이 도시의 고급학교만 둘러볼 수 있어요.' };
             const isStudent = character.job === JobType.STUDENT && !character.schoolData?.isGraduated;
             const isEnrolledCity =
                 isStudent &&
@@ -1798,7 +1812,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 reason: `${getSchoolDisplayName(tier)} 재학생이 아니므로 출입할 수 없습니다. (레귤러스 학교 파견 교관 퀘스트 진행 시 입장 가능)`
             };
         },
-        [character.job, character.schoolData, city, enrolledTier, instructorQuest, getSchoolDisplayName]
+        [character.job, character.schoolData, city, enrolledTier, instructorQuest, getSchoolDisplayName, visitor]
     );
 
     const enterSchoolCampus = useCallback(
@@ -1826,6 +1840,12 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     );
 
     const enterRoom = useCallback((zone: SchoolZone) => {
+        if (visitor) {
+            setActiveDialogue(null);
+            setAccessDeniedMsg('🏫 견학 중에는 교무실·강의실·동아리동·실전 연무장·기숙사·도서관 같은 건물 안에는 들어갈 수 없어요. 교정만 둘러보세요.');
+            window.setTimeout(() => setAccessDeniedMsg(null), 3200);
+            return;
+        }
         if (isSchoolNight && zone !== 'Dormitory') {
             setActiveDialogue(null);
             setAccessDeniedMsg('🌙 야간 시간대(20:00~06:00)에는 교무실·강의실·대도서관·연무장·동아리동이 폐쇄되어 학생 기숙사만 이용할 수 있습니다.');
@@ -1842,7 +1862,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         playerRef.current.targetY = null;
         exitCooldownRef.current = Date.now() + 700;
         setActiveRoom(zone);
-    }, [isSchoolNight]);
+    }, [isSchoolNight, visitor]);
 
     const exitRoomToCampus = useCallback(() => {
         if (activeRoom === 'Classroom' && activeClassRoomSubject) {
@@ -2024,7 +2044,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             const ny = (npc.ty + 0.5) * CITY_TILE_SIZE + off.dy;
             if (Math.hypot(nx - p.x, ny - p.y) <= CITY_TILE_SIZE * 1.75) {
                 if (npc.opensZone && !npc.canBondAndSpar) {
-                    setOpenModalZone(npc.opensZone);
+                    if (visitor) { setAccessDeniedMsg('🏫 견학 중에는 이 학교의 시설을 이용할 수 없어요.'); window.setTimeout(() => setAccessDeniedMsg(null), 2800); } else setOpenModalZone(npc.opensZone);
                 } else {
                     setActiveDialogue({
                         id: npc.id,
@@ -3011,7 +3031,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </span>
                 )}
                 <div className="ml-auto flex items-center gap-1.5 shrink-0">
-                {activeSchoolTier === 'Elementary' && elemSeason.visible && (
+                {!visitor && activeSchoolTier === 'Elementary' && elemSeason.visible && (
                     <>
                         <button
                             onClick={() => !elemSeason.sportsDayDone && setOpenElemModal('sports_day')}
@@ -3039,7 +3059,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         </button>
                     </>
                 )}
-                {activeSchoolTier === 'High' && highBattle.visible && (
+                {!visitor && activeSchoolTier === 'High' && highBattle.visible && (
                     <>
                         <button
                             onClick={() => setOpenHighBattle('dungeon')}
@@ -3057,7 +3077,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         </button>
                     </>
                 )}
-                {activeSchoolTier === 'High' && tripState.visible && (
+                {!visitor && activeSchoolTier === 'High' && tripState.visible && (
                     <button
                         onClick={() => setOpenTripModal(true)}
                         className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${tripState.eligible ? 'bg-amber-950/80 border-amber-400/60 text-amber-200 hover:bg-amber-900/70' : 'bg-slate-900/70 border-white/10 text-slate-400'}`}
@@ -3066,7 +3086,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         {tripState.done ? '✓ 수학여행' : '✈ 수학여행'}
                     </button>
                 )}
-                {activeSchoolTier === 'Middle' && middleState.visible && (
+                {!visitor && activeSchoolTier === 'Middle' && middleState.visible && (
                     <>
                         <button
                             onClick={() => setOpenMiddleModal('field')}
@@ -3615,7 +3635,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                                         onClick={() => {
                                             const z = activeDialogue.zone!;
                                             setActiveDialogue(null);
-                                            setOpenModalZone(z);
+                                            if (visitor) { setAccessDeniedMsg('🏫 견학 중에는 이 학교의 시설을 이용할 수 없어요.'); window.setTimeout(() => setAccessDeniedMsg(null), 2800); } else setOpenModalZone(z);
                                         }}
                                         className="px-3 py-1.5 rounded-lg bg-amber-700/70 hover:bg-amber-600 text-white text-[11px] font-bold cursor-pointer"
                                     >

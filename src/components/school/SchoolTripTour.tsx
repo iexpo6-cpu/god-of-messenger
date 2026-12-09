@@ -2,6 +2,7 @@
  * 고급학교 수학여행 — 행선지 도시를 실제 도시 캔버스(CityMapBoard)로 걸어 다니며 견학
  *  - 상업지구에 처음 들어가면 특산품 거리 (특산품 최대 3개)
  *  - 거주지구에 처음 들어가면 현지 학생과 만남 (연락처 교환 → 친구)
+ *  - 학교 지구에 들어가면 현지 고급학교 견학 (둘러보기만, 학교 활동은 하지 않음)
  *  - 도시 거리에서 📸 기념사진
  *  - 🚌 집합 버튼으로 여행 종료
  * 여행 중 상점 이용 등 실제 변화는 저장하되 현재 위치는 원래 도시로 유지한다.
@@ -22,7 +23,7 @@ interface Props {
 const DISTRICT_NAME: Record<string, string> = {
     Commercial: '상업지구',
     Residential: '거주지구',
-    Academic: '학교',
+    Academic: '현지 학교',
     Mercenary: '용병 길드',
     Military: '군 주둔지',
     RoyalCourt: '왕궁',
@@ -56,9 +57,10 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
     const [souvenirs, setSouvenirs] = useState<string[]>([]);
     const [friend, setFriend] = useState<SimpleStudent | null>(null);
     const [photo, setPhoto] = useState(false);
-    const [event, setEvent] = useState<'market' | 'local' | 'photo' | 'gather' | null>(null);
+    const [event, setEvent] = useState<'market' | 'local' | 'school' | 'photo' | 'gather' | null>(null);
     const [pickSouvenir, setPickSouvenir] = useState<string[]>([]);
     const [flash, setFlash] = useState(false);
+    const [showList, setShowList] = useState(true);
     const [toast, setToast] = useState<string | null>(null);
     const toastTimer = useRef<number | null>(null);
 
@@ -87,6 +89,7 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
     const checklist = [
         { done: visited.includes('Commercial'), text: '🏪 상업지구 특산품 거리' },
         { done: visited.includes('Residential'), text: `🏠 거주지구에서 현지 학생 만나기${friend ? ' ✓친구' : ''}` },
+        { done: visited.includes('Academic'), text: '🏫 현지 고급학교 견학' },
         { done: souvenirs.length > 0, text: `🎁 특산품 ${souvenirs.length}/3` },
         { done: photo, text: '📸 도시 거리에서 기념사진' }
     ];
@@ -98,9 +101,21 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                 <span className="text-[11px] sm:text-xs font-black text-amber-100 truncate">
                     ✈ 수학여행 · {dest.nation} {dest.city}{inDistrict ? ` · ${DISTRICT_NAME[inDistrict] || inDistrict}` : ''}
                 </span>
-                <button onClick={() => setEvent('gather')} className="shrink-0 px-3 py-1.5 rounded-lg bg-yellow-400 text-slate-950 text-[11px] font-black">
-                    🚌 버스 집합
-                </button>
+                <div className="shrink-0 flex items-center gap-1.5">
+                    <button onClick={() => setShowList(v => !v)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-400/40 text-amber-100 text-[11px] font-black">
+                        📋 견문 {insight}/7 {showList ? '▴' : '▾'}
+                    </button>
+                    <button
+                        onClick={() => (inDistrict ? showToast('기념사진은 도시 거리(구역 밖)에서 찍을 수 있어요.') : takePhoto())}
+                        disabled={photo}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black ${photo ? 'bg-slate-800 text-slate-500' : 'bg-sky-500 text-white'}`}
+                    >
+                        {photo ? '📸 완료' : '📸 기념사진'}
+                    </button>
+                    <button onClick={() => setEvent('gather')} className="px-3 py-1.5 rounded-lg bg-yellow-400 text-slate-950 text-[11px] font-black">
+                        🚌 버스 집합
+                    </button>
+                </div>
             </div>
             <div className="relative flex-1 min-h-0 flex flex-col">
                 <CityMapBoard
@@ -111,33 +126,29 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                     onOpenMap={() => setEvent('gather')}
                     onUpdateCharacter={(n, msg) => onUpdateCharacter({ ...n, currentLocation: homeLoc } as Character, msg)}
                     tripMode={{
-                        allowedDistricts: ['Commercial', 'Residential'],
+                        allowedDistricts: ['Commercial', 'Residential', 'Academic'],
                         onEnterDistrict: d => {
                             setInDistrict(d);
+                            setShowList(false);
                             if (visited.includes(d)) return;
                             setVisited(v => [...v, d]);
                             if (d === 'Commercial') { setPickSouvenir(dest.specialties.slice(0, 3).map(s => s.name)); setEvent('market'); }
                             if (d === 'Residential') setEvent('local');
+                            if (d === 'Academic') setEvent('school');
                         },
                         onReturnToCity: () => setInDistrict(null),
-                        onBlocked: d => showToast(`선생님: "${DISTRICT_NAME[d] || '그곳'}은(는) 수학여행 일정에 없어! 상업지구와 거주지구를 둘러보자."`)
+                        onBlocked: d => showToast(`선생님: "${DISTRICT_NAME[d] || '그곳'}은(는) 수학여행 일정에 없어! 상업지구·거주지구·학교를 둘러보자."`)
                     }}
                 />
 
                 {/* 수학여행 체크리스트 */}
-                <div className="absolute top-2 right-2 z-[60] w-56 bg-slate-950/88 border border-amber-400/30 rounded-xl p-2.5 text-[11px] space-y-1 shadow-xl">
+                {showList && <div className="absolute top-2 right-2 z-[60] w-56 bg-slate-950/88 border border-amber-400/30 rounded-xl p-2.5 text-[11px] space-y-1 shadow-xl">
                     <div className="font-black text-amber-200">✈ {dest.city} 견학 · 견문 {insight}/7</div>
                     {checklist.map((c, i) => (
                         <div key={i} className={c.done ? 'text-emerald-300' : 'text-slate-300'}>{c.done ? '✅' : '⬜'} {c.text}</div>
                     ))}
-                    <button
-                        onClick={() => (inDistrict ? showToast('기념사진은 도시 거리(구역 밖)에서 찍을 수 있어요.') : takePhoto())}
-                        disabled={photo}
-                        className={`mt-1 w-full py-1.5 rounded-lg font-black ${photo ? 'bg-slate-800 text-slate-500' : 'bg-sky-500 text-white'}`}
-                    >
-                        {photo ? '📸 기념사진 완료' : '📸 여기서 기념사진'}
-                    </button>
-                </div>
+                    <button onClick={() => setShowList(false)} className="mt-1 w-full py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">닫기</button>
+                </div>}
 
                 {toast && (
                     <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[70] max-w-[90%] px-4 py-2 rounded-xl bg-slate-900/95 border border-amber-400/40 text-xs font-bold text-amber-100 shadow-xl text-center">
@@ -195,6 +206,17 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                                             📱 연락처 교환
                                         </button>
                                     </div>
+                                </>
+                            )}
+                            {event === 'school' && (
+                                <>
+                                    <div className="text-lg font-black text-emerald-200 text-center">🏫 {dest.city} 레귤러스 학교 지구</div>
+                                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 space-y-1.5">
+                                        <div><b className="text-emerald-200">안내 위원</b>: "{homeLoc?.nation || '이웃 나라'}에서 온 수학여행단이죠? 환영합니다! 오늘은 고급학교를 자유롭게 둘러보셔도 돼요."</div>
+                                        <div><b className="text-amber-200">담임 선생님</b>: "수업 중인 교실엔 함부로 들어가지 말고, 구경만 하는 거다. 우리 학교랑 뭐가 다른지 잘 봐 둬!"</div>
+                                    </div>
+                                    <div className="text-[11px] text-slate-400 text-center">고급학교 건물로 들어가 교정을 둘러보세요. 견학 중이라 수업·동아리 활동은 할 수 없습니다.</div>
+                                    <button onClick={() => setEvent(null)} className="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">견학 시작</button>
                                 </>
                             )}
                             {event === 'photo' && (

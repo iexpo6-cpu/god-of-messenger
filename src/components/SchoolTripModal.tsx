@@ -66,7 +66,7 @@ const SchoolTripModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                     </div>
                                     <p className="text-xs text-slate-300 leading-relaxed">
                                         반 친구들, 담임 선생님과 함께 버스를 타고 이웃 나라 수도에 갑니다. 그 도시를 직접 걸어 다니며 상업지구 특산품 거리와 거리를 구경하고,
-                                        거주지구에서 현지 학생을 만나고, 도시 거리에서 기념사진을 찍으세요. 다 둘러봤으면 🚌 버스 집합. 재학 중 한 번뿐입니다.
+                                        거주지구에서 현지 학생을 만나고, 학교 지구에서 현지 고급학교를 견학하고, 도시 거리에서 기념사진을 찍으세요. 다 둘러봤으면 🚌 버스 집합. 재학 중 한 번뿐입니다.
                                     </p>
                                     <div className="text-[11px] text-slate-400">
                                         보상: 견문(교류·특산품·사진, 최대 7)에 따라 WIS·INT 영구 상승과 평판, 특산품 아이템, 현지 학생 친구
