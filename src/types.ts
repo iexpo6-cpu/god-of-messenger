@@ -1755,6 +1755,8 @@ export interface MiddleSchoolEventRecord {
 /** 고급학교 행사 기록 */
 export interface HighSchoolEventRecord {
     schoolTrip?: { grade: number; nation: string; city: string; date: string; insight: number };
+    dungeonExam?: Record<string, { grade: string; score: number; date: string }>; // 키: `${학년}-${학기}`
+    teamBattle?: Record<string, { grade: string; score: number; role: 'leader' | 'member'; date: string }>;
 }
 
 export interface SchoolData {

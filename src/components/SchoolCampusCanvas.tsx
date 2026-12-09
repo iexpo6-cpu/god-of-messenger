@@ -50,6 +50,8 @@ import MiddleSchoolEventModal from './MiddleSchoolEventModal';
 import { getMiddleEventState } from '../services/middleSchoolEventService';
 import SchoolTripModal from './SchoolTripModal';
 import { getSchoolTripState } from '../services/highSchoolEventService';
+import HighSchoolBattleModal from './HighSchoolBattleModal';
+import { getHighBattleState } from '../services/highSchoolBattleService';
 import { ArrowLeft, BookOpen, DoorOpen, GraduationCap, MessageCircle, Swords, UserPlus, X } from 'lucide-react';
 
 const resolveAcademyTileCulture = (cultureKey: string): string => {
@@ -472,9 +474,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const [openElemModal, setOpenElemModal] = useState<'sports_day' | 'festival' | null>(null);
     const [openMiddleModal, setOpenMiddleModal] = useState<'field' | 'league' | null>(null);
     const [openTripModal, setOpenTripModal] = useState(false);
+    const [openHighBattle, setOpenHighBattle] = useState<'dungeon' | 'team' | null>(null);
     const elemSeason = useMemo(() => getElementarySeasonState(character), [character]);
     const middleState = useMemo(() => getMiddleEventState(character), [character]);
     const tripState = useMemo(() => getSchoolTripState(character), [character]);
+    const highBattle = useMemo(() => getHighBattleState(character), [character]);
     useEffect(() => {
         try {
             sessionStorage.setItem(
@@ -3033,6 +3037,24 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         </button>
                     </>
                 )}
+                {activeSchoolTier === 'High' && highBattle.visible && (
+                    <>
+                        <button
+                            onClick={() => setOpenHighBattle('dungeon')}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${highBattle.dungeonDone ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-rose-950/80 border-rose-400/60 text-rose-200 hover:bg-rose-900/70'}`}
+                            title="기말고사 과제: 합동 던전 토벌 (학기당 1회)"
+                        >
+                            {highBattle.dungeonDone ? '✓ 던전 토벌' : '🗝 던전 토벌'}
+                        </button>
+                        <button
+                            onClick={() => setOpenHighBattle('team')}
+                            className={`px-2 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer ${highBattle.teamBattleDone ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-orange-950/80 border-orange-400/60 text-orange-200 hover:bg-orange-900/70'}`}
+                            title="수행평가: 팀 전투 (학기당 1회)"
+                        >
+                            {highBattle.teamBattleDone ? '✓ 팀 전투' : '⚔ 팀 전투'}
+                        </button>
+                    </>
+                )}
                 {activeSchoolTier === 'High' && tripState.visible && (
                     <button
                         onClick={() => setOpenTripModal(true)}
@@ -4419,6 +4441,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     </div>
                 )}
 
+                {openHighBattle && (
+                    <HighSchoolBattleModal mode={openHighBattle} character={character} onClose={() => setOpenHighBattle(null)} onUpdateCharacter={onUpdateCharacter} />
+                )}
                 {openTripModal && (
                     <SchoolTripModal character={character} onClose={() => setOpenTripModal(false)} onUpdateCharacter={onUpdateCharacter} />
                 )}
