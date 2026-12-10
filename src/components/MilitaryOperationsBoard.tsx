@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle, Compass, Eye, FileText, Flag, Hammer, Loader2, Moon, Package, RefreshCw, Shield, ShieldAlert, Skull, Target, Truck, VenetianMask, X } from 'lucide-react';
 import { Quest } from '../types';
+import { WORLD_GEOGRAPHY } from '../constants';
 import { splitTitle } from './MercenaryQuestBoard';
 
 const ASSET_BASE = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/`;
@@ -70,10 +71,19 @@ const hashText = (text: string): number => {
     for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
     return h >>> 0;
 };
-/** 지형도 한 장을 좌우·상하로 뒤집어 도시마다 다른 지형처럼 보이게 한다 */
+/** 지형도 3장을 좌우·상하로 뒤집어 도시마다 다른 지형(12가지)처럼 보이게 한다 */
+const MAP_IMAGES = ['ops_map.webp', 'ops_map2.webp', 'ops_map3.webp'];
 const MAP_FLIPS = ['none', 'scaleX(-1)', 'scaleY(-1)', 'scale(-1)'];
+/** 나라 안 도시 순서대로 배정해서 같은 나라 도시끼리는 지형이 겹치지 않게 한다 */
+const getTerrain = (nation: string, city: string) => {
+    const geo = Object.values(WORLD_GEOGRAPHY).map(nations => nations[nation]).find(Boolean);
+    const order = geo ? Array.from(new Set([geo.capital, ...geo.cities])).indexOf(city) : -1;
+    const index = (hashText(nation) % 12 + (order >= 0 ? order : hashText(city) % 12)) % 12;
+    return { src: `${ASSET_BASE}${MAP_IMAGES[index % 3]}`, flip: MAP_FLIPS[Math.floor(index / 3)] };
+};
 
-const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[]; activeIds: string[]; selectedId?: string; onSelect: (m: Quest) => void }> = ({ seedText, hqName, missions, activeIds, selectedId, onSelect }) => {
+const TacticalMap: React.FC<{ nation: string; city: string; missions: Quest[]; activeIds: string[]; selectedId?: string; onSelect: (m: Quest) => void }> = ({ nation, city, missions, activeIds, selectedId, onSelect }) => {
+    const terrain = getTerrain(nation, city);
     // 작전마다 고정된 자리를 쓴다 (겹치면 다음 빈자리)
     const positions = useMemo(() => {
         const used = new Set<number>();
@@ -107,7 +117,7 @@ const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[
 
     return (
         <div className="relative w-full aspect-[8/5] overflow-hidden select-none" style={{ backgroundColor: '#cdbd93', boxShadow: '0 1px 0 1px rgba(60,45,20,.6), 0 10px 22px rgba(0,0,0,.6)' }}>
-            <img src={`${ASSET_BASE}ops_map.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{ transform: MAP_FLIPS[hashText(seedText) % MAP_FLIPS.length] }} />
+            <img src={terrain.src} alt="" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{ transform: terrain.flip }} />
             <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden>
                 {arrow && (
                     <g fill="none" stroke="#c4231a" strokeLinecap="round" strokeLinejoin="round">
@@ -121,7 +131,7 @@ const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[
             <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 40px rgba(60,42,12,.45)' }} />
             <div className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none" style={{ left: `${HQ.x}%`, top: `${HQ.y}%` }}>
                 <span className="w-8 h-8 flex items-center justify-center bg-[#23271b] border-2 border-[#e9e4cd] text-[#e8b93a] shadow-md"><Flag size={17} fill="currentColor" /></span>
-                <span className="mt-0.5 px-1.5 text-[11px] font-extrabold bg-[#23271b] text-[#f1ecdc] whitespace-nowrap">{hqName}</span>
+                <span className="mt-0.5 px-1.5 text-[11px] font-extrabold bg-[#23271b] text-[#f1ecdc] whitespace-nowrap">{city} 본부</span>
             </div>
             {missions.map(m => {
                 const [x, y] = positions.get(m.id)!;
@@ -259,7 +269,7 @@ export const MilitaryOperationsBoard: React.FC<BoardProps> = ({ nation, city, mi
             ) : (
                 <div className="grid lg:grid-cols-[minmax(0,1fr)_370px] gap-5 items-start">
                     <div className="min-w-0 p-1.5">
-                        <TacticalMap seedText={`${nation}-${city}`} hqName={`${city} 본부`} missions={all} activeIds={activeIds} selectedId={selected?.id} onSelect={handleSelect} />
+                        <TacticalMap nation={nation} city={city} missions={all} activeIds={activeIds} selectedId={selected?.id} onSelect={handleSelect} />
                         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-bold text-[#cfcba6]">
                             <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rotate-45 bg-[#d23a2c]" /> 전투 작전</span>
                             <span className="flex items-center gap-2"><span className="w-3.5 h-2.5 bg-[#3f82cf]" /> 아군 지원</span>
