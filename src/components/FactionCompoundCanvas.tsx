@@ -26,6 +26,8 @@ import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import MercenaryGuildModal from './MercenaryGuildModal';
 import GuildMercenaryTalkModal from './GuildMercenaryTalkModal';
+import MilitaryRecruitModal from './MilitaryRecruitModal';
+import { getSummonStatus, getWaitingRecruits, sendBackRecruits, summonRecruits } from '../services/militaryRecruitService';
 import { getGuildMercenaries, GUILD_SMALL_TALK, refreshGuildMercenaries } from '../services/guildMercenaryService';
 import MercenaryTrainingModal from './MercenaryTrainingModal';
 import MercenaryFactionModal from './MercenaryFactionModal';
@@ -59,6 +61,8 @@ interface CompoundNpcNode {
     openGroupModal?: boolean;
     openMilFacility?: boolean;
     enterSubRoom?: Exclude<SubRoomKind, null>;
+    /** 충원관 — 군대 창을 열지 않고 대원들을 불러 세운다 */
+    summonsRecruits?: boolean;
     requiresEnlisted?: boolean;
     requiresMilitaryCommand?: boolean;
     badgeColor: string;
@@ -83,6 +87,23 @@ interface GuildRoamer {
     bubble: string | null;
     bubbleTimer: number;
     talkCooldown: number;
+}
+
+/** 소집되어 한 줄로 선 부대원 한 명의 화면상 상태 */
+interface LineSoldier {
+    soldier: Companion;
+    spriteUrl: string;
+    x: number;
+    y: number;
+    dir: SpriteDirection;
+    walkFrame: number;
+    animTimer: number;
+    /** 앞으로 지나갈 지점들. 비어 있으면 자리에 서 있는 상태 */
+    path: { x: number; y: number }[];
+    delay: number;
+    leaving: boolean;
+    bubble: string | null;
+    bubbleTimer: number;
 }
 
 interface CompoundPropNode {
@@ -115,6 +136,13 @@ interface FactionCompoundCanvasProps {
 /** 매달 온 용병들이 처음 서 있는 자리 (타일) */
 const ROAMER_SPOTS: [number, number][] = [[4, 5.6], [8, 6.2], [15.5, 6.4], [8.6, 11], [15, 11.6], [17.5, 12.6]];
 const ROAMER_SPEED = 46;
+
+/** 소집된 부대원이 서는 줄 — 입구에서 올라와 가로 카펫 위에 나란히 선다 */
+const LINE_Y = 8.5 * CITY_TILE_SIZE;
+const LINE_CENTER_X = 12 * CITY_TILE_SIZE;
+const LINE_GAP = 2.4 * CITY_TILE_SIZE;
+const GATE_Y = 15 * CITY_TILE_SIZE;
+const SOLDIER_SPEED = 120;
 
 const MAIN_COLS = 24;
 const MAIN_ROWS = 16;
@@ -553,12 +581,12 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 'mil_recruit',
                 `충원관 ${npcNames.n6}`,
                 '부대원 충원 막사',
-                '부대 전투력을 보강할 정예 병사와 부대원을 편성합니다.',
-                '부대원 충원 열기',
+                '한 달에 한 번, 부대에 배속할 후보 대원들을 소집해 드립니다.',
+                '부대원 소집하기',
                 4.0,
                 8.0,
                 'female',
-                { milTab: 'recruit', requiresEnlisted: true, badgeColor: '#4f46e5' }
+                { summonsRecruits: true, requiresEnlisted: true, badgeColor: '#4f46e5' }
             ),
             make(
                 'mil_cmd_guard',
@@ -824,6 +852,83 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         setTalkMerc(r.merc);
     }, []);
 
+    // 소집된 부대원 — 명단은 저장 데이터에, 줄 서고 걸어 나가는 움직임은 ref에 둔다
+    const lineRef = useRef<LineSoldier[]>([]);
+    const marchInRef = useRef(false);
+    const [viewedRecruit, setViewedRecruit] = useState<Companion | null>(null);
+    const viewedRecruitRef = useRef<Companion | null>(null);
+    viewedRecruitRef.current = viewedRecruit;
+    const recruits = useMemo(
+        () => (kind === 'Military' ? getWaitingRecruits(character, nation, city) : []),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [kind, character.militaryData, character.companions, character.inactiveCompanions, nation, city]
+    );
+    const summonStatus = kind === 'Military' ? getSummonStatus(character, nation, city) : null;
+
+    /** 지정한 부대원들이 경례하고 입구로 걸어 나간다 */
+    const marchOut = useCallback((ids: string[]) => {
+        let order = 0;
+        lineRef.current.forEach(s => {
+            if (s.leaving || !ids.includes(s.soldier.id)) return;
+            s.leaving = true;
+            s.delay = 0.7 + order * 0.35;
+            s.path = [{ x: LINE_CENTER_X, y: LINE_Y }, { x: LINE_CENTER_X, y: GATE_Y }];
+            s.bubble = '복귀하겠습니다!';
+            s.bubbleTimer = 1.6;
+            order += 1;
+        });
+    }, []);
+    useEffect(() => {
+        const marchIn = marchInRef.current;
+        marchInRef.current = false;
+        const ids = new Set(recruits.map(r => r.id));
+        const prev = new Map(lineRef.current.map(s => [s.soldier.id, s]));
+        const line = recruits.map((soldier, i): LineSoldier => {
+            const old = prev.get(soldier.id);
+            if (old) return old;
+            const spriteUrl = resolveEntityRpgSprite(soldier as any, region, nation).url;
+            loadRpgSpriteImage(spriteUrl);
+            const slotX = LINE_CENTER_X + (i - (recruits.length - 1) / 2) * LINE_GAP;
+            return {
+                soldier,
+                spriteUrl,
+                x: marchIn ? LINE_CENTER_X : slotX,
+                y: marchIn ? GATE_Y : LINE_Y,
+                dir: marchIn ? 'up' : 'down',
+                walkFrame: 1,
+                animTimer: 0,
+                path: marchIn ? [{ x: LINE_CENTER_X, y: LINE_Y }, { x: slotX, y: LINE_Y }] : [],
+                delay: marchIn ? 0.3 + i * 0.6 : 0,
+                leaving: false,
+                bubble: null,
+                bubbleTimer: 0
+            };
+        });
+        lineRef.current = [...lineRef.current.filter(s => s.leaving && !ids.has(s.soldier.id)), ...line];
+    }, [recruits, region, nation]);
+
+    const handleSummon = () => {
+        const next = summonRecruits(character, nation, city);
+        if (!next) return;
+        marchOut(recruits.map(r => r.id));
+        marchInRef.current = true;
+        setSelectedNpc(null);
+        onUpdateCharacter(next, `[군대] ${city} 기지에 부대원 후보들을 소집했습니다.`);
+    };
+    const handleSendBackAll = () => {
+        const ids = recruits.map(r => r.id);
+        marchOut(ids);
+        setSelectedNpc(null);
+        onUpdateCharacter(sendBackRecruits(character, ids), `[군대] 소집한 부대원 ${ids.length}명을 모두 돌려보냈습니다.`);
+    };
+    const openRecruitInfo = useCallback((s: LineSoldier) => {
+        playerRef.current.targetX = null;
+        playerRef.current.targetY = null;
+        keysRef.current.clear();
+        setSelectedNpc(null);
+        setViewedRecruit(s.soldier);
+    }, []);
+
     const partyFollowers = usePartyFollowers(character.companions, region, nation);
     const partyFollowersRef = useRef(partyFollowers);
     partyFollowersRef.current = partyFollowers;
@@ -920,6 +1025,18 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 }
             }
         }
+        let nearSoldier: LineSoldier | null = null;
+        if (!subRoom) {
+            for (const s of lineRef.current) {
+                if (s.leaving || s.path.length > 0) continue;
+                const d = Math.hypot(s.x - p.x, s.y - p.y);
+                if (d <= nearDist) {
+                    nearDist = d;
+                    nearSoldier = s;
+                }
+            }
+        }
+        if (nearSoldier) return { kind: 'soldier' as const, soldier: nearSoldier };
         for (const n of npcs) {
             const d = Math.hypot(n.px - p.x, n.py - p.y);
             if (d <= CITY_TILE_SIZE * 1.7 && (!nearRoamer || d <= nearDist)) {
@@ -943,18 +1060,22 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         if (!near) return;
         if (near.kind === 'npc') setSelectedNpc(near.npc);
         else if (near.kind === 'roamer') openRoamerTalk(near.roamer);
+        else if (near.kind === 'soldier') openRecruitInfo(near.soldier);
         else if (near.kind === 'portal' && near.prop.openWarFront) {
             requestOpenWarFront({});
         } else if (near.kind === 'portal' && near.prop.enterSubRoom) {
             enterSubRoom(near.prop.enterSubRoom, near.prop.lockedReason);
         }
-    }, [findNearestInteractable, enterSubRoom, openRoamerTalk]);
+    }, [findNearestInteractable, enterSubRoom, openRoamerTalk, openRecruitInfo]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
             const k = e.key.toLowerCase();
-            if (talkMercRef.current) {
-                if (k === 'escape') setTalkMerc(null);
+            if (talkMercRef.current || viewedRecruitRef.current) {
+                if (k === 'escape') {
+                    setTalkMerc(null);
+                    setViewedRecruit(null);
+                }
                 return;
             }
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
@@ -1000,6 +1121,11 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             const hit = roamersRef.current.find(r => Math.hypot(wx - r.x, wy - (r.y - 14)) <= 26);
             if (hit) {
                 openRoamerTalk(hit);
+                return;
+            }
+            const soldier = lineRef.current.find(s => !s.leaving && s.path.length === 0 && Math.hypot(wx - s.x, wy - (s.y - 14)) <= 26);
+            if (soldier) {
+                openRecruitInfo(soldier);
                 return;
             }
         }
@@ -1113,6 +1239,56 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             }
         };
 
+        const updateLine = (dt: number) => {
+            let arrived = false;
+            lineRef.current.forEach(s => {
+                if (s.bubbleTimer > 0) {
+                    s.bubbleTimer -= dt;
+                    if (s.bubbleTimer <= 0) s.bubble = null;
+                }
+                if (s.path.length === 0) return;
+                if (s.delay > 0) {
+                    s.delay -= dt;
+                    return;
+                }
+                const next = s.path[0];
+                const dx = next.x - s.x;
+                const dy = next.y - s.y;
+                const dist = Math.hypot(dx, dy);
+                const step = SOLDIER_SPEED * dt;
+                if (dist <= step) {
+                    s.x = next.x;
+                    s.y = next.y;
+                    s.path = s.path.slice(1);
+                    if (s.path.length === 0 && !s.leaving) {
+                        s.dir = 'down';
+                        s.walkFrame = 1;
+                        arrived = true;
+                    }
+                    return;
+                }
+                s.x += (dx / dist) * step;
+                s.y += (dy / dist) * step;
+                s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+                s.animTimer += dt;
+                if (s.animTimer >= 0.14) {
+                    s.animTimer = 0;
+                    s.walkFrame = (s.walkFrame + 1) % 3;
+                }
+            });
+            if (lineRef.current.some(s => s.leaving && s.path.length === 0)) {
+                lineRef.current = lineRef.current.filter(s => !s.leaving || s.path.length > 0);
+            }
+            // 마지막 대원이 자리에 서면 다 함께 경례
+            const standing = lineRef.current.filter(s => !s.leaving);
+            if (arrived && standing.every(s => s.path.length === 0)) {
+                standing.forEach(s => {
+                    s.bubble = '충성!';
+                    s.bubbleTimer = 2.4;
+                });
+            }
+        };
+
         const loop = (now: number) => {
             const dt = Math.min(0.033, Math.max(0.001, (now - lastTs) / 1000));
             lastTs = now;
@@ -1182,7 +1358,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 return;
             }
 
-            if (!subRoom) updateRoamers(dt);
+            if (!subRoom) {
+                updateRoamers(dt);
+                updateLine(dt);
+            }
 
             labelTick += dt;
             if (labelTick >= 0.2) {
@@ -1194,6 +1373,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                             ? `${near.npc.name} (${near.npc.role})`
                             : near.kind === 'roamer'
                             ? `${near.roamer.merc.name}와(과) 대화 (${near.roamer.merc.mercenaryRank}급 용병)`
+                            : near.kind === 'soldier'
+                            ? `${near.soldier.soldier.militaryRank} ${near.soldier.soldier.name} 살펴보기`
                             : near.prop.label || '입장하기'
                         : null
                 );
@@ -1308,9 +1489,11 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
                 // Sort & Draw Actors
                 const roamers = subRoom ? [] : roamersRef.current;
+                const soldiers = subRoom ? [] : lineRef.current.filter(s => s.y < GATE_Y - 2);
                 const actors = [
                     ...npcs.map(n => ({ y: n.py, isPlayer: false, x: n.px, dir: n.dir, frame: 1, url: n.spriteUrl, label: n.role, roamer: false })),
                     ...roamers.map(r => ({ y: r.y, isPlayer: false, x: r.x, dir: r.dir, frame: r.walkFrame, url: r.spriteUrl, label: `${r.merc.name} ${r.merc.mercenaryRank}급`, roamer: true })),
+                    ...soldiers.map(s => ({ y: s.y, isPlayer: false, x: s.x, dir: s.dir, frame: s.walkFrame, url: s.spriteUrl, label: `${s.soldier.militaryRank} ${s.soldier.name}`, roamer: true })),
                     { y: p.y, isPlayer: true, x: p.x, dir: p.dir, frame: p.walkFrame, url: playerSpriteUrl, label: character.name, roamer: false }
                 ].sort((a, b) => a.y - b.y);
 
@@ -1351,8 +1534,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     ctx.fillText(label, ax, ay + 24);
                 });
 
-                // 용병끼리 나누는 말풍선
-                roamers.forEach(r => {
+                // 용병끼리 나누는 말, 부대원의 경례 말풍선
+                [...roamers, ...soldiers].forEach(r => {
                     if (!r.bubble) return;
                     ctx.font = 'bold 11px sans-serif';
                     ctx.textAlign = 'center';
@@ -1527,7 +1710,9 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                                         ? `"이 업무는 ${nation} 국방군에 입대한 대원만 이용할 수 있습니다. 남쪽 위병소의 모병관을 통해 먼저 입대해 주십시오."`
                                         : blockedByMercenary
                                             ? '"이 업무는 용병만 이용할 수 있습니다. 본인이 용병으로 등록하거나, 용병인 동료와 함께 와 주십시오."'
-                                            : `"${selectedNpc.dialogue}"`}
+                                            : selectedNpc.summonsRecruits && summonStatus
+                                                ? `"${summonStatus.message}"`
+                                                : `"${selectedNpc.dialogue}"`}
                                 </p>
                             </div>
                         </div>
@@ -1558,6 +1743,19 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                             >
                                 용병 등록 안내 열기
                             </button>
+                        ) : selectedNpc.summonsRecruits ? (
+                            <>
+                                {summonStatus?.canSummon && (
+                                    <button type="button" onClick={handleSummon} className="flex-1 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">
+                                        {selectedNpc.actionLabel}
+                                    </button>
+                                )}
+                                {recruits.length > 0 && (
+                                    <button type="button" onClick={handleSendBackAll} className="flex-1 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-bold">
+                                        모두 돌려보내기
+                                    </button>
+                                )}
+                            </>
                         ) : blockedByCommand ? (
                             <button
                                 type="button"
@@ -1594,6 +1792,16 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     city={city}
                     onClose={() => setTalkMerc(null)}
                     onUpdateCharacter={onUpdateCharacter}
+                />
+            )}
+
+            {viewedRecruit && (
+                <MilitaryRecruitModal
+                    character={character}
+                    recruit={viewedRecruit}
+                    onClose={() => setViewedRecruit(null)}
+                    onUpdateCharacter={onUpdateCharacter}
+                    onSendBack={r => marchOut([r.id])}
                 />
             )}
 

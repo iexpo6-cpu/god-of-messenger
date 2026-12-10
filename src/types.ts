@@ -1090,6 +1090,7 @@ export interface MilitaryData {
     availableRecruits?: Companion[]; // [NEW] 군인 충원 명단 보존
     lastRefreshDate?: string;
     lastRecruitRefreshDate?: string; // [NEW] 군인 충원 명단 한달에 한번 제한
+    recruitCity?: string; // 소집한 부대원들이 기다리는 기지의 도시
     lastTrainDate?: string;
     lastOracleYear?: number;
     lastSalaryDate?: string;

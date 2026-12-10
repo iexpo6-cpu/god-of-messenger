@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Character, MilitaryRank, Quest, JobType, Companion, ClassTier, SimpleStudent } from '../types';
+import { Character, MilitaryRank, Quest, JobType, Companion, SimpleStudent } from '../types';
 import { 
     X, Shield, Sword, Target, Skull, FileText, UserPlus, Users, Info, Clock, 
     CheckCircle, Loader2, Coins, MapPin, Building2, AlertTriangle, ShieldCheck, 
     Crown, RefreshCw, LogOut, ChevronRight, Award, Dumbbell, Globe, Flame, 
     ShieldAlert, Compass, Truck, Package, Eye, Lock, Sparkles, ArrowUpDown, Search
 } from 'lucide-react';
-import { MILITARY_RANK_THRESHOLD, MILITARY_SALARY, MILITARY_RANK_ORDER, SHINRYOKU_TYPES_LIST, COMBAT_STYLE_CONFIG, HUMANOID_CLASSES, getHumanoidClassByTier } from '../constants';
-import { generateName, generateCompanionStats, getTierByLevel, generateMilitaryLevelByRank, getYear, generateDefaultVisualUrl, assignRandomCombatStyle } from '../utils';
+import { MILITARY_RANK_THRESHOLD, MILITARY_SALARY, MILITARY_RANK_ORDER, COMBAT_STYLE_CONFIG } from '../constants';
+import { getYear } from '../utils';
 import { generateLocalMilitaryMissions } from '../services/militaryService';
 import { NATION_THEMES } from '../monsterfield';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
@@ -18,11 +18,12 @@ import MilitaryFacilityModal from './MilitaryFacilityModal';
 import MilitaryTrainingModal from './MilitaryTrainingModal'; 
 import NationalDiplomacyModal from './NationalDiplomacyModal'; 
 import WarTacticsModal from './WarTacticsModal'; 
-import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility, getCompanionCP } from '../services/companionGrowthService';
+import { getCompanionCP } from '../services/companionGrowthService';
 import { buildPromotionScene } from '../services/companionStageScenes';
 import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
 import { playGlobalStage } from '../services/globalStage';
-import { determineRecruitClassTier } from '../services/classLiberationHelper';
+import MilitaryRecruitModal from './MilitaryRecruitModal';
+import { getAssignBlockReason, getSummonStatus, getWaitingRecruits, summonRecruits } from '../services/militaryRecruitService';
 
 interface Props {
     character: Character;
@@ -40,8 +41,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [isGeneratingMissions, setIsGeneratingMissions] = useState(false);
     const [selectedMission, setSelectedMission] = useState<Quest | null>(null);
-    const [recruits, setRecruits] = useState<Companion[]>(character.militaryData?.availableRecruits || []);
-    const [isRecruitLoading, setIsRecruitLoading] = useState(false);
+    const [viewedRecruit, setViewedRecruit] = useState<Companion | null>(null);
     const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
     const [isFacilityOpen, setIsFacilityOpen] = useState(false);
     const [isTrainingOpen, setIsTrainingOpen] = useState(false);
@@ -123,12 +123,6 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
             }
         }
     }, [isEnlistedInParty]);
-
-    useEffect(() => {
-        if (character.militaryData?.availableRecruits) {
-            setRecruits(character.militaryData.availableRecruits);
-        }
-    }, [character.militaryData?.availableRecruits]);
 
     useEffect(() => {
         if (isEnlistedInParty && character.militaryData && character.militaryData.availableMissions === undefined) {
@@ -263,122 +257,12 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         setIsGeneratingMissions(false);
     };
 
-    const handleRefreshRecruits = () => {
-        if (rankIdx === 0) {
-            setResultData({ type: 'warning', title: '권한 부족', message: '이등병 계급은 독자적인 부대원 충원 권한이 없습니다.', items: [] });
-            return;
-        }
-        const mData = character.militaryData;
-        if (mData && mData.lastRecruitRefreshDate === currentMonth) {
-            setResultData({
-                type: 'info',
-                title: '충원 명단 갱신 제한',
-                message: '부대원 충원 명단은 한 달에 한 번만 갱신할 수 있습니다.\n다음 달에 새로운 충원 대기자 명단을 확인하십시오.',
-                items: [{ label: '최근 갱신일', after: mData.lastRecruitRefreshDate || '기록 없음' }]
-            });
-            return;
-        }
-
-        const MBTI_OPTIONS = [
-            "ISTJ (신중하고 성실함)", "ISFJ (용감하고 온화함)", "INFJ (통찰력 있고 신비함)", "INTJ (용의주도한 전략가)",
-            "ISTP (만능 재주꾼)", "ISFP (호기심 많은 예술가)", "INFP (열정적인 중재자)", "INTP (논리적인 사색가)",
-            "ESTP (모험을 즐기는 사업가)", "ESFP (자유로운 영혼)", "ENFP (재기발랄한 활동가)", "ENTP (뜨거운 논쟁을 즐김)",
-            "ESTJ (엄격한 관리자)", "ESFJ (사교적인 외교관)", "ENFJ (정의로운 사회운동가)", "ENTJ (대담한 통솔자)"
-        ];
-        setIsRecruitLoading(true);
-        setTimeout(() => {
-            const newRecruits: Companion[] = [];
-            const SHINRYOKU_MAP_LOCAL: Record<string, string> = {
-                '태양': '광휘계', '화염': '화염계', '광휘': '광휘계', '월광': '암흑계', '전격': '전격계',
-                '지령': '대지계', '질풍': '질풍계', '빙결': '빙결계', '해수': '해수계', '강철': '대지계',
-                '암연': '암흑계', '초화': '초화계', '무': '일반'
-            };
-
-            for (let i = 0; i < 3; i++) {
-                const maxIdx = rankIdx; 
-                const targetRankIdx = Math.floor(Math.random() * maxIdx);
-                const rank = MILITARY_RANK_ORDER[targetRankIdx];
-                const level = generateMilitaryLevelByRank(rank);
-                const tier = determineRecruitClassTier(level);
-                const baseMerit = MILITARY_RANK_THRESHOLD[rank] || 0;
-                const gender = Math.random() < 0.5 ? '남성' : '여성';
-                const genderParam = gender === '남성' ? 'male' : 'female';
-                const shinryokuType = tier !== ClassTier.NONE ? SHINRYOKU_TYPES_LIST[Math.floor(Math.random()*SHINRYOKU_TYPES_LIST.length)] : "미개방";
-                const currentTierClass = tier !== ClassTier.NONE ? getHumanoidClassByTier(shinryokuType, tier) : '정예 훈련병';
-                const thematicClass = `${currentTierClass} (${rank})`;
-
-                // 클래스 해방 단계별 명칭 설정 (티어별 전용 클래스 매핑)
-                let firstClassName: string | undefined = undefined;
-                let firstClassDescription: string | undefined = undefined;
-                let secondClassName: string | undefined = undefined;
-                let secondClassDescription: string | undefined = undefined;
-                let lastClassName: string | undefined = undefined;
-                let lastClassDescription: string | undefined = undefined;
-                let finalClassName: string | undefined = undefined;
-                let finalClassDescription: string | undefined = undefined;
-
-                if (tier === ClassTier.FIRST || tier === ClassTier.SECOND || tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                    firstClassName = (tier === ClassTier.FIRST) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.FIRST);
-                    firstClassDescription = `${shinryokuType} 계통의 1차 클래스 각성`;
-                }
-                if (tier === ClassTier.SECOND || tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                    secondClassName = (tier === ClassTier.SECOND) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.SECOND);
-                    secondClassDescription = `${shinryokuType} 계통의 2차 클래스 심화`;
-                }
-                if (tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                    lastClassName = (tier === ClassTier.LAST) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.LAST);
-                    lastClassDescription = `${shinryokuType} 계통의 3차 클래스 극의`;
-                }
-                if (tier === ClassTier.FINAL) {
-                    finalClassName = currentTierClass;
-                    finalClassDescription = `${shinryokuType} 계통의 궁극 클래스 도달`;
-                }
-
-                // 영입 스탯 밸런스 조정 (약 20% 하향 조정)
-                const rawStats = generateCompanionStats(level);
-                const balancedStats = {
-                    hp: Math.max(50, Math.floor(rawStats.hp * 0.8)),
-                    maxHp: Math.max(50, Math.floor((rawStats.maxHp || rawStats.hp) * 0.8)),
-                    mp: Math.max(20, Math.floor(rawStats.mp * 0.8)),
-                    maxMp: Math.max(20, Math.floor((rawStats.maxMp || rawStats.mp) * 0.8)),
-                    str: Math.max(1, Math.floor(rawStats.str * 0.8)),
-                    int: Math.max(1, Math.floor(rawStats.int * 0.8)),
-                    wis: Math.max(1, Math.floor((rawStats.wis || 1) * 0.8)),
-                    def: Math.max(1, Math.floor(rawStats.def * 0.8)),
-                    agi: Math.max(1, Math.floor(rawStats.agi * 0.8)),
-                    ctrl: Math.max(1, Math.floor((rawStats.ctrl || 1) * 0.8))
-                };
-
-                const ageVal = 20 + Math.floor(Math.random() * 20);
-                const recruitObj: Companion = assignRandomCombatStyle({
-                    id: `mil_rec_${Math.random().toString(36).substring(7)}`, name: generateName(loc.nation, genderParam),
-                    age: `${ageVal}세`, birthYear: currentYear - ageVal, gender: gender, race: '인간',
-                    appearance: "군복을 갖춰 입은 정예 군인", personality: MBTI_OPTIONS[Math.floor(Math.random() * MBTI_OPTIONS.length)], classType: thematicClass,
-                    job: JobType.SOLDIER, militaryRank: rank, level, currentExp: 0, maxExp: level * 100, statPoints: 0,
-                    classTier: tier, shinryokuType,
-                    firstClassName, firstClassDescription,
-                    secondClassName, secondClassDescription,
-                    lastClassName, lastClassDescription,
-                    finalClassName, finalClassDescription,
-                    visualUrl: generateDefaultVisualUrl(generateName(loc.nation, genderParam), loc.nation, '인간', gender),
-                    stats: balancedStats, skills: [], equipment: {}, inventory: [], affection: 50, loyalty: 100, merit: baseMerit + Math.floor(Math.random() * 20), nation: loc.nation
-                }, true) as any;
-
-                checkAndInitializeLiberationEligibility(recruitObj, 0);
-                newRecruits.push(recruitObj);
-            }
-            
-            const newChar = { ...character };
-            if (!newChar.militaryData) {
-                newChar.militaryData = { rank: MilitaryRank.PVT, enlistedDate: '', merit: 0, completedMissions: 0, availableMissions: [], activeMissions: [] };
-            }
-            newChar.militaryData.availableRecruits = newRecruits;
-            newChar.militaryData.lastRecruitRefreshDate = currentMonth;
-            
-            setRecruits(newRecruits);
-            onUpdateCharacter(newChar, "[군대] 새로운 부대원 선발 대기자 명단이 하달되었습니다.");
-            setIsRecruitLoading(false);
-        }, 800);
+    // 부대원 소집 (군대 캔버스와 같은 명단)
+    const recruits = getWaitingRecruits(character, loc.nation, loc.city);
+    const summonStatus = getSummonStatus(character, loc.nation, loc.city);
+    const handleSummonRecruits = () => {
+        const next = summonRecruits(character, loc.nation, loc.city);
+        if (next) onUpdateCharacter(next, '[군대] 부대원 후보들을 소집했습니다.');
     };
 
     const getEnlistmentCandidates = () => {
@@ -714,44 +598,6 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         });
     };
 
-    const handleRecruitMilitary = (merc: Companion) => {
-        const playerRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
-        const playerMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
-        const targetRep = merc.reputation ?? 0;
-        const targetMerit = (merc as any).merit ?? 0;
-
-        if (targetRep > playerRep || targetMerit > playerMerit) {
-            const reasons: string[] = [];
-            if (targetMerit > playerMerit) {
-                reasons.push(`공적치 초과 (대상: ${targetMerit.toLocaleString()} / 플레이어: ${playerMerit.toLocaleString()})`);
-            }
-            if (targetRep > playerRep) {
-                reasons.push(`명성치 초과 (대상: ${targetRep.toLocaleString()} / 플레이어: ${playerRep.toLocaleString()})`);
-            }
-            setResultData({
-                type: 'warning',
-                title: '부대 배속 불가',
-                message: '플레이어보다 공적치나 명성치가 높은 대원은 부대에 배속할 수 없습니다.',
-                items: reasons.map(r => ({ label: '사유', after: r }))
-            });
-            return;
-        }
-
-        if (character.companions.length >= 5) { 
-            setResultData({ type: 'warning', title: '분대 편성 불가', message: '현재 분대 인원이 가득 찼습니다.', items: [{ label: '최대 분대원', after: '5명' }] }); 
-            return; 
-        }
-        const newChar = { ...character };
-        newChar.companions.push(assignRandomCombatStyle(merc, true));
-        const updatedRecruits = recruits.filter(r => r.id !== merc.id);
-        setRecruits(updatedRecruits);
-        if (newChar.militaryData) {
-            newChar.militaryData.availableRecruits = updatedRecruits;
-        }
-        onUpdateCharacter(newChar, `[군대 영입] ${merc.name} ${merc.militaryRank}을(를) 부대에 배속했습니다.`);
-        setResultData({ type: 'success', title: '부대원 배속 완료', message: `${merc.name} 대원이 아군 분대에 배속되었습니다.`, items: [{ label: '성함', after: merc.name }, { label: '계급', after: merc.militaryRank || '이등병' }] });
-    };
-
     const handleIgnoreInvasion = (targetNation: string) => {
         const newChar = { ...character };
         if (!newChar.militaryData?.diplomacy?.[targetNation]) return;
@@ -787,6 +633,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
             {resultData && <ActionResultResultModal data={resultData} onClose={handleModalClose} onContinue={confirmAction ? () => { confirmAction(); } : undefined} />}
+            {viewedRecruit && <MilitaryRecruitModal character={character} recruit={viewedRecruit} onClose={() => setViewedRecruit(null)} onUpdateCharacter={onUpdateCharacter} />}
             {isFacilityOpen && <MilitaryFacilityModal character={character} onClose={() => setIsFacilityOpen(false)} onUpdateCharacter={onUpdateCharacter} effectiveCommander={commander!} />}
             {isTrainingOpen && <MilitaryTrainingModal character={character} onClose={() => setIsTrainingOpen(false)} onUpdateCharacter={onUpdateCharacter} effectiveCommander={commander!} />}
             {isDiplomacyOpen && <NationalDiplomacyModal character={character} onClose={() => setIsDiplomacyOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
@@ -1620,40 +1467,22 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                         <Users size={18} className="text-sky-400"/> 병력 충원 센터
                                     </h3>
                                     <p className="text-xs text-slate-400 mt-0.5">
-                                        {rankIdx > 0 ? '지휘관 권한으로 아군 부대에 배속할 신규 병력을 선발합니다.' : '이등병 계급은 독자적인 병력 충원 권한이 없습니다.'}
+                                        {summonStatus.message}
                                     </p>
                                 </div>
-                                {rankIdx > 0 ? (
-                                    <button 
-                                        onClick={handleRefreshRecruits} 
-                                        disabled={isRecruitLoading} 
-                                        className="text-xs px-3.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 font-bold flex items-center gap-1.5 transition-colors"
-                                    >
-                                        {isRecruitLoading ? <Loader2 size={13} className="animate-spin"/> : <RefreshCw size={13}/>} 
-                                        명단 갱신
-                                    </button>
-                                ) : (
-                                    <span className="text-xs text-rose-400 font-bold flex items-center gap-1 bg-rose-950/40 border border-rose-800/40 px-2.5 py-1 rounded-lg">
-                                        <AlertTriangle size={13}/> 권한 없음
-                                    </span>
-                                )}
+                                <button
+                                    onClick={handleSummonRecruits}
+                                    disabled={!summonStatus.canSummon}
+                                    className="text-xs px-3.5 py-2 bg-sky-700 hover:bg-sky-600 disabled:bg-[#16203a] disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-xl font-bold flex items-center gap-1.5 transition-colors shrink-0"
+                                >
+                                    <Users size={13}/> 부대원 소집 (월 1회)
+                                </button>
                             </div>
 
-                            {isRecruitLoading ? (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-                                    <Loader2 size={40} className="animate-spin text-sky-400"/>
-                                    <p className="text-xs">선발 가능한 병력 명단을 확인 중입니다...</p>
-                                </div>
-                            ) : recruits.length > 0 ? (
+                            {recruits.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                                     {recruits.map(merc => {
-                                        const playerRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
-                                        const playerMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
-                                        const mercRep = merc.reputation ?? 0;
-                                        const mercMerit = (merc as any).merit ?? 0;
-                                        const isOverRep = mercRep > playerRep;
-                                        const isOverMerit = mercMerit > playerMerit;
-                                        const cannotRecruit = isOverRep || isOverMerit;
+                                        const cannotRecruit = Boolean(getAssignBlockReason(character, merc));
 
                                         return (
                                             <div 
@@ -1689,32 +1518,18 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                             {cannotRecruit && (
                                                                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-800/80 text-rose-300 flex items-center gap-1">
                                                                     <AlertTriangle size={10} className="text-rose-400"/>
-                                                                    배속 불가 ({isOverMerit && isOverRep ? '공적·명성 초과' : isOverMerit ? '공적 초과' : '명성 초과'})
+                                                                    배속 불가
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <div className="text-[10px] text-slate-400 mt-1 flex flex-wrap gap-x-2">
-                                                            <span>
-                                                                공적치: <span className={`font-mono font-bold ${isOverMerit ? 'text-rose-400' : 'text-amber-400'}`}>{mercMerit.toLocaleString()}</span>
-                                                            </span>
-                                                            {mercRep > 0 && (
-                                                                <span>
-                                                                    명성치: <span className={`font-mono font-bold ${isOverRep ? 'text-rose-400' : 'text-slate-300'}`}>{mercRep.toLocaleString()}</span>
-                                                                </span>
-                                                            )}
-                                                        </div>
+                                                        <div className="text-[11px] text-slate-400 mt-1">공적치 {(merc.merit || 0).toLocaleString()}</div>
                                                     </div>
                                                 </div>
-                                                <button 
-                                                    onClick={() => handleRecruitMilitary(merc)} 
-                                                    disabled={cannotRecruit}
-                                                    className={`w-full py-2 rounded-xl border text-xs font-bold transition-colors ${
-                                                        cannotRecruit
-                                                            ? 'bg-[#16203a] text-slate-500 border-amber-200/15 cursor-not-allowed'
-                                                            : 'bg-sky-950/60 hover:bg-sky-700 text-sky-200 hover:text-white border-sky-800/60'
-                                                    }`}
+                                                <button
+                                                    onClick={() => setViewedRecruit(merc)}
+                                                    className="w-full py-2 rounded-xl border text-xs font-bold transition-colors bg-sky-950/60 hover:bg-sky-700 text-sky-200 hover:text-white border-sky-800/60"
                                                 >
-                                                    {cannotRecruit ? '배속 불가 (공적/명성 초과)' : '부대 배속'}
+                                                    자세히 보기 · 배속 / 돌려보내기
                                                 </button>
                                             </div>
                                         );
@@ -1724,7 +1539,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                 <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl bg-[#070b16]/30">
                                     <Users size={40} className="mx-auto mb-2 text-slate-600"/>
                                     <p className="text-xs font-bold text-slate-400">현재 충원 대기 중인 인원이 없습니다.</p>
-                                    <p className="text-[11px] text-slate-500 mt-0.5">상단의 [명단 갱신] 버튼을 눌러 인원을 선발하십시오.</p>
+                                    <p className="text-[11px] text-slate-500 mt-0.5">한 달에 한 번 후보 대원을 소집할 수 있습니다.</p>
                                 </div>
                             )}
                         </div>
