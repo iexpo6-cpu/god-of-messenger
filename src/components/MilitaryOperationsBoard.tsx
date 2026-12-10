@@ -3,6 +3,8 @@ import { CheckCircle, Compass, Eye, FileText, Flag, Hammer, Loader2, Moon, Packa
 import { Quest } from '../types';
 import { splitTitle } from './MercenaryQuestBoard';
 
+const ASSET_BASE = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/`;
+
 // ── 작전 분류 ──────────────────────────────────────────────
 const MISSION_ICONS: Partial<Record<string, typeof Shield>> = {
     Subjugation: Skull, MilitaryPatrol: Compass, MilitaryDefense: Shield, MilitaryEscort: Truck, MilitarySupply: Package,
@@ -57,7 +59,7 @@ const DangerBars: React.FC<{ danger: string; dark?: boolean }> = ({ danger, dark
 };
 
 // ── 지형도 ────────────────────────────────────────────────
-const MAP_W = 640, MAP_H = 400, CELL = 10;
+const MAP_W = 640, MAP_H = 400;
 const HQ = { x: 50, y: 53 };
 const SLOTS: [number, number][] = [
     [71, 17], [22, 44], [52, 18], [80, 48], [32, 17], [68, 79], [12, 19], [29, 78], [88, 22], [48, 85], [10, 70], [90, 76], [64, 32], [34, 60]
@@ -68,51 +70,10 @@ const hashText = (text: string): number => {
     for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
     return h >>> 0;
 };
-const makeRandom = (seed: number) => () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-
-interface Terrain { contours: { d: string; major: boolean }[]; hills: { x: number; y: number; r: number }[]; river: string }
-/** 도시 이름으로 정해지는 지형. 언덕 높이를 만들고 같은 높이를 이어 등고선을 그린다 */
-const buildTerrain = (seedText: string): Terrain => {
-    const rand = makeRandom(hashText(seedText));
-    const hills = Array.from({ length: 10 }, () => ({ x: rand() * MAP_W, y: rand() * MAP_H, r: 55 + rand() * 75, h: 0.5 + rand() * 0.7 }));
-    const cols = MAP_W / CELL, rows = MAP_H / CELL;
-    const height: number[][] = [];
-    for (let j = 0; j <= rows; j++) {
-        height[j] = [];
-        for (let i = 0; i <= cols; i++) {
-            const x = i * CELL, y = j * CELL;
-            height[j][i] = hills.reduce((sum, b) => sum + b.h * Math.exp(-((x - b.x) ** 2 + (y - b.y) ** 2) / (2 * b.r * b.r * 0.45)), 0)
-                + 0.05 * Math.sin(x / 31 + y / 47) + 0.04 * Math.cos(y / 23 - x / 53);
-        }
-    }
-    const contours = Array.from({ length: 10 }, (_, k) => {
-        const level = 0.16 + k * 0.13;
-        let d = '';
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-            const a = height[j][i], b = height[j][i + 1], c = height[j + 1][i + 1], e = height[j + 1][i];
-            const points: string[] = [];
-            const cross = (p: number, q: number) => (p > level) !== (q > level);
-            const ratio = (p: number, q: number) => (level - p) / (q - p);
-            if (cross(a, b)) points.push(`${((i + ratio(a, b)) * CELL).toFixed(1)} ${j * CELL}`);
-            if (cross(b, c)) points.push(`${(i + 1) * CELL} ${((j + ratio(b, c)) * CELL).toFixed(1)}`);
-            if (cross(e, c)) points.push(`${((i + ratio(e, c)) * CELL).toFixed(1)} ${(j + 1) * CELL}`);
-            if (cross(a, e)) points.push(`${i * CELL} ${((j + ratio(a, e)) * CELL).toFixed(1)}`);
-            for (let p = 0; p + 1 < points.length; p += 2) d += `M${points[p]}L${points[p + 1]}`;
-        }
-        return { d, major: k % 4 === 0 };
-    });
-    const y0 = 60 + rand() * 80, y1 = 250 + rand() * 90;
-    const river = `M-10 ${y0}C110 ${y0 + 90} 150 ${y0 - 20} 250 ${(y0 + y1) / 2 + 60}S430 ${y1 - 120} 480 ${y1}S600 ${y1 + 10} 660 ${y1 + 70}`;
-    return { contours, hills, river };
-};
+/** 지형도 한 장을 좌우·상하로 뒤집어 도시마다 다른 지형처럼 보이게 한다 */
+const MAP_FLIPS = ['none', 'scaleX(-1)', 'scaleY(-1)', 'scale(-1)'];
 
 const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[]; activeIds: string[]; selectedId?: string; onSelect: (m: Quest) => void }> = ({ seedText, hqName, missions, activeIds, selectedId, onSelect }) => {
-    const terrain = useMemo(() => buildTerrain(seedText), [seedText]);
     // 작전마다 고정된 자리를 쓴다 (겹치면 다음 빈자리)
     const positions = useMemo(() => {
         const used = new Set<number>();
@@ -145,19 +106,9 @@ const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[
     }
 
     return (
-        <div className="relative w-full aspect-[8/5] overflow-hidden select-none" style={{ backgroundColor: '#cfcba6', boxShadow: '0 0 0 6px #e9e4cd, 0 8px 22px rgba(0,0,0,.6)' }}>
+        <div className="relative w-full aspect-[8/5] overflow-hidden select-none" style={{ backgroundColor: '#cdbd93', boxShadow: '0 1px 0 1px rgba(60,45,20,.6), 0 10px 22px rgba(0,0,0,.6)' }}>
+            <img src={`${ASSET_BASE}ops_map.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{ transform: MAP_FLIPS[hashText(seedText) % MAP_FLIPS.length] }} />
             <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden>
-                <defs>
-                    <radialGradient id="ops-hill"><stop offset="0" stopColor="#8f9a5e" stopOpacity=".62" /><stop offset="1" stopColor="#8f9a5e" stopOpacity="0" /></radialGradient>
-                </defs>
-                {terrain.hills.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r * 1.25} fill="url(#ops-hill)" />)}
-                <path d={terrain.river} fill="none" stroke="#5d8ea3" strokeWidth="9" opacity=".75" />
-                <path d={terrain.river} fill="none" stroke="#a9c6cb" strokeWidth="4" opacity=".8" />
-                {terrain.contours.map((c, i) => <path key={i} d={c.d} fill="none" stroke="#7c5a31" strokeWidth={c.major ? 1.5 : 0.8} opacity={c.major ? .7 : .5} strokeLinecap="round" />)}
-                {Array.from({ length: 7 }, (_, i) => <line key={`v${i}`} x1={(i + 1) * 80} x2={(i + 1) * 80} y1="0" y2={MAP_H} stroke="#23271b" strokeWidth=".7" opacity=".4" />)}
-                {Array.from({ length: 4 }, (_, i) => <line key={`h${i}`} y1={(i + 1) * 80} y2={(i + 1) * 80} x1="0" x2={MAP_W} stroke="#23271b" strokeWidth=".7" opacity=".4" />)}
-                {Array.from({ length: 8 }, (_, i) => <text key={`c${i}`} x={i * 80 + 40} y="12" textAnchor="middle" fontSize="10" fontWeight="700" fill="#23271b" opacity=".65">{'ABCDEFGH'[i]}</text>)}
-                {Array.from({ length: 5 }, (_, i) => <text key={`r${i}`} x="6" y={i * 80 + 44} fontSize="10" fontWeight="700" fill="#23271b" opacity=".65">{i + 1}</text>)}
                 {arrow && (
                     <g fill="none" stroke="#c4231a" strokeLinecap="round" strokeLinejoin="round">
                         <path key={selectedId} d={arrow.line} strokeWidth="5" opacity=".88" pathLength={1} strokeDasharray="1" className="ops-arrow" />
@@ -167,8 +118,7 @@ const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[
                     </g>
                 )}
             </svg>
-            {/* 접은 자국 */}
-            <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(90deg, transparent 33%, rgba(255,255,255,.22) 33.2%, rgba(0,0,0,.14) 33.6%, transparent 34.4%, transparent 66.3%, rgba(255,255,255,.22) 66.5%, rgba(0,0,0,.14) 66.9%, transparent 67.7%), radial-gradient(ellipse at center, transparent 55%, rgba(50,40,15,.35))' }} />
+            <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 40px rgba(60,42,12,.45)' }} />
             <div className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none" style={{ left: `${HQ.x}%`, top: `${HQ.y}%` }}>
                 <span className="w-8 h-8 flex items-center justify-center bg-[#23271b] border-2 border-[#e9e4cd] text-[#e8b93a] shadow-md"><Flag size={17} fill="currentColor" /></span>
                 <span className="mt-0.5 px-1.5 text-[11px] font-extrabold bg-[#23271b] text-[#f1ecdc] whitespace-nowrap">{hqName}</span>
@@ -182,7 +132,7 @@ const TacticalMap: React.FC<{ seedText: string; hqName: string; missions: Quest[
                         onClick={() => onSelect(m)}
                         aria-label={`${splitTitle(m).headline}${activeIds.includes(m.id) ? ' (수행 중)' : ''}`}
                         title={splitTitle(m).headline}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 p-1 hover:scale-110 focus-visible:scale-110 transition-transform"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 p-1 hover:scale-110 focus-visible:scale-110 transition-transform max-sm:[&>span]:scale-[.8]"
                         style={{ left: `${x}%`, top: `${y}%`, zIndex: m.id === selectedId ? 5 : 1 }}
                     >
                         <Symbol mission={m} size={34} isActive={activeIds.includes(m.id)} isSelected={m.id === selectedId} />
@@ -207,16 +157,21 @@ export const MissionDossier: React.FC<DossierProps> = ({ mission, isActive, area
     const { label, headline } = splitTitle(mission);
     const danger = getDanger(mission.danger);
     return (
-        <div className="font-sans relative pt-7 text-[#22231c]">
-            <div className="absolute top-0 left-4 h-9 px-4 flex items-center rounded-t-md text-sm font-extrabold bg-[#c9a767] text-[#3a2a0c]">{label}</div>
-            <div className="relative p-2.5 sm:p-3 rounded-md rounded-tl-none bg-[#c9a767]" style={{ boxShadow: '0 10px 24px rgba(0,0,0,.5), inset 0 0 0 1px rgba(90,60,10,.35)' }}>
-                <div className="relative bg-[#f4f0e2] px-5 pt-6 pb-5" style={{ boxShadow: '0 2px 6px rgba(60,40,5,.4)' }}>
-                    {/* 클립 */}
-                    <svg aria-hidden viewBox="0 0 20 46" className="absolute -top-4 right-8 w-5 h-[46px]" fill="none" stroke="#6f757c" strokeWidth="2.4" strokeLinecap="round">
-                        <path d="M5 12V34a5 5 0 0 0 10 0V9a4 4 0 0 0-8 0V32a1.5 1.5 0 0 0 3 0V13" />
-                    </svg>
+        <div className="font-sans relative text-[#22231c]">
+            {/* 서류철 그림. 내용이 길어지면 종이 가운데만 늘어난다 */}
+            <span
+                aria-hidden
+                className="absolute inset-0 border-solid border-transparent pointer-events-none"
+                style={{
+                    borderWidth: '153px 65px 67px 44px', borderImageSource: `url("${ASSET_BASE}ops_folder.webp")`, borderImageSlice: '364 154 159 105 fill',
+                    borderImageRepeat: 'stretch', filter: 'drop-shadow(3px 9px 10px rgba(0,0,0,.5))'
+                }}
+            />
+            <span className="absolute left-[5px] top-[31px] w-[21px] h-[100px] flex items-center justify-center text-[13px] font-extrabold text-[#3a2a0c] whitespace-nowrap" style={{ writingMode: 'vertical-rl' }}>{label}</span>
+            <div className="relative">
+                <div className="relative pl-[54px] pr-[30px] pt-[42px] pb-[38px]">
                     {onClose && (
-                        <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-2 right-1.5 w-9 h-9 flex items-center justify-center hover:bg-black/10 rounded-md z-10"><X size={19} /></button>
+                        <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-[26px] right-[66px] w-10 h-10 flex items-center justify-center hover:bg-black/10 rounded-md z-10"><X size={20} /></button>
                     )}
                     <span aria-hidden className="inline-block -rotate-6 border-[3px] border-[#b3261e] text-[#b3261e] font-black text-lg leading-none tracking-[.2em] pl-2.5 pr-1 py-1 opacity-80">{isActive ? '수행 중' : '기밀'}</span>
                     <h4 className="text-[22px] font-black tracking-tight leading-tight break-keep mt-3" style={{ fontFamily: 'inherit' }}>{headline}</h4>
@@ -271,13 +226,14 @@ export const MilitaryOperationsBoard: React.FC<BoardProps> = ({ nation, city, mi
 
     return (
         <div
-            className="font-sans min-h-full p-4 sm:p-6"
-            style={{
-                backgroundColor: '#2a2f1f',
-                backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.12) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 40% 20%, rgba(190,185,120,.16), transparent 65%)',
-                boxShadow: 'inset 0 0 60px rgba(0,0,0,.55)'
-            }}
+            className="font-sans relative isolate min-h-full p-[26px] sm:p-[46px]"
         >
+            {/* 작전 테이블 그림. 모서리 쇠장식은 그대로 두고 가운데 천만 늘어난다 */}
+            <span
+                aria-hidden
+                className="absolute inset-0 -z-10 border-solid border-transparent border-[36px] sm:border-[59px] pointer-events-none"
+                style={{ borderImageSource: `url("${ASSET_BASE}ops_table.webp")`, borderImageSlice: '140 fill', borderImageRepeat: 'stretch' }}
+            />
             <style>{'@keyframes ops-arrow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.ops-arrow{animation:ops-arrow .45s ease-out}@media (prefers-reduced-motion:reduce){.ops-arrow{animation:none}}'}</style>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
@@ -301,7 +257,7 @@ export const MilitaryOperationsBoard: React.FC<BoardProps> = ({ nation, city, mi
                     <p className="text-sm font-bold">사령부에서 새 명령을 받고 있습니다...</p>
                 </div>
             ) : (
-                <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+                <div className="grid lg:grid-cols-[minmax(0,1fr)_370px] gap-5 items-start">
                     <div className="min-w-0 p-1.5">
                         <TacticalMap seedText={`${nation}-${city}`} hqName={`${city} 본부`} missions={all} activeIds={activeIds} selectedId={selected?.id} onSelect={handleSelect} />
                         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-bold text-[#cfcba6]">
