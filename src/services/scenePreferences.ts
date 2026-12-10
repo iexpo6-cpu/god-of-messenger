@@ -24,6 +24,7 @@ const CATEGORY_IDS: Record<SceneCategory, string[]> = {
         'skill_research', 'craft', 'forge', 'enhance', 'inn', 'school_tea', 'school_boardgame', 'school_cleaning',
         'school_party', 'club', 'base_interaction', 'base_party', 'vassal_tax', 'magye_extract', 'divine_gift',
         'temple_blessing', 'escort_depart', 'dungeon_treasure', 'appt', 'encounter', 'lecture', 'child', 'hatch',
+        'merc_salary', 'merc_training', 'merc_captain_gift', 'merc_captain_glare',
     ],
 };
 

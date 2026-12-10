@@ -111,6 +111,7 @@ import { performSuccession } from './services/deathTimeEngine';
 import { playGlobalStage } from './services/globalStage';
 import { buildSuccessionScene } from './services/lifeMomentStageScenes';
 import { buildEscortScene } from './services/worldAffairsStageScenes';
+import { buildMercenaryChoiceResult, buildStreetChallengeScene, isMercenaryChallenge } from './services/mercenaryStageScenes';
 import { NATION_THEMES, HUNT_LEVEL_BANDS, getMonsterPoolForBand, getMonsterInfo } from './monsterfield';
 import { generateTravelMonsterAmbush } from './services/travelAmbushService';
 import { getUnreadMailCount } from './services/mailboxService';
@@ -621,7 +622,9 @@ const App: React.FC = () => {
             type: 'warning',
             title: ambush.title || '기습 발생!',
             message: ambush.message || '누군가 당신을 기습했습니다!',
-            items: [{ label: '습격자', after: ambush.enemies[0]?.name || '적' }]
+            items: [{ label: '습격자', after: ambush.enemies[0]?.name || '적' }],
+            // 용병의 결투 신청은 길을 막아서는 장면부터 보여 준다
+            stage: isMercenaryChallenge(ambush.sourceId) ? buildStreetChallengeScene(character, ambush.sourceId, ambush.enemies[0]) : undefined
         });
     }
   }, [character.pendingAmbush, character.pendingBaseAttackEvent, combatState?.isEnded, sceneType]);
@@ -1224,7 +1227,9 @@ const App: React.FC = () => {
           type: 'info',
           title: '선택의 결과',
           message: outcomeText,
-          items: []
+          items: [],
+          // 용병단 사건은 고른 답에 따라 달라지는 장면을 먼저 보여 준다
+          stage: buildMercenaryChoiceResult(character, finalChar, originalEvent, selectedIdx)
       });
   };
 

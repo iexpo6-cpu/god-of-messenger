@@ -105,7 +105,7 @@ const mData = currentRef.mercenaryData;
        
         
         const challengerRace = getRaceByNation(nation);
-        const challengerName = generateName(nation, genderParam);
+        const challengerName = name; // 안내 문구·적·인연에 모두 같은 이름을 쓴다
         // NPC 데이터 생성 (SimpleStudent 구조 활용)
         const npcId = `mercenary_challenger_${Date.now()}`; 
         const challengerNpc: SimpleStudent = {

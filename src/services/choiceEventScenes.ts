@@ -7,6 +7,7 @@
  */
 import { Character, ChoiceEvent } from '../types';
 import { buildBaseEventScene, isBaseChoiceEvent } from './baseEventScenes';
+import { buildMercenaryChoiceIntro, isMercenaryChoiceEvent } from './mercenaryStageScenes';
 
 export interface EventSceneActor {
     key: string;
@@ -32,18 +33,31 @@ export type StageFx =
     | 'hearts' // 하트가 떠오름 (육아·애정)
     | 'march'; // 깃발과 발소리 (파견 귀환)
 
+/** 대사와 함께 무대 위에 붙는 종이 쪽지 (보수·변화 수치·첩보 등) */
+export interface StageCardRow {
+    label: string;
+    value: string;
+    tone?: 'up' | 'down';
+}
+export interface StageCard {
+    title: string;
+    /** 크게 보여 줄 한마디 (금액·이름) */
+    big?: string;
+    rows?: StageCardRow[];
+}
+
 export interface EventSceneScript {
     eventId: string;
     emoji: string;
     title: string;
     actors: EventSceneActor[];
-    lines: { speaker: string; text: string; fx?: StageFx }[];
+    lines: { speaker: string; text: string; fx?: StageFx; card?: StageCard }[];
     /** 장면 내내 깔리는 효과 */
     ambientFx?: StageFx;
     /** 변신(transform) 효과로 빛나는 대상: 'player'(기본) 또는 배우 key */
     glowKey?: string;
-    /** 전용 배경 (초급학교 운동장 / 강당 무대 등) */
-    backdrop?: 'sports_field' | 'auditorium_stage';
+    /** 전용 배경 (초급학교 운동장 / 강당 무대 / 용병 장면 장소) */
+    backdrop?: 'sports_field' | 'auditorium_stage' | 'merc_tavern' | 'merc_hq' | 'merc_yard' | 'merc_street' | 'merc_alley' | 'merc_road';
 }
 
 interface RoleNpc {
@@ -203,6 +217,12 @@ export const buildChoiceEventSceneScript = (char: Character, ev: ChoiceEvent): E
                 lines: base.lines,
             };
         }
+    }
+
+    // 용병단 사건은 장소 배경이 있는 전용 대본을 쓴다
+    if (isMercenaryChoiceEvent(ev)) {
+        const merc = buildMercenaryChoiceIntro(char, ev);
+        if (merc) return merc;
     }
 
     const role = roleOf(ev.id);

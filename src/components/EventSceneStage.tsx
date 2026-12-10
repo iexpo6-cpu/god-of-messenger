@@ -5,10 +5,11 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
-import type { EventSceneScript, StageFx } from '../services/choiceEventScenes';
+import type { EventSceneScript, StageCard, StageFx } from '../services/choiceEventScenes';
 import { DIRECTION_ROW_MAP, loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../services/rpgSpriteManifest';
 import { getScenePrefs, isSceneAllowed, recordSceneToAlbum } from '../services/scenePreferences';
 import ElementaryBackdrop from './ElementaryBackdrop';
+import MercenaryBackdrop, { MercBackdropVariant } from './MercenaryBackdrop';
 
 const WALK_MS = 1100;
 
@@ -94,6 +95,7 @@ const FX_CSS = `
 @keyframes stfx-spark { 0% { transform: translate(0,0) scale(1); opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0 } }
 @keyframes stfx-burst { 0% { transform: scale(0.2); opacity: 0 } 30% { opacity: 1 } 100% { transform: scale(2.4); opacity: 0 } }
 @keyframes stfx-glow { 0%,100% { filter: drop-shadow(0 0 6px rgba(253,230,138,0.8)) brightness(1.2) } 50% { filter: drop-shadow(0 0 22px rgba(255,255,255,1)) brightness(2.2) } }
+@keyframes stfx-card { 0% { transform: translateY(24px) rotate(-4deg) scale(0.85); opacity: 0 } 100% { transform: translateY(0) rotate(-1deg) scale(1); opacity: 1 } }
 @keyframes stfx-wave { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
 `;
 
@@ -199,6 +201,32 @@ const StageFxLayer: React.FC<{ fx: StageFx; ambient?: boolean; beamLeft?: string
     }
     return null;
 };
+
+const CARD_BASE = (import.meta as any).env?.BASE_URL || './';
+const CARD_PAPER = `url("${CARD_BASE.endsWith('/') ? CARD_BASE : `${CARD_BASE}/`}assets/visuals/quest_paper.webp")`;
+
+/** 대사와 함께 무대 위에 붙는 종이 쪽지 */
+const StageCardView: React.FC<{ card: StageCard }> = ({ card }) => (
+    <div className="absolute inset-x-0 bottom-[296px] sm:bottom-[312px] flex justify-center pointer-events-none px-6">
+        <div
+            className="w-[270px] sm:w-[310px] max-w-full px-9 py-7 text-center text-[#2b1a0d] drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]"
+            style={{ backgroundImage: CARD_PAPER, backgroundSize: '100% 100%', animation: 'stfx-card 0.34s cubic-bezier(.2,1.3,.4,1) both' }}
+        >
+            <div className="text-[12px] font-bold text-[#6b4526]">{card.title}</div>
+            {card.big && <div className="mt-1 text-[22px] sm:text-[26px] font-black leading-tight break-keep">{card.big}</div>}
+            {!!card.rows?.length && (
+                <div className="mt-2 space-y-1">
+                    {card.rows.map(r => (
+                        <div key={r.label} className="flex items-baseline justify-between gap-3">
+                            <span className="text-[12px] font-bold text-[#5b3a20] truncate">{r.label}</span>
+                            <span className={`text-[16px] font-black whitespace-nowrap ${r.tone === 'up' ? 'text-[#1d5c33]' : r.tone === 'down' ? 'text-[#9c1c1c]' : ''}`}>{r.value}</span>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    </div>
+);
 
 interface Props {
     script: EventSceneScript;
@@ -320,13 +348,17 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     return (
         <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
-            {script.backdrop ? (
-                <ElementaryBackdrop variant={script.backdrop} />
+            {script.backdrop?.startsWith('merc_') ? (
+                <MercenaryBackdrop variant={script.backdrop as MercBackdropVariant} />
+            ) : script.backdrop ? (
+                <ElementaryBackdrop variant={script.backdrop as 'sports_field' | 'auditorium_stage'} />
             ) : (
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b16]/30 to-[#070b16]/90" />
             )}
             {script.ambientFx && <StageFxLayer fx={script.ambientFx} ambient />}
             {lineFx && lineFx !== script.ambientFx && <StageFxLayer key={`fx_${lineIdx}`} fx={lineFx} beamLeft={beamLeft} />}
+
+            {line?.card && <StageCardView key={`card_${lineIdx}`} card={line.card} />}
 
             {/* 제목 */}
             <div className="absolute left-1/2 -translate-x-1/2 bottom-[250px] sm:bottom-[262px] px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/70 text-amber-200 text-[11px] sm:text-xs font-black shadow-xl whitespace-nowrap max-w-[90vw] truncate">
@@ -392,7 +424,7 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
 
             {/* 대화창 */}
             <div className="absolute left-1/2 -translate-x-1/2 bottom-4 w-[94%] max-w-2xl">
-                <div className="absolute -top-8 right-0 flex gap-1.5">
+                <div className="absolute -top-8 right-0 lg:top-0 lg:right-auto lg:left-full lg:ml-2 lg:flex-col flex gap-1.5 whitespace-nowrap">
                     {pendingCount > 0 && onSkipAll && (
                         <button
                             type="button"

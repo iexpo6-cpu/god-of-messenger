@@ -12,9 +12,9 @@
  * 보상·수치는 건드리지 않고, 이미 정해진 결과를 장면으로 보여 주기만 한다.
  */
 import { Character } from '../types';
-import type { EventSceneActor, EventSceneScript, StageFx } from './choiceEventScenes';
+import type { EventSceneActor, EventSceneScript, StageCard, StageFx } from './choiceEventScenes';
 
-type Line = { speaker: string; text: string; fx?: StageFx };
+type Line = { speaker: string; text: string; fx?: StageFx; card?: StageCard };
 
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
