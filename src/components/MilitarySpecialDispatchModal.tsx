@@ -32,12 +32,12 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
     );
 
     const missions: Record<SpecialMissionType, any> = {
-        Ancient: { id: 'Ancient', category: 'Elite', label: '초고위험 토벌', danger: '극도', days: 60, merit: 200, gold: 100000, desc: '고대 봉인체 혹은 재앙급 몬스터를 토벌합니다.', icon: Skull },
-        Infiltration: { id: 'Infiltration', category: 'Elite', label: '비공개 침투', danger: '높음', days: 15, merit: 60, gold: 50000, desc: '적진 깊숙이 침투하여 핵심 시설을 무력화합니다.', icon: Target },
-        AntiState: { id: 'AntiState', category: 'Elite', label: '반국가 조직 제거', danger: '보통', days: 10, merit: 40, gold: 30000, desc: '테러 조직 및 금지 종교 세력을 숙청합니다.', icon: Ghost },
-        RoyalGuard: { id: 'RoyalGuard', category: 'Royal', label: '국왕 직접 호위', danger: '높음', days: 30, merit: 75, gold: 80000, desc: '암살 위협으로부터 국왕을 근접 보호합니다.', icon: ShieldCheck },
-        CoupSuppression: { id: 'CoupSuppression', category: 'Royal', label: '내란 및 반란 진압', danger: '극도', days: 15, merit: 200, gold: 100000, desc: '군 내부 반란 혹은 귀족 반란 세력을 진압합니다.', icon: Flame },
-        SecretProtect: { id: 'SecretProtect', category: 'Royal', label: '국가 기밀 보호', danger: '보통', days: 35, merit: 100, gold: 80000, desc: '왕실 기밀 탈취를 시도하는 첩보원들을 저지합니다.', icon: Lock }
+        Ancient: { id: 'Ancient', category: 'Elite', label: '초고위험 토벌', danger: '극도', days: 60, merit: 135, exp: 40000, gold: 100000, desc: '고대 봉인체 혹은 재앙급 몬스터를 토벌합니다.', icon: Skull },
+        Infiltration: { id: 'Infiltration', category: 'Elite', label: '비공개 침투', danger: '높음', days: 15, merit: 40, exp: 12000, gold: 50000, desc: '적진 깊숙이 침투하여 핵심 시설을 무력화합니다.', icon: Target },
+        AntiState: { id: 'AntiState', category: 'Elite', label: '반국가 조직 제거', danger: '보통', days: 10, merit: 27, exp: 8000, gold: 30000, desc: '테러 조직 및 금지 종교 세력을 숙청합니다.', icon: Ghost },
+        RoyalGuard: { id: 'RoyalGuard', category: 'Royal', label: '국왕 직접 호위', danger: '높음', days: 30, merit: 50, exp: 15000, gold: 80000, desc: '암살 위협으로부터 국왕을 근접 보호합니다.', icon: ShieldCheck },
+        CoupSuppression: { id: 'CoupSuppression', category: 'Royal', label: '내란 및 반란 진압', danger: '극도', days: 15, merit: 135, exp: 40000, gold: 100000, desc: '군 내부 반란 혹은 귀족 반란 세력을 진압합니다.', icon: Flame },
+        SecretProtect: { id: 'SecretProtect', category: 'Royal', label: '국가 기밀 보호', danger: '보통', days: 35, merit: 70, exp: 20000, gold: 80000, desc: '왕실 기밀 탈취를 시도하는 첩보원들을 저지합니다.', icon: Lock }
     };
 
     const getSuccessRate = (member: Companion, mission: any) => {
@@ -62,7 +62,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
             expectedReturnDate: addDays(character.currentDate!, mission.days),
             status: 'Normal',
             dangerCounter: 0,
-            rewards: { gold: mission.gold, items: [], merit: mission.merit },
+            rewards: { gold: mission.gold, items: [], merit: mission.merit, exp: mission.exp },
             successRate: successRate,
             missionType: selectedMissionKey
         };
@@ -115,7 +115,7 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
         if (isSuccess) {
             const gold = mission.rewards?.gold || 0;
             const merit = mission.rewards?.merit || 0;
-            const exp = (mission.rewards?.merit || 10) * 200;
+            const exp = mission.rewards?.exp ?? (mission.rewards?.merit || 10) * 200;
 
             newChar.money += gold;
             if (newChar.militaryData) newChar.militaryData.merit += merit;

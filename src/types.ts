@@ -1561,7 +1561,7 @@ export interface DispatchMission {
     expectedReturnDate: string;
     status: 'Normal' | 'Difficult' | 'Critical';
     dangerCounter: number;
-    rewards?: { gold: number, items: Item[], merit?: number };
+    rewards?: { gold: number, items: Item[], merit?: number, exp?: number };
     successRate: number; 
     missionType?: string; 
     // [NEW] 원정대(Expedition) 전용 추가 데이터

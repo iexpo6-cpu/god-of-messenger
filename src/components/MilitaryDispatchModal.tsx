@@ -52,10 +52,10 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
         });
 
     const missions = {
-        Patrol: { label: '도시 순찰', risk: '낮음', days: 7, merit: 10, gold: 1000, icon: Shield },
-        Suppression: { label: '마물 토벌', risk: '보통', days: 14, merit: 15, gold: 5000, icon: Sword },
-        Infiltration: { label: '적진 첩보', risk: '높음', days: 30, merit: 25, gold: 10000, icon: Target },
-        Escort: { label: '국왕 호위', risk: '극도', days: 15, merit: 100, gold: 50000, icon: Crown, minRank: MilitaryRank.LG } 
+        Patrol: { label: '도시 순찰', risk: '낮음', days: 7, merit: 7, exp: 1000, gold: 1000, icon: Shield },
+        Suppression: { label: '마물 토벌', risk: '보통', days: 14, merit: 10, exp: 1500, gold: 5000, icon: Sword },
+        Infiltration: { label: '적진 첩보', risk: '높음', days: 30, merit: 17, exp: 2500, gold: 10000, icon: Target },
+        Escort: { label: '국왕 호위', risk: '극도', days: 15, merit: 70, exp: 10000, gold: 50000, icon: Crown, minRank: MilitaryRank.LG } 
     };
 
     const getSuccessRate = (member: Companion, mKey: keyof typeof missions) => {
@@ -91,7 +91,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             expectedReturnDate: addDays(character.currentDate!, mission.days),
             status: 'Normal',
             dangerCounter: 0,
-            rewards: { gold: mission.gold, items: [], merit: mission.merit },
+            rewards: { gold: mission.gold, items: [], merit: mission.merit, exp: mission.exp },
             successRate: rate,
             missionType: missionType
         };
@@ -142,7 +142,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
         if (isSuccess) {
             const gold = mission.rewards?.gold || 0;
             const merit = mission.rewards?.merit || 0;
-            const exp = (mission.rewards?.merit || 10) * 100;
+            const exp = mission.rewards?.exp ?? (mission.rewards?.merit || 10) * 100;
 
             newChar.money += gold;
             if (newChar.militaryData) newChar.militaryData.merit += merit;
