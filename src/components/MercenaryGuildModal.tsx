@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Character, MercenaryRank, Quest, Companion, JobType, Criminal, ItemRarity } from '../types';
-import { 
-    X, ScrollText, Shield, Target, Zap, Skull, Gavel, Users, 
-    Coins, Globe, AlertTriangle, ShieldCheck, CheckCircle, Search, 
-    UserPlus, Crown, RefreshCw, FileText, Loader2, Lock, Clock, 
-    MessageCircle, Heart, User, LayoutGrid, LogOut, ArrowUpCircle, 
-    Award, TrendingUp, ShieldAlert, Truck, BookOpen, 
-    Compass, Swords, HelpCircle
+import {
+    X, ScrollText, Shield, Target, Gavel, Users, Globe, AlertTriangle,
+    ShieldCheck, CheckCircle, UserPlus, Crown, RefreshCw, Lock, Clock, MessageCircle,
+    User, LayoutGrid, LogOut, ArrowUpCircle, Award, TrendingUp, ShieldAlert, Compass,
+    HelpCircle
 } from 'lucide-react';
 import { getTierByLevel, getYear, generateClassmates } from '../utils';
 import { QUEST_RANK_INDEX, QUEST_DANGER_INDEX, INFAMY_CONFIG, WORLD_GEOGRAPHY, COMBAT_STYLE_CONFIG, HUMANOID_CLASSES } from '../constants';
 import { NATION_THEMES, HUNT_LEVEL_BANDS } from '../monsterfield';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
 import { getBossByLocation } from '../bossMonsters';
+import { MercenaryQuestBoard, QuestNoticeModal } from './MercenaryQuestBoard';
 import GuildMercenaryTalkModal from './GuildMercenaryTalkModal';
 import { getGuildMercenaries, refreshGuildMercenaries } from '../services/guildMercenaryService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
@@ -744,19 +743,6 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         setSelectedCriminal(criminal);
     };
 
-    const QuestIcon = ({ type }: { type: Quest['type'] }) => {
-        switch(type) {
-            case 'Subjugation': return <Skull className="text-rose-400" size={18}/>;
-            case 'Collection': return <Coins className="text-amber-400" size={18}/>;
-            case 'BountyHunt': return <ShieldAlert className="text-red-400" size={18}/>;
-            case 'Investigation': return <Search className="text-cyan-400" size={18}/>;
-            case 'Rescue': return <Heart className="text-pink-400" size={18}/>;
-            case 'MercenaryEscort': return <Truck className="text-blue-400" size={18}/>;
-            case 'TemporaryInstructor': return <BookOpen className="text-amber-400" size={18}/>;
-            default: return <FileText className="text-slate-400" size={18}/>;
-        }
-    };
-
     const handleModalClose = () => { setResultData(null); setConfirmAction(null); };
 
     const mercCompanions = [...character.companions, ...(character.inactiveCompanions || [])]
@@ -809,91 +795,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
             {/* 의뢰 상세 모달 (Quest Detail) */}
             {selectedQuest && (
-                <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-[#0c1324] border border-red-500/40 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/70 to-[#0c1324] border-b border-red-900/60 relative flex justify-between items-start shrink-0">
-                            <div className="flex items-center gap-3 min-w-0 pr-8">
-                                <div className="w-10 h-10 rounded-xl bg-[#070b16] border border-red-500/40 flex items-center justify-center shrink-0 shadow-inner">
-                                    <QuestIcon type={selectedQuest.type}/>
-                                </div>
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">
-                                            {selectedQuest.rank} RANK
-                                        </span>
-                                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                                            selectedQuest.danger === 'Extreme' ? 'bg-red-900/40 text-red-400 border border-red-800' :
-                                            selectedQuest.danger === 'High' ? 'bg-orange-900/40 text-orange-400 border border-orange-800' :
-                                            'bg-amber-900/40 text-amber-400 border border-amber-800'
-                                        }`}>
-                                            위험도: {selectedQuest.danger}
-                                        </span>
-                                    </div>
-                                    <h3 className="text-base sm:text-lg font-bold text-white truncate">{selectedQuest.title}</h3>
-                                </div>
-                            </div>
-                            <button 
-                                onClick={() => setSelectedQuest(null)} 
-                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors shrink-0"
-                            >
-                                <X size={18}/>
-                            </button>
-                        </div>
-
-                        <div className="p-5 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar">
-                            <div>
-                                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                                    의뢰 내용
-                                </label>
-                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#070b16] p-4 rounded-xl border border-white/10 italic shadow-inner">
-                                    "{selectedQuest.details}"
-                                </p>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10">
-                                    <label className="text-[10px] text-slate-500 uppercase font-bold block mb-1">달성 목표</label>
-                                    <p className="text-xs sm:text-sm text-slate-200 font-bold truncate">{selectedQuest.goal}</p>
-                                </div>
-                                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10">
-                                    <label className="text-[10px] text-slate-500 uppercase font-bold block mb-1">의뢰 유형</label>
-                                    <p className="text-xs sm:text-sm text-slate-300 font-bold flex items-center gap-1.5">
-                                        <QuestIcon type={selectedQuest.type}/> {selectedQuest.type === 'Rescue' ? '실종자 구출' : selectedQuest.type === 'Subjugation' ? '토벌' : selectedQuest.type === 'Collection' ? '수집' : selectedQuest.type === 'BountyHunt' ? '현상수배' : selectedQuest.type === 'Investigation' ? '조사' : selectedQuest.type === 'MercenaryEscort' ? '호송' : selectedQuest.type === 'TemporaryInstructor' ? '임시 교관' : '일반 의뢰'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
-                                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2">보상 내역</label>
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center text-amber-400 font-mono font-bold text-sm sm:text-base">
-                                        <Coins size={18} className="mr-1.5 text-amber-500"/>
-                                        {selectedQuest.rewardGold.toLocaleString()} G
-                                    </div>
-                                    <div className="flex items-center text-indigo-400 font-mono font-bold text-sm sm:text-base">
-                                        <Zap size={18} className="mr-1.5 text-indigo-500"/>
-                                        {selectedQuest.rewardExp.toLocaleString()} EXP
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2.5 shrink-0">
-                            <button 
-                                onClick={() => setSelectedQuest(null)} 
-                                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-amber-200/15"
-                            >
-                                취소
-                            </button>
-                            <button 
-                                onClick={() => handleAcceptQuest(selectedQuest)} 
-                                className="flex-[2] py-3 bg-gradient-to-r from-red-700 to-rose-700 hover:from-red-600 hover:to-rose-600 text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2"
-                            >
-                                <Swords size={16}/> 의뢰 수락
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <QuestNoticeModal quest={selectedQuest} onClose={() => setSelectedQuest(null)} onAccept={handleAcceptQuest} />
             )}
 
             {/* 수배범 상세 모달 (Criminal Detail) */}
@@ -1113,127 +1015,15 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     
                     {/* TAB: 의뢰 게시판 */}
                     {activeTab === 'board' && (
-                        <div className="space-y-4 sm:space-y-6">
-                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3 sm:p-4 rounded-xl border border-white/10">
-                                <div>
-                                    <h3 className="text-xs sm:text-sm font-bold text-slate-200 uppercase flex items-center gap-1.5">
-                                        <FileText size={16} className="text-red-400"/> 길드 공고 의뢰 목록
-                                    </h3>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">
-                                        현재 등급에 맞는 의뢰를 수주하여 보상과 명성을 획득하십시오.
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2 self-end sm:self-auto">
-                                    <div className="flex items-center text-[11px] text-amber-400/90 font-medium">
-                                        <Clock size={12} className="mr-1"/> 
-                                        {mData?.lastRefreshDate === currentMonth ? '다음 달 갱신 가능' : '갱신 가능'}
-                                    </div>
-                                    <button 
-                                        onClick={() => handleRefreshQuests()} 
-                                        disabled={isGeneratingQuests || mData?.lastRefreshDate === currentMonth} 
-                                        className={`text-xs px-3 py-1.5 rounded-lg border font-bold flex items-center transition-all ${
-                                            mData?.lastRefreshDate === currentMonth 
-                                                ? 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed' 
-                                                : 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border-amber-200/15 shadow-sm'
-                                        }`}
-                                    >
-                                        {isGeneratingQuests ? <Loader2 size={12} className="animate-spin mr-1.5"/> : <RefreshCw size={12} className="mr-1.5"/>}
-                                        게시판 갱신
-                                    </button>
-                                </div>
-                            </div>
-
-                            {isGeneratingQuests ? (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-4">
-                                    <Loader2 size={40} className="animate-spin text-red-500/60"/>
-                                    <p className="font-mono text-xs animate-pulse">새로운 의뢰를 생성하고 있습니다...</p>
-                                </div>
-                            ) : availableQuests.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                                    {availableQuests.map(quest => {
-                                        const isLocked = isMercenaryQuest(quest.rank) && RANK_ORDER.indexOf(quest.rank) > RANK_ORDER.indexOf(currentRank);
-                                        const isAlreadyAccepted = mData?.activeQuests?.some(aq => aq.id === quest.id);
-                                        
-                                        return (
-                                            <button 
-                                                key={quest.id} 
-                                                onClick={() => setSelectedQuest(quest)} 
-                                                disabled={isAlreadyAccepted} 
-                                                className={`bg-[#070b16] p-4 sm:p-5 rounded-xl border relative flex flex-col text-left group transition-all ${
-                                                    isAlreadyAccepted 
-                                                        ? 'opacity-40 border-white/10 cursor-default' 
-                                                        : isLocked 
-                                                            ? 'border-white/10 opacity-60 grayscale hover:grayscale-0' 
-                                                            : 'border-white/10 hover:border-red-500/60 hover:shadow-lg hover:shadow-red-950/20'
-                                                }`}
-                                            >
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="w-9 h-9 rounded-lg bg-[#0c1324] border border-white/10 group-hover:border-red-500/40 flex items-center justify-center transition-colors">
-                                                        <QuestIcon type={quest.type} />
-                                                    </div>
-                                                    <div className="flex flex-col items-end gap-1">
-                                                        <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
-                                                            isLocked 
-                                                                ? 'bg-[#0c1324] text-slate-500 border-white/10' 
-                                                                : 'bg-red-950/80 text-red-300 border-red-900/80'
-                                                        }`}>
-                                                            {quest.rank} RANK
-                                                        </span>
-                                                        <span className={`text-[9px] font-bold ${
-                                                            quest.danger === 'Extreme' ? 'text-red-400' :
-                                                            quest.danger === 'High' ? 'text-orange-400' :
-                                                            'text-amber-400'
-                                                        }`}>
-                                                            위험도: {quest.danger}
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <h4 className="font-bold text-slate-100 text-sm sm:text-base mb-1 line-clamp-1 group-hover:text-red-300 transition-colors">
-                                                    {quest.title}
-                                                </h4>
-                                                
-                                                <p className="text-xs text-slate-400 mb-3 line-clamp-2 italic leading-relaxed">
-                                                    "{quest.goal}"
-                                                </p>
-
-                                                <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-white/10 flex justify-between items-center mt-auto text-xs">
-                                                    <span className="text-[10px] text-slate-500 uppercase font-bold">보상</span>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-amber-400 font-mono font-bold">
-                                                            {quest.rewardGold.toLocaleString()} G
-                                                        </span>
-                                                        <span className="text-[10px] text-indigo-400 font-mono">
-                                                            +{quest.rewardExp.toLocaleString()} EXP
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                {isLocked && (
-                                                    <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center rounded-xl backdrop-blur-[1px] gap-1 p-4 text-center">
-                                                        <Lock size={20} className="text-slate-400"/>
-                                                        <span className="text-[11px] text-slate-300 font-bold">{quest.rank}급 이상 수주 가능</span>
-                                                    </div>
-                                                )}
-                                                
-                                                {isAlreadyAccepted && (
-                                                    <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center rounded-xl gap-1">
-                                                        <CheckCircle size={24} className="text-emerald-400"/>
-                                                        <span className="text-xs text-emerald-300 font-bold">수주 진행 중</span>
-                                                    </div>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
-                                    <Search size={40} className="mb-3 opacity-30"/>
-                                    <p className="text-sm font-bold text-slate-400">현재 게시판이 비어있습니다.</p>
-                                    <p className="text-xs mt-1 text-slate-500">상단의 '게시판 갱신' 버튼을 눌러 새로운 의뢰를 확인하세요.</p>
-                                </div>
-                            )}
-                        </div>
+                        <MercenaryQuestBoard
+                            quests={availableQuests}
+                            currentRank={currentRank}
+                            acceptedIds={(mData?.activeQuests || []).map(q => q.id)}
+                            isLoading={isGeneratingQuests}
+                            isRefreshedThisMonth={mData?.lastRefreshDate === currentMonth}
+                            onRefresh={() => handleRefreshQuests()}
+                            onSelect={setSelectedQuest}
+                        />
                     )}
 
                     {/* TAB: 블랙리스트 */}
