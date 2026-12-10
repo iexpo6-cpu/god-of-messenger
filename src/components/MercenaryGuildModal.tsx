@@ -23,6 +23,7 @@ import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility 
 import { sanitizeYoungStudents, sanitizeYoungStudent } from '../services/studentMentoringService';
 import { buildPromotionScene } from '../services/companionStageScenes';
 import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
+import { createGuildLedger, hasMercenaryInParty } from '../services/mercenaryAccess';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props { 
@@ -54,7 +55,10 @@ const RANK_COLORS: Record<MercenaryRank, { badge: string; text: string; bg: stri
 };
 
 const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, onAction, initialTab, singleTabMode = false }) => {
-    const [activeTab, setActiveTab] = useState<Tab>(initialTab || 'board');
+    const [selectedTab, setActiveTab] = useState<Tab>(initialTab || 'board');
+    // 플레이어나 동료 중 용병이 없으면 어디서 열어도 등록 안내만 보인다
+    const canUseGuild = hasMercenaryInParty(character);
+    const activeTab: Tab = canUseGuild ? selectedTab : 'register';
     const [recruits, setRecruits] = useState<Companion[]>(() => character.mercenaryData?.availableRecruits || []);
     const [isRecruitLoading, setIsRecruitLoading] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
@@ -131,6 +135,16 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             });
         }
     };
+
+    // 동료만 용병이면 길드 장부가 없어 의뢰·현상수배·승급이 막히므로, 처음 이용할 때 만들어 준다 (플레이어 직업은 그대로)
+    useEffect(() => {
+        if (!canUseGuild || mData || activeTab === 'register') return;
+        onUpdateCharacter(
+            { ...character, mercenaryData: createGuildLedger(character, loc.city) },
+            `[용병 길드] 용병의 보증으로 ${loc.city} 지부 이용 장부가 개설되었습니다.`
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [canUseGuild, Boolean(mData), activeTab]);
 
     // 초기 로드 시 블랙리스트가 없으면 생성
     useEffect(() => {
@@ -775,7 +789,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         const newChar = { ...character };
         newChar.job = JobType.MERCENARY; 
         // 용병 동료 덕에 이미 쓰던 길드 장부가 있으면 등급·명성·의뢰를 이어 간다
-        newChar.mercenaryData = { rank: MercenaryRank.F, completedQuests: 0, reputation: 0, isGroupLeader: false, activeQuests: [], availableQuests: [], ...(character.mercenaryData || {}), registeredDate: character.currentDate || '2000-01-01', guildId: loc.city };
+        newChar.mercenaryData = { ...createGuildLedger(character, loc.city), ...(character.mercenaryData || {}), registeredDate: character.currentDate || '2000-01-01', guildId: loc.city };
         onUpdateCharacter(newChar, `[용병 길드] ${loc.city} 지부 용병 등록 완료 및 직업이 용병으로 변경되었습니다.`);
         setResultData({ type: 'success', title: '용병 등록 완료', message: '이제 길드 게시판의 의뢰를 수주할 수 있습니다. 당신의 직업은 이제 [용병]입니다.', items: [ { label: '용병 등급', after: `${newChar.mercenaryData.rank}급` }, { label: '변경된 직업', after: '용병' } ], stage: buildCareerMilestoneScene(character, 'merc_register', { city: loc.city }) });
         setActiveTab('board');
@@ -1404,9 +1418,9 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                 {/* 세그먼트 탭 내비게이션 (가로 스크롤 대응) */}
                 {/* 탭 내비게이션 */}
-                {!singleTabMode && (
+                {!singleTabMode && canUseGuild && (
                 <div className="flex border-b border-white/10 bg-[#070b16]/90 shrink-0 overflow-x-auto no-scrollbar px-2 sm:px-4 gap-1 sm:gap-2">
-                    {!mData && (
+                    {character.job !== JobType.MERCENARY && (
                         <button 
                             onClick={() => setActiveTab('register')} 
                             className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition-all rounded-t-lg border-b-2 ${
@@ -2084,6 +2098,11 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                                     용병 등록을 마치면 정식으로 길드 의뢰를 수주하고 활동할 수 있습니다.
                                 </p>
+                                {!canUseGuild && (
+                                    <p className="mt-3 p-3 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-200 leading-relaxed">
+                                        🔒 용병만 길드 업무를 이용할 수 있습니다. 본인이 용병으로 등록하거나, 용병인 동료가 있어야 합니다.
+                                    </p>
+                                )}
                             </div>
 
                             <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 text-left space-y-3">

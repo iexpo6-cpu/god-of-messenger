@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Character, JobType, MercenaryRank, MilitaryRank } from '../types';
+import { Character, JobType, MilitaryRank } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { MILITARY_RANK_ORDER } from '../constants';
@@ -29,6 +29,7 @@ import MercenaryTrainingModal from './MercenaryTrainingModal';
 import MercenaryFactionModal from './MercenaryFactionModal';
 import MercenaryGroupModal from './MercenaryGroupModal';
 import MilitaryModal from './MilitaryModal';
+import { hasMercenaryInParty as checkMercenaryInParty } from '../services/mercenaryAccess';
 import { getActiveWarFronts } from '../services/cityAccessService';
 import { requestOpenWarFront } from '../utils/warFrontEvents';
 import MilitaryTrainingModal from './MilitaryTrainingModal';
@@ -143,10 +144,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     );
     // 용병 길드: 플레이어나 동료(파티·대기) 중 직업이 용병인 사람이 있어야 접수관 외의 기능을 쓸 수 있다
     const isPlayerMercenary = character.job === JobType.MERCENARY;
-    const hasMercenaryInParty = useMemo(
-        () => isPlayerMercenary || allComps.some(c => c.job === JobType.MERCENARY && !c.isDead),
-        [isPlayerMercenary, allComps]
-    );
+    const hasMercenaryInParty = checkMercenaryInParty(character);
     const effectiveCommander = useMemo(() => {
         if (character.job === JobType.SOLDIER && character.nation === nation) {
             const rank = character.militaryRank || MilitaryRank.PVT;
@@ -819,25 +817,6 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         (npc: CompoundNpcNode) => {
             if (isMercenaryLocked(npc)) return;
             setSelectedNpc(null);
-            // 동료만 용병이면 길드 장부가 없어 의뢰·현상수배·승급이 막히므로, 처음 이용할 때 만들어 준다 (플레이어 직업은 그대로)
-            if (kind === 'Mercenary' && hasMercenaryInParty && !character.mercenaryData) {
-                onUpdateCharacter(
-                    {
-                        ...character,
-                        mercenaryData: {
-                            rank: MercenaryRank.F,
-                            registeredDate: character.currentDate || '2000-01-01',
-                            completedQuests: 0,
-                            reputation: 0,
-                            guildId: city,
-                            isGroupLeader: false,
-                            activeQuests: [],
-                            availableQuests: []
-                        }
-                    },
-                    `[용병 길드] 용병의 보증으로 ${city} 지부 이용 장부가 개설되었습니다.`
-                );
-            }
             if (npc.enterSubRoom) {
                 if (npc.requiresMilitaryCommand && !hasMilitaryCommand) {
                     setLockedNotice('소위 이상 장교 임관 또는 지역 지휘권을 보유해야 군사 지휘통제실에 입장할 수 있습니다.');
@@ -854,7 +833,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             else if (npc.openGroupModal) setIsGroupModalOpen(true);
             else if (npc.openMilFacility) setIsMilFacilityOpen(true);
         },
-        [hasMilitaryCommand, enterSubRoom, isMercenaryLocked, kind, hasMercenaryInParty, character, city, onUpdateCharacter]
+        [hasMilitaryCommand, enterSubRoom, isMercenaryLocked]
     );
 
     const findNearestInteractable = useCallback(() => {
