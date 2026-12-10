@@ -6,6 +6,7 @@ import { Character, Companion, WeaponType, SkillType, ClassTier, CombatStyle, It
 import { buildEntityStatsSignature } from '../services/combatPerformanceService';
 import { calculateFinalStats, calculateDerivedStats } from './statCalculation';
 import { getBondBonus, extractElementalType } from './itemOptionsAndLocalGen';
+import { buildItemStatsSignature } from '../services/combatStatCache';
 import { getWeaponTypeFromItem } from './weaponRequirements';
 import { COMBAT_STYLE_CONFIG } from '../constants';
 import { getCombatStyleSkillSet } from '../combatStyleSkills';
@@ -157,9 +158,10 @@ export const calculateCombatPower = (target: Character | Companion): number => {
             const styleTier = COMBAT_STYLE_CONFIG[combatStyle as CombatStyle]?.tier || 1;
             const skillSet = getCombatStyleSkillSet(combatStyle as CombatStyle, styleTier);
             if (skillSet?.equippedPassive) {
-                const eqTierBase = styleTier === 4 ? 8000 : styleTier === 3 ? 3000 : styleTier === 2 ? 1200 : 400;
+                const eqTierBase = styleTier === 4 ? 8000 : styleTier === 3 ? 3000 : styleTier === 2 ? 1200 : 100;
                 let eqBonusScore = 0;
-                const b = skillSet.equippedPassive.statBonus;
+                // 1차 계열은 효과가 이미 공격력·명중 등 실제 능력치에 반영되므로 따로 점수를 더하지 않는다
+                const b = styleTier > 1 ? skillSet.equippedPassive.statBonus : undefined;
                 if (b) {
                     if (b.str) eqBonusScore += b.str * 2;
                     if (b.int) eqBonusScore += b.int * 2;
@@ -174,7 +176,7 @@ export const calculateCombatPower = (target: Character | Companion): number => {
                     if (b.pDefRate) eqBonusScore += b.pDefRate * 2000;
                     if (b.mDefRate) eqBonusScore += b.mDefRate * 2000;
                     if (b.critRate) eqBonusScore += b.critRate * 5000;
-                    if (b.critDmg) eqBonusScore += b.critDmg * 1500;
+                    if (b.critDmg) eqBonusScore += (b.critDmg / 100) * 1500; // critDmg는 % 단위 (8 = +8%)
                     if (b.accRate) eqBonusScore += b.accRate * 1500;
                     if (b.mAccRate) eqBonusScore += b.mAccRate * 1500;
                     if (b.evaRate) eqBonusScore += b.evaRate * 1000;
@@ -191,9 +193,9 @@ export const calculateCombatPower = (target: Character | Companion): number => {
                 const stTier = COMBAT_STYLE_CONFIG[st as CombatStyle]?.tier || 1;
                 const stSet = getCombatStyleSkillSet(st as CombatStyle, stTier);
                 if (stSet?.learnedPassive) {
-                    const lpTierBase = stTier === 4 ? 5000 : stTier === 3 ? 2000 : stTier === 2 ? 800 : 300;
+                    const lpTierBase = stTier === 4 ? 5000 : stTier === 3 ? 2000 : stTier === 2 ? 800 : 50;
                     let lpBonusScore = 0;
-                    const b = stSet.learnedPassive.statBonus;
+                    const b = stTier > 1 ? stSet.learnedPassive.statBonus : undefined;
                     if (b) {
                         if (b.str) lpBonusScore += b.str * 2;
                         if (b.int) lpBonusScore += b.int * 2;
@@ -208,7 +210,7 @@ export const calculateCombatPower = (target: Character | Companion): number => {
                         if (b.pDefRate) lpBonusScore += b.pDefRate * 1500;
                         if (b.mDefRate) lpBonusScore += b.mDefRate * 1500;
                         if (b.critRate) lpBonusScore += b.critRate * 4000;
-                        if (b.critDmg) lpBonusScore += b.critDmg * 1200;
+                        if (b.critDmg) lpBonusScore += (b.critDmg / 100) * 1200; // % 단위
                         if (b.accRate) lpBonusScore += b.accRate * 1200;
                         if (b.mAccRate) lpBonusScore += b.mAccRate * 1200;
                         if (b.evaRate) lpBonusScore += b.evaRate * 800;
@@ -307,7 +309,7 @@ export interface ItemCombatPowerInfo {
     equippedItem?: Item | null; // 현재 해당 슬롯에 장착되어 있는 기존 장비
 }
 
-const itemStandaloneCpCache = new WeakMap<object, number>();
+const itemStandaloneCpCache = new WeakMap<object, { sig: string; cp: number }>();
 let cachedBaseDummyCP: number | null = null;
 const getBaseDummyCP = (): number => {
     if (cachedBaseDummyCP === null) {
@@ -332,9 +334,10 @@ export const calculateItemCombatPowerContribution = (item: Item, character?: Cha
     // 1. 단독 아이템 전투력 (Baseline Dummy Character를 통한 실제 엔진 기반 계산 및 캐싱)
     let itemCP: number;
     const itemObj = item as object;
+    const itemSig = buildItemStatsSignature(item);
     const cachedItemCp = (typeof itemObj === 'object' && itemObj !== null) ? itemStandaloneCpCache.get(itemObj) : undefined;
-    if (cachedItemCp !== undefined) {
-        itemCP = cachedItemCp;
+    if (cachedItemCp !== undefined && cachedItemCp.sig === itemSig) {
+        itemCP = cachedItemCp.cp;
     } else {
         const baseCP = getBaseDummyCP();
         const dummyWithItem: any = {
@@ -344,7 +347,7 @@ export const calculateItemCombatPowerContribution = (item: Item, character?: Cha
         };
         itemCP = Math.max(1, calculateCombatPower(dummyWithItem) - baseCP);
         if (typeof itemObj === 'object' && itemObj !== null) {
-            itemStandaloneCpCache.set(itemObj, itemCP);
+            itemStandaloneCpCache.set(itemObj, { sig: itemSig, cp: itemCP });
         }
     }
 

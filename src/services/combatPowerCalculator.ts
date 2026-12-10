@@ -280,7 +280,7 @@ export const computeRefinedCombatPower = (factors: CombatPowerFactors): number =
     }
     const weaponMasteryScore = Math.min(100, Math.max(0, maxMasteryLevel)) * 50;
 
-    // 10. 해방된 전투 스타일 차수 보너스 (1차 +1,000 / 2차 +2,000 / 3차 +5,000 / 4차 +20,000)
+    // 10. 해방된 전투 스타일 차수 보너스 (1차 +200 / 2차 +2,000 / 3차 +5,000 / 4차 +20,000)
     let maxStyleTier: number = 0;
     const cStyle = factors.combatStyle || (factors.target as any)?.combatStyle;
     if (cStyle && COMBAT_STYLE_CONFIG[cStyle as CombatStyle]) {
@@ -303,7 +303,7 @@ export const computeRefinedCombatPower = (factors: CombatPowerFactors): number =
     } else if (maxStyleTier === 2) {
         combatStyleTierBonus = 2000;
     } else if (maxStyleTier === 1) {
-        combatStyleTierBonus = 1000;
+        combatStyleTierBonus = 200;
     }
 
     // 11. 최고 스킬 위력 및 버프/디버프 배율 점수
@@ -321,6 +321,8 @@ export const computeRefinedCombatPower = (factors: CombatPowerFactors): number =
             if (!sk) return;
             const level = sk.level || 1;
             const skType = String(sk.type || '').toUpperCase();
+            // 패시브는 passiveSkillScore로 이미 계산했으므로 '최고 스킬' 후보에서 뺀다
+            if (skType === 'PASSIVE' || skType === '패시브' || sk.isPassive) return;
             
             // 광역 여부 판별 (광역 스킬은 비율을 1/2 반영하여 비교)
             const isAoE = sk.targetType === 'aoe' || sk.targetType === 'all' || sk.targetType === 'party' || 

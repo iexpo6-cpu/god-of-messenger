@@ -1,7 +1,7 @@
 import { Companion, JobType, SkillType, ClassTier, Skill, BuffConfig, SkillTarget, WeaponType, CombatStyle, MonsterStage } from '../types';
 import { HUMANOID_CLASSES, ENEMY_SKILL_POOL, SHINRYOKU_TYPES_LIST, STATUS_AILMENTS_LIST, SHINRYOKU_AILMENTS_MAP, SHINRYOKU_SPECIAL_PASSIVES, COMBAT_STYLE_SPECIALTIES, getHumanoidClassByTier, getShinryokuConstantKey } from '../constants';
 import { generateEffectFormula, PASSIVE_LABEL_MAP } from './skillFormulaService';
-import { calculateBuffSuccessRate, calculateDebuffSuccessRate, calculateTotalStats, assignRandomCombatStyle, calculateFinalStats, generateNpcSkills, calculateCombatPower } from '../utils';
+import { calculateBuffSuccessRate, calculateDebuffSuccessRate, calculateTotalStats, assignRandomCombatStyle, calculateFinalStats, generateNpcSkills, calculateCombatPower, getWeaponTypeFromItem } from '../utils';
 import { checkAndApplyMonsterAutoSkills } from './monsterGrowth';
 import { getBuffBaseCap, getDebuffBaseCap } from '../utils/skillScalingHelper';
 import { getTierBuffScale, getTierAttackScale } from './skillBuffScaleService';
@@ -939,15 +939,32 @@ export const getCompanionCP = (c: any): number => {
 };
 
 /**
+ * 무기 조건이 안 맞아 실제로 꺼져 있는 패시브는 순수 전투력에서도 능력치 효과를 뺀다.
+ * (장비를 벗긴 계산에서는 무기 조건을 따지지 않아, 그대로 두면 순수가 종합보다 높아진다)
+ */
+const dropUnmetWeaponPassives = (c: any): any => {
+    const { weapon, subWeapon } = c.equipment || {};
+    if (!weapon || !Array.isArray(c.skills)) return c.skills;
+    const usable = new Set<string>([getWeaponTypeFromItem(weapon), subWeapon && getWeaponTypeFromItem(subWeapon), ...Object.keys(c.weaponMastery || {})].filter(Boolean) as string[]);
+    return c.skills.map((s: any) => {
+        const cond = typeof s?.effectFormula === 'string' ? s.effectFormula.match(/\[COND:\s*(.+?)\]/)?.[1]?.trim() : undefined;
+        return cond && !usable.has(cond) ? { ...s, effectFormula: '' } : s;
+    });
+};
+
+/**
  * 순수 전투력(Pure Combat Power) 계산기
- * - 장비 아이템, 각종 버프 효과를 제외하고 패시브 스킬 및 기본 순수 능력치만을 바탕으로 전투력을 계산합니다.
+ * - 장비 아이템, 탈것, 각종 버프 효과를 제외하고 패시브 스킬 및 기본 순수 능력치만을 바탕으로 전투력을 계산합니다.
  */
 export const getCompanionPureCP = (c: any): number => {
     if (!c) return 0;
     try {
         const pureCopy = {
             ...c,
+            skills: dropUnmetWeaponPassives(c),
             equipment: undefined,
+            mountedMonster: undefined,
+            mountedMonsterId: undefined,
             statusEffects: [],
             activeBuffs: [],
             buffs: [],

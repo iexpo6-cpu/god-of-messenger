@@ -34,6 +34,19 @@ export const getEntityCacheKey = (entity: any): string => {
 };
 
 /**
+ * 장비 하나의 서명. 옵션은 개수가 아니라 내용까지 넣어야 옵션을 바꿨을 때 예전 능력치가 남지 않는다.
+ */
+export const buildItemStatsSignature = (item: any): string => {
+    if (!item) return '|_';
+    let sig = `|${item.name}:${item.enhancement || 0}:${item.divineLevel || 0}:${item.bossBoost?.isBoosted ? item.bossBoost.multiplier : ''}:`;
+    if (item.stats) {
+        for (const k in item.stats) sig += `${k}${item.stats[k]},`;
+    }
+    if (item.secondaryOptions) sig += `:${item.secondaryOptions.join(';')}`;
+    return sig;
+};
+
+/**
  * 엔티티의 파생 스탯에 영향을 주는 핵심 속성들로만 초경량 서명을 생성합니다.
  * 현재 체력(HP)과 마나(MP)는 서명에서 제외하여 매 틱/피격 시 불필요한 재계산을 차단합니다.
  */
@@ -51,12 +64,23 @@ export const buildCombatStatsSignature = (entity: any, excludeBuffs: boolean): s
         for (let i = 0; i < slots.length; i++) {
             const item = eq[slots[i]];
             if (item) {
-                sig += `|${item.name}:${item.enhancement || 0}:${item.secondaryOptions?.length || 0}:${item.stats?.str || 0}:${item.stats?.int || 0}:${item.stats?.def || 0}`;
+                sig += buildItemStatsSignature(item);
             } else {
                 sig += '|_';
             }
         }
     }
+
+    // 패시브 스킬 서명 (레벨·공식이 최종 능력치에 곱해지고, 스킬 등급은 클래스 판정에 쓰인다)
+    if (Array.isArray(entity.skills)) {
+        for (let i = 0; i < entity.skills.length; i++) {
+            const sk = entity.skills[i];
+            if (sk) sig += `|s_${sk.type}:${sk.level || 1}:${sk.tier || ''}:${sk.isPassive ? 1 : 0}:${sk.effectFormula || ''}`;
+        }
+    }
+
+    // 클래스 해방 판정에 쓰이는 값
+    sig += `|t_${entity.liberationPotential || ''}:${entity.hasClearedFinalTrial || entity.finalTrialCleared ? 4 : entity.hasClearedLastTrial || entity.lastTrialCleared ? 3 : entity.hasClearedSecondTrial || entity.secondTrialCleared ? 2 : entity.hasClearedFirstTrial || entity.firstTrialCleared ? 1 : 0}:${entity.isNpc || entity.isStudent ? 1 : 0}`;
 
     // 무기 숙련도 서명
     if (entity.weaponMastery) {
@@ -71,7 +95,10 @@ export const buildCombatStatsSignature = (entity: any, excludeBuffs: boolean): s
     // 탈것 서명
     if (entity.mountedMonster) {
         const m = entity.mountedMonster;
-        sig += `|m_${m.id || m.name}:${m.level || 1}:${m.bondLevel || 0}`;
+        const ms = m.stats || {};
+        sig += `|m_${m.id || m.name}:${m.level || 1}:${m.bondLevel || 0}:${ms.str || 0},${ms.int || 0},${ms.wis || 0},${ms.def || 0},${ms.agi || 0},${ms.ctrl || 0},${ms.maxHp || 0},${ms.maxMp || 0}`;
+    } else if (entity.mountedMonsterId) {
+        sig += `|m_${entity.mountedMonsterId}`;
     }
 
     // 전투 스타일 서명
@@ -83,6 +110,8 @@ export const buildCombatStatsSignature = (entity: any, excludeBuffs: boolean): s
             if (csp[k]?.unlocked) sig += `|cs_${k}`;
         }
     }
+
+    if (Array.isArray(entity.unlockedCombatStyles)) sig += `|us_${entity.unlockedCombatStyles.join(',')}`;
 
     // 상태이상 및 버프/디버프 서명
     if (!excludeBuffs && entity.statusEffects && entity.statusEffects.length > 0) {

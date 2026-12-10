@@ -596,7 +596,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     n={3}
                                     title="전투 계열"
                                     desc="주로 싸우는 방식을 골라요."
-                                    right={<span className="hidden sm:inline text-[10.5px] text-amber-200 font-bold bg-amber-500/10 border border-amber-300/30 px-2 py-1 rounded-full shrink-0">특화 무기 장착 시 공격력 +10%</span>}
+                                    right={<span className="hidden sm:inline text-[10.5px] text-amber-200 font-bold bg-amber-500/10 border border-amber-300/30 px-2 py-1 rounded-full shrink-0">특화 무기 공격력 +10% · 숙련도 Lv.10으로 시작</span>}
                                 />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                                     {Object.values(COMBAT_STYLE_CONFIG).filter(cfg => cfg.tier === 1).map((cfg) => {

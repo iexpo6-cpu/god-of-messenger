@@ -139,7 +139,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
                 {pureCp.toLocaleString()}
               </span>
               <span className="text-[9px] text-emerald-400/80 block mt-0.5 font-medium">
-                장비/버프 제외 순수 스탯
+                장비/탈것/버프 제외 순수 스탯
               </span>
             </div>
           </div>
@@ -312,7 +312,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
             순수 전투력 계산 규정 안내
           </div>
           <p className="text-slate-400 text-[10px]">
-            • <strong>순수 전투력</strong>은 착용 장비, 일시적인 상태 효과 버프, 도핑 영약 효과를 모두 배제하고 순수한 기본 능력치와 <strong>패시브 스킬 버프 효과를 온전히 포함</strong>하여 산출된 본연의 전투력입니다.
+            • <strong>순수 전투력</strong>은 착용 장비, 탈것, 일시적인 상태 효과 버프, 도핑 영약 효과를 모두 배제하고 순수한 기본 능력치와 <strong>패시브 스킬 버프 효과를 온전히 포함</strong>하여 산출된 본연의 전투력입니다.
           </p>
           <p className="text-slate-400 text-[10px]">
             • <strong>역할군별 가중치</strong>: 딜러(공격력·명중·회피·치명타), 탱커(방어력·생명력·저항·치명피해감소), 서포터(지혜·지능·제어력·저항·마나) 특화 가중치가 반영됩니다.

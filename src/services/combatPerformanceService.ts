@@ -213,60 +213,18 @@ const finalStatsWeakCache = new WeakMap<object, CachedFinalStatsEntry>();
  * 인벤토리(수백 개 아이템)나 기억, 대화 내역은 서명에서 완전히 제외하여 속도를 극대화합니다.
  */
 export const buildEntityStatsSignature = (entity: any, excludeBuffs: boolean): string => {
-    const s = entity.stats || {};
-    let sig = `${entity.level || 1}|${entity.job || ''}|${entity.classTier || ''}|${entity.equippedTitleId || ''}|${entity.combatStyle || ''}|${entity.fatigue || 0}|${entity.pregnancy?.isPregnant ? 1 : 0}|${s.str || 0},${s.int || 0},${s.wis || 0},${s.def || 0},${s.agi || 0},${s.ctrl || 0},${s.maxHp || 0},${s.maxMp || 0}`;
-
-    // 착용 장비 서명 (최대 7슬롯)
-    if (entity.equipment) {
-        const eq = entity.equipment;
-        const slots = ['weapon', 'subWeapon', 'head', 'body', 'hand', 'feet', 'accessory'];
-        for (let i = 0; i < slots.length; i++) {
-            const item = eq[slots[i]];
-            if (item) {
-                sig += `|${item.name}:${item.enhancement || 0}:${item.secondaryOptions?.length || 0}:${item.stats?.str || 0}:${item.stats?.int || 0}:${item.stats?.def || 0}`;
-            } else {
-                sig += '|_';
-            }
+    // 최종 능력치 서명에, 전투력 점수에만 쓰이는 값을 더한다
+    let sig = buildCombatStatsSignature(entity, excludeBuffs);
+    sig += `|r_${entity.battleRole || ''}:${entity.secondaryBattleRole || ''}:${entity.battlePosition || ''}:${entity.shinryokuType || ''}:${entity.affection || 0}`;
+    if (Array.isArray(entity.skills)) {
+        for (let i = 0; i < entity.skills.length; i++) {
+            const sk = entity.skills[i];
+            if (sk) sig += `|p_${sk.name}:${sk.powerRatio || 0}:${sk.debuffStatValue || 0}:${sk.targetType || ''}:${sk.finalEnhanceData ? JSON.stringify(sk.finalEnhanceData) : ''}`;
         }
     }
-
-    // 무기 숙련도 서명
-    if (entity.weaponMastery) {
-        const wm = entity.weaponMastery;
-        const keys = Object.keys(wm);
-        for (let i = 0; i < keys.length; i++) {
-            const k = keys[i];
-            sig += `|w_${k}:${wm[k]?.level || 0}`;
-        }
-    }
-
-    // 탈것 서명
-    if (entity.mountedMonster) {
-        const m = entity.mountedMonster;
-        sig += `|m_${m.id || m.name}:${m.level || 1}:${m.bondLevel || 0}`;
-    }
-
-    // 전투 스타일 해금 패시브 서명
-    if (entity.combatStyleProgress) {
-        const csp = entity.combatStyleProgress;
-        const keys = Object.keys(csp);
-        for (let i = 0; i < keys.length; i++) {
-            const k = keys[i];
-            if (csp[k]?.unlocked) sig += `|cs_${k}`;
-        }
-    }
-
-    // 상태이상 및 버프 서명
-    if (!excludeBuffs && entity.statusEffects && entity.statusEffects.length > 0) {
-        const effs = entity.statusEffects;
-        for (let i = 0; i < effs.length; i++) {
-            const e = effs[i];
-            if (e) {
-                sig += `|ef_${e.name}:${e.effect || ''}:${e.val || 0}`;
-            }
-        }
-    }
-
+    const b = entity.base;
+    if (b?.elementalDamageBoosts) sig += `|ed_${JSON.stringify(b.elementalDamageBoosts)}`;
+    if (b?.elementalResistanceBoosts) sig += `|er_${JSON.stringify(b.elementalResistanceBoosts)}`;
     return sig;
 };
 
@@ -288,7 +246,7 @@ const cloneFinalStatsResult = (cached: any, currentEntity: any): any => {
     };
 };
 
-import { getCachedCombatFinalStats, clearCombatStatCache } from './combatStatCache';
+import { getCachedCombatFinalStats, clearCombatStatCache, buildCombatStatsSignature } from './combatStatCache';
 
 export { clearCombatStatCache };
 

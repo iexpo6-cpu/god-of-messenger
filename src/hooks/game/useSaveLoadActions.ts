@@ -3,8 +3,8 @@
  * 함수 본문은 옮기기 전과 같고, 필요한 상태와 setter를 인자로 받는다.
  */
 import React from 'react';
-import { Character, ClassTier, JobType } from '../../types';
-import { INITIAL_CHARACTER, START_DATE } from '../../constants';
+import { Character, ClassTier, CombatStyle, JobType, WeaponMastery, WeaponType } from '../../types';
+import { COMBAT_STYLE_SPECIALTIES, INITIAL_CHARACTER, START_DATE } from '../../constants';
 import { getSaveSlotKey, getYear, optimizeSaveData } from '../../utils';
 import { resumeGame } from '../../services/geminiService';
 import { purgeDeceasedCompanions } from '../../services/deathTimeEngine';
@@ -64,10 +64,16 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
     
     const initialJob = ageNum >= 20 ? JobType.UNEMPLOYED : JobType.STUDENT;
 
+    // 성인은 1차 전투 계열을 고르고 시작하므로, 그 계열의 특화 무기를 숙련도 10으로 다룰 수 있다
+    const startStyle = ageNum >= 20 ? (formData.combatStyle as CombatStyle | undefined) : undefined;
+    const startingMastery: Partial<Record<WeaponType, WeaponMastery>> = {};
+    (startStyle ? COMBAT_STYLE_SPECIALTIES[startStyle] || [] : []).forEach(w => { startingMastery[w] = { level: 10, currentExp: 0 }; });
+
     const initialData = { 
       ...formData, 
       level: level, 
       stats: distributedStats, 
+      weaponMastery: startingMastery,
       currentExp: 0, 
       maxExp: calculateRequiredExp(level), 
       shinryokuType: "미개방", 
