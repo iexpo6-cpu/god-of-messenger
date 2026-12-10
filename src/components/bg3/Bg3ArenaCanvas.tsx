@@ -6,6 +6,7 @@ import {
     absorbBg3ShieldAndMana,
     ARENA_H,
     ARENA_W,
+    Bg3ArenaTheme,
     Bg3ArenaTier,
     Bg3BossTelegraph,
     Bg3Obstacle,
@@ -159,6 +160,328 @@ const getRarityGlowColor = (rarity?: string): string => {
     if (r.includes('uncommon') || r.includes('고급')) return '#34d399';
     return '#cbd5e1';
 };
+
+const CROWD_PALETTE = ['#ef4444', '#3b82f6', '#eab308', '#10b981', '#a855f7', '#f97316', '#ec4899', '#38bdf8'];
+
+/** 토너먼트장 외곽 관중석 & 응원하는 관중 렌더링 */
+const drawTournamentOuterStands = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, now: number) => {
+    const standPad = 104;
+    ctx.save();
+    // 외곽 석조 관중석 베이스
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-standPad, -standPad, arenaW + standPad * 2, arenaH + standPad * 2, 42);
+    ctx.fill();
+    ctx.stroke();
+
+    // 계단식 좌석 라인 3단
+    [76, 48, 22].forEach((inset, tierIdx) => {
+        ctx.strokeStyle = tierIdx === 0 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(251, 191, 36, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-inset, -inset, arenaW + inset * 2, arenaH + inset * 2, 32 - tierIdx * 4);
+        ctx.stroke();
+    });
+
+    // 상/하단 관중들
+    const stepX = 34;
+    for (let x = 20; x <= arenaW - 20; x += stepX) {
+        for (const rowY of [-66, -34, arenaH + 34, arenaH + 66]) {
+            const idx = Math.abs(Math.floor(x + rowY));
+            const color = CROWD_PALETTE[idx % CROWD_PALETTE.length];
+            const cheer = Math.sin(now * 0.006 + idx * 0.7) * 3.5;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, rowY + cheer, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(x, rowY - 7 + cheer, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    // 좌/우측 관중들
+    const stepY = 34;
+    for (let y = 20; y <= arenaH - 20; y += stepY) {
+        for (const colX of [-66, -34, arenaW + 34, arenaW + 66]) {
+            const idx = Math.abs(Math.floor(colX + y));
+            const color = CROWD_PALETTE[idx % CROWD_PALETTE.length];
+            const cheer = Math.sin(now * 0.006 + idx * 0.9) * 3.5;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(colX, y + cheer, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(colX, y - 7 + cheer, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    ctx.restore();
+};
+
+/** 연무장 / 토너먼트장 전용 바닥·링·울타리·깃발·내부 관중석 렌더링 */
+const drawThemedArenaGround = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, theme: Bg3ArenaTheme, now: number) => {
+    const cx = arenaW * 0.5;
+    const cy = arenaH * 0.5;
+
+    if (theme === 'training_ground') {
+        // 원목 도장 바닥
+        const woodGrad = ctx.createRadialGradient(cx, cy, 80, cx, cy, arenaW * 0.72);
+        woodGrad.addColorStop(0, '#6b4c2e');
+        woodGrad.addColorStop(0.65, '#4b331e');
+        woodGrad.addColorStop(1, '#2b1c10');
+        ctx.fillStyle = woodGrad;
+        ctx.fillRect(0, 0, arenaW, arenaH);
+
+        // 원목 마루판 결 라인
+        ctx.save();
+        ctx.strokeStyle = 'rgba(20, 10, 4, 0.28)';
+        ctx.lineWidth = 1.5;
+        for (let y = 48; y < arenaH; y += 48) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(arenaW, y);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // 중앙 모래 대련 원형 바닥 + 대련 원형 라인
+        const ringR = Math.min(arenaW, arenaH) * 0.34;
+        const sandGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, ringR);
+        sandGrad.addColorStop(0, 'rgba(217, 179, 124, 0.42)');
+        sandGrad.addColorStop(0.85, 'rgba(180, 138, 84, 0.34)');
+        sandGrad.addColorStop(1, 'rgba(120, 82, 42, 0.15)');
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.32)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 중앙 십자 대련 기준선
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - ringR, cy);
+        ctx.lineTo(cx + ringR, cy);
+        ctx.moveTo(cx, cy - ringR);
+        ctx.lineTo(cx, cy + ringR);
+        ctx.stroke();
+        ctx.restore();
+
+        // 연무장 경계 울타리 (내부 가장자리)
+        const pad = 20;
+        ctx.save();
+        ctx.strokeStyle = '#926239';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(pad, pad, arenaW - pad * 2, arenaH - pad * 2);
+        ctx.strokeStyle = '#5c3a1e';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad + 6, pad + 6, arenaW - (pad + 6) * 2, arenaH - (pad + 6) * 2);
+
+        const drawPost = (px: number, py: number) => {
+            ctx.fillStyle = '#3e2511';
+            ctx.beginPath();
+            ctx.arc(px, py, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#b47b48';
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+        };
+        for (let x = pad; x <= arenaW - pad; x += 96) {
+            drawPost(x, pad);
+            drawPost(x, arenaH - pad);
+        }
+        for (let y = pad + 96; y < arenaH - pad; y += 96) {
+            drawPost(pad, y);
+            drawPost(arenaW - pad, y);
+        }
+        ctx.restore();
+        return;
+    }
+
+    if (theme === 'tournament') {
+        // 토너먼트 콜로세움 바닥
+        const stoneGrad = ctx.createRadialGradient(cx, cy, 80, cx, cy, arenaW * 0.72);
+        stoneGrad.addColorStop(0, '#3f3830');
+        stoneGrad.addColorStop(0.65, '#292524');
+        stoneGrad.addColorStop(1, '#1c1917');
+        ctx.fillStyle = stoneGrad;
+        ctx.fillRect(0, 0, arenaW, arenaH);
+
+        // 내부 가장자리 관중석 앞줄 난간 & 응원 관중 (overviewMode에서도 관중이 보이도록)
+        const rail = 48;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(0, 0, arenaW, rail);
+        ctx.fillRect(0, arenaH - rail, arenaW, rail);
+        ctx.fillRect(0, rail, rail, arenaH - rail * 2);
+        ctx.fillRect(arenaW - rail, rail, rail, arenaH - rail * 2);
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(rail, rail, arenaW - rail * 2, arenaH - rail * 2);
+
+        for (let x = rail + 20; x <= arenaW - rail - 20; x += 32) {
+            for (const py of [24, arenaH - 22]) {
+                const idx = Math.abs(Math.floor(x + py));
+                const cheer = Math.sin(now * 0.007 + idx) * 3;
+                ctx.fillStyle = CROWD_PALETTE[idx % CROWD_PALETTE.length];
+                ctx.beginPath();
+                ctx.arc(x, py + cheer, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.arc(x, py - 6 + cheer, 3.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        for (let y = rail + 24; y <= arenaH - rail - 24; y += 32) {
+            for (const px of [24, arenaW - 24]) {
+                const idx = Math.abs(Math.floor(px + y));
+                const cheer = Math.sin(now * 0.007 + idx) * 3;
+                ctx.fillStyle = CROWD_PALETTE[idx % CROWD_PALETTE.length];
+                ctx.beginPath();
+                ctx.arc(px, y + cheer, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.arc(px, y - 6 + cheer, 3.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.restore();
+
+        // 중앙 토너먼트 대결 링 & 문양
+        const ringR = Math.min(arenaW, arenaH) * 0.33;
+        ctx.save();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.09)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.36)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 중앙 문양 (교차 검 & 별)
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+        ctx.lineWidth = 3;
+        for (let k = 0; k < 4; k++) {
+            const ang = (k * Math.PI) / 2 + Math.PI / 4;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * 18, cy + Math.sin(ang) * 18);
+            ctx.lineTo(cx + Math.cos(ang) * (ringR * 0.36), cy + Math.sin(ang) * (ringR * 0.36));
+            ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.38)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 토너먼트 깃발 배너 4개 (모서리 내측)
+        const banners: Array<[number, number, string]> = [
+            [rail + 46, rail + 42, '#ef4444'],
+            [arenaW - rail - 46, rail + 42, '#ef4444'],
+            [rail + 46, arenaH - rail - 42, '#3b82f6'],
+            [arenaW - rail - 46, arenaH - rail - 42, '#3b82f6']
+        ];
+        banners.forEach(([bx, by, bColor]) => {
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(bx - 2, by - 22, 4, 44);
+            ctx.fillStyle = bColor;
+            ctx.beginPath();
+            ctx.moveTo(bx + 2, by - 20);
+            ctx.lineTo(bx + 26, by - 12);
+            ctx.lineTo(bx + 2, by - 2);
+            ctx.closePath();
+            ctx.fill();
+        });
+        ctx.restore();
+    }
+};
+
+/** 연무장 전용 허수아비 / 무기 거치대 커스텀 캔버스 드로잉 */
+const drawTrainingGroundProp = (ctx: CanvasRenderingContext2D, obs: Bg3Obstacle): boolean => {
+    if (obs.id.startsWith('obs_tg_dummy')) {
+        ctx.save();
+        // 십자 나무 기둥
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(obs.x - 4, obs.y - 26, 8, 50);
+        ctx.fillRect(obs.x - 20, obs.y - 8, 40, 7);
+        // 짚단 몸통
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.roundRect(obs.x - 11, obs.y - 12, 22, 24, 6);
+        ctx.fill();
+        // 머리 & 붉은 머리띠
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y - 20, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(obs.x - 9, obs.y - 23, 18, 4);
+        ctx.restore();
+        return true;
+    }
+    if (obs.id.startsWith('obs_tg_rack')) {
+        ctx.save();
+        // 무기 거치대 프레임
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(obs.x - 20, obs.y + 18);
+        ctx.lineTo(obs.x - 12, obs.y - 18);
+        ctx.lineTo(obs.x + 12, obs.y - 18);
+        ctx.lineTo(obs.x + 20, obs.y + 18);
+        ctx.moveTo(obs.x - 16, obs.y + 4);
+        ctx.lineTo(obs.x + 16, obs.y + 4);
+        ctx.stroke();
+        // 검/창 실루엣 3자루
+        [-10, 0, 10].forEach(dx => {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + dx, obs.y + 14);
+            ctx.lineTo(obs.x + dx, obs.y - 22);
+            ctx.stroke();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + dx - 4, obs.y - 4);
+            ctx.lineTo(obs.x + dx + 4, obs.y - 4);
+            ctx.stroke();
+        });
+        ctx.restore();
+        return true;
+    }
+    return false;
+};
 import {
     BookOpen,
     Bot,
@@ -206,6 +529,7 @@ export interface Bg3ArenaCanvasProps {
     city?: string;
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
+    arenaTheme?: Bg3ArenaTheme;
     isOneOnOne?: boolean;
     challengerCompanionId?: string;
     canFlee?: boolean;
@@ -320,6 +644,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     city,
     isLargeWar = false,
     arenaTier,
+    arenaTheme = 'default',
     isOneOnOne = false,
     challengerCompanionId,
     canFlee = false,
@@ -355,9 +680,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 title,
                 subtitle,
                 isLargeWar: resolvedArenaTier === 'war',
-                arenaTier: resolvedArenaTier
+                arenaTier: resolvedArenaTier,
+                arenaTheme
             }),
-        [region, nation, city, character.currentLocation, title, subtitle, resolvedArenaTier]
+        [region, nation, city, character.currentLocation, title, subtitle, resolvedArenaTier, arenaTheme]
     );
     const arenaW = arena.width;
     const arenaH = arena.height;
@@ -2580,28 +2906,58 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 // 적군 전술 AI (도주 / 아군 치유·버프 / 전술 요새 활용 / 약점 타겟팅)
                 if (cur.team === 'enemy') {
-                    // 1) 빈사 상태 일반 몬스터/졸개 전장 도주 판단
-                    if (!cur.isBoss && !cur.isSummon && cur.hp / Math.max(1, cur.maxHp) < 0.25 && Math.random() < 0.5) {
-                        const fleeDestY = Math.max(52, cur.y - metersToPx(Math.min(cur.remainingMeters, 6)));
-                        if (
-                            isPointWalkable(cur.x, fleeDestY, cur.id, arena.obstacles, unitsRef.current, arenaW, arenaH) &&
-                            isBg3SegmentWalkable(cur.x, cur.y, cur.x, fleeDestY, arena.obstacles)
-                        ) {
-                            await cb().animateMove(cur.id, cur.x, fleeDestY, false);
+                    // 1) 빈사 상태 일반 몬스터/졸개 전장 도주 판단:
+                    //    - 연무장/토너먼트/1:1 대련/도주 불가 전투에서는 도망 불가
+                    //    - 플레이어와 동일하게 전장 상단 후방 퇴각 구역(y <= 142)에 도달해야만 AGI 기반 확률로 도주 시도 가능
+                    const enemyCanFleeHere = canFlee && !isOneOnOne && !isLargeWar && arenaTheme === 'default';
+                    const ENEMY_ESCAPE_Y = 142;
+                    if (enemyCanFleeHere && !cur.isBoss && !cur.isSummon && cur.hp / Math.max(1, cur.maxHp) < 0.25) {
+                        const fleePlan = cur.y > ENEMY_ESCAPE_Y
+                            ? planBg3Move(cur, cur.x, 76, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH)
+                            : null;
+                        if (fleePlan && fleePlan.path.points.length > 1) {
+                            await cb().animateMove(cur.id, fleePlan.end.x, fleePlan.end.y, false, fleePlan.path.points);
                         }
                         if (!mountedRef.current) return;
-                        cb().addFloatText(cur.x, cur.y - 30, `💨 ${cur.name} 전장 도주!`, '#94a3b8', 1.2);
-                        const fleeLog = `🏃 [적 도주] ${cur.name}이(가) 치명상을 입고 전장에서 도망쳤습니다!`;
-                        setBannerMsg(fleeLog);
-                        pushCombatLog(fleeLog, 'warn', roundNum);
-                        const afterFlee = unitsRef.current.map(u => (u.id === cur.id ? { ...u, hp: 0, hasAction: false, remainingMeters: 0 } : u));
-                        setUnits(afterFlee);
-                        if (cb().checkBattleOutcome(afterFlee, roundNum)) {
+                        const afterFleeCur = unitsRef.current.find(u => u.id === cur.id) || cur;
+                        if (afterFleeCur.y <= ENEMY_ESCAPE_Y) {
+                            const aliveAllies = unitsRef.current.filter(u => u.team === 'ally' && u.hp > 0);
+                            const avgAllyAgi =
+                                aliveAllies.length > 0
+                                    ? aliveAllies.reduce((s, a) => s + (a.agi || 20), 0) / aliveAllies.length
+                                    : 20;
+                            const enemyFleeChance = Math.round(
+                                Math.max(15, Math.min(90, 50 + ((afterFleeCur.agi || 20) - avgAllyAgi) * 0.5))
+                            );
+                            if (Math.random() * 100 < enemyFleeChance) {
+                                cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, `💨 ${afterFleeCur.name} 전장 도주! (${enemyFleeChance}%)`, '#94a3b8', 1.2);
+                                const fleeLog = `🏃 [적 도주] ${afterFleeCur.name}이(가) 퇴각 구역에서 도주에 성공했습니다! (성공률 ${enemyFleeChance}%)`;
+                                setBannerMsg(fleeLog);
+                                pushCombatLog(fleeLog, 'warn', roundNum);
+                                const afterFlee = unitsRef.current.map(u => (u.id === afterFleeCur.id ? { ...u, hp: 0, hasAction: false, remainingMeters: 0 } : u));
+                                setUnits(afterFlee);
+                                if (cb().checkBattleOutcome(afterFlee, roundNum)) {
+                                    setBusySafe(false);
+                                    return;
+                                }
+                            } else {
+                                cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, `❌ 도주 실패! (${enemyFleeChance}%)`, '#f43f5e', 1.15);
+                                const failLog = `❌ [적 도주 실패] ${afterFleeCur.name}이(가) 퇴각 구역에서 도주하려다 실패했습니다! (성공률 ${enemyFleeChance}%)`;
+                                setBannerMsg(failLog);
+                                pushCombatLog(failLog, 'info', roundNum);
+                                setUnits(prev => prev.map(u => (u.id === afterFleeCur.id ? { ...u, hasAction: false, remainingMeters: 0 } : u)));
+                            }
+                            setBusySafe(false);
+                            return;
+                        } else if (fleePlan) {
+                            cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, '🏃 퇴각 구역으로 후퇴', '#f59e0b', 1.05);
+                            const retreatLog = `🏃 ${afterFleeCur.name}이(가) 빈사 상태에서 상단 퇴각 구역을 향해 후퇴합니다.`;
+                            setBannerMsg(retreatLog);
+                            pushCombatLog(retreatLog, 'warn', roundNum);
+                            setUnits(prev => prev.map(u => (u.id === afterFleeCur.id ? { ...u, hasAction: false, remainingMeters: 0 } : u)));
                             setBusySafe(false);
                             return;
                         }
-                        setBusySafe(false);
-                        return;
                     }
 
                     // 2) 부상당한 아군(또는 자기 자신) 회복 스킬 사용
@@ -2677,35 +3033,85 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 const refreshedCur = unitsRef.current.find(u => u.id === cur.id);
                 const refreshedTarget = unitsRef.current.find(u => u.id === target.id);
-                if (refreshedCur && refreshedCur.hp > 0 && refreshedTarget && refreshedTarget.hp > 0) {
-                    // 범위기는 조준점을, 단일은 대상 위치를 사용 (이동 후 다시 사거리·시야 확인)
-                    const isArea = targeting.shape !== 'single';
-                    const aimX = isArea ? aiPlan.aim.x : refreshedTarget.x;
-                    const aimY = isArea ? aiPlan.aim.y : refreshedTarget.y;
-                    const newDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, aimX, aimY));
-                    const sightAfter = !needsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, aimX, aimY, arena.obstacles);
-                    if (aiPlan.canAttack && newDistM <= targeting.rangeMeters + 0.6 && sightAfter) {
-                        await cb().executeCombatAction(
-                            refreshedCur,
-                            aimX,
-                            aimY,
-                            chosenSkill,
-                            isArea ? undefined : refreshedTarget,
-                            true
-                        );
-                    } else {
+                if (refreshedCur && refreshedCur.hp > 0) {
+                    let attackExecuted = false;
+                    // 범위기는 조준점을, 단일은 대상 위치를 사용 (이동 후 다시 사거리·시야 확인, aiPlan.canAttack 게이트 제거)
+                    if (refreshedTarget && refreshedTarget.hp > 0) {
+                        const isArea = targeting.shape !== 'single';
+                        const aimX = isArea ? aiPlan.aim.x : refreshedTarget.x;
+                        const aimY = isArea ? aiPlan.aim.y : refreshedTarget.y;
+                        const newDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, aimX, aimY));
+                        const sightAfter = !needsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, aimX, aimY, arena.obstacles);
+                        if (newDistM <= targeting.rangeMeters + 0.6 && sightAfter) {
+                            await cb().executeCombatAction(
+                                refreshedCur,
+                                aimX,
+                                aimY,
+                                chosenSkill,
+                                isArea ? undefined : refreshedTarget,
+                                true
+                            );
+                            attackExecuted = true;
+                        }
+                    }
+
+                    // 원래 계획했던 스킬/대상이 이동 후 사거리·시야 밖이라면 현재 위치에서 기본 공격 또는 다른 공격 스킬로 맞힐 수 있는 생존 상대 재탐색
+                    if (!attackExecuted) {
+                        const aliveOpponents = unitsRef.current
+                            .filter(u => u.team !== refreshedCur.team && u.hp > 0)
+                            .sort((a, b) => distPx(refreshedCur.x, refreshedCur.y, a.x, a.y) - distPx(refreshedCur.x, refreshedCur.y, b.x, b.y));
+                        const fallbackSkills: Array<Skill | null> = [
+                            null,
+                            ...refreshedCur.skills.filter(
+                                sk =>
+                                    (sk.mpCost || 0) <= refreshedCur.mp &&
+                                    sk.type !== SkillType.HEAL &&
+                                    sk.type !== SkillType.BUFF &&
+                                    sk.type !== SkillType.TELEPORT &&
+                                    sk.type !== SkillType.SUMMON &&
+                                    sk.type !== SkillType.CLONE &&
+                                    !sk.isSummonSkill
+                            )
+                        ];
+                        outerFallback: for (const opp of aliveOpponents) {
+                            for (const fSkill of fallbackSkills) {
+                                const ft = getBg3SkillTargeting(refreshedCur, fSkill);
+                                const fNeedsSight = ft.shape === 'single' || ft.shape === 'circle';
+                                const fDistM = pxToMeters(distPx(refreshedCur.x, refreshedCur.y, opp.x, opp.y));
+                                const fSight = !fNeedsSight || hasBg3LineOfSight(refreshedCur.x, refreshedCur.y, opp.x, opp.y, arena.obstacles);
+                                if (fDistM <= ft.rangeMeters + 0.6 && fSight) {
+                                    await cb().executeCombatAction(
+                                        refreshedCur,
+                                        opp.x,
+                                        opp.y,
+                                        fSkill,
+                                        ft.shape !== 'single' ? undefined : opp,
+                                        true
+                                    );
+                                    attackExecuted = true;
+                                    break outerFallback;
+                                }
+                            }
+                        }
+                    }
+
+                    if (!attackExecuted) {
                         setBannerMsg(`🏃 ${refreshedCur.name}이(가) 전선을 향해 진격했습니다!`);
                     }
                     // Boss telegraphs an AoE for next round!
-                    if (refreshedCur.isBoss && Math.random() < 0.65) {
+                    const telegraphTarget =
+                        refreshedTarget && refreshedTarget.hp > 0
+                            ? refreshedTarget
+                            : unitsRef.current.find(u => u.team !== refreshedCur.team && u.hp > 0);
+                    if (refreshedCur.isBoss && telegraphTarget && Math.random() < 0.65) {
                         setTelegraphs(prev => [
                             ...prev.filter(t => t.bossId !== refreshedCur.id),
                             {
                                 bossId: refreshedCur.id,
                                 bossName: refreshedCur.name,
                                 skillName: refreshedCur.isMythicBoss ? '신격 파멸의 천벌' : '파멸의 신격 강타',
-                                x: refreshedTarget.x,
-                                y: refreshedTarget.y,
+                                x: telegraphTarget.x,
+                                y: telegraphTarget.y,
                                 radiusPx: metersToPx(refreshedCur.isMythicBoss ? 8.5 : 5.5),
                                 damageMultiplier: refreshedCur.isMythicBoss ? 1.65 : 1.45
                             }
@@ -3131,28 +3537,37 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
             ctx.scale(scale, scale);
 
+            // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
+            if (arena.arenaTheme === 'tournament') {
+                drawTournamentOuterStands(ctx, arenaW, arenaH, now);
+            }
+
             // Arena organic ground plate (seamless grass texture, NO gridlines!)
             ctx.save();
             ctx.beginPath();
             ctx.roundRect(0, 0, arenaW, arenaH, 24);
             ctx.clip();
 
-            const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
-            if (groundImg) {
-                ctx.globalAlpha = 0.56;
-                const tileSz = 112;
-                for (let gx = 0; gx < arenaW; gx += tileSz) {
-                    for (let gy = 0; gy < arenaH; gy += tileSz) {
-                        ctx.drawImage(groundImg, gx, gy, tileSz, tileSz);
-                    }
-                }
-                ctx.globalAlpha = 1;
+            if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
+                drawThemedArenaGround(ctx, arenaW, arenaH, arena.arenaTheme, now);
             } else {
-                const grad = ctx.createRadialGradient(arenaW / 2, arenaH / 2, 120, arenaW / 2, arenaH / 2, arenaW * 0.72);
-                grad.addColorStop(0, 'rgba(30, 58, 42, 0.72)');
-                grad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, arenaW, arenaH);
+                const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
+                if (groundImg) {
+                    ctx.globalAlpha = 0.56;
+                    const tileSz = 112;
+                    for (let gx = 0; gx < arenaW; gx += tileSz) {
+                        for (let gy = 0; gy < arenaH; gy += tileSz) {
+                            ctx.drawImage(groundImg, gx, gy, tileSz, tileSz);
+                        }
+                    }
+                    ctx.globalAlpha = 1;
+                } else {
+                    const grad = ctx.createRadialGradient(arenaW / 2, arenaH / 2, 120, arenaW / 2, arenaH / 2, arenaW * 0.72);
+                    grad.addColorStop(0, 'rgba(30, 58, 42, 0.72)');
+                    grad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, arenaW, arenaH);
+                }
             }
 
             // Soft edge vignette inside arena
@@ -3373,10 +3788,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.ellipse(obs.x, obs.y + obs.radius * 0.55, obs.radius * 0.95, obs.radius * 0.42, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                const img = getCachedCityAssetImage(getPropAssetUrl('srpg', obs.part));
-                if (img) {
-                    const drawSz = obs.radius * 2.15;
-                    ctx.drawImage(img, obs.x - drawSz / 2, obs.y - drawSz / 2 - 4, drawSz, drawSz);
+                if (!drawTrainingGroundProp(ctx, obs)) {
+                    const img = getCachedCityAssetImage(getPropAssetUrl('srpg', obs.part));
+                    if (img) {
+                        const drawSz = obs.radius * 2.15;
+                        ctx.drawImage(img, obs.x - drawSz / 2, obs.y - drawSz / 2 - 4, drawSz, drawSz);
+                    }
                 }
 
                 // 전술 오브젝트 효과 안내 라벨 (파괴 가능 오브젝트 / 숲 회피+ / 성채 방어+ / 제단 회복+)

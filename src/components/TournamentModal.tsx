@@ -1,15 +1,18 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Trophy, Sword, Users, X, Crown, Medal, Skull, GitBranch } from 'lucide-react';
 import { Character, TournamentState } from '../types';
+import TournamentArenaEntryModal from './TournamentArenaEntryModal';
 
 interface Props {
     tournament: TournamentState;
+    character?: Character;
     onClose: () => void;
     onStartMatch: () => void;
 }
 
-const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch }) => {
+const TournamentModal: React.FC<Props> = ({ tournament, character, onClose, onStartMatch }) => {
+    const [showArenaEntry, setShowArenaEntry] = useState(false);
     const isWinner = tournament.currentRound === 0;
     const isEliminated = !tournament.isActive && tournament.currentRound > 0;
 
@@ -26,7 +29,21 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
         const matches = tournament.bracket || [];
         const roundMatches = matches.filter(m => m.round === tournament.currentRound).slice(0, 4);
 
+        if (showArenaEntry && !isWinner && !isEliminated) {
         return (
+            <TournamentArenaEntryModal
+                tournament={tournament}
+                character={character}
+                onEnterBattle={() => {
+                    setShowArenaEntry(false);
+                    onStartMatch();
+                }}
+                onBack={() => setShowArenaEntry(false)}
+            />
+        );
+    }
+
+    return (
             <div className="w-full space-y-4">
                 <div className="text-center text-amber-400 text-sm font-bold mb-3 flex items-center justify-center">
                     <GitBranch size={16} className="mr-2"/> 대진표 (진행: {tournament.currentRound === 2 ? '결승전' : `${tournament.currentRound}강`})
@@ -36,7 +53,21 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                     {roundMatches.map((match, idx) => {
                         const isPlayerMatch = match.id === 1 || (tournament.currentRound <= 16 && match.id === 17) || (tournament.currentRound <= 8 && match.id === 25) || (tournament.currentRound <= 4 && match.id === 29) || (tournament.currentRound <= 2 && match.id === 31);
                         
-                        return (
+                        if (showArenaEntry && !isWinner && !isEliminated) {
+        return (
+            <TournamentArenaEntryModal
+                tournament={tournament}
+                character={character}
+                onEnterBattle={() => {
+                    setShowArenaEntry(false);
+                    onStartMatch();
+                }}
+                onBack={() => setShowArenaEntry(false)}
+            />
+        );
+    }
+
+    return (
                             <div key={idx} className={`p-3 rounded-lg border flex justify-between items-center ${isPlayerMatch ? 'bg-indigo-900/40 border-indigo-500 shadow-md' : 'bg-[#070b16] border-white/10 opacity-60'}`}>
                                 <div className="text-right flex-1 pr-2 truncate">
                                     <span className={`text-xs font-bold ${isPlayerMatch ? 'text-blue-300' : 'text-slate-400'}`}>{match.p1}</span>
@@ -55,6 +86,20 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
             </div>
         );
     };
+
+    if (showArenaEntry && !isWinner && !isEliminated) {
+        return (
+            <TournamentArenaEntryModal
+                tournament={tournament}
+                character={character}
+                onEnterBattle={() => {
+                    setShowArenaEntry(false);
+                    onStartMatch();
+                }}
+                onBack={() => setShowArenaEntry(false)}
+            />
+        );
+    }
 
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-4 animate-in fade-in zoom-in-95">
@@ -123,7 +168,7 @@ const TournamentModal: React.FC<Props> = ({ tournament, onClose, onStartMatch })
                             </div>
 
                             <button 
-                                onClick={onStartMatch}
+                                onClick={() => setShowArenaEntry(true)}
                                 className="w-full py-3.5 sm:py-4 bg-gradient-to-r from-red-800 to-amber-700 hover:from-red-700 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg flex items-center justify-center transition-all transform active:scale-95"
                             >
                                 <Sword className="mr-2" size={18}/> 경기 시작

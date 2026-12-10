@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import CombatInterface from '../CombatInterface';
 import Bg3ArenaCanvas, { Bg3BattleResult } from '../bg3/Bg3ArenaCanvas';
-import { Bg3ArenaTier, isMythicBossEntity } from '../../services/bg3ArenaEngine';
+import { Bg3ArenaTheme, Bg3ArenaTier, isMythicBossEntity } from '../../services/bg3ArenaEngine';
 import { CombatState, Character } from '../../types';
 
 interface IsolatedCombatContainerProps {
@@ -51,6 +51,13 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
 
     if (useBg3Unified && onResolveSrpgCombat) {
       const cType = String(combatState.type || 'normal');
+      const sourceStr = String((combatState as any).source || '');
+      const themeSource = `${cType} ${sourceStr}`.toLowerCase();
+      const arenaTheme: Bg3ArenaTheme = /토너먼트|tournament/.test(themeSource)
+        ? 'tournament'
+        : /연무장|대련|라이벌|sparring/.test(themeSource)
+          ? 'training_ground'
+          : 'default';
       const isWar = ['god_rebellion', 'temple_invasion', 'temple_defense', 'divine_invasion', 'magye_god_slaying', 'magye_temple_invasion', 'magye_rebellion', 'war_battle', 'regional_uprising'].includes(cType);
       const hasMythicBoss = (combatState.enemies || []).some(e => isMythicBossEntity(e));
       const hasExplicitBossEnemy = (combatState.enemies || []).some(
@@ -85,12 +92,18 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
         magye_rebellion: '마계 옥좌 찬탈전 (BG3 초광활 전선)',
         war_battle: '국가 전면전 (BG3 초광활 전선)',
         regional_uprising: '지역 반란 진압전 (BG3 초광활 전선)',
-        sparring: '1:1 전술 대련 (BG3 아레나)',
+        sparring: '연무장 전술 대련 (BG3 아레나)',
+        tournament: '토너먼트 결전 (BG3 아레나)',
         class_trial: '클래스 승급 시련전 (BG3 아레나)',
         dungeon: '던전 전술 교전 (BG3 아레나)',
       };
       const primaryEnemyName = combatState.enemies[0]?.name || '적군';
-      const srpgTitle = titleMap[cType] || (isBoss ? (hasMythicBoss ? `신화 보스 결전 — ${primaryEnemyName}` : `보스 전술 결전 — ${primaryEnemyName}`) : `일반 사냥 교전 — ${primaryEnemyName}`);
+      const srpgTitle =
+        arenaTheme === 'tournament'
+          ? `🏆 토너먼트 결전 — ${primaryEnemyName} (BG3 아레나)`
+          : arenaTheme === 'training_ground'
+            ? `⚔️ 연무장 대련 — ${primaryEnemyName} (BG3 아레나)`
+            : titleMap[cType] || (isBoss ? (hasMythicBoss ? `신화 보스 결전 — ${primaryEnemyName}` : `보스 전술 결전 — ${primaryEnemyName}`) : `일반 사냥 교전 — ${primaryEnemyName}`);
 
       return (
         <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden isolate p-1 sm:p-2 bg-[#070b16]">
@@ -104,6 +117,7 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
             city={player.currentLocation?.city}
             isLargeWar={isWar}
             arenaTier={arenaTier}
+            arenaTheme={arenaTheme}
             isOneOnOne={isOneOnOne}
             challengerCompanionId={(combatState as any).challengerCompanionId}
             canFlee={canFlee}

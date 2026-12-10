@@ -9,6 +9,7 @@ import { WEAPON_TYPE_KOREAN, MAX_PARTY_SIZE, WORLD_GEOGRAPHY, SCHOOL_CONFIG } fr
 import { chatWithStudent } from '../services/geminiService';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import SchoolTrainingVisualModal from './SchoolTrainingVisualModal';
 import { buildGiftScene } from '../services/companionStageScenes';
 import { buildSchoolLifeScene } from '../services/lifeMomentStageScenes';
 import { playGlobalStage } from '../services/globalStage';
@@ -72,6 +73,12 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     const [showTrainingPicker, setShowTrainingPicker] = useState(false);
     const [trainingMode, setTrainingMode] = useState<'Solo' | 'Joint'>('Solo');
     const [selectedTrainingStat, setSelectedTrainingStat] = useState<keyof Stats>('str');
+    const [trainingVisualData, setTrainingVisualData] = useState<{
+        partner?: SimpleStudent;
+        rejectedPartner?: SimpleStudent;
+        statKey: keyof Stats;
+        result: ResultData;
+    } | null>(null);
 
     // AI Chat State
     const [chatStudent, setChatStudent] = useState<SimpleStudent | null>(null);
@@ -664,7 +671,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             let rival = school.classmates.find(s => s.isRival) || school.classmates[0];
             onUpdateCharacter(newChar, `[학교 결투] 라이벌 ${rival.name}와(과) 결전을 벌이며 하루를 보냈습니다. (날짜 변경: ${newChar.currentDate})${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 1).join('\n') : ''}`);
             onClose(); 
-            onAction(`[전투 돌입] 라이벌 ${rival.name} (결투) [1:1 대결]`, 0, newChar); 
+            if (onBattle && rival) {
+                onBattle(buildStudentSparringEnemy(rival, true), 'sparring', '연무장');
+            } else {
+                onAction(`[전투 돌입] 라이벌 ${rival.name} (결투) [1:1 대결] [연무장]`, 0, newChar);
+            }
         }
     };
 
@@ -893,13 +904,43 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
         }
     };
 
+    const buildStudentSparringEnemy = (student: SimpleStudent, isRivalDuel: boolean) => {
+        const pLevel = student.level;
+        const growthFactor = Math.max(0, pLevel - 1) * 1.5;
+        const str = Math.floor((student.stats.str || 10) + growthFactor);
+        const int = Math.floor((student.stats.int || 10) + growthFactor);
+        const def = Math.floor((student.stats.def || 10) + growthFactor);
+        const agi = Math.floor((student.stats.agi || 10) + growthFactor);
+        const wis = Math.floor((student.stats.wis || 10) + growthFactor);
+        const ctrl = Math.floor((student.stats.ctrl || 10) + growthFactor);
+        const calculatedHp = (pLevel * 10) + (def * 3);
+        return {
+            id: student.id,
+            name: student.name,
+            gender: student.gender,
+            level: pLevel,
+            hp: calculatedHp,
+            maxHp: calculatedHp,
+            stats: { hp: calculatedHp, maxHp: calculatedHp, mp: 100 + (pLevel * 10), maxMp: 100 + (pLevel * 10), str, int, def, agi, wis, ctrl },
+            shinryokuType: '무속성',
+            skills: [{ name: '강타', type: SkillType.PHYSICAL, tier: ClassTier.FIRST, mpCost: 10, level: 1, maxLevel: 1, currentMastery: 0, effectFormula: 'STR*1.3', powerRatio: 130, description: '강하게 때립니다.' }],
+            statusEffects: [],
+            isRival: student.isRival,
+            description: isRivalDuel ? `연무장에서 결투를 벌이는 라이벌 ${student.name}입니다.` : `연무장에서 대련하는 학급 동료 ${student.name}입니다.`
+        };
+    };
+
     const handlePvPSelect = (opponent: SimpleStudent) => {
         const { newChar, log } = SchoolActions.handlePvpAffection(character, opponent);
         // 여기서 신규 날짜가 이미 SchoolActions 내에서 addDays 되어버리므로, 
         // 일관성을 위해 여기서는 수동 시뮬레이션 로그만 추가하거나 로직을 재구성해야 함.
         // 현재는 기존 로직을 최대한 유지함.
         onUpdateCharacter(newChar, log);
-        onAction(`[전투 돌입] ${opponent.name} (대련) [1:1 대결]`, 0, newChar); 
+        if (onBattle) {
+            onBattle(buildStudentSparringEnemy(opponent, false), 'sparring', '연무장');
+        } else {
+            onAction(`[전투 돌입] ${opponent.name} (대련) [1:1 대결] [연무장]`, 0, newChar);
+        }
         onClose(); 
     };
 
@@ -938,7 +979,12 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     ]
                 };
                 onUpdateCharacter(newChar, `[학교 훈련] ${partner.name}에게 합동 훈련을 제안했으나 친밀도 부족으로 거절당해 홀로 개인 훈련을 마쳤습니다.`);
-                setResultData(rejectionResult);
+                setTrainingVisualData({
+                    partner: undefined,
+                    rejectedPartner: partner,
+                    statKey: selectedTrainingStat,
+                    result: rejectionResult,
+                });
                 setShowTrainingPicker(false);
                 return;
             }
@@ -946,7 +992,11 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
         const { newChar, result } = SchoolActions.performMonthlyTraining(character, selectedTrainingStat, partner, currentYearMonth);
         onUpdateCharacter(newChar, `[학교 훈련] 한 달에 한 번인 정기 훈련을 완료했습니다.`);
-        setResultData(result);
+        setTrainingVisualData({
+            partner,
+            statKey: selectedTrainingStat,
+            result,
+        });
         setShowTrainingPicker(false);
     };
 
@@ -1442,6 +1492,16 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in zoom-in-95">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
+            {trainingVisualData && (
+                <SchoolTrainingVisualModal
+                    character={character}
+                    partner={trainingVisualData.partner}
+                    rejectedPartner={trainingVisualData.rejectedPartner}
+                    statKey={trainingVisualData.statKey}
+                    result={trainingVisualData.result}
+                    onClose={() => setTrainingVisualData(null)}
+                />
+            )}
       {showTeamBattle && (
         <HighSchoolBattleModal mode="team" character={character} onClose={() => setShowTeamBattle(false)} onUpdateCharacter={onUpdateCharacter} />
       )}
@@ -2105,6 +2165,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {showTournament && school.currentTournament && (
                 <TournamentModal 
                     tournament={school.currentTournament} 
+                    character={character}
                     onClose={() => setShowTournament(false)} 
                     onStartMatch={handleTournamentMatch} 
                 />

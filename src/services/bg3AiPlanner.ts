@@ -87,7 +87,7 @@ const getHitTargets = (from: { x: number; y: number }, aim: { x: number; y: numb
 };
 
 const canHitFrom = (p: { x: number; y: number }, aim: { x: number; y: number }, t: Bg3SkillTargeting, obstacles: Bg3Obstacle[]) =>
-    pxToMeters(distPx(p.x, p.y, aim.x, aim.y)) <= t.rangeMeters - 0.3 && (!needsSightFor(t) || hasBg3LineOfSight(p.x, p.y, aim.x, aim.y, obstacles));
+    pxToMeters(distPx(p.x, p.y, aim.x, aim.y)) <= t.rangeMeters - 0.05 && (!needsSightFor(t) || hasBg3LineOfSight(p.x, p.y, aim.x, aim.y, obstacles));
 
 export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
     const { cur, units, obstacles, surfaces, arenaW, arenaH, playerCharacter } = input;
@@ -163,6 +163,10 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
                             canAttack = true;
                             break;
                         }
+                    }
+                    if (!canAttack && canHitFrom(plan.end, aim, t, obstacles)) {
+                        move = { end: plan.end, points: plan.path.points };
+                        canAttack = true;
                     }
                     if (canAttack) stand = move.end;
                     else stand = plan.end;

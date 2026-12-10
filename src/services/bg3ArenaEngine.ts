@@ -33,6 +33,7 @@ import {
 } from './bg3ElementCombos';
 
 export type Bg3ArenaTier = 'skirmish' | 'boss' | 'mythic_boss' | 'war';
+export type Bg3ArenaTheme = 'default' | 'training_ground' | 'tournament';
 
 export const SKIRMISH_ARENA_W = 1536;   // 48m (일반 사냥 · 던전 · 1:1 대련/승급전 — 여유로운 전술 공간!)
 export const SKIRMISH_ARENA_H = 1056;   // 33m
@@ -191,6 +192,7 @@ export interface Bg3ArenaData {
     width: number;
     height: number;
     arenaTier: Bg3ArenaTier;
+    arenaTheme: Bg3ArenaTheme;
     cultureKey: CityCultureKey;
     obstacles: Bg3Obstacle[];
     initialSurfaces: Bg3SurfacePool[];
@@ -274,14 +276,39 @@ export const generateBg3Arena = (params: {
     subtitle: string;
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
+    arenaTheme?: Bg3ArenaTheme;
 }): Bg3ArenaData => {
     const tier: Bg3ArenaTier = params.arenaTier || (params.isLargeWar ? 'war' : 'boss');
+    const arenaTheme: Bg3ArenaTheme = params.arenaTheme || 'default';
     const { width: W, height: H } = getArenaDimensions(tier);
     const isWar = tier === 'war';
     const cultureKey = resolveCityCultureKey(params.region, params.nation, params.city);
     const isMagye = cultureKey.startsWith('magye') || cultureKey === 'abyssalon';
     const isShingye = cultureKey.startsWith('shingye');
     const pillarPart = isShingye ? 'holy_pillar' : cultureKey === 'shingye_ice' || cultureKey === 'northern_europe' ? 'ice_pillar' : isMagye ? 'magma_vent' : 'turret';
+
+    if (arenaTheme === 'training_ground') {
+        const obstacles: Bg3Obstacle[] = [
+            { id: 'obs_tg_camp_s', x: W * 0.5, y: H - 105, radius: 46, kind: 'ally_camp', part: 'ally_camp', blocksMovement: false, label: '수련자 진영' },
+            { id: 'obs_tg_dummy_1', x: W * 0.22, y: H * 0.38, radius: 28, kind: 'barricade', part: 'barricade', blocksMovement: true, label: '훈련용 목인' },
+            { id: 'obs_tg_dummy_2', x: W * 0.78, y: H * 0.38, radius: 28, kind: 'barricade', part: 'barricade', blocksMovement: true, label: '훈련용 목인' },
+            { id: 'obs_tg_rack_1', x: W * 0.14, y: H * 0.62, radius: 30, kind: 'barricade', part: 'chest', blocksMovement: true, label: '무기 거치대' },
+            { id: 'obs_tg_rack_2', x: W * 0.86, y: H * 0.62, radius: 30, kind: 'barricade', part: 'chest', blocksMovement: true, label: '무기 거치대' },
+            { id: 'obs_tg_pil_1', x: W * 0.16, y: H * 0.22, radius: 32, kind: 'pillar', part: 'turret', blocksMovement: true, label: '연무장 원목 기둥' },
+            { id: 'obs_tg_pil_2', x: W * 0.84, y: H * 0.22, radius: 32, kind: 'pillar', part: 'turret', blocksMovement: true, label: '연무장 원목 기둥' }
+        ];
+        return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles, initialSurfaces: [], title: params.title, subtitle: params.subtitle };
+    }
+
+    if (arenaTheme === 'tournament') {
+        const obstacles: Bg3Obstacle[] = [
+            { id: 'obs_tour_pil_1', x: W * 0.22, y: H * 0.26, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '투기장 석주' },
+            { id: 'obs_tour_pil_2', x: W * 0.78, y: H * 0.26, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '투기장 석주' },
+            { id: 'obs_tour_pil_3', x: W * 0.22, y: H * 0.74, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '투기장 석주' },
+            { id: 'obs_tour_pil_4', x: W * 0.78, y: H * 0.74, radius: 34, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '투기장 석주' }
+        ];
+        return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles, initialSurfaces: [], title: params.title, subtitle: params.subtitle };
+    }
 
     const obstacles: Bg3Obstacle[] = [
         // 상단 적 본진 옥좌 & 하단 아군 지휘 천막
@@ -343,7 +370,7 @@ export const generateBg3Arena = (params: {
             : [])
     ];
 
-    return { width: W, height: H, arenaTier: tier, cultureKey, obstacles, initialSurfaces, title: params.title, subtitle: params.subtitle };
+    return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles, initialSurfaces, title: params.title, subtitle: params.subtitle };
 };
 
 /**
