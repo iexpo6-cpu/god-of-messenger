@@ -96,12 +96,12 @@ export const buildArrearsScene = (char: Character, stage: 1 | 2 | 3, days: numbe
     const card: StageCard = { title: '부대 유지비 체납', big: `${days}일째`, rows: stage === 1 ? [{ label: '현재', value: '보급 지연' }] : [down('부대원 충성도', stage === 2 ? '−2' : '−5')] };
     const says = {
         1: '지휘관님, 군 자금이 바닥났습니다. 이번 보급은 미뤄야 할 것 같습니다.',
-        2: '창고가 비었습니다. 병사들이 녹슨 검을 들고 훈련하고 있습니다.',
+        2: '남은 물자로는 며칠도 못 버팁니다. 병사들이 녹슨 검을 들고 훈련하고 있습니다.',
         3: '더는 못 버팁니다! 밤마다 짐을 싸는 병사가 늘고 있습니다!',
     }[stage];
     const murmurs = { 1: '…이번 달은 배급이 늦는답니까?', 2: '약속이 다르지 않습니까. 우리가 뭘 먹고 싸웁니까?', 3: '…이럴 거면 차라리 고향으로 돌아가겠습니다.' }[stage];
-    return script(`mil_arrears${stage}`, '📦', stage === 3 ? '무너지는 군기' : stage === 2 ? '텅 빈 보급 창고' : '늦어지는 보급', [role('q', '보급관'), role('s', '병사')], [
-        { speaker: 'narrator', text: '보급 창고. 선반마다 먼지만 쌓여 있다.', fx: stage > 1 ? 'shadow' : undefined },
+    return script(`mil_arrears${stage}`, '📦', stage === 3 ? '무너지는 군기' : stage === 2 ? '바닥나는 보급품' : '늦어지는 보급', [role('q', '보급관'), role('s', '병사')], [
+        { speaker: 'narrator', text: '보급 창고. 보급관이 남은 물자를 세고 또 센다.', fx: stage > 1 ? 'shadow' : undefined },
         { speaker: 'q', text: says, card },
         { speaker: 's', text: murmurs, fx: stage > 1 ? 'shadow' : undefined },
         { speaker: 'player', text: stage === 3 ? '…내 책임이다. 반드시 자금을 구해 오겠다.' : pick(['조금만 버텨 다오. 곧 해결하겠다.', '알겠다. 자금부터 마련하지.']) },
