@@ -8,7 +8,7 @@ const RANKS: MercenaryRank[] = [
 ];
 
 /** 등급별 색: 종이, 점선, 깃발 천, 글자 강조색 */
-interface PaperTone { paper: string; edge: string; cloth: string; ink: string }
+export interface PaperTone { paper: string; edge: string; cloth: string; ink: string }
 const PAPER_TONES: Record<string, PaperTone> = {
     F: { paper: '#f7ead0', edge: '#b9a37c', cloth: '#57504a', ink: '#57504a' },
     E: { paper: '#dcebcf', edge: '#8fae76', cloth: '#3f6b14', ink: '#37590f' },
@@ -20,7 +20,7 @@ const PAPER_TONES: Record<string, PaperTone> = {
     SS: { paper: '#f9cfa6', edge: '#cc7d3a', cloth: '#b83a08', ink: '#8a2f0c' },
     SSS: { paper: '#f0a9a0', edge: '#a61b1b', cloth: '#5c0710', ink: '#701414' }
 };
-const getTone = (rank: string): PaperTone => PAPER_TONES[rank] || PAPER_TONES.F;
+export const getTone = (rank: string): PaperTone => PAPER_TONES[rank] || PAPER_TONES.F;
 
 const QUEST_TYPE_LABEL: Partial<Record<string, string>> = {
     Rescue: '실종자 구출', Subjugation: '토벌', Collection: '수집', BountyHunt: '현상수배',
@@ -33,10 +33,10 @@ const isHighDanger = (d: Quest['danger']) => d === 'High' || d === 'Extreme';
 const ASSET_BASE = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/`;
 const BOARD_IMG = `url("${ASSET_BASE}quest_board.webp")`;
 const PAPER_IMG = `url("${ASSET_BASE}quest_paper.webp")`;
-const INK = '#292524';
+export const PAPER_INK = '#292524';
 
 /** 나무 게시판 그림. 모서리 쇠장식은 그대로 두고, 의뢰가 많아 길어지면 가운데 널빤지를 이어 붙인다 */
-const BoardSkin: React.FC = () => (
+export const BoardSkin: React.FC = () => (
     <span
         aria-hidden
         className="absolute inset-0 border-solid border-transparent border-x-[36px] border-y-[44px] sm:border-x-[58px] sm:border-y-[71px] pointer-events-none"
@@ -45,7 +45,7 @@ const BoardSkin: React.FC = () => (
 );
 
 /** 의뢰지 그림. 종이 모양대로 오려 등급 색을 입힌다 */
-const PaperSkin: React.FC<{ tone: PaperTone; shadow?: string }> = ({ tone, shadow = 'drop-shadow(2px 5px 4px rgba(0,0,0,.5))' }) => (
+export const PaperSkin: React.FC<{ tone: PaperTone; shadow?: string }> = ({ tone, shadow = 'drop-shadow(2px 5px 4px rgba(0,0,0,.5))' }) => (
     <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ filter: shadow }}>
         <span
             className="absolute inset-0"
@@ -58,7 +58,7 @@ const PaperSkin: React.FC<{ tone: PaperTone; shadow?: string }> = ({ tone, shado
 );
 
 /** 의뢰지를 박아 둔 쇠못 */
-const Nail: React.FC<{ large?: boolean }> = ({ large }) => (
+export const Nail: React.FC<{ large?: boolean }> = ({ large }) => (
     <img
         src={`${ASSET_BASE}quest_nail.webp`}
         alt=""
@@ -76,7 +76,7 @@ const METALS = {
 const getMetal = (rank: string): keyof typeof METALS => rank.startsWith('S') ? 'gold' : ['C', 'B', 'A'].includes(rank) ? 'silver' : 'iron';
 
 /** 종이 위에 걸린 등급 깃발. S 이상은 금장식과 왕관이 붙는다 */
-const RankBanner: React.FC<{ rank: string; tone: PaperTone; className?: string }> = ({ rank, tone, className = '' }) => {
+export const RankBanner: React.FC<{ rank: string; tone: PaperTone; className?: string }> = ({ rank, tone, className = '' }) => {
     const metal = getMetal(rank);
     const [hi, mid, lo] = METALS[metal];
     const isRoyal = metal === 'gold';
@@ -114,7 +114,7 @@ const RankBanner: React.FC<{ rank: string; tone: PaperTone; className?: string }
 };
 
 /** "토벌: 주작 무리 제거", "[구출 의뢰] 서울 던전…"처럼 앞에 붙은 분류를 떼어 제목과 나눈다 */
-const splitTitle = (quest: Quest): { label: string; headline: string } => {
+export const splitTitle = (quest: Quest): { label: string; headline: string } => {
     const m = quest.title.match(/^\[([^\]]+)\]\s*(.+)$/) || quest.title.match(/^([^:\s]{1,6}):\s*(.+)$/);
     return m ? { label: m[1], headline: m[2] } : { label: getTypeLabel(quest.type), headline: quest.title };
 };
@@ -130,7 +130,7 @@ const TypeMark: React.FC<{ type: Quest['type']; color: string; size: number; cla
 };
 
 /** 보수를 적은 띠 (깃발과 같은 천) */
-const bandStyle = (rank: string, tone: PaperTone): React.CSSProperties => {
+export const bandStyle = (rank: string, tone: PaperTone): React.CSSProperties => {
     const trim = METALS[getMetal(rank)][1];
     return {
         backgroundColor: tone.cloth,
@@ -206,7 +206,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                                 aria-label={`${quest.rank}급 의뢰 ${quest.title}${isLocked ? ' (등급 부족)' : ''}`}
                                 className="relative text-left w-full px-6 pt-7 pb-[26px] rotate-[var(--tilt)] hover:rotate-0 focus-visible:rotate-0 hover:-translate-y-1 hover:z-10 transition-transform duration-200 disabled:cursor-default"
                                 style={{
-                                    color: INK,
+                                    color: PAPER_INK,
                                     '--tilt': `${TILTS[i % TILTS.length]}deg`,
                                     marginTop: DROPS[i % DROPS.length],
                                     filter: isLocked ? 'brightness(.6) saturate(.65)' : undefined
@@ -243,7 +243,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                 </div>
             ) : (
                 <div className="relative flex-1 flex items-center justify-center p-6 sm:p-8">
-                    <div className="relative px-8 py-12 text-center max-w-xs -rotate-1" style={{ color: INK }}>
+                    <div className="relative px-8 py-12 text-center max-w-xs -rotate-1" style={{ color: PAPER_INK }}>
                         <PaperSkin tone={PAPER_TONES.F} />
                         <Nail />
                         <p className="relative font-extrabold tracking-tight text-base">붙어 있는 의뢰가 없습니다</p>
@@ -274,7 +274,7 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
                 <PaperSkin tone={tone} shadow="drop-shadow(0 18px 30px rgba(0,0,0,.7))" />
                 <Nail large />
                 <RankBanner rank={String(quest.rank)} tone={tone} className="absolute -top-2 left-7 sm:left-10 w-[76px] sm:w-[88px] z-10" />
-                <div className="relative max-h-[88vh] overflow-y-auto custom-scrollbar px-8 py-10 sm:px-11 sm:py-12" style={{ color: INK }}>
+                <div className="relative max-h-[88vh] overflow-y-auto custom-scrollbar px-8 py-10 sm:px-11 sm:py-12" style={{ color: PAPER_INK }}>
                     <TypeMark type={quest.type} color={tone.ink} size={190} className="right-8 top-14" />
                     <div className="relative flex items-start gap-3">
                         <div className="flex-1 min-w-0 pl-[88px] sm:pl-[104px] min-h-[84px] sm:min-h-[96px]">

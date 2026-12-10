@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Character, MilitaryRank, Quest, JobType, Companion, SimpleStudent } from '../types';
-import { 
-    X, Shield, Sword, Target, Skull, FileText, UserPlus, Users, Info, Clock, 
-    CheckCircle, Loader2, Coins, MapPin, Building2, AlertTriangle, ShieldCheck, 
-    Crown, RefreshCw, LogOut, ChevronRight, Award, Dumbbell, Globe, Flame, 
-    ShieldAlert, Compass, Truck, Package, Eye, Lock, Sparkles, ArrowUpDown, Search
+import {
+    X, Shield, Sword, Skull, UserPlus, Users, Info, CheckCircle,
+    Coins, MapPin, Building2, AlertTriangle, ShieldCheck, Crown, LogOut, ChevronRight,
+    Award, Dumbbell, Globe, Flame, ShieldAlert, Truck, Lock, Sparkles,
+    ArrowUpDown, Search
 } from 'lucide-react';
 import { MILITARY_RANK_THRESHOLD, MILITARY_SALARY, MILITARY_RANK_ORDER, COMBAT_STYLE_CONFIG } from '../constants';
 import { getYear } from '../utils';
@@ -22,6 +22,7 @@ import { getCompanionCP } from '../services/companionGrowthService';
 import { buildPromotionScene } from '../services/companionStageScenes';
 import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
 import { playGlobalStage } from '../services/globalStage';
+import { MilitaryOperationsBoard, MissionDossier } from './MilitaryOperationsBoard';
 import MilitaryRecruitModal from './MilitaryRecruitModal';
 import { getAssignBlockReason, getSummonStatus, getWaitingRecruits, summonRecruits } from '../services/militaryRecruitService';
 
@@ -51,22 +52,6 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
     const [enlistSort, setEnlistSort] = useState<'eligibleFirst' | 'playerFirst' | 'partyFirst' | 'levelDesc' | 'levelAsc' | 'cpDesc' | 'cpAsc' | 'nameAsc'>('eligibleFirst');
     const [enlistFilter, setEnlistFilter] = useState<'all' | 'eligible' | 'party' | 'companion' | 'ineligible'>('all');
     const [enlistSearch, setEnlistSearch] = useState<string>('');
-
-    const MissionIcon = ({ type }: { type: Quest['type'] }) => {
-        switch(type) {
-            case 'Subjugation': return <Skull className="text-rose-400" size={18}/>;
-            case 'MilitaryPatrol': return <Compass className="text-sky-400" size={18}/>;
-            case 'MilitaryDefense': return <Shield className="text-blue-400" size={18}/>;
-            case 'MilitaryEscort': return <Truck className="text-cyan-400" size={18}/>;
-            case 'MilitarySupply': return <Package className="text-amber-400" size={18}/>;
-            case 'MilitaryRecon': return <Eye className="text-indigo-400" size={18}/>;
-            case 'MilitaryRegionalDefense': return <ShieldAlert className="text-rose-500" size={18}/>;
-            case 'MilitaryDiplomaticEscort': return <Truck className="text-sky-400" size={18}/>;
-            case 'MilitaryDungeonSearch': return <Compass className="text-emerald-400" size={18}/>;
-            case 'MilitaryAttackShare': return <Target className="text-rose-400" size={18}/>;
-            default: return <FileText className="text-slate-400" size={18}/>;
-        }
-    };
 
     const loc = character.currentLocation || { nation: '대한민국', city: '서울' };
     const allComps = [...character.companions, ...(character.inactiveCompanions || [])];
@@ -449,6 +434,23 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
     const captainRankIdx = MILITARY_RANK_ORDER.indexOf(MilitaryRank.CPT);
 
+    const visibleMissions = (character.militaryData?.availableMissions || []).filter(mission => {
+        if (mission.type === 'MilitaryDiplomaticEscort' && rankIdx < captainRankIdx) return false;
+        if (mission.type === 'MilitaryRecon' && rankIdx > captainRankIdx) return false;
+        return true;
+    });
+
+    /** 수행 중인 외교 호위 작전에서 지금 할 일 */
+    const renderEscortAction = (m: Quest) => {
+        if (m.type !== 'MilitaryDiplomaticEscort') return null;
+        const destCity = m.destination?.city;
+        const isAtDest = Boolean(destCity && loc.city && (loc.city === destCity || loc.city.includes(destCity) || destCity.includes(loc.city)));
+        const buttonClass = 'mt-4 w-full h-12 font-black text-base text-[#f4f0e2] bg-[#3d4526] hover:bg-[#515b33] transition-colors flex items-center justify-center gap-2';
+        if (isAtDest) return <button type="button" onClick={() => { setSelectedMission(null); handleCompleteDiplomaticEscort(m); }} className={buttonClass}><CheckCircle size={18}/> 호위 완료 보고</button>;
+        if (!m.isEscortStarted) return <button type="button" onClick={() => { setSelectedMission(null); handleStartDiplomaticEscort(m); }} className={buttonClass}><Truck size={18}/> 호위 출발</button>;
+        return <p className="mt-4 py-3 text-center text-sm font-extrabold bg-[#e3dcc2]">사절단을 호위하며 {destCity}(으)로 이동하세요</p>;
+    };
+
     const handleAcceptMission = (mission: Quest) => {
         const mData = character.militaryData;
         if (!mData) return;
@@ -662,47 +664,17 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
             {/* 작전 브리핑 팝업 */}
             {selectedMission && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in zoom-in-95">
-                    <div className="bg-[#0c1324] border border-sky-500/40 rounded-2xl w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
-                        <div className="p-4 sm:p-5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex justify-between items-center">
-                            <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                                <FileText className="text-sky-400" size={20}/> 작전 명령 브리핑
-                            </h3>
-                            <button onClick={() => setSelectedMission(null)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16203a] transition-colors">
-                                <X size={18}/>
-                            </button>
-                        </div>
-                        <div className="p-4 sm:p-6 space-y-4">
-                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10">
-                                <span className="text-[10px] text-sky-400 font-bold uppercase tracking-wider block mb-1">작전명</span>
-                                <h4 className="text-sm sm:text-base font-bold text-slate-100 mb-2">{selectedMission.title}</h4>
-                                <p className="text-xs text-slate-300 leading-relaxed italic">"{selectedMission.details}"</p>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10">
-                                    <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">작전 위험도</span>
-                                    <span className={`text-xs font-bold ${selectedMission.danger === 'Extreme' ? 'text-rose-400' : 'text-sky-400'}`}>
-                                        {selectedMission.danger === 'Extreme' ? '최고 위험' : (selectedMission.danger as string) === 'Hard' || selectedMission.danger === 'High' ? '위험' : (selectedMission.danger as string) === 'Normal' || selectedMission.danger === 'Mid' ? '보통' : '안전'}
-                                    </span>
-                                </div>
-                                <div className="bg-[#070b16] p-3 rounded-xl border border-white/10">
-                                    <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">보상</span>
-                                    <div className="text-xs font-bold text-amber-400 font-mono">
-                                        +{selectedMission.rewardExp} 경험치
-                                    </div>
-                                    <div className="text-[11px] text-slate-300 font-mono">
-                                        {selectedMission.rewardGold.toLocaleString()} 골드
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3">
-                            <button onClick={() => setSelectedMission(null)} className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors">
-                                보류
-                            </button>
-                            <button onClick={() => handleAcceptMission(selectedMission)} className="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-xs shadow-lg shadow-sky-900/30 transition-colors">
-                                작전 승인
-                            </button>
+                <div className="fixed inset-0 z-[110] overflow-y-auto bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+                    <div className="min-h-full flex items-center justify-center">
+                        <div className="w-full max-w-md animate-in zoom-in-95 duration-200">
+                            <MissionDossier
+                                mission={selectedMission}
+                                isActive={Boolean(character.militaryData?.activeMissions?.some(m => m.id === selectedMission.id))}
+                                areaFallback={`${loc.nation} ${loc.city}`}
+                                onAccept={handleAcceptMission}
+                                onClose={() => setSelectedMission(null)}
+                                activeAction={renderEscortAction(selectedMission)}
+                            />
                         </div>
                     </div>
                 </div>
@@ -719,8 +691,8 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-base sm:text-xl font-bold text-white">{loc.nation} 국방군 사령부</h2>
-                                <span className="text-[10px] bg-sky-950 text-sky-300 px-2 py-0.5 rounded-full border border-sky-800/60 font-bold">
+                                <h2 className="text-base sm:text-xl font-bold text-white break-keep">{loc.nation} 국방군 사령부</h2>
+                                <span className="hidden sm:inline-block whitespace-nowrap text-[10px] bg-sky-950 text-sky-300 px-2 py-0.5 rounded-full border border-sky-800/60 font-bold">
                                     {loc.city} 주둔지
                                 </span>
                             </div>
@@ -733,7 +705,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                     <div className="flex items-center gap-2 sm:gap-4">
                         {isEnlistedInParty && (
                             <div className="flex items-center gap-2 sm:gap-3">
-                                <div className="bg-[#0c1324] px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-white/10 flex items-center gap-3">
+                                <div className="bg-[#0c1324] px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-white/10 flex items-center gap-2 sm:gap-3 whitespace-nowrap">
                                     <div className="text-center">
                                         <p className="text-[9px] text-slate-400 uppercase font-bold">지휘관</p>
                                         <p className="text-xs font-bold text-sky-400">{commander.name}</p>
@@ -1107,169 +1079,19 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
                     {/* 2. 작전 게시판 탭 */}
                     {activeTab === 'duty' && isEnlistedInParty && (
-                        <div className="space-y-5 animate-in slide-in-from-bottom-3 duration-200">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#070b16] p-4 rounded-2xl border border-white/10">
-                                <div>
-                                    <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                                        <Target size={18} className="text-rose-400"/> 군사 작전 명령서
-                                    </h3>
-                                    <p className="text-xs text-slate-400 mt-0.5">
-                                        사령부에서 하달된 정규 작전을 수행하고 공적치와 보상을 획득하십시오.
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-                                    <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                                        <Clock size={13} className="text-sky-400"/> 
-                                        {character.militaryData?.lastRefreshDate === currentMonth ? '이번 달 갱신 완료' : '작전 갱신 가능'}
-                                    </div>
-                                    <button 
-                                        onClick={() => handleRefreshMissions(false)} 
-                                        disabled={isGeneratingMissions || character.militaryData?.lastRefreshDate === currentMonth} 
-                                        className={`text-xs px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors font-bold ${character.militaryData?.lastRefreshDate === currentMonth ? 'bg-[#0c1324] text-slate-500 border-white/10 cursor-not-allowed' : 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border-amber-200/15 shadow-sm'}`}
-                                    >
-                                        {isGeneratingMissions ? <Loader2 size={13} className="animate-spin"/> : <RefreshCw size={13} />} 
-                                        작전 갱신
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* 수행 중인 작전 명령 및 외교 호위 진행 패널 */}
-                            {(() => {
-                                const activeMissions = character.militaryData?.activeMissions || [];
-                                if (activeMissions.length === 0) return null;
-
-                                return (
-                                    <div className="space-y-3 bg-[#070b16]/70 p-4 rounded-2xl border border-sky-900/40">
-                                        <div className="flex items-center justify-between">
-                                            <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                                                <Sword size={14} className="text-sky-400"/> 현재 수행 중인 작전 ({activeMissions.length}/2)
-                                            </h4>
-                                            <span className="text-[11px] text-slate-500 font-medium">동시 수행 한도 2개</span>
-                                        </div>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                            {activeMissions.map(m => {
-                                                const isDiplomatic = m.type === 'MilitaryDiplomaticEscort';
-                                                const isEscortStarted = Boolean(m.isEscortStarted);
-                                                const isAtDest = Boolean(
-                                                    m.destination?.city && 
-                                                    loc.city && 
-                                                    (loc.city === m.destination.city || loc.city.includes(m.destination.city) || m.destination.city.includes(loc.city))
-                                                );
-
-                                                return (
-                                                    <div key={m.id} className="bg-[#0c1324]/90 p-4 rounded-xl border border-sky-800/50 flex flex-col justify-between gap-3 shadow-md">
-                                                        <div>
-                                                            <div className="flex justify-between items-start mb-2">
-                                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">
-                                                                    {m.rank} 계급
-                                                                </span>
-                                                                <span className="text-[10px] font-bold text-amber-400 font-mono">
-                                                                    +{m.rewardMerit || 70} 공적치
-                                                                </span>
-                                                            </div>
-                                                            <h4 className="text-sm font-bold text-white mb-1">{m.title}</h4>
-                                                            <p className="text-xs text-slate-300 leading-relaxed italic mb-2">"{m.goal}"</p>
-                                                            
-                                                            {isDiplomatic && (
-                                                                <div className="p-2.5 bg-[#070b16] rounded-lg border border-white/10 text-xs space-y-1">
-                                                                    <div className="flex justify-between text-slate-400">
-                                                                        <span>호위 목적지:</span>
-                                                                        <span className="font-bold text-sky-300">{m.destination?.nation} {m.destination?.city}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between text-slate-400">
-                                                                        <span>현재 위치:</span>
-                                                                        <span className="font-bold text-slate-300">{loc.nation} {loc.city}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between items-center text-slate-400 pt-1 border-t border-white/10">
-                                                                        <span>호위 상태:</span>
-                                                                        <span className={isAtDest ? "text-emerald-400 font-bold" : isEscortStarted ? "text-amber-400 font-bold" : "text-slate-400"}>
-                                                                            {isAtDest ? "목적지 도착 완료 (완료 보고 가능)" : isEscortStarted ? "호위 이동 진행 중" : "호위 출발 대기"}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                        </div>
-
-                                                        {/* 외교 사절단 호위 전용 버튼 */}
-                                                        {isDiplomatic && (
-                                                            <div className="pt-2 border-t border-white/10">
-                                                                {isAtDest ? (
-                                                                    <button
-                                                                        onClick={() => handleCompleteDiplomaticEscort(m)}
-                                                                        className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 animate-pulse"
-                                                                    >
-                                                                        <CheckCircle size={14}/> 외교 사절단 호위 완료 보고
-                                                                    </button>
-                                                                ) : !isEscortStarted ? (
-                                                                    <button
-                                                                        onClick={() => handleStartDiplomaticEscort(m)}
-                                                                        className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
-                                                                    >
-                                                                        <Truck size={14}/> 외교 사절단 호위 출발
-                                                                    </button>
-                                                                ) : (
-                                                                    <div className="text-center py-2 bg-[#070b16]/80 rounded-xl border border-white/10 text-[11px] text-amber-300 font-medium">
-                                                                        사절단 대열 호위 중 ({m.destination?.city}(으)로 이동하십시오)
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                );
-                            })()}
-
-                            {isGeneratingMissions ? (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-                                    <Loader2 size={40} className="animate-spin text-sky-400"/>
-                                    <p className="text-xs">사령부로부터 새로운 작전 지침을 수신 중입니다...</p>
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                                    {(character.militaryData?.availableMissions || [])
-                                        .filter(mission => {
-                                            if (mission.type === 'MilitaryDiplomaticEscort' && rankIdx < captainRankIdx) return false;
-                                            if (mission.type === 'MilitaryRecon' && rankIdx > captainRankIdx) return false;
-                                            return true;
-                                        })
-                                        .map(mission => (
-                                        <button 
-                                            key={mission.id} 
-                                            onClick={() => setSelectedMission(mission)} 
-                                            className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 hover:border-sky-500/60 transition-all text-left group flex flex-col justify-between"
-                                        >
-                                            <div>
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="p-2 bg-[#0c1324] rounded-xl border border-white/10 group-hover:border-sky-500/40 transition-colors">
-                                                        <MissionIcon type={mission.type} />
-                                                    </div>
-                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${mission.danger === 'Extreme' ? 'bg-rose-950/60 text-rose-300 border-rose-800/60' : 'bg-sky-950/60 text-sky-300 border-sky-800/60'}`}>
-                                                        {mission.danger === 'Extreme' ? '최고 위험' : (mission.danger as string) === 'Hard' || mission.danger === 'High' ? '위험' : (mission.danger as string) === 'Normal' || mission.danger === 'Mid' ? '보통' : '안전'}
-                                                    </span>
-                                                </div>
-                                                <h4 className="font-bold text-slate-100 text-sm mb-1 line-clamp-1 group-hover:text-sky-400 transition-colors">
-                                                    {mission.title}
-                                                </h4>
-                                                <p className="text-xs text-slate-400 line-clamp-2 italic mb-4">
-                                                    "{mission.goal}"
-                                                </p>
-                                            </div>
-                                            
-                                            <div className="pt-3 border-t border-[#0c1324] flex justify-between items-center">
-                                                <span className="text-[10px] text-slate-500 font-bold uppercase">보상</span>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-sky-400 font-mono font-bold text-xs">+{mission.rewardExp} EXP</span>
-                                                    <span className="text-amber-400 font-mono font-bold text-xs">{mission.rewardGold.toLocaleString()} G</span>
-                                                </div>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
+                        <div className="-mx-4 -mb-4 first:-mt-4 sm:-mx-6 sm:-mb-6 sm:first:-mt-6 min-h-[calc(100%+2rem)] sm:min-h-[calc(100%+3rem)] grid">
+                            <MilitaryOperationsBoard
+                                nation={loc.nation}
+                                city={loc.city}
+                                missions={visibleMissions}
+                                activeMissions={character.militaryData?.activeMissions || []}
+                                isLoading={isGeneratingMissions}
+                                isRefreshedThisMonth={character.militaryData?.lastRefreshDate === currentMonth}
+                                onRefresh={() => handleRefreshMissions(false)}
+                                onAccept={handleAcceptMission}
+                                onOpenBriefing={setSelectedMission}
+                                renderActiveAction={renderEscortAction}
+                            />
                         </div>
                     )}
 

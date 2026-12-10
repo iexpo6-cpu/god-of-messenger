@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Character, MercenaryRank, Quest, Companion, JobType, Criminal, ItemRarity } from '../types';
 import {
-    X, ScrollText, Shield, Target, Gavel, Users, Globe, AlertTriangle,
-    ShieldCheck, CheckCircle, UserPlus, Crown, RefreshCw, Lock, Clock, MessageCircle,
-    User, LayoutGrid, LogOut, ArrowUpCircle, Award, TrendingUp, ShieldAlert, Compass,
-    HelpCircle
+    X, ScrollText, Shield, Users, Globe, AlertTriangle, UserPlus, Crown,
+    MessageCircle, User, LayoutGrid, LogOut, ArrowUpCircle, Award, TrendingUp, ShieldAlert,
+    Compass, HelpCircle
 } from 'lucide-react';
 import { getTierByLevel, getYear, generateClassmates } from '../utils';
 import { QUEST_RANK_INDEX, QUEST_DANGER_INDEX, INFAMY_CONFIG, WORLD_GEOGRAPHY, COMBAT_STYLE_CONFIG, HUMANOID_CLASSES } from '../constants';
@@ -12,6 +11,7 @@ import { NATION_THEMES, HUNT_LEVEL_BANDS } from '../monsterfield';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
 import { getBossByLocation } from '../bossMonsters';
 import { MercenaryQuestBoard, QuestNoticeModal } from './MercenaryQuestBoard';
+import { CriminalNoticeModal, CriminalWantedBoard } from './CriminalWantedBoard';
 import GuildMercenaryTalkModal from './GuildMercenaryTalkModal';
 import { getGuildMercenaries, refreshGuildMercenaries } from '../services/guildMercenaryService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
@@ -685,13 +685,18 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         setSelectedQuest(null);
     };
 
+    /** 수배자를 추적하는 데 필요한 용병 등급 */
+    const getBountyRank = (criminal: Criminal): MercenaryRank => {
+        if (criminal.infamy >= 900) return MercenaryRank.S;
+        if (criminal.infamy >= 700) return MercenaryRank.B;
+        if (criminal.infamy >= 400) return MercenaryRank.C;
+        return MercenaryRank.D;
+    };
+
     const handleAcceptBounty = (criminal: Criminal) => {
         if (!mData) { setResultData({ type: 'warning', title: '미등록 용병', message: '현상수배 임무를 수행하려면 먼저 용병으로 등록해야 합니다.', items: [] }); return; }
         
-        let reqRank = MercenaryRank.D;
-        if (criminal.infamy >= 900) reqRank = MercenaryRank.S;
-        else if (criminal.infamy >= 700) reqRank = MercenaryRank.B;
-        else if (criminal.infamy >= 400) reqRank = MercenaryRank.C;
+        const reqRank = getBountyRank(criminal);
 
         if (RANK_ORDER.indexOf(currentRank) < RANK_ORDER.indexOf(reqRank)) {
             setResultData({ 
@@ -800,73 +805,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
             {/* 수배범 상세 모달 (Criminal Detail) */}
             {selectedCriminal && (
-                <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-[#0c1324] border-2 border-amber-600/80 rounded-2xl w-full max-w-lg shadow-[0_0_40px_rgba(217,119,6,0.25)] overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-6 bg-gradient-to-b from-amber-950/50 to-[#0c1324] border-b border-amber-900/60 text-center relative shrink-0">
-                            <div className="inline-block px-3 py-0.5 bg-red-600 text-white text-[10px] font-black tracking-[0.4em] rounded-full mb-2 shadow-md">
-                                WANTED
-                            </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-white font-serif">{selectedCriminal.name}</h3>
-                            <p className="text-red-400 font-bold text-xs sm:text-sm mt-0.5">"{selectedCriminal.title}"</p>
-                            <button 
-                                onClick={() => setSelectedCriminal(null)} 
-                                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
-                            >
-                                <X size={18}/>
-                            </button>
-                        </div>
-
-                        <div className="p-5 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar">
-                            <div className="grid grid-cols-3 gap-2.5 bg-[#070b16] p-3.5 rounded-xl border border-amber-900/40 text-center">
-                                <div>
-                                    <span className="text-[10px] text-slate-500 uppercase font-bold block">악명도</span>
-                                    <p className="text-lg sm:text-xl font-bold text-red-400 font-mono mt-0.5">{selectedCriminal.infamy}</p>
-                                </div>
-                                <div className="border-x border-white/10">
-                                    <span className="text-[10px] text-slate-500 uppercase font-bold block">위험 레벨</span>
-                                    <p className="text-lg sm:text-xl font-bold text-amber-300 font-mono mt-0.5">Lv.{selectedCriminal.level}</p>
-                                </div>
-                                <div>
-                                    <span className="text-[10px] text-slate-500 uppercase font-bold block">현상금</span>
-                                    <p className="text-sm sm:text-base font-bold text-amber-400 font-mono mt-1">{selectedCriminal.rewardGold.toLocaleString()} G</p>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="text-[10px] text-amber-500 font-bold uppercase tracking-wider block mb-1">
-                                    범죄 기록 및 이력
-                                </label>
-                                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed italic bg-[#070b16] p-4 rounded-xl border border-white/10 shadow-inner">
-                                    "{selectedCriminal.description}"
-                                </p>
-                            </div>
-
-                            <div className="flex gap-2 text-xs">
-                                <span className="bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 text-slate-300">
-                                    출신: <strong className="text-white">{selectedCriminal.nation}</strong>
-                                </span>
-                                <span className="bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 text-slate-300">
-                                    신력 계통: <strong className="text-indigo-400">{selectedCriminal.shinryokuType || '무'}</strong>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2.5 shrink-0">
-                            <button 
-                                onClick={() => setSelectedCriminal(null)} 
-                                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs sm:text-sm transition-colors border border-amber-200/15"
-                            >
-                                추적 보류
-                            </button>
-                            <button 
-                                onClick={() => handleAcceptBounty(selectedCriminal)} 
-                                className="flex-[2] py-3 bg-gradient-to-r from-red-700 to-amber-700 hover:from-red-600 hover:to-amber-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition-all"
-                            >
-                                <Target size={16}/> 현상수배 수락
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <CriminalNoticeModal criminal={selectedCriminal} rank={getBountyRank(selectedCriminal)} onClose={() => setSelectedCriminal(null)} onAccept={handleAcceptBounty} />
             )}
 
             {/* 메인 용병 길드 윈도우 */}
@@ -1028,177 +967,24 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                     {/* TAB: 블랙리스트 */}
                     {activeTab === 'blacklist' && (
-                        <div className="space-y-6">
-                            {/* 플레이어 지명수배 섹션 */}
-                            {isPlayerWanted && (
-                                <div className="animate-in slide-in-from-top-4">
-                                    <div className="bg-[#070b16] rounded-2xl border-2 border-red-600/80 shadow-[0_0_30px_rgba(220,38,38,0.2)] flex flex-col md:flex-row overflow-hidden relative">
-                                        <div className="w-full md:w-56 bg-[#0c1324] border-b md:border-b-0 md:border-r border-red-900/60 flex flex-col items-center justify-center relative p-6 shrink-0">
-                                            <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[9px] font-black tracking-[0.3em] px-3 py-0.5 rounded-full z-10">
-                                                WANTED
-                                            </div>
-                                            <div className="w-28 h-28 rounded-full bg-[#070b16] border-2 border-red-600/60 overflow-hidden my-2 flex items-center justify-center shadow-inner">
-                                                {playerMessengerVisual ? (
-                                                    <img src={playerMessengerVisual} alt="" className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <User size={48} className="text-slate-600" />
-                                                )}
-                                            </div>
-                                            <span className="text-red-400 font-black text-xs font-mono tracking-widest mt-1">DEAD OR ALIVE</span>
-                                        </div>
-
-                                        <div className="flex-1 p-5 sm:p-6 space-y-3 flex flex-col justify-between">
-                                            <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-2">
-                                                <div>
-                                                    <span className="text-[10px] text-red-500 font-bold uppercase tracking-wider">수배 대상자 (You)</span>
-                                                    <h4 className="text-2xl font-black text-white">{character.name}</h4>
-                                                    <div className={`mt-1 flex items-center gap-1.5 text-xs font-bold ${infamyStage.color}`}>
-                                                        <Gavel size={14}/> {infamyStage.label} ({character.infamy} 악명)
-                                                    </div>
-                                                </div>
-                                                <div className="sm:text-right bg-[#0c1324]/80 p-2.5 sm:p-0 sm:bg-transparent rounded-lg border sm:border-0 border-white/10">
-                                                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">걸린 총 현상금</p>
-                                                    <p className="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">
-                                                        {playerBounty.toLocaleString()} G
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-[#0c1324]/90 p-3.5 rounded-xl border border-red-950 text-xs text-slate-300 italic leading-relaxed">
-                                                "{infamyStage.desc}"
-                                            </div>
-
-                                            <div className="text-[11px] text-red-400 font-bold flex items-center gap-1.5 bg-red-950/30 p-2.5 rounded-lg border border-red-900/40">
-                                                <AlertTriangle size={14} className="shrink-0"/>
-                                                <span>도시 진입 및 필드 이동 시 강력한 토벌대의 기습이 발생할 수 있습니다. (추적 확률: {(infamyStage.spawnChance * 100).toFixed(1)}%)</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* 지명수배 명단 헤더 바 */}
-                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3.5 sm:p-4 rounded-xl border border-white/10">
-                                <div>
-                                    <h3 className="text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
-                                        <ShieldAlert size={16}/> 지명수배 명단 (Criminal Blacklist)
-                                    </h3>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">{loc.nation} 내의 주요 수배자 명단이며, 1년에 한 번 갱신됩니다.</p>
-                                </div>
-                                <div className="flex items-center gap-2 self-end sm:self-auto">
-                                    <div className="flex items-center text-[11px] text-amber-400/90 font-medium">
-                                        <Clock size={12} className="mr-1"/> 
-                                        {mData?.lastBlacklistRefreshYear === currentYear ? `${currentYear + 1}년에 갱신 가능` : '갱신 대기 중'}
-                                    </div>
-                                    <button 
-                                        onClick={() => handleRefreshBlacklist()} 
-                                        disabled={mData?.lastBlacklistRefreshYear === currentYear}
-                                        className={`text-xs px-3 py-1.5 rounded-lg border font-bold flex items-center transition-all ${
-                                            mData?.lastBlacklistRefreshYear === currentYear 
-                                                ? 'bg-[#070b16] text-slate-600 border-white/10 cursor-not-allowed' 
-                                                : 'bg-red-800 hover:bg-red-700 text-white border-red-600 shadow-md'
-                                        }`}
-                                    >
-                                        <RefreshCw size={12} className="mr-1.5"/> 명단 최신화
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* 수배범 카드 목록 */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                                {filteredBlacklist.length > 0 ? filteredBlacklist.map(criminal => {
-                                    const isAccepted = mData?.activeQuests?.some(aq => aq.id === `bounty_${criminal.id}`);
-                                    
-                                    let reqRank = MercenaryRank.D;
-                                    if (criminal.infamy >= 900) reqRank = MercenaryRank.S;
-                                    else if (criminal.infamy >= 700) reqRank = MercenaryRank.B;
-                                    else if (criminal.infamy >= 400) reqRank = MercenaryRank.C;
-                                    
-                                    const canTake = RANK_ORDER.indexOf(currentRank) >= RANK_ORDER.indexOf(reqRank);
-                                    
-                                    return (
-                                        <div 
-                                            key={criminal.id} 
-                                            className={`bg-[#070b16] rounded-xl border overflow-hidden group transition-all flex flex-col justify-between ${
-                                                !canTake 
-                                                    ? 'opacity-50 grayscale border-white/10' 
-                                                    : 'border-white/10 hover:border-amber-500/50 shadow-md'
-                                            }`}
-                                        >
-                                            <div className="p-4 bg-gradient-to-r from-[#0c1324] to-[#070b16] border-b border-white/10 flex justify-between items-start gap-3">
-                                                <div className="flex gap-3 min-w-0">
-                                                    <div className="w-14 h-14 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
-                                                        {criminal.visualUrl ? (
-                                                            <img src={criminal.visualUrl} alt={criminal.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                                                        ) : (
-                                                            <User size={28} className="text-slate-600"/>
-                                                        )}
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <h4 className="text-base sm:text-lg font-black text-white font-serif truncate">{criminal.name}</h4>
-                                                        <p className="text-xs text-red-400 font-bold truncate">"{criminal.title}"</p>
-                                                        <div className="flex gap-1.5 mt-1.5 flex-wrap">
-                                                            <span className="text-[9px] bg-red-950 text-red-300 px-2 py-0.5 rounded border border-red-900 font-bold font-mono">
-                                                                악명 {criminal.infamy}
-                                                            </span>
-                                                            <span className="text-[9px] bg-[#0c1324] text-slate-400 px-2 py-0.5 rounded border border-white/10">
-                                                                {criminal.nation}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right shrink-0">
-                                                    <p className="text-[10px] text-slate-500 uppercase font-bold">현상금</p>
-                                                    <p className="text-sm sm:text-base font-bold text-amber-400 font-mono">
-                                                        {criminal.rewardGold.toLocaleString()} G
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="p-4 space-y-3 flex-1">
-                                                <p className="text-xs text-slate-400 leading-relaxed italic line-clamp-2">
-                                                    "{criminal.description}"
-                                                </p>
-                                                <div className="grid grid-cols-2 gap-2 text-[10px] bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
-                                                    <div className="flex justify-between"><span className="text-slate-500">위험 레벨</span><span className="text-slate-200 font-bold">Lv.{criminal.level}</span></div>
-                                                    <div className="flex justify-between"><span className="text-slate-500">신력 계통</span><span className="text-indigo-400 font-bold">{criminal.shinryokuType || '무'}</span></div>
-                                                </div>
-                                            </div>
-
-                                            <div className="p-3 bg-[#070b16] border-t border-white/10">
-                                                {isAccepted ? (
-                                                    <div className="w-full py-2.5 bg-emerald-950/40 border border-emerald-800/60 text-emerald-400 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
-                                                        <CheckCircle size={14}/> 추적 진행 중
-                                                    </div>
-                                                ) : !canTake ? (
-                                                    <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
-                                                        <Lock size={14}/> 등급 부족 ({reqRank}급 이상 가능)
-                                                    </div>
-                                                ) : (
-                                                    <button 
-                                                        onClick={() => handleViewCriminal(criminal)}
-                                                        className="w-full py-2.5 bg-[#0c1324] hover:bg-red-800 text-slate-200 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 border border-amber-200/15 hover:border-red-500 shadow-sm"
-                                                    >
-                                                        <Target size={14}/> 현상수배 확인
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                }) : (
-                                    <div className="col-span-full py-16 text-center text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
-                                        <ShieldCheck size={40} className="mx-auto mb-3 opacity-20"/>
-                                        <p className="text-sm font-bold text-slate-400">현재 이 국가에 수배된 범죄자가 없거나 이미 모두 추적 중입니다.</p>
-                                        <button 
-                                            onClick={() => handleRefreshBlacklist()} 
-                                            className="mt-3 text-xs text-red-400 underline hover:text-red-300 font-bold"
-                                        >
-                                            명단 갱신 시도 (연 1회)
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                        <CriminalWantedBoard
+                            nation={loc.nation}
+                            criminals={filteredBlacklist}
+                            player={isPlayerWanted ? {
+                                name: character.name,
+                                visualUrl: playerMessengerVisual,
+                                infamy: character.infamy || 0,
+                                stageLabel: infamyStage.label,
+                                stageDesc: infamyStage.desc,
+                                bounty: playerBounty,
+                                spawnChance: infamyStage.spawnChance
+                            } : null}
+                            getRequiredRank={getBountyRank}
+                            canTake={criminal => RANK_ORDER.indexOf(currentRank) >= RANK_ORDER.indexOf(getBountyRank(criminal))}
+                            refreshedUntilYear={mData?.lastBlacklistRefreshYear === currentYear ? currentYear + 1 : null}
+                            onRefresh={() => handleRefreshBlacklist()}
+                            onSelect={handleViewCriminal}
+                        />
                     )}
 
                     {/* TAB: 승급 심사 */}
