@@ -78,7 +78,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
     const availableQuests = mData?.availableQuests || [];
     const ageNum = parseInt(character.age.replace(/[^0-9]/g, '')) || 0;
-    const canRegisterJob = character.job === JobType.MERCENARY;
+    const canRegisterJob = character.job === JobType.UNEMPLOYED;
 
     // 플레이어 지명수배 정보 계산
     const getInfamyStage = (val: number = 0) => {
@@ -774,9 +774,10 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         }
         const newChar = { ...character };
         newChar.job = JobType.MERCENARY; 
-        newChar.mercenaryData = { rank: MercenaryRank.F, registeredDate: character.currentDate || '2000-01-01', completedQuests: 0, reputation: 0, guildId: loc.city, isGroupLeader: false, activeQuests: [], availableQuests: [] };
+        // 용병 동료 덕에 이미 쓰던 길드 장부가 있으면 등급·명성·의뢰를 이어 간다
+        newChar.mercenaryData = { rank: MercenaryRank.F, completedQuests: 0, reputation: 0, isGroupLeader: false, activeQuests: [], availableQuests: [], ...(character.mercenaryData || {}), registeredDate: character.currentDate || '2000-01-01', guildId: loc.city };
         onUpdateCharacter(newChar, `[용병 길드] ${loc.city} 지부 용병 등록 완료 및 직업이 용병으로 변경되었습니다.`);
-        setResultData({ type: 'success', title: '용병 등록 완료', message: '이제 길드 게시판의 의뢰를 수주할 수 있습니다. 당신의 직업은 이제 [용병]입니다.', items: [ { label: '초기 등급', after: 'F급' }, { label: '변경된 직업', after: '용병' } ], stage: buildCareerMilestoneScene(character, 'merc_register', { city: loc.city }) });
+        setResultData({ type: 'success', title: '용병 등록 완료', message: '이제 길드 게시판의 의뢰를 수주할 수 있습니다. 당신의 직업은 이제 [용병]입니다.', items: [ { label: '용병 등급', after: `${newChar.mercenaryData.rank}급` }, { label: '변경된 직업', after: '용병' } ], stage: buildCareerMilestoneScene(character, 'merc_register', { city: loc.city }) });
         setActiveTab('board');
     };
 
@@ -1381,7 +1382,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             </div>
                         )}
 
-                        {mData && (
+                        {mData && character.job === JobType.MERCENARY && (
                             <button 
                                 onClick={handleUnregisterRequest} 
                                 className="w-8 h-8 sm:w-9 sm:h-9 bg-[#070b16] hover:bg-red-950 text-slate-400 hover:text-red-300 border border-white/10 hover:border-red-800 rounded-xl transition-all flex items-center justify-center" 
