@@ -1063,10 +1063,6 @@ const App: React.FC = () => {
           addToLog(`[용병단 독립] 당신을 따르는 ${stayCount}명의 대원들과 함께 자유의 몸이 되었습니다.`);
       }
 
-      if (selectedOption?.action === 'affection_gain' && selectedOption.text.includes('3일')) {
-          finalChar.currentDate = addDays(finalChar.currentDate || START_DATE, 3);
-      }
-
       // 4. 멘토링 시간 경과 처리
       if (selectedOption?.action === 'affection_gain' && selectedOption.text.includes('3일')) {
           finalChar.currentDate = addDays(finalChar.currentDate || START_DATE, 3);

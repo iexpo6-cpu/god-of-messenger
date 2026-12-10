@@ -376,8 +376,10 @@ const mData = currentRef.mercenaryData;
             }
         }
 
+        }
+
         // 2. 라이벌 용병단의 방해 (Sabotage)
-        else if (leaderRoll < 0.002 && rep >= 3000) {
+        else if (leaderRoll >= 0.001 && leaderRoll < 0.002 && rep >= 3000) {
             const rivalGroup = "검은 송곳니 용병단";
             currentRef.pendingChoiceEvent = {
                 id: `merc_rival_sabotage_${Date.now()}`,
@@ -393,8 +395,8 @@ const mData = currentRef.mercenaryData;
         }
 
         // 3. 유망주의 이적 고민 (Rising Star)
-        else if (leaderRoll < 0.003 && currentRef.companions.length > 0) {
-            const star = currentRef.companions.sort((a,b) => b.level - a.level)[0];
+        else if (leaderRoll >= 0.002 && leaderRoll < 0.003 && currentRef.companions.length > 0) {
+            const star = [...currentRef.companions].sort((a,b) => b.level - a.level)[0];
             if (star && star.level >= currentRef.level - 5) {
                 currentRef.pendingChoiceEvent = {
                     id: `merc_rising_star_${Date.now()}`,
@@ -411,7 +413,7 @@ const mData = currentRef.mercenaryData;
         }
 
         // 4. 어둠의 계약 제안 (Shady Business)
-        else if (leaderRoll < 0.004 && (currentRef.infamy || 0) >= 50) {
+        else if (leaderRoll >= 0.003 && leaderRoll < 0.004 && (currentRef.infamy || 0) >= 50) {
             currentRef.pendingChoiceEvent = {
                 id: `merc_shady_deal_${Date.now()}`,
                 title: "은밀한 유혹: 어둠의 의뢰",
@@ -426,7 +428,7 @@ const mData = currentRef.mercenaryData;
         }
 
         // 5. 전사한 단원의 유가족 방문 (Fallen Family)
-        else if (leaderRoll < 0.005 && mData.lastDeathDate) {
+        else if (leaderRoll >= 0.004 && leaderRoll < 0.005 && mData.lastDeathDate) {
             const deathDate = new Date(mData.lastDeathDate);
             const todayDate = new Date(nextDate);
             const diffDays = (todayDate.getTime() - deathDate.getTime()) / (1000 * 3600 * 24);
@@ -495,5 +497,4 @@ const mData = currentRef.mercenaryData;
             allLogs.push(`[소식] 용병단 [${targetGroup.name}]으로부터 영입 제안이 도착했습니다.`);
         }
     }
-}
 }
