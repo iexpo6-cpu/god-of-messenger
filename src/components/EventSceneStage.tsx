@@ -9,7 +9,7 @@ import type { EventSceneScript, StageCard, StageFx } from '../services/choiceEve
 import { DIRECTION_ROW_MAP, loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../services/rpgSpriteManifest';
 import { getScenePrefs, isSceneAllowed, recordSceneToAlbum } from '../services/scenePreferences';
 import ElementaryBackdrop from './ElementaryBackdrop';
-import MercenaryBackdrop, { MercBackdropVariant } from './MercenaryBackdrop';
+import PaintedBackdrop, { isPaintedBackdrop } from './PaintedBackdrop';
 
 const WALK_MS = 1100;
 
@@ -348,10 +348,10 @@ const EventSceneStage: React.FC<Props> = ({ script, character, onDone, finishLab
     return (
         <div className="fixed inset-0 z-[1000] select-none" style={zIndex ? { zIndex } : undefined} onClick={advance} role="dialog" aria-label={`이벤트 연출: ${script.title}`}>
             <style>{FX_CSS}</style>
-            {script.backdrop?.startsWith('merc_') ? (
-                <MercenaryBackdrop variant={script.backdrop as MercBackdropVariant} />
+            {isPaintedBackdrop(script.backdrop) ? (
+                <PaintedBackdrop variant={script.backdrop} />
             ) : script.backdrop ? (
-                <ElementaryBackdrop variant={script.backdrop as 'sports_field' | 'auditorium_stage'} />
+                <ElementaryBackdrop variant={script.backdrop} />
             ) : (
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070b16]/30 to-[#070b16]/90" />
             )}

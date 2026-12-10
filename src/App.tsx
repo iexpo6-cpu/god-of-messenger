@@ -111,6 +111,7 @@ import { performSuccession } from './services/deathTimeEngine';
 import { playGlobalStage } from './services/globalStage';
 import { buildSuccessionScene } from './services/lifeMomentStageScenes';
 import { buildEscortScene } from './services/worldAffairsStageScenes';
+import { buildMilitaryChoiceResult, buildUprisingAftermathScene } from './services/militaryStageScenes';
 import { buildMercenaryChoiceResult, buildStreetChallengeScene, isMercenaryChallenge } from './services/mercenaryStageScenes';
 import { NATION_THEMES, HUNT_LEVEL_BANDS, getMonsterPoolForBand, getMonsterInfo } from './monsterfield';
 import { generateTravelMonsterAmbush } from './services/travelAmbushService';
@@ -1170,6 +1171,13 @@ const App: React.FC = () => {
 
           handleBattleTrigger(enemies, 'regional_uprising', city);
           setCharacter(finalChar);
+          setResultModalData({
+              type: 'warning',
+              title: '봉기 진압 개시',
+              message: outcomeText,
+              items: [],
+              stage: buildMilitaryChoiceResult(character, finalChar, originalEvent, selectedIdx)
+          });
           return;
       }
 
@@ -1224,8 +1232,9 @@ const App: React.FC = () => {
           title: '선택의 결과',
           message: outcomeText,
           items: [],
-          // 용병단 사건은 고른 답에 따라 달라지는 장면을 먼저 보여 준다
+          // 용병단·군대 사건은 고른 답에 따라 달라지는 장면을 먼저 보여 준다
           stage: buildMercenaryChoiceResult(character, finalChar, originalEvent, selectedIdx)
+              || buildMilitaryChoiceResult(character, finalChar, originalEvent, selectedIdx)
       });
   };
 
@@ -1523,7 +1532,12 @@ const App: React.FC = () => {
                           { label: '치안도 상승', after: '+20%' },
                           { label: '민심 하락', after: '-30%' },
                           { label: '악명 상승', after: `+${infamyGain}` }
-                      ]
+                      ],
+                      stage: buildUprisingAftermathScene(city, true, [
+                          { label: '치안', after: '+20' },
+                          { label: '민심', after: '−30' },
+                          { label: '악명', after: `+${infamyGain}` }
+                      ])
                   });
               }
           } else {
@@ -1534,6 +1548,7 @@ const App: React.FC = () => {
                       type: 'destroy',
                       title: '지휘부 함락 및 약탈',
                       message: '분노한 주민들에게 패배했습니다. 지역 관저가 약탈당하고 모든 예산을 잃었습니다.',
+                      stage: buildUprisingAftermathScene(city, false),
                       items: [{ label: '지역 예산', after: '0 G (전액 약탈)' }]
                   });
               }

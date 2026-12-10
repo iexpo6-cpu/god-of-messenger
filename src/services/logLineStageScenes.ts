@@ -7,6 +7,7 @@
  * - 집 동료 (하우스키퍼 · 요리사 승급, 초호화 주택은 한 달에 한 번)
  * - 플레이어 본인의 성인식
  * - 용병단 일상 (주점 소문 · 급여 · 합동 훈련 · 단장의 격려와 경계, mercenaryStageScenes)
+ * - 군대 사건 (침공 · 급여 · 세수 · 유지비 체납 · 세계 정세 · 부대 일상, militaryStageScenes)
  * 일지 내용·수치는 건드리지 않고 보여 주기만 한다.
  */
 import { Character } from '../types';
@@ -14,6 +15,7 @@ import type { EventSceneScript } from './choiceEventScenes';
 import { stageKit, StageLine } from './lifeMomentStageScenes';
 import { temperamentOf, voiceLine } from './sceneVoice';
 import { buildMercenaryLogScenes, MercLogMemory } from './mercenaryStageScenes';
+import { buildMilitaryLogScenes, MilLogMemory } from './militaryStageScenes';
 
 const { pick, person, extra, script } = stageKit;
 
@@ -165,7 +167,7 @@ export const buildComingOfAgeScene = (char: Character): EventSceneScript => {
 };
 
 // ───────────── 일지 줄 묶음 → 장면 목록 ─────────────
-export type LogStageMemory = { letterMonth?: string; luxuryMonth?: string } & MercLogMemory;
+export type LogStageMemory = { letterMonth?: string; luxuryMonth?: string } & MercLogMemory & MilLogMemory;
 
 export const buildLogLineScenes = (char: Character, rawLines: string[], memory: LogStageMemory): EventSceneScript[] => {
     const lines = Array.from(new Set(rawLines.map(l => l.trim()).filter(Boolean)));
@@ -183,6 +185,9 @@ export const buildLogLineScenes = (char: Character, rawLines: string[], memory: 
 
     // 용병단 일상
     scenes.push(...buildMercenaryLogScenes(char, lines, memory));
+
+    // 군대 사건
+    scenes.push(...buildMilitaryLogScenes(char, lines, memory));
 
     // 성인식
     if (lines.some(l => l.startsWith('[성인]'))) scenes.push(buildComingOfAgeScene(char));

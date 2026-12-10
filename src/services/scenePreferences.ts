@@ -17,7 +17,7 @@ export const SCENE_CATEGORY_LABEL: Record<SceneCategory, { label: string; desc: 
 };
 
 const CATEGORY_IDS: Record<SceneCategory, string[]> = {
-    news: ['connection_news', 'letters'],
+    news: ['connection_news', 'letters', 'mil_briefing'],
     romance: ['comp_flirt', 'comp_breakup', 'comp_feud', 'comp_rival'],
     routine: [
         'dispatch_return', 'troop_training', 'cooking', 'home_chef', 'home_keeper', 'home_luxury', 'gift', 'sparring',
@@ -25,6 +25,7 @@ const CATEGORY_IDS: Record<SceneCategory, string[]> = {
         'school_party', 'club', 'base_interaction', 'base_party', 'vassal_tax', 'magye_extract', 'divine_gift',
         'temple_blessing', 'escort_depart', 'dungeon_treasure', 'appt', 'encounter', 'lecture', 'child', 'hatch',
         'merc_salary', 'merc_training', 'merc_captain_gift', 'merc_captain_glare',
+        'mil_salary', 'mil_unrest', 'mil_life',
     ],
 };
 
@@ -35,6 +36,7 @@ const MAJOR_IDS = [
     'career_enlist', 'career_discharge', 'career_merc_group', 'war_invasion_win', 'war_temple_win', 'war_revolt_win',
     'comp_love', 'rival_execute', 'magye_rebellion', 'vice_captain', 'abyss_seal_broken', 'home_expand',
     'diplo_truce', 'diplo_war', 'magye_war', 'conquest_mercy', 'school_advance',
+    'mil_invasion', 'mil_uprising_win', 'mil_uprising_lose',
 ];
 
 /** 대본 id에서 생성 시각 꼬리(_1712345678901 또는 _1712345678901_123)를 뗀 기본 id */

@@ -8,6 +8,7 @@
 import { Character, ChoiceEvent } from '../types';
 import { buildBaseEventScene, isBaseChoiceEvent } from './baseEventScenes';
 import { buildMercenaryChoiceIntro, isMercenaryChoiceEvent } from './mercenaryStageScenes';
+import { buildMilitaryChoiceIntro, isMilitaryChoiceEvent } from './militaryStageScenes';
 
 export interface EventSceneActor {
     key: string;
@@ -56,8 +57,9 @@ export interface EventSceneScript {
     ambientFx?: StageFx;
     /** 변신(transform) 효과로 빛나는 대상: 'player'(기본) 또는 배우 key */
     glowKey?: string;
-    /** 전용 배경 (초급학교 운동장 / 강당 무대 / 용병 장면 장소) */
-    backdrop?: 'sports_field' | 'auditorium_stage' | 'merc_tavern' | 'merc_hq' | 'merc_yard' | 'merc_street' | 'merc_alley' | 'merc_road';
+    /** 전용 배경 (초급학교 운동장 / 강당 무대 / 용병·군대 장면 장소) */
+    backdrop?: 'sports_field' | 'auditorium_stage' | 'merc_tavern' | 'merc_hq' | 'merc_yard' | 'merc_street' | 'merc_alley' | 'merc_road'
+        | 'mil_office' | 'mil_warroom' | 'mil_yard' | 'mil_depot' | 'mil_plaza' | 'mil_village' | 'mil_wall';
 }
 
 interface RoleNpc {
@@ -223,6 +225,11 @@ export const buildChoiceEventSceneScript = (char: Character, ev: ChoiceEvent): E
     if (isMercenaryChoiceEvent(ev)) {
         const merc = buildMercenaryChoiceIntro(char, ev);
         if (merc) return merc;
+    }
+    // 주민 민원·민중 봉기도 마찬가지
+    if (isMilitaryChoiceEvent(ev)) {
+        const mil = buildMilitaryChoiceIntro(char, ev);
+        if (mil) return mil;
     }
 
     const role = roleOf(ev.id);

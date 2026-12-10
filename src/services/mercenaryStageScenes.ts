@@ -35,21 +35,21 @@ const captainActor = (cap: any, name = '단장'): EventSceneActor =>
 
 // ───────────── 도우미 ─────────────
 /** 받침에 맞는 조사 ('이/가', '을/를', '은/는', '와/과' …) */
-const josa = (word: string, withBatchim: string, without: string): string => {
+export const josa = (word: string, withBatchim: string, without: string): string => {
     const code = word.charCodeAt(word.length - 1) - 0xac00;
     if (code < 0 || code > 11171) return `${word}${withBatchim}(${without})`;
     return `${word}${code % 28 ? withBatchim : without}`;
 };
 
 const rosterOf = (c: Character): any[] => [...(c.companions || []), ...(c.inactiveCompanions || [])].filter(Boolean);
-const byId = (c: Character, id?: string): any => (id ? [...rosterOf(c), ...(c.socialNetwork || [])].find((p: any) => p?.id === id) : undefined);
+export const byId = (c: Character, id?: string): any => (id ? [...rosterOf(c), ...(c.socialNetwork || [])].find((p: any) => p?.id === id) : undefined);
 
 const captainOf = (c: Character, groupId?: string): any => {
     const gid = groupId || c.mercenaryData?.joinedGroupId;
     return gid ? (c.socialNetwork || []).find(n => n.id === `faction_core_${gid}_Captain`) : undefined;
 };
 
-const parse = (raw?: string): Record<string, any> => {
+export const parse = (raw?: string): Record<string, any> => {
     try {
         const j = JSON.parse(raw || '');
         return j && typeof j === 'object' ? j : {};
@@ -57,7 +57,7 @@ const parse = (raw?: string): Record<string, any> => {
         return {};
     }
 };
-const signed = (n: number, unit = '') => `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString()}${unit}`;
+export const signed = (n: number, unit = '') => `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString()}${unit}`;
 
 /** 선택 전후를 비교해 실제로 달라진 값만 쪽지로 적는다 */
 const diffRows = (before: Character, after: Character, opts: { affectionIds?: string[]; loyalty?: boolean } = {}): StageCardRow[] => {
@@ -82,7 +82,7 @@ const diffRows = (before: Character, after: Character, opts: { affectionIds?: st
     }
     return rows;
 };
-const rowsCard = (title: string, rows: StageCardRow[]): StageCard | undefined => (rows.length ? { title, rows } : undefined);
+export const rowsCard = (title: string, rows: StageCardRow[]): StageCard | undefined => (rows.length ? { title, rows } : undefined);
 
 // ───────────── 일지 한 줄 → 장면 ─────────────
 export const buildTavernRumorScene = (city: string, rarity: string, item: string): EventSceneScript =>
