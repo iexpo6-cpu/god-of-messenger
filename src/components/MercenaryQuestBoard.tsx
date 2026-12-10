@@ -99,10 +99,10 @@ interface BoardProps {
 export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank, acceptedIds, isLoading, isRefreshedThisMonth, onRefresh, onSelect }) => {
     const ranksOnBoard = RANKS.filter(r => quests.some(q => q.rank === r));
     return (
-        <div className="rounded-xl border-[10px] sm:border-[14px] min-h-full flex flex-col" style={{ ...WOOD_PLANKS, ...WOOD_FRAME }}>
+        <div className="font-sans rounded-xl border-[10px] sm:border-[14px] min-h-full flex flex-col" style={{ ...WOOD_PLANKS, ...WOOD_FRAME }}>
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" style={{ background: 'rgba(30,15,5,.55)' }}>
                 <div>
-                    <h3 className="font-serif text-lg font-black text-amber-100" style={{ textShadow: '0 2px 2px rgba(0,0,0,.7)' }}>의뢰 게시판</h3>
+                    <h3 className="text-lg font-extrabold tracking-tight text-amber-100" style={{ fontFamily: 'inherit', textShadow: '0 2px 2px rgba(0,0,0,.7)' }}>의뢰 게시판</h3>
                     <p className="text-xs text-amber-100/80">내 등급 {currentRank} · 마음에 드는 의뢰지를 골라 자세히 읽어 보세요.</p>
                 </div>
                 <button
@@ -151,7 +151,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                                         <div className="text-xs font-bold flex items-center gap-1" style={{ color: tone.ink }}>
                                             <QuestTypeIcon type={quest.type} /> {getTypeLabel(quest.type)}
                                         </div>
-                                        <h4 className="font-serif font-black text-base leading-snug line-clamp-2 break-keep">{quest.title}</h4>
+                                        <h4 className="font-extrabold tracking-tight text-base leading-snug line-clamp-2 break-keep" style={{ fontFamily: 'inherit' }}>{quest.title}</h4>
                                     </div>
                                 </div>
                                 <p className="text-xs leading-relaxed mt-3 line-clamp-2 break-keep">{quest.goal}</p>
@@ -187,7 +187,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                 <div className="flex-1 flex items-center justify-center p-8">
                     <div className="relative rounded-sm px-6 py-7 text-center max-w-xs -rotate-1" style={{ ...paperStyle(PAPER_TONES.F), boxShadow: '3px 7px 12px rgba(0,0,0,.5)' }}>
                         <Pin color="#b91c1c" />
-                        <p className="font-serif font-black text-base">붙어 있는 의뢰가 없습니다</p>
+                        <p className="font-extrabold tracking-tight text-base">붙어 있는 의뢰가 없습니다</p>
                         <p className="text-xs mt-2 leading-relaxed break-keep">
                             {isRefreshedThisMonth ? '이번 달 의뢰는 모두 나갔습니다. 다음 달에 새 의뢰가 들어옵니다.' : '위의 「새 의뢰 붙이기」를 누르면 이번 달 의뢰가 게시됩니다.'}
                         </p>
@@ -219,7 +219,7 @@ interface NoticeProps {
 export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAccept }) => {
     const tone = getTone(String(quest.rank));
     return (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="font-sans fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
             <div className="relative w-full max-w-lg animate-in zoom-in-95 duration-200">
                 <Pin color={tone.seal} />
                 <div className="rounded-sm max-h-[88vh] overflow-y-auto custom-scrollbar p-5 sm:p-7" style={{ ...paperStyle(tone), borderTop: `10px solid ${tone.seal}`, boxShadow: '0 24px 60px rgba(0,0,0,.7)' }}>
@@ -229,7 +229,7 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
                             <div className="text-sm font-bold flex items-center gap-1.5" style={{ color: tone.ink }}>
                                 <QuestTypeIcon type={quest.type} size={16} /> {getTypeLabel(quest.type)}
                             </div>
-                            <h3 className="font-serif font-black text-xl leading-snug break-keep">{quest.title}</h3>
+                            <h3 className="font-extrabold tracking-tight text-xl leading-snug break-keep" style={{ fontFamily: 'inherit' }}>{quest.title}</h3>
                         </div>
                         <button type="button" onClick={onClose} aria-label="닫기" className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-black/10 shrink-0">
                             <X size={20} />
