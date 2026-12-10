@@ -132,20 +132,41 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
         }
         else if (actionText.includes('[토너먼트]')) {
             combatContextType = 'tournament';
-            let tLevel = character.level;
+            const idMatch = actionText.match(/ID:\s*([a-zA-Z0-9_]+)/);
+            const tKey = idMatch?.[1] || character.schoolData?.currentTournament?.key || '';
+            const tier = character.schoolData?.tier;
+
             const isFinal = actionText.includes('결승') || actionText.includes('우승');
             const isSemiFinal = actionText.includes('준결승') || actionText.includes('4강');
             const roundMatch = actionText.match(/(\d+)강/);
-            
+
             let currentRound = 32;
             if (isFinal) currentRound = 2;
             else if (isSemiFinal) currentRound = 4;
             else if (roundMatch) currentRound = parseInt(roundMatch[1]);
             else if (character.schoolData?.currentTournament?.currentRound) currentRound = character.schoolData.currentTournament.currentRound;
 
-            if (currentRound === 2) tLevel += 5; 
-            else if (currentRound <= 4) tLevel += 4;
-            else if (currentRound <= 8) tLevel += 3; 
+            // 토너먼트 종류별 고정 기준 레벨 (플레이어 레벨과 무관하게 정해진 레벨 적용)
+            let baseLevel = 14;
+            if (tKey === 'high_world' || actionText.includes('세계 토너먼트') || actionText.includes('월드컵')) {
+                baseLevel = 90;
+            } else if (tKey === 'high_national' || actionText.includes('국가 대항전')) {
+                baseLevel = 70;
+            } else if (tKey === 'high_school' || tier === 'High' || tier === '고급') {
+                baseLevel = 52;
+            } else if (tKey === 'middle' || tier === 'Middle' || tier === '중급') {
+                baseLevel = 34;
+            } else if (tKey === 'elementary' || tier === 'Elementary' || tier === '초급') {
+                baseLevel = 14;
+            }
+
+            const roundBonus =
+                currentRound === 2 ? (baseLevel >= 70 ? 12 : baseLevel >= 50 ? 9 : 6)
+                : currentRound <= 4 ? (baseLevel >= 70 ? 9 : baseLevel >= 50 ? 6 : 4)
+                : currentRound <= 8 ? (baseLevel >= 70 ? 6 : baseLevel >= 50 ? 4 : 2)
+                : currentRound <= 16 ? (baseLevel >= 70 ? 3 : baseLevel >= 50 ? 2 : 1)
+                : 0;
+            const tLevel = baseLevel + roundBonus;
 
             const bracketOppName = character.schoolData?.currentTournament?.opponentName;
             const oppGender = Math.random() < 0.5 ? 'male' : 'female';

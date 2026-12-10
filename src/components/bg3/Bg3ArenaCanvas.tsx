@@ -2171,8 +2171,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         dir: faceDir,
                         mp: nextMp,
                         hasAction: false,
-                        // 스킬 사용 시 잔여 이동 거리 0으로 고정 (스킬 사용 후 추가 이동 불가)
-                        remainingMeters: skill ? 0 : u.remainingMeters
+                        // 일반 공격·스킬 사용 후에는 잔여 이동 거리를 0으로 고정 (공격 후 추가 이동 불가)
+                        remainingMeters: 0
                     };
                 }
                 if (bondCompId && u.sourceCompanionId === bondCompId) {
