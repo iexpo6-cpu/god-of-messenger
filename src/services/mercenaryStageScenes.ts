@@ -284,7 +284,7 @@ const introOf = (char: Character, ev: ChoiceEvent): Scene | null => {
     }
     if (id.startsWith('merc_shady_deal_')) {
         return {
-            emoji: '🌑', backdrop: 'merc_alley', ambientFx: 'shadow',
+            emoji: '🌑', backdrop: 'merc_alley',
             actors: [extra('h', '후드를 쓴 의뢰인', 'male')],
             lines: [
                 { speaker: 'narrator', text: '달빛도 들지 않는 뒷골목. 후드를 깊이 눌러쓴 자가 그림자에서 걸어 나온다.' },
@@ -506,7 +506,7 @@ export const buildMercenaryChoiceResult = (before: Character, after: Character, 
                 { speaker: 'narrator', text: '며칠 뒤, 신문 한구석에 어느 가문 후계자의 사고 소식이 실렸다.' },
                 { speaker: 'h', text: '깔끔하군. 약속한 돈이오. 우린 만난 적 없는 거요.' },
                 { speaker: 'narrator', text: '주머니는 무거워졌지만, 손끝의 감촉은 쉽게 지워지지 않는다.', card: rowsCard('어둠의 대가', diffRows(before, after, { loyalty: true })) },
-            ], { ambientFx: 'shadow' });
+            ]);
         if (opt.callbackId === 'report')
             return make('⚖️', '정의 구현', 'merc_alley', [extra('g', '경비대장', 'male'), extra('h', '후드를 쓴 의뢰인', 'male')], [
                 { speaker: 'player', text: '지금입니다!' },
