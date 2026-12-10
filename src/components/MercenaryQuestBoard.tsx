@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Lock, RefreshCw, Skull, Swords, X } from 'lucide-react';
+import { BookOpen, Crosshair, Gem, LifeBuoy, Loader2, Lock, RefreshCw, ScrollText, Search, Shield, Skull, Swords, X } from 'lucide-react';
 import { MercenaryRank, Quest } from '../types';
 
 const RANKS: MercenaryRank[] = [
@@ -81,7 +81,7 @@ const RankBanner: React.FC<{ rank: string; tone: PaperTone; className?: string }
     const [hi, mid, lo] = METALS[metal];
     const isRoyal = metal === 'gold';
     const id = `quest-banner-${rank}`;
-    const fontSize = rank.length === 1 ? 32 : rank.length === 2 ? 22 : 16.5;
+    const fontSize = rank.length === 1 ? 33 : rank.length === 2 ? 23 : 16;
     return (
         <svg viewBox="0 0 52 78" className={`pointer-events-none ${className}`} style={{ filter: 'drop-shadow(1px 3px 2px rgba(30,15,0,.45))' }} aria-hidden>
             <defs>
@@ -103,14 +103,40 @@ const RankBanner: React.FC<{ rank: string; tone: PaperTone; className?: string }
             {isRoyal && <path d="M17.5 21.5L15.5 12.5L21 16.5L26 10L31 16.5L36.5 12.5L34.5 21.5Z" fill={`url(#${id}-metal)`} />}
             <text
                 x="26" y={isRoyal ? 40 : 35} textAnchor="middle" dominantBaseline="central"
-                fill={`url(#${id}-letter)`} stroke="rgba(0,0,0,.55)" strokeWidth="2.4" strokeLinejoin="round" paintOrder="stroke"
-                style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize, letterSpacing: rank.length > 1 ? '-0.04em' : undefined }}
+                fill={isRoyal ? `url(#${id}-letter)` : '#fff'}
+                style={{ fontFamily: 'inherit', fontWeight: 900, fontSize, letterSpacing: rank.length > 1 ? '-0.03em' : undefined }}
             >
                 {rank}
             </text>
             <rect x="1" y="1" width="50" height="5.5" rx="2.75" fill={`url(#${id}-metal)`} stroke="rgba(0,0,0,.4)" strokeWidth=".6" />
         </svg>
     );
+};
+
+/** "토벌: 주작 무리 제거", "[구출 의뢰] 서울 던전…"처럼 앞에 붙은 분류를 떼어 제목과 나눈다 */
+const splitTitle = (quest: Quest): { label: string; headline: string } => {
+    const m = quest.title.match(/^\[([^\]]+)\]\s*(.+)$/) || quest.title.match(/^([^:\s]{1,6}):\s*(.+)$/);
+    return m ? { label: m[1], headline: m[2] } : { label: getTypeLabel(quest.type), headline: quest.title };
+};
+
+const TYPE_ICONS: Partial<Record<string, typeof Swords>> = {
+    Subjugation: Swords, Collection: Gem, BountyHunt: Crosshair, Investigation: Search,
+    Rescue: LifeBuoy, MercenaryEscort: Shield, TemporaryInstructor: BookOpen
+};
+/** 종이에 옅게 찍힌 의뢰 종류 문양 */
+const TypeMark: React.FC<{ type: Quest['type']; color: string; size: number; className: string }> = ({ type, color, size, className }) => {
+    const Icon = TYPE_ICONS[type] || ScrollText;
+    return <Icon aria-hidden size={size} strokeWidth={1.5} className={`absolute pointer-events-none opacity-[.1] ${className}`} style={{ color }} />;
+};
+
+/** 보수를 적은 띠 (깃발과 같은 천) */
+const bandStyle = (rank: string, tone: PaperTone): React.CSSProperties => {
+    const trim = METALS[getMetal(rank)][1];
+    return {
+        backgroundColor: tone.cloth,
+        backgroundImage: 'linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,255,255,.08) 30%, rgba(255,255,255,.08) 70%, rgba(0,0,0,.28))',
+        boxShadow: `inset 0 2px 0 ${trim}, inset 0 -2px 0 ${trim}`
+    };
 };
 
 const DANGER_LEVEL: Record<Quest['danger'], number> = { Low: 1, Mid: 2, High: 3, Extreme: 4 };
@@ -170,6 +196,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                         const rankIdx = RANKS.indexOf(quest.rank as MercenaryRank);
                         const isLocked = rankIdx > RANKS.indexOf(currentRank);
                         const isAccepted = acceptedIds.includes(quest.id);
+                        const { label, headline } = splitTitle(quest);
                         return (
                             <button
                                 key={quest.id}
@@ -177,36 +204,37 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                                 onClick={() => onSelect(quest)}
                                 disabled={isAccepted}
                                 aria-label={`${quest.rank}급 의뢰 ${quest.title}${isLocked ? ' (등급 부족)' : ''}`}
-                                className="relative text-left w-full px-6 pt-7 pb-6 rotate-[var(--tilt)] hover:rotate-0 focus-visible:rotate-0 hover:-translate-y-1 hover:z-10 transition-transform duration-200 disabled:cursor-default"
+                                className="relative text-left w-full px-6 pt-7 pb-[26px] rotate-[var(--tilt)] hover:rotate-0 focus-visible:rotate-0 hover:-translate-y-1 hover:z-10 transition-transform duration-200 disabled:cursor-default"
                                 style={{
                                     color: INK,
                                     '--tilt': `${TILTS[i % TILTS.length]}deg`,
                                     marginTop: DROPS[i % DROPS.length],
-                                    filter: isLocked ? 'brightness(.62) saturate(.6)' : undefined
+                                    filter: isLocked ? 'brightness(.6) saturate(.65)' : undefined
                                 } as React.CSSProperties}
                             >
                                 <PaperSkin tone={tone} />
                                 <Nail />
                                 <div className="relative">
-                                    <RankBanner rank={String(quest.rank)} tone={tone} className="absolute -top-8 -left-1 w-[52px]" />
-                                    <div className="pl-[62px] min-h-[58px]">
-                                        <div className="text-xs font-bold" style={{ color: tone.ink }}>{getTypeLabel(quest.type)}</div>
-                                        <h4 className="font-extrabold tracking-tight text-[17px] leading-snug line-clamp-2 break-keep" style={{ fontFamily: 'inherit' }}>{quest.title}</h4>
-                                    </div>
-                                    <p className="text-[13px] leading-snug mt-2 line-clamp-2 min-h-[2lh] break-keep text-stone-700">{quest.goal}</p>
-                                    <div className="mt-2 pt-2.5 border-t-2 flex items-end justify-between gap-2" style={{ borderColor: tone.edge }}>
-                                        <div className="min-w-0">
-                                            <div className="text-xl font-black tracking-tight leading-none tabular-nums">{quest.rewardGold.toLocaleString()}<span className="text-sm ml-1">G</span></div>
-                                            <div className="text-xs font-bold mt-1.5 text-stone-600 tabular-nums">경험치 {quest.rewardExp.toLocaleString()}</div>
+                                    <TypeMark type={quest.type} color={tone.ink} size={104} className="-right-1 top-3" />
+                                    <RankBanner rank={String(quest.rank)} tone={tone} className="absolute -top-8 -left-1 w-[58px]" />
+                                    <div className="relative pl-[68px] min-h-[104px]">
+                                        <div className="flex items-center justify-between gap-2 h-5">
+                                            <span className="text-[13px] font-extrabold" style={{ color: tone.ink }}>{label}</span>
+                                            <DangerSkulls danger={quest.danger} size={14} />
                                         </div>
+                                        <h4 className="font-black tracking-tight text-[18px] leading-[1.25] line-clamp-3 break-keep mt-1" style={{ fontFamily: 'inherit' }}>{headline}</h4>
+                                        <p className="text-[13px] font-medium leading-snug mt-1.5 line-clamp-2 break-keep text-stone-800">{quest.goal}</p>
+                                    </div>
+                                    <div className="relative -mx-3 mt-3 h-11 px-4 flex items-center justify-between gap-2 text-white" style={bandStyle(String(quest.rank), tone)}>
+                                        <span className="text-[21px] font-black tracking-tight tabular-nums">{quest.rewardGold.toLocaleString()}<span className="text-sm ml-1">G</span></span>
                                         {isLocked
-                                            ? <span className="text-xs font-extrabold flex items-center gap-1 shrink-0"><Lock size={13} strokeWidth={2.6} /> {quest.rank}급 필요</span>
-                                            : !isAccepted && <DangerSkulls danger={quest.danger} />}
+                                            ? <span className="text-[13px] font-extrabold flex items-center gap-1 shrink-0"><Lock size={13} strokeWidth={2.8} /> {quest.rank}급 필요</span>
+                                            : !isAccepted && <span className="text-xs font-bold text-white/85 tabular-nums shrink-0">경험치 {quest.rewardExp.toLocaleString()}</span>}
                                     </div>
                                 </div>
                                 {isAccepted && (
-                                    <span className="absolute right-5 bottom-7">
-                                        <span className="block -rotate-12 border-[3px] border-red-700 text-red-700 font-black text-lg leading-none px-3 py-1.5 rounded">수주 중</span>
+                                    <span className="absolute right-5 bottom-8">
+                                        <span className="block -rotate-6 border-[3px] border-red-700 text-red-700 bg-[#fbf3df] font-black text-lg leading-none px-3 py-1.5 rounded">수주 중</span>
                                     </span>
                                 )}
                             </button>
@@ -239,6 +267,7 @@ interface NoticeProps {
 /** 게시판에서 떼어 든 의뢰지 (상세 내용과 수락) */
 export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAccept }) => {
     const tone = getTone(String(quest.rank));
+    const { label, headline } = splitTitle(quest);
     return (
         <div className="font-sans fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
             <div className="relative w-full max-w-lg animate-in zoom-in-95 duration-200">
@@ -246,40 +275,41 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
                 <Nail large />
                 <RankBanner rank={String(quest.rank)} tone={tone} className="absolute -top-2 left-7 sm:left-10 w-[76px] sm:w-[88px] z-10" />
                 <div className="relative max-h-[88vh] overflow-y-auto custom-scrollbar px-8 py-10 sm:px-11 sm:py-12" style={{ color: INK }}>
-                    <div className="flex items-start gap-4">
-                        <div className="flex-1 min-w-0 pl-[84px] sm:pl-[100px] min-h-[84px] sm:min-h-[96px]">
-                            <div className="text-sm font-bold" style={{ color: tone.ink }}>{getTypeLabel(quest.type)}</div>
-                            <h3 className="font-extrabold tracking-tight text-xl sm:text-2xl leading-snug break-keep" style={{ fontFamily: 'inherit' }}>{quest.title}</h3>
+                    <TypeMark type={quest.type} color={tone.ink} size={190} className="right-8 top-14" />
+                    <div className="relative flex items-start gap-3">
+                        <div className="flex-1 min-w-0 pl-[88px] sm:pl-[104px] min-h-[84px] sm:min-h-[96px]">
+                            <div className="text-[15px] font-extrabold" style={{ color: tone.ink }}>{label}</div>
+                            <h3 className="font-black tracking-tight text-2xl sm:text-[28px] leading-tight break-keep mt-0.5" style={{ fontFamily: 'inherit' }}>{headline}</h3>
                         </div>
-                        <button type="button" onClick={onClose} aria-label="닫기" className="w-9 h-9 -mr-2 rounded-lg flex items-center justify-center hover:bg-black/10 shrink-0">
+                        <button type="button" onClick={onClose} aria-label="닫기" className="w-9 h-9 -mr-2 -mt-1 rounded-lg flex items-center justify-center hover:bg-black/10 shrink-0">
                             <X size={20} />
                         </button>
                     </div>
 
-                    <p className="text-[15px] leading-relaxed mt-4 break-keep">{quest.details}</p>
+                    <p className="relative text-[15px] font-medium leading-relaxed mt-4 break-keep">{quest.details}</p>
 
-                    <div className="mt-4 pt-4 border-t-2" style={{ borderColor: tone.edge }}>
-                        <div className="text-xs font-bold" style={{ color: tone.ink }}>목표</div>
-                        <div className="text-base font-extrabold leading-snug break-keep mt-0.5">{quest.goal}</div>
-                    </div>
-                    <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-                        <div>
-                            <div className="text-xs font-bold" style={{ color: tone.ink }}>보상</div>
-                            <div className="text-3xl font-black tracking-tight leading-none tabular-nums mt-1">{quest.rewardGold.toLocaleString()}<span className="text-lg ml-1">G</span></div>
-                            <div className="text-sm font-bold mt-1.5 text-stone-600 tabular-nums">경험치 {quest.rewardExp.toLocaleString()}</div>
+                    <div className="relative mt-5 flex items-end justify-between gap-4">
+                        <div className="min-w-0">
+                            <div className="text-[13px] font-extrabold" style={{ color: tone.ink }}>목표</div>
+                            <div className="text-[17px] font-extrabold leading-snug break-keep">{quest.goal}</div>
                         </div>
-                        <div className="flex flex-col gap-1 sm:items-end">
-                            <div className="text-xs font-bold" style={{ color: tone.ink }}>위험도 {DANGER_LABEL[quest.danger] || quest.danger}</div>
+                        <div className="shrink-0 flex flex-col items-end gap-1">
+                            <div className="text-[13px] font-extrabold" style={{ color: tone.ink }}>위험도 {DANGER_LABEL[quest.danger] || quest.danger}</div>
                             <DangerSkulls danger={quest.danger} size={22} />
                         </div>
                     </div>
 
-                    <div className="flex gap-2.5 mt-5">
-                        <button type="button" onClick={onClose} className="shrink-0 px-3 sm:px-6 whitespace-nowrap py-3 rounded-lg font-bold text-sm border-2 hover:bg-black/5" style={{ borderColor: tone.ink, color: tone.ink }}>
+                    <div className="relative -mx-4 sm:-mx-6 mt-5 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-white" style={bandStyle(String(quest.rank), tone)}>
+                        <span className="text-[28px] sm:text-[32px] leading-none font-black tracking-tight tabular-nums">{quest.rewardGold.toLocaleString()}<span className="text-lg ml-1">G</span></span>
+                        <span className="text-sm font-bold text-white/90 tabular-nums text-right">경험치 {quest.rewardExp.toLocaleString()}</span>
+                    </div>
+
+                    <div className="relative flex gap-2.5 mt-5">
+                        <button type="button" onClick={onClose} className="shrink-0 px-3 sm:px-6 whitespace-nowrap h-12 rounded-md font-bold text-sm border-2 hover:bg-black/5" style={{ borderColor: tone.ink, color: tone.ink }}>
                             다시 붙여 두기
                         </button>
-                        <button type="button" onClick={() => onAccept(quest)} className="flex-1 py-3 rounded-lg font-bold text-sm text-white hover:brightness-110 flex items-center justify-center gap-2" style={{ backgroundColor: tone.cloth, boxShadow: `inset 0 0 0 2px ${METALS[getMetal(String(quest.rank))][1]}99` }}>
-                            <Swords size={16} /> 의뢰 수락
+                        <button type="button" onClick={() => onAccept(quest)} className="flex-1 h-12 rounded-md font-black text-base text-white bg-amber-800 hover:bg-amber-700 transition-colors flex items-center justify-center gap-2">
+                            <Swords size={18} /> 의뢰 수락
                         </button>
                     </div>
                 </div>
