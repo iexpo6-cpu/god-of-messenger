@@ -208,7 +208,7 @@ export const processMilitaryDailyEvents = (currentRef: Character, nextDate: stri
                             danger: 'High',
                             rewardGold: 10000,
                             rewardExp: 5000,
-                            rewardMerit: 20,
+                            rewardMerit: 15,
                             targetAmount: 1,
                             currentAmount: 0,
                             targetName: targetMonName

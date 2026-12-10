@@ -261,7 +261,7 @@ export const MilitaryInfiltrationModal: React.FC<Props> = ({
                                         +{quest.rewardExp.toLocaleString()} 경험치
                                     </span>
                                     <span className="bg-purple-950/50 px-2 py-0.5 rounded border border-purple-800/40 text-purple-300">
-                                        공적치 +{quest.rewardMerit || 60}
+                                        공적치 +{quest.rewardMerit || 40}
                                     </span>
                                 </div>
                             </div>

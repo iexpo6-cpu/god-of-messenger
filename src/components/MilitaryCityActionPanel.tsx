@@ -365,7 +365,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                         <p className="text-xs text-slate-300">{reconQuest.details}</p>
                         <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
                             <div className="text-[11px] text-amber-300 font-bold">
-                                보상: {reconQuest.rewardGold.toLocaleString()} 골드 | +{reconQuest.rewardExp.toLocaleString()} EXP | 공적치 +{reconQuest.rewardMerit || 30}
+                                보상: {reconQuest.rewardGold.toLocaleString()} 골드 | +{reconQuest.rewardExp.toLocaleString()} EXP | 공적치 +{reconQuest.rewardMerit || 20}
                             </div>
                             <button
                                 onClick={handleReconAction}
@@ -408,7 +408,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
 
                             <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
                                 <div className="text-[11px] text-amber-300 font-bold">
-                                    보상: {infiltrationQuest.rewardGold.toLocaleString()} 골드 | +{infiltrationQuest.rewardExp.toLocaleString()} EXP | 공적치 +{infiltrationQuest.rewardMerit || 60}
+                                    보상: {infiltrationQuest.rewardGold.toLocaleString()} 골드 | +{infiltrationQuest.rewardExp.toLocaleString()} EXP | 공적치 +{infiltrationQuest.rewardMerit || 40}
                                 </div>
                                 <button
                                     onClick={onOpenInfiltrationModal || handleInfiltrationAction}
@@ -483,7 +483,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
 
                             <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
                                 <div className="text-[11px] text-amber-300 font-bold">
-                                    보상: {wallRepairQuest.rewardGold.toLocaleString()} 골드 | +{wallRepairQuest.rewardExp.toLocaleString()} EXP | 공적치 +{wallRepairQuest.rewardMerit || 45}
+                                    보상: {wallRepairQuest.rewardGold.toLocaleString()} 골드 | +{wallRepairQuest.rewardExp.toLocaleString()} EXP | 공적치 +{wallRepairQuest.rewardMerit || 30}
                                 </div>
                                 <button
                                     onClick={handleWallRepairAction}

@@ -193,7 +193,7 @@ export const MissionDossier: React.FC<DossierProps> = ({ mission, isActive, area
                     </dl>
                     <div className="mt-4">
                         <div className="text-[26px] leading-none font-black tracking-tight tabular-nums">{mission.rewardGold.toLocaleString()}<span className="text-base ml-1">G</span></div>
-                        <div className="text-[13px] font-bold text-[#55564a] mt-1.5 tabular-nums">경험치 {mission.rewardExp.toLocaleString()} · 공적치 {(mission.rewardMerit || 70).toLocaleString()}</div>
+                        <div className="text-[13px] font-bold text-[#55564a] mt-1.5 tabular-nums">경험치 {mission.rewardExp.toLocaleString()} · 공적치 {(mission.rewardMerit || 45).toLocaleString()}</div>
                     </div>
                     {isActive ? (
                         activeAction || <p className="mt-4 py-3 text-center text-sm font-extrabold bg-[#e3dcc2]">명령을 받아 수행하고 있습니다</p>

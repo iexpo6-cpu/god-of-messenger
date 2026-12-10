@@ -513,7 +513,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         newChar.militaryData.activeMissions = newChar.militaryData.activeMissions.filter(m => m.id !== mission.id);
         const gold = mission.rewardGold || 0;
         const exp = mission.rewardExp || 0;
-        const merit = mission.rewardMerit || 70;
+        const merit = mission.rewardMerit || 45;
         newChar.money += gold;
         newChar.currentExp = (newChar.currentExp || 0) + exp;
         newChar.militaryData.merit = (newChar.militaryData.merit || 0) + merit;
