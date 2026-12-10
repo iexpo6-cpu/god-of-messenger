@@ -5,7 +5,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { AppointmentEncounterModal } from './AppointmentEncounterModal';
 import RandomEncounterModal from './RandomEncounterModal';
-import { getDailyRandomEncounters } from '../services/randomEncounterService';
+import { getRandomEncounterAt } from '../services/randomEncounterService';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import {
     buildCityTilemap,
@@ -338,7 +338,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
     const dailyRandomNpcs = useMemo(() => {
         try {
-            return getDailyRandomEncounters(character, { region, nation, city } as any) || [];
+            const met = getRandomEncounterAt(character, { region, nation, city } as any, 'city');
+            return met ? [met] : [];
         } catch {
             return [];
         }

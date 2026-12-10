@@ -39,6 +39,8 @@ import { requestOpenWarFront } from '../utils/warFrontEvents';
 import MilitaryTrainingModal from './MilitaryTrainingModal';
 import MilitaryFacilityModal from './MilitaryFacilityModal';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
+import { useRandomEncounter } from './useRandomEncounter';
+import { drawEncounterBadge } from '../utils/canvasEncounterNpc';
 import { DoorOpen, MessageSquare, Shield, Sparkles, X } from 'lucide-react';
 
 export type FactionCompoundKind = 'Mercenary' | 'Military';
@@ -49,6 +51,8 @@ type MilTab = 'enlist' | 'duty' | 'war' | 'promotion' | 'recruit' | 'command';
 
 interface CompoundNpcNode {
     id: string;
+    /** 우연히 마주친 인연 — 말을 걸면 만남 창이 열린다 */
+    encounter?: boolean;
     name: string;
     role: string;
     dialogue: string;
@@ -131,11 +135,14 @@ interface FactionCompoundCanvasProps {
     onExitToCity: () => void;
     onUpdateCharacter: (updatedChar: Character, logMessage: string) => void;
     onAction?: (action: string) => void;
+    onBattle?: (enemies: any[], battleType: string, sourceId?: string) => void;
 }
 
 /** 매달 온 용병들이 처음 서 있는 자리 (타일) */
 const ROAMER_SPOTS: [number, number][] = [[4, 5.6], [8, 6.2], [15.5, 6.4], [8.6, 11], [15, 11.6], [17.5, 12.6]];
 const ROAMER_SPEED = 46;
+/** 우연히 마주친 인연이 설 수 있는 자리 (타일). 담당 NPC와 떨어진 첫 자리를 쓴다 */
+const ENCOUNTER_SPOTS: [number, number][] = [[12, 11.5], [17.5, 12.4], [6, 12.8], [12, 6.5], [4, 12.8]];
 
 /** 소집된 부대원이 서는 줄 — 입구에서 올라와 가로 카펫 위에 나란히 선다 */
 const LINE_Y = 8.5 * CITY_TILE_SIZE;
@@ -157,7 +164,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     city,
     onExitToCity,
     onUpdateCharacter,
-    onAction
+    onAction,
+    onBattle
 }) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -259,7 +267,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         [nation]
     );
 
-    const npcs = useMemo<CompoundNpcNode[]>(() => {
+    const staffNpcs = useMemo<CompoundNpcNode[]>(() => {
         const make = (
             id: string,
             name: string,
@@ -619,6 +627,38 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         isPlayerMercenary,
         hasMilitaryCommand
     ]);
+
+    // 우연한 만남: 용병 길드에는 용병인 지인이, 군대에는 군인인 지인이 들르는 날이 있다
+    const encounter = useRandomEncounter({
+        character,
+        place: subRoom ? null : kind === 'Mercenary' ? 'guild' : 'military',
+        region,
+        nation,
+        city,
+        onUpdateCharacter,
+        onBattle: onBattle ? (enemy, type, source) => onBattle(Array.isArray(enemy) ? enemy : [enemy], type, source) : undefined
+    });
+    const { npc: encounterNpc, spriteUrl: encounterSprite, open: openEncounter, openRef: encounterOpenRef } = encounter;
+    const encounterId = encounterNpc?.id;
+    const encounterName = encounterNpc?.name || '';
+    const npcs = useMemo<CompoundNpcNode[]>(() => {
+        if (!encounterId) return staffNpcs;
+        const spots = ENCOUNTER_SPOTS.map(([tx, ty]) => ({ px: tx * CITY_TILE_SIZE, py: ty * CITY_TILE_SIZE }));
+        const spot = spots.find(s => staffNpcs.every(n => Math.hypot(n.px - s.px, n.py - s.py) > CITY_TILE_SIZE * 2.4)) || spots[0];
+        const node: CompoundNpcNode = {
+            id: `met_${encounterId}`,
+            encounter: true,
+            name: encounterName,
+            role: encounterName,
+            dialogue: '',
+            actionLabel: '이야기하기',
+            badgeColor: '#7e22ce',
+            spriteUrl: encounterSprite,
+            dir: 'down',
+            ...spot
+        };
+        return [node, ...staffNpcs];
+    }, [staffNpcs, encounterId, encounterName, encounterSprite]);
 
     const propsList = useMemo<CompoundPropNode[]>(() => {
         if (subRoom === 'joined_faction' && joinedGroup) {
@@ -1058,7 +1098,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const handleInteract = useCallback(() => {
         const near = findNearestInteractable();
         if (!near) return;
-        if (near.kind === 'npc') setSelectedNpc(near.npc);
+        if (near.kind === 'npc' && near.npc.encounter) {
+            setSelectedNpc(null);
+            openEncounter();
+        } else if (near.kind === 'npc') setSelectedNpc(near.npc);
         else if (near.kind === 'roamer') openRoamerTalk(near.roamer);
         else if (near.kind === 'soldier') openRecruitInfo(near.soldier);
         else if (near.kind === 'portal' && near.prop.openWarFront) {
@@ -1066,10 +1109,14 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         } else if (near.kind === 'portal' && near.prop.enterSubRoom) {
             enterSubRoom(near.prop.enterSubRoom, near.prop.lockedReason);
         }
-    }, [findNearestInteractable, enterSubRoom, openRoamerTalk, openRecruitInfo]);
+    }, [findNearestInteractable, enterSubRoom, openRoamerTalk, openRecruitInfo, openEncounter]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            if (encounterOpenRef.current) {
+                keysRef.current.clear();
+                return;
+            }
             const k = e.key.toLowerCase();
             if (talkMercRef.current || viewedRecruitRef.current) {
                 if (k === 'escape') {
@@ -1113,7 +1160,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
         for (const n of npcs) {
             if (Math.hypot(wx - n.px, wy - (n.py - 14)) <= 30) {
-                setSelectedNpc(n);
+                if (n.encounter) {
+                    setSelectedNpc(null);
+                    openEncounter();
+                } else setSelectedNpc(n);
                 return;
             }
         }
@@ -1370,7 +1420,9 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 setNearbyLabel(
                     near
                         ? near.kind === 'npc'
-                            ? `${near.npc.name} (${near.npc.role})`
+                            ? near.npc.encounter
+                                ? `✨ ${near.npc.name}와(과) 이야기하기`
+                                : `${near.npc.name} (${near.npc.role})`
                             : near.kind === 'roamer'
                             ? `${near.roamer.merc.name}와(과) 대화 (${near.roamer.merc.mercenaryRank}급 용병)`
                             : near.kind === 'soldier'
@@ -1491,10 +1543,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 const roamers = subRoom ? [] : roamersRef.current;
                 const soldiers = subRoom ? [] : lineRef.current.filter(s => s.y < GATE_Y - 2);
                 const actors = [
-                    ...npcs.map(n => ({ y: n.py, isPlayer: false, x: n.px, dir: n.dir, frame: 1, url: n.spriteUrl, label: n.role, roamer: false })),
-                    ...roamers.map(r => ({ y: r.y, isPlayer: false, x: r.x, dir: r.dir, frame: r.walkFrame, url: r.spriteUrl, label: `${r.merc.name} ${r.merc.mercenaryRank}급`, roamer: true })),
-                    ...soldiers.map(s => ({ y: s.y, isPlayer: false, x: s.x, dir: s.dir, frame: s.walkFrame, url: s.spriteUrl, label: `${s.soldier.militaryRank} ${s.soldier.name}`, roamer: true })),
-                    { y: p.y, isPlayer: true, x: p.x, dir: p.dir, frame: p.walkFrame, url: playerSpriteUrl, label: character.name, roamer: false }
+                    ...npcs.map(n => ({ y: n.py, isPlayer: false, x: n.px, dir: n.dir, frame: 1, url: n.spriteUrl, label: n.role, roamer: false, met: Boolean(n.encounter) })),
+                    ...roamers.map(r => ({ y: r.y, isPlayer: false, x: r.x, dir: r.dir, frame: r.walkFrame, url: r.spriteUrl, label: `${r.merc.name} ${r.merc.mercenaryRank}급`, roamer: true, met: false })),
+                    ...soldiers.map(s => ({ y: s.y, isPlayer: false, x: s.x, dir: s.dir, frame: s.walkFrame, url: s.spriteUrl, label: `${s.soldier.militaryRank} ${s.soldier.name}`, roamer: true, met: false })),
+                    { y: p.y, isPlayer: true, x: p.x, dir: p.dir, frame: p.walkFrame, url: playerSpriteUrl, label: character.name, roamer: false, met: false }
                 ].sort((a, b) => a.y - b.y);
 
                 actors.forEach(act => {
@@ -1528,10 +1580,11 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     ctx.font = 'bold 10px sans-serif';
                     ctx.textAlign = 'center';
                     const nw = Math.max(48, ctx.measureText(label).width + 10);
-                    ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : act.roamer ? 'rgba(49, 46, 129, 0.92)' : 'rgba(15, 23, 42, 0.9)';
+                    ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : act.met ? 'rgba(88, 28, 135, 0.92)' : act.roamer ? 'rgba(49, 46, 129, 0.92)' : 'rgba(15, 23, 42, 0.9)';
                     ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
                     ctx.fillStyle = act.isPlayer ? '#fef08a' : '#e2e8f0';
                     ctx.fillText(label, ax, ay + 24);
+                    if (act.met) drawEncounterBadge(ctx, ax, ay - 50);
                 });
 
                 // 용병끼리 나누는 말, 부대원의 경례 말풍선
@@ -1794,6 +1847,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     onUpdateCharacter={onUpdateCharacter}
                 />
             )}
+
+            {encounter.modal}
 
             {viewedRecruit && (
                 <MilitaryRecruitModal

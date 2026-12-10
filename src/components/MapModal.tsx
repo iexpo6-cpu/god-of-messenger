@@ -1783,6 +1783,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 onBattle(enemies, 'normal', 'overland_explore');
                             }
                         }}
+                        onUpdateCharacter={onUpdateCharacter}
+                        onEncounterBattle={onBattle}
                         onExitToAtlas={() => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setStationTransport(null);

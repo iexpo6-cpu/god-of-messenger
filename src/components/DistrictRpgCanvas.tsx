@@ -3,6 +3,8 @@ import { Character, CityTier, Item } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
+import { useRandomEncounter } from './useRandomEncounter';
+import { drawEncounterBadge } from '../utils/canvasEncounterNpc';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
@@ -98,6 +100,8 @@ interface MemorialGraveNode {
 
 interface DistrictNpcNode {
     id: string;
+    /** 우연히 마주친 인연 — 말을 걸면 만남 창이 열린다 */
+    encounter?: boolean;
     name: string;
     role: string;
     dialogue: string;
@@ -725,7 +729,25 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         }
     }, [activeBuildingId, namePool, royalCourtNames, city, nation, region, character.currentDate, character.lastInnWandererDate, backAlleyTargets, makeNpc]);
 
-    const currentNpcs = activeBuildingId ? interiorNpcs : streetNpcs;
+    const encounter = useRandomEncounter({
+        character,
+        place: activeBuildingId ? null : district === 'Commercial' ? 'commercial' : district === 'Residential' ? 'residential' : null,
+        region,
+        nation,
+        city,
+        onUpdateCharacter,
+        onBattle: onBattle ? (enemy, type, source) => onBattle(Array.isArray(enemy) ? enemy : [enemy], type, source) : undefined
+    });
+    const { npc: encounterNpc, spriteUrl: encounterSprite, open: openEncounter, openRef: encounterOpenRef } = encounter;
+    const encounterId = encounterNpc?.id;
+    const encounterName = encounterNpc?.name || '';
+
+    const currentNpcs = useMemo<DistrictNpcNode[]>(() => {
+        if (activeBuildingId) return interiorNpcs;
+        if (!encounterId) return streetNpcs;
+        const node = makeNpc(`met_${encounterId}`, encounterName, '✨ 우연한 만남', '', 12.4, 8.8, 'male', { stationary: true });
+        return [...streetNpcs, { ...node, encounter: true, spriteUrl: encounterSprite }];
+    }, [activeBuildingId, interiorNpcs, streetNpcs, encounterId, encounterName, encounterSprite, makeNpc]);
     const districtEvents = useMemo<CanvasVisualEvent[]>(
         () => ((character.recentCanvasEvents || []) as CanvasVisualEvent[]).filter(e => e?.domain === 'district'),
         [character.recentCanvasEvents]
@@ -747,7 +769,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
     const npcsRef = useRef<DistrictNpcNode[]>(currentNpcs);
     useEffect(() => {
-        npcsRef.current = currentNpcs.map(n => ({ ...n }));
+        // 만남 인물이 나타나거나 떠나도 다른 주민은 걷던 자리에 그대로 둔다
+        const before = new Map(npcsRef.current.map(n => [n.id, n]));
+        npcsRef.current = currentNpcs.map(n => {
+            const old = before.get(n.id);
+            return old ? { ...n, px: old.px, py: old.py, dir: old.dir } : { ...n };
+        });
     }, [currentNpcs]);
 
     const activeBuilding = useMemo(
@@ -1086,6 +1113,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
     const findNearestInteractable = useCallback(() => {
         const p = playerRef.current;
+        // 만남 인물이 닿는 거리에 있으면 다른 주민보다 먼저 고른다
+        const met = npcsRef.current.find(n => n.encounter && Math.hypot(n.px - p.x, n.py - p.y) <= CITY_TILE_SIZE * 1.65);
+        if (met) return { kind: 'npc' as const, npc: met };
         for (const n of npcsRef.current) {
             if (Math.hypot(n.px - p.x, n.py - p.y) <= CITY_TILE_SIZE * 1.65) {
                 return { kind: 'npc' as const, npc: n };
@@ -1128,7 +1158,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         if (!target) return;
         if (target.kind === 'npc') {
             setSelectedGrave(null);
-            setSelectedNpc(target.npc);
+            if (target.npc.encounter) {
+                setSelectedNpc(null);
+                openEncounter();
+            } else setSelectedNpc(target.npc);
         } else if (target.kind === 'grave') {
             setSelectedNpc(null);
             setSelectedGrave(target.grave);
@@ -1140,10 +1173,14 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             setSelectedNpc(null);
             setIsBlackMarketOpen(true);
         } else enterBuilding(target.building.id);
-    }, [findNearestInteractable, enterBuilding]);
+    }, [findNearestInteractable, enterBuilding, openEncounter]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            if (encounterOpenRef.current) {
+                keysRef.current.clear();
+                return;
+            }
             const k = e.key.toLowerCase();
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
                 keysRef.current.add(k);
@@ -1177,7 +1214,10 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
         for (const n of npcsRef.current) {
             if (Math.hypot(wx - n.px, wy - (n.py - 14)) <= 28) {
-                setSelectedNpc(n);
+                if (n.encounter) {
+                    setSelectedNpc(null);
+                    openEncounter();
+                } else setSelectedNpc(n);
                 return;
             }
         }
@@ -1388,7 +1428,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 setNearbyLabel(
                     near
                         ? near.kind === 'npc'
-                            ? `${near.npc.name} (${near.npc.role})`
+                            ? near.npc.encounter
+                                ? `✨ ${near.npc.name}와(과) 이야기하기`
+                                : `${near.npc.name} (${near.npc.role})`
                             : near.kind === 'grave'
                                 ? `🪦 ${near.grave.name}`
                                 : near.kind === 'inn_drink'
@@ -1911,12 +1953,13 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     const nw = Math.max(44, ctx.measureText(label).width + 10);
                     ctx.fillStyle = act.isPlayer
                         ? 'rgba(180, 83, 9, 0.92)'
-                        : npc?.serviceBuildingId
+                        : npc?.serviceBuildingId || npc?.encounter
                             ? 'rgba(88, 28, 135, 0.92)'
                             : 'rgba(15, 23, 42, 0.85)';
                     ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
                     ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
                     ctx.fillText(label, ax, ay + 24);
+                    if (npc?.encounter) drawEncounterBadge(ctx, ax, ay - 50);
                 });
                 flushDecorUntil(Infinity);
 
@@ -2261,6 +2304,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     onSell={handleSellItem}
                 />
             )}
+            {encounter.modal}
             {isAuctionOpen && (
                 <AuctionModal
                     character={character}

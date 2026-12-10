@@ -1073,6 +1073,7 @@ const CityMapBoard: React.FC<Props> = ({
                             onExitToCity={() => setActiveCompoundCanvas(null)}
                             onUpdateCharacter={onUpdateCharacter || (() => {})}
                             onAction={onAction}
+                            onBattle={onStartBattle}
                         />
                     ) : showTempleCanvas ? (
                         <TempleRpgCanvas

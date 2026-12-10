@@ -45,7 +45,7 @@ import PotentialBreakthroughModal from './PotentialBreakthroughModal';
 import { BlackMarketModal } from './BlackMarketModal';
 import { AppointmentEncounterModal } from './AppointmentEncounterModal';
 import { processInnRest } from '../services/timeEngine';
-import { getDailyRandomEncounters } from '../services/randomEncounterService';
+import { getRandomEncounterAt } from '../services/randomEncounterService';
 import RandomEncounterModal from './RandomEncounterModal';
 import CondolenceModal from './CondolenceModal';
 import { InnModal } from './InnModal';
@@ -1018,6 +1018,7 @@ const CityInterface: React.FC<Props> = ({
                     key="random-encounter-modal"
                     character={character}
                     npc={selectedRandomNpc}
+                    place="residential"
                     onClose={() => setSelectedRandomNpc(null)}
                     onUpdateCharacter={onUpdateCharacter}
                     onBattle={(enemy, type, source) => {
@@ -2651,10 +2652,10 @@ const CityInterface: React.FC<Props> = ({
 
                                     {/* RANDOM ENCOUNTER WITH PAST CONNECTIONS IN RESIDENTIAL DISTRICT (거주구역 우연한 인연과의 조우) */}
                                     {currentDistrict === 'Residential' && (() => {
-                                        const randomNpcs = getDailyRandomEncounters(character, loc);
-                                        if (randomNpcs.length === 0) return null;
+                                        const metNpc = getRandomEncounterAt(character, loc, 'residential');
+                                        if (!metNpc) return null;
 
-                                        return randomNpcs.map(npc => (
+                                        return [metNpc].map(npc => (
                                             <button
                                                 key={`encounter_${npc.id}`}
                                                 onClick={() => setSelectedRandomNpc(npc)}

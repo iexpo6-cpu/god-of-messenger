@@ -14,11 +14,35 @@ function getDailySeedRandom(dateStr: string, cityStr: string, personId: string):
     return x - Math.floor(x);
 }
 
+/** 우연한 만남이 일어나는 장소 */
+export type EncounterPlace = 'city' | 'commercial' | 'residential' | 'overland' | 'guild' | 'military';
+
+export const ENCOUNTER_PLACE_INFO: Record<EncounterPlace, { label: string; strolling: string }> = {
+    city: { label: '도심', strolling: '거리를 걷던 중' },
+    commercial: { label: '상업지구', strolling: '상업지구를 둘러보던 중' },
+    residential: { label: '거주지구', strolling: '거주지구를 거닐던 중' },
+    overland: { label: '들길', strolling: '들길을 걷던 중' },
+    guild: { label: '용병 길드', strolling: '용병 길드에 들른 참에' },
+    military: { label: '군사 사령부', strolling: '군사 사령부를 지나던 중' },
+};
+
+/** 도시에서 하루에 우연한 만남이 생길 확률 (장소를 모두 합친 값) */
+const CITY_ENCOUNTER_CHANCE = 0.2;
+/** 도보 탐험 중 하루에 우연한 만남이 생길 확률 */
+const OVERLAND_ENCOUNTER_CHANCE = 0.15;
+
+const isMercenary = (p: any) => p.job === JobType.MERCENARY || Boolean(p.mercenaryRank);
+const isSoldier = (p: any) => p.job === JobType.SOLDIER || Boolean(p.militaryRank);
+/** 길에서 홀로 마주칠 리 없는 인물 (국왕·사자·마신 등) */
+const isExaltedFigure = (p: any) => /국왕|마신|제너럴|의 사자$/.test(String(p.job || ''));
+
 /**
- * 오늘 해당 도시의 거주지구에서 우연히 마주칠 수 있는 과거 인연 NPC 목록 산출
+ * 오늘 이 장소에서 우연히 마주칠 인연 한 명을 정한다.
+ * 도시에서는 하루에 한 명이 한 장소에만 있으므로, 장소가 늘어도 전체 확률은 그대로다.
  */
-export function getDailyRandomEncounters(character: Character, currentLoc: Location | GameLocation): Companion[] {
-    if (!currentLoc || !currentLoc.city || !currentLoc.nation) return [];
+export function getRandomEncounterAt(character: Character, currentLoc: Location | GameLocation, place: EncounterPlace): Companion | null {
+    if (!currentLoc || !currentLoc.city || !currentLoc.nation) return null;
+    const isOverland = place === 'overland';
 
     const partyIds = new Set([
         ...(character.companions || []).map(c => c.id),
@@ -59,33 +83,48 @@ export function getDailyRandomEncounters(character: Character, currentLoc: Locat
         });
     }
 
+    // 4. 그 밖의 지인 (학교 밖 인연·군대·용병 인연 등)
+    (character.socialNetwork || []).forEach((n: any) => {
+        if (n?.id && !n.isDead && !n.isMonster && !partyIds.has(n.id) && !severedIds.has(n.id) && !candidateMap.has(n.id)) {
+            candidateMap.set(n.id, n);
+        }
+    });
+
     const today = character.currentDate || '2000-01-01';
-    // 매번 우연한 만남이 발생하지 않도록 도시·날짜 단위 30% 게이트 적용 (약 3~4일에 한 번꼴)
-    if (getDailySeedRandom(today, currentLoc.city, '__global_gate__') >= 0.30) {
-        return [];
+    const dismissed = (character as any).dismissedRandomEncounters;
+    // 오늘 이미 한 명과 만나고 헤어졌으면 더는 나타나지 않는다
+    if (dismissed?.date === today && dismissed.ids?.length > 0) return null;
+
+    // 만남이 생기는 날인지 하루에 한 번만 정한다 (같은 날 다시 들어와도 결과가 같다)
+    const area = isOverland ? `overland_${currentLoc.nation}` : currentLoc.city;
+    if (getDailySeedRandom(today, area, '__global_gate__') >= (isOverland ? OVERLAND_ENCOUNTER_CHANCE : CITY_ENCOUNTER_CHANCE)) {
+        return null;
     }
 
-    const dismissedForToday = new Set<string>(
-        (character as any).dismissedRandomEncounters?.date === today
-            ? ((character as any).dismissedRandomEncounters?.ids || [])
-            : []
-    );
     const scoredCandidates: { person: Companion; score: number }[] = [];
 
     candidateMap.forEach((person) => {
-        if (dismissedForToday.has(person.id)) return;
+        if (isExaltedFigure(person)) return;
         const personLoc = getPersonLocation(person, character);
-        // 위치가 현재 국가/도시와 정확히 일치하는지 검증
-        if (personLoc && personLoc.nation === currentLoc.nation && personLoc.city === currentLoc.city) {
-            const randVal = getDailySeedRandom(today, currentLoc.city, person.id);
+        // 도시에서는 그 도시에 사는 사람, 들길에서는 그 나라에 사는 사람만 마주친다
+        if (personLoc && personLoc.nation === currentLoc.nation && (isOverland || personLoc.city === currentLoc.city)) {
+            const randVal = getDailySeedRandom(today, area, person.id);
             scoredCandidates.push({ person: person as Companion, score: randVal });
         }
     });
 
-    if (scoredCandidates.length === 0) return [];
+    if (scoredCandidates.length === 0) return null;
     // 하루 최대 1명만 우연한 만남으로 등장
     scoredCandidates.sort((a, b) => a.score - b.score);
-    return [scoredCandidates[0].person];
+    const person = scoredCandidates[0].person;
+    if (isOverland) return person;
+
+    // 그 사람이 오늘 있는 곳. 용병은 길드에, 군인은 사령부에 있을 때가 많다
+    const places: EncounterPlace[] = ['city', 'commercial', 'residential'];
+    if (isMercenary(person)) places.push('guild', 'guild');
+    if (isSoldier(person)) places.push('military', 'military');
+    const spot = places[Math.floor(getDailySeedRandom(today, currentLoc.city, `${person.id}_place`) * places.length)];
+    return spot === place ? person : null;
 }
 
 // 무작위 인연 생성용 성/이름 목록

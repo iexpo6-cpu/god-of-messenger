@@ -5,6 +5,7 @@
 import { Character } from '../types';
 import type { EventSceneActor, EventSceneScript } from './choiceEventScenes';
 import { getRelationVoice, encounterGreeting, encounterPlayerReply } from './relationSpeech';
+import { ENCOUNTER_PLACE_INFO, EncounterPlace } from './randomEncounterService';
 
 type Line = { speaker: string; text: string };
 
@@ -30,28 +31,35 @@ const script = (eventId: string, emoji: string, title: string, actors: EventScen
     lines: lines.filter(l => l.text && l.text.trim()),
 });
 
-// ───────────── 거리에서의 우연한 만남 ─────────────
-export const buildRandomEncounterScene = (char: Character, npc: any): EventSceneScript => {
+// ───────────── 우연한 만남 (도심·구역·들길·길드·군대) ─────────────
+const ENCOUNTER_BACKDROP: Partial<Record<EncounterPlace, EventSceneScript['backdrop']>> = {
+    guild: 'merc_hq',
+    military: 'mil_yard',
+};
+
+export const buildRandomEncounterScene = (char: Character, npc: any, place: EncounterPlace = 'city'): EventSceneScript => {
     const v = getRelationVoice(char, npc);
     const bad = v.context === 'rival';
-    const city = char.currentLocation?.city || '거리';
+    const { strolling } = ENCOUNTER_PLACE_INFO[place];
+    const at = place === 'overland' ? strolling : `${char.currentLocation?.city || ''} ${strolling}`.trim();
     const opening: Record<string, string> = {
-        rival: `${city} 거리를 걷던 중, 낯익은 얼굴과 정면으로 마주쳤다. 공기가 순식간에 싸늘해진다.`,
-        spouse: `${city} 거리를 걷던 중, 장바구니를 든 익숙한 뒷모습이 보인다.`,
-        lover: `${city} 거리를 걷던 중, 누군가 멀리서부터 환하게 웃으며 뛰어온다.`,
-        ex: `${city} 거리를 걷던 중, 한때 가까웠던 얼굴과 눈이 마주쳤다. 둘 다 잠시 멈칫한다.`,
-        school: `${city} 거리를 걷던 중, 학교에서 보던 얼굴이 손을 번쩍 들며 다가온다.`,
-        club: `${city} 거리를 걷던 중, 동아리에서 함께하던 얼굴이 반갑게 달려온다.`,
-        temple: `${city} 거리를 걷던 중, 성전에서 뵌 신도가 공손히 고개를 숙이며 다가온다.`,
-        military: `${city} 거리를 걷던 중, 군복 차림의 인물이 절도 있게 다가와 경례한다.`,
-        merc: `${city} 거리를 걷던 중, 용병 길드에서 보던 얼굴이 어깨를 툭 친다.`,
+        rival: `${at}, 낯익은 얼굴과 정면으로 마주쳤다. 공기가 순식간에 싸늘해진다.`,
+        spouse: `${at}, 장바구니를 든 익숙한 뒷모습이 보인다.`,
+        lover: `${at}, 누군가 멀리서부터 환하게 웃으며 뛰어온다.`,
+        ex: `${at}, 한때 가까웠던 얼굴과 눈이 마주쳤다. 둘 다 잠시 멈칫한다.`,
+        school: `${at}, 학교에서 보던 얼굴이 손을 번쩍 들며 다가온다.`,
+        club: `${at}, 동아리에서 함께하던 얼굴이 반갑게 달려온다.`,
+        temple: `${at}, 성전에서 뵌 신도가 공손히 고개를 숙이며 다가온다.`,
+        military: `${at}, 군복 차림의 인물이 절도 있게 다가와 경례한다.`,
+        merc: `${at}, 용병 길드에서 보던 얼굴이 어깨를 툭 친다.`,
     };
     const lines: Line[] = [
-        { speaker: 'narrator', text: opening[v.context] || `${city} 거리를 걷던 중, 누군가 반갑게 손을 흔들며 다가온다.` },
+        { speaker: 'narrator', text: opening[v.context] || `${at}, 누군가 반갑게 손을 흔들며 다가온다.` },
         { speaker: 'npc', text: encounterGreeting(char, npc, v) },
         { speaker: 'player', text: encounterPlayerReply(npc, v) },
     ];
-    return script(`encounter_${npc?.id || 'npc'}`, bad ? '⚡' : '👋', bad ? `거리의 마주침 — ${npc?.name}` : `우연한 만남 — ${npc?.name} (${v.label})`, [person('npc', npc)], lines);
+    const scene = script(`encounter_${npc?.id || 'npc'}`, bad ? '⚡' : '👋', bad ? `뜻밖의 마주침 — ${npc?.name}` : `우연한 만남 — ${npc?.name} (${v.label})`, [person('npc', npc)], lines);
+    return { ...scene, backdrop: ENCOUNTER_BACKDROP[place] };
 };
 
 // ───────────── 약속 장소의 만남 ─────────────

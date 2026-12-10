@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Character, ClassTier, CombatStyle, Companion, Enemy, JobType, SimpleStudent } from '../types';
 import { MAX_PARTY_SIZE } from '../constants';
 import { X, Heart, MessageCircle, Coffee, UserPlus, UserCheck, Sparkles, MapPin, CheckCircle2, Swords } from 'lucide-react';
-import { generateIntroducedFriend } from '../services/randomEncounterService';
+import { ENCOUNTER_PLACE_INFO, EncounterPlace, generateIntroducedFriend } from '../services/randomEncounterService';
 import { generateCompanionStats, generateEnemyStats } from '../utils';
 import { SceneIntroGate } from './EventSceneStage';
 import { buildRandomEncounterScene } from '../services/socialStageScenes';
@@ -11,6 +11,8 @@ import { getRelationVoice, encounterGreeting, encounterTalkLine, bySpeech } from
 interface Props {
     character: Character;
     npc: Companion;
+    /** 마주친 장소 */
+    place?: EncounterPlace;
     onClose: () => void;
     onUpdateCharacter: (newChar: Character, logMsg: string) => void;
     onBattle?: (enemy: Enemy | Enemy[], type: string, source: string) => void;
@@ -19,6 +21,7 @@ interface Props {
 const RandomEncounterModal: React.FC<Props> = ({
     character,
     npc,
+    place = 'city',
     onClose,
     onUpdateCharacter,
     onBattle
@@ -29,8 +32,8 @@ const RandomEncounterModal: React.FC<Props> = ({
 
     const [logText, setLogText] = useState<string>(
         isBadRelation
-            ? `거주지구 근처를 거닐던 중, 오랫동안 앙금이 남은 ${npc.name}와(과) 마주쳤습니다. 차가운 공기가 흐르며 서로 기싸움을 벌입니다.`
-            : `거주지구 근처를 거닐던 중, 우연히 길가에서 ${voice.label} ${npc.name}을(를) 발견했습니다!\n\n"${encounterGreeting(character, npc, voice)}"`
+            ? `${ENCOUNTER_PLACE_INFO[place].strolling}, 오랫동안 앙금이 남은 ${npc.name}와(과) 마주쳤습니다. 차가운 공기가 흐르며 서로 기싸움을 벌입니다.`
+            : `${ENCOUNTER_PLACE_INFO[place].strolling}, 우연히 ${voice.label} ${npc.name}을(를) 발견했습니다!\n\n"${encounterGreeting(character, npc, voice)}"`
     );
     const [talkedToday, setTalkedToday] = useState<boolean>(false);
     const [treatedToday, setTreatedToday] = useState<boolean>(false);
@@ -307,6 +310,8 @@ const RandomEncounterModal: React.FC<Props> = ({
             `🎉 ${npc.name}님이 호감도(${currentAffection})를 바탕으로 파티에 합류했습니다!`
         );
         setResultMessage(`${npc.name}님이 동료로 합류했습니다!`);
+        // 영입한 날에는 다른 인연이 또 나타나지 않는다
+        (nextChar as any).dismissedRandomEncounters = { date: character.currentDate || '2000-01-01', ids: [npc.id] };
         onUpdateCharacter(nextChar, `[동료 영입] 우연한 만남을 계기로 ${npc.name}님이 동료로 합류했습니다! (호감도 ${currentAffection})`);
     };
 
@@ -385,7 +390,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                             <Sparkles size={22} />
                         </div>
                         <div>
-                            <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">거주지구 우연한 조우</span>
+                            <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">{ENCOUNTER_PLACE_INFO[place].label} 우연한 조우</span>
                             <h3 className="text-base sm:text-lg font-black text-white">{npc.name}님과의 만남</h3>
                         </div>
                     </div>
@@ -416,7 +421,7 @@ const RandomEncounterModal: React.FC<Props> = ({
                                 )}
                                 <span className="text-xs text-slate-400 flex items-center gap-1">
                                     <MapPin size={12} className="text-indigo-400" />
-                                    {currentLocation.city} 거주지구
+                                    {place === 'overland' ? currentLocation.nation : currentLocation.city} {ENCOUNTER_PLACE_INFO[place].label}
                                 </span>
                             </div>
                             <h4 className="text-base sm:text-lg font-bold text-white truncate">{npc.name}</h4>
@@ -557,9 +562,9 @@ const RandomEncounterModal: React.FC<Props> = ({
     );
 };
 
-// 거리에서 마주친 인물이 먼저 걸어와 인사한 뒤 만남 창을 연다
+// 길에서 마주친 인물이 먼저 걸어와 인사한 뒤 만남 창을 연다
 const RandomEncounterWithScene: React.FC<Props> = props => (
-    <SceneIntroGate build={() => buildRandomEncounterScene(props.character, props.npc)} character={props.character} finishLabel="이야기하기" approachText="누군가 다가온다…">
+    <SceneIntroGate build={() => buildRandomEncounterScene(props.character, props.npc, props.place)} character={props.character} finishLabel="이야기하기" approachText="누군가 다가온다…">
         <RandomEncounterModal {...props} />
     </SceneIntroGate>
 );

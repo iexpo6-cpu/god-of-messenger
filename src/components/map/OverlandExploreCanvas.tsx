@@ -36,6 +36,8 @@ import {
 } from '../../services/travelCalculationService';
 import { getNationRegionAndPos } from './StrategicMapCanvas';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
+import { useRandomEncounter } from '../useRandomEncounter';
+import { drawEncounterNpc } from '../../utils/canvasEncounterNpc';
 import { OVERLAND_HUNTING_SITE_TILE } from '../../utils/outskirtsEvents';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
 import { MONSTER_DETECT_RADIUS, drawMonsterAlertMark } from '../../utils/monsterChaseHelper';
@@ -70,6 +72,9 @@ interface OverlandExploreCanvasProps {
         logMessage?: string;
     }) => void;
     onTriggerBattle: (enemies: Enemy[], logMsg: string) => void;
+    /** 우연히 만난 인연과의 대화·결투 */
+    onUpdateCharacter?: (newChar: Character, logMsg: string) => void;
+    onEncounterBattle?: (enemy: Enemy | Enemy[], type: string, source: string) => void;
     onExitToAtlas: () => void;
     /** 현재 도시의 던전 입장 (야외 시설이라 도시 지도 대신 도보 탐험 필드에 배치) */
     onOpenDungeon?: () => void;
@@ -184,6 +189,9 @@ const WAR_FRONT_AMBUSH_CHANCE = 0.45;
 const COLS = 34;
 const ROWS = 22;
 
+/** 우연히 만난 인연이 서 있는 길가 자리(px) */
+const ENCOUNTER_POS = { x: 18.4 * CITY_TILE_SIZE, y: 8.2 * CITY_TILE_SIZE };
+
 export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     character,
     region: initialRegion,
@@ -193,6 +201,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     onStepWaypoint,
     onApplyExploreDelta,
     onTriggerBattle,
+    onUpdateCharacter,
+    onEncounterBattle,
     onExitToAtlas,
     onOpenDungeon,
     onOpenHuntingGround,
@@ -673,13 +683,58 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         return () => ro.disconnect();
     }, []);
 
+    // 우연한 만남: 같은 나라에 사는 지인이 길가에 서 있는 날이 있다
+    const encounter = useRandomEncounter({
+        character,
+        place: 'overland',
+        region,
+        nation,
+        city: curCity,
+        onUpdateCharacter,
+        onBattle: onEncounterBattle
+            ? (enemy, type, source) => {
+                  const p = playerRef.current;
+                  try {
+                      sessionStorage.setItem(
+                          'shinryoku_overland_resume',
+                          JSON.stringify({
+                              charId: character.id,
+                              savedLocationKey: `${character.currentLocation?.nation}|${character.currentLocation?.city}`,
+                              activeRegion,
+                              activeNation,
+                              hopIndex,
+                              targetDestination: targetDestination || null,
+                              playerX: p.x,
+                              playerY: p.y,
+                              playerDir: p.dir,
+                              postBattle: true
+                          })
+                      );
+                  } catch {}
+                  onEncounterBattle(enemy, type, source);
+              }
+            : undefined
+    });
+    const { npc: encounterNpc, spriteUrl: encounterSprite, open: openEncounter, openRef: encounterOpenRef } = encounter;
+    const encounterName = encounterNpc?.name || '';
+    useEffect(() => {
+        if (encounterSprite) loadRpgSpriteImage(encounterSprite);
+    }, [encounterSprite]);
+    const isNearEncounter = (p: { x: number; y: number }) =>
+        Boolean(encounterName) && Math.hypot(ENCOUNTER_POS.x - p.x, ENCOUNTER_POS.y - p.y) <= CITY_TILE_SIZE * 1.5;
+
     const showToast = (msg: string) => {
         setToastMsg(msg);
         setTimeout(() => setToastMsg(prev => (prev === msg ? null : prev)), 2600);
     };
 
     const handleInteract = useCallback(() => {
+        if (encounterOpenRef.current) return;
         const p = playerRef.current;
+        if (isNearEncounter(p)) {
+            openEncounter();
+            return;
+        }
         // 0. Check Next Waypoint Portal (multi-hop overland route)
         if (nextWaypoint) {
             const wx = waypointPortalPos.tx * CITY_TILE_SIZE;
@@ -875,10 +930,11 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 return;
             }
         }
-    }, [cityPortals, borderGates, warCamps, fieldSites, transportStations, onBoardTransport, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character, region, nation, curCity]);
+    }, [cityPortals, borderGates, warCamps, fieldSites, transportStations, onBoardTransport, onOpenDungeon, onOpenHuntingGround, merchantPos, onArriveCity, onStepWaypoint, onApplyExploreDelta, character, region, nation, curCity, encounterName, openEncounter]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            if (encounterOpenRef.current) return;
             const k = e.key.toLowerCase();
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
                 keysRef.current.add(k);
@@ -905,6 +961,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
             const p = playerRef.current;
+            if (encounterOpenRef.current) {
+                // 이야기하는 동안에는 걷지 않고, 마물도 덤벼들지 않는다
+                keysRef.current.clear();
+                p.targetX = null;
+                p.targetY = null;
+                graceRef.current = Math.max(graceRef.current, Date.now() + 1500);
+            }
 
             let vx = 0;
             let vy = 0;
@@ -1055,7 +1118,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             if (uiTick >= 0.18) {
                 uiTick = 0;
                 let found: { label: string; kind: 'city' | 'gather' | 'merchant' | 'waypoint' } | null = null;
-                if (nextWaypoint) {
+                if (isNearEncounter(p)) found = { label: `✨ ${encounterName}와(과) 이야기하기 [Space]`, kind: 'city' };
+                if (!found && nextWaypoint) {
                     const wx = waypointPortalPos.tx * CITY_TILE_SIZE;
                     const wy = waypointPortalPos.ty * CITY_TILE_SIZE;
                     if (Math.hypot(wx - p.x, wy - p.y) <= CITY_TILE_SIZE * 1.7) {
@@ -1521,6 +1585,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.fillText('현상수배범', bx, by - 28);
                 }
 
+                if (encounterName) drawEncounterNpc(ctx, encounterSprite, encounterName, ENCOUNTER_POS.x, ENCOUNTER_POS.y);
+
                 // Monsters (cached Image + flip)
                 monstersRef.current.forEach(m => {
                     if (m.respawnTimer > 0) return;
@@ -1751,7 +1817,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, warCamps, fieldSites, transportStations, character.level, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle]);
+    }, [viewport, cultureKey, huntStyle, playerSpriteUrl, spriteInfo, cityPortals, borderGates, warCamps, fieldSites, transportStations, character.level, fieldProps, merchantPos, nextWaypoint, waypointPortalPos, curCity, nation, region, character.name, character.currentDate, onTriggerBattle, encounterName, encounterSprite]);
 
     const supplyCost = Math.max(150, character.level * 25);
 
@@ -1844,6 +1910,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         {toastMsg}
                     </div>
                 )}
+
+                {encounter.modal}
 
                 {merchantOpen && (
                     <div className="absolute inset-0 z-40 bg-[#070b16]/75 flex items-center justify-center p-4">
