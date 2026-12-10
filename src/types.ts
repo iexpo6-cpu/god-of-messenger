@@ -1029,6 +1029,16 @@ export interface Criminal {
     birthYear?: number;
 }
 
+/** 이번 달 어느 도시의 용병 길드에 머무는 용병들 */
+export interface GuildMercenaryRoster {
+    month: string; // YYYY-MM
+    list: Companion[];
+    /** 용병별 마지막으로 이야기를 나눈 날 (하루 한 번 호감도) */
+    chatDays?: Record<string, string>;
+    /** 이번 달 술을 대접한 용병 */
+    treatedIds?: string[];
+}
+
 export interface MercenaryData {
     rank: MercenaryRank;
     registeredDate: string;
@@ -2085,6 +2095,7 @@ export interface Character {
   usedDimensionCodes?: string[]; // [NEW] 중복 코드 사용 방지 리스트
   lastReactionRefreshDate?: string; // [NEW] 세상의 소리 마지막 갱신일 (YYYY-MM-DD)
   savedReactions?: (WorldReaction | NewsArticle)[]; // [NEW] 저장된 소문 게시물 (기사 포함)
+  guildMercenaries?: Record<string, GuildMercenaryRoster>; // 용병 길드에 머무는 용병 (키: 국가_도시)
   lastInnWandererDate?: string; // 여관 '이달의 방랑 인물'을 만난 연-월 (YYYY-MM)
    isImmortal?: boolean; // [NEW] 영생 여부
   // [NEW] 인터뷰 관련 필드

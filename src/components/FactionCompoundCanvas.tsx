@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Character, JobType, MilitaryRank } from '../types';
+import { Character, Companion, JobType, MilitaryRank } from '../types';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { MILITARY_RANK_ORDER } from '../constants';
@@ -25,6 +25,8 @@ import {
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import MercenaryGuildModal from './MercenaryGuildModal';
+import GuildMercenaryTalkModal from './GuildMercenaryTalkModal';
+import { getGuildMercenaries, GUILD_SMALL_TALK, refreshGuildMercenaries } from '../services/guildMercenaryService';
 import MercenaryTrainingModal from './MercenaryTrainingModal';
 import MercenaryFactionModal from './MercenaryFactionModal';
 import MercenaryGroupModal from './MercenaryGroupModal';
@@ -66,6 +68,23 @@ interface CompoundNpcNode {
     dir: SpriteDirection;
 }
 
+/** 길드 안을 돌아다니는 용병 한 명의 화면상 상태 */
+interface GuildRoamer {
+    merc: Companion;
+    spriteUrl: string;
+    x: number;
+    y: number;
+    dir: SpriteDirection;
+    walkFrame: number;
+    animTimer: number;
+    waitTimer: number;
+    targetX: number | null;
+    targetY: number | null;
+    bubble: string | null;
+    bubbleTimer: number;
+    talkCooldown: number;
+}
+
 interface CompoundPropNode {
     key: string;
     tx: number;
@@ -92,6 +111,10 @@ interface FactionCompoundCanvasProps {
     onUpdateCharacter: (updatedChar: Character, logMessage: string) => void;
     onAction?: (action: string) => void;
 }
+
+/** 매달 온 용병들이 처음 서 있는 자리 (타일) */
+const ROAMER_SPOTS: [number, number][] = [[4, 5.6], [8, 6.2], [15.5, 6.4], [8.6, 11], [15, 11.6], [17.5, 12.6]];
+const ROAMER_SPEED = 46;
 
 const MAIN_COLS = 24;
 const MAIN_ROWS = 16;
@@ -443,17 +466,6 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     { mercTab: 'blacklist', badgeColor: '#d97706' }
                 ),
                 make(
-                    'merc_recruit',
-                    `모집관 ${npcNames.n4}`,
-                    '용병 고용 담당',
-                    '함께 전장을 누빌 실력 있는 용병 동료를 소개해 드립니다.',
-                    '용병 고용하기',
-                    4.0,
-                    5.2,
-                    'female',
-                    { mercTab: 'recruit', badgeColor: '#4f46e5' }
-                ),
-                make(
                     'merc_join',
                     `외교관 ${npcNames.n5}`,
                     '용병 세력 가입',
@@ -753,6 +765,65 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         return () => ro.disconnect();
     }, []);
 
+    // 매달 바뀌는 길드 용병 — 명단은 저장 데이터에, 위치·걸음은 ref에 둔다
+    const roamersRef = useRef<GuildRoamer[]>([]);
+    const [talkMerc, setTalkMerc] = useState<Companion | null>(null);
+    const talkMercRef = useRef<Companion | null>(null);
+    talkMercRef.current = talkMerc;
+    const month = character.currentDate?.substring(0, 7);
+    const guildMercs = useMemo(
+        () => (kind === 'Mercenary' ? getGuildMercenaries(character, nation, city) : []),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [kind, character.guildMercenaries, character.companions, character.inactiveCompanions, month, nation, city]
+    );
+    useEffect(() => {
+        if (kind !== 'Mercenary') return;
+        const refreshed = refreshGuildMercenaries(character, nation, city);
+        if (refreshed) onUpdateCharacter(refreshed, '');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [kind, month, nation, city]);
+    useEffect(() => {
+        const prev = new Map(roamersRef.current.map(r => [r.merc.id, r]));
+        roamersRef.current = guildMercs.map((merc, i) => {
+            const old = prev.get(merc.id);
+            if (old) return { ...old, merc };
+            const [tx, ty] = ROAMER_SPOTS[i % ROAMER_SPOTS.length];
+            const spriteUrl = resolveEntityRpgSprite(merc as any, region, nation).url;
+            loadRpgSpriteImage(spriteUrl);
+            return {
+                merc,
+                spriteUrl,
+                x: (tx + 0.5) * CITY_TILE_SIZE,
+                y: (ty + 0.5) * CITY_TILE_SIZE,
+                dir: 'down' as SpriteDirection,
+                walkFrame: 1,
+                animTimer: 0,
+                waitTimer: 0.5 + Math.random() * 3,
+                targetX: null,
+                targetY: null,
+                bubble: null,
+                bubbleTimer: 0,
+                talkCooldown: 3 + Math.random() * 6
+            };
+        });
+    }, [guildMercs, region, nation]);
+
+    /** 용병에게 말을 건다 — 서로 마주 본다 */
+    const openRoamerTalk = useCallback((r: GuildRoamer) => {
+        const p = playerRef.current;
+        const dx = p.x - r.x;
+        const dy = p.y - r.y;
+        r.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+        r.targetX = null;
+        r.targetY = null;
+        r.walkFrame = 1;
+        p.targetX = null;
+        p.targetY = null;
+        keysRef.current.clear();
+        setSelectedNpc(null);
+        setTalkMerc(r.merc);
+    }, []);
+
     const partyFollowers = usePartyFollowers(character.companions, region, nation);
     const partyFollowersRef = useRef(partyFollowers);
     partyFollowersRef.current = partyFollowers;
@@ -838,11 +909,24 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
     const findNearestInteractable = useCallback(() => {
         const p = playerRef.current;
+        let nearRoamer: GuildRoamer | null = null;
+        let nearDist = CITY_TILE_SIZE * 1.5;
+        if (!subRoom) {
+            for (const r of roamersRef.current) {
+                const d = Math.hypot(r.x - p.x, r.y - p.y);
+                if (d <= nearDist) {
+                    nearDist = d;
+                    nearRoamer = r;
+                }
+            }
+        }
         for (const n of npcs) {
-            if (Math.hypot(n.px - p.x, n.py - p.y) <= CITY_TILE_SIZE * 1.7) {
+            const d = Math.hypot(n.px - p.x, n.py - p.y);
+            if (d <= CITY_TILE_SIZE * 1.7 && (!nearRoamer || d <= nearDist)) {
                 return { kind: 'npc' as const, npc: n };
             }
         }
+        if (nearRoamer) return { kind: 'roamer' as const, roamer: nearRoamer };
         for (const pr of propsList) {
             if (!pr.enterSubRoom && !pr.openWarFront) continue;
             const px = (pr.tx + pr.w / 2) * CITY_TILE_SIZE;
@@ -852,22 +936,27 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             }
         }
         return null;
-    }, [npcs, propsList]);
+    }, [npcs, propsList, subRoom]);
 
     const handleInteract = useCallback(() => {
         const near = findNearestInteractable();
         if (!near) return;
         if (near.kind === 'npc') setSelectedNpc(near.npc);
+        else if (near.kind === 'roamer') openRoamerTalk(near.roamer);
         else if (near.kind === 'portal' && near.prop.openWarFront) {
             requestOpenWarFront({});
         } else if (near.kind === 'portal' && near.prop.enterSubRoom) {
             enterSubRoom(near.prop.enterSubRoom, near.prop.lockedReason);
         }
-    }, [findNearestInteractable, enterSubRoom]);
+    }, [findNearestInteractable, enterSubRoom, openRoamerTalk]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
             const k = e.key.toLowerCase();
+            if (talkMercRef.current) {
+                if (k === 'escape') setTalkMerc(null);
+                return;
+            }
             if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
                 keysRef.current.add(k);
                 playerRef.current.targetX = null;
@@ -907,6 +996,13 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 return;
             }
         }
+        if (!subRoom) {
+            const hit = roamersRef.current.find(r => Math.hypot(wx - r.x, wy - (r.y - 14)) <= 26);
+            if (hit) {
+                openRoamerTalk(hit);
+                return;
+            }
+        }
         for (const pr of propsList) {
             if (!pr.enterSubRoom && !pr.openWarFront) continue;
             const px = pr.tx * CITY_TILE_SIZE;
@@ -940,6 +1036,81 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             const ty = Math.floor(py / CITY_TILE_SIZE);
             if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return true;
             return solidSet.has(`${tx},${ty}`);
+        };
+
+        // 용병이 서거나 지나가면 안 되는 곳: 벽·가구, 담당 NPC 바로 앞, 출구 쪽
+        const isRoamerBlocked = (px: number, py: number) =>
+            isBlocked(px, py) ||
+            py > (rows - 2) * CITY_TILE_SIZE ||
+            npcs.some(n => Math.hypot(n.px - px, n.py - py) < CITY_TILE_SIZE * 0.95);
+
+        const updateRoamers = (dt: number) => {
+            const list = roamersRef.current;
+            for (const r of list) {
+                if (r.bubbleTimer > 0) {
+                    r.bubbleTimer -= dt;
+                    if (r.bubbleTimer <= 0) r.bubble = null;
+                }
+                if (talkMercRef.current?.id === r.merc.id) continue;
+                r.talkCooldown -= dt;
+                if (r.targetX !== null && r.targetY !== null) {
+                    const dx = r.targetX - r.x;
+                    const dy = r.targetY - r.y;
+                    const dist = Math.hypot(dx, dy);
+                    const step = ROAMER_SPEED * dt;
+                    const nx = r.x + (dx / (dist || 1)) * step;
+                    const ny = r.y + (dy / (dist || 1)) * step;
+                    if (dist <= 3 || isRoamerBlocked(nx, ny)) {
+                        r.targetX = null;
+                        r.targetY = null;
+                        r.walkFrame = 1;
+                        r.waitTimer = 1.5 + Math.random() * 4;
+                        continue;
+                    }
+                    r.x = nx;
+                    r.y = ny;
+                    r.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+                    r.animTimer += dt;
+                    if (r.animTimer >= 0.2) {
+                        r.animTimer = 0;
+                        r.walkFrame = (r.walkFrame + 1) % 3;
+                    }
+                    continue;
+                }
+                // 가까이 선 용병끼리 마주 보고 한마디씩 나눈다
+                if (r.talkCooldown <= 0) {
+                    r.talkCooldown = 2;
+                    const mate = list.find(
+                        o => o !== r && o.targetX === null && !o.bubble && talkMercRef.current?.id !== o.merc.id && Math.hypot(o.x - r.x, o.y - r.y) < CITY_TILE_SIZE * 2.6
+                    );
+                    if (mate && !r.bubble) {
+                        const [a, b] = GUILD_SMALL_TALK[Math.floor(Math.random() * GUILD_SMALL_TALK.length)];
+                        const dx = mate.x - r.x;
+                        const dy = mate.y - r.y;
+                        const sideways = Math.abs(dx) > Math.abs(dy);
+                        r.dir = sideways ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+                        mate.dir = sideways ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'up' : 'down';
+                        r.bubble = a;
+                        mate.bubble = b;
+                        r.bubbleTimer = mate.bubbleTimer = 3.2;
+                        r.waitTimer = mate.waitTimer = 3.6;
+                        r.talkCooldown = mate.talkCooldown = 9 + Math.random() * 9;
+                        continue;
+                    }
+                }
+                r.waitTimer -= dt;
+                if (r.waitTimer <= 0) {
+                    r.waitTimer = 1;
+                    const a = Math.random() * Math.PI * 2;
+                    const d = (1.5 + Math.random() * 4) * CITY_TILE_SIZE;
+                    const tx = r.x + Math.cos(a) * d;
+                    const ty = r.y + Math.sin(a) * d;
+                    if (!isRoamerBlocked(tx, ty)) {
+                        r.targetX = tx;
+                        r.targetY = ty;
+                    }
+                }
+            }
         };
 
         const loop = (now: number) => {
@@ -1011,6 +1182,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 return;
             }
 
+            if (!subRoom) updateRoamers(dt);
+
             labelTick += dt;
             if (labelTick >= 0.2) {
                 labelTick = 0;
@@ -1019,6 +1192,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     near
                         ? near.kind === 'npc'
                             ? `${near.npc.name} (${near.npc.role})`
+                            : near.kind === 'roamer'
+                            ? `${near.roamer.merc.name}와(과) 대화 (${near.roamer.merc.mercenaryRank}급 용병)`
                             : near.prop.label || '입장하기'
                         : null
                 );
@@ -1132,9 +1307,11 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 ctx.fillText(subRoom ? '🚪 본부 홀로 나가기' : '🚪 도시 광장 출구', exitCx, (rows - 1) * ts - 7);
 
                 // Sort & Draw Actors
+                const roamers = subRoom ? [] : roamersRef.current;
                 const actors = [
-                    ...npcs.map(n => ({ y: n.py, isPlayer: false as const, n })),
-                    { y: p.y, isPlayer: true as const, n: null as CompoundNpcNode | null }
+                    ...npcs.map(n => ({ y: n.py, isPlayer: false, x: n.px, dir: n.dir, frame: 1, url: n.spriteUrl, label: n.role, roamer: false })),
+                    ...roamers.map(r => ({ y: r.y, isPlayer: false, x: r.x, dir: r.dir, frame: r.walkFrame, url: r.spriteUrl, label: `${r.merc.name} ${r.merc.mercenaryRank}급`, roamer: true })),
+                    { y: p.y, isPlayer: true, x: p.x, dir: p.dir, frame: p.walkFrame, url: playerSpriteUrl, label: character.name, roamer: false }
                 ].sort((a, b) => a.y - b.y);
 
                 actors.forEach(act => {
@@ -1142,12 +1319,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         partyTrailRef.current.update(p.x, p.y, p.dir);
                         drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
                     }
-                    const ax = Math.round(act.isPlayer ? p.x : act.n!.px);
-                    const ay = Math.round(act.isPlayer ? p.y : act.n!.py);
-                    const dir = act.isPlayer ? p.dir : act.n!.dir;
-                    const frame = act.isPlayer ? p.walkFrame : 1;
-                    const url = act.isPlayer ? playerSpriteUrl : act.n!.spriteUrl;
-                    const sheet = getCachedRpgSpriteImage(url);
+                    const ax = Math.round(act.x);
+                    const ay = Math.round(act.y);
+                    const { dir, frame, label } = act;
+                    const sheet = getCachedRpgSpriteImage(act.url);
 
                     ctx.fillStyle = 'rgba(0,0,0,0.32)';
                     ctx.beginPath();
@@ -1167,14 +1342,34 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         ctx.fill();
                     }
 
-                    const label = act.isPlayer ? character.name : `${act.n!.role}`;
                     ctx.font = 'bold 10px sans-serif';
                     ctx.textAlign = 'center';
                     const nw = Math.max(48, ctx.measureText(label).width + 10);
-                    ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : 'rgba(15, 23, 42, 0.9)';
+                    ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : act.roamer ? 'rgba(49, 46, 129, 0.92)' : 'rgba(15, 23, 42, 0.9)';
                     ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
                     ctx.fillStyle = act.isPlayer ? '#fef08a' : '#e2e8f0';
                     ctx.fillText(label, ax, ay + 24);
+                });
+
+                // 용병끼리 나누는 말풍선
+                roamers.forEach(r => {
+                    if (!r.bubble) return;
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    const bw = ctx.measureText(r.bubble).width + 14;
+                    const bx = Math.round(r.x);
+                    const by = Math.round(r.y) - 54;
+                    ctx.globalAlpha = Math.min(1, r.bubbleTimer * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx - bw / 2, by, bw, 18, 6);
+                    ctx.moveTo(bx - 4, by + 18);
+                    ctx.lineTo(bx + 4, by + 18);
+                    ctx.lineTo(bx, by + 23);
+                    ctx.fill();
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillText(r.bubble, bx, by + 13);
+                    ctx.globalAlpha = 1;
                 });
 
                 // Night / Sunset Darkness Overlay
@@ -1389,6 +1584,17 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         </button>
                     </div>
                 </div>
+            )}
+
+            {talkMerc && (
+                <GuildMercenaryTalkModal
+                    character={character}
+                    merc={talkMerc}
+                    nation={nation}
+                    city={city}
+                    onClose={() => setTalkMerc(null)}
+                    onUpdateCharacter={onUpdateCharacter}
+                />
             )}
 
             {/* Split Single-Tab & Direct Modals */}

@@ -1,30 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Character, MercenaryRank, Quest, Companion, ClassTier, JobType, Criminal, ItemRarity } from '../types';
+import { Character, MercenaryRank, Quest, Companion, JobType, Criminal, ItemRarity } from '../types';
 import { 
     X, ScrollText, Shield, Target, Zap, Skull, Gavel, Users, 
     Coins, Globe, AlertTriangle, ShieldCheck, CheckCircle, Search, 
     UserPlus, Crown, RefreshCw, FileText, Loader2, Lock, Clock, 
     MessageCircle, Heart, User, LayoutGrid, LogOut, ArrowUpCircle, 
-    Award, TrendingUp, ShieldAlert, Truck, BookOpen, ChevronRight, 
-    Sparkles, Compass, Swords, HelpCircle
+    Award, TrendingUp, ShieldAlert, Truck, BookOpen, 
+    Compass, Swords, HelpCircle
 } from 'lucide-react';
-import { assignRandomCombatStyle, generateName, generateCompanionStats, generateLevelByRank, getTierByLevel, getYear, generateDefaultVisualUrl, generateClassmates, findAvailableBattlePosition } from '../utils';
-import { QUEST_RANK_INDEX, QUEST_DANGER_INDEX, SHINRYOKU_TYPES_LIST, INFAMY_CONFIG, WORLD_GEOGRAPHY, COMBAT_STYLE_CONFIG, HUMANOID_CLASSES, getHumanoidClassByTier } from '../constants';
+import { getTierByLevel, getYear, generateClassmates } from '../utils';
+import { QUEST_RANK_INDEX, QUEST_DANGER_INDEX, INFAMY_CONFIG, WORLD_GEOGRAPHY, COMBAT_STYLE_CONFIG, HUMANOID_CLASSES } from '../constants';
 import { NATION_THEMES, HUNT_LEVEL_BANDS } from '../monsterfield';
 import { WORLD_LOOT_TABLES } from '../monsterLootTable';
 import { getBossByLocation } from '../bossMonsters';
+import GuildMercenaryTalkModal from './GuildMercenaryTalkModal';
+import { getGuildMercenaries, refreshGuildMercenaries } from '../services/guildMercenaryService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import MercenaryGroupModal from './MercenaryGroupModal'; 
 import MercenaryFactionModal from './MercenaryFactionModal'; 
-import { MERCENARY_RANK_THRESHOLD, getNextMercenaryRank, getReputationRangeByRank } from '../mercenaryRankUp';
+import { MERCENARY_RANK_THRESHOLD, getNextMercenaryRank } from '../mercenaryRankUp';
 import { generateRegionalBlacklist } from '../criminals';
 import { getMessengerVisualUrl } from '../messengerofgodvisual';
-import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
+import { getShinryokuThematicClassName } from '../services/companionGrowthService';
 import { sanitizeYoungStudents, sanitizeYoungStudent } from '../services/studentMentoringService';
 import { buildPromotionScene } from '../services/companionStageScenes';
 import { buildCareerMilestoneScene } from '../services/lifeMomentStageScenes';
 import { createGuildLedger, hasMercenaryInParty } from '../services/mercenaryAccess';
-import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 interface Props { 
     character: Character;
@@ -59,8 +60,6 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     // 플레이어나 동료 중 용병이 없으면 어디서 열어도 등록 안내만 보인다
     const canUseGuild = hasMercenaryInParty(character);
     const activeTab: Tab = canUseGuild ? selectedTab : 'register';
-    const [recruits, setRecruits] = useState<Companion[]>(() => character.mercenaryData?.availableRecruits || []);
-    const [isRecruitLoading, setIsRecruitLoading] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [isGeneratingQuests, setIsGeneratingQuests] = useState(false);
     const [isGroupModalOpen, setIsGroupModalOpen] = useState(false); 
@@ -69,9 +68,6 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     const [selectedQuest, setSelectedQuest] = useState<Quest | null>(null);
     const [selectedCriminal, setSelectedCriminal] = useState<Criminal | null>(null);
     const [talkCompanion, setTalkCompanion] = useState<Companion | null>(null);
-    const [talkStep, setTalkStep] = useState<'intro' | 'choice' | 'result'>('intro');
-    const [talkMessage, setTalkMessage] = useState('');
-    const [hasConvinced, setHasConvinced] = useState(false);
     const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
 
     const loc = character.currentLocation || { nation: '대한민국', city: '서울' };
@@ -145,6 +141,15 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [canUseGuild, Boolean(mData), activeTab]);
+
+    // 길드에 머무는 용병은 매달 새로 온다 (길드 캔버스와 같은 명단)
+    const guildMercs = getGuildMercenaries(character, loc.nation, loc.city);
+    useEffect(() => {
+        if (activeTab !== 'recruit') return;
+        const refreshed = refreshGuildMercenaries(character, loc.nation, loc.city);
+        if (refreshed) onUpdateCharacter(refreshed, '');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeTab, currentMonth, loc.nation, loc.city, Boolean(mData)]);
 
     // 초기 로드 시 블랙리스트가 없으면 생성
     useEffect(() => {
@@ -615,167 +620,6 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         });
     };
 
-    const handleRefreshRecruits = async () => {
-        const mData = character.mercenaryData;
-        if (mData && mData.lastRecruitRefreshDate === currentMonth) {
-            setResultData({
-                type: 'info',
-                title: '용병 명단 갱신 제한',
-                message: '용병 고용 명단은 한 달에 한 번만 갱신할 수 있습니다.\n다음 달에 새로운 고용 명단을 확인하십시오.',
-                items: [{ label: '최근 갱신일', after: mData.lastRecruitRefreshDate || '기록 없음' }]
-            });
-            return;
-        }
-
-        if (character.money < 10000) {
-            setResultData({
-                type: 'warning',
-                title: '골드 부족',
-                message: '용병 명단을 갱신하려면 10,000 G가 필요합니다.',
-                items: [{ label: '보유 골드', after: `${character.money.toLocaleString()} G` }]
-            });
-            return;
-        }
-        const generated = await generateRecruits(false);
-        const newChar = { 
-            ...character, 
-            money: character.money - 10000,
-            mercenaryData: character.mercenaryData ? {
-                ...character.mercenaryData,
-                availableRecruits: generated,
-                lastRecruitRefreshDate: currentMonth
-            } : undefined
-        };
-        onUpdateCharacter(newChar, "[용병 길드] 고용 명단을 갱신했습니다. (-10,000 G)");
-    };
-
-    const generateRecruits = async (autoSave: boolean = false): Promise<Companion[]> => {
-        setIsRecruitLoading(true);
-        const personalities = ["호전적", "신중함", "욕심많은", "고독한", "미스터리", "성실함"];
-        const appearances = ["상처가 많은 전사", "망토를 두른 노련한 모험가", "화려한 갑옷의 용병", "후드를 쓴 암살자 풍의 인물", "거구의 중장갑 보병"];
-        const newRecruits: Companion[] = [];
-        const currentYear = getYear(character.currentDate || '2000-01-01');
-
-        const SHINRYOKU_MAP_LOCAL: Record<string, string> = {
-            '태양': '광휘계', '화염': '화염계', '광휘': '광휘계', '월광': '암흑계', '전격': '전격계',
-            '지령': '대지계', '질풍': '질풍계', '빙결': '빙결계', '해수': '해수계', '강철': '대지계',
-            '암연': '암흑계', '초화': '초화계', '무': '일반'
-        };
-
-        for (let i = 0; i < 4; i++) {
-            const rankIdx = Math.floor(Math.random() * (RANK_ORDER.indexOf(currentRank) + 1));
-            const rank = RANK_ORDER[rankIdx];
-            const repRange = getReputationRangeByRank(rank);
-            const initialRep = Math.floor(repRange.min + Math.random() * (repRange.max - repRange.min + 1));
-            const gender = Math.random() < 0.5 ? '남성' : '여성';
-            const genderParam = gender === '남성' ? 'male' : 'female';
-            const name = generateName(loc.nation, genderParam);
-            const level = generateLevelByRank(rank);
-            const tier = determineRecruitClassTier(level);
-            const personality = personalities[Math.floor(Math.random() * personalities.length)];
-            const appearance = appearances[Math.floor(Math.random() * appearances.length)];
-            const ageNum = 20 + Math.floor(Math.random()*10);
-            const visualUrl = generateDefaultVisualUrl(name, loc.nation, '인간', gender);
-
-            const shinryokuType = tier !== ClassTier.NONE ? SHINRYOKU_TYPES_LIST[Math.floor(Math.random()*SHINRYOKU_TYPES_LIST.length)] : undefined;
-            const currentTierClass = tier !== ClassTier.NONE ? getHumanoidClassByTier(shinryokuType, tier) : '견습 모험가';
-            const thematicClass = currentTierClass;
-
-            // 클래스 해방 단계별 명칭 설정 (티어별 전용 클래스 매핑)
-            let firstClassName: string | undefined = undefined;
-            let firstClassDescription: string | undefined = undefined;
-            let secondClassName: string | undefined = undefined;
-            let secondClassDescription: string | undefined = undefined;
-            let lastClassName: string | undefined = undefined;
-            let lastClassDescription: string | undefined = undefined;
-            let finalClassName: string | undefined = undefined;
-            let finalClassDescription: string | undefined = undefined;
-
-            if (tier === ClassTier.FIRST || tier === ClassTier.SECOND || tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                firstClassName = (tier === ClassTier.FIRST) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.FIRST);
-                firstClassDescription = `${shinryokuType || '무'} 계통의 1차 클래스 각성`;
-            }
-            if (tier === ClassTier.SECOND || tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                secondClassName = (tier === ClassTier.SECOND) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.SECOND);
-                secondClassDescription = `${shinryokuType || '무'} 계통의 2차 클래스 심화`;
-            }
-            if (tier === ClassTier.LAST || tier === ClassTier.FINAL) {
-                lastClassName = (tier === ClassTier.LAST) ? currentTierClass : getHumanoidClassByTier(shinryokuType, ClassTier.LAST);
-                lastClassDescription = `${shinryokuType || '무'} 계통의 3차 클래스 극의`;
-            }
-            if (tier === ClassTier.FINAL) {
-                finalClassName = currentTierClass;
-                finalClassDescription = `${shinryokuType || '무'} 계통의 궁극 클래스 도달`;
-            }
-
-            // 영입 스탯 밸런스 조정 (약 20% 하향 조정)
-            const rawStats = generateCompanionStats(level);
-            const balancedStats = {
-                hp: Math.max(50, Math.floor(rawStats.hp * 0.5)),
-                maxHp: Math.max(50, Math.floor((rawStats.maxHp || rawStats.hp) * 0.5)),
-                mp: Math.max(20, Math.floor(rawStats.mp * 0.8)),
-                maxMp: Math.max(20, Math.floor((rawStats.maxMp || rawStats.mp) * 0.8)),
-                str: Math.max(1, Math.floor(rawStats.str * 0.8)),
-                int: Math.max(1, Math.floor(rawStats.int * 0.8)),
-                wis: Math.max(1, Math.floor((rawStats.wis || 1) * 0.8)),
-                def: Math.max(1, Math.floor(rawStats.def * 0.8)),
-                agi: Math.max(1, Math.floor(rawStats.agi * 0.8)),
-                ctrl: Math.max(1, Math.floor((rawStats.ctrl || 1) * 0.8))
-            };
-
-            const recruitObj: Companion = assignRandomCombatStyle({
-                id: Math.random().toString(36).substring(7), 
-                name, 
-                age: `${ageNum}세`, 
-                birthYear: currentYear - ageNum, 
-                gender, 
-                race: '인간', 
-                appearance, 
-                personality, 
-                classType: thematicClass, 
-                job: JobType.MERCENARY, 
-                level, 
-                currentExp: 0, 
-                maxExp: level * 100, 
-                statPoints: 0, 
-                classTier: tier, 
-                shinryokuType, 
-                firstClassName, firstClassDescription,
-                secondClassName, secondClassDescription,
-                lastClassName, lastClassDescription,
-                finalClassName, finalClassDescription,
-                stats: balancedStats, 
-                skills: [], 
-                equipment: {}, 
-                inventory: [], 
-                affection: 30, 
-                loyalty: 30, 
-                mercenaryRank: rank,
-                reputation: initialRep,
-                visualUrl
-            }, true, true);
-
-            checkAndInitializeLiberationEligibility(recruitObj, 0);
-            newRecruits.push(recruitObj);
-        }
-        const finalRecruits = newRecruits.map(r => assignRandomCombatStyle(r, true, true));
-        setRecruits(finalRecruits);
-        setIsRecruitLoading(false);
-
-        if (autoSave && character.mercenaryData) {
-            const newChar = {
-                ...character,
-                mercenaryData: {
-                    ...character.mercenaryData,
-                    availableRecruits: finalRecruits
-                }
-            };
-            onUpdateCharacter(newChar, "");
-        }
-
-        return finalRecruits;
-    };
-
     const handleRegister = () => {
         const localAgeNum = parseInt(character.age.replace(/[^0-9]/g, '')) || 0;
         if (localAgeNum < 20) {
@@ -900,93 +744,6 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         setSelectedCriminal(criminal);
     };
 
-    const handleTalkToRecruit = (merc: Companion) => {
-        setTalkCompanion(merc);
-        setTalkStep('intro');
-        setTalkMessage(`"용건이 있으신가요? 제 몸값은 결코 싸지 않습니다만, 돈값은 충분히 합니다."`);
-        setHasConvinced(false);
-    };
-
-    const handleTalkChoice = (choiceIdx: number) => {
-        if (!talkCompanion) return;
-        const p = talkCompanion.personality;
-        let success = false;
-        let reply = "";
-
-        if (choiceIdx === 0) { 
-            if (p === '욕심많은' || p === '성실함') { success = true; reply = '"조건이 좋다면 거절할 이유가 없지. 계약을 맺도록 하지."'; }
-            else if (p === '호전적') { reply = '"난 돈보다 피 끓는 싸움을 원한다."'; }
-            else { reply = '"세상을 너무 돈으로만 보는군."'; }
-        } else if (choiceIdx === 1) { 
-            if (p === '호전적' || p === '성실함') { success = true; reply = '"뜨거운 전장이 날 기다리는군. 함께 가지!"'; }
-            else if (p === '신중함') { reply = '"무모한 영광보다는 살아남는 게 우선이다."'; }
-            else { reply = '"명예? 그건 배를 불려주지 않아."'; }
-        } else if (choiceIdx === 2) { 
-            if (p === '신중함') { success = true; reply = '"믿음직한 동료인 것 같군. 당신과 함께라면 안심되겠어."'; }
-            else if (p === '호전적') { reply = '"지루한 소리군. 난 좀 더 자극적인 파티를 원한다."'; }
-            else { reply = '"너무 소심한 거 아닌가?"'; }
-        }
-        if (p === '고독한' || p === '미스터리') { success = false; reply = '"혼자 다니는 게 익숙하다. 방해하지 마라."'; }
-        setTalkMessage(reply);
-        setHasConvinced(success);
-        setTalkStep('result');
-    };
-
-    const handleRecruitMercenary = (merc: Companion) => {
-        const playerRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
-        const playerMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
-        const targetRep = merc.reputation ?? 0;
-        const targetMerit = merc.merit ?? 0;
-
-        if (targetRep > playerRep || targetMerit > playerMerit) {
-            const reasons: string[] = [];
-            if (targetRep > playerRep) {
-                reasons.push(`명성치 초과 (대상: ${targetRep.toLocaleString()} / 플레이어: ${playerRep.toLocaleString()})`);
-            }
-            if (targetMerit > playerMerit) {
-                reasons.push(`공적치 초과 (대상: ${targetMerit.toLocaleString()} / 플레이어: ${playerMerit.toLocaleString()})`);
-            }
-            setResultData({
-                type: 'warning',
-                title: '영입 불가',
-                message: '플레이어보다 명성치나 공적치가 높은 인물은 영입할 수 없습니다.',
-                items: reasons.map(r => ({ label: '사유', after: r }))
-            });
-            return;
-        }
-
-        const hireCost = (RANK_ORDER.indexOf(merc.mercenaryRank!) + 1) * 10000;
-        if (character.money < hireCost) { setResultData({ type: 'warning', title: '골드 부족', message: '용병 고용 비용이 부족합니다.', items: [{ label: '필요 골드', after: `${hireCost.toLocaleString()}G` }] }); return; }
-        if (character.companions.length >= 5) { setResultData({ type: 'warning', title: '파티 가득 참', message: '현재 파티 인원이 최대입니다.', items: [{ label: '최대 인원', after: '5명' }] }); return; }
-        const newChar = { ...character };
-        newChar.money -= hireCost;
-        
-        const rank = merc.mercenaryRank || MercenaryRank.F;
-        const repRange = getReputationRangeByRank(rank);
-        const defaultRep = Math.floor(repRange.min + Math.random() * (repRange.max - repRange.min + 1));
-        const finalRep = (merc.reputation !== undefined && merc.reputation > 0) ? merc.reputation : defaultRep;
-
-        const hiredMerc = assignRandomCombatStyle({ 
-            ...merc, 
-            job: JobType.MERCENARY,
-            reputation: finalRep,
-            battlePosition: findAvailableBattlePosition(newChar, merc.battleRole)
-        }, true, true);
-        
-        newChar.companions.push(hiredMerc);
-        const updatedRecruits = recruits.filter(r => r.id !== merc.id);
-        setRecruits(updatedRecruits);
-        if (newChar.mercenaryData) {
-            newChar.mercenaryData = {
-                ...newChar.mercenaryData,
-                availableRecruits: updatedRecruits
-            };
-        }
-        setTalkCompanion(null);
-        onUpdateCharacter(newChar, `[용병 고용] ${merc.name} (${merc.mercenaryRank}급) 영입 완료. 직업은 용병으로 설정되었습니다.`);
-        setResultData({ type: 'success', title: '용병 고용 성공', message: `${merc.name}이(가) 당신의 파티에 합류했습니다.`, items: [{ label: '고용비', after: `${hireCost.toLocaleString()} G` }, { label: '직업', after: '용병' }, { label: '명성도', after: `${finalRep.toLocaleString()} 명성도` }] });
-    };
-
     const QuestIcon = ({ type }: { type: Quest['type'] }) => {
         switch(type) {
             case 'Subjugation': return <Skull className="text-rose-400" size={18}/>;
@@ -1038,160 +795,16 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                 />
             )}
 
-            {/* 대화 모달 (Recruit Talk) */}
+            {/* 길드 용병과의 교류·영입 */}
             {talkCompanion && (
-                <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-                    <div className="bg-[#0c1324] border border-indigo-500/50 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950/70 to-[#0c1324] border-b border-indigo-900/60 flex justify-between items-center shrink-0">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-[#070b16] border border-indigo-500/40 flex items-center justify-center text-indigo-400 shadow-inner">
-                                    <MessageCircle size={20} />
-                                </div>
-                                <div>
-                                    <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                                        {talkCompanion.name}
-                                        <span className="text-[10px] font-mono font-bold bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800">
-                                            {talkCompanion.mercenaryRank} RANK
-                                        </span>
-                                    </h3>
-                                    <p className="text-xs text-slate-400">성향: {talkCompanion.personality} • Lv.{talkCompanion.level}</p>
-                                </div>
-                            </div>
-                            <button 
-                                onClick={() => setTalkCompanion(null)} 
-                                className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
-                            >
-                                <X size={18}/>
-                            </button>
-                        </div>
-                        
-                        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto custom-scrollbar">
-                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-white/10 relative shadow-inner">
-                                <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                                    <Sparkles size={12}/> 용병의 반응
-                                </div>
-                                <p className="text-sm sm:text-base text-slate-200 leading-relaxed italic">
-                                    "{talkMessage}"
-                                </p>
-                            </div>
-
-                            {talkStep === 'intro' && (
-                                <button 
-                                    onClick={() => setTalkStep('choice')} 
-                                    className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2"
-                                >
-                                    <MessageCircle size={16}/> 이야기 나누기
-                                </button>
-                            )}
-
-                            {talkStep === 'choice' && (
-                                <div className="space-y-2.5">
-                                    <div className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">
-                                        설득 방식 선택
-                                    </div>
-                                    <button 
-                                        onClick={() => handleTalkChoice(0)} 
-                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
-                                    >
-                                        <span>"의뢰비는 공평하게 나누겠네. 함께 돈을 법세."</span>
-                                        <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
-                                    </button>
-                                    <button 
-                                        onClick={() => handleTalkChoice(1)} 
-                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
-                                    >
-                                        <span>"함께 강력한 마물을 물리치고 명예를 쌓자!"</span>
-                                        <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
-                                    </button>
-                                    <button 
-                                        onClick={() => handleTalkChoice(2)} 
-                                        className="w-full p-3.5 bg-[#070b16]/80 hover:bg-[#16203a] text-slate-200 rounded-xl text-xs sm:text-sm text-left border border-white/10 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
-                                    >
-                                        <span>"조심해서 나쁠 건 없지. 난 안전한 작전을 선호하네."</span>
-                                        <ChevronRight size={16} className="text-slate-600 group-hover:text-indigo-400 shrink-0 ml-2"/>
-                                    </button>
-                                </div>
-                            )}
-
-                            {talkStep === 'result' && (
-                                <div className="space-y-4">
-                                    {hasConvinced ? (
-                                        <div className="bg-emerald-950/40 border border-emerald-500/50 p-3.5 rounded-xl text-center">
-                                            <p className="text-xs sm:text-sm text-emerald-400 font-bold flex items-center justify-center gap-1.5">
-                                                <CheckCircle size={16}/> 상대가 당신의 제안에 깊은 흥미를 보입니다!
-                                            </p>
-                                        </div>
-                                    ) : (
-                                        <div className="bg-rose-950/40 border border-rose-500/50 p-3.5 rounded-xl text-center">
-                                            <p className="text-xs sm:text-sm text-rose-400 font-bold flex items-center justify-center gap-1.5">
-                                                <AlertTriangle size={16}/> 설득에 실패했습니다. 반응이 차갑습니다...
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {(() => {
-                                        const pRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
-                                        const pMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
-                                        const tRep = talkCompanion.reputation ?? 0;
-                                        const tMerit = talkCompanion.merit ?? 0;
-                                        const isOver = tRep > pRep || tMerit > pMerit;
-
-                                        if (!isOver) return null;
-
-                                        return (
-                                            <div className="bg-rose-950/50 border border-rose-800/60 p-3 rounded-xl text-center space-y-1">
-                                                <p className="text-xs text-rose-300 font-bold flex items-center justify-center gap-1.5">
-                                                    <AlertTriangle size={14} className="text-rose-400 shrink-0"/> 
-                                                    플레이어보다 {tRep > pRep && tMerit > pMerit ? '명성치와 공적치' : tRep > pRep ? '명성치' : '공적치'}가 높아 영입할 수 없습니다.
-                                                </p>
-                                                <p className="text-[10px] text-slate-400">
-                                                    (대상 명성: {tRep.toLocaleString()} / 내 명성: {pRep.toLocaleString()} | 대상 공적: {tMerit.toLocaleString()} / 내 공적: {pMerit.toLocaleString()})
-                                                </p>
-                                            </div>
-                                        );
-                                    })()}
-
-                                    <div className="flex gap-2.5">
-                                        <button 
-                                            onClick={() => setTalkCompanion(null)} 
-                                            className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-colors border border-amber-200/15"
-                                        >
-                                            물러나기
-                                        </button>
-                                        {(() => {
-                                            const pRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
-                                            const pMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
-                                            const tRep = talkCompanion.reputation ?? 0;
-                                            const tMerit = talkCompanion.merit ?? 0;
-                                            const isOver = tRep > pRep || tMerit > pMerit;
-                                            const canHire = hasConvinced && !isOver;
-
-                                            return (
-                                                <button 
-                                                    onClick={() => handleRecruitMercenary(talkCompanion)} 
-                                                    disabled={!canHire} 
-                                                    className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm text-white shadow-lg transition-all flex items-center justify-center gap-1.5 ${
-                                                        canHire 
-                                                            ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 shadow-amber-950/50' 
-                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
-                                                    }`}
-                                                >
-                                                    {isOver ? (
-                                                        <>영입 불가 (명성/공적 초과)</>
-                                                    ) : (
-                                                        <>
-                                                            <Coins size={14}/> 고용하기 ({((RANK_ORDER.indexOf(talkCompanion.mercenaryRank!) + 1) * 10000).toLocaleString()} 골드)
-                                                        </>
-                                                    )}
-                                                </button>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
+                <GuildMercenaryTalkModal
+                    character={character}
+                    merc={talkCompanion}
+                    nation={loc.nation}
+                    city={loc.city}
+                    onClose={() => setTalkCompanion(null)}
+                    onUpdateCharacter={onUpdateCharacter}
+                />
             )}
 
             {/* 의뢰 상세 모달 (Quest Detail) */}
@@ -1470,7 +1083,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 : 'text-slate-400 hover:text-slate-200 border-transparent'
                         }`}
                     >
-                        <Users size={15} className="mr-1.5 text-indigo-500"/> 용병 고용
+                        <Users size={15} className="mr-1.5 text-indigo-500"/> 길드 용병
                     </button>
                     <button 
                         onClick={() => setActiveTab('group')} 
@@ -1956,30 +1569,17 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#070b16]/60 p-3.5 sm:p-4 rounded-xl border border-white/10">
                                 <div>
                                     <h3 className="text-xs sm:text-sm font-bold text-indigo-400 uppercase flex items-center gap-1.5">
-                                        <Users size={16}/> 길드 대기실 용병 목록
+                                        <Users size={16}/> 이번 달 길드에 머무는 용병
                                     </h3>
                                     <p className="text-[11px] text-slate-400 mt-0.5">
-                                        대화를 통해 성향을 파악하고 파티 동료로 영입할 수 있습니다.
+                                        매달 새로운 용병이 찾아옵니다. 교류하며 친해지면 파티 동료로 영입할 수 있습니다.
                                     </p>
                                 </div>
-                                <button 
-                                    onClick={handleRefreshRecruits} 
-                                    disabled={isRecruitLoading} 
-                                    className="text-xs px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded-lg font-bold flex items-center transition-all self-end sm:self-auto shadow-sm"
-                                >
-                                    {isRecruitLoading ? <Loader2 size={12} className="animate-spin mr-1.5"/> : <RefreshCw size={12} className="mr-1.5"/>}
-                                    명단 갱신 (10,000 G)
-                                </button>
                             </div>
 
-                            {isRecruitLoading ? (
-                                <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-4">
-                                    <Loader2 size={40} className="animate-spin text-indigo-500/60"/>
-                                    <p className="font-mono text-xs animate-pulse">새로운 용병 정보를 구성하고 있습니다...</p>
-                                </div>
-                            ) : recruits.length > 0 ? (
+                            {guildMercs.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                                    {recruits.map(merc => {
+                                    {guildMercs.map(merc => {
                                         const hireCost = (RANK_ORDER.indexOf(merc.mercenaryRank!) + 1) * 10000;
                                         const playerRep = character.mercenaryData?.reputation ?? (character as any).reputation ?? 0;
                                         const playerMerit = character.militaryData?.merit ?? (character as any).merit ?? 0;
@@ -2061,7 +1661,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                                                     <div className="mt-3 flex gap-2">
                                                         <button 
-                                                            onClick={() => handleTalkToRecruit(merc)} 
+                                                            onClick={() => setTalkCompanion(merc)} 
                                                             className={`flex-1 py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm ${
                                                                 cannotRecruit 
                                                                     ? 'bg-[#0c1324] hover:bg-slate-850 text-slate-300 border-amber-200/15' 
@@ -2079,8 +1679,8 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-20 text-slate-500 border-2 border-dashed border-white/10 rounded-2xl">
                                     <Users size={40} className="mb-3 opacity-30"/>
-                                    <p className="text-sm font-bold text-slate-400">고용 가능한 용병이 없습니다.</p>
-                                    <p className="text-xs mt-1 text-slate-500">상단의 '명단 갱신' 버튼을 눌러보세요.</p>
+                                    <p className="text-sm font-bold text-slate-400">지금 길드에 머무는 용병이 없습니다.</p>
+                                    <p className="text-xs mt-1 text-slate-500">다음 달에 새로운 용병들이 찾아옵니다.</p>
                                 </div>
                             )}
                         </div>
