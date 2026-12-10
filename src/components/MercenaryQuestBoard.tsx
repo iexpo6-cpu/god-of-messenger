@@ -10,7 +10,7 @@ const RANKS: MercenaryRank[] = [
 /** 등급별 의뢰지 색: 종이, 종이 가장자리, 봉랍·띠, 글자 강조색 */
 interface PaperTone { paper: string; edge: string; seal: string; ink: string }
 const PAPER_TONES: Record<string, PaperTone> = {
-    F: { paper: '#e7dfcc', edge: '#b9ad92', seal: '#78716c', ink: '#57534e' },
+    F: { paper: '#f7ead0', edge: '#b9ad92', seal: '#78716c', ink: '#57534e' },
     E: { paper: '#dcebcf', edge: '#9dbb86', seal: '#4d7c0f', ink: '#3f6212' },
     D: { paper: '#cfe9e4', edge: '#83b8ae', seal: '#0f766e', ink: '#115e59' },
     C: { paper: '#d2e1f5', edge: '#8eadd4', seal: '#1d4ed8', ink: '#1e40af' },
@@ -43,31 +43,40 @@ const QuestTypeIcon: React.FC<{ type: Quest['type']; size?: number }> = ({ type,
     }
 };
 
-const WOOD_PLANKS: React.CSSProperties = {
-    backgroundColor: '#6b4423',
-    backgroundImage: [
-        'repeating-linear-gradient(0deg, rgba(0,0,0,.45) 0 2px, rgba(255,220,170,.07) 2px 4px, transparent 4px 92px)',
-        'repeating-linear-gradient(1deg, rgba(40,20,5,.16) 0 1px, transparent 1px 9px)',
-        'linear-gradient(90deg, rgba(0,0,0,.28), transparent 12%, transparent 88%, rgba(0,0,0,.28))'
-    ].join(', ')
-};
-const WOOD_FRAME: React.CSSProperties = {
-    borderColor: '#3b2210',
-    boxShadow: 'inset 0 0 0 2px #8a5a2e, inset 0 8px 26px rgba(0,0,0,.6), 0 10px 26px rgba(0,0,0,.5)'
-};
-const paperStyle = (tone: PaperTone): React.CSSProperties => ({
-    backgroundColor: tone.paper,
-    backgroundImage: 'radial-gradient(circle at 18% 12%, rgba(255,255,255,.5), transparent 45%), radial-gradient(circle at 88% 92%, rgba(90,55,20,.2), transparent 42%)',
-    border: `1px solid ${tone.edge}`,
-    color: '#292524'
-});
+const ASSET_BASE = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/`;
+const BOARD_IMG = `url("${ASSET_BASE}quest_board.webp")`;
+const PAPER_IMG = `url("${ASSET_BASE}quest_paper.webp")`;
+const INK = '#292524';
 
-/** 의뢰지를 박아 둔 압정 */
-const Pin: React.FC<{ color: string }> = ({ color }) => (
+/** 나무 게시판 그림. 모서리 쇠장식은 그대로 두고, 의뢰가 많아 길어지면 가운데 널빤지를 이어 붙인다 */
+const BoardSkin: React.FC = () => (
     <span
         aria-hidden
-        className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full z-10"
-        style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,.85), ${color} 45%)`, boxShadow: '1px 4px 4px rgba(0,0,0,.5)' }}
+        className="absolute inset-0 border-solid border-transparent border-x-[36px] border-y-[44px] sm:border-x-[58px] sm:border-y-[71px] pointer-events-none"
+        style={{ borderImageSource: BOARD_IMG, borderImageSlice: '178 144 fill', borderImageRepeat: 'stretch round' }}
+    />
+);
+
+/** 의뢰지 그림. 종이 모양대로 오려 등급 색을 입힌다 */
+const PaperSkin: React.FC<{ tone: PaperTone; shadow?: string }> = ({ tone, shadow = 'drop-shadow(2px 5px 4px rgba(0,0,0,.5))' }) => (
+    <span aria-hidden className="absolute inset-0 pointer-events-none" style={{ filter: shadow }}>
+        <span
+            className="absolute inset-0"
+            style={{
+                backgroundColor: tone.paper, backgroundImage: PAPER_IMG, backgroundSize: '100% 100%', backgroundBlendMode: 'multiply',
+                maskImage: PAPER_IMG, maskSize: '100% 100%', WebkitMaskImage: PAPER_IMG, WebkitMaskSize: '100% 100%'
+            }}
+        />
+    </span>
+);
+
+/** 의뢰지를 박아 둔 쇠못 */
+const Nail: React.FC<{ large?: boolean }> = ({ large }) => (
+    <img
+        src={`${ASSET_BASE}quest_nail.webp`}
+        alt=""
+        className={`absolute left-1/2 -translate-x-1/2 z-10 pointer-events-none ${large ? 'top-2.5 w-6 h-6' : 'top-1.5 w-4 h-4'}`}
+        style={{ filter: 'drop-shadow(1px 2px 1px rgba(0,0,0,.45))' }}
     />
 );
 
@@ -99,8 +108,9 @@ interface BoardProps {
 export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank, acceptedIds, isLoading, isRefreshedThisMonth, onRefresh, onSelect }) => {
     const ranksOnBoard = RANKS.filter(r => quests.some(q => q.rank === r));
     return (
-        <div className="font-sans rounded-xl border-[10px] sm:border-[14px] min-h-full flex flex-col" style={{ ...WOOD_PLANKS, ...WOOD_FRAME }}>
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" style={{ background: 'rgba(30,15,5,.55)' }}>
+        <div className="font-sans relative isolate min-h-full flex flex-col p-[18px] sm:p-[30px]">
+            <BoardSkin />
+            <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6" style={{ background: 'rgba(30,15,5,.6)' }}>
                 <div>
                     <h3 className="text-lg font-extrabold tracking-tight text-amber-100" style={{ fontFamily: 'inherit', textShadow: '0 2px 2px rgba(0,0,0,.7)' }}>의뢰 게시판</h3>
                     <p className="text-xs text-amber-100/80">내 등급 {currentRank} · 마음에 드는 의뢰지를 골라 자세히 읽어 보세요.</p>
@@ -117,12 +127,12 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
             </div>
 
             {isLoading ? (
-                <div className="flex-1 flex flex-col items-center justify-center py-20 text-amber-100 gap-3">
+                <div className="relative flex-1 flex flex-col items-center justify-center py-20 text-amber-100 gap-3">
                     <Loader2 size={36} className="animate-spin" />
                     <p className="text-sm">새 의뢰지를 붙이고 있습니다...</p>
                 </div>
             ) : quests.length > 0 ? (
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-7 items-start p-5 sm:p-7">
+                <div className="relative flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5 items-start content-start px-3 py-5 sm:p-5">
                     {quests.map((quest, i) => {
                         const tone = getTone(String(quest.rank));
                         const rankIdx = RANKS.indexOf(quest.rank as MercenaryRank);
@@ -135,16 +145,17 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                                 onClick={() => onSelect(quest)}
                                 disabled={isAccepted}
                                 aria-label={`${quest.rank}급 의뢰 ${quest.title}${isLocked ? ' (등급 부족)' : ''}`}
-                                className="relative text-left w-full rounded-sm px-4 pt-5 pb-4 rotate-[var(--tilt)] hover:rotate-0 focus-visible:rotate-0 hover:-translate-y-1 hover:z-10 transition-transform duration-200 disabled:cursor-default"
+                                className="relative text-left w-full px-6 pt-7 pb-6 rotate-[var(--tilt)] hover:rotate-0 focus-visible:rotate-0 hover:-translate-y-1 hover:z-10 transition-transform duration-200 disabled:cursor-default"
                                 style={{
-                                    ...paperStyle(tone),
+                                    color: INK,
                                     '--tilt': `${TILTS[i % TILTS.length]}deg`,
                                     marginTop: DROPS[i % DROPS.length],
-                                    boxShadow: '3px 7px 12px rgba(0,0,0,.5)',
                                     filter: isLocked ? 'brightness(.68) saturate(.75)' : undefined
                                 } as React.CSSProperties}
                             >
-                                <Pin color={tone.seal} />
+                                <PaperSkin tone={tone} />
+                                <Nail />
+                                <div className="relative">
                                 <div className="flex items-start gap-3">
                                     <RankSeal rank={String(quest.rank)} tone={tone} />
                                     <div className="min-w-0 flex-1">
@@ -174,8 +185,9 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                                         <Lock size={12} /> {quest.rank}급부터 받을 수 있음
                                     </div>
                                 )}
+                                </div>
                                 {isAccepted && (
-                                    <span className="absolute inset-0 flex items-center justify-center bg-white/35">
+                                    <span className="absolute inset-0 flex items-center justify-center">
                                         <span className="-rotate-12 border-4 border-red-700 text-red-700 font-black text-xl px-4 py-1 rounded">수주 중</span>
                                     </span>
                                 )}
@@ -184,11 +196,12 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
                     })}
                 </div>
             ) : (
-                <div className="flex-1 flex items-center justify-center p-8">
-                    <div className="relative rounded-sm px-6 py-7 text-center max-w-xs -rotate-1" style={{ ...paperStyle(PAPER_TONES.F), boxShadow: '3px 7px 12px rgba(0,0,0,.5)' }}>
-                        <Pin color="#b91c1c" />
-                        <p className="font-extrabold tracking-tight text-base">붙어 있는 의뢰가 없습니다</p>
-                        <p className="text-xs mt-2 leading-relaxed break-keep">
+                <div className="relative flex-1 flex items-center justify-center p-6 sm:p-8">
+                    <div className="relative px-8 py-12 text-center max-w-xs -rotate-1" style={{ color: INK }}>
+                        <PaperSkin tone={PAPER_TONES.F} />
+                        <Nail />
+                        <p className="relative font-extrabold tracking-tight text-base">붙어 있는 의뢰가 없습니다</p>
+                        <p className="relative text-xs mt-2 leading-relaxed break-keep">
                             {isRefreshedThisMonth ? '이번 달 의뢰는 모두 나갔습니다. 다음 달에 새 의뢰가 들어옵니다.' : '위의 「새 의뢰 붙이기」를 누르면 이번 달 의뢰가 게시됩니다.'}
                         </p>
                     </div>
@@ -196,7 +209,7 @@ export const MercenaryQuestBoard: React.FC<BoardProps> = ({ quests, currentRank,
             )}
 
             {!isLoading && ranksOnBoard.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-xs text-amber-100" style={{ background: 'rgba(30,15,5,.55)' }}>
+                <div className="relative flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 sm:px-6 py-2.5 text-xs text-amber-100" style={{ background: 'rgba(30,15,5,.6)' }}>
                     <span className="text-amber-100/80">등급별 색</span>
                     {ranksOnBoard.map(r => (
                         <span key={r} className="flex items-center gap-1.5 font-bold">
@@ -221,8 +234,9 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
     return (
         <div className="font-sans fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
             <div className="relative w-full max-w-lg animate-in zoom-in-95 duration-200">
-                <Pin color={tone.seal} />
-                <div className="rounded-sm max-h-[88vh] overflow-y-auto custom-scrollbar p-5 sm:p-7" style={{ ...paperStyle(tone), borderTop: `10px solid ${tone.seal}`, boxShadow: '0 24px 60px rgba(0,0,0,.7)' }}>
+                <PaperSkin tone={tone} shadow="drop-shadow(0 18px 30px rgba(0,0,0,.7))" />
+                <Nail large />
+                <div className="relative max-h-[88vh] overflow-y-auto custom-scrollbar px-8 py-10 sm:px-11 sm:py-12" style={{ color: INK }}>
                     <div className="flex items-start gap-4">
                         <RankSeal rank={String(quest.rank)} tone={tone} large />
                         <div className="flex-1 min-w-0">
@@ -254,10 +268,10 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
                     </dl>
 
                     <div className="flex gap-2.5 mt-5">
-                        <button type="button" onClick={onClose} className="flex-1 py-3 rounded-lg font-bold text-sm border-2 hover:bg-black/5" style={{ borderColor: tone.ink, color: tone.ink }}>
+                        <button type="button" onClick={onClose} className="shrink-0 px-3 sm:px-6 whitespace-nowrap py-3 rounded-lg font-bold text-sm border-2 hover:bg-black/5" style={{ borderColor: tone.ink, color: tone.ink }}>
                             다시 붙여 두기
                         </button>
-                        <button type="button" onClick={() => onAccept(quest)} className="flex-[2] py-3 rounded-lg font-bold text-sm text-white hover:brightness-110 flex items-center justify-center gap-2" style={{ backgroundColor: tone.seal }}>
+                        <button type="button" onClick={() => onAccept(quest)} className="flex-1 py-3 rounded-lg font-bold text-sm text-white hover:brightness-110 flex items-center justify-center gap-2" style={{ backgroundColor: tone.seal }}>
                             <Swords size={16} /> 의뢰 수락
                         </button>
                     </div>
