@@ -436,6 +436,8 @@ export interface Bg3ArenaCanvasProps {
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
     arenaTheme?: Bg3ArenaTheme;
+    /** 토너먼트장 관중 구성 (없으면 진행 중인 학교 토너먼트 기준) */
+    crowdKey?: string;
     isOneOnOne?: boolean;
     challengerCompanionId?: string;
     canFlee?: boolean;
@@ -551,6 +553,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     isLargeWar = false,
     arenaTier,
     arenaTheme = 'default',
+    crowdKey,
     isOneOnOne = false,
     challengerCompanionId,
     canFlee = false,
@@ -599,8 +602,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const tournamentSeats = useMemo(() => {
         if (!isTournamentArena) return [];
         const c = tournamentCharacterRef.current;
-        return buildTournamentTopSeats(arenaW, arenaH, buildTournamentCrowdCast(c, c.schoolData?.currentTournament?.key));
-    }, [isTournamentArena, arenaW, arenaH]);
+        return buildTournamentTopSeats(arenaW, arenaH, buildTournamentCrowdCast(c, crowdKey || c.schoolData?.currentTournament?.key));
+    }, [isTournamentArena, arenaW, arenaH, crowdKey]);
     const crowdExciteUntilRef = useRef(0);
     const [, setConsumedFortTick] = useState(0);
 
@@ -4129,7 +4132,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
-                    const enemySheetUrl = isTournamentArena && !u.visualUrl ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
+                    const enemySheetUrl = isTournamentArena ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;

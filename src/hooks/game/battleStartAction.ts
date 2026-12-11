@@ -6,6 +6,8 @@ import { type Character, ClassTier, CombatState, Enemy, SkillType } from '../../
 import { getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../../monsterfield';
 import { generateEnemyStats, generateName, generateProceduralEnemy } from '../../utils';
 import { SHINRYOKU_TYPES_LIST } from '../../constants';
+import { findEntrantCompanion, findTournamentEntrant } from '../../services/tournamentBracketService';
+import { createSparringEnemy } from '../../services/sparringCombatService';
 import React from 'react';
 import type { Message } from '../useGame';
 
@@ -137,7 +139,7 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
             const tier = character.schoolData?.tier;
 
             const isFinal = actionText.includes('결승') || actionText.includes('우승');
-            const isSemiFinal = actionText.includes('준결승') || actionText.includes('4강');
+            const isSemiFinal = actionText.includes('준결승') || /(^|\D)4강/.test(actionText); // 64강이 4강으로 읽히지 않게
             const roundMatch = actionText.match(/(\d+)강/);
 
             let currentRound = 32;
@@ -180,7 +182,16 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                 shinryokuType: SHINRYOKU_TYPES_LIST[Math.floor(Math.random() * SHINRYOKU_TYPES_LIST.length)],
                 statusEffects: [], skills: [], description: roundDesc
             }];
-            battleMsg = `[시스템] ${actionText} - ${tName} (Lv.${tLevel}) 등장!`;
+            const entrant = findTournamentEntrant(character, tName);
+            const companion = findEntrantCompanion(character, entrant);
+            if (companion) {
+                // 동료가 된 학생은 자기 실력(레벨·능력치·스킬) 그대로 나온다
+                const { isSparringPartner, originalCompanionId, ...base } = createSparringEnemy(companion) as any;
+                finalEnemies = [{ ...base, id: `tournament_${companion.id}`, name: tName, gender: companion.gender, race: companion.race, nation: companion.nation, description: roundDesc } as Enemy];
+            } else if (entrant) {
+                Object.assign(finalEnemies[0], { gender: entrant.gender, nation: entrant.nation });
+            }
+            battleMsg = `[시스템] ${actionText} - ${tName} (Lv.${finalEnemies[0].level}) 등장!`;
             isPvP = true;
         }
   else if (actionText.includes('[시험]')) {

@@ -1,4 +1,5 @@
-import { Character } from '../types';
+import { Character, TournamentEntrant } from '../types';
+import { findEntrantCompanion, findTournamentEntrant, stripEntrantName } from '../services/tournamentBracketService';
 import {
     DIRECTION_ROW_MAP,
     RPG_SPRITE_CATALOG,
@@ -59,14 +60,48 @@ const makeRandom = (seed: number) => {
 export const guessTournamentGender = (opponentName: string): 'male' | 'female' =>
     hashText(opponentName.replace(/\[.*?\]/g, '').trim()) % 2 ? 'female' : 'male';
 
+/** 대진표 명단에 있는 선수의 외형. 동료·반 친구는 평소 모습 그대로 나온다 */
+const companionSpriteCache = new WeakMap<object, string>();
+export const resolveEntrantSprite = (entrant: TournamentEntrant, character?: Character): string => {
+    const loc = character?.currentLocation;
+    const companion = findEntrantCompanion(character, entrant);
+    if (companion) {
+        let url = companionSpriteCache.get(companion);
+        if (!url) {
+            url = resolveEntityRpgSprite(companion as any, loc?.region, loc?.nation).url;
+            companionSpriteCache.set(companion, url);
+        }
+        return url;
+    }
+    if (entrant.kind === 'classmate' || entrant.kind === 'rival') {
+        return resolveEntityRpgSprite({ id: entrant.refId, name: entrant.name, gender: entrant.gender }, loc?.region, loc?.nation || character?.nation).url;
+    }
+    const isHome = entrant.nation && entrant.nation === loc?.nation;
+    return resolveEntityRpgSprite({
+        id: `tournament_${entrant.name}`,
+        name: entrant.name,
+        gender: entrant.gender,
+        region: isHome ? loc?.region : undefined,
+        nation: entrant.nation
+    }).url;
+};
+
+/** 대진표에 있으면 그 성별을, 없으면 이름으로 정한 성별을 쓴다 */
+export const getTournamentOpponentGender = (opponentName: string, character?: Character): 'male' | 'female' => {
+    const entrant = findTournamentEntrant(character, opponentName);
+    return entrant ? (entrant.gender === '남성' ? 'male' : 'female') : guessTournamentGender(opponentName);
+};
+
 const opponentSpriteCache = new Map<string, string>();
 export const resolveTournamentOpponentSprite = (opponentName: string, character?: Character): string => {
+    const entrant = findTournamentEntrant(character, opponentName);
+    if (entrant) return resolveEntrantSprite(entrant, character);
     const loc = character?.currentLocation;
     const cacheKey = `${opponentName}|${character?.schoolData?.currentTournament?.key || ''}|${loc?.region || ''}|${loc?.nation || ''}`;
     const cached = opponentSpriteCache.get(cacheKey); // 전투장이 매 프레임 부르므로 기억해 둔다
     if (cached) return cached;
     const rep = opponentName.match(/\[(.+?) 대표\]/)?.[1];
-    const name = opponentName.replace(/\[.*?\]/g, '').trim();
+    const name = stripEntrantName(opponentName);
     const isWorld = character?.schoolData?.currentTournament?.key === 'high_world';
     const nation = (isWorld && rep) || character?.currentLocation?.nation || character?.nation;
     const region = isWorld && rep ? undefined : character?.currentLocation?.region;
@@ -88,18 +123,23 @@ export interface TournamentCrowdCast {
 }
 
 /** 관중으로 앉을 캐릭터 시트 주소 모음 */
+export const GRAND_ARENA_KEY = 'grand_arena';
+
 export const buildTournamentCrowdCast = (character?: Character, tournamentKey?: string): TournamentCrowdCast => {
-    const school = character?.schoolData;
+    const isArena = tournamentKey === GRAND_ARENA_KEY;
+    const school = isArena ? undefined : character?.schoolData;
     const region = character?.currentLocation?.region;
     const nation = character?.currentLocation?.nation || character?.nation;
     const known = [school?.homeroomTeacher, ...(school?.classmates || [])].filter(Boolean).slice(0, 24);
     // 교정 캔버스와 같은 방식(id·이름·성별)으로 골라 반 친구가 같은 모습으로 보이게 한다
     const friends = known.map((s: any) => resolveEntityRpgSprite({ id: s.id, name: s.name, gender: s.gender }, region, nation).url);
+    // 그랜드 아레나는 동료들이 앞줄에서 응원한다
+    if (isArena) (character?.companions || []).filter(c => c && !c.isMonster && !c.isDead).forEach(c => friends.push(resolveEntityRpgSprite(c as any, region, nation).url));
 
-    const isWorld = tournamentKey === 'high_world';
+    const isWorld = tournamentKey === 'high_world' || isArena;
     const regionKey = mapRegionToSpriteKey(region, nation);
     const pool = RPG_SPRITE_CATALOG.filter(item => {
-        if (item.tag === 'NPC') return /child|civil|teacher|student|streetkid|elder/.test(item.key) || (isWorld && /royal|noble/.test(item.key));
+        if (item.tag === 'NPC') return (isArena ? /civil|elder|merchant|guard/ : /child|civil|teacher|student|streetkid|elder/).test(item.key) || (isWorld && /royal|noble/.test(item.key));
         return isWorld || item.tag === '인간계' || item.regionKey === regionKey;
     });
     const rnd = makeRandom(hashText(`${tournamentKey || 'school'}|${nation || ''}`));

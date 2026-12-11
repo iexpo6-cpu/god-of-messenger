@@ -3,16 +3,6 @@ import { ArenaParticipant, MercenaryRank, ClassTier, JobType } from './types';
 import { generateName, generateCompanionStats, generateLevelByRank, getTierByLevel } from './utils';
 import { SHINRYOKU_TYPES_LIST } from './constants';
 
-export const ARENA_CROWD_CHEERS = [
-    "와아아아! 전장의 전설들이 모였다!",
-    "저 용병의 기운이 경기장을 압도하고 있어!",
-    "과연 올해의 챔피언은 누가 될 것인가?!",
-    "죽음의 무도회가 시작된다!",
-    "신의 사자조차 눈을 뗄 수 없는 결투로군!",
-    "관중들이 미친 듯이 환호합니다!",
-    "도박사들이 돈을 거느라 바빠 보이는군..."
-];
-
 export const ARENA_TITLES = [
     "검성",
     "그림자 마스터",

@@ -985,6 +985,7 @@ export interface GrandArenaState {
     history: ArenaMatch[];
     isEliminated: boolean;
     lastParticipationYear?: number;
+    tree?: TournamentBracketTree;
 }
 
 export interface TranscendentArenaState {
@@ -1705,6 +1706,26 @@ export interface TournamentMatch {
     winner?: string;
 }
 
+/** 토너먼트 참가 선수 한 명 */
+export interface TournamentEntrant {
+    name: string;
+    kind: 'player' | 'companion' | 'classmate' | 'rival' | 'other';
+    /** 동료·반 친구의 id */
+    refId?: string;
+    gender: '남성' | '여성';
+    nation?: string;
+    /** 소속 표시 (예: 서울 대표) */
+    rep?: string;
+    /** 다른 선수끼리의 승부를 정하는 실력 */
+    power: number;
+}
+
+/** 대회 전체 대진. rounds[0]은 첫 라운드 자리 순서, 그다음부터는 라운드별 승자 (entrants 번호) */
+export interface TournamentBracketTree {
+    entrants: TournamentEntrant[];
+    rounds: number[][];
+}
+
 export interface TournamentState {
     isActive: boolean;
     name: string;
@@ -1712,7 +1733,8 @@ export interface TournamentState {
     currentRound: number;
     maxRound: number;
     reward?: { exp: number, gold: number };
-    bracket?: TournamentMatch[];
+    bracket?: TournamentMatch[]; // 예전 저장 파일용
+    tree?: TournamentBracketTree;
     opponentName?: string;
 }
 

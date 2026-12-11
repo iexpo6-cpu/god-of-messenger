@@ -2,8 +2,8 @@
  * NPC 이름·레벨·급우·토너먼트 대진 생성 (같은 구간에 있던 세이브 슬롯 키·날짜 차이 함수 포함).
  * utils.ts에서 그대로 옮긴 코드다. 기존 import 경로(utils)는 utils.ts가 다시 내보내서 그대로 쓸 수 있다.
  */
-import { NATION_DATA, WORLD_GEOGRAPHY } from '../constants';
-import { MilitaryRank, MercenaryRank, ClassTier, SchoolTier, SimpleStudent, JobType, TournamentMatch } from '../types';
+import { NATION_DATA } from '../constants';
+import { MilitaryRank, MercenaryRank, ClassTier, SchoolTier, SimpleStudent, JobType } from '../types';
 import { generateCompanionStats, generateDefaultVisualUrl } from './enemyGeneration';
 import { assignRandomCombatStyle } from './combatStyleUtils';
 
@@ -313,66 +313,3 @@ export const generateClassmates = (
     return students;
 };
 
-export const generateTournamentBracket = (currentNation: string, totalParticipants: number, playerName: string, scope: 'School' | 'National' | 'World' = 'School'): { matches: TournamentMatch[], opponentName: string } => {
-    const matches: TournamentMatch[] = [];
-    const startRound = totalParticipants;
-    const targetNation = currentNation && NATION_DATA[currentNation] ? currentNation : "대한민국";
-    
-    const getOpp = (): string => {
-        if (scope === 'World') {
-            const nations = Object.keys(NATION_DATA);
-            const rndNation = nations[Math.floor(Math.random() * nations.length)];
-            const gender = Math.random() < 0.5 ? 'male' : 'female';
-            const name = generateName(rndNation, gender);
-            return `${name} [${rndNation} 대표]`;
-        } else if (scope === 'National') {
-            let cities: string[] = [];
-            for (const region in WORLD_GEOGRAPHY) {
-                if (WORLD_GEOGRAPHY[region][targetNation]) {
-                    cities = WORLD_GEOGRAPHY[region][targetNation].cities;
-                    break;
-                }
-            }
-            if (cities.length === 0) cities = ['수도', '동부', '서부', '남부', '북부'];
-            const rndCity = cities[Math.floor(Math.random() * cities.length)];
-            const gender = Math.random() < 0.5 ? 'male' : 'female';
-            const name = generateName(targetNation, gender);
-            return `${name} [${rndCity} 대표]`;
-        } else {
-            const gender = Math.random() < 0.5 ? 'male' : 'female';
-            return generateName(targetNation, gender);
-        }
-    };
-
-    if (startRound >= 64) {
-        matches.push({ id: 100, round: 64, p1: playerName, p2: getOpp() });
-        for (let i = 101; i <= 131; i++) matches.push({ id: i, round: 64, p1: getOpp(), p2: getOpp() });
-    }
-    if (startRound >= 32) {
-        matches.push({ id: 1, round: 32, p1: startRound >= 64 ? 'Winner 100' : playerName, p2: getOpp() });
-        for (let i = 2; i <= 16; i++) matches.push({ id: i, round: 32, p1: getOpp(), p2: getOpp() });
-    }
-    if (startRound >= 16) {
-        matches.push({ id: 17, round: 16, p1: startRound >= 32 ? 'Winner 1' : playerName, p2: getOpp() });
-        for (let i = 18; i <= 24; i++) matches.push({ id: i, round: 16, p1: getOpp(), p2: getOpp() });
-    }
-    if (startRound >= 8) {
-        matches.push({ id: 25, round: 8, p1: startRound >= 16 ? 'Winner 17' : playerName, p2: getOpp() });
-        for (let i = 26; i <= 28; i++) matches.push({ id: i, round: 8, p1: getOpp(), p2: getOpp() });
-    }
-    if (startRound >= 4) {
-        matches.push({ id: 29, round: 4, p1: startRound >= 8 ? 'Winner 25' : playerName, p2: getOpp() });
-        matches.push({ id: 30, round: 4, p1: getOpp(), p2: getOpp() });
-    }
-    matches.push({ id: 31, round: 2, p1: startRound >= 4 ? 'Winner 29' : playerName, p2: getOpp() });
-
-    let opponentName = "무명";
-    if (startRound === 64) opponentName = matches.find(m => m.round === 64 && (m.p1 === playerName || m.id === 100))?.p2 || getOpp();
-    else if (startRound === 32) opponentName = matches.find(m => m.round === 32 && (m.p1 === playerName || m.p1 === 'Winner 100' || m.id === 1))?.p2 || getOpp();
-    else if (startRound === 16) opponentName = matches.find(m => m.round === 16 && (m.p1 === playerName || m.p1.includes('Winner')))?.p2 || getOpp();
-    else if (startRound === 8) opponentName = matches.find(m => m.round === 8 && (m.p1 === playerName || m.p1.includes('Winner')))?.p2 || getOpp();
-    else if (startRound === 4) opponentName = matches.find(m => m.round === 4 && (m.p1 === playerName || m.p1.includes('Winner')))?.p2 || getOpp();
-    else if (startRound === 2) opponentName = matches.find(m => m.round === 2)?.p2 || getOpp();
-
-    return { matches, opponentName };
-};

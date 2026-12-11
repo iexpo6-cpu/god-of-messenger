@@ -3,6 +3,7 @@ import { ArrowLeft, Sword } from 'lucide-react';
 import { Character, TournamentState } from '../types';
 import { DIRECTION_ROW_MAP, SpriteDirection, getCachedRpgSpriteImage, resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import {
+    GRAND_ARENA_KEY,
     STAGE_FLOOR_Y,
     STAGE_H,
     STAGE_W,
@@ -18,6 +19,7 @@ interface Props {
     character?: Character;
     onEnterBattle: () => void;
     onBack: () => void;
+    zIndexClassName?: string;
 }
 
 const CHEERS = ['와아아!', '힘내라!', '우승 가자!', '화이팅!!', '가즈아아!', '멋지다!!', '이겨라!', '최고다!'];
@@ -73,7 +75,8 @@ const drawCheerBubble = (ctx: CanvasRenderingContext2D, x: number, y: number, te
     ctx.restore();
 };
 
-const ArenaStage: React.FC<{ character?: Character; tournament: TournamentState; onArrived: () => void }> = ({ character, tournament, onArrived }) => {
+/** 관중이 찬 경기장 정면. solo면 상대 없이 혼자 가운데로 걸어 나온다 */
+export const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentState, 'key' | 'opponentName'>; onArrived: () => void; solo?: boolean }> = ({ character, tournament, onArrived, solo = false }) => {
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const arrivedRef = useRef(onArrived);
@@ -139,15 +142,15 @@ const ArenaStage: React.FC<{ character?: Character; tournament: TournamentState;
 
             const ease = 1 - Math.pow(1 - p, 2);
             const fromEdge = viewHalf + 90;
-            const gap = 150;
+            const gap = solo ? 0 : 150;
             const px = STAGE_W / 2 - (fromEdge + (gap - fromEdge) * ease);
             const ox2 = STAGE_W / 2 + (fromEdge + (gap - fromEdge) * ease);
-            if (playerUrl) drawFighter(ctx, playerUrl, px, 'right', p < 1, now);
-            drawFighter(ctx, opponentUrl, ox2, 'left', p < 1, now);
+            if (playerUrl) drawFighter(ctx, playerUrl, px, solo && p >= 1 ? 'down' : 'right', p < 1, now);
+            if (!solo) drawFighter(ctx, opponentUrl, ox2, 'left', p < 1, now);
         };
         raf = requestAnimationFrame(render);
         return () => cancelAnimationFrame(raf);
-    }, [seats, playerUrl, opponentUrl]);
+    }, [seats, playerUrl, opponentUrl, solo]);
 
     return (
         <div ref={boxRef} className="absolute inset-0">
@@ -156,17 +159,18 @@ const ArenaStage: React.FC<{ character?: Character; tournament: TournamentState;
     );
 };
 
-const TournamentArenaEntryModal: React.FC<Props> = ({ tournament, character, onEnterBattle, onBack }) => {
+const TournamentArenaEntryModal: React.FC<Props> = ({ tournament, character, onEnterBattle, onBack, zIndexClassName = 'z-[85]' }) => {
     const [arrived, setArrived] = useState(false);
     const roundLabel = getRoundName(tournament.currentRound);
     const opponentFull = tournament.opponentName || '상대 선수';
     const opponentRep = opponentFull.match(/\[(.+?)\]/)?.[1];
     const opponentName = opponentFull.replace(/\[.*?\]/g, '').trim();
     const playerName = character?.name || '나';
-    const schoolName = character?.schoolData?.schoolName;
+    const isGrandArena = tournament.key === GRAND_ARENA_KEY;
+    const affiliation = isGrandArena ? `${character?.mercenaryData?.rank || 'F'}급 용병` : character?.schoolData?.schoolName;
 
     return (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+        <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in`}>
             <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
                 <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
                     <ArenaStage character={character} tournament={tournament} onArrived={() => setArrived(true)} />
@@ -178,7 +182,7 @@ const TournamentArenaEntryModal: React.FC<Props> = ({ tournament, character, onE
                         className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-3 sm:px-8 pb-3 pt-10 pointer-events-none bg-gradient-to-t from-black/75 to-transparent transition-opacity duration-500 ${arrived ? 'opacity-100' : 'opacity-0'}`}
                     >
                         <div className="min-w-0 flex-1 text-left">
-                            {schoolName && <div className="text-[11px] sm:text-sm text-[#9cc4ff] truncate">{schoolName}</div>}
+                            {affiliation && <div className="text-[11px] sm:text-sm text-[#9cc4ff] truncate">{affiliation}</div>}
                             <div className="text-lg sm:text-3xl font-black text-white truncate">{playerName}</div>
                         </div>
                         <div className="shrink-0 text-3xl sm:text-5xl font-black italic text-[#ffcf5a]">VS</div>

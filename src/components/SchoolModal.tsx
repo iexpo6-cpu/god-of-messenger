@@ -4,7 +4,7 @@ import HighSchoolBattleModal from './HighSchoolBattleModal';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, SchoolData, SimpleStudent, WeaponType, Companion, ClassTier, TournamentState, Location, SkillType, Stats, JobType, RelationType, SchoolTier } from '../types';
 import { X, BookOpen, GraduationCap, Users, PenTool, Sword, Trophy, Medal, Star, ChevronRight, Activity, Target, Dumbbell, Brain, MessageCircle, Calendar, User, ArrowUpCircle, School, CalendarClock, Building2, Scroll, BedDouble, AlertTriangle, Shield, Eye, Flame, Lock, Sparkles, CheckCircle, UserPlus, ListOrdered, Shuffle, Heart, ArrowRight, MapPin, Globe, LayoutGrid, Send, Loader2, UserCheck, Crown, Coffee, Utensils, Gift, Smile, PartyPopper, Gamepad2 } from 'lucide-react';
-import { addDays, getYear, generateClassmates, addMasteryExp, generateTournamentBracket, generateName, getWeaponTypeFromItem, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, findAvailableBattlePosition, calculateFinalStats } from '../utils';
+import { addDays, getYear, generateClassmates, addMasteryExp, generateName, getWeaponTypeFromItem, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, findAvailableBattlePosition, calculateFinalStats } from '../utils';
 import { WEAPON_TYPE_KOREAN, MAX_PARTY_SIZE, WORLD_GEOGRAPHY, SCHOOL_CONFIG } from '../constants';
 import { chatWithStudent } from '../services/geminiService';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -14,6 +14,7 @@ import { buildGiftScene } from '../services/companionStageScenes';
 import { buildSchoolLifeScene } from '../services/lifeMomentStageScenes';
 import { playGlobalStage } from '../services/globalStage';
 import TournamentModal from './TournamentModal';
+import { ensureSchoolBracket } from '../services/tournamentBracketService';
 import ClubModal from './ClubModal';
 import LectureModal from './LectureModal';
 import { StudentDetailModal } from './StudentDetailModal';
@@ -1030,13 +1031,13 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             }
         }
 
-        if (!school.currentTournament || school.currentTournament.key !== activeTournamentKey) {
-             const newChar = { ...character };
-             const schoolNation = school.schoolLocation?.nation || character.currentLocation?.nation || character.nation || "대한민국";
-             const bracketData = generateTournamentBracket(schoolNation, activeTournamentDef.rounds, character.name, activeTournamentDef.scope as any);
-             const newTournament: TournamentState = { isActive: true, name: activeTournamentDef.label, key: activeTournamentKey, currentRound: activeTournamentDef.rounds, maxRound: activeTournamentDef.rounds, reward: { exp: activeTournamentDef.exp, gold: activeTournamentDef.gold }, bracket: bracketData.matches, opponentName: bracketData.opponentName };
-             if (newChar.schoolData) newChar.schoolData.currentTournament = newTournament;
-             onUpdateCharacter(newChar, ""); 
+        const current = school.currentTournament?.key === activeTournamentKey ? school.currentTournament : undefined;
+        // 새로 참가하거나, 대진표 없이 저장된 진행 중 대회를 이어서 할 때만 대진표를 만든다
+        const entry: TournamentState | undefined = current || (isTournamentTaken ? undefined : { isActive: true, name: activeTournamentDef.label, key: activeTournamentKey, currentRound: activeTournamentDef.rounds, maxRound: activeTournamentDef.rounds, reward: { exp: activeTournamentDef.exp, gold: activeTournamentDef.gold } });
+        if (!entry) return;
+        const ready = ensureSchoolBracket(character, entry);
+        if (ready !== school.currentTournament && character.schoolData) {
+            onUpdateCharacter({ ...character, schoolData: { ...character.schoolData, currentTournament: ready } }, "");
         }
         setShowTournament(true);
     };
@@ -3090,14 +3091,14 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                     {activeTournamentDef && !isSuspended && (
                                         <button 
                                             onClick={handleOpenTournament}
-                                            disabled={isTournamentTaken && !school.currentTournament?.isActive}
-                                            className={`w-full py-4 mt-4 bg-gradient-to-r from-red-900 to-amber-900 hover:from-red-800 hover:to-amber-800 text-white font-bold rounded-lg shadow-lg flex flex-col items-center justify-center transition-all ${(isTournamentTaken && !school.currentTournament?.isActive) ? 'opacity-50 cursor-not-allowed grayscale' : 'animate-pulse'}`}
+                                            disabled={isTournamentTaken && school.currentTournament?.key !== activeTournamentKey}
+                                            className={`w-full py-4 mt-4 bg-gradient-to-r from-red-900 to-amber-900 hover:from-red-800 hover:to-amber-800 text-white font-bold rounded-lg shadow-lg flex flex-col items-center justify-center transition-all ${isTournamentTaken && !school.currentTournament?.isActive ? (school.currentTournament?.key === activeTournamentKey ? 'opacity-80' : 'opacity-50 cursor-not-allowed grayscale') : 'animate-pulse'}`}
                                         >
                                             <div className="flex items-center text-lg">
                                                 <Trophy size={24} className="mr-2 text-yellow-400"/>
                                                 {school.currentTournament?.isActive 
                                                     ? (school.currentTournament.currentRound === 2 ? '결승전 경기 진행' : `${school.currentTournament.currentRound}강전 경기 진행`) 
-                                                    : `${activeTournamentDef.label} ${isTournamentTaken ? '(탈락/종료)' : '(참가 신청)'}`}
+                                                    : `${activeTournamentDef.label} ${isTournamentTaken ? (school.currentTournament?.key === activeTournamentKey ? '(종료 · 대진표 보기)' : '(탈락/종료)') : '(참가 신청)'}`}
                                             </div>
                                             <span className="text-xs text-amber-200 mt-1 font-normal">
                                                 우승 보상: {activeTournamentDef.reward}

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { GitBranch, LogOut } from 'lucide-react';
 import { Character, TournamentPostMatchData } from '../types';
 import { DIRECTION_ROW_MAP, SpriteDirection, getCachedRpgSpriteImage, resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { buildAftermathFriends, getOpponentAftermathLines } from '../services/tournamentAftermathService';
 import {
+    GRAND_ARENA_KEY,
     buildTournamentCrowdCast,
     buildTournamentTopSeats,
     drawCrowd,
@@ -11,6 +12,7 @@ import {
     getTournamentTopRect,
     resolveTournamentOpponentSprite
 } from '../utils/tournamentArenaView';
+import TournamentBracketBoard from './TournamentBracketBoard';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import SpriteSheetPreview from './sprite/SpriteSheetPreview';
 
@@ -18,7 +20,9 @@ interface Props {
     character: Character;
     data: TournamentPostMatchData;
     /** 상대와 이야기한다. 대사와 호감도 변화를 돌려준다 (한 번만 호출) */
-    onTalkOpponent: () => { quote: string; affectionDelta: number };
+    onTalkOpponent: () => { quote: string; result?: string };
+    /** 원래 아는 상대라면 그 사람만의 말 */
+    knownLines?: { shout: string; greet: string };
     onLeave: () => void;
 }
 
@@ -112,8 +116,10 @@ const drawName = (ctx: CanvasRenderingContext2D, x: number, y: number, text: str
 };
 
 /** 경기 직후의 토너먼트장. 걸어 다니며 상대 선수와 달려온 친구들에게 말을 걸 수 있다 */
-const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpponent, onLeave }) => {
+const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpponent, knownLines, onLeave }) => {
     const outcome = data.outcome || 'win';
+    const isArena = data.tournamentType === 'arena';
+    const tree = isArena ? character.mercenaryData?.arenaState?.tree : character.schoolData?.currentTournament?.tree;
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dpadDirRef = useRef<SpriteDirection | null>(null);
@@ -123,7 +129,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
 
     // 장면을 여는 순간의 캐릭터로 고정한다 (대사와 자리가 중간에 바뀌지 않게)
     const [scene] = useState(() => {
-        const opp = getOpponentAftermathLines(outcome);
+        const opp = knownLines || getOpponentAftermathLines(data);
         const oppX = outcome === 'champion' ? CX - 250 : CX; // 우승 때는 헹가래 자리를 비켜 선다
         const opponent: Actor = {
             key: 'opponent',
@@ -145,7 +151,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             actors: [opponent, ...friends],
             player: { x: CX, y: START_Y, dir: 'up' as SpriteDirection, walking: false },
             playerUrl: resolveEntityRpgSprite(character as any).url,
-            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, character.schoolData?.currentTournament?.key)),
+            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, isArena ? GRAND_ARENA_KEY : character.schoolData?.currentTournament?.key)),
             rect: getTournamentTopRect(W, H),
             confetti: Array.from({ length: outcome === 'champion' ? 110 : 0 }, (_, i) => ({
                 x: Math.random(),
@@ -162,6 +168,9 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
     const [dialog, setDialog] = useState<DialogState | null>(null);
     const [introVisible, setIntroVisible] = useState(true);
     const nearRef = useRef<string | null>(null);
+    const [boardOpen, setBoardOpen] = useState(false);
+    const boardRef = useRef(boardOpen);
+    boardRef.current = boardOpen;
     const dialogRef = useRef(dialog);
     dialogRef.current = dialog;
     const talkRef = useRef(onTalkOpponent);
@@ -181,8 +190,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
         scene.player.dir = dirOf(actor.x - scene.player.x, actor.y - scene.player.y);
         if (key === 'opponent' && !actor.talked) {
             const res = talkRef.current();
-            const sign = res.affectionDelta > 0 ? '+' : '';
-            setDialog({ actor, lines: [...actor.lines, res.quote], page: 0, result: `호감도 ${sign}${res.affectionDelta} · 인연 목록에 등록` });
+            setDialog({ actor, lines: [...actor.lines, res.quote], page: 0, result: res.result });
             actor.lines = [res.quote]; // 다시 말을 걸면 마지막 말만 한다
         } else {
             setDialog({ actor, lines: actor.lines, page: 0 });
@@ -209,6 +217,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             if (!isMove && !isAct) return;
             e.preventDefault();
             e.stopImmediatePropagation();
+            if (boardRef.current) return;
             if (isMove) keysRef.current.add(e.code);
             else if (!e.repeat) interact();
         };
@@ -430,14 +439,26 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
                     {outcome === 'champion' ? '최종 우승' : `${data.roundLabel} ${outcome === 'win' ? '승리' : '패배'}`}
                 </div>
             </div>
-            <button
-                type="button"
-                onClick={onLeave}
-                className="absolute top-3 right-3 px-3 py-2.5 rounded-md bg-[#1b1714]/85 hover:bg-[#332c26] text-[#e9dcc0] text-sm font-bold flex items-center gap-1.5"
-            >
-                <LogOut size={15} />
-                경기장 나가기
-            </button>
+            <div className="absolute top-3 right-3 flex gap-2">
+                {tree && (
+                    <button
+                        type="button"
+                        onClick={() => setBoardOpen(true)}
+                        className="px-3 py-2.5 rounded-md bg-[#1b1714]/85 hover:bg-[#332c26] text-[#e9dcc0] text-sm font-bold flex items-center gap-1.5"
+                    >
+                        <GitBranch size={15} />
+                        대진표
+                    </button>
+                )}
+                <button
+                    type="button"
+                    onClick={onLeave}
+                    className="px-3 py-2.5 rounded-md bg-[#1b1714]/85 hover:bg-[#332c26] text-[#e9dcc0] text-sm font-bold flex items-center gap-1.5"
+                >
+                    <LogOut size={15} />
+                    나가기
+                </button>
+            </div>
 
             {introVisible && !dialog && (
                 <div className="absolute inset-x-0 top-[5%] text-center pointer-events-none animate-in fade-in zoom-in-95 duration-500">
@@ -467,6 +488,17 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             )}
 
             {!dialog && <UnifiedCanvasDpad dpadDirRef={dpadDirRef} dpadVectorRef={dpadVectorRef} onInteract={interact} />}
+
+            {boardOpen && (
+                <TournamentBracketBoard
+                    character={character}
+                    title={data.tournamentName}
+                    status={outcome === 'champion' ? '최종 우승' : `${data.roundLabel} ${outcome === 'win' ? '승리' : '패배'}`}
+                    tree={tree}
+                    onClose={() => setBoardOpen(false)}
+                    zIndexClassName="z-[170]"
+                />
+            )}
 
             {dialog && (
                 <button

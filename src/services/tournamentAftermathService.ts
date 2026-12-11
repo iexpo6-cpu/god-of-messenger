@@ -1,13 +1,26 @@
-import { Character, Enemy, JobType, SimpleStudent, TournamentPostMatchData } from '../types';
+import { Character, Companion, Enemy, JobType, SimpleStudent, TournamentEntrant, TournamentPostMatchData } from '../types';
 import { resolveEntityRpgSprite } from './rpgSpriteManifest';
+import { getStudentCompanions, stripEntrantName } from './tournamentBracketService';
 
 /**
- * 학교 토너먼트 경기 직후 장면 자료
+ * 토너먼트(학교 · 그랜드 아레나) 경기 직후 장면 자료
  * - 패배했을 때 장면을 띄울 상대 정보
- * - 경기장으로 뛰어 내려온 친구·담임 선생님과 결과별 대사
+ * - 경기장으로 뛰어 내려온 친구·담임 선생님·동료와 결과별 대사
  */
 
 export type TournamentOutcome = NonNullable<TournamentPostMatchData['outcome']>;
+
+/** 그랜드 아레나에서 졌을 때 */
+export const buildArenaDefeatPostMatch = (char: Character, enemy: Enemy | undefined, round: number): TournamentPostMatchData => {
+    const base = buildTournamentDefeatPostMatch(char, enemy, round);
+    const e: any = enemy || {};
+    return {
+        ...base,
+        tournamentType: 'arena',
+        tournamentName: '그랜드 아레나',
+        opponent: { ...base.opponent, name: e.name || '상대 용병', job: e.job || JobType.MERCENARY, mercenaryRank: e.mercenaryRank }
+    };
+};
 
 export const buildTournamentDefeatPostMatch = (char: Character, enemy: Enemy | undefined, round: number): TournamentPostMatchData => {
     const e: any = enemy || {};
@@ -15,7 +28,7 @@ export const buildTournamentDefeatPostMatch = (char: Character, enemy: Enemy | u
         tournamentType: 'school',
         outcome: 'defeat',
         tournamentName: char.schoolData?.currentTournament?.name || '학교 토너먼트',
-        roundLabel: round === 2 ? '결승전' : `${round}강`,
+        roundLabel: round <= 2 ? '결승전' : `${round}강`,
         opponent: {
             id: e.id || `opponent_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: e.name || char.schoolData?.currentTournament?.opponentName || '상대 선수',
@@ -42,10 +55,10 @@ const callName = (full: string): string => {
     return `${given}${(last - 0xac00) % 28 ? '아' : '야'}`;
 };
 
-type FriendMood = 'teacher' | 'rival' | 'close' | 'normal';
+type FriendMood = 'teacher' | 'rival' | 'close' | 'normal' | 'comrade' | 'host';
 
 /** [외치는 말, 말을 걸었을 때 대사...] — {n}=부르는 이름, {o}=상대, {r}=라운드, {t}=대회 이름 */
-const LINES: Record<TournamentOutcome, Record<FriendMood, string[][]>> = {
+const LINES: Record<TournamentOutcome, Partial<Record<FriendMood, string[][]>>> = {
     win: {
         teacher: [
             ['잘했다!', '{r} 승리, 축하한다. 마지막 순간의 판단이 특히 좋았어.', '들뜨지 말고 다음 경기 전까지 몸부터 풀어 두거라.'],
@@ -113,6 +126,85 @@ const LINES: Record<TournamentOutcome, Record<FriendMood, string[][]>> = {
     }
 };
 
+/** 그랜드 아레나: 동료와 아레나 진행자 */
+const ARENA_LINES: Record<TournamentOutcome, Partial<Record<FriendMood, string[][]>>> = {
+    win: {
+        host: [['{r} 승자 결정!', '훌륭한 경기였습니다! 관중석의 함성이 들리십니까? 모두 당신의 이름을 부르고 있습니다.', '다음 라운드 대진은 접수처의 대진표에서 확인해 주십시오.']],
+        comrade: [
+            ['역시!', '이길 줄 알고 있었어요. 그래도 눈을 떼지는 못하겠더라고요.', '다음 상대도 만만치 않을 거예요. 숨부터 고르고 가요.'],
+            ['{r} 돌파!', '{o} 선수의 공격을 그렇게 받아넘기다니, 보고도 믿기지 않았어요.'],
+            ['멋졌어요!', '옆자리 관중이 당신이 누구냐고 묻길래, 우리 대장이라고 크게 말해 줬어요!'],
+            ['한 걸음 더!', '장비는 제가 손봐 둘게요. 다음 경기만 생각하세요.'],
+            ['완벽했어요.', '상대의 호흡을 읽고 있던 거죠? 저도 많이 배웠어요.'],
+            ['다친 곳은요?', '이겨서 기쁘지만 무리하면 안 돼요. 상처부터 봐 줄게요.']
+        ]
+    },
+    champion: {
+        host: [['챔피언 탄생!', '올해 그랜드 아레나의 정상! 전 세계 용병 예순네 명의 꼭대기에 선 사람은 바로 당신입니다!', '이 이름은 아레나의 벽에 새겨져 오래도록 남을 것입니다.']],
+        comrade: [
+            ['챔피언!!', '해냈어요! 전 세계에서 제일 강한 용병이 바로 우리 곁에 있다니!', '오늘 밤은 길드 전체가 잔치예요. 주인공이 빠지면 안 돼요!'],
+            ['믿고 있었어요!', '여기까지 함께 걸어온 길이 떠올라서… 조금 눈물이 나네요.'],
+            ['세계 최강이다!', '결승의 마지막 일격, 평생 잊지 못할 거예요. 함께 싸워 온 게 자랑스러워요.'],
+            ['우리 대장 최고!', '이제 어느 도시를 가도 다들 알아보겠는데요? 사인 연습부터 해야겠어요!'],
+            ['정상이에요!', '관중이 전부 일어섰어요. 저 함성, 전부 당신 거예요.'],
+            ['축하해요!', '이 순간을 곁에서 볼 수 있어서 다행이에요. 정말 고생 많았어요.']
+        ]
+    },
+    defeat: {
+        host: [['{r}, 아쉽습니다.', '패배했지만 관중은 당신에게 박수를 보내고 있습니다. 부끄러울 것 없는 경기였습니다.', '아레나의 문은 내년 12월에 다시 열립니다. 기다리고 있겠습니다.']],
+        comrade: [
+            ['괜찮아요?!', '어깨 빌려 줄게요. 천천히 일어나요.', '오늘 졌다고 당신이 약한 건 아니에요. 곁에서 본 제가 제일 잘 알아요.'],
+            ['수고했어요.', '세계 무대에서 이만큼 싸운 거예요. 저는 자랑스러워요.'],
+            ['다음이 있어요.', '{o} 선수의 움직임은 제가 다 적어 뒀어요. 돌아가서 같이 연구해요.'],
+            ['고개 들어요.', '지는 날도 있는 거죠. 따뜻한 것부터 먹으러 가요.']
+        ]
+    }
+};
+
+const ARENA_OPPONENT_LINES: Record<TournamentOutcome, { shout: string; greet: string }> = {
+    win: { shout: '내가 지다니…', greet: '…대단하군. 이 바닥에서 오래 굴렀지만 이렇게 밀린 건 오랜만이야. 할 말이 있나?' },
+    champion: { shout: '졌다, 챔피언.', greet: '결승까지 올라와서 무릎을 꿇는군. 그래도 상대가 당신이라 납득이 가.' },
+    defeat: { shout: '좋은 싸움이었다.', greet: '일어설 수 있겠나? 솔직히 몇 번은 내가 질 거라 생각했어.' }
+};
+
+/** 원래 아는 사이인 상대(동료·라이벌·반 친구)와의 대화: [외치는 말, 첫마디, 마무리 말] */
+const KNOWN_OPPONENT_LINES: Record<'companion' | 'rival' | 'classmate', Record<'beaten' | 'winner', Array<[string, string, string]>>> = {
+    companion: {
+        beaten: [
+            ['역시 강해!', '하아… 졌다. 매일 곁에서 봐 왔는데도 막을 수가 없네.', '그래도 전력으로 부딪쳐 볼 수 있어서 좋았어. 이제부턴 내 몫까지 응원할게!'],
+            ['완전히 졌어!', '봐주지 않고 싸워 줘서 고마워. 그게 제일 기뻐.', '내일부턴 다시 같은 편이지? 오늘 배운 거, 다음 모험에서 써먹을게.']
+        ],
+        winner: [
+            ['내가 이겼어?', '미안, 손은 못 빼겠더라. 너도 그걸 바랐을 테니까.', '네 몫까지 올라가서 꼭 우승하고 올게. 지켜봐 줘!'],
+            ['좋은 승부였어!', '아직도 손이 떨려. 너랑 이렇게 진심으로 싸운 건 처음이잖아.', '오늘은 내가 이겼지만, 우리 중에 누가 올라가도 자랑스러운 건 똑같아.']
+        ]
+    },
+    rival: {
+        beaten: [
+            ['…젠장!', '이 큰 무대에서 또 너한테 지다니.', '이번 대회는 네 거야. 하지만 다음 대회는 내 거다. 똑똑히 기억해 둬.']
+        ],
+        winner: [
+            ['봤냐!', '드디어 이겼다. 이 순간을 얼마나 기다렸는지 알아?', '…그런데 이걸로 끝내지 마. 다시 일어나서 덤벼. 넌 그런 녀석이잖아.']
+        ]
+    },
+    classmate: {
+        beaten: [
+            ['졌다, 졌어!', '너 진짜 강하구나. 같은 반인데 이렇게 차이가 날 줄은 몰랐어.', '이왕 이렇게 된 거 우리 반 대표로 우승까지 해 줘!']
+        ],
+        winner: [
+            ['이, 이겼다!', '나도 믿기지가 않아. 네가 상대라서 엄청 긴장했거든.', '네가 여기서 지기엔 아까운 실력인 거 다 알아. 다음에 꼭 다시 하자.']
+        ]
+    }
+};
+
+/** 아는 상대가 건네는 말. 처음 보는 상대라면 undefined */
+export const pickKnownOpponentLines = (entrant: TournamentEntrant | undefined, outcome: TournamentOutcome) => {
+    if (!entrant || entrant.kind === 'other' || entrant.kind === 'player') return undefined;
+    const pool = KNOWN_OPPONENT_LINES[entrant.kind][outcome === 'defeat' ? 'winner' : 'beaten'];
+    const [shout, greet, closing] = pool[Math.floor(Math.random() * pool.length)];
+    return { shout, greet, closing };
+};
+
 const OPPONENT_LINES: Record<TournamentOutcome, { shout: string; greet: string }> = {
     win: { shout: '…졌다.', greet: '…하아, 하아. 설마 제가 질 줄이야. 저한테 무슨 할 말이라도 있습니까?' },
     champion: { shout: '완패입니다.', greet: '결승까지 와서 지다니… 그래도 우승자가 직접 찾아와 주는군요.' },
@@ -133,6 +225,34 @@ export const WINNER_QUOTES = {
     ]
 };
 
+/** 그랜드 아레나 상대(용병)의 말: 내가 이겼을 때 / 졌을 때 */
+export const ARENA_QUOTES = {
+    beaten: {
+        positive: [
+            '네 싸움에는 군더더기가 없더군. 언젠가 같은 의뢰에서 등을 맡기고 싶다.',
+            '오랜만에 피가 끓었다. 이름을 기억해 두지. 술은 다음에 내가 사겠네.',
+            '깨끗하게 졌어. 나 대신 끝까지 올라가 줘. 그래야 내 체면도 서지.'
+        ],
+        negative: [
+            '동정은 필요 없어. 다음에 전장에서 만나면 이렇게 끝나지 않을 거다.',
+            '운이 좋았군. 오늘 일은 반드시 갚아 주지.',
+            '저리 가. 진 날에는 아무하고도 말하고 싶지 않아.'
+        ]
+    },
+    winner: {
+        positive: [
+            '네가 흘린 땀은 관중 모두가 봤어. 다음 대회에서 다시 겨루자.',
+            '솔직히 등골이 서늘했다. 조금만 더 다듬으면 무서운 용병이 되겠어.',
+            '좋은 상대를 만나서 즐거웠네. 네 몫까지 올라가 보지.'
+        ],
+        negative: [
+            '여기는 세계 무대야. 그 정도 각오로 올 곳이 아니지.',
+            '시간만 끌었군. 돌아가서 기본부터 다시 익혀라.',
+            '더 할 말은 없다. 다음 상대가 기다리고 있어서.'
+        ]
+    }
+};
+
 export interface AftermathFriend {
     key: string;
     name: string;
@@ -142,19 +262,22 @@ export interface AftermathFriend {
     lines: string[];
 }
 
-export const getOpponentAftermathLines = (outcome: TournamentOutcome) => OPPONENT_LINES[outcome];
+export const getOpponentAftermathLines = (data: TournamentPostMatchData) =>
+    (data.tournamentType === 'arena' ? ARENA_OPPONENT_LINES : OPPONENT_LINES)[data.outcome || 'win'];
 
 /** 경기장으로 내려온 친구들: 호감도가 높은 순서로, 라이벌과 담임 선생님을 함께 부른다 */
 export const buildAftermathFriends = (character: Character, data: TournamentPostMatchData): AftermathFriend[] => {
     const outcome: TournamentOutcome = data.outcome || 'win';
     const school = character.schoolData;
     const loc = character.currentLocation;
-    const opponent = data.opponent.name.replace(/\[.*?\]/g, '').trim();
+    const opponent = stripEntrantName(data.opponent.name);
+    const isArena = data.tournamentType === 'arena';
     const pools: Partial<Record<FriendMood, string[][]>> = {};
     const draw = (mood: FriendMood): string[] => {
         let pool = pools[mood];
         if (!pool || pool.length === 0) {
-            pool = [...LINES[outcome][mood]].sort(() => Math.random() - 0.5);
+            const source: Partial<Record<FriendMood, string[][]>> = isArena || mood === 'comrade' ? ARENA_LINES[outcome] : LINES[outcome];
+            pool = [...(source[mood] || [])].sort(() => Math.random() - 0.5);
             pools[mood] = pool;
         }
         return (pool.pop() || []).map(s =>
@@ -179,11 +302,34 @@ export const buildAftermathFriends = (character: Character, data: TournamentPost
         };
     };
 
+    const count = outcome === 'champion' ? 6 : outcome === 'win' ? 4 : 3;
+    const toComrade = (c: Companion, mood: FriendMood): AftermathFriend => {
+        const [shout, ...lines] = draw(mood);
+        return { key: c.id, name: c.name, title: '동료', spriteUrl: resolveEntityRpgSprite(c as any, loc?.region, loc?.nation).url, shout, lines };
+    };
+    const byBond = (a: Companion, b: Companion) => (b.affection || 0) - (a.affection || 0);
+
+    if (isArena) {
+        const party = [...(character.companions || [])].filter(c => c && !c.isMonster && !c.isDead).sort(byBond);
+        const [shout, ...lines] = draw('host');
+        const host: AftermathFriend = {
+            key: 'arena_host',
+            name: '아레나 진행자',
+            title: '그랜드 아레나',
+            spriteUrl: resolveEntityRpgSprite({ id: 'arena_host', name: '아레나 진행자', gender: 'male' }, loc?.region, loc?.nation).url,
+            shout,
+            lines
+        };
+        return [...party.slice(0, count).map(c => toComrade(c, 'comrade')), host];
+    }
+
+    // 동료가 된 학생도 친구로 함께 달려온다 (학교 친구라 말투는 친한 친구와 같다)
+    const mates = getStudentCompanions(character).filter(c => c.name !== opponent).sort(byBond).slice(0, Math.ceil(count / 2));
+    const mateNames = new Set(getStudentCompanions(character).map(c => c.name));
     const byAffection = (school?.classmates || [])
-        .filter(s => s && s.name !== opponent)
+        .filter(s => s && !s.isDead && !s.isPurged && s.name !== opponent && !mateNames.has(s.name))
         .sort((a, b) => (b.affection || 0) - (a.affection || 0));
     const rival = byAffection.find(s => s.isRival || s.isEternalRival);
-    const count = outcome === 'champion' ? 6 : outcome === 'win' ? 4 : 3;
     const candidates = byAffection.filter(s => s !== rival && (s.affection || 0) >= 0);
     // 친한 친구는 모두 부르고, 나머지 자리는 생김새가 겹치지 않는 반 친구부터 채운다
     const looks = new Set<string>();
@@ -195,10 +341,11 @@ export const buildAftermathFriends = (character: Character, data: TournamentPost
         looks.add(url);
         return ok;
     });
-    const friends = [...preferred, ...candidates.filter(s => !preferred.includes(s))].slice(0, count - (rival ? 1 : 0));
-    const list = friends.map(s => {
+    const friends = [...preferred, ...candidates.filter(s => !preferred.includes(s))].slice(0, Math.max(0, count - mates.length - (rival ? 1 : 0)));
+    const list = mates.map(c => toComrade(c, 'close'));
+    friends.forEach(s => {
         const close = (s.affection || 0) >= 50;
-        return toFriend(s, close ? 'close' : 'normal', close ? '친한 친구' : '같은 반 친구');
+        list.push(toFriend(s, close ? 'close' : 'normal', close ? '친한 친구' : '같은 반 친구'));
     });
     if (rival) list.push(toFriend(rival, 'rival', '라이벌'));
     if (school?.homeroomTeacher) list.push(toFriend(school.homeroomTeacher, 'teacher', '담임 선생님'));

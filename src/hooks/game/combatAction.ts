@@ -2,10 +2,11 @@
  * 전투 중 handleAction 처리: 플레이어·동료·적 턴 진행, 피해·상태이상 계산, 전투 종료 정산.
  * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
  */
-import { buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
+import { buildArenaDefeatPostMatch, buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
+import { recordArenaMatch, recordSchoolMatch } from '../../services/tournamentBracketService';
 import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } from './gameHelpers';
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
-import { addDays, addMasteryExp, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, generateTournamentBracket, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
+import { addDays, addMasteryExp, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
 import { INITIAL_BASE, MILITARY_RANK_ORDER, START_DATE, STATUS_AILMENTS_DATA, STATUS_AILMENTS_LIST, WEAPON_TYPE_KOREAN } from '../../constants';
 import { applyBestiaryUpdateInPlace } from '../../services/combatPerformanceService';
 import { MountCombatService } from '../../services/mountCombatService';
@@ -3545,6 +3546,7 @@ let targetIdx = -1;
                 }
                 if (contextType === 'tournament' && finalChar.schoolData?.currentTournament) {
                     const currentRound = finalChar.schoolData.currentTournament.currentRound;
+                     finalChar.schoolData.currentTournament.tree = recordSchoolMatch(finalChar, finalChar.schoolData.currentTournament, false).tree;
                      finalChar.schoolData.currentTournament.isActive = false;
                 if (!finalChar.schoolData.tournamentHistory) finalChar.schoolData.tournamentHistory = { schoolPlacement: 32, nationalPlacement: 64, worldPlacement: 64 };
 
@@ -3562,7 +3564,10 @@ let targetIdx = -1;
                      });
                  }
                  if (contextType === 'arena' && finalChar.mercenaryData?.arenaState) {
-                     finalChar.mercenaryData.arenaState.isEliminated = true;
+                     const lostArena = finalChar.mercenaryData.arenaState;
+                     lostArena.tree = recordArenaMatch(finalChar, lostArena, false);
+                     lostArena.isEliminated = true;
+                     setPendingTournamentPostMatch(buildArenaDefeatPostMatch(finalChar, (combatState?.enemies || [])[0], lostArena.currentRound));
                      setResultModalData({
                         type: 'failure',
                         title: '아레나 패배',
@@ -3908,19 +3913,11 @@ dom.corruption += 10000;
                         const currentRound = tournament.currentRound;
                         currentRoundLabel = currentRound === 2 ? "결승전" : `${currentRound}강`;
                         const nextRound = currentRound / 2;
+                        Object.assign(tournament, recordSchoolMatch(finalChar, tournament, true));
 
                         if (nextRound >= 1) {
                             tournament.currentRound = nextRound === 1 ? 0 : nextRound;
                             if (nextRound > 1) {
-                                let scope: 'School' | 'National' | 'World' = 'School';
-                                if (tournament.key === 'high_school') scope = 'School';
-                                if (tournament.key === 'high_national') scope = 'National';
-                                if (tournament.key === 'high_world') scope = 'World';
-                                
-                                const schoolNation = (finalChar.schoolData?.schoolLocation as any)?.nation || finalChar.currentLocation?.nation || finalChar.nation || "대한민국";
-                                const bracketData = generateTournamentBracket(schoolNation, nextRound, finalChar.name, scope);
-                                tournament.opponentName = bracketData.opponentName;
-                                
                                 const nextRoundLabel = nextRound === 2 ? "결승전" : `${nextRound}강`;
                                 resultTitle = nextRound === 2 ? "토너먼트 결승전 진출!" : "토너먼트 승리!";
                                 resultMsg = `${nextRoundLabel} 진출 성공! 다음 상대는 ${tournament.opponentName}입니다.`;
@@ -3970,12 +3967,13 @@ dom.corruption += 10000;
                     else if (contextType === 'arena' && finalChar.mercenaryData?.arenaState) {
                         const arena = finalChar.mercenaryData.arenaState;
                         const currentRound = arena.currentRound;
-                        currentRoundLabel = currentRound === 1 ? "결승전" : `${currentRound}강`;
+                        currentRoundLabel = currentRound <= 2 ? "결승전" : `${currentRound}강`;
                         const nextRound = currentRound / 2;
+                        arena.tree = recordArenaMatch(finalChar, arena, true);
 
-                        if (currentRound === 1) {
+                        if (currentRound <= 2) {
                             arena.currentRound = 0;
-                            finalChar.mercenaryData.reputation += 1000;
+                            finalChar.mercenaryData.reputation += 1100;
                             const bonuses = calculateRewardBonuses(finalChar);
                             const arenaGold = Math.floor(500000 * (1 + bonuses.goldBonus / 100) * (bonuses.goldMultiplier || 1.0));
                             finalChar.money += arenaGold;
@@ -3984,15 +3982,15 @@ dom.corruption += 10000;
                             resultMsg = "축하합니다! 전 세계 용병들의 정점, 올해의 챔피언에 등극했습니다!";
                             resultItems = [
                                 { label: '챔피언 등극', after: 'CHAMPION' },
-                                { label: 'RP 상승', after: '+1000' },
+                                { label: 'RP 상승', after: '+1100' },
                                 { label: '우승 상금', after: `${arenaGold.toLocaleString()} G` }
                             ];
                         } else {
-                            arena.currentRound = nextRound === 1 ? 1 : nextRound;
+                            arena.currentRound = nextRound;
                             finalChar.mercenaryData.reputation += 100;
                             
                             resultTitle = "아레나 경기 승리";
-                            resultMsg = `${nextRound === 1 ? '결승' : nextRound + '강'} 진출에 성공했습니다!`;
+                            resultMsg = `${nextRound === 2 ? '결승' : nextRound + '강'} 진출에 성공했습니다!`;
                             resultItems = [{ label: '명성 상승', after: '+100 RP' }];
                         }
                     }
@@ -4173,7 +4171,7 @@ dom.corruption += 10000;
                         const opponentName = (defeatedOpponent.name || '상대 선수').replace(/^\[아레나\]\s*/, '');
                         const postMatchData: TournamentPostMatchData = {
                             tournamentType: contextType === 'tournament' ? 'school' : 'arena',
-                            outcome: contextType === 'tournament' && finalChar.schoolData?.currentTournament?.currentRound === 0 ? 'champion' : 'win',
+                            outcome: (contextType === 'tournament' ? finalChar.schoolData?.currentTournament : finalChar.mercenaryData?.arenaState)?.currentRound === 0 ? 'champion' : 'win',
                             tournamentName: contextType === 'tournament' 
                                 ? (finalChar.schoolData?.currentTournament?.name || '학교 토너먼트')
                                 : '그랜드 아레나',

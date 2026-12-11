@@ -3,6 +3,7 @@ import CombatInterface from '../CombatInterface';
 import Bg3ArenaCanvas, { Bg3BattleResult } from '../bg3/Bg3ArenaCanvas';
 import { Bg3ArenaTheme, Bg3ArenaTier, isMythicBossEntity } from '../../services/bg3ArenaEngine';
 import { CombatState, Character } from '../../types';
+import { GRAND_ARENA_KEY } from '../../utils/tournamentArenaView';
 
 interface IsolatedCombatContainerProps {
   combatState: CombatState;
@@ -53,7 +54,8 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
       const cType = String(combatState.type || 'normal');
       const sourceStr = String((combatState as any).source || '');
       const themeSource = `${cType} ${sourceStr}`.toLowerCase();
-      const arenaTheme: Bg3ArenaTheme = /토너먼트|tournament/.test(themeSource)
+      const isGrandArena = cType === 'arena';
+      const arenaTheme: Bg3ArenaTheme = isGrandArena || /토너먼트|tournament/.test(themeSource)
         ? 'tournament'
         : /연무장|대련|라이벌|sparring/.test(themeSource)
           ? 'training_ground'
@@ -100,7 +102,7 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
       const primaryEnemyName = combatState.enemies[0]?.name || '적군';
       const srpgTitle =
         arenaTheme === 'tournament'
-          ? `🏆 토너먼트 결전 — ${primaryEnemyName} (BG3 아레나)`
+          ? `🏆 ${isGrandArena ? '그랜드 아레나' : '토너먼트 결전'} — ${primaryEnemyName} (BG3 아레나)`
           : arenaTheme === 'training_ground'
             ? `⚔️ 연무장 대련 — ${primaryEnemyName} (BG3 아레나)`
             : titleMap[cType] || (isBoss ? (hasMythicBoss ? `신화 보스 결전 — ${primaryEnemyName}` : `보스 전술 결전 — ${primaryEnemyName}`) : `일반 사냥 교전 — ${primaryEnemyName}`);
@@ -118,6 +120,7 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
             isLargeWar={isWar}
             arenaTier={arenaTier}
             arenaTheme={arenaTheme}
+            crowdKey={isGrandArena ? GRAND_ARENA_KEY : undefined}
             isOneOnOne={isOneOnOne}
             challengerCompanionId={(combatState as any).challengerCompanionId}
             canFlee={canFlee}

@@ -231,18 +231,6 @@ export const buildCriminalScene = (char: Character, criminal: any, action: 'exec
     return script(`criminal_${action}`, action === 'recruit' ? '🤝' : action === 'turnin' ? '⚖️' : '⚔️', `수배범 처분 — ${n}`, actors, lines, 'shadow');
 };
 
-// ───────────── 대투기장 ─────────────
-export const buildArenaScene = (char: Character, opponent: any, roundName: string): EventSceneScript => {
-    const n = opponent?.name || '도전자';
-    return script('arena', '🏟️', `그랜드 아레나 ${roundName}`, [extra('mc', '아레나 진행자', 'male'), person('opp', { ...opponent, id: opponent?.id || `arena_${n}` }, n)], [
-        { speaker: 'narrator', text: '관중석이 떠나갈 듯한 함성. 거대한 철문이 천천히 열린다.', fx: 'cheer' },
-        { speaker: 'mc', text: `신사 숙녀 여러분! ${roundName}, 지금부터 시작합니다! 먼저 등장하는 건 — ${char.name}!` },
-        { speaker: 'mc', text: `그리고 맞서는 자! ${opponent?.mercenaryRank ? `${opponent.mercenaryRank}급 용병 ` : ''}${n}!`, fx: 'cheer' },
-        { speaker: 'opp', text: pick(['네 명성도 오늘로 끝이다.', '관중들 앞에서 망신당할 준비는 됐겠지?', '좋은 승부를 기대하지.']) },
-        { speaker: 'player', text: '말은 됐어. 실력으로 보여 줘.' },
-    ], 'cheer');
-};
-
 // ───────────── 육아 ─────────────
 export const buildChildCareScene = (char: Character, child: any, kind: 'meal' | 'talk' | 'education' | 'enroll' | 'independence', detail = ''): EventSceneScript => {
     const n = child?.name || '아이';
