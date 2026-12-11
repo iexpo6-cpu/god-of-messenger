@@ -1272,7 +1272,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
           show: true, 
           data: { 
               type: 'success', 
-              title: '일괄 분해 완료', 
+              title: '일괄 분해 완료',
+              theater: { kind: 'dismantle', place: 'alchemy', images: targetItems.map(i => i.imageUrl || getItemImage(i)), gains: [`마석 +${totalStones.toLocaleString()}`, `조각 +${totalShards.toLocaleString()}`] },
               message: `아이템 ${targetIndices.length}개를 마력의 원천으로 환원했습니다.`, 
               items: [
                   { label: '분해 아이템 수', after: `${targetIndices.length}개` },
@@ -1325,6 +1326,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
           data: { 
               type: 'success', 
               title: '변환 완료', 
+              theater: { kind: 'dismantle', place: 'alchemy', images: Array.from({ length: Math.min(5, dismantleQuantity) }, () => group.item.imageUrl || getItemImage(group.item)), gains: [`마석 +${yieldData.stones}`, `조각 +${yieldData.shards}`] },
               message: `${group.item.name} ${dismantleQuantity}개를 마력의 원천으로 환원했습니다.`, 
               items: [
                   { label: '마석 획득', after: `+${yieldData.stones}` },
@@ -1665,6 +1667,10 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
 
     let baseName = "";
     let materialName = isCustomTransmute ? "커스텀 URL" : "";
+    // 변환 장면에 보여 줄 앞뒤 모습
+    let lookBefore: string | undefined;
+    let lookAfter: string | undefined;
+    let lookId: string | undefined;
 
     const partyCompanions = character.companions || [];
     const inactiveCompanions = character.inactiveCompanions || [];
@@ -1675,6 +1681,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
         if (!baseItem) return;
         
         baseName = baseItem.name;
+        lookBefore = baseItem.imageUrl || getItemImage(baseItem);
+        lookAfter = customTransmuteUrl || undefined;
         const newInventory = [...newChar.inventory];
 
         if (isCustomTransmute) {
@@ -1700,6 +1708,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                 return;
             }
             materialName = materialItem.name;
+            lookAfter = materialItem.imageUrl || getItemImage(materialItem);
             if (isSuccess) {
                 const expResult = applyAlchemyExp(newChar, 50);
                 const updatedChar = expResult.newChar;
@@ -1750,6 +1759,9 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             }
         }
 
+        lookBefore = character.visualUrl;
+        lookAfter = materialVisualUrl;
+        lookId = 'player';
         if (isSuccess) {
             const expResult = applyAlchemyExp(newChar, 150);
             newChar.visualUrl = materialVisualUrl;
@@ -1800,6 +1812,9 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             materialVisualUrl = transmuteMaterialType === 'monster' ? materialEntity.visualUrl : getCompanionDisplayVisualUrl(materialEntity);
         }
 
+        lookBefore = transmuteMode === 'monster' ? baseEntity.visualUrl : getCompanionDisplayVisualUrl(baseEntity);
+        lookAfter = materialVisualUrl;
+        lookId = transmuteMode === 'monster' ? undefined : baseEntity.id;
         if (transmuteMode === 'monster') {
             const baseMonster = baseEntity as TransmuteMonsterEntity;
             if (isSuccess) {
@@ -1862,6 +1877,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             data: {
                 type: 'success',
                 title: '외형 변환 성공!',
+                theater: { kind: 'transmute', name: baseName, before: lookBefore, after: lookAfter, isItem: transmuteMode === 'equipment', ok: true, targetId: lookId },
                 message: `${baseName}의 외형이 ${materialName}(으)로 성공적으로 변경되었습니다.`,
                 items: [{ label: '성공 확률', after: `${successRate.toFixed(1)}%` }]
             }
@@ -1872,6 +1888,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             data: {
                 type: 'failure',
                 title: '외형 변환 실패',
+                theater: { kind: 'transmute', name: baseName, before: lookBefore, after: lookAfter, isItem: transmuteMode === 'equipment', ok: false, targetId: lookId },
                 message: `작업에 실패하여 재료와 마정석만 소모되었습니다.\n외형은 그대로 유지됩니다.`,
                 items: [{ label: '결과', after: '실패' }]
             }

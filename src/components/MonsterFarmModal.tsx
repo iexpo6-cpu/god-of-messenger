@@ -297,6 +297,10 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       return m;
   };
 
+  /** 장면에 세울 몬스터 그림 */
+  const pictureOf = (m: CapturedMonster): string | undefined =>
+      m.visualUrl || (/^(https?:|\/|data:)/.test(m.appearance || '') ? m.appearance : '') || getMonsterInfo(m.name)?.visualUrl || undefined;
+
   const handleHarvest = executeWithCooldown(() => {
       if (!selectedMonster || !selectedMonster.production) return;
       
@@ -324,7 +328,8 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
       setResultData({ 
           type: 'success', 
-          title: '수확 완료', 
+          title: '수확 완료',
+          theater: { kind: 'monsterCare', mode: 'harvest', name: selectedMonster.name, image: pictureOf(selectedMonster), gain: `${selectedMonster.production} x${harvestAmount}` },
           message: `${selectedMonster.production}을(를) ${harvestAmount}개 얻었습니다. (사육 보너스: +${harvestBonus})`, 
           items: [{ label: '획득', after: `${selectedMonster.production} x${harvestAmount}` }] 
       });
@@ -505,6 +510,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       setResultData({
           type: 'success',
           title: '먹이 주기 완료',
+          theater: { kind: 'monsterCare', mode: 'feed', name: selectedMonster.name, image: pictureOf(selectedMonster), gain: `포만감 ${newHunger}%` },
           message: `${selectedMonster.name}에게 먹이를 ${feedTimesToExecute}회 주어 기력을 보충했습니다.`,
           items: [
               { label: '진행 횟수', after: `${feedTimesToExecute}회` },
@@ -549,6 +555,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       setResultData({
           type: 'success',
           title: '청소 완료',
+          theater: { kind: 'monsterCare', mode: 'clean', name: selectedMonster.name, image: pictureOf(selectedMonster), gain: '반짝반짝!' },
           message: `${selectedMonster.name}의 사육장을 ${cleanTimesToExecute}회 정돈하여 쾌적하게 만들었습니다.`,
           items: [
               { label: '진행 횟수', after: `${cleanTimesToExecute}회` },
@@ -720,6 +727,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       setResultData({
           type: 'success',
           title: '훈련 완료',
+          theater: { kind: 'monsterCare', mode: 'train', name: selectedMonster.name, image: pictureOf(selectedMonster), gain: `${typeKorean} +${totalGain}`, stat: type },
           message: `${selectedMonster.name}의 ${typeKorean} 훈련을 ${trainTimesToExecute}회 진행하여 능력치가 상승했습니다.`,
           items: itemsList
       });
@@ -963,7 +971,8 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
               stage: selectedMonster.stage,
               appearance: actualVisualUrl,
               stats: selectedMonster.stats,
-              rank: selectedMonster.rank
+              rank: selectedMonster.rank,
+              element: selectedMonster.shinryokuType
           },
           nextMonster: {
               name: nextName,
@@ -1037,6 +1046,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
       setResultData({
           type: 'info',
           title: '방생 완료',
+          theater: { kind: 'monsterCare', mode: 'release', name: selectedMonster.name, image: pictureOf(selectedMonster), gain: '' },
           message: `${selectedMonster.name}이(가) 자연으로 돌아갔습니다.`,
           items: []
       });

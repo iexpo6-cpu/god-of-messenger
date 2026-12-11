@@ -361,6 +361,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
             data: {
                 type: 'success',
                 title: '작물 수확 완료',
+                theater: { kind: 'farmHarvest', crops: [crop.name], workerIds: assignees.map(a => a.id), gains: [`${crop.name} +${yieldAmount}`] },
                 message: `${crop.name}을(를) 수확했습니다.`,
                 items: [
                     { label: '수확량', after: `${yieldAmount}` },
@@ -407,6 +408,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
             data: {
                 type: 'success',
                 title: '현재 농장 일괄 수확 완료',
+                theater: { kind: 'farmHarvest', crops: Object.keys(summary), workerIds: assignees.map(a => a.id), gains: Object.entries(summary).map(([name, cnt]) => `${name} +${cnt}`) },
                 message: `총 ${readyPlotIndices.length}개 작물을 수확했습니다.`,
                 items: [
                     ...Object.entries(summary).map(([name, cnt]) => ({ label: name, after: `+${cnt}` })),
@@ -442,6 +444,7 @@ const FarmInteriorPanel: React.FC<FarmInteriorPanelProps> = ({
             data: {
                 type: 'success',
                 title: '일일 자원 수확 완료',
+                theater: { kind: 'farmHarvest', crops: [], workerIds: assignees.map(a => a.id), gains: [`식량 +${foodYield}`, `목재 +${totalYield * 2}`, `약초 +${herbYield}`] },
                 message: '농장 주변 자원을 채집했습니다.',
                 items: [
                     { label: '식량', after: `+${foodYield}` },

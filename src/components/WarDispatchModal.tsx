@@ -145,6 +145,7 @@ const WarDispatchModal: React.FC<Props> = ({ character, targetNation, onClose, o
             setResultData({
                 type: 'info',
                 title: '침공 부대 출정',
+                theater: { kind: 'depart', mode: 'war', ids: selectedMemberIds, place: selectedCity },
                 message: `부대가 목적지인 ${selectedCity}를 향해 출발했습니다.\n모든 참가 대원은 작전 종료 시까지 파티 합류 및 기지 배정이 불가합니다.`,
                 items: [
                     { label: '파견 인원', after: `${selectedMemberIds.length}명` },

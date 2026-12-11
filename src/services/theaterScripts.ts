@@ -31,14 +31,14 @@ export const INTERIOR = 'city_tiles/interior_props/';
 export const spriteOf = (c: Character, e: any) => resolveEntityRpgSprite(e, c.currentLocation?.region, c.currentLocation?.nation).url;
 export const cityArt = (region?: string, nation?: string, city?: string) => getCityBackgroundUrl(region, nation, city).replace(/^\.?\/?assets\/visuals\//, '');
 export const hereArt = (c: Character) => cityArt(c.currentLocation?.region, c.currentLocation?.nation, c.currentLocation?.city);
-const soldierKey = (c: Character) => {
+export const soldierKey = (c: Character) => {
     const r = `${c.currentLocation?.region || ''}`;
     if (r.includes('마계')) return 'npc_soldier_magye';
     if (r.includes('아시아')) return 'npc_soldier_asia';
     return r.includes('유럽') ? 'npc_soldier_europe' : 'npc_soldier_modern';
 };
 
-export const hero = (c: Character, pose: Partial<ActorPose>, size = 196): TheaterActor => ({ id: 'me', name: c.name, url: spriteOf(c, c), size, nameColor: '#cfe5ff', ...pose });
+export const hero = (c: Character, pose: Partial<TheaterActor>, size = 196): TheaterActor => ({ id: 'me', name: c.name, url: spriteOf(c, c), size, nameColor: '#cfe5ff', ...pose });
 /** 몬스터든 사람이든 있는 그림으로 */
 export const being = (c: Character, id: string, e: any, pose: Partial<TheaterActor>, size = 176): TheaterActor => ({
     id,

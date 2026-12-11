@@ -408,6 +408,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'success',
                 title: '진지 보강 공사 착공',
+                theater: { kind: 'fort', mode: 'start', city, label: nextInfo.label },
                 message: `${city}의 방어 진지 보강 공사가 시작되었습니다. 공사 기간 동안 인부와 방어 시설이 구축됩니다.`,
                 items: [
                     { label: '목표 진지', after: nextInfo.label },
@@ -456,6 +457,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'success',
                 title: '방어 진지 준공 승인',
+                theater: { kind: 'fort', mode: 'done', city, label: nextInfo.label },
                 message: `${city}의 수비 시설이 성공적으로 완공되어 영지 방어력과 치안이 크게 강화되었습니다.`,
                 items: [
                     { label: '준공 진지', after: nextInfo.label },
@@ -814,6 +816,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'info',
                 title: '시정 임무 파견 완료',
+                theater: { kind: 'office', mode: 'send', memberId: member.id, city, label: config.label, stat: config.stat },
                 message: `${member.name} 대원이 명령을 하달받고 ${city} ${config.label} 업무에 투입되었습니다.`,
                 items: [
                     { label: '담당 대원', after: member.name },
@@ -860,6 +863,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'success',
                 title: '시정 임무 보고 완료',
+                theater: { kind: 'office', mode: 'report', memberId: member.id, city, label: config.label, stat: config.stat, gain: `${config.stat === 'security' ? '치안' : '민심'} +${boost}%` },
                 message: `${member.name} 대원이 임무를 완료하고 시정 공헌 결과를 보고했습니다.`,
                 items: [
                     { label: '수행 대원', after: member.name },

@@ -20,6 +20,8 @@ export interface ActorPose {
     kneel: number;
     /** 제자리에서 둥실 떠 있는 정도(px) */
     float: number;
+    /** 멀어질 때 작아지는 비율 (1이 제 크기) */
+    scale: number;
 }
 
 export interface TheaterActor extends Partial<ActorPose> {
@@ -106,7 +108,7 @@ interface Props {
     zIndex?: number;
 }
 
-const BASE: ActorPose = { x: 0, y: 650, dir: 'down', alpha: 1, lift: 0, kneel: 0, float: 0 };
+const BASE: ActorPose = { x: 0, y: 650, dir: 'down', alpha: 1, lift: 0, kneel: 0, float: 0, scale: 1 };
 
 const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 100000 }) => {
     const boxRef = useRef<HTMLDivElement>(null);
@@ -127,7 +129,7 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
     const poses = useMemo(() => {
         let cur: Record<string, ActorPose> = {};
         script.actors.forEach(a => {
-            cur[a.id] = { x: a.x ?? BASE.x, y: a.y ?? BASE.y, dir: a.dir ?? BASE.dir, alpha: a.alpha ?? 1, lift: a.lift ?? 0, kneel: a.kneel ?? 0, float: a.float ?? 0 };
+            cur[a.id] = { x: a.x ?? BASE.x, y: a.y ?? BASE.y, dir: a.dir ?? BASE.dir, alpha: a.alpha ?? 1, lift: a.lift ?? 0, kneel: a.kneel ?? 0, float: a.float ?? 0, scale: a.scale ?? 1 };
         });
         const list = [cur];
         script.beats.forEach(b => {
@@ -245,8 +247,8 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
             const f = from[id];
             const g = to[id];
             if (!g) return BASE;
-            const mix = (k: 'x' | 'y' | 'alpha' | 'lift' | 'kneel' | 'float') => f[k] + (g[k] - f[k]) * q;
-            return { x: mix('x') * s, y: mix('y'), dir: g.dir, alpha: mix('alpha'), lift: mix('lift'), kneel: mix('kneel'), float: mix('float') };
+            const mix = (k: 'x' | 'y' | 'alpha' | 'lift' | 'kneel' | 'float' | 'scale') => f[k] + (g[k] - f[k]) * q;
+            return { x: mix('x') * s, y: mix('y'), dir: g.dir, alpha: mix('alpha'), lift: mix('lift'), kneel: mix('kneel'), float: mix('float'), scale: mix('scale') };
         };
         const paint: TheaterPaint = { ctx, view, now, beat: idx, t, s, pos };
         script.paintBack?.(paint);
@@ -274,7 +276,7 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
         script.actors.forEach((a, i) => {
             const p = pos(a.id);
             if (p.alpha <= 0.01) return;
-            const size = (a.size || 180) * (s < 0.7 ? 0.86 : 1);
+            const size = (a.size || 180) * (s < 0.7 ? 0.86 : 1) * p.scale;
             const walking = !cut && q < 1 && (from[a.id].x !== to[a.id].x || from[a.id].y !== to[a.id].y) && to[a.id].lift < 20;
             const bob = b.who === a.id && p.kneel < 0.5 ? Math.abs(Math.sin(t * 0.007)) * 8 * clamp01(2 - t / 900) : 0;
             const act = a.act?.(idx, t);
@@ -310,12 +312,12 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
         const moved = q >= 0.98;
         script.actors.forEach(a => {
             const p = pos(a.id);
-            if (a.name && moved && p.alpha > 0.8 && p.y < 712) drawStageText(ctx, p.x, Math.min(712, p.y + 28), a.name, { size: 20, color: a.nameColor || '#fff2d0' });
+            if (a.name && moved && p.alpha > 0.8 && p.scale > 0.7 && p.y < 712) drawStageText(ctx, p.x, Math.min(712, p.y + 28), a.name, { size: 20, color: a.nameColor || '#fff2d0' });
         });
         if (b.who && b.text && t > 180) {
             const a = script.actors.find(v => v.id === b.who);
             const p = pos(b.who);
-            const size = (a?.size || 180) * (s < 0.7 ? 0.86 : 1);
+            const size = (a?.size || 180) * (s < 0.7 ? 0.86 : 1) * p.scale;
             drawStageBubble(ctx, view, p.x, p.y - p.lift - p.float - size * (1 - p.kneel * 0.25) - 14, b.text, 24);
         }
         ctx.restore();

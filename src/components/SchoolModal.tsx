@@ -441,17 +441,17 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
         if (type === 'Normal') {
             newChar.stats.int += 2; newChar.stats.wis += 2; newChar.currentExp += 50;
             onUpdateCharacter(newChar, `[도서관] 고대 문헌을 읽으며 지식을 쌓았습니다. (INT +2, WIS +2, EXP +50, 1주일 경과)${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 2).join('\n') : ''}`);
-            setResultData({ type: 'success', title: '독서 완료', message: `지식을 쌓는 일주일 동안 세계 곳곳에서는 다양한 소식이 들려왔습니다.\n${systemLogs.length > 0 ? '\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 3).join('\n') : ''}`, items: [{ label: '성장', after: 'INT +2, WIS +2' }, { label: '시간', after: '+7일' }]});
+            setResultData({ type: 'success', title: '독서 완료', theater: { kind: 'library', mode: 'normal' }, message: `지식을 쌓는 일주일 동안 세계 곳곳에서는 다양한 소식이 들려왔습니다.\n${systemLogs.length > 0 ? '\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 3).join('\n') : ''}`, items: [{ label: '성장', after: 'INT +2, WIS +2' }, { label: '시간', after: '+7일' }]});
         } else {
             const roll = Math.random();
             if (roll < 0.3) {
                 const res = addWarning(newChar, "금서 구역 무단 열람");
-                if (res) { onUpdateCharacter(res.char, res.msg); setResultData({ type: 'warning', title: '징계', message: '사서에게 들켰습니다! 경고를 받습니다.', items: [{ label: '경고', after: '+1' }]}); }
+                if (res) { onUpdateCharacter(res.char, res.msg); setResultData({ type: 'warning', title: '징계', theater: { kind: 'library', mode: 'caught' }, message: '사서에게 들켰습니다! 경고를 받습니다.', items: [{ label: '경고', after: '+1' }]}); }
             } else {
                 newChar.stats.int += 10; newChar.stats.wis += 10; newChar.currentExp += 200;
                 let secretMsg = ""; if (Math.random() < 0.1) { newChar.schoolData!.reputation += 5; secretMsg = " (신력의 비밀 단서 발견!)"; }
                 onUpdateCharacter(newChar, `[도서관] 금서를 몰래 열람했습니다... 강력한 지식을 얻었습니다.${secretMsg} (1주일 경과)${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 2).join('\n') : ''}`);
-                setResultData({ type: 'success', title: '금서 열람 성공', message: `위험한 지식을 손에 넣었습니다. 바깥 세계의 소식도 함께 도착했습니다.\n${systemLogs.length > 0 ? '\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 3).join('\n') : ''}`, items: [{ label: '성장', after: 'INT +10, WIS +10' }]});
+                setResultData({ type: 'success', title: '금서 열람 성공', theater: { kind: 'library', mode: 'forbidden' }, message: `위험한 지식을 손에 넣었습니다. 바깥 세계의 소식도 함께 도착했습니다.\n${systemLogs.length > 0 ? '\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 3).join('\n') : ''}`, items: [{ label: '성장', after: 'INT +10, WIS +10' }]});
             }
         }
     };
@@ -540,7 +540,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             newChar.stats.mp = dormFinal.maxMp;
             
             onUpdateCharacter(newChar, `[기숙사] 푹 쉬며 컨디션을 회복했습니다. (1일 경과)${systemLogs.length > 0 ? '\n' + systemLogs.slice(0, 1).join('\n') : ''}`);
-            setResultData({ type: 'info', title: '휴식 완료', message: `체력과 마력이 모두 회복되었습니다.${systemLogs.length > 0 ? '\n\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 2).join('\n') : ''}`, items: [{ label: 'HP/MP', after: 'Full' }, { label: '경과 시간', after: '1일' }]});
+            setResultData({ type: 'info', title: '휴식 완료', theater: { kind: 'dormRest' }, message: `체력과 마력이 모두 회복되었습니다.${systemLogs.length > 0 ? '\n\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 2).join('\n') : ''}`, items: [{ label: 'HP/MP', after: 'Full' }, { label: '경과 시간', after: '1일' }]});
         } else if (action === 'Info' && targetId) {
             let student = school.classmates.find(s => s.id === targetId) || otherClassmates.find(s => s.id === targetId);
             if (student) setViewingStudent(student);

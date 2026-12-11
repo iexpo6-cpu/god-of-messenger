@@ -1,10 +1,12 @@
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Character, DiplomaticStatus, Enemy, DivineDiplomacyStatus, DivineRelation } from '../types';
 import { X, Globe, ShieldCheck, Sword, Skull, Flame, Sparkles, Crown, Lock, Link, Coins, Zap, AlertTriangle, UserMinus, Heart, Info, ArrowRight, Loader2, ShieldAlert, MapPin, Gavel, TrendingUp, Handshake, CheckCircle, Clock, Users2, Settings } from 'lucide-react';
 import { NATION_LIST } from '../nationalDiplomacy';
 import { processDivineProtection, processDivineInvasion } from '../services/templeForeignService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import TheaterFirst from './stage/TheaterFirst';
+import type { TheaterRequest } from '../services/theaterScripts';
 import { calculateTempleMajesty } from '../templedefensesystem';
 import { SHINRYOKU_TYPES_LIST, SHINRYOKU_UI_CONFIG, WORLD_GEOGRAPHY } from '../constants';
 import { generateNationalLeader } from '../warleadersystem';
@@ -35,6 +37,9 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
     const [isProcessing, setIsProcessing] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
+    /** 정벌: 출정 장면이 끝나면 전투로 넘어간다 */
+    const [crusade, setCrusade] = useState<TheaterRequest | null>(null);
+    const startCrusade = useRef<() => void>(() => {});
     const [isVassalModalOpen, setIsVassalModalOpen] = useState(false);
     const [isDivineRelModalOpen, setIsDivineRelModalOpen] = useState(false); 
     const [isProtectedModalOpen, setIsProtectedModalOpen] = useState(false);
@@ -147,16 +152,19 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
 
             if (type === 'Invade') {
                 if (onBattle) {
-                    onUpdateCharacter(nextCharacterState, `[신성 정벌] ${targetNationName} 정벌 작전 개시...`);
-                    const leader = generateNationalLeader(targetNationName, character.level);
-                    onBattle(
-                        [leader],           
-                        'divine_invasion',  
-                        targetNationName, 
-                        targetCapital,      
-                        targetNationName    
-                    );
-                    onClose();
+                    startCrusade.current = () => {
+                        onUpdateCharacter(nextCharacterState, `[신성 정벌] ${targetNationName} 정벌 작전 개시...`);
+                        const leader = generateNationalLeader(targetNationName, character.level);
+                        onBattle(
+                            [leader],
+                            'divine_invasion',
+                            targetNationName,
+                            targetCapital,
+                            targetNationName
+                        );
+                        onClose();
+                    };
+                    setCrusade({ kind: 'crusade', nation: targetNationName });
                 }
                 return;
             }
@@ -182,6 +190,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
                 setResultData({
                     type: isMagyeInvolved ? 'failure' : 'levelup',
                     title: isMagyeInvolved ? '불경한 비호' : '신의 가호 선포',
+                    theater: { kind: 'protect', nation: targetNationName, corrupt: isMagyeInvolved },
                     message: isMagyeInvolved 
                         ? `${selectedNation}과 같은 불경한 세력을 비호한 대가로 성전의 위엄이 크게 실추되었습니다.\n백성들의 원성이 자자합니다.`
                         : `${selectedNation}이(가) 사자님의 비호를 받게 되었습니다.\n향후 5년간 성전의 보호를 받으며 평화를 유지할 것입니다.`,
@@ -214,6 +223,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
 
     return (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
+            <TheaterFirst request={crusade} onDone={() => startCrusade.current()} />
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 

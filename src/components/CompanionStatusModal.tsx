@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import TheaterFirst from './stage/TheaterFirst';
 import { Companion, ClassTier, Item, ActiveStatus, Character, JobType, MilitaryRank, Stats, BlacksmithRank, AlchemistRank, RelationType, SkillType, ItemRarity, MonsterStage, CombatStyle, HousekeeperRank, HOUSEKEEPER_RANK_CONFIG, Enemy, CombatState, BattleRole, SecondaryBattleRole } from '../types';
 import { X, Heart, MessageCircle, Moon, Coffee, Home, Sparkles, Send, LogOut, Baby, Shield, Smile, GitBranch, UserPlus, Zap, Trash2,Edit, Box, BookOpen, Crown, Loader2, Flame, Snowflake, Droplets, Eclipse, Sun, Hammer, FlaskConical, Leaf, Activity, User, AlertCircle, BarChart2, Target, PawPrint, Gem, HeartCrack, MapPin, Globe, Sword, Brain, Briefcase, GraduationCap, Medal, Award, UserCheck, Landmark, TrendingUp, Lock, Unlock, Gavel, Award as TitleIcon, Check, Play, User as UserIcon, Users as UsersIcon, Skull, Waves, Wind, Crosshair, Gift, Handshake } from 'lucide-react';
 import { calculateFinalStats, calculateTotalStats, getWeaponTypeFromItem, generateDefaultVisualUrl, getBondBonus, getCombatStyleBonusPercent, assignRandomCombatStyle, getCombatStyleBonusDetails, getCombatStyleActiveSkill, getUnlockedCombatStylesList, getEntityAllCombatSkills, addDays, diffDays, getYear, getCharacterMaxLevel, getMonsterMaxLevel } from '../utils';
@@ -1088,6 +1089,7 @@ const handleRenameSubmit = () => {
           setResultData({
               type: 'success',
               title: `${siblingTitle} 결의 성립!`,
+              theater: { kind: 'sworn', targetId: companion.id, title: siblingTitle, accepted: true },
               message: `${acceptDialogue}\n\n상대가 제의를 기쁘게 수락하여 피를 나눈 결의를 맺었습니다!`,
               items: [
                   { label: '관계', after: `${siblingTitle} 결의` },
@@ -1108,6 +1110,7 @@ const handleRenameSubmit = () => {
           setResultData({
               type: 'failure',
               title: `${siblingTitle} 제의 거절`,
+              theater: { kind: 'sworn', targetId: companion.id, title: siblingTitle, accepted: false },
               message: `${rejectDialogue}\n\n상대가 아직 때가 아니라고 느껴 제의를 정중히 거절했습니다.`,
               items: [
                   { label: '호감도', after: '-5' }
@@ -1456,6 +1459,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
     <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
         
         {resultData && (
+             <TheaterFirst request={resultData.theater}>
              <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/80 p-4">
                 <div className={`w-full max-w-sm bg-[#0c1324] border-2 rounded-xl shadow-2xl overflow-hidden ${resultData.type === 'success' || resultData.type === 'levelup' ? 'border-green-500' : 'border-red-500'}`}>
                     <div className="p-6 text-center">
@@ -1473,6 +1477,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                     </div>
                 </div>
              </div>
+             </TheaterFirst>
         )}
 
         {/* [NEW] 개명 모달 오버레이 */}

@@ -758,6 +758,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         setResultData({
             type: 'success',
             title: '파견 완료',
+            theater: { kind: 'depart', mode: 'solo', ids: [companion.id], place: selectedCity },
             message: `${companion.name}이(가) 긴 여정을 떠났습니다.`,
             items: [
                 { label: '목적지', after: `${selectedNation} ${selectedCity}` },
@@ -861,6 +862,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         setResultData({
             type: 'success',
             title: '원정대 출진 완료!',
+            theater: { kind: 'depart', mode: 'team', ids: teamMembers.map(tm => tm.companionId), place: targetName },
             message: `용맹한 원정대가 [${targetName}]으로 출발했습니다!`,
             items: [
                 { label: '원정 목표', after: targetName },
@@ -949,6 +951,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         setResultData({
             type: 'success',
             title: '스카우트 파견 출진 완료',
+            theater: { kind: 'depart', mode: 'scout', ids: [scoutCompanionId], place: scoutCity },
             message: `${scouterComp?.name} 대원이 ${scoutNation} ${scoutCity}(으)로 ${scoutTargetJob} 인재 영입 스카우트 파견을 떠났습니다.`,
             items: [
                 { label: '목표 직업', after: scoutTargetJob },
@@ -1033,6 +1036,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         setResultData({
             type: 'success',
             title: '던전 지리 정찰 파견 출발',
+            theater: { kind: 'depart', mode: 'recon', ids: [reconCompanionId], place: `${reconCity} 던전` },
             message: `${reconComp?.name} 대원이 ${reconNation} ${reconCity} 던전의 지형과 방 배치를 사전 정찰하러 출발했습니다.`,
             items: [
                 { label: '정찰 목표', after: `${reconNation} ${reconCity} 던전` },

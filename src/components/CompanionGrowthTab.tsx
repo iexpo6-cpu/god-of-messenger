@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Companion, ClassTier, MonsterStage } from '../types';
 import { Zap, Settings, Target, Lock, Sparkles, AlertCircle, Plus, Minus, CheckCircle, XCircle, ArrowUpRight, ShieldCheck, Dumbbell, Flame, Heart } from 'lucide-react';
+import TheaterFirst from './stage/TheaterFirst';
+import type { TheaterRequest } from '../services/theaterScripts';
 import { getCompanionCP, evolveCompanionClass, isMonsterCompanion, getMonsterCompanionStage, MONSTER_EVOLUTION_CONFIG, evolveMonsterCompanion } from '../services/companionGrowthService';
 
 interface Props {
@@ -22,6 +24,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
         mp: 0
     });
     const [actionMessage, setActionMessage] = useState<string | null>(null);
+    const [evolution, setEvolution] = useState<TheaterRequest | null>(null);
 
     if (!isCustom) {
         return (
@@ -205,6 +208,17 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
 
         const evoResult = evolveMonsterCompanion(companion);
         if (evoResult.evolved) {
+            const known = new Set((companion.skills || []).map(s => s.name));
+            setEvolution({
+                kind: 'evolve',
+                name: companion.name,
+                nextName: companion.name,
+                image: companion.visualUrl || companion.monsterData?.visualUrl,
+                from: evoResult.oldStage,
+                to: evoResult.newStage,
+                element: companion.shinryokuType,
+                skill: (evoResult.updated.skills || []).find(s => !known.has(s.name))?.name
+            });
             onUpdateCompanion(evoResult.updated);
             setActionMessage(`축하합니다! ${companion.name}이(가) 힘을 완전히 각성하여 [${evoResult.newStage}] 단계로 진화했습니다!`);
         } else {
@@ -311,6 +325,7 @@ export const CompanionGrowthTab: React.FC<Props> = ({ companion, onUpdateCompani
     return (
         <div className="space-y-6 p-2 md:p-4 text-xs">
             {/* 알림 메시지 */}
+            <TheaterFirst request={evolution} />
             {actionMessage && (
                 <div className="p-3 bg-indigo-950/90 border border-indigo-500/80 rounded-xl text-indigo-200 flex justify-between items-center animate-in fade-in">
                     <span className="font-bold flex items-center gap-1.5">

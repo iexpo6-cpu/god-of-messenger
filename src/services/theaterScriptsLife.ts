@@ -10,11 +10,12 @@ import { getItemImage } from './rpgIconService';
 import { getBaseBuildingSpriteUrl, getBaseFacilityLevelSpriteUrl, getConstructionSpriteUrl, resolveBuildingPackKey, resolveCityCultureKey } from './cityAssetManifest';
 import { clamp01, drawDust, drawGlow, drawSlash, drawStagePerson, drawStageText, easeOut, getStageArt } from '../utils/stageCanvasKit';
 import { beam, being, cityArt, friends, hero, key, motes, pick, spriteOf } from './theaterScripts';
+import { type WorldTheaterRequest, buildWorldTheater } from './theaterScriptsWorld';
 
 // theaterScripts와 서로 불러 쓰는 사이라, 모듈이 열릴 때 바로 쓰는 값은 여기에 따로 둔다
 const INTERIOR = 'city_tiles/interior_props/';
 /** 받침에 맞는 조사 */
-const josa = (word: string, withEnd: string, noEnd: string) => {
+export const josa = (word: string, withEnd: string, noEnd: string) => {
     const code = (word.charCodeAt(word.length - 1) || 0) - 0xac00;
     return `${word}${code >= 0 && code < 11172 && code % 28 ? withEnd : noEnd}`;
 };
@@ -32,23 +33,24 @@ export type MoreTheaterRequest =
     | { kind: 'ancientForge'; item: Item; ownerId: string; from: number; to: number }
     | { kind: 'ancientTeach'; targetId: string; label: string; weaponType?: string; from: number; to: number }
     | { kind: 'studentTalk'; student: SimpleStudent; mode: 'advice' | 'praise' | 'scold'; worry?: string; mine: string; reply: string; gains: string[] }
-    | { kind: 'alchemist'; targetId: string; label: string };
+    | { kind: 'alchemist'; targetId: string; label: string }
+    | WorldTheaterRequest;
 
 const people = (c: Character): any[] => [...(c.companions || []), ...(c.inactiveCompanions || [])];
-const findPerson = (c: Character, id?: string): any => (!id || id === 'player' || id === (c as any).id ? c : people(c).find(v => v.id === id) || c);
+export const findPerson = (c: Character, id?: string): any => (!id || id === 'player' || id === (c as any).id ? c : people(c).find(v => v.id === id) || c);
 
 /** 내지르고 돌아오는 몸짓. dir: 1이면 오른쪽으로 */
-const jab = (t: number, ms: number, dir = 1, reach = 26) => {
+export const jab = (t: number, ms: number, dir = 1, reach = 26) => {
     const p = (((t % ms) + ms) % ms) / ms;
     const k = p < 0.4 ? -0.3 * (p / 0.4) : p < 0.52 ? -0.3 + 1.3 * ((p - 0.4) / 0.12) : 1 - clamp01((p - 0.52) / 0.34);
     return { x: k * reach * dir, rot: k * 0.13 * dir };
 };
-const cheer = (t: number, i = 0) => ({ lift: Math.abs(Math.sin(t * 0.008 + i)) * 26 });
+export const cheer = (t: number, i = 0) => ({ lift: Math.abs(Math.sin(t * 0.008 + i)) * 26 });
 /** 저마다 다르게 헐떡이는 몸짓 */
 const pant = (t: number, i = 0) => ({ lift: Math.abs(Math.sin(t * 0.006 + i * 1.7)) * 4 });
 
 /** 피어오르는 검은 연기 */
-const smoke = ({ ctx, now }: TheaterPaint, x: number, y: number, size: number, alpha: number) => {
+export const smoke = ({ ctx, now }: TheaterPaint, x: number, y: number, size: number, alpha: number) => {
     if (alpha <= 0.01) return;
     ctx.save();
     for (let i = 0; i < 9; i++) {
@@ -83,7 +85,7 @@ const arrows = ({ ctx, view, s }: TheaterPaint, t: number, n: number) => {
 };
 
 // ───────────── 적국 침공 ─────────────
-const enemySoldier = (nation: string) => {
+export const enemySoldier = (nation: string) => {
     const region = Object.keys(WORLD_GEOGRAPHY).find(r => WORLD_GEOGRAPHY[r][nation]) || '';
     if (region.includes('마계')) return key('npc_soldier_magye');
     if (region.includes('아시아')) return key('npc_soldier_asia');
@@ -282,10 +284,10 @@ const TEMPLE_FX: Array<[RegExp, string, Fx]> = [
     [/광휘/, '255, 246, 190', 'fall'],
     [/무의/, '214, 220, 235', 'swirl']
 ];
-const fxOf = (temple: string) => TEMPLE_FX.find(([re]) => re.test(temple)) || (['', '255, 236, 170', 'rise'] as const);
+export const fxOf = (temple: string) => TEMPLE_FX.find(([re]) => re.test(temple)) || (['', '255, 236, 170', 'rise'] as const);
 
 /** 신전마다 다른 기운이 대상 주위에 모인다 */
-const elementFx = (p: TheaterPaint, x: number, y: number, color: string, fx: Fx, power: number) => {
+export const elementFx = (p: TheaterPaint, x: number, y: number, color: string, fx: Fx, power: number) => {
     if (power <= 0.02) return;
     const { ctx, now, view } = p;
     const a = Math.min(1, power);
@@ -734,5 +736,6 @@ export const buildMoreTheater = (c: Character, r: MoreTheaterRequest): TheaterSc
         case 'ancientTeach': return ancientTeach(c, r);
         case 'studentTalk': return studentTalk(c, r);
         case 'alchemist': return alchemist(c, r);
+        default: return buildWorldTheater(c, r);
     }
 };

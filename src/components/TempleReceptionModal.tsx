@@ -598,6 +598,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             setResultData({
                 type: 'destroy',
                 title: '성전 처단 집행',
+                theater: { kind: 'judge', mode: 'execute', visitor: capturedVisitor },
                 message: `${capturedVisitor.name}의 불순한 기운을 성전에서 정화하고 불온한 도전을 분쇄했습니다.`,
                 items: [
                     { label: '신앙심 상승', after: '+60' },
@@ -621,6 +622,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             setResultData({
                 type: 'success',
                 title: '자비 베풀기 완료',
+                theater: { kind: 'judge', mode: 'mercy', visitor: capturedVisitor },
                 message: `무릎을 꿇은 ${capturedVisitor.name}을(를) 일으켜 세우고 성전의 도량으로 용서했습니다.\n"사자님의 강함과 자비에 진심으로 탄복했습니다. 이 은혜는 결코 잊지 않겠습니다!"\n그는 깊은 존경을 표하며 과거 인연으로 영구 등록되었습니다.`,
                 items: [
                     { label: '신앙심 상승', after: '+50' },
@@ -667,6 +669,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                 setResultData({
                     type: 'failure',
                     title: '영입 제안 거절',
+                    theater: { kind: 'judge', mode: 'refuse', visitor: capturedVisitor },
                     message: `${capturedVisitor.name}: "사자님의 위엄은 인정하나, 저는 제 길을 가야 합니다. 훗날 다시 인연이 닿기를 바랍니다."\n그는 정중히 작별을 고하고 떠났으며, 과거 인연으로 기록되었습니다.`,
                     items: [
                         { label: '성공 확률', after: `${finalChance.toFixed(1)}%` },

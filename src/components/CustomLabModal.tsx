@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import SpriteTransmutePanel from './SpriteTransmutePanel';
+import TheaterFirst from './stage/TheaterFirst';
+import type { TheaterRequest } from '../services/theaterScripts';
 import { 
   X, Palette, Music, Sparkles, Check, ChevronRight, Lock, 
   Search, Play, Square, Volume2, UserCheck, AlertTriangle, 
@@ -381,6 +383,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
       title: string;
       message: string;
       items?: { label: string; before?: string; after?: string; color?: string }[];
+      theater?: TheaterRequest;
     } | null;
   }>({ show: false, data: null });
 
@@ -595,6 +598,8 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
     let baseName = '';
     let materialName = '직접 등록 외형';
+    // 변환 장면에 보여 줄 앞뒤 모습
+    let look: { before?: string; after?: string; targetId?: string } = {};
 
     if (transmuteMode === 'equipment') {
       const selectedBase = equipmentInventory.find(e => e._equipKey === transmuteBaseEquipKey || (transmuteBaseIdx !== null && e._invIdx === transmuteBaseIdx));
@@ -620,6 +625,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
         materialName = selectedMat.name;
         targetUrl = getItemVisualUrl(selectedMat);
       }
+      look = { before: getItemVisualUrl(selectedBase), after: targetUrl };
 
       if (selectedBase._source === 'inventory' && typeof selectedBase._invIdx === 'number') {
         if (newChar.inventory && newChar.inventory[selectedBase._invIdx]) {
@@ -672,6 +678,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
       }
 
       newChar.visualUrl = materialVisualUrl;
+      look = { before: character.visualUrl, after: materialVisualUrl, targetId: 'player' };
     } else if (transmuteMode === 'monster') {
       const allMonsters = getAllTransmuteMonsters(character);
       const baseMon = allMonsters.find(m => m.id === transmuteBaseMonsterId || (transmuteBaseIdx !== null && m.capturedIdx === transmuteBaseIdx));
@@ -707,6 +714,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
         materialVisualUrl = transmuteMaterialType === 'monster' ? matEntity.visualUrl : getCompanionDisplayVisualUrl(matEntity);
       }
 
+      look = { before: baseMon.visualUrl, after: materialVisualUrl };
       if (baseMon.source === 'captured') {
         newChar.base!.capturedMonsters = (character.base?.capturedMonsters || []).map(m => (m.id === baseMon.raw.id ? { ...m, visualUrl: materialVisualUrl, imageUrl: materialVisualUrl } : m));
       } else if (baseMon.source === 'party') {
@@ -750,6 +758,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
         materialVisualUrl = transmuteMaterialType === 'monster' ? matEntity.visualUrl : getCompanionDisplayVisualUrl(matEntity);
       }
 
+      look = { before: getCompanionDisplayVisualUrl(baseComp), after: materialVisualUrl, targetId: baseComp.id };
       newChar.companions = (newChar.companions || []).map(c => c.id === baseComp.id ? { ...c, visualUrl: materialVisualUrl, imageUrl: materialVisualUrl } : c);
       newChar.inactiveCompanions = (newChar.inactiveCompanions || []).map(c => c.id === baseComp.id ? { ...c, visualUrl: materialVisualUrl, imageUrl: materialVisualUrl } : c);
     }
@@ -759,6 +768,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
       data: {
         type: 'success',
         title: '외형 변환 완료',
+        theater: { kind: 'transmute', name: baseName, ...look, isItem: transmuteMode === 'equipment', ok: true },
         message: `${baseName}의 외형이 성공적으로 변환되었습니다.`,
         items: [
           { label: '대상', after: baseName },
@@ -2628,6 +2638,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
       {/* Result Overlay Popup */}
       {resultOverlay.show && resultOverlay.data && (
+        <TheaterFirst request={resultOverlay.data.theater}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-in fade-in">
           <div className="bg-[#0c1324] border border-pink-500/50 rounded-2xl max-w-sm w-full p-5 text-center space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
             <div className="w-12 h-12 rounded-full bg-pink-500/20 border border-pink-500/40 flex items-center justify-center mx-auto text-pink-400">
@@ -2655,6 +2666,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
             </button>
           </div>
         </div>
+        </TheaterFirst>
       )}
     </div>
   );

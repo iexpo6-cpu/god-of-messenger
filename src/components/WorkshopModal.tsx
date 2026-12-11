@@ -792,6 +792,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           data: {
               type: 'success',
               title: '일괄 분해 완료',
+              theater: { kind: 'dismantle', place: 'workshop', images: targetItems.map(i => i.imageUrl || getItemImage(i)), gains: summaryList },
               message: `아이템 ${targetIndices.length}개를 분해하여 결정을 획득했습니다.`,
               items: [
                   { label: '분해 아이템 수', after: `${targetIndices.length}개` },
@@ -848,6 +849,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           data: {
               type: 'success',
               title: '분해 완료',
+              theater: { kind: 'dismantle', place: 'workshop', images: Array.from({ length: Math.min(5, quantity) }, () => item.imageUrl || getItemImage(item)), gains: [`${rarity === ItemRarity.MYTHTIC ? '전설' : rarity} 결정 +${totalAmount}`] },
               message: `${item.name} ${quantity}개를 분해하여 마력 결정을 추출했습니다.`,
               items: [
                   { label: '소모 아이템', after: `${item.name} x${quantity}` },
