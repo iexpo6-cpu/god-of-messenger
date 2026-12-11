@@ -99,6 +99,13 @@ import {
     SHOVE_RANGE_METERS
 } from './bg3AimPreview';
 import { getBg3AiSmartness, planBg3AiAction } from '../../services/bg3AiPlanner';
+import {
+    buildTournamentCrowdCast,
+    buildTournamentTopSeats,
+    drawCrowd,
+    drawTournamentTopBackdrop,
+    resolveTournamentOpponentSprite
+} from '../../utils/tournamentArenaView';
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
@@ -161,68 +168,7 @@ const getRarityGlowColor = (rarity?: string): string => {
     return '#cbd5e1';
 };
 
-const CROWD_PALETTE = ['#ef4444', '#3b82f6', '#eab308', '#10b981', '#a855f7', '#f97316', '#ec4899', '#38bdf8'];
-
-/** 토너먼트장 외곽 관중석 & 응원하는 관중 렌더링 */
-const drawTournamentOuterStands = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, now: number) => {
-    const standPad = 104;
-    ctx.save();
-    // 외곽 석조 관중석 베이스
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(-standPad, -standPad, arenaW + standPad * 2, arenaH + standPad * 2, 42);
-    ctx.fill();
-    ctx.stroke();
-
-    // 계단식 좌석 라인 3단
-    [76, 48, 22].forEach((inset, tierIdx) => {
-        ctx.strokeStyle = tierIdx === 0 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(251, 191, 36, 0.25)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-inset, -inset, arenaW + inset * 2, arenaH + inset * 2, 32 - tierIdx * 4);
-        ctx.stroke();
-    });
-
-    // 상/하단 관중들
-    const stepX = 34;
-    for (let x = 20; x <= arenaW - 20; x += stepX) {
-        for (const rowY of [-66, -34, arenaH + 34, arenaH + 66]) {
-            const idx = Math.abs(Math.floor(x + rowY));
-            const color = CROWD_PALETTE[idx % CROWD_PALETTE.length];
-            const cheer = Math.sin(now * 0.006 + idx * 0.7) * 3.5;
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(x, rowY + cheer, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#fde68a';
-            ctx.beginPath();
-            ctx.arc(x, rowY - 7 + cheer, 4, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-    // 좌/우측 관중들
-    const stepY = 34;
-    for (let y = 20; y <= arenaH - 20; y += stepY) {
-        for (const colX of [-66, -34, arenaW + 34, arenaW + 66]) {
-            const idx = Math.abs(Math.floor(colX + y));
-            const color = CROWD_PALETTE[idx % CROWD_PALETTE.length];
-            const cheer = Math.sin(now * 0.006 + idx * 0.9) * 3.5;
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(colX, y + cheer, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#fde68a';
-            ctx.beginPath();
-            ctx.arc(colX, y - 7 + cheer, 4, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-    ctx.restore();
-};
-
-/** 연무장 / 토너먼트장 전용 바닥·링·울타리·깃발·내부 관중석 렌더링 */
+/** 연무장 / 토너먼트장 전용 바닥·링·울타리·깃발 렌더링 */
 const drawThemedArenaGround = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, theme: Bg3ArenaTheme, now: number) => {
     const cx = arenaW * 0.5;
     const cy = arenaH * 0.5;
@@ -320,54 +266,13 @@ const drawThemedArenaGround = (ctx: CanvasRenderingContext2D, arenaW: number, ar
     if (theme === 'tournament') {
         // 토너먼트 콜로세움 바닥
         const stoneGrad = ctx.createRadialGradient(cx, cy, 80, cx, cy, arenaW * 0.72);
-        stoneGrad.addColorStop(0, '#3f3830');
-        stoneGrad.addColorStop(0.65, '#292524');
-        stoneGrad.addColorStop(1, '#1c1917');
+        stoneGrad.addColorStop(0, '#8a7f70');
+        stoneGrad.addColorStop(0.65, '#6f6659');
+        stoneGrad.addColorStop(1, '#575047');
         ctx.fillStyle = stoneGrad;
         ctx.fillRect(0, 0, arenaW, arenaH);
 
-        // 내부 가장자리 관중석 앞줄 난간 & 응원 관중 (overviewMode에서도 관중이 보이도록)
-        const rail = 48;
-        ctx.save();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.fillRect(0, 0, arenaW, rail);
-        ctx.fillRect(0, arenaH - rail, arenaW, rail);
-        ctx.fillRect(0, rail, rail, arenaH - rail * 2);
-        ctx.fillRect(arenaW - rail, rail, rail, arenaH - rail * 2);
-
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(rail, rail, arenaW - rail * 2, arenaH - rail * 2);
-
-        for (let x = rail + 20; x <= arenaW - rail - 20; x += 32) {
-            for (const py of [24, arenaH - 22]) {
-                const idx = Math.abs(Math.floor(x + py));
-                const cheer = Math.sin(now * 0.007 + idx) * 3;
-                ctx.fillStyle = CROWD_PALETTE[idx % CROWD_PALETTE.length];
-                ctx.beginPath();
-                ctx.arc(x, py + cheer, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fef3c7';
-                ctx.beginPath();
-                ctx.arc(x, py - 6 + cheer, 3.6, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-        for (let y = rail + 24; y <= arenaH - rail - 24; y += 32) {
-            for (const px of [24, arenaW - 24]) {
-                const idx = Math.abs(Math.floor(px + y));
-                const cheer = Math.sin(now * 0.007 + idx) * 3;
-                ctx.fillStyle = CROWD_PALETTE[idx % CROWD_PALETTE.length];
-                ctx.beginPath();
-                ctx.arc(px, y + cheer, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fef3c7';
-                ctx.beginPath();
-                ctx.arc(px, y - 6 + cheer, 3.6, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-        ctx.restore();
+        const rail = 12;
 
         // 중앙 토너먼트 대결 링 & 문양
         const ringR = Math.min(arenaW, arenaH) * 0.33;
@@ -687,6 +592,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
     const arenaW = arena.width;
     const arenaH = arena.height;
+    // 토너먼트장: 관중석을 채울 실제 캐릭터들과 상대 선수 외형 (전투 중 캐릭터 상태가 바뀌어도 자리가 바뀌지 않게 고정)
+    const isTournamentArena = arena.arenaTheme === 'tournament';
+    const tournamentCharacterRef = useRef(character);
+    const tournamentSeats = useMemo(() => {
+        if (!isTournamentArena) return [];
+        const c = tournamentCharacterRef.current;
+        return buildTournamentTopSeats(arenaW, arenaH, buildTournamentCrowdCast(c, c.schoolData?.currentTournament?.key));
+    }, [isTournamentArena, arenaW, arenaH]);
+    const crowdExciteUntilRef = useRef(0);
     const [, setConsumedFortTick] = useState(0);
 
     const bgImageUrl = useMemo(() => {
@@ -817,7 +731,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [battleEnded, setBattleEnded] = useState<'victory' | 'defeat' | null>(null);
     const battleEndedRef = useRef<'victory' | 'defeat' | null>(null);
     const [reactionPrompt, setReactionPrompt] = useState<ReactionPrompt | null>(null);
-    const [zoom, setZoom] = useState<number>(isLargeWar ? 1.55 : 1.25);
+    const [zoom, setZoom] = useState<number>(isLargeWar ? 1.55 : arenaTheme === 'tournament' ? 1 : 1.25);
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
     const [activeVideo, setActiveVideo] = useState<{ url: string; duration: number } | null>(null);
     const [combatKeybinds, setCombatKeybinds] = useState<string[]>(() => loadCombatKeybinds());
@@ -1172,14 +1086,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // World <-> Screen transform with smooth camera pan & zoom
     const getTransform = useCallback(() => {
         const fitScale = Math.min(viewportSize.w / arenaW, viewportSize.h / arenaH);
-        const effZoom = overviewMode ? 1.0 : zoom;
+        // 토너먼트장 전체 보기는 관중석까지 한눈에 들어오게 조금 더 물러난다
+        const effZoom = overviewMode ? (isTournamentArena ? 0.74 : 1.0) : zoom;
         const scale = Math.max(0.24, fitScale * effZoom);
         const camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
         const camY = overviewMode ? arenaH * 0.5 : cameraRef.current.y;
         const offsetX = viewportSize.w * 0.5 - camX * scale;
         const offsetY = viewportSize.h * 0.5 - camY * scale;
         return { scale, offsetX, offsetY };
-    }, [viewportSize, zoom, overviewMode, arenaW, arenaH]);
+    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena]);
 
     const screenToWorld = useCallback(
         (clientX: number, clientY: number) => {
@@ -3538,8 +3453,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             ctx.scale(scale, scale);
 
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
-            if (arena.arenaTheme === 'tournament') {
-                drawTournamentOuterStands(ctx, arenaW, arenaH, now);
+            let hasTournamentArt = false;
+            if (isTournamentArena) {
+                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH);
+                // 큰 타격(화면 흔들림)이 나오면 관중이 잠깐 일제히 환호한다
+                if (now < shakeRef.current.until) crowdExciteUntilRef.current = now + 1400;
+                const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));
+                drawCrowd(ctx, tournamentSeats, now, excite, {
+                    x0: -offsetX / scale,
+                    y0: -offsetY / scale,
+                    x1: (viewportSize.w - offsetX) / scale,
+                    y1: (viewportSize.h - offsetY) / scale
+                });
             }
 
             // Arena organic ground plate (seamless grass texture, NO gridlines!)
@@ -3548,7 +3473,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             ctx.roundRect(0, 0, arenaW, arenaH, 24);
             ctx.clip();
 
-            if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
+            if (hasTournamentArt) {
+                // 경기장 그림에 바닥이 이미 들어 있다
+            } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
                 drawThemedArenaGround(ctx, arenaW, arenaH, arena.arenaTheme, now);
             } else {
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
@@ -4200,7 +4127,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
-                    const enemySheetUrl = isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
+                    const enemySheetUrl = isTournamentArena && !u.visualUrl ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;
