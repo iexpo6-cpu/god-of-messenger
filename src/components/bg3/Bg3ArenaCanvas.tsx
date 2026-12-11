@@ -104,6 +104,7 @@ import {
     buildTournamentTopSeats,
     drawCrowd,
     drawTournamentTopBackdrop,
+    getTournamentTopRect,
     resolveTournamentOpponentSprite
 } from '../../utils/tournamentArenaView';
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
@@ -1085,9 +1086,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // World <-> Screen transform with smooth camera pan & zoom
     const getTransform = useCallback(() => {
-        const fitScale = Math.min(viewportSize.w / arenaW, viewportSize.h / arenaH);
-        // 토너먼트장 전체 보기는 관중석까지 한눈에 들어오게 조금 더 물러난다
-        const effZoom = overviewMode ? (isTournamentArena ? 0.74 : 1.0) : zoom;
+        // 토너먼트장 전체 보기는 관중석까지 한눈에 들어오게 물러난다
+        const fit = overviewMode && isTournamentArena ? getTournamentTopRect(arenaW, arenaH) : { w: arenaW, h: arenaH };
+        const fitScale = Math.min(viewportSize.w / fit.w, viewportSize.h / fit.h);
+        const effZoom = overviewMode ? 1.0 : zoom;
         const scale = Math.max(0.24, fitScale * effZoom);
         const camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
         const camY = overviewMode ? arenaH * 0.5 : cameraRef.current.y;
@@ -3502,7 +3504,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             vig.addColorStop(0, 'rgba(0,0,0,0)');
             vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
             ctx.fillStyle = vig;
-            ctx.fillRect(0, 0, arenaW, arenaH);
+            if (!hasTournamentArt) ctx.fillRect(0, 0, arenaW, arenaH);
 
             // 0. 일반 사냥 전용 '도망 구역 (Escape Zone)' 렌더링 (전장 하단 후방)
             if (canFlee) {

@@ -56,6 +56,9 @@ const makeRandom = (seed: number) => {
  * 대진표의 상대는 이름만 있으므로 이름으로 외형을 정한다.
  * 입장 화면과 전투장이 같은 함수를 써서 같은 사람으로 보인다.
  */
+export const guessTournamentGender = (opponentName: string): 'male' | 'female' =>
+    hashText(opponentName.replace(/\[.*?\]/g, '').trim()) % 2 ? 'female' : 'male';
+
 const opponentSpriteCache = new Map<string, string>();
 export const resolveTournamentOpponentSprite = (opponentName: string, character?: Character): string => {
     const loc = character?.currentLocation;
@@ -70,7 +73,7 @@ export const resolveTournamentOpponentSprite = (opponentName: string, character?
     const url = resolveEntityRpgSprite({
         id: `tournament_${name}`,
         name,
-        gender: hashText(name) % 2 ? 'female' : 'male',
+        gender: guessTournamentGender(name),
         region,
         nation
     }).url;
@@ -131,52 +134,63 @@ const castPicker = (cast: TournamentCrowdCast, rnd: () => number) => {
 
 // ── 전투장(위에서 내려다본 모습) ─────────────────────────────────────
 
-/** 그림에서 경기장 바닥 바깥으로 나온 여백 (바닥 크기 대비). 그림 프롬프트의 바닥 비율과 짝을 이룬다 */
-const TOP_PAD_X = 0.354;
-const TOP_PAD_Y = 0.199;
+/** 그림 크기와 그림 속 바닥 영역 (px). 바닥이 전투장 전체에 맞도록 그림을 늘려 깐다 */
+const TOP_ART = { w: 2000, h: 1475, x0: 345, x1: 1657, y0: 328, y1: 1188 };
 
+const topScale = (arenaW: number, arenaH: number) => ({
+    sx: arenaW / (TOP_ART.x1 - TOP_ART.x0),
+    sy: arenaH / (TOP_ART.y1 - TOP_ART.y0)
+});
+
+/** 관중석까지 포함한 경기장 그림이 차지하는 범위 (전투장 좌표) */
 export const getTournamentTopRect = (arenaW: number, arenaH: number) => {
-    const padX = arenaW * TOP_PAD_X;
-    const padY = arenaH * TOP_PAD_Y;
-    return { x: -padX, y: -padY, w: arenaW + padX * 2, h: arenaH + padY * 2, padX, padY };
+    const { sx, sy } = topScale(arenaW, arenaH);
+    return { x: -TOP_ART.x0 * sx, y: -TOP_ART.y0 * sy, w: TOP_ART.w * sx, h: TOP_ART.h * sy };
 };
+
+/** 그림 속 긴 의자 위치 (그림 px): 위·아래는 [발끝 y, 바깥쪽 끝 x], 옆은 [x, 위 y, 아래 y] */
+const TOP_BENCHES: Array<[number, number]> = [[166, 262], [195, 287], [224, 312]];
+const BOTTOM_BENCHES: Array<[number, number]> = [[1286, 312], [1312, 284], [1338, 260]];
+const SIDE_BENCHES: Array<[number, number, number]> = [[258, 300, 1225], [228, 284, 1240], [198, 264, 1250], [167, 248, 1262]];
 
 export const buildTournamentTopSeats = (arenaW: number, arenaH: number, cast: TournamentCrowdCast): CrowdSeat[] => {
     const rnd = makeRandom(hashText(`${arenaW}x${arenaH}`));
     const pick = castPicker(cast, rnd);
+    const { sx, sy } = topScale(arenaW, arenaH);
     const seats: CrowdSeat[] = [];
-    const add = (x: number, y: number, dir: SpriteDirection, nearRing: boolean) => {
-        if (rnd() < 0.05) return; // 빈자리
-        const jx = (rnd() - 0.5) * 10;
-        const jy = (rnd() - 0.5) * 6;
+    // ax, ay는 그림 px
+    const add = (ax: number, ay: number, dir: SpriteDirection, nearRing: boolean) => {
+        if (rnd() < 0.08) return; // 빈자리
+        const x = (ax + (rnd() - 0.5) * 8 - TOP_ART.x0) * sx;
+        const y = (ay - TOP_ART.y0) * sy;
         const ang = Math.atan2((y - arenaH / 2) / arenaH, (x - arenaW / 2) / arenaW);
-        seats.push({ x: x + jx, y: y + jy, size: 60, dir, url: pick(nearRing), phase: rnd() * Math.PI * 2, wave: (ang + Math.PI) / (Math.PI * 2), energy: rnd() });
+        seats.push({ x, y, size: 58, dir, url: pick(nearRing), phase: rnd() * Math.PI * 2, wave: (ang + Math.PI) / (Math.PI * 2), energy: rnd() });
     };
-    const gateHalf = 92; // 위·아래 선수 출입구는 비워 둔다
-    [172, 122, 72].forEach((d, i) => {
-        for (let x = 12; x <= arenaW - 12; x += 48) {
-            if (Math.abs(x - arenaW / 2) < gateHalf) continue;
-            add(x + (i % 2) * 22, -d + 26, 'down', i === 2);
+    const row = (y: number, outerX: number, dir: SpriteDirection, near: boolean) => {
+        // 가운데 출입구와 양쪽 계단은 비워 둔다
+        for (const [a, b] of [[outerX, 534], [632, 889]]) {
+            for (let x = a + 14; x <= b - 10; x += 34) {
+                add(x, y, dir, near);
+                add(TOP_ART.w - x, y, dir, near);
+            }
         }
-    });
-    for (let y = 30; y <= arenaH - 10; y += 50) {
-        for (let col = 5; col >= 0; col--) {
-            const d = 62 + col * 62;
-            add(-d, y + (col % 2) * 24, 'right', col === 0);
-            add(arenaW + d, y + (col % 2) * 24, 'left', col === 0);
-        }
-    }
-    [64, 114, 164].forEach((d, i) => {
-        for (let x = 12; x <= arenaW - 12; x += 48) {
-            if (Math.abs(x - arenaW / 2) < gateHalf) continue;
-            add(x + (i % 2) * 22, arenaH + d, 'up', i === 0);
+    };
+    TOP_BENCHES.forEach(([y, x], i) => row(y, x, 'down', i === 2));
+    BOTTOM_BENCHES.forEach(([y, x], i) => row(y, x, 'up', i === 0));
+    SIDE_BENCHES.forEach(([x, y0, y1], i) => {
+        for (let y = y0 + (i % 2) * 18; y <= y1; y += 37) {
+            if (y > 668 && y < 826) continue;
+            add(x, y, 'right', i === 0);
+            add(TOP_ART.w - x, y, 'left', i === 0);
         }
     });
     return seats.sort((a, b) => a.y - b.y);
 };
 
 const drawTopFallback = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number) => {
-    const { padX, padY } = getTournamentTopRect(arenaW, arenaH);
+    const r = getTournamentTopRect(arenaW, arenaH);
+    const padX = -r.x;
+    const padY = -r.y;
     const tiers = ['#2b2a33', '#383641', '#46434f', '#55515d'];
     tiers.forEach((color, i) => {
         const k = 1 - i / tiers.length;
@@ -198,8 +212,6 @@ export const drawTournamentTopBackdrop = (ctx: CanvasRenderingContext2D, arenaW:
     ctx.drawImage(art, r.x, r.y, r.w, r.h);
     return true;
 };
-
-export const hasTournamentTopArt = () => Boolean(getArt(TOURNAMENT_TOP_ART));
 
 // ── 관중 움직임 (두 화면 공용) ───────────────────────────────────────
 
@@ -251,25 +263,30 @@ export const STAGE_H = 720;
 /** 선수가 서는 바닥 높이 (발끝 기준) */
 export const STAGE_FLOOR_Y = 612;
 
-/** 관중석 줄: 뒷줄부터 앞줄 순서. y는 발끝 높이. 그림의 계단 위치와 짝을 이룬다 */
-const STAGE_ROWS: Array<{ y: number; size: number; step: number }> = [
-    { y: 150, size: 62, step: 46 },
-    { y: 204, size: 67, step: 50 },
-    { y: 260, size: 72, step: 54 },
-    { y: 320, size: 78, step: 58 },
-    { y: 384, size: 84, step: 63 }
+/**
+ * 관중석 줄(뒷줄 → 앞줄). y는 나무 의자 높이, x0은 가운데 구역의 왼쪽 끝, side는 통로 바깥쪽 자투리 의자의 끝 (좌우 대칭).
+ * 값은 1280×720 기준이며 그림의 의자 위치와 짝을 이룬다.
+ */
+const STAGE_ROWS: Array<{ y: number; x0: number; side: number; size: number; step: number }> = [
+    { y: 230, x0: 64, side: 10, size: 56, step: 39 },
+    { y: 263, x0: 82, side: 24, size: 60, step: 42 },
+    { y: 299, x0: 102, side: 40, size: 64, step: 45 },
+    { y: 338, x0: 124, side: 58, size: 69, step: 48 },
+    { y: 381, x0: 146, side: 78, size: 74, step: 52 }
 ];
+const STAGE_BENDS = 300; // 이 안쪽은 의자가 곧고, 바깥쪽은 살짝 올라간다
 
 export const buildTournamentStageSeats = (cast: TournamentCrowdCast): CrowdSeat[] => {
     const rnd = makeRandom(hashText('tournament_stage'));
     const pick = castPicker(cast, rnd);
     const seats: CrowdSeat[] = [];
     STAGE_ROWS.forEach((row, i) => {
-        for (let x = 10 + (i % 2) * row.step * 0.5; x < STAGE_W; x += row.step) {
-            if (rnd() < 0.03) continue;
+        const add = (x: number) => {
+            if (rnd() < 0.06) return;
+            const edge = Math.min(x, STAGE_W - x);
             seats.push({
-                x: x + (rnd() - 0.5) * 10,
-                y: row.y + (rnd() - 0.5) * 5,
+                x: x + (rnd() - 0.5) * 8,
+                y: row.y + 5 - Math.max(0, (STAGE_BENDS - edge) / STAGE_BENDS) * 9,
                 size: row.size,
                 dir: 'down',
                 url: pick(i >= STAGE_ROWS.length - 2),
@@ -277,6 +294,11 @@ export const buildTournamentStageSeats = (cast: TournamentCrowdCast): CrowdSeat[
                 wave: x / STAGE_W,
                 energy: rnd()
             });
+        };
+        for (let x = row.x0 + row.step * 0.45; x <= STAGE_W - row.x0 - row.step * 0.35; x += row.step) add(x);
+        for (let x = row.side - row.step * 0.4; x > -row.step * 0.3; x -= row.step) {
+            add(x);
+            add(STAGE_W - x);
         }
     });
     return seats;
@@ -300,7 +322,7 @@ export const drawTournamentStageBackdrop = (ctx: CanvasRenderingContext2D) => {
         ctx.fillRect(0, row.y + 2, STAGE_W, 10);
     });
     ctx.fillStyle = '#5b5560';
-    ctx.fillRect(0, 398, STAGE_W, 74);
+    ctx.fillRect(0, 410, STAGE_W, 62);
     ctx.fillStyle = '#b8a27c';
     ctx.fillRect(0, 472, STAGE_W, STAGE_H - 472);
     ctx.fillStyle = 'rgba(60, 44, 24, 0.25)';

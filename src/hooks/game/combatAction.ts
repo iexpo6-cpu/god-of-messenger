@@ -2,6 +2,7 @@
  * 전투 중 handleAction 처리: 플레이어·동료·적 턴 진행, 피해·상태이상 계산, 전투 종료 정산.
  * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
  */
+import { buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
 import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } from './gameHelpers';
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
 import { addDays, addMasteryExp, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, generateTournamentBracket, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
@@ -3552,6 +3553,7 @@ let targetIdx = -1;
                 else if (finalChar.schoolData.currentTournament.key === 'high_world') finalChar.schoolData.tournamentHistory.worldPlacement = currentRound;
             
                      finalChar.schoolData.lastTournamentDate = finalChar.currentDate?.substring(0, 7);
+                     setPendingTournamentPostMatch(buildTournamentDefeatPostMatch(finalChar, (combatState?.enemies || [])[0], currentRound));
                      setResultModalData({
                         type: 'failure',
                         title: '토너먼트 탈락',
@@ -4171,6 +4173,7 @@ dom.corruption += 10000;
                         const opponentName = (defeatedOpponent.name || '상대 선수').replace(/^\[아레나\]\s*/, '');
                         const postMatchData: TournamentPostMatchData = {
                             tournamentType: contextType === 'tournament' ? 'school' : 'arena',
+                            outcome: contextType === 'tournament' && finalChar.schoolData?.currentTournament?.currentRound === 0 ? 'champion' : 'win',
                             tournamentName: contextType === 'tournament' 
                                 ? (finalChar.schoolData?.currentTournament?.name || '학교 토너먼트')
                                 : '그랜드 아레나',

@@ -36,6 +36,7 @@ import {
     rollSuddenPostCombatEvent
 } from './suddenEventService';
 import { safeAddMemory } from './combatPerformanceService';
+import { buildTournamentDefeatPostMatch } from './tournamentAftermathService';
 import { shouldDeferDemonGodToImperial, withMagyeTempleConquered } from './guideEndingService';
 
 export interface PostCombatResolutionCallbacks {
@@ -235,6 +236,7 @@ export const resolvePostCombatEvents = ({
             schoolData.tournamentHistory = history;
             schoolData.lastTournamentDate = finalChar.currentDate?.substring(0, 7);
             finalChar.schoolData = schoolData;
+            setPendingTournamentPostMatch(buildTournamentDefeatPostMatch(finalChar, (combatState?.enemies || [])[0], currentRound));
             setResultModalData({
                 type: 'failure',
                 title: '토너먼트 탈락',
@@ -1044,6 +1046,7 @@ export const resolvePostCombatEvents = ({
             const opponentName = (defeatedOpponent.name || '상대 선수').replace(/^\[아레나\]\s*/, '');
             const postMatchData: TournamentPostMatchData = {
                 tournamentType: contextType === 'tournament' ? 'school' : 'arena',
+                outcome: contextType === 'tournament' && finalChar.schoolData?.currentTournament?.currentRound === 0 ? 'champion' : 'win',
                 tournamentName:
                     contextType === 'tournament'
                         ? finalChar.schoolData?.currentTournament?.name || '학교 토너먼트'

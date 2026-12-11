@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Character, SimpleStudent, TournamentPostMatchData, JobType, Stats, CombatStyle, MercenaryRank } from '../types';
 import { MessageSquare, ArrowRight, UserPlus, Heart, Award, Shield, User, Sparkles, Check } from 'lucide-react';
 import { generateDefaultVisualUrl } from '../utils';
+import { guessTournamentGender } from '../utils/tournamentArenaView';
+import { WINNER_QUOTES } from '../services/tournamentAftermathService';
+import TournamentAftermathCanvas from './TournamentAftermathCanvas';
 
 interface Props {
   data: TournamentPostMatchData;
@@ -38,7 +41,9 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
   const rawName = data.opponent.name || '상대 선수';
   const cleanName = rawName.replace(/\[.*?\]\s*/g, '').replace(/^(초급|중급|상급|특급|달인|전설|신화|용병)\s*/g, '').trim();
   
-  const rawGender = data.opponent.gender || '';
+  const isSchool = data.tournamentType === 'school';
+  // 학교 토너먼트 상대는 성별 정보가 없어 화면에 보이는 외형과 같은 기준을 쓴다
+  const rawGender = isSchool ? guessTournamentGender(data.opponent.name) : data.opponent.gender || '';
   const opponentGender = (rawGender === 'female' || rawGender === '여' || rawGender === '여성') ? '여성' : '남성';
   const opponentRace = data.opponent.race || character.race || '인간';
   const opponentNation = data.opponent.nation || character.currentLocation?.nation || character.nation || '대한민국';
@@ -54,7 +59,9 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
       ? Math.floor(Math.random() * 11) + 5
       : -(Math.floor(Math.random() * 11) + 5);
 
-    const quotes = isPositive ? TALK_POSITIVE_QUOTES : TALK_NEGATIVE_QUOTES;
+    const quotes = data.outcome === 'defeat'
+      ? (isPositive ? WINNER_QUOTES.positive : WINNER_QUOTES.negative)
+      : isPositive ? TALK_POSITIVE_QUOTES : TALK_NEGATIVE_QUOTES;
     const quote = quotes[Math.floor(Math.random() * quotes.length)];
 
     setAffectionDelta(delta);
@@ -105,6 +112,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
 
     setUpdatedCharacter(newChar);
     setPhase('talk_result');
+    return { quote, affectionDelta: delta };
   };
 
   const handlePass = () => {
@@ -125,6 +133,18 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
     onUpdateCharacter(character, logMsg);
     onClose();
   };
+
+  // 학교 토너먼트는 경기장 안에서 직접 걸어가 이야기하는 장면으로 보여 준다
+  if (isSchool) {
+    return (
+      <TournamentAftermathCanvas
+        character={character}
+        data={data}
+        onTalkOpponent={handleTalk}
+        onLeave={() => (updatedCharacter ? handleConfirmTalk() : handleConfirmPass())}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 animate-in fade-in">

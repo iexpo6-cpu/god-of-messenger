@@ -950,7 +950,8 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
           />
       )}
 
-      {pendingTournamentPostMatch && (
+      {/* 전투 결과·안내 창을 모두 닫은 뒤에 경기장 장면을 시작한다 */}
+      {pendingTournamentPostMatch && !combatResultData && !resultModalData && sceneType !== 'combat' && (
           <TournamentPostMatchModal
               data={pendingTournamentPostMatch}
               character={character}

@@ -1724,6 +1724,8 @@ export interface TournamentHistory {
 
 export interface TournamentPostMatchData {
     tournamentType: 'school' | 'arena';
+    /** 학교 토너먼트 경기 결과 (없으면 승리) */
+    outcome?: 'win' | 'champion' | 'defeat';
     tournamentName: string;
     roundLabel: string;
     opponent: {
