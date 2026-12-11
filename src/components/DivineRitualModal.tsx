@@ -185,10 +185,11 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
                 type: success ? 'levelup' : 'failure', 
                 title, 
                 message: msg, 
-                items: [...items, { label: '집례 성공률', after: `${successRate.toFixed(2)}%` }] 
+                items: [...items, { label: '집례 성공률', after: `${successRate.toFixed(2)}%` }],
+                theater: { kind: 'ritual', temple: templeCity, ritual: selectedRitual, success, title, officiantId: (priest || subPriest)!.id, targetId: selectedTargetId }
             });
             setIsProcessing(false);
-        }, 2000);
+        }, 120);
     };
 
     const getAwakeningPotentials = () => {

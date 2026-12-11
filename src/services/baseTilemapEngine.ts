@@ -268,6 +268,8 @@ export interface BaseResidentEntity {
     companionRef: Companion;
     assignedFacilityLabel?: string;
     isSleeping?: boolean;
+    /** 훈련 중이면 쓰는 기구 (제자리에서 훈련 동작을 한다) */
+    drill?: 'melee' | 'ranged' | 'guard' | 'study';
 }
 
 export interface BaseFarmMonsterEntity {

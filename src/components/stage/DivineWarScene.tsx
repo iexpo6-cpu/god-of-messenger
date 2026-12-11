@@ -27,7 +27,7 @@ const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const cleanName = (n: string) => n.replace(/^\[[^\]]*\]\s*/, '').trim();
 
 const ANGELS = ['shingye_male', 'shingye_male_2', 'shingye_male_g1'];
-const bossSprite = (place: string, isGod: boolean) => {
+export const bossSprite = (place: string, isGod: boolean) => {
     if (isGod) return 'shingye_female_g1';
     if (place.includes('광휘')) return 'shingye_female_2';
     if (place.includes('암연')) return 'abyssalon_male_2';

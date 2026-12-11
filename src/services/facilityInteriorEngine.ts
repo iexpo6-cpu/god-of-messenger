@@ -718,6 +718,16 @@ export const getInteriorRoomDimensions = (
     return { cols: 22 + growth * 2, rows: 16 + growth * 2 };
 };
 
+/** 훈련 목표에 맞는 기구 (TrainingStage의 drillOf와 같은 기준) */
+const trainingDrillOf = (targetStat?: string, weaponType?: string): NonNullable<BaseResidentEntity['drill']> => {
+    if (targetStat === 'weapon') {
+        if (/bow|thrown|firearm|heavy/i.test(weaponType || '')) return 'ranged';
+        if (/staff|orb|grimoire|energy/i.test(weaponType || '')) return 'study';
+        return /shield/i.test(weaponType || '') ? 'guard' : 'melee';
+    }
+    if (targetStat === 'def' || targetStat === 'maxHp') return 'guard';
+    return ['int', 'wis', 'maxMp', 'ctrl', 'skill'].includes(targetStat || '') ? 'study' : 'melee';
+};
 export const generateFacilityInteriorMap = (
     character: Character,
     facilityNode: BaseFacilityNode,
@@ -1382,11 +1392,13 @@ export const generateFacilityInteriorMap = (
         });
     }
     const combatTraineeIds = new Set<string>();
+    const traineeDrills = new Map<string, NonNullable<BaseResidentEntity['drill']>>();
     if (base?.combatTraining) {
         Object.values(base.combatTraining).forEach((ct: any) => {
             (ct?.trainees || []).forEach((t: any) => {
                 if (t?.companionId) {
                     combatTraineeIds.add(t.companionId);
+                    traineeDrills.set(t.companionId, trainingDrillOf(t.targetStat, t.targetWeaponType));
                     workingCompIds.add(t.companionId);
                 }
             });
@@ -1494,6 +1506,23 @@ export const generateFacilityInteriorMap = (
         }
     }
 
+    // 훈련생 자리: 옆 칸에 기구를 놓을 수 있도록 좌우 두 칸이 빈 곳
+    const isTrainingRoom = normalizedType === 'combat_training' || normalizedType.startsWith('training_');
+    const isDrillHours = curHour >= 6 && curHour < 22;
+    const drillSpots: { x: number; y: number }[] = [];
+    if (isTrainingRoom && isDrillHours) {
+        for (let ty = 3; ty <= rows - 4; ty += 2) {
+            for (let tx = 2; tx <= cols - 4; tx += 3) {
+                if (!solidSet.has(`${tx},${ty}`) && !solidSet.has(`${tx + 1},${ty}`)) drillSpots.push({ x: tx, y: ty });
+            }
+        }
+        // 한 줄로 몰리지 않게 바깥줄과 안쪽줄을 번갈아 채운다
+        const mid = (cols - 1) / 2;
+        const rank = (s: { x: number; y: number }) => Math.abs(s.x - mid) + Math.abs(s.y - rows * 0.6) * 1.6 + ((s.x + s.y) % 2 ? 3 : 0);
+        drillSpots.sort((a, b) => rank(a) - rank(b));
+    }
+    let drillIdx = 0;
+
     let sleeperIdx = 0;
     let freeIdx = 0;
     const residents: BaseResidentEntity[] = assignedList.map((comp, idx) => {
@@ -1503,6 +1532,7 @@ export const generateFacilityInteriorMap = (
         let px = (rx + 0.5) * BASE_TILE_SIZE;
         let py = (ry + 0.5) * BASE_TILE_SIZE;
         let initDir: 'down' | 'up' | 'left' | 'right' = 'down';
+        let drill: BaseResidentEntity['drill'];
         const routine = getCompanionRoutine(character, comp.id);
         let role = comp.classType || '기지 거주민';
         const activeCraftMission = base?.dispatched?.find(d => d.companionId === comp.id);
@@ -1516,7 +1546,14 @@ export const generateFacilityInteriorMap = (
             (normalizedType === 'combat_training' || normalizedType.startsWith('training_') || normalizedType === 'tactical_training')
         ) {
             role = '훈련 배치 대원';
-            activityBubble = '⚔️ 실전 집중 훈련 중!';
+            activityBubble = isDrillHours ? '⚔️ 실전 집중 훈련 중!' : '🌙 훈련을 마치고 쉬는 중';
+            const spot = isDrillHours ? drillSpots[drillIdx++] : undefined;
+            if (spot) {
+                px = (spot.x + 0.5) * BASE_TILE_SIZE;
+                py = (spot.y + 0.5) * BASE_TILE_SIZE;
+                initDir = 'right';
+                drill = traineeDrills.get(comp.id) || 'melee';
+            }
         } else if (normalizedType === 'dispatch') {
             const arrivedMission = (base?.dispatched || []).find((m: any) => {
                 if (!m) return false;
@@ -1599,7 +1636,8 @@ export const generateFacilityInteriorMap = (
             targetPy: null,
             companionRef: comp,
             assignedFacilityLabel: facilityNode.label,
-            isSleeping
+            isSleeping,
+            drill
         };
     });
 

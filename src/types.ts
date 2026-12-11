@@ -2382,6 +2382,7 @@ export interface ResultData {
     title: string;
     message: string;
     items?: { label: string, before?: string | number, after: string | number }[];
+    theater?: import('./services/theaterScripts').TheaterRequest | null;
 }
 
 export interface MercenaryGroup {

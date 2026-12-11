@@ -3726,7 +3726,7 @@ let targetIdx = -1;
                         // ResultModal에 투옥 정보 설정
                         setResultModalData({
                             type: 'destroy',
-                            title: '체포 및 투옥',
+                            title: '체포 및 투옥', theater: { kind: 'jail', days: jailDays },
                             message: `패배하여 관군에게 체포되었습니다. ${jailDays}일간 복역 후 출소했습니다.`,
                             items: [
                                 { label: '수감 기간', after: `${jailDays}일` },
@@ -3758,7 +3758,7 @@ let targetIdx = -1;
                         if (transitionedRel.status === DiplomaticStatus.VASSAL_SUBJECT) {
                             setResultModalData({
                                 type: 'destroy',
-                                title: '패전 및 속국 전락',
+                                title: '패전 및 속국 전락', theater: { kind: 'subject', nation: currentNation },
                                 message: `적군에게 완전히 패배하여 전선이 붕괴되었습니다.\n이제 조국은 ${currentNation}의 지배 아래 놓이게 되었습니다.`,
                                 items: [
                                     { label: '전선 점유율', after: '-100%' },
@@ -4413,7 +4413,7 @@ dom.corruption += 10000;
 
                         setResultModalData({
                             type: 'levelup',
-                            title: '국가 정벌 성공 (Vassalized)',
+                            title: '국가 정벌 성공', theater: { kind: 'conquer', nation: currentNation },
                             message: `${currentNation}의 지도자를 굴복시키고 전쟁에서 완전히 승리했습니다!\n이제 해당 국가는 5년간 우리의 지배를 받으며 조공을 바칠 것입니다.`,
                             items: [
                                 { label: '대상 국가', after: currentNation },

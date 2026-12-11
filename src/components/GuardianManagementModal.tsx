@@ -117,7 +117,8 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                     { label: statKey.toUpperCase(), after: `+${boost}` },
                     { label: '성장 횟수', before: `${trainCount}/100`, after: `${trainCount + 1}/100` },
                     { label: '확률', after: `${successRate.toFixed(1)}%` }
-                ]
+                ],
+                theater: { kind: 'guardianTrain', name: bossData.name, image: bossData.visualUrl, success: true, label: `${({ maxHp: '생명력', maxMp: '마력', str: '물리 공격력', int: '마법 공격력', def: '방어력', agi: '민첩', wis: '지혜', ctrl: '통제력' } as Record<string, string>)[statKey] || statKey} +${boost}` }
             });
         } else {
             const logMsg = `[수호수 성장] ${bossData.name}의 능력치 강화에 실패했습니다. (확률: ${successRate.toFixed(1)}%)`;
@@ -127,7 +128,8 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                 type: 'failure',
                 title: '성장 실패',
                 message: '마력이 불안정하여 정수가 흩어졌습니다. 재료만 소모되었습니다.',
-                items: [{ label: '성공 확률', after: `${successRate.toFixed(1)}%` }]
+                items: [{ label: '성공 확률', after: `${successRate.toFixed(1)}%` }],
+                theater: { kind: 'guardianTrain', name: bossData.name, image: bossData.visualUrl, success: false, label: '' }
             });
         }
     };
@@ -168,7 +170,8 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
             items: [
                 { label: '친밀도', before: localGuardian.affection, after: newAffection }, 
                 { label: '소모 신앙심', after: `${costFaith}` }
-            ] 
+            ],
+            theater: { kind: 'guardianBond', name: bossData.name, image: bossData.visualUrl }
         });
     };
 
@@ -237,10 +240,11 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                 type: 'success',
                 title: '영입 대성공',
                 message: `${bossData.name}이(가) 당신의 권능을 인정하고 곁을 지키기로 맹세했습니다.`,
-                items: [{ label: '영입 대상', after: bossData.name }, { label: '등급', after: '신성수' }]
+                items: [{ label: '영입 대상', after: bossData.name }, { label: '등급', after: '신성수' }],
+                theater: { kind: 'guardianJoin', name: bossData.name, image: bossData.visualUrl }
             });
             setIsProcessing(false);
-        }, 1500);
+        }, 120);
     };
 
     const allStatsList: { k: keyof Stats, l: string, i: any, c: string }[] = [

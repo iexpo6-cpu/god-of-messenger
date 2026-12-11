@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Character, Companion, ClassTier } from '../types';
 import { Sparkles, Coins, HelpCircle, CheckCircle2, ChevronRight, X, AlertCircle, ArrowUpDown, UserCheck } from 'lucide-react';
+import TheaterScene from './stage/TheaterScene';
+import { buildProphecy } from '../services/theaterScripts';
 import { checkAndInitializeLiberationEligibility, getCompanionCP, isMonsterCompanion } from '../services/companionGrowthService';
 
 interface Props {
@@ -19,7 +21,8 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         prevAppraised: boolean;
     } | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [isAppraising, setIsAppraising] = useState<boolean>(false);
+    /** 감정 장면을 끝까지 봤는가 (결과 창은 그 뒤에 뜬다) */
+    const [prophecyDone, setProphecyDone] = useState(false);
     const [sortBy, setSortBy] = useState<SortOption>('unappraisedFirst');
 
     // Get all companions (active + inactive, excluding monsters) and initialize them so they have consistent potentials
@@ -87,10 +90,6 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         }
 
         setErrorMsg(null);
-        setIsAppraising(true);
-
-        // Simulate a mystical ritual animation
-        await new Promise((resolve) => setTimeout(resolve, 1500));
 
         // Get fully initialized version to find real potential and eligibility
         const initializedComp = checkAndInitializeLiberationEligibility({ ...companion }, getCompanionCP(companion));
@@ -139,12 +138,12 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         const logMsg = `[운명의 예언가] 예언가 사바스가 마정석과 골드를 바쳐 ${companion.name}의 숨겨진 영혼을 꿰뚫어 보았습니다. (한계 포텐셜: ${potentialName})`;
 
         onUpdateCharacter(updatedCharacter, logMsg);
+        setProphecyDone(false);
         setAppraisalResult({
             companion: initializedComp,
             potential: revealedPotential,
             prevAppraised: false
         });
-        setIsAppraising(false);
     };
 
     const POTENTIAL_BADGES: Record<ClassTier, { label: string; badge: string; desc: string }> = {
@@ -155,6 +154,17 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         [ClassTier.LAST]: { label: '라스트 클래스', badge: 'bg-purple-500/10 border-purple-500/30 text-purple-400 font-black shadow-lg ring-1 ring-purple-500/20', desc: '영혼이 매우 비범하여 최대 라스트 클래스까지 해방할 수 있습니다.' },
         [ClassTier.FINAL]: { label: '파이널 클래스', badge: 'bg-gradient-to-r from-teal-500/15 via-cyan-500/10 to-emerald-500/15 border-teal-500 text-teal-300 font-black shadow-xl shadow-teal-950/40 animate-pulse ring-1 ring-teal-400/30', desc: '천부적인 궁극의 재능을 가져 파이널 클래스까지 해방될 수 있습니다.' },
         [ClassTier.BOND]: { label: '본드 클래스', badge: 'bg-amber-500/10 border-amber-500/30 text-amber-400 font-black ring-1 ring-amber-500/20', desc: '기량을 아득히 넘어선 인연의 결속 클래스에 도달할 수 있습니다.' }
+    };
+
+    /** 수정구에 비치는 빛 */
+    const PROPHECY_LIGHT: Record<ClassTier, { color: string; gifted: boolean }> = {
+        [ClassTier.NONE]: { color: '150, 150, 165', gifted: false },
+        [ClassTier.F]: { color: '150, 150, 165', gifted: false },
+        [ClassTier.FIRST]: { color: '120, 235, 160', gifted: true },
+        [ClassTier.SECOND]: { color: '110, 190, 255', gifted: true },
+        [ClassTier.LAST]: { color: '205, 130, 255', gifted: true },
+        [ClassTier.FINAL]: { color: '120, 255, 235', gifted: true },
+        [ClassTier.BOND]: { color: '255, 205, 100', gifted: true }
     };
 
     return (
@@ -177,24 +187,19 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </button>
                 </div>
 
-                {/* Main ritual overlay */}
-                {isAppraising && (
-                    <div className="absolute inset-0 bg-[#070b16]/95 z-50 flex flex-col items-center justify-center space-y-6 p-4">
-                        <div className="relative flex items-center justify-center">
-                            <div className="w-20 h-20 md:w-24 md:h-24 border-4 border-indigo-500/20 border-t-indigo-400 rounded-full animate-spin"></div>
-                            <Sparkles className="absolute text-indigo-400 animate-pulse" size={32} />
-                        </div>
-                        <div className="text-center space-y-2">
-                            <h4 className="text-base md:text-lg font-bold text-indigo-300 animate-bounce">수정구가 공명하는 중...</h4>
-                            <p className="text-[11px] md:text-xs text-slate-400 max-w-xs md:max-w-sm mx-auto leading-relaxed">
-                                사바스가 영혼의 수정구를 응시하며 기도를 올립니다. 은은한 보랏빛 광채가 동료의 심장을 타고 흐릅니다...
-                            </p>
-                        </div>
-                    </div>
+                {appraisalResult && !prophecyDone && (
+                    <TheaterScene
+                        key={appraisalResult.companion.id}
+                        script={buildProphecy(character, appraisalResult.companion, {
+                            label: POTENTIAL_BADGES[appraisalResult.potential]?.label || '해방 불가',
+                            ...PROPHECY_LIGHT[appraisalResult.potential]
+                        })}
+                        onDone={() => setProphecyDone(true)}
+                    />
                 )}
 
                 {/* Appraisal Result Overly */}
-                {appraisalResult && (
+                {appraisalResult && prophecyDone && (
                     <div className="absolute inset-0 bg-[#070b16]/95 z-50 flex flex-col items-center justify-center p-4 md:p-6 space-y-6 md:space-y-8 animate-fade-in">
                         <div className="text-center space-y-1 md:space-y-2">
                             <span className="text-[9px] md:text-[10px] font-black tracking-widest text-indigo-400">감정 완료</span>

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import TheaterScene from './stage/TheaterScene';
+import { buildTheater } from '../services/theaterScripts';
 import { 
     Character, Companion, Enemy, Skill, Stats, DiplomaticStatus, 
     MilitaryRank, SkillType, ClassTier, JobType, CombatState, ActiveStatus, MilitaryData
@@ -77,6 +79,9 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 }) => {
     // 단계: 'setup' -> 'tactics' -> 'battle' -> 'result'
     const [phase, setPhase] = useState<'setup' | 'tactics' | 'battle' | 'result'>('setup');
+
+    // 이번에 정벌한 나라 (항복 장면 재생용)
+    const [conqueredNation, setConqueredNation] = useState<string | null>(null);
 
     // 외교 점유율
     const currentOccupation = useMemo(() => {
@@ -1103,9 +1108,10 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
             `[전술 대첩] ${targetNation} 거점 전술 습격 대승리! (${rankName} 계급 복무 규정 적용: 전선 점유율 +${occGain}% 상승! 현재: ${newOcc}%)`
         );
 
+        if (isVassalized) setConqueredNation(targetNation);
         setWarResult({
             won: true,
-            title: isVassalized ? '🏛️ 국가 정벌 완수 (Vassalized)' : '🚩 거점 전술 습격 대승리!',
+            title: isVassalized ? '🏛️ 국가 정벌 완수 (속국 복속)' : '🚩 거점 전술 습격 대승리!',
             message: isVassalized 
                 ? `${targetNation}의 총사령관을 완전히 굴복시켰습니다! 이제 해당 국가는 종주국의 속국이 되어 조공을 바칩니다.`
                 : `${targetNation}의 방어선을 완벽히 분쇄하고 적장을 물리쳤습니다!\n군 계급 복무 규정에 따라 전선 점유율이 +${occGain}% 상승했습니다!`,
@@ -1145,6 +1151,9 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-1.5 sm:p-3 animate-in fade-in duration-300">
+            {conqueredNation && (
+                <TheaterScene script={buildTheater(character, { kind: 'conquer', nation: conqueredNation })} onDone={() => setConqueredNation(null)} />
+            )}
             {/* 반응형 최적화 대형 전술 모달 */}
             <div className="bg-[#0c1324] border-2 border-rose-600/70 w-[99vw] max-w-[1360px] h-[95vh] max-h-[920px] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(225,29,72,0.4)] flex flex-col relative overflow-hidden">
                 

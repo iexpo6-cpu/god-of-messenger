@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 import EventSceneStage from './EventSceneStage';
+import TheaterScene from './stage/TheaterScene';
+import { TheaterRequest, buildTheater } from '../services/theaterScripts';
 import { useCharacterContext } from '../context/GameContext';
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, ShieldAlert, Sparkles, TrendingUp, HelpCircle } from 'lucide-react';
 
@@ -13,6 +15,8 @@ export interface ResultData {
     cancelText?: string;
     /** 결과 창보다 먼저 재생할 연출 (인물이 걸어와 대사를 주고받는다) */
     stage?: EventSceneScript | null;
+    /** 결과 창보다 먼저 재생할 전체 화면 장면 (전쟁 결말·투옥·의식 등) */
+    theater?: TheaterRequest | null;
 }
 
 interface Props {
@@ -25,7 +29,12 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
     const { character } = useCharacterContext();
     // 같은 연출을 두 번 틀지 않도록, 이미 본 대본을 기억한다
     const [playedStage, setPlayedStage] = useState<EventSceneScript | null>(null);
+    const [playedTheater, setPlayedTheater] = useState<TheaterRequest | null>(null);
     if (!data) return null;
+    if (data.theater && character && playedTheater !== data.theater) {
+        const th = data.theater;
+        return <TheaterScene script={buildTheater(character, th)} onDone={() => setPlayedTheater(th)} />;
+    }
     if (data.stage && character && playedStage !== data.stage) {
         const st = data.stage;
         return (

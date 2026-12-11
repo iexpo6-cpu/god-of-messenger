@@ -340,10 +340,11 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
                 items: [
                     { label: '소환 대상', after: previewTarget.name },
                     { label: '레벨', after: `Lv.${previewTarget.level}` }
-                ]
+                ],
+                theater: { kind: 'summon', target: previewTarget }
             });
             setIsProcessing(false);
-        }, 1200);
+        }, 120);
     };
 
     const handleRecruitFinal = () => {
@@ -400,7 +401,8 @@ const CommunicationSummonModal: React.FC<Props> = ({ isOpen, onClose, character,
             type: 'levelup',
             title: '차원 영웅 영입 완료',
             message: `${finalComp.name}이(가) 당신의 파티에 합류했습니다.`,
-            items: [{ label: '영입 비용', after: `${recruitCost.toLocaleString()} G` }]
+            items: [{ label: '영입 비용', after: `${recruitCost.toLocaleString()} G` }],
+            theater: { kind: 'summonJoin', target: finalComp }
         });
         setSummonedTarget(null);
         setPreviewTarget(null);

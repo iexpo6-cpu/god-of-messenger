@@ -8,6 +8,7 @@ import { getCompanionCP, getCompanionPureCP } from '../../../services/companionG
 import { COMBAT_STYLE_CHANGE_COST, COMBAT_STYLE_CONFIG, WEAPON_TYPE_KOREAN } from '../../../constants';
 import { Activity, ArrowUpDown, Award, Clock, Filter, Info, Lock, Search, Swords, Target, Trash2, TrendingUp, User, UserCheck, Users, X } from 'lucide-react';
 import React from 'react';
+import CombatYardStage from '../../stage/CombatYardStage';
 import { type ResultData } from '../../ActionResultModal';
 
 export interface RenderCombatTrainingPanelContext {
@@ -277,6 +278,7 @@ export function renderCombatTrainingPanel(ctx: RenderCombatTrainingPanelContext)
                     
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
                         <>
+                                <CombatYardStage character={character} trainees={traineesComps} manager={manager} />
                                 {/* [NEW] 전투 훈련소 통합 운영 안내 배너 */}
                                 <div className="bg-gradient-to-r from-rose-950/60 via-[#0c1324] to-indigo-950/60 border border-rose-500/40 rounded-xl p-3.5 shadow-md flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3">

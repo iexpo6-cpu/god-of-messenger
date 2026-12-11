@@ -307,7 +307,7 @@ export async function runGeneralAction(ctx: RunGeneralActionContext): Promise<vo
 
                      setResultModalData({
                          type: 'levelup',
-                         title: '국가 정벌 성공 (Vassalized)',
+                         title: '국가 정벌 성공', theater: { kind: 'conquer', nation: currentNation },
                          message: `${currentNation}의 지도자를 굴복시키고 전쟁에서 완전히 승리했습니다!\n이제 해당 국가는 5년간 우리의 지배를 받으며 조공을 바칠 것입니다.`,
                          items: [
                              { label: '대상 국가', after: currentNation },
@@ -425,7 +425,7 @@ export async function runGeneralAction(ctx: RunGeneralActionContext): Promise<vo
 
                     setResultModalData({
                         type: 'destroy',
-                        title: '투옥 및 강제 노역',
+                        title: '투옥 및 강제 노역', theater: { kind: 'jail', days: jailDays },
                         message: `체포되어 장기간 감옥에 수감되었습니다.\n형기를 마치고 나오니 ${jailDays}일의 세월이 흘러 있었습니다.`,
                         items: [
                             { label: '수감 기간', after: `${years}년 ${months}개월 ${remainingDays}일` },
@@ -549,7 +549,7 @@ export async function runGeneralAction(ctx: RunGeneralActionContext): Promise<vo
                     if (transitionedRel.status === DiplomaticStatus.VASSAL_SUBJECT) {
                         setResultModalData({
                             type: 'destroy',
-                            title: '패전 및 속국 전락',
+                            title: '패전 및 속국 전락', theater: { kind: 'subject', nation: currentNationOnDefeat },
                             message: `적군에게 완전히 패배하여 전선이 붕괴되었습니다.\n이제 조국은 ${currentNationOnDefeat}의 지배 아래 놓이게 되었습니다.`,
                             items: [
                                 { label: '전선 점유율', after: '-100%' },

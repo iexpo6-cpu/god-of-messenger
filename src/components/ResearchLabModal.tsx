@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import ResearchLabStage, { LabOutcome } from './stage/ResearchLabStage';
+import { getScenePrefs } from '../services/scenePreferences';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Character, Companion, Skill, BondSkill, ClassTier, SkillType, JobType 
@@ -89,6 +91,7 @@ export const ResearchLabModal: React.FC<Props> = ({
     const [researchCount, setResearchCount] = useState<number>(1); // 연마 횟수 (1~10회)
     const [processingProgress, setProcessingProgress] = useState<number>(0);
     const [processingMessage, setProcessingMessage] = useState<string>('');
+    const [labOutcome, setLabOutcome] = useState<LabOutcome | null>(null);
 
     // Status Toast/Message
     const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'warning' | 'info' } | null>(null);
@@ -233,92 +236,54 @@ export const ResearchLabModal: React.FC<Props> = ({
         [character]
     );
 
-    const handleExecuteResearch = (skillIndex: number, effectiveTargetId: string, count: number = 1) => {
+    /** 실험 장면을 돌린 뒤 결과를 계산하고, 성공·실패 반응을 잠깐 보여 준 다음 결과 창을 연다 */
+    const runExperiment = (
+        messages: [string, string, string],
+        run: () => { updatedCharacter: Character; success: boolean; leveledUp?: boolean; logMessage: string; resultData?: any },
+        toastType: (r: { success: boolean; leveledUp?: boolean }) => 'success' | 'warning' | 'info'
+    ) => {
+        const prefs = getScenePrefs();
+        const total = !prefs.enabled || prefs.fast ? 1000 : 2900;
+        const started = Date.now();
+        setLabOutcome(null);
         setProcessingProgress(1);
-        setProcessingMessage("스킬의 마력을 동기화하고 연마를 준비하는 중...");
-        
+        setProcessingMessage(messages[0]);
         const interval = setInterval(() => {
-            setProcessingProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        setProcessingProgress(0);
-                        
-                        const result = count > 1 
-                            ? executeMultiSkillResearch(character, skillIndex, effectiveTargetId, count)
-                            : executeSkillResearch(character, skillIndex, effectiveTargetId);
+            const now = Math.min(100, Math.max(1, Math.round(((Date.now() - started) / total) * 100)));
+            setProcessingProgress(now);
+            setProcessingMessage(messages[now < 40 ? 0 : now < 70 ? 1 : 2]);
+            if (now < 100) return;
+            clearInterval(interval);
 
-                        if (result.success) {
-                            onUpdateCharacter(result.updatedCharacter, result.logMessage);
-                            if (result.resultData) {
-                                setResultData(result.resultData);
-                            } else {
-                                showToast(result.logMessage, result.leveledUp ? 'success' : 'info');
-                            }
-                        } else {
-                            if (result.resultData) {
-                                setResultData(result.resultData);
-                            } else {
-                                showToast(result.logMessage, 'warning');
-                            }
-                        }
-                    }, 200);
-                    return 100;
-                }
-                const next = prev + Math.floor(Math.random() * 15) + 8;
-                if (next >= 40 && next < 70) {
-                    setProcessingMessage("연구원의 조력을 받아 숙련 공식을 심화 연구 중...");
-                } else if (next >= 70 && next < 100) {
-                    setProcessingMessage("스킬 한계를 보정하여 연마를 최종 정착시키는 중...");
-                }
-                return Math.min(100, next);
-            });
-        }, 100);
+            const result = run();
+            // 재료 부족·대상 없음이면 캐릭터가 그대로 돌아온다
+            const tried = result.updatedCharacter !== character;
+            if (tried) onUpdateCharacter(result.updatedCharacter, result.logMessage);
+            const show = () => {
+                setProcessingProgress(0);
+                setLabOutcome(null);
+                if (result.resultData) setResultData(result.resultData as ResultData);
+                else showToast(result.logMessage, toastType(result));
+            };
+            if (!prefs.enabled || !tried) return show();
+            setLabOutcome({ good: result.success, text: result.resultData?.title || (result.success ? '연구 완료' : '연구 실패') });
+            window.setTimeout(show, 1500);
+        }, 60);
     };
 
-    const handleExecuteLimitBreak = (skillIndex: number, effectiveTargetId: string) => {
-        setProcessingProgress(1);
-        setProcessingMessage("스킬 봉인을 해제하고 한계 돌파를 준비하는 중...");
-        
-        const interval = setInterval(() => {
-            setProcessingProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        setProcessingProgress(0);
-                        
-                        const result = executeSkillLimitBreak(character, skillIndex, effectiveTargetId);
-                        if (result.success) {
-                            onUpdateCharacter(result.updatedCharacter, result.logMessage);
-                            if (result.resultData) {
-                                setResultData(result.resultData);
-                            } else {
-                                showToast(result.logMessage, 'success');
-                            }
-                        } else {
-                            if (result.updatedCharacter !== character) {
-                                onUpdateCharacter(result.updatedCharacter, result.logMessage);
-                            }
-                            if (result.resultData) {
-                                setResultData(result.resultData);
-                            } else {
-                                showToast(result.logMessage, 'warning');
-                            }
-                        }
-                    }, 200);
-                    return 100;
-                }
-                const next = prev + Math.floor(Math.random() * 15) + 8;
-                if (next >= 45 && next < 75) {
-                    setProcessingMessage("마정석 에너지를 전개하여 최대 레벨 한계를 분쇄 중...");
-                } else if (next >= 75 && next < 100) {
-                    setProcessingMessage("각인된 영혼 회로의 최대 포텐셜을 강제 승급 중...");
-                }
-                return Math.min(100, next);
-            });
-        }, 100);
-    };
+    const handleExecuteResearch = (skillIndex: number, effectiveTargetId: string, count: number = 1) => runExperiment(
+        ["스킬의 마력을 동기화하고 연마를 준비하는 중...", "연구원의 조력을 받아 숙련 공식을 심화 연구 중...", "스킬 한계를 보정하여 연마를 최종 정착시키는 중..."],
+        () => count > 1
+            ? executeMultiSkillResearch(character, skillIndex, effectiveTargetId, count)
+            : executeSkillResearch(character, skillIndex, effectiveTargetId),
+        r => (!r.success ? 'warning' : r.leveledUp ? 'success' : 'info')
+    );
 
+    const handleExecuteLimitBreak = (skillIndex: number, effectiveTargetId: string) => runExperiment(
+        ["스킬 봉인을 해제하고 한계 돌파를 준비하는 중...", "마정석 에너지를 전개하여 최대 레벨 한계를 분쇄 중...", "각인된 영혼 회로의 최대 포텐셜을 강제 승급 중..."],
+        () => executeSkillLimitBreak(character, skillIndex, effectiveTargetId),
+        r => (r.success ? 'success' : 'warning')
+    );
     // Researcher Lists & Lab Assignment status
     const assignedIdsToLab = useMemo(() => {
         const base = character.base;
@@ -349,6 +314,12 @@ export const ResearchLabModal: React.FC<Props> = ({
         });
         return list;
     }, [character]);
+
+    /** 실험 장면에 나올 연구원: 연구소에 배치된 사람 먼저 */
+    const labCrew = useMemo(() => {
+        const inLab = (c: Companion) => (assignedIdsToLab.includes(c.id) ? 0 : 1);
+        return [...allResearchers].sort((a, b) => inLab(a) - inLab(b)).slice(0, 4);
+    }, [allResearchers, assignedIdsToLab]);
 
     const nonResearchers = useMemo(() => {
         const comps = character.inactiveCompanions || [];
@@ -1454,43 +1425,27 @@ export const ResearchLabModal: React.FC<Props> = ({
                 />
 
                 {processingProgress > 0 && (
-                    <div className="fixed inset-0 bg-[#070b16]/90 backdrop-blur-sm z-[70] flex flex-col items-center justify-center p-4 animate-in fade-in duration-300">
-                        <div className="bg-[#0c1324] border border-purple-500/30 p-6 rounded-2xl w-full max-w-sm text-center space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] relative overflow-hidden">
-                            <div className="absolute -top-10 -left-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl animate-pulse"></div>
-                            <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl animate-pulse"></div>
-
-                            <div className="relative flex justify-center">
-                                <div className="w-16 h-16 rounded-full border-4 border-purple-500/20 border-t-purple-500 animate-spin flex items-center justify-center">
-                                    <Sparkles className="text-purple-400 animate-pulse" size={24} />
-                                </div>
+                    <div className="fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-2 sm:p-4 animate-in fade-in">
+                        <div className="flex w-full max-w-5xl max-h-[96vh] flex-col overflow-hidden rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] shadow-2xl">
+                            <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink">
+                                <ResearchLabStage
+                                    character={character}
+                                    target={activeTarget}
+                                    researchers={labCrew}
+                                    skillName={currentSelectedSkill?.name || ''}
+                                    progress={processingProgress}
+                                    outcome={labOutcome}
+                                />
                             </div>
-
-                            <div className="space-y-1 relative">
-                                <h4 className="text-sm font-black text-purple-200">
-                                    {processingMessage.includes("한계") ? "스킬 한계 돌파 분석 중" : "스킬 숙련 연마 및 연구 중"}
-                                </h4>
-                                <p className="text-[11px] text-slate-400 font-medium h-4 transition-all duration-300">
-                                    {processingMessage}
-                                </p>
-                            </div>
-
-                            <div className="space-y-1 relative">
-                                <div className="h-2 w-full bg-[#070b16] rounded-full overflow-hidden border border-white/10">
-                                    <div 
-                                        className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 transition-all duration-150"
-                                        style={{ width: `${processingProgress}%` }}
-                                    ></div>
-                                </div>
-                                <div className="flex justify-between text-[10px] text-slate-500 font-mono font-bold">
-                                    <span>준비</span>
-                                    <span className="text-purple-400">{processingProgress}%</span>
-                                    <span>완성</span>
+                            <div className="shrink-0 px-4 py-4 sm:px-6 text-[#e9dcc0]">
+                                <p className="text-base font-bold">{labOutcome ? labOutcome.text : processingMessage}</p>
+                                <div className="mt-2 h-3 overflow-hidden rounded bg-[#332c26]">
+                                    <div className="h-full bg-[#e0a33c]" style={{ width: `${processingProgress}%` }} />
                                 </div>
                             </div>
                         </div>
                     </div>
                 )}
-
                 {resultData && (
                     <ActionResultModal
                         data={resultData}

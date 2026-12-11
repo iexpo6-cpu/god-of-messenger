@@ -14,7 +14,7 @@ export interface TrainingRolls {
 }
 
 type Roll = 'great' | 'success' | 'fail';
-type Drill = 'melee' | 'ranged' | 'guard' | 'study';
+export type Drill = 'melee' | 'ranged' | 'guard' | 'study';
 
 interface Props {
     character: Character;
@@ -34,15 +34,15 @@ const LEAD_MS = 500;
 const HIT = 0.45;
 const MAX_BEATS = 6;
 
-const DRILL_ART: Record<Drill, { path: string; w: number }> = {
+export const DRILL_ART: Record<Drill, { path: string; w: number }> = {
     melee: { path: 'training_dummy', w: 128 },
     ranged: { path: 'archery_target', w: 170 },
     guard: { path: 'shield_wall_dummy', w: 205 },
     study: { path: 'scroll_pedestal', w: 132 }
 };
 
-const drillOf = (type: Props['type'], statKey?: string, weaponType?: string): Drill => {
-    if (type === 'mastery') return /bow|gun|rifle|throw|pistol|launcher|활|총|석궁/i.test(weaponType || '') ? 'ranged' : /staff|orb|book|wand|grimoire/i.test(weaponType || '') ? 'study' : 'melee';
+export const drillOf = (type: Props['type'], statKey?: string, weaponType?: string): Drill => {
+    if (type === 'mastery') return /bow|gun|rifle|throw|pistol|launcher|firearm|heavy|활|총|석궁/i.test(weaponType || '') ? 'ranged' : /staff|orb|book|wand|grimoire|energy/i.test(weaponType || '') ? 'study' : /shield|방패/i.test(weaponType || '') ? 'guard' : 'melee';
     if (type === 'stat') {
         if (statKey === 'def' || statKey === 'maxHp') return 'guard';
         if (statKey === 'int' || statKey === 'wis' || statKey === 'maxMp' || statKey === 'ctrl') return 'study';

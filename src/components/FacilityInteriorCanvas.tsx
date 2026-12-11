@@ -7,6 +7,7 @@ import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
+import { drawGlow, drawSlash, getStageArt } from '../utils/stageCanvasKit';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import {
     BASE_TILE_SIZE,
@@ -82,6 +83,49 @@ const WALL_PALETTE: Record<InteriorWallTheme, { top: string; face: string; trim:
     obsidian_tech: { top: '#0f172a', face: '#2e1065', trim: '#c084fc' },
     dojo_wood: { top: '#431407', face: '#9a3412', trim: '#fdba74' }
 };
+
+const DRILL_PROP: Record<string, { kind: string; w: number }> = {
+    melee: { kind: 'training_dummy', w: 32 },
+    ranged: { kind: 'archery_target', w: 34 },
+    guard: { kind: 'shield_wall_dummy', w: 42 },
+    study: { kind: 'scroll_pedestal', w: 30 }
+};
+/** 훈련생 옆에 기구를 그리고, 훈련생이 앞으로 내딛는 거리를 돌려준다 */
+function drawDrillProp(ctx: CanvasRenderingContext2D, drill: string, x: number, y: number, now: number, seed: number): number {
+    const t = (now / (1000 + (seed % 4) * 120) + seed * 0.37) % 1;
+    const after = t > 0.42 ? (t - 0.42) / 0.58 : -1;
+    const { kind, w } = DRILL_PROP[drill] || DRILL_PROP.melee;
+    const px = x + (drill === 'ranged' ? 58 : 36);
+    const img = getStageArt(`city_tiles/interior_props/${kind}.png`);
+    if (img) {
+        const h = (img.naturalHeight / img.naturalWidth) * w;
+        ctx.save();
+        ctx.translate(px, y + 14);
+        if (after >= 0 && drill !== 'study') ctx.rotate(Math.sin(after * 18) * (1 - after) * 0.12);
+        if (drill === 'guard') ctx.scale(-1, 1);
+        ctx.drawImage(img, -w / 2, -h, w, h);
+        ctx.restore();
+    }
+    if (drill === 'ranged') {
+        const q = Math.min(1, Math.max(0, (t - 0.2) / 0.22));
+        if (t > 0.2 && after < 0.6) {
+            ctx.strokeStyle = '#6b4423';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x + 10 + q * 36, y - 10);
+            ctx.lineTo(x + 20 + q * 36, y - 10);
+            ctx.stroke();
+        }
+        return 0;
+    }
+    if (drill === 'study') {
+        drawGlow(ctx, x, y - 8, 30, now, 0.6 + Math.sin(t * Math.PI) * 0.8, '150, 196, 255');
+        return 0;
+    }
+    if (after >= 0) drawSlash(ctx, px - 2, y - 8, 30, after * 1.6, seed % 2 === 1);
+    const go = t < 0.42 ? Math.max(0, (t - 0.12) / 0.3) : 1 - Math.min(1, after);
+    return go * 13;
+}
 
 function drawProceduralInteriorProp(ctx: CanvasRenderingContext2D, prop: InteriorPropNode, nowMs: number) {
     const px = prop.tileX * BASE_TILE_SIZE;
@@ -984,7 +1028,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             }
 
             residentsRef.current.forEach(r => {
-                if (r.isSleeping) {
+                if (r.isSleeping || r.drill) {
                     r.walkFrame = 1;
                     return;
                 }
@@ -1307,8 +1351,9 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         partyTrailRef.current.update(p.x, p.y, p.dir);
                         drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
                     }
-                    const ax = isPlayer ? p.x : act.r.px;
+                    let ax = isPlayer ? p.x : act.r.px;
                     const ay = isPlayer ? p.y : act.r.py;
+                    if (act.kind === 'resident' && act.r.drill) ax += drawDrillProp(ctx, act.r.drill, act.r.px, ay, now, act.r.name.charCodeAt(0) || 0);
                     const dir = isPlayer ? p.dir : act.r.dir;
                     const frame = isPlayer ? p.walkFrame : act.r.walkFrame;
                     const url = isPlayer ? playerSpriteUrl : act.r.spriteUrl;

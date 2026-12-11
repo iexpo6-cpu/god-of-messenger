@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, Sparkles, Shield, Eye, Target, Flag, Moon, Flame } from 'lucide-react';
+import { useCharacterContext } from '../context/GameContext';
+import { getScenePrefs } from '../services/scenePreferences';
+import ActivityStage from './stage/ActivityStage';
 
 interface ActivityProgressModalProps {
   isOpen: boolean;
@@ -8,7 +10,8 @@ interface ActivityProgressModalProps {
   subtitle?: string;
   totalHours?: number;
   activityType?: 'tactical' | 'espionage' | 'patrol' | 'general';
-  durationMs?: number; // 기본 1800ms
+  /** 장면이 도는 시간. 장면을 꺼 두었거나 빠른 진행이면 1.8초 */
+  durationMs?: number;
   onComplete: () => void;
 }
 
@@ -18,146 +21,68 @@ export const ActivityProgressModal: React.FC<ActivityProgressModalProps> = ({
   subtitle,
   totalHours = 3,
   activityType = 'general',
-  durationMs = 1800,
+  durationMs = 4800,
   onComplete,
 }) => {
+  const { character } = useCharacterContext();
   const [progress, setProgress] = useState(0);
+  const doneRef = useRef(false);
+  const completeRef = useRef(onComplete);
+  completeRef.current = onComplete;
 
-  useEffect(() => {
-    if (!isOpen) {
-      setProgress(0);
-      return;
-    }
-
-    const startTime = Date.now();
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const currentProgress = Math.min(100, Math.round((elapsed / durationMs) * 100));
-      setProgress(currentProgress);
-
-      if (currentProgress >= 100) {
-        clearInterval(interval);
-        setTimeout(() => {
-          onComplete();
-        }, 150);
-      }
-    }, 30);
-
-    return () => clearInterval(interval);
-  }, [isOpen, durationMs, onComplete]);
-
-  if (!isOpen) return null;
-
-  // 활동 타입에 따른 테마 색상 및 아이콘 결정
-  const getTypeConfig = () => {
-    switch (activityType) {
-      case 'tactical':
-        return {
-          headerBg: 'bg-amber-950/80 border-amber-500/50',
-          titleColor: 'text-amber-300',
-          barGradient: 'from-amber-500 via-orange-400 to-amber-400',
-          icon: <Flame className="w-8 h-8 text-amber-400 animate-bounce" />,
-          typeBadge: '전술 훈련',
-          badgeStyle: 'bg-amber-950/90 text-amber-300 border-amber-600',
-        };
-      case 'espionage':
-        return {
-          headerBg: 'bg-indigo-950/80 border-indigo-500/50',
-          titleColor: 'text-indigo-300',
-          barGradient: 'from-indigo-500 via-purple-400 to-indigo-400',
-          icon: <Eye className="w-8 h-8 text-indigo-400 animate-pulse" />,
-          typeBadge: '기밀 첩보',
-          badgeStyle: 'bg-indigo-950/90 text-indigo-300 border-indigo-600',
-        };
-      case 'patrol':
-        return {
-          headerBg: 'bg-emerald-950/80 border-emerald-500/50',
-          titleColor: 'text-emerald-300',
-          barGradient: 'from-emerald-500 via-teal-400 to-emerald-400',
-          icon: <Shield className="w-8 h-8 text-emerald-400 animate-pulse" />,
-          typeBadge: '지역 순찰',
-          badgeStyle: 'bg-emerald-950/90 text-emerald-300 border-emerald-600',
-        };
-      default:
-        return {
-          headerBg: 'bg-blue-950/80 border-blue-500/50',
-          titleColor: 'text-blue-300',
-          barGradient: 'from-blue-500 via-cyan-400 to-blue-400',
-          icon: <Clock className="w-8 h-8 text-blue-400 animate-spin" />,
-          typeBadge: '임무 진행',
-          badgeStyle: 'bg-blue-950/90 text-blue-300 border-blue-600',
-        };
-    }
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    completeRef.current();
   };
 
-  const config = getTypeConfig();
-  const currentElapsedHour = Math.min(totalHours, Math.floor((progress / 100) * totalHours) + 1);
+  useEffect(() => {
+    setProgress(0);
+    if (!isOpen) return;
+    doneRef.current = false;
+    const prefs = getScenePrefs();
+    const total = !prefs.enabled || prefs.fast ? Math.min(1800, durationMs) : durationMs;
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      const ratio = Math.min(1, (Date.now() - startTime) / total);
+      setProgress(ratio);
+      if (ratio >= 1) {
+        clearInterval(interval);
+        finish();
+      }
+    }, 40);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, durationMs]);
 
-  const modalContent = (
-    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className={`w-full max-w-sm bg-[#0c1324] border-2 rounded-2xl p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col items-center text-center space-y-4 relative overflow-hidden ${config.headerBg}`}>
-        
-        {/* 상단 은은한 배경 광원 */}
-        <div className="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+  if (!isOpen) return null;
+  const hour = Math.min(totalHours, Math.floor(progress * totalHours) + 1);
 
-        {/* 상단 뱃지 */}
-        <div className="flex items-center gap-1.5">
-          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${config.badgeStyle}`}>
-            {config.typeBadge}
-          </span>
-          <span className="text-[10px] text-slate-400 font-mono">
-            ⏳ 총 {totalHours}시간 진행 중
-          </span>
+  return createPortal(
+    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/85 p-2 sm:p-4 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
+      <div className="flex w-full max-w-5xl max-h-[96vh] flex-col overflow-hidden rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] shadow-2xl">
+        <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink">
+          {character && <ActivityStage character={character} kind={activityType} title={title} progress={progress} />}
         </div>
-
-        {/* 중앙 아이콘 서클 */}
-        <div className="relative flex items-center justify-center my-1">
-          <div className="w-16 h-16 rounded-2xl bg-[#070b16]/90 border border-white/10 flex items-center justify-center shadow-inner relative z-10">
-            {config.icon}
+        <div className="flex shrink-0 items-center gap-4 px-4 py-3 sm:px-6 sm:py-4 text-[#e9dcc0]">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-lg sm:text-xl font-black text-[#ffcf5a]">{title}</h3>
+            <p className="text-sm text-[#cbbda0]">{subtitle || '시간이 흐르고 있습니다.'}</p>
+            <div className="mt-2 flex items-center gap-3">
+              <div className="h-3 flex-1 overflow-hidden rounded bg-[#332c26]">
+                <div className="h-full bg-[#e0a33c]" style={{ width: `${progress * 100}%` }} />
+              </div>
+              <span className="w-28 text-right text-sm font-bold">{hour} / {totalHours}시간째</span>
+            </div>
           </div>
-          <div className="absolute inset-0 rounded-2xl bg-amber-500/20 blur-md animate-pulse" />
+          <button type="button" onClick={finish} className="shrink-0 rounded-md bg-[#332c26] px-4 py-3 text-sm font-bold text-[#e9dcc0] hover:bg-[#453b32]">
+            건너뛰기
+          </button>
         </div>
-
-        {/* 제목 및 설명 */}
-        <div className="space-y-1 w-full">
-          <h3 className={`font-black text-base sm:text-lg tracking-tight ${config.titleColor}`}>
-            {title}
-          </h3>
-          <p className="text-xs text-slate-300 font-medium">
-            {subtitle || '시간이 경과하고 있습니다. 잠시만 기다려 주십시오.'}
-          </p>
-        </div>
-
-        {/* 프로그레스 바 영역 */}
-        <div className="w-full space-y-2 pt-1">
-          <div className="flex justify-between items-center text-xs font-bold text-slate-300 px-1">
-            <span className="flex items-center gap-1 text-[11px] text-slate-400">
-              <Clock size={12} className="text-slate-400" />
-              {progress < 100 ? `${currentElapsedHour}시간째 수행 중...` : '작전 완수!'}
-            </span>
-            <span className={`font-mono text-xs ${config.titleColor}`}>
-              {progress}%
-            </span>
-          </div>
-
-          <div className="w-full bg-[#070b16] h-3.5 rounded-full overflow-hidden p-0.5 border border-white/10 shadow-inner">
-            <div
-              className={`h-full rounded-full bg-gradient-to-r ${config.barGradient} transition-all duration-75 ease-out shadow-md`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-
-          <div className="text-[10px] text-slate-400 text-center font-mono">
-            {progress < 100 ? `남은 진행률 ${100 - progress}%` : '결과 정산 중...'}
-          </div>
-        </div>
-
       </div>
-    </div>
+    </div>,
+    document.body
   );
-
-  return createPortal(modalContent, document.body);
 };
 
 export default ActivityProgressModal;
