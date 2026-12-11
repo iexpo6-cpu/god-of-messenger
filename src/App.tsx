@@ -111,6 +111,8 @@ import { performSuccession } from './services/deathTimeEngine';
 import { playGlobalStage } from './services/globalStage';
 import { buildSuccessionScene } from './services/lifeMomentStageScenes';
 import { buildEscortScene } from './services/worldAffairsStageScenes';
+import RestScene from './components/stage/RestScene';
+import { isSceneAllowed } from './services/scenePreferences';
 import { buildMilitaryChoiceResult, buildUprisingAftermathScene } from './services/militaryStageScenes';
 import { buildMercenaryChoiceResult, buildStreetChallengeScene, isMercenaryChallenge } from './services/mercenaryStageScenes';
 import { NATION_THEMES, HUNT_LEVEL_BANDS, getMonsterPoolForBand, getMonsterInfo } from './monsterfield';
@@ -4317,87 +4319,53 @@ const handleEquipTitle = (targetId: string, titleId: string | undefined) => {
       setIsRestModalOpen(true);
   };
 
+  const [restScene, setRestScene] = useState<{ days: number; hours: number } | null>(null);
+
   const handleExecuteRest = (days: number, hours?: number) => {
-      if (isLoading || sceneType === 'combat') return;
-
-      if (hours && hours > 0) {
-          setIsLoading(true);
-          setLoadingMessage(`${hours}시간 동안 휴식을 취하고 있습니다...`);
-          setIsRestModalOpen(false);
-
-          setTimeout(() => {
-              // 1. 시간 전진 (오전 8시 기준 일일 결산)
-              const result = advanceGameTime(character, hours * 60, {
-                  activityName: `${hours}시간 휴식`
-              });
-              if (result.dailyReport) setDailyReport(result.dailyReport);
-              if (result.toastNotice) triggerDayChangeToast(result.toastNotice);
-              if (result.worldNews && result.worldNews.length > 0) {
-                  setWorldNewsList(result.worldNews);
-              }
-              if (result.systemLogs && result.systemLogs.length > 0) {
-                  result.systemLogs.forEach(l => addToLog(l));
-              }
-
-              // 2. 엄격한 사용자 지정 휴식 회복 공식 적용
-              const { updatedCharacter: healedChar, logDesc } = applyRestHealing(result.updatedCharacter, hours, 0);
-
-              setCharacter(healedChar);
-              if (result.logMessage) addToLog(result.logMessage);
-              addToLog(logDesc);
-              setIsLoading(false);
-              setLoadingMessage('');
-          }, 350);
+      if (isLoading || restScene || sceneType === 'combat') return;
+      if (!(hours && hours > 0) && days < 1) return;
+      setIsRestModalOpen(false);
+      const rest = { days: hours && hours > 0 ? 0 : days, hours: hours && hours > 0 ? hours : 0 };
+      // 휴식 장면을 먼저 보여 주고, 끝나면 시간을 계산한다 (일상 장면을 끈 경우는 바로 계산)
+      if (isSceneAllowed({ eventId: 'rest' } as any)) {
+          setRestScene(rest);
           return;
       }
-
-      if (days < 1) return;
-
       setIsLoading(true);
-      const periodLabel = days === 1 ? '하루' : days === 7 ? '일주일' : days === 30 ? '한 달' : `${days}일`;
-      setLoadingMessage(`휴식을 취하고 있습니다... (0 / ${days}일 계산 중)`);
-      setIsRestModalOpen(false);
-
-      let currentStep = 0;
-      const intervalDelay = Math.max(25, Math.min(150, 750 / days));
-
-      const timer = setInterval(() => {
-          currentStep++;
-          if (currentStep <= days) {
-              setLoadingMessage(`휴식을 취하고 있습니다... (${currentStep} / ${days}일 계산 중)`);
-          }
-          
-          if (currentStep >= days) {
-              clearInterval(timer);
-              
-              setTimeout(() => {
-                  // 오전 8시 기준 days일 시간 전진 (일일 결산 발동)
-                  const result = advanceGameTime(character, days * 1440, {
-                      activityName: `${periodLabel} 휴식`
-                  });
-                  if (result.dailyReport) setDailyReport(result.dailyReport);
-                  if (result.toastNotice) triggerDayChangeToast(result.toastNotice);
-                  if (result.worldNews && result.worldNews.length > 0) {
-                      setWorldNewsList(result.worldNews);
-                  }
-                  if (result.systemLogs && result.systemLogs.length > 0) {
-                      result.systemLogs.forEach(l => addToLog(l));
-                  }
-
-                  // 12시간 이상 휴식이므로 100% 완전 회복 및 상태이상 해제
-                  const { updatedCharacter: healedChar, logDesc } = applyRestHealing(result.updatedCharacter, 0, days);
-
-                  setCharacter(healedChar);
-                  if (result.logMessage) addToLog(result.logMessage);
-                  addToLog(logDesc);
-                  addToLog(`[휴식 완료] ${periodLabel} 동안 평화롭게 안식을 취했습니다. (날짜: ${healedChar.currentDate || ''})`);
-
-                  setIsLoading(false);
-                  setLoadingMessage('');
-              }, 400);
-          }
-      }, intervalDelay);
+      setLoadingMessage('휴식을 취하고 있습니다...');
+      setTimeout(() => {
+          runRestRef.current(rest.days, rest.hours);
+          setIsLoading(false);
+          setLoadingMessage('');
+      }, 350);
   };
+
+  const runRest = (days: number, hours: number) => {
+      const periodLabel = hours > 0 ? `${hours}시간` : days === 1 ? '하루' : days === 7 ? '일주일' : days === 30 ? '한 달' : `${days}일`;
+      // 1. 시간 전진 (오전 8시 기준 일일 결산)
+      const result = advanceGameTime(character, hours > 0 ? hours * 60 : days * 1440, {
+          activityName: `${periodLabel} 휴식`
+      });
+      if (result.dailyReport) setDailyReport(result.dailyReport);
+      if (result.toastNotice) triggerDayChangeToast(result.toastNotice);
+      if (result.worldNews && result.worldNews.length > 0) {
+          setWorldNewsList(result.worldNews);
+      }
+      if (result.systemLogs && result.systemLogs.length > 0) {
+          result.systemLogs.forEach(l => addToLog(l));
+      }
+
+      // 2. 휴식 회복 (12시간 이상이면 100% 완전 회복 및 상태이상 해제)
+      const { updatedCharacter: healedChar, logDesc } = applyRestHealing(result.updatedCharacter, hours, hours > 0 ? 0 : days);
+
+      setCharacter(healedChar);
+      if (result.logMessage) addToLog(result.logMessage);
+      addToLog(logDesc);
+      if (hours <= 0) addToLog(`[휴식 완료] ${periodLabel} 동안 평화롭게 안식을 취했습니다. (날짜: ${healedChar.currentDate || ''})`);
+  };
+  // 장면이 흐르는 몇 초 사이 캐릭터가 바뀌어도 최신 상태로 계산한다
+  const runRestRef = useRef(runRest);
+  runRestRef.current = runRest;
 
   const handleRestLong = (days: number) => handleOpenRestModal(days);
 
@@ -5341,6 +5309,17 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
         }}
       />
       <ProcessingLoadingModal isOpen={isLoading} message={loadingMessage} />
+      {restScene && character && (
+        <RestScene
+          character={character}
+          days={restScene.days}
+          hours={restScene.hours}
+          onFinish={() => {
+            runRestRef.current(restScene.days, restScene.hours);
+            setRestScene(null);
+          }}
+        />
+      )}
       <GodAppearanceManager character={character} onUpdateCharacter={handleUpdateCharacter} />
       <InitialAssetPreloader />
       </Suspense>

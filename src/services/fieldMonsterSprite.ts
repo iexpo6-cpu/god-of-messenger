@@ -115,10 +115,10 @@ const tryRemoveFlatBackground = (ctx: CanvasRenderingContext2D, w: number, h: nu
     return true;
 };
 
-const process = (img: HTMLImageElement): HTMLCanvasElement => {
+const process = (img: HTMLImageElement, maxSize: number): HTMLCanvasElement => {
     const natW = img.naturalWidth || SIZE;
     const natH = img.naturalHeight || SIZE;
-    const scale = Math.min(1, SIZE / Math.max(natW, natH));
+    const scale = Math.min(1, maxSize / Math.max(natW, natH));
     const w = Math.max(16, Math.round(natW * scale));
     const h = Math.max(16, Math.round(natH * scale));
     const c = document.createElement('canvas');
@@ -131,14 +131,14 @@ const process = (img: HTMLImageElement): HTMLCanvasElement => {
     return c;
 };
 
-const load = (raw: string, url: string, crossOrigin: boolean) => {
+const load = (raw: string, url: string, crossOrigin: boolean, maxSize: number) => {
     const img = new Image();
     if (crossOrigin) img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => cache.set(raw, process(img));
+    img.onload = () => cache.set(raw, process(img, maxSize));
     img.onerror = () => {
         // CORS 거부일 수 있으니 한 번은 crossOrigin 없이 (픽셀은 못 읽지만 부드러운 가장자리는 가능)
-        if (crossOrigin) { load(raw, url, false); return; }
+        if (crossOrigin) { load(raw, url, false, maxSize); return; }
         const prev = cache.get(raw);
         const tries = prev && typeof prev === 'object' && 'tries' in prev ? prev.tries + 1 : 1;
         cache.set(raw, { error: Date.now(), tries });
@@ -146,17 +146,18 @@ const load = (raw: string, url: string, crossOrigin: boolean) => {
     img.src = url;
 };
 
-/** 배경을 지운(또는 가장자리를 부드럽게 한) 몬스터 그림. 아직 준비 안 됐으면 null (자동으로 불러오기 시작) */
-export const getFieldMonsterSprite = (raw?: string): HTMLCanvasElement | null => {
+/** 배경을 지운(또는 가장자리를 부드럽게 한) 몬스터 그림. 크게 그릴 화면은 maxSize를 키운다. 아직 준비 안 됐으면 null (자동으로 불러오기 시작) */
+export const getFieldMonsterSprite = (raw?: string, maxSize = SIZE): HTMLCanvasElement | null => {
     if (!raw) return null;
-    const e = cache.get(raw);
+    const key = maxSize === SIZE ? raw : `${raw}|${maxSize}`;
+    const e = cache.get(key);
     if (e instanceof HTMLCanvasElement) return e;
     if (e === 'loading') return null;
     if (e && (e.tries >= MAX_TRIES || Date.now() - e.error < RETRY_MS)) return null;
     const url = resolveUrl(raw);
     if (!url) return null;
-    cache.set(raw, 'loading');
-    load(raw, url, true);
+    cache.set(key, 'loading');
+    load(key, url, true, maxSize);
     return null;
 };
 

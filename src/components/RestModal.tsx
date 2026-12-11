@@ -5,6 +5,8 @@ import { formatDuration, calculateMinutesToTargetTime } from '../services/gameTi
 import { Character } from '../types';
 import { checkMaintenanceShortageBeforeTimeSkip, MaintenanceProjectionResult } from '../services/maintenanceValidationService';
 import MaintenanceShortageWarningModal from './MaintenanceShortageWarningModal';
+import { REST_SCENE_ART } from './stage/RestScene';
+import { getStageArt } from '../utils/stageCanvasKit';
 
 interface Props {
     isOpen: boolean;
@@ -57,6 +59,11 @@ export const RestModal: React.FC<Props> = ({
             setIsWarningModalOpen(false);
         }
     }, [isOpen, initialDays]);
+
+    // 이어질 휴식 장면의 그림을 미리 받아 둔다
+    useEffect(() => {
+        if (isOpen) REST_SCENE_ART.forEach(getStageArt);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 

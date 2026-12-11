@@ -1,13 +1,24 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Item, Character, ItemRarity, Stats } from '../types';
 import { generateCraftingResults } from '../services/geminiService';
 import { calculateItemPrice, getRandomMythicOption } from '../utils';
-import { Gavel, RefreshCw, X, Coins, Clock, Sparkles, Package,Minus,Plus, DoorOpen } from 'lucide-react';
+import { Gavel, X } from 'lucide-react';
 import { ItemTooltip } from './CharacterSheet';
 import { WEAPON_TYPES, ARMOR_TYPES, SUB_WEAPON_TYPES, ACCESSORY_TYPES, RARITY_CONFIG, getCrystalKey } from './WorkshopModal';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import {SHINRYOKU_TYPES_LIST} from '../constants'
+import AuctionStage, { AuctionCall, formatBid } from './stage/AuctionStage';
+
+/** 액자 테두리 색 */
+const RARITY_FRAME: Partial<Record<ItemRarity, string>> = {
+    [ItemRarity.EPIC]: '#8e5bd0',
+    [ItemRarity.UNIQUE]: '#d88a2c',
+    [ItemRarity.LEGENDARY]: '#f0c24a',
+    [ItemRarity.MYTHTIC]: '#e2483c'
+};
+/** 경쟁자가 답하기까지 걸리는 시간 */
+const ANSWER_MS = 2000;
 
 interface Props {
     character: Character;
@@ -48,25 +59,23 @@ const AuctionModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter }
     const [currentBid, setCurrentBid] = useState(0);
     const [highestBidder, setHighestBidder] = useState<string>('System');
     const [auctionStatus, setAuctionStatus] = useState<'generating' | 'active' | 'won' | 'lost'>('generating');
-    const [log, setLog] = useState<string[]>([]);
+    const [call, setCall] = useState<AuctionCall | null>(null);
     const [customBidInput, setCustomBidInput] = useState<string>('');
     
     const [aiMaxBid, setAiMaxBid] = useState(0);
     const [aiName, setAiName] = useState("Unknown");
 
+    const [showDetail, setShowDetail] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
     const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
 
     const MIN_INCREMENT = 10000;
-    const LOG_LIMIT = 5;
 
    useEffect(() => {
         generateAuctionItem();
     }, []);
 
-    const addLog = (msg: string) => {
-        setLog(prev => [msg, ...prev].slice(0, LOG_LIMIT));
-    };
+    const announce = (kind: AuctionCall['kind'], price: number) => setCall(prev => ({ key: (prev?.key || 0) + 1, kind, price }));
 
     
     const getDetailedImageUrl = (type: string, name: string, weaponType?: string): string => {
@@ -192,7 +201,8 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
             setAiMaxBid(Math.floor(basePrice * aiMultiplier));
             
             setAuctionStatus('active');
-            addLog(`경매 시작! 시작가: ${startPrice.toLocaleString()} G`);
+            announce('start', startPrice);
+            setCustomBidInput(String(startPrice + MIN_INCREMENT));
 
         } catch (e) {
             console.error(e);
@@ -221,19 +231,20 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
 
         setCurrentBid(bidAmount);
         setHighestBidder('Player');
-        addLog(`플레이어 입찰: ${bidAmount.toLocaleString()} G`);
+        announce('player', bidAmount);
 
         setTimeout(() => {
             if (bidAmount < aiMaxBid) {
                 const aiBid = bidAmount + MIN_INCREMENT;
                 setCurrentBid(aiBid);
                 setHighestBidder('NPC');
-                addLog(`${aiName} 입찰: ${aiBid.toLocaleString()} G`);
+                announce('rival', aiBid);
+                setCustomBidInput(String(aiBid + MIN_INCREMENT));
             } else {
                 setAuctionStatus('won');
-                addLog(`${aiName}가 입찰을 포기했습니다! 낙찰!`);
+                announce('sold', bidAmount);
             }
-        }, 1500);
+        }, ANSWER_MS);
     };
 
     const handleClaim = () => {
@@ -283,7 +294,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 
@@ -292,127 +303,113 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
                 />
             )}
 
-            <div className="bg-[#0c1324] border border-purple-500 w-full max-w-lg rounded-xl shadow-[0_0_50px_rgba(168,85,247,0.3)] relative overflow-hidden flex flex-col">
-                <div className="p-4 border-b border-purple-900/50 bg-purple-950/20 flex justify-between items-center shrink-0">
-                    <div className="flex items-center text-purple-400 font-bold text-lg">
-                        <Gavel className="mr-2"/> 경매장
-                    </div>
-                    <button onClick={handleCloseWrapper} className="text-slate-500 hover:text-white"><X size={24}/></button>
-                </div>
-
-                <div className="p-6 flex-1 overflow-y-auto">
-                    {auctionStatus === 'generating' ? (
-                        <div className="flex flex-col items-center justify-center h-48 space-y-4">
-                            <RefreshCw className="animate-spin text-purple-500" size={48}/>
-                            <p className="text-slate-400 text-sm">경매 물품을 준비하고 있습니다...</p>
-                        </div>
-                    ) : auctionItem && (
-                        <div className="space-y-6">
-                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 flex items-center gap-4 relative group">
-                                <div className={`w-16 h-16 rounded-lg border bg-[#0c1324] overflow-hidden flex items-center justify-center shrink-0 ${auctionItem.rarity === ItemRarity.LEGENDARY ? 'border-amber-500 shadow-amber-500/20' : 'border-purple-500'}`}>
-                                    <img src={auctionItem.imageUrl} alt="" className="w-full h-full object-cover" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h3 className={`font-bold text-lg truncate ${auctionItem.rarity === ItemRarity.LEGENDARY ? 'text-amber-400' : 'text-purple-300'}`}>{auctionItem.name}</h3>
-                                    <p className="text-xs text-slate-500">{auctionItem.rarity} | {auctionItem.type}</p>
-                                </div>
-                                <div className="absolute top-full left-0 z-50 mt-1 hidden group-hover:block w-full">
-                                    <div className="bg-black p-2 rounded border border-amber-200/15 shadow-xl">
-                                        <ItemTooltip item={auctionItem} character={character} />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-[#16203a]/50 p-6 rounded-xl border border-amber-200/15 text-center relative overflow-hidden">
-                                {auctionStatus === 'won' && <div className="absolute inset-0 bg-green-900/80 flex items-center justify-center text-2xl font-bold text-white z-10 animate-in fade-in">낙찰 성공!</div>}
-                                <p className="text-xs text-slate-400 uppercase mb-2">Current Bid</p>
-                                <div className="text-3xl font-mono font-bold text-white mb-2 flex items-center justify-center">
-                                    {currentBid.toLocaleString()} <Coins size={24} className="ml-2 text-amber-400"/>
-                                </div>
-                                <div className="text-xs text-slate-500 flex justify-center items-center gap-2">
-                                    <span>Highest Bidder:</span>
-                                    <span className={`font-bold ${highestBidder === 'Player' ? 'text-green-400' : 'text-red-400'}`}>
-                                        {highestBidder === 'Player' ? character.name : aiName}
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div className="bg-black/40 p-3 rounded border border-white/10 h-24 overflow-hidden flex flex-col justify-end">
-                                {log.map((l, i) => (
-                                    <div key={i} className={`text-[10px] mb-0.5 ${l.includes('낙찰') ? 'text-green-400 font-bold' : l.includes('플레이어') ? 'text-blue-300' : 'text-red-300'}`}>
-                                        {l}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {auctionStatus === 'active' && (
-                                <div className="bg-[#070b16] p-4 rounded-xl border border-purple-500/30 space-y-3">
-                                    <label className="text-[10px] text-slate-500 uppercase font-bold block">Your Bid Amount</label>
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
-                                            <input 
-                                                type="number"
-                                                value={customBidInput}
-                                                onChange={(e) => setCustomBidInput(e.target.value)}
-                                                className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-3 text-white font-mono focus:border-amber-500 outline-none text-right pr-10"
-                                                min={currentBid + 1}
-                                            />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">G</span>
-                                        </div>
-                                        <div className="flex flex-col gap-1 shrink-0">
-                                            <button 
-                                                onClick={() => setCustomBidInput((parseInt(customBidInput || '0') + 10000).toString())}
-                                                className="bg-[#16203a] hover:bg-slate-700 p-1 rounded text-slate-400 border border-amber-200/15"
-                                            >
-                                                <Plus size={14}/>
-                                            </button>
-                                            <button 
-                                                onClick={() => setCustomBidInput(Math.max(currentBid + 1, parseInt(customBidInput || '0') - 10000).toString())}
-                                                className="bg-[#16203a] hover:bg-slate-700 p-1 rounded text-slate-400 border border-amber-200/15"
-                                            >
-                                                <Minus size={14}/>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="flex justify-between text-[10px] text-slate-600">
-                                        <span>내 자산: {(character.money || 0).toLocaleString()} G</span>
-                                        <span>최소 입찰: {(currentBid + 1).toLocaleString()} G</span>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="flex gap-3">
-                                {auctionStatus === 'active' ? (
-                                    <>
-                                        <button 
-                                            onClick={handleForfeit}
-                                            className="flex-1 py-4 bg-[#16203a] hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-amber-200/15 hover:border-red-500 rounded-lg font-bold transition-all flex items-center justify-center"
-                                        >
-                                            <DoorOpen size={20} className="mr-2"/> 포기
-                                        </button>
-                                        <button 
-                                            onClick={handlePlayerBid}
-                                            disabled={highestBidder === 'Player'}
-                                            className="flex-[2] py-4 bg-amber-700 hover:bg-amber-600 disabled:bg-slate-700 disabled:text-slate-500 text-white font-bold rounded-lg shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95"
-                                        >
-                                            <Gavel size={20} className="mr-2"/> 
-                                            {highestBidder === 'Player' ? '응찰 대기 중...' : '입찰 하기'}
-                                        </button>
-                                    </>
-                                ) : auctionStatus === 'won' ? (
-                                    <button 
-                                        onClick={handleClaim}
-                                        className="w-full py-4 bg-green-700 hover:bg-green-600 text-white font-bold rounded-lg shadow-lg flex items-center justify-center transition-all animate-pulse"
-                                    >
-                                        <Package size={20} className="mr-2"/> 아이템 수령하기
-                                    </button>
-                                ) : (
-                                    <button onClick={handleCloseWrapper} className="w-full py-4 bg-slate-700 text-slate-300 rounded-lg">종료</button>
-                                )}
-                            </div>
+            <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
+                <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
+                    <AuctionStage
+                        character={character}
+                        itemName={auctionItem?.name || ''}
+                        itemImage={auctionItem?.imageUrl}
+                        rarityColor={(auctionItem && RARITY_FRAME[auctionItem.rarity]) || '#b9964f'}
+                        rivalName={aiName === 'Unknown' ? '' : aiName}
+                        call={call}
+                    />
+                    <button
+                        type="button"
+                        onClick={handleCloseWrapper}
+                        aria-label="나가기"
+                        className="absolute top-2 right-2 p-2 rounded-md bg-black/50 hover:bg-black/80 text-white"
+                    >
+                        <X size={22} />
+                    </button>
+                    {auctionStatus === 'generating' && (
+                        <div className="absolute inset-x-0 bottom-6 text-center text-lg font-black text-white animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                            경매 물품을 무대로 옮기고 있습니다…
                         </div>
                     )}
                 </div>
+
+                {auctionItem && auctionStatus !== 'generating' && (
+                    <div className="p-3 sm:p-4 overflow-y-auto space-y-3">
+                        <div className="flex items-end justify-between gap-3">
+                            <button type="button" onClick={() => setShowDetail(v => !v)} className="min-w-0 text-left">
+                                <span className="block text-xs sm:text-sm font-bold" style={{ color: RARITY_FRAME[auctionItem.rarity] }}>{auctionItem.rarity}</span>
+                                <span className="block text-lg sm:text-2xl font-black text-white truncate">{auctionItem.name}</span>
+                                <span className="text-xs text-[#cbbda0] underline">{showDetail ? '능력 접기' : '능력 보기'}</span>
+                            </button>
+                            <div className="text-right shrink-0">
+                                <div className="text-xs sm:text-sm text-[#cbbda0]">
+                                    {highestBidder === 'Player' ? `${character.name} 님의 입찰` : highestBidder === 'NPC' ? `${aiName}의 입찰` : '시작가'}
+                                </div>
+                                <div className={`text-xl sm:text-3xl font-black ${highestBidder === 'Player' ? 'text-[#9cc4ff]' : 'text-[#ffcf5a]'}`}>{formatBid(currentBid)}</div>
+                            </div>
+                        </div>
+
+                        {showDetail && (
+                            <div className="rounded-md bg-black p-2">
+                                <ItemTooltip item={auctionItem} character={character} />
+                            </div>
+                        )}
+
+                        {auctionStatus === 'active' && (
+                            <>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="number"
+                                        value={customBidInput}
+                                        onChange={(e) => setCustomBidInput(e.target.value)}
+                                        min={currentBid + 1}
+                                        aria-label="입찰 금액"
+                                        className="flex-1 min-w-[90px] rounded-md bg-[#2a231d] border border-[#6b5a3c] px-3 py-2.5 text-lg font-black text-white"
+                                    />
+                                    {[5, 10, 25].map(pct => (
+                                        <button
+                                            key={pct}
+                                            type="button"
+                                            onClick={() => setCustomBidInput(String(Math.max(currentBid + MIN_INCREMENT, Math.ceil((currentBid * (1 + pct / 100)) / MIN_INCREMENT) * MIN_INCREMENT)))}
+                                            className="px-2.5 sm:px-3 py-2.5 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold"
+                                        >
+                                            +{pct}%
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="flex justify-between text-xs sm:text-sm text-[#cbbda0]">
+                                    <span>가진 돈 {formatBid(character.money || 0)}</span>
+                                    <span>{parseInt(customBidInput) > currentBid ? `부를 금액 ${formatBid(parseInt(customBidInput))}` : `${formatBid(currentBid)}보다 높게 불러야 합니다`}</span>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={handleForfeit}
+                                        className="px-5 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold"
+                                    >
+                                        포기
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handlePlayerBid}
+                                        disabled={highestBidder === 'Player'}
+                                        className="flex-1 py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] disabled:bg-[#332c26] disabled:text-[#8d8069] text-white text-base sm:text-lg font-black flex items-center justify-center gap-2"
+                                    >
+                                        <Gavel size={18} />
+                                        {highestBidder === 'Player' ? '다른 손님을 기다리는 중…' : '번호판 들기'}
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                        {auctionStatus === 'won' && (
+                            <button
+                                type="button"
+                                onClick={handleClaim}
+                                className="w-full py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] text-white text-base sm:text-lg font-black"
+                            >
+                                {formatBid(currentBid)} 내고 물건 받기
+                            </button>
+                        )}
+                        {auctionStatus === 'lost' && (
+                            <button type="button" onClick={handleCloseWrapper} className="w-full py-3 rounded-md bg-[#332c26] text-[#e9dcc0] font-bold">나가기</button>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

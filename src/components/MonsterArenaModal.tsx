@@ -4,7 +4,8 @@ import {
   calculateMonsterArenaDailyLimit, 
   getAssignedArenaBreeder 
 } from '../services/monsterArenaService';
-import { Swords, Dog, X, Shield, Heart, Zap, Award, CheckCircle2, ChevronRight, UserCheck, Flame, AlertCircle } from 'lucide-react';
+import { Swords, X, AlertCircle } from 'lucide-react';
+import MonsterArenaStage, { ArenaFighter } from './stage/MonsterArenaStage';
 
 interface Props {
   isOpen: boolean;
@@ -25,6 +26,8 @@ export const MonsterArenaModal: React.FC<Props> = ({
 }) => {
   const [selectedMonsterAId, setSelectedMonsterAId] = useState<string | null>(null);
   const [selectedMonsterBId, setSelectedMonsterBId] = useState<string | null>(null);
+  const [match, setMatch] = useState<{ key: number; winner: 0 | 1 } | null>(null);
+  const [matchEnded, setMatchEnded] = useState(false);
   const [matchResult, setMatchResult] = useState<{
     winnerName: string;
     loserName: string;
@@ -179,6 +182,8 @@ export const MonsterArenaModal: React.FC<Props> = ({
     const log = `[몬스터 투기장] 전담 사육사 [${instructorBreeder.name}]의 지도 아래 ${targetA.name}와(과) ${targetB ? targetB.name : '환영 마수'}의 모의 대전 종료! (승자: ${winner.name}, 오늘 진행: ${todayCount + 1}/${dailyLimit}회)`;
     onUpdateCharacter(newChar, log);
 
+    setMatchEnded(false);
+    setMatch({ key: Date.now(), winner: winner.id === targetA.id ? 0 : 1 });
     setMatchResult({
       winnerName: winner.name,
       loserName: loser.name,
@@ -188,283 +193,164 @@ export const MonsterArenaModal: React.FC<Props> = ({
     });
   };
 
+// 경기 화면이 다시 만들어지지 않도록, 싸우는 둘은 고른 몬스터가 바뀔 때만 새로 만든다
+  const left: ArenaFighter | null = monsterA && { id: monsterA.id, name: monsterA.name, level: monsterA.level || 1, url: monsterA.visualUrl };
+  const right: ArenaFighter = monsterB
+    ? { id: monsterB.id, name: monsterB.name, level: monsterB.level || 1, url: monsterB.visualUrl }
+    : { id: 'phantom', name: '환영 마수', level: monsterA?.level || 1, url: monsterA?.visualUrl, phantom: true };
+
+  const backToReady = () => {
+    setMatch(null);
+    setMatchEnded(false);
+    setMatchResult(null);
+  };
+
   if (!isOpen) return null;
 
+  const fighting = !!match && !matchEnded;
+  const blockReason = !instructorBreeder
+    ? '사육사를 이 시설에 먼저 배치해야 합니다'
+    : remainingCount <= 0
+      ? '오늘 수련을 모두 마쳤습니다'
+      : '';
+
+  const renderPicker = (side: 'a' | 'b') => {
+    const m = side === 'a' ? monsterA : monsterB;
+    return (
+      <label className="flex-1 min-w-0 block">
+        <span className={`block text-xs font-bold mb-1 ${side === 'a' ? 'text-[#9cc4ff]' : 'text-[#ffaba0]'}`}>
+          {side === 'a' ? '내보낼 몬스터' : '상대'}
+        </span>
+        <select
+          value={m?.id || ''}
+          onChange={e => {
+            if (side === 'b') {
+              setSelectedMonsterBId(e.target.value || 'phantom');
+              return;
+            }
+            setSelectedMonsterAId(e.target.value);
+            if (e.target.value === monsterB?.id) setSelectedMonsterBId(null); // 같은 몬스터끼리 붙지 않게
+          }}
+          className="w-full text-sm sm:text-base font-bold p-2.5 rounded-md bg-[#2a231d] border border-[#6b5a3c] text-white"
+        >
+          {side === 'b' && <option value="">환영 마수</option>}
+          {availableMonsters.filter(o => side === 'a' || o.id !== monsterA?.id).map(o => (
+            <option key={o.id} value={o.id}>{o.name} Lv.{o.level || 1}</option>
+          ))}
+        </select>
+        {m && (
+          <span className="block mt-1 text-xs text-[#cbbda0]">
+            {m.rank || 'C'}급 · 근력 {m.stats?.str || 10} · 방어 {m.stats?.def || 10} · 체력 {m.stats?.maxHp || 100} · 포만감 {m.hunger || 0}%
+          </span>
+        )}
+      </label>
+    );
+  };
+
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-[#070b16] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-red-500/30 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100">
-        
-        {/* 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-white/10 bg-[#0c1324]/80 flex justify-between items-center shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 sm:p-3 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400">
-              <Swords className="w-6 h-6 sm:w-7 sm:h-7" />
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
+      <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
+        <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
+          {left ? (
+            <MonsterArenaStage
+              character={character}
+              left={left}
+              right={right}
+              breeder={instructorBreeder}
+              match={match}
+              skipped={matchEnded}
+              onFinish={() => setMatchEnded(true)}
+            />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <p className="text-lg font-black text-white">경기에 나갈 몬스터가 없습니다</p>
+              <p className="mt-2 text-sm text-[#cbbda0]">몬스터 사육소에서 알을 부화시키거나 야생 몬스터를 포획해 보세요.</p>
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">몬스터 수련 투기장</h2>
-                <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-red-950/80 text-red-400 border border-red-700/50 font-bold">
-                  Lv.{facilityLevel}
-                </span>
-                <span className={`text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-bold border ${remainingCount <= 0 ? 'bg-red-950 text-red-400 border-red-800' : 'bg-[#16203a] text-amber-300 border-amber-200/15'}`}>
-                  일일 수련 횟수: {todayCount} / {dailyLimit}회 (남은 횟수: {remainingCount}회)
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                시설 레벨과 개수에 따라 일일 수련 횟수가 증가합니다. (투기장 {facilityCount}동 운영 중 · 사육사만 배치 가능)
-              </p>
+          )}
+          {!match && (
+            <div className="absolute inset-x-0 top-0 pt-3 pb-8 px-12 text-center pointer-events-none bg-gradient-to-b from-black/70 to-transparent">
+              <div className="text-xl sm:text-3xl font-black text-white leading-tight">몬스터 투기장 <span className="text-[#ffcf5a]">Lv.{facilityLevel}</span></div>
+              <div className="text-xs sm:text-sm text-[#e9dcc0]">오늘 남은 수련 {remainingCount}회 / {dailyLimit}회</div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {onFacilityUpgrade && currentInstance && (
-              <button
-                type="button"
-                onClick={() => onFacilityUpgrade('monster_arena', currentInstance.id)}
-                className="hidden sm:inline-flex px-3 py-1.5 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition-colors"
-              >
-                시설 증축
-              </button>
-            )}
+          )}
+          {!fighting && (
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
+              aria-label="닫기"
+              className="absolute top-2 right-2 p-2 rounded-md bg-black/50 hover:bg-black/80 text-white"
             >
-              <X size={20} />
+              <X size={22} />
             </button>
-          </div>
+          )}
         </div>
 
-        {/* 메인 내용 (모바일 친화 스크롤) */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">
-
-          {/* 경고 알림 */}
+        <div className="p-3 sm:p-4 overflow-y-auto space-y-3">
           {warningMessage && (
-            <div className="p-3 bg-rose-950/70 border border-rose-500/40 rounded-2xl flex items-center justify-between text-xs sm:text-sm text-rose-300 font-bold">
-              <div className="flex items-center gap-2">
-                <AlertCircle size={16} className="text-rose-400 shrink-0" />
-                <span>{warningMessage}</span>
+            <div className="px-3 py-2 rounded-md bg-[#5a211a] text-sm font-bold text-[#ffd9d2] flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span className="flex-1">{warningMessage}</span>
+              <button type="button" onClick={() => setWarningMessage(null)} className="underline shrink-0">확인</button>
+            </div>
+          )}
+
+          {fighting ? (
+            <button
+              type="button"
+              onClick={() => setMatchEnded(true)}
+              className="w-full py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold"
+            >
+              결과 바로 보기
+            </button>
+          ) : match && matchResult ? (
+            <>
+              <div className="text-lg sm:text-xl font-black text-[#ffcf5a]">{matchResult.winnerName} 승리!</div>
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-[#e9dcc0]">
+                {monsterA && matchResult.gainA && <div><b className="text-white">{monsterA.name}</b> {matchResult.gainA}</div>}
+                {monsterB && matchResult.gainB && <div><b className="text-white">{monsterB.name}</b> {matchResult.gainB}</div>}
               </div>
               <button
                 type="button"
-                onClick={() => setWarningMessage(null)}
-                className="text-xs text-rose-400 hover:text-white ml-2 underline"
+                onClick={backToReady}
+                className="w-full py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] text-white text-base sm:text-lg font-black"
               >
-                확인
+                다음 경기 준비
               </button>
-            </div>
-          )}
-
-          {/* 대전 결과 배너 */}
-          {matchResult && (
-            <div className="p-4 bg-red-950/40 border border-red-500/40 rounded-2xl space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-red-300 font-extrabold text-sm sm:text-base">
-                  <Flame className="text-red-400" size={18} />
-                  <span>모의 대전 완료: 승자 [{matchResult.winnerName}]</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMatchResult(null)}
-                  className="text-xs text-slate-400 hover:text-white"
-                >
-                  닫기
-                </button>
+            </>
+          ) : left ? (
+            <>
+              <div className="flex gap-3">
+                {renderPicker('a')}
+                {renderPicker('b')}
               </div>
-              <p className="text-xs text-slate-300">{matchResult.logText}</p>
-              <div className="text-[11px] space-y-1 text-slate-400 pt-1">
-                {monsterA && <div>• {monsterA.name} 획득: <span className="text-amber-300 font-bold">{matchResult.gainA}</span></div>}
-                {monsterB && matchResult.gainB && <div>• {monsterB.name} 획득: <span className="text-amber-300 font-bold">{matchResult.gainB}</span></div>}
-              </div>
-            </div>
-          )}
-
-          {/* 전담 지도 사육사 정보 배너 (해당 시설에 직접 배치된 사육사만 표시) */}
-          <div className="p-4 rounded-2xl bg-[#0c1324]/90 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-xl overflow-hidden shrink-0">
-                <UserCheck className={instructorBreeder ? "text-red-400" : "text-slate-600"} size={24} />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">
-                    전담 지도 사육사 (시설 배치 필수)
-                  </span>
-                  <span className="text-sm sm:text-base font-extrabold text-white">{breederBonus.name}</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  {breederBonus.text}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <p className="flex-1 text-xs sm:text-sm text-[#cbbda0]">
+                  {instructorBreeder
+                    ? `${breederBonus.name} 사육사의 지도로 성장 ${breederBonus.multiplier.toFixed(2)}배 · 한 경기마다 포만감 10% 소모`
+                    : '기지에서 이 투기장에 사육사를 배치하면 수련할 수 있습니다.'}
                 </p>
-              </div>
-            </div>
-            {!instructorBreeder && (
-              <span className="text-xs text-rose-400 font-bold bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-800/40 self-start sm:self-auto">
-                이 시설에 사육사를 직접 배치해야 수련이 활성화됩니다
-              </span>
-            )}
-          </div>
-
-          {availableMonsters.length === 0 ? (
-            <div className="p-12 text-center text-slate-500 text-xs rounded-2xl bg-[#0c1324] border border-white/10 space-y-2">
-              <Dog className="w-10 h-10 mx-auto text-slate-600 mb-1" />
-              <p className="font-bold text-sm text-slate-400">사육소에 수련할 수 있는 성장한 몬스터가 없습니다.</p>
-              <p>몬스터 사육소에서 알을 부화시키거나 야생 몬스터를 포획해 보세요.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-
-              {/* 대전 링: 청코너 vs 홍코너 매칭 */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                {/* 몬스터 A (청코너) */}
-                <div className="p-4 rounded-2xl bg-[#0c1324]/70 border border-blue-500/40 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
-                      <Shield size={14} />
-                      <span>수련 몬스터 (선택)</span>
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-950 text-blue-300 border border-blue-800">
-                      출전자 1
-                    </span>
-                  </div>
-
-                  {monsterA ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl overflow-hidden shrink-0">
-                          {monsterA.visualUrl ? <img src={monsterA.visualUrl} alt="" className="w-full h-full object-cover" /> : '🐾'}
-                        </div>
-                        <div>
-                          <div className="text-sm font-extrabold text-white">{monsterA.name}</div>
-                          <div className="text-xs text-slate-400">Lv.{monsterA.level || 1} · 랭크 {monsterA.rank || 'C'} · 포만감 {monsterA.hunger || 0}%</div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#070b16] p-2.5 rounded-xl border border-white/10">
-                        <div>근력: <span className="font-bold text-red-400">{monsterA.stats?.str || 10}</span></div>
-                        <div>방어: <span className="font-bold text-blue-400">{monsterA.stats?.def || 10}</span></div>
-                        <div>체력: <span className="font-bold text-emerald-400">{monsterA.stats?.maxHp || 100}</span></div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-500 py-4 text-center">몬스터를 선택하세요</div>
-                  )}
-
-                  {/* 몬스터 A 선택 드롭다운 */}
-                  <select
-                    value={selectedMonsterAId || monsterA?.id || ''}
-                    onChange={(e) => setSelectedMonsterAId(e.target.value)}
-                    className="w-full text-xs p-2 rounded-xl bg-[#070b16] border border-amber-200/15 text-slate-200"
+                {onFacilityUpgrade && currentInstance && (
+                  <button
+                    type="button"
+                    onClick={() => onFacilityUpgrade('monster_arena', currentInstance.id)}
+                    className="px-4 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold whitespace-nowrap"
                   >
-                    {availableMonsters.map(m => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} (Lv.{m.level || 1}, {m.rank || 'C'}급, 포만감 {m.hunger || 0}%)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 몬스터 B (홍코너 또는 환영 훈련마수) */}
-                <div className="p-4 rounded-2xl bg-[#0c1324]/70 border border-red-500/40 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-red-400 flex items-center gap-1.5">
-                      <Swords size={14} />
-                      <span>대련 상대 (선택 또는 환영)</span>
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-red-950 text-red-300 border border-red-800">
-                      출전자 2
-                    </span>
-                  </div>
-
-                  {monsterB ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl overflow-hidden shrink-0">
-                          {monsterB.visualUrl ? <img src={monsterB.visualUrl} alt="" className="w-full h-full object-cover" /> : '🐺'}
-                        </div>
-                        <div>
-                          <div className="text-sm font-extrabold text-white">{monsterB.name}</div>
-                          <div className="text-xs text-slate-400">Lv.{monsterB.level || 1} · 랭크 {monsterB.rank || 'C'} · 포만감 {monsterB.hunger || 0}%</div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#070b16] p-2.5 rounded-xl border border-white/10">
-                        <div>근력: <span className="font-bold text-red-400">{monsterB.stats?.str || 10}</span></div>
-                        <div>방어: <span className="font-bold text-blue-400">{monsterB.stats?.def || 10}</span></div>
-                        <div>체력: <span className="font-bold text-emerald-400">{monsterB.stats?.maxHp || 100}</span></div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-2xl text-slate-500">
-                          👻
-                        </div>
-                        <div>
-                          <div className="text-sm font-extrabold text-slate-300">투기장 환영 마수</div>
-                          <div className="text-xs text-slate-500">대련 상대가 없을 때 훈련용 환영과 대전합니다.</div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 몬스터 B 선택 드롭다운 */}
-                  <select
-                    value={selectedMonsterBId || (monsterB?.id || '')}
-                    onChange={(e) => setSelectedMonsterBId(e.target.value)}
-                    className="w-full text-xs p-2 rounded-xl bg-[#070b16] border border-amber-200/15 text-slate-200"
-                  >
-                    <option value="">-- 투기장 환영 마수 (1인 모의전) --</option>
-                    {availableMonsters.filter(m => m.id !== monsterA?.id).map(m => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} (Lv.{m.level || 1}, {m.rank || 'C'}급, 포만감 {m.hunger || 0}%)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
+                    시설 증축
+                  </button>
+                )}
               </div>
-
-              {/* 대전 시작 버튼 */}
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={handleStartSparring}
-                  disabled={!monsterA || !instructorBreeder || remainingCount <= 0}
-                  className={`w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base shadow-xl transition-all flex items-center justify-center gap-2 active:scale-98 ${
-                    !instructorBreeder
-                      ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
-                      : remainingCount <= 0
-                      ? 'bg-[#16203a] text-red-400 border border-red-900 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white shadow-red-950/50 cursor-pointer'
-                  }`}
-                >
-                  <Swords size={20} />
-                  <span>
-                    {!instructorBreeder
-                      ? '사육사를 이 시설에 먼저 배치해야 합니다'
-                      : remainingCount <= 0
-                      ? `오늘 수련 횟수 소진 (${todayCount}/${dailyLimit}회)`
-                      : `모의 대전 시작 (${monsterA?.name} vs ${monsterB ? monsterB.name : '환영 마수'} · 남은 횟수: ${remainingCount}회)`}
-                  </span>
-                </button>
-              </div>
-
-            </div>
-          )}
-
+              <button
+                type="button"
+                onClick={handleStartSparring}
+                disabled={!!blockReason}
+                className="w-full py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] disabled:bg-[#332c26] disabled:text-[#8d8069] text-white text-base sm:text-lg font-black flex items-center justify-center gap-2"
+              >
+                <Swords size={18} />
+                {blockReason || '경기 시작'}
+              </button>
+            </>
+          ) : null}
         </div>
-
-        {/* 하단 푸터 */}
-        <div className="p-4 bg-[#0c1324] border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-          <span>※ 투기장 시설 레벨과 시설 개수에 비례하여 일일 수련 횟수가 증가합니다. 이 시설에는 사육사만 배치 가능하며, 직접 배치된 사육사만 지도를 수행합니다. (1회당 포만감 -10% 소모)</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto"
-          >
-            닫기
-          </button>
-        </div>
-
       </div>
     </div>
   );

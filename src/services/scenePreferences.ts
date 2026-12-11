@@ -11,13 +11,13 @@ import type { EventSceneScript } from './choiceEventScenes';
 export type SceneCategory = 'news' | 'romance' | 'routine';
 
 export const SCENE_CATEGORY_LABEL: Record<SceneCategory, { label: string; desc: string }> = {
-    news: { label: '소식 · 편지', desc: '옛 인연의 근황, 우편 배달부의 편지' },
+    news: { label: '소식 · 편지', desc: '옛 인연의 근황, 라이벌 소문, 우편 배달부의 편지' },
     romance: { label: '동료 사이 연애 · 다툼', desc: '동료끼리 썸·연인·이별·불화·라이벌' },
-    routine: { label: '일상 반복 장면', desc: '파견 귀환·훈련·요리·강화·선물·여관 등 자주 보는 장면' },
+    routine: { label: '일상 반복 장면', desc: '휴식·파견 귀환·훈련·요리·강화·선물·여관 등 자주 보는 장면' },
 };
 
 const CATEGORY_IDS: Record<SceneCategory, string[]> = {
-    news: ['connection_news', 'letters', 'mil_briefing'],
+    news: ['connection_news', 'letters', 'mil_briefing', 'rival_rumor'],
     romance: ['comp_flirt', 'comp_breakup', 'comp_feud', 'comp_rival'],
     routine: [
         'dispatch_return', 'troop_training', 'cooking', 'home_chef', 'home_keeper', 'home_luxury', 'gift', 'sparring',
@@ -25,7 +25,7 @@ const CATEGORY_IDS: Record<SceneCategory, string[]> = {
         'school_party', 'club', 'base_interaction', 'base_party', 'vassal_tax', 'magye_extract', 'divine_gift',
         'temple_blessing', 'escort_depart', 'dungeon_treasure', 'appt', 'encounter', 'lecture', 'child', 'hatch',
         'merc_salary', 'merc_training', 'merc_captain_gift', 'merc_captain_glare',
-        'mil_salary', 'mil_unrest', 'mil_life',
+        'mil_salary', 'mil_unrest', 'mil_life', 'rest',
     ],
 };
 
@@ -34,7 +34,7 @@ const MAJOR_IDS = [
     'companion_death', 'dispatch_dead', 'family_birth', 'family_succession', 'wedding', 'nation_surrender',
     'coming_of_age', 'awakening', 'divine_apotheosis', 'divine_immortal', 'divine_light', 'divine_general',
     'career_enlist', 'career_discharge', 'career_merc_group', 'war_invasion_win', 'war_temple_win', 'war_revolt_win',
-    'comp_love', 'rival_execute', 'magye_rebellion', 'vice_captain', 'abyss_seal_broken', 'home_expand',
+    'comp_love', 'rival_execute', 'rival_awaken', 'magye_rebellion', 'vice_captain', 'abyss_seal_broken', 'home_expand',
     'diplo_truce', 'diplo_war', 'magye_war', 'conquest_mercy', 'school_advance',
     'mil_invasion', 'mil_uprising_win', 'mil_uprising_lose',
 ];

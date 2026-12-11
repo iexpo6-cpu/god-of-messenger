@@ -3,6 +3,9 @@ import { Character, SimpleStudent, EternalRivalCompanion, Enemy } from '../types
 import { X, Flame, Shield, Users, MapPin, Target, Award, Heart, Skull, Zap, AlertTriangle, Swords, Compass, FileText, ChevronRight, Sparkles } from 'lucide-react';
 import { SHINRYOKU_UI_CONFIG, WORLD_GEOGRAPHY } from '../constants';
 import { createRivalEnemies } from '../services/npcLifeEngine';
+import { buildRivalDuelScene } from '../services/rivalStageScenes';
+import { useResultStage } from './EventSceneStage';
+import RivalPartyStage from './stage/RivalPartyStage';
 import { getValidRivalLocation, hasFoughtRivalThisMonth, recordRivalDuel, normalizeShinryokuType } from '../services/rivalLocationService';
 
 interface Props {
@@ -14,6 +17,7 @@ interface Props {
 
 const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, onBattle }) => {
     const [activeTab, setActiveTab] = useState<'profile' | 'party' | 'feats'>('profile');
+    const { playStage, stageNode } = useResultStage(character, '결투 시작');
 
     // 1. 전체 인맥 및 학원 동기에서 영원의 라이벌 검색 (단 1명 원칙)
     const allNpcs = [
@@ -41,8 +45,12 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
         return { text: "플레이어가 우세", color: "text-emerald-400 bg-emerald-950/60 border-emerald-800" };
     };
 
+    const rivalPlace = getValidRivalLocation(rivalData?.currentLocation, rival?.nation);
+    const isRivalHere = !!rival && character.currentLocation?.nation === rivalPlace.nation && character.currentLocation?.city === rivalPlace.city;
+
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
+            {stageNode}
             <div className="bg-[#0c1324] border border-red-900/80 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
                 
                 {/* 상단 헤더 */}
@@ -153,8 +161,9 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
                 {/* 3. 살아있는 영원의 라이벌이 활성 상태일 때 */}
                 {rival && !isEternalRivalDead && (
                     <>
+                        <RivalPartyStage rival={rival} playerName={character.name} here={isRivalHere} />
                         {/* 상단 탭 네비게이션 (모바일 가로 스크롤 최적화) */}
-                        <div className="flex border-b border-white/10 bg-[#070b16]/50 px-3 pt-2 gap-2 overflow-x-auto no-scrollbar">
+                        <div className="flex shrink-0 border-b border-white/10 bg-[#070b16]/50 px-3 pt-2 gap-2 overflow-x-auto no-scrollbar">
                             <button
                                 onClick={() => setActiveTab('profile')}
                                 className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
@@ -266,10 +275,13 @@ const EternalRivalModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
 
                                         const handleStartDuel = () => {
                                             if (!rival || !onBattle || hasFoughtThisMonth) return;
-                                            recordRivalDuel(rival, character.currentDate);
-                                            const enemies = createRivalEnemies(rival);
-                                            onBattle(enemies, 'relation_battle', rival.id, rivalCity, rivalNation);
-                                            onClose();
+                                            // 장면이 끝나고 전투가 실제로 시작될 때 이번 달 결투로 기록한다
+                                            playStage(buildRivalDuelScene(character, rival, rivalCity), () => {
+                                                recordRivalDuel(rival, character.currentDate);
+                                                const enemies = createRivalEnemies(rival);
+                                                onBattle(enemies, 'relation_battle', rival.id, rivalCity, rivalNation);
+                                                onClose();
+                                            });
                                         };
 
                                         return (
