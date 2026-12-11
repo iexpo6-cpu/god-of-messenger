@@ -75,12 +75,12 @@ export const IsolatedCombatContainer: React.FC<IsolatedCombatContainerProps> = m
         cType === 'final_trial_battle' ||
         cType === 'tournament' ||
         cType === 'arena' ||
-        cType === 'transcendent_arena' ||
         cType === 'exam_mid' ||
         cType === 'exam_final' ||
         Boolean((combatState as any).challengerCompanionId)
       );
-      const canFlee = !isWar && !isBoss && !isOneOnOne && cType !== 'class_trial' && cType !== 'final_trial_battle';
+      // 초월 그랜드 아레나는 동료와 함께 싸우지만, 다른 토너먼트처럼 도망칠 수는 없다
+      const canFlee = !isWar && !isBoss && !isOneOnOne && !arenaKey && cType !== 'class_trial' && cType !== 'final_trial_battle';
 
       const titleMap: Record<string, string> = {
         god_rebellion: '절대신 반란전 (BG3 초광활 전선)',

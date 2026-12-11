@@ -77,7 +77,7 @@ const TranscendentArenaModal: React.FC<Props> = ({ character, onClose, onUpdateC
             subtitle={`신의 거처 만신전 · ${year}년 ${month}월 시즌${winCount > 0 ? ` · 누적 우승 ${winCount}회` : ''}`}
             description={
                 canApply
-                    ? '초월자 128명이 겨루는 대회입니다. 상대는 수호 동료 셋과 신수를 거느리고 나옵니다.'
+                    ? '초월자 128명이 겨루는 대회입니다. 동료와 함께 싸우며, 상대도 수호 동료 셋과 신수를 거느리고 나옵니다.'
                     : '주인공이나 동료 중 한 명이 Lv.2,000에 이르러야 참가할 수 있습니다.'
             }
             canApply={canApply}
