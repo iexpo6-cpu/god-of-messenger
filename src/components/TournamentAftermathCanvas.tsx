@@ -156,8 +156,8 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             actors: [opponent, ...friends],
             player: { x: CX, y: START_Y, dir: 'up' as SpriteDirection, walking: false },
             playerUrl: resolveEntityRpgSprite(character as any).url,
-            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, tournamentKey)),
-            rect: getTournamentTopRect(W, H),
+            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, tournamentKey), tournamentKey),
+            rect: getTournamentTopRect(W, H, tournamentKey),
             confetti: Array.from({ length: outcome === 'champion' ? 110 : 0 }, (_, i) => ({
                 x: Math.random(),
                 y: Math.random(),

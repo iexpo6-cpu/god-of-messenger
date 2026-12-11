@@ -104,6 +104,7 @@ import {
     buildTournamentTopSeats,
     drawCrowd,
     drawTournamentTopBackdrop,
+    getArenaDecks,
     getTournamentTopRect,
     resolveTournamentOpponentSprite
 } from '../../utils/tournamentArenaView';
@@ -541,6 +542,10 @@ const calcDir = (dx: number, dy: number): SpriteDirection => {
 const CURSOR_SKILL_TARGET = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#fbbf24" stroke-width="2.2"/><circle cx="16" cy="16" r="4" fill="none" stroke="#38bdf8" stroke-width="2"/><line x1="16" y1="1" x2="16" y2="8" stroke="#fbbf24" stroke-width="2"/><line x1="16" y1="24" x2="16" y2="31" stroke="#fbbf24" stroke-width="2"/><line x1="1" y1="16" x2="8" y2="16" stroke="#fbbf24" stroke-width="2"/><line x1="24" y1="16" x2="31" y2="16" stroke="#fbbf24" stroke-width="2"/></svg>')}") 16 16, crosshair`;
 const CURSOR_ATTACK_SWORD = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27 L11 21 M8 18 L14 24 M11 21 L26 6 L27 5 L21 6 L6 21 Z" fill="#fb7185" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/></svg>')}") 6 26, pointer`;
 
+/** 큰 토너먼트장에 들어섰을 때 경기장 전체를 비추는 시간과 다가가는 시간 */
+const ARENA_INTRO_HOLD_MS = 900;
+const ARENA_INTRO_ZOOM_MS = 1500;
+
 export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     character,
     companions,
@@ -598,12 +603,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const arenaH = arena.height;
     // 토너먼트장: 관중석을 채울 실제 캐릭터들과 상대 선수 외형 (전투 중 캐릭터 상태가 바뀌어도 자리가 바뀌지 않게 고정)
     const isTournamentArena = arena.arenaTheme === 'tournament';
+    // 대회 규모(교내·국가·세계·아레나)에 따라 경기장 크기와 관중 수가 달라진다
+    const tournamentArtKey = crowdKey || character.schoolData?.currentTournament?.key;
+    const introStartRef = useRef(performance.now());
     const tournamentCharacterRef = useRef(character);
     const tournamentSeats = useMemo(() => {
         if (!isTournamentArena) return [];
         const c = tournamentCharacterRef.current;
-        return buildTournamentTopSeats(arenaW, arenaH, buildTournamentCrowdCast(c, crowdKey || c.schoolData?.currentTournament?.key));
-    }, [isTournamentArena, arenaW, arenaH, crowdKey]);
+        return buildTournamentTopSeats(arenaW, arenaH, buildTournamentCrowdCast(c, tournamentArtKey), tournamentArtKey);
+    }, [isTournamentArena, arenaW, arenaH, tournamentArtKey]);
     const crowdExciteUntilRef = useRef(0);
     const [, setConsumedFortTick] = useState(0);
 
@@ -1089,17 +1097,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // World <-> Screen transform with smooth camera pan & zoom
     const getTransform = useCallback(() => {
-        // 토너먼트장 전체 보기는 관중석까지 한눈에 들어오게 물러난다
+        // 토너먼트장 전체 보기는 첫 단 관중석까지 들어오게 물러난다 (큰 경기장을 다 담으면 싸우는 모습이 너무 작다)
         const fit = overviewMode && isTournamentArena ? getTournamentTopRect(arenaW, arenaH) : { w: arenaW, h: arenaH };
         const fitScale = Math.min(viewportSize.w / fit.w, viewportSize.h / fit.h);
         const effZoom = overviewMode ? 1.0 : zoom;
-        const scale = Math.max(0.24, fitScale * effZoom);
-        const camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
-        const camY = overviewMode ? arenaH * 0.5 : cameraRef.current.y;
+        let scale = Math.max(0.24, fitScale * effZoom);
+        let camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
+        let camY = overviewMode ? arenaH * 0.5 : cameraRef.current.y;
+        // 큰 대회는 경기장 전체를 한 번 보여 준 뒤 선수에게 다가간다
+        if (isTournamentArena && getArenaDecks(tournamentArtKey) > 1) {
+            const t = performance.now() - introStartRef.current;
+            if (t < ARENA_INTRO_HOLD_MS + ARENA_INTRO_ZOOM_MS) {
+                const whole = getTournamentTopRect(arenaW, arenaH, tournamentArtKey);
+                const far = Math.min(scale, Math.min(viewportSize.w / whole.w, viewportSize.h / whole.h));
+                const p = Math.max(0, (t - ARENA_INTRO_HOLD_MS) / ARENA_INTRO_ZOOM_MS);
+                const ease = p * p * (3 - 2 * p);
+                scale = far * Math.pow(scale / far, ease);
+                camX = arenaW * 0.5 + (camX - arenaW * 0.5) * ease;
+                camY = arenaH * 0.5 + (camY - arenaH * 0.5) * ease;
+            }
+        }
         const offsetX = viewportSize.w * 0.5 - camX * scale;
         const offsetY = viewportSize.h * 0.5 - camY * scale;
         return { scale, offsetX, offsetY };
-    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena]);
+    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey]);
 
     const screenToWorld = useCallback(
         (clientX: number, clientY: number) => {
@@ -3460,7 +3481,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
             let hasTournamentArt = false;
             if (isTournamentArena) {
-                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH, crowdKey);
+                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH, tournamentArtKey);
                 // 큰 타격(화면 흔들림)이 나오면 관중이 잠깐 일제히 환호한다
                 if (now < shakeRef.current.until) crowdExciteUntilRef.current = now + 1400;
                 const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));

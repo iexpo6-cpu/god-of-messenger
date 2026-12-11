@@ -12,6 +12,7 @@ import {
     buildTournamentStageSeats,
     drawCrowd,
     drawTournamentStageBackdrop,
+    getArenaDecks,
     resolveTournamentOpponentSprite
 } from '../utils/tournamentArenaView';
 
@@ -84,7 +85,7 @@ const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentS
     arrivedRef.current = onArrived;
 
     const seats = useMemo(
-        () => buildTournamentStageSeats(buildTournamentCrowdCast(character, tournament.key)),
+        () => buildTournamentStageSeats(buildTournamentCrowdCast(character, tournament.key), tournament.key),
         [character, tournament.key]
     );
     const playerUrl = useMemo(() => (character ? resolveEntityRpgSprite(character as any).url : ''), [character]);
@@ -96,6 +97,8 @@ const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentS
     useEffect(() => {
         let raf = 0;
         let arrived = false;
+        const crowdLayer = document.createElement('canvas');
+        let crowdDrawnAt = -Infinity;
         const start = performance.now();
         const render = (now: number) => {
             raf = requestAnimationFrame(render);
@@ -126,17 +129,34 @@ const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentS
             const viewHalf = w / scale / 2;
             const visible = { x0: STAGE_W / 2 - viewHalf, x1: STAGE_W / 2 + viewHalf, y0: 0, y1: STAGE_H };
 
-            drawTournamentStageBackdrop(ctx, tournament.key);
+            // 큰 경기장은 관중이 천 명을 넘으므로 배경과 관중을 따로 그려 두고 잠깐씩만 새로 그린다
             const excite = t < WALK_IN_MS + 900 ? 0.85 : 0;
-            drawCrowd(ctx, seats, now, excite, visible);
+            const resized = crowdLayer.width !== w || crowdLayer.height !== h;
+            if (resized || seats.length < 300 || now - crowdDrawnAt > 80) {
+                if (resized) {
+                    crowdLayer.width = w;
+                    crowdLayer.height = h;
+                }
+                const layerCtx = crowdLayer.getContext('2d');
+                if (layerCtx) {
+                    layerCtx.setTransform(scale, 0, 0, scale, ox, oy);
+                    drawTournamentStageBackdrop(layerCtx, tournament.key);
+                    drawCrowd(layerCtx, seats, now, excite, visible);
+                }
+                crowdDrawnAt = now;
+            }
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(crowdLayer, 0, 0);
+            ctx.setTransform(scale, 0, 0, scale, ox, oy);
 
-            // 환호 말풍선: 2.2초마다 다른 자리 두 곳
+            // 환호 말풍선: 2.2초마다 다른 자리에서 (경기장이 클수록 더 여러 곳)
+            const cheerCount = getArenaDecks(tournament.key) + 1;
             const beat = Math.floor(t / 2200);
             const beatT = (t % 2200) / 2200;
             const alpha = Math.min(1, beatT * 8, (1 - beatT) * 6);
-            const inView = seats.filter(s => s.x > visible.x0 + 70 && s.x < visible.x1 - 70 && s.y > 190);
-            for (let i = 0; i < 2 && inView.length > 0; i++) {
-                const half = inView.filter(s => (i === 0 ? s.x < STAGE_W / 2 - 60 : s.x > STAGE_W / 2 + 60));
+            const inView = seats.filter(s => s.x > visible.x0 + 70 && s.x < visible.x1 - 70 && s.y > 225);
+            for (let i = 0; i < cheerCount && inView.length > 0; i++) {
+                const half = inView.filter(s => (i % 2 === 0 ? s.x < STAGE_W / 2 - 60 : s.x > STAGE_W / 2 + 60));
                 const seat = half[(beat * 37 + i * 53) % Math.max(1, half.length)];
                 if (seat) drawCheerBubble(ctx, seat.x, seat.y - seat.size - 6, CHEERS[(beat * 3 + i * 5) % CHEERS.length], alpha);
             }

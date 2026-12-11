@@ -35,10 +35,20 @@ const getArt = (path: string): HTMLImageElement | null => {
 export const GRAND_ARENA_KEY = 'grand_arena';
 export const TRANSCENDENT_ARENA_KEY = 'transcendent_arena';
 
-/** 대회별 경기장 그림. top은 위에서 내려다본 전투장, stage는 정면에서 본 입장 화면 (좌석 배치는 모두 같다) */
-const arenaArt = (tournamentKey: string | undefined, view: 'top' | 'stage'): HTMLImageElement | null => {
+/**
+ * 대회 규모별 관중석 단수. 교내 대회는 한 겹, 큰 대회일수록 바깥으로 관중석이 더 쌓인다.
+ * 그림 파일도 단수마다 따로 있다 (<이름>_<top|stage>_<단수>.webp)
+ */
+export const getArenaDecks = (tournamentKey?: string): number => {
+    if (tournamentKey === TRANSCENDENT_ARENA_KEY) return 4;
+    if (tournamentKey === GRAND_ARENA_KEY || tournamentKey === 'high_world') return 3;
+    return tournamentKey === 'high_national' ? 2 : 1;
+};
+
+/** 대회별 경기장 그림. top은 위에서 내려다본 전투장, stage는 정면에서 본 입장 화면 */
+const arenaArt = (tournamentKey: string | undefined, view: 'top' | 'stage', decks: number): HTMLImageElement | null => {
     const name = tournamentKey === GRAND_ARENA_KEY || tournamentKey === TRANSCENDENT_ARENA_KEY ? tournamentKey : 'tournament_arena';
-    return getArt(`backgrounds/${name}_${view}.webp`);
+    return getArt(`backgrounds/${name}_${view}${decks > 1 ? `_${decks}` : ''}.webp`);
 };
 
 const hashText = (str: string): number => {
@@ -189,10 +199,25 @@ const topScale = (arenaW: number, arenaH: number) => ({
     sy: arenaH / (TOP_ART.y1 - TOP_ART.y0)
 });
 
+/**
+ * 바깥 단은 첫 단의 계단·의자 구간을 이어 붙여 만든 것이라, 한 단 나갈 때마다 좌우·위아래로 이만큼 커진다 (그림 px).
+ * EDGE는 여러 단 그림의 가장자리에서 잘라 낸 폭이다.
+ */
+const DECK = { x: 356, y: 400 * (TOP_ART.h / 1547) };
+const EDGE = { x: 26, y: 8 * (TOP_ART.h / 1547) };
+
 /** 관중석까지 포함한 경기장 그림이 차지하는 범위 (전투장 좌표) */
-export const getTournamentTopRect = (arenaW: number, arenaH: number) => {
+export const getTournamentTopRect = (arenaW: number, arenaH: number, tournamentKey?: string) => {
     const { sx, sy } = topScale(arenaW, arenaH);
-    return { x: -TOP_ART.x0 * sx, y: -TOP_ART.y0 * sy, w: TOP_ART.w * sx, h: TOP_ART.h * sy };
+    const n = getArenaDecks(tournamentKey) - 1;
+    const ex = n > 0 ? EDGE.x : 0;
+    const ey = n > 0 ? EDGE.y : 0;
+    return {
+        x: (ex - DECK.x * n - TOP_ART.x0) * sx,
+        y: (ey - DECK.y * n - TOP_ART.y0) * sy,
+        w: (TOP_ART.w + DECK.x * 2 * n - ex * 2) * sx,
+        h: (TOP_ART.h + DECK.y * 2 * n - ey) * sy
+    };
 };
 
 /** 그림 속 긴 의자 위치 (그림 px): 위·아래는 [발끝 y, 바깥쪽 끝 x], 옆은 [x, 위 y, 아래 y] */
@@ -200,42 +225,51 @@ const TOP_BENCHES: Array<[number, number]> = [[166, 262], [195, 287], [224, 312]
 const BOTTOM_BENCHES: Array<[number, number]> = [[1286, 312], [1312, 284], [1338, 260]];
 const SIDE_BENCHES: Array<[number, number, number]> = [[258, 300, 1225], [228, 284, 1240], [198, 264, 1250], [167, 248, 1262]];
 
-export const buildTournamentTopSeats = (arenaW: number, arenaH: number, cast: TournamentCrowdCast): CrowdSeat[] => {
+export const buildTournamentTopSeats = (arenaW: number, arenaH: number, cast: TournamentCrowdCast, tournamentKey?: string): CrowdSeat[] => {
     const rnd = makeRandom(hashText(`${arenaW}x${arenaH}`));
     const pick = castPicker(cast, rnd);
     const { sx, sy } = topScale(arenaW, arenaH);
     const seats: CrowdSeat[] = [];
-    // ax, ay는 그림 px
+    let deck = 0;
+    // ax, ay는 그 단의 그림 px (안쪽 단일수록 가운데에 놓인다)
     const add = (ax: number, ay: number, dir: SpriteDirection, nearRing: boolean) => {
         if (rnd() < 0.08) return; // 빈자리
-        const x = (ax + (rnd() - 0.5) * 8 - TOP_ART.x0) * sx;
-        const y = (ay - TOP_ART.y0) * sy;
+        const x = (ax - DECK.x * deck + (rnd() - 0.5) * 8 - TOP_ART.x0) * sx;
+        const y = (ay - DECK.y * deck - TOP_ART.y0) * sy;
         const ang = Math.atan2((y - arenaH / 2) / arenaH, (x - arenaW / 2) / arenaW);
         seats.push({ x, y, size: 58, dir, url: pick(nearRing), phase: rnd() * Math.PI * 2, wave: (ang + Math.PI) / (Math.PI * 2), energy: rnd() });
     };
     const row = (y: number, outerX: number, dir: SpriteDirection, near: boolean) => {
-        // 가운데 출입구와 양쪽 계단은 비워 둔다
-        for (const [a, b] of [[outerX, 534], [632, 889]]) {
+        // 가운데 출입구와 계단은 비워 둔다
+        const spans = [[outerX, 534]];
+        for (let k = 0; k <= deck; k++) spans.push([632 + DECK.x * k, 889 + DECK.x * k]);
+        for (const [a, b] of spans) {
             for (let x = a + 14; x <= b - 10; x += 34) {
                 add(x, y, dir, near);
-                add(TOP_ART.w - x, y, dir, near);
+                add(TOP_ART.w + DECK.x * 2 * deck - x, y, dir, near);
             }
         }
     };
-    TOP_BENCHES.forEach(([y, x], i) => row(y, x, 'down', i === 2));
-    BOTTOM_BENCHES.forEach(([y, x], i) => row(y, x, 'up', i === 0));
-    SIDE_BENCHES.forEach(([x, y0, y1], i) => {
-        for (let y = y0 + (i % 2) * 18; y <= y1; y += 37) {
-            if (y > 668 && y < 826) continue;
-            add(x, y, 'right', i === 0);
-            add(TOP_ART.w - x, y, 'left', i === 0);
-        }
-    });
+    for (deck = 0; deck < getArenaDecks(tournamentKey); deck++) {
+        const first = deck === 0;
+        const grow = DECK.y * 2 * deck;
+        TOP_BENCHES.forEach(([y, x], i) => row(y, x, 'down', first && i === 2));
+        BOTTOM_BENCHES.forEach(([y, x], i) => row(y + grow, x, 'up', first && i === 0));
+        SIDE_BENCHES.forEach(([x, y0, y1], i) => {
+            for (let y = y0 + (i % 2) * 18; y <= y1 + grow; y += 37) {
+                // 옆 계단은 한 단마다 두 개씩 늘어난다
+                const k = Math.max(0, Math.min(deck * 2, Math.round((y - 747) / DECK.y)));
+                if (Math.abs(y - 747 - DECK.y * k) < 79) continue;
+                add(x, y, 'right', first && i === 0);
+                add(TOP_ART.w + DECK.x * 2 * deck - x, y, 'left', first && i === 0);
+            }
+        });
+    }
     return seats.sort((a, b) => a.y - b.y);
 };
 
-const drawTopFallback = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number) => {
-    const r = getTournamentTopRect(arenaW, arenaH);
+const drawTopFallback = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, tournamentKey?: string) => {
+    const r = getTournamentTopRect(arenaW, arenaH, tournamentKey);
     const padX = -r.x;
     const padY = -r.y;
     const tiers = ['#2b2a33', '#383641', '#46434f', '#55515d'];
@@ -250,19 +284,54 @@ const drawTopFallback = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: 
 
 /** 전투장 바닥까지 포함한 경기장 그림. 그림이 아직 없으면 false (호출한 쪽이 기존 바닥을 그린다) */
 export const drawTournamentTopBackdrop = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, tournamentKey?: string): boolean => {
-    const art = arenaArt(tournamentKey, 'top');
+    const decks = getArenaDecks(tournamentKey);
+    const art = arenaArt(tournamentKey, 'top', decks);
+    const core = decks > 1 ? arenaArt(tournamentKey, 'top', 1) : null;
     if (!art) {
-        drawTopFallback(ctx, arenaW, arenaH);
+        drawTopFallback(ctx, arenaW, arenaH, tournamentKey);
         return false;
     }
-    const r = getTournamentTopRect(arenaW, arenaH);
+    const r = getTournamentTopRect(arenaW, arenaH, tournamentKey);
     ctx.drawImage(art, r.x, r.y, r.w, r.h);
+    if (core) {
+        // 여러 단 그림은 크게 줄여 둔 것이라, 싸움이 벌어지는 가운데는 선명한 그림을 덧그린다
+        const { sx, sy } = topScale(arenaW, arenaH);
+        const [cx, cy, cw, ch] = [105, 82, 1790, 1352];
+        const fx = core.width / TOP_ART.w;
+        const fy = core.height / TOP_ART.h;
+        ctx.drawImage(core, cx * fx, cy * fy, cw * fx, ch * fy, (cx - TOP_ART.x0) * sx, (cy - TOP_ART.y0) * sy, cw * sx, ch * sy);
+    }
     return true;
 };
 
 // ── 관중 움직임 (두 화면 공용) ───────────────────────────────────────
 
 const WAVE_MS = 9000;
+
+/** 관중이 수천 명이면 큰 시트를 매번 줄여 그리는 값이 크다. 화면 크기에 맞춰 미리 줄여 둔 시트를 쓴다 */
+const smallSheets = new WeakMap<HTMLImageElement, Map<number, HTMLCanvasElement>>();
+const getCrowdSheet = (img: HTMLImageElement, pixelSize: number): HTMLImageElement | HTMLCanvasElement => {
+    let frame = 16;
+    while (frame < pixelSize) frame *= 2;
+    if (frame >= img.width / 3) return img;
+    let sizes = smallSheets.get(img);
+    if (!sizes) {
+        sizes = new Map();
+        smallSheets.set(img, sizes);
+    }
+    let sheet = sizes.get(frame);
+    if (!sheet) {
+        sheet = document.createElement('canvas');
+        sheet.width = frame * 3;
+        sheet.height = Math.round((img.height / img.width) * frame * 3);
+        const c = sheet.getContext('2d');
+        if (!c) return img;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(img, 0, 0, sheet.width, sheet.height);
+        sizes.set(frame, sheet);
+    }
+    return sheet;
+};
 
 /**
  * 관중 그리기. 평소엔 몸을 조금씩 흔들고, 주기적으로 파도타기가 한 바퀴 돈다.
@@ -276,10 +345,12 @@ export const drawCrowd = (
     view?: { x0: number; y0: number; x1: number; y1: number }
 ) => {
     const wavePos = (now % WAVE_MS) / WAVE_MS;
+    const pixelScale = ctx.getTransform().a;
     for (const s of seats) {
         if (view && (s.x < view.x0 - s.size || s.x > view.x1 + s.size || s.y < view.y0 - s.size || s.y > view.y1 + s.size)) continue;
-        const img = getCachedRpgSpriteImage(s.url);
-        if (!img) continue;
+        const source = getCachedRpgSpriteImage(s.url);
+        if (!source) continue;
+        const img = getCrowdSheet(source, s.size * pixelScale);
         let gap = Math.abs(s.wave - wavePos);
         gap = Math.min(gap, 1 - gap);
         const waveLift = gap < 0.05 ? 1 - gap / 0.05 : 0;
@@ -321,40 +392,69 @@ const STAGE_ROWS: Array<{ y: number; x0: number; side: number; size: number; ste
     { y: 338, x0: 124, side: 58, size: 69, step: 48 },
     { y: 381, x0: 146, side: 78, size: 74, step: 52 }
 ];
+/** 여러 단 경기장: 한 단의 원본 크기(1280 기준)와 위 단으로 갈수록 작아지는 비율 */
+const STAGE_DECK = { benchTop: 224.8, wallTop: 493.6, wallBottom: 524, baseY: 516, shrink: 0.9 };
+
+/** 아래 단부터 [확대율, 그림 위쪽 끝 y]. 배경 그림도 같은 식으로 쌓았다 */
+const stageDeckLayout = (decks: number): Array<{ k: number; top: number }> => {
+    if (decks <= 1) return [{ k: 1, top: 0 }];
+    const { benchTop, wallTop, wallBottom, baseY, shrink } = STAGE_DECK;
+    let total = wallBottom - benchTop + benchTop * shrink ** (decks - 1);
+    for (let d = 1; d < decks; d++) total += (wallTop - benchTop) * shrink ** d;
+    const out: Array<{ k: number; top: number }> = [];
+    let y = baseY;
+    for (let d = 0; d < decks; d++) {
+        const k = (baseY / total) * shrink ** d;
+        const top = y - (d === 0 ? wallBottom : wallTop) * k;
+        out.push({ k, top });
+        y = top + benchTop * k;
+    }
+    return out;
+};
+
 const STAGE_BENDS = 300; // 이 안쪽은 의자가 곧고, 바깥쪽은 살짝 올라간다
 
-export const buildTournamentStageSeats = (cast: TournamentCrowdCast): CrowdSeat[] => {
+export const buildTournamentStageSeats = (cast: TournamentCrowdCast, tournamentKey?: string): CrowdSeat[] => {
     const rnd = makeRandom(hashText('tournament_stage'));
     const pick = castPicker(cast, rnd);
     const seats: CrowdSeat[] = [];
-    STAGE_ROWS.forEach((row, i) => {
-        const add = (x: number) => {
-            if (rnd() < 0.06) return;
-            const edge = Math.min(x, STAGE_W - x);
-            seats.push({
-                x: x + (rnd() - 0.5) * 8,
-                y: row.y + 5 - Math.max(0, (STAGE_BENDS - edge) / STAGE_BENDS) * 9,
-                size: row.size,
-                dir: 'down',
-                url: pick(i >= STAGE_ROWS.length - 2),
-                phase: rnd() * Math.PI * 2,
-                wave: x / STAGE_W,
-                energy: rnd()
-            });
-        };
-        for (let x = row.x0 + row.step * 0.45; x <= STAGE_W - row.x0 - row.step * 0.35; x += row.step) add(x);
-        for (let x = row.side - row.step * 0.4; x > -row.step * 0.3; x -= row.step) {
-            add(x);
-            add(STAGE_W - x);
-        }
-    });
+    const decks = stageDeckLayout(getArenaDecks(tournamentKey));
+    // 뒤(위 단)부터 앞으로 그리도록 위 단을 먼저 넣는다
+    for (let d = decks.length - 1; d >= 0; d--) {
+        const { k, top } = decks[d];
+        const width = STAGE_W / k; // 작게 보이는 만큼 한 줄이 길다
+        STAGE_ROWS.forEach((row, i) => {
+            const add = (x: number) => {
+                if (rnd() < 0.06) return;
+                const edge = Math.min(x, width - x);
+                seats.push({
+                    x: (x + (rnd() - 0.5) * 8) * k,
+                    y: top + (row.y + 5 - Math.max(0, (STAGE_BENDS - edge) / STAGE_BENDS) * 9) * k,
+                    size: row.size * k,
+                    dir: 'down',
+                    url: pick(d === 0 && i >= STAGE_ROWS.length - 2),
+                    phase: rnd() * Math.PI * 2,
+                    wave: x / width,
+                    energy: rnd()
+                });
+            };
+            for (let x = row.x0 + row.step * 0.45; x <= width - row.x0 - row.step * 0.35; x += row.step) add(x);
+            for (let x = row.side - row.step * 0.4; x > -row.step * 0.3; x -= row.step) {
+                add(x);
+                add(width - x);
+            }
+        });
+    }
     return seats;
 };
 
 export const drawTournamentStageBackdrop = (ctx: CanvasRenderingContext2D, tournamentKey?: string) => {
-    const art = arenaArt(tournamentKey, 'stage');
+    const art = arenaArt(tournamentKey, 'stage', getArenaDecks(tournamentKey));
     if (art) {
         ctx.drawImage(art, 0, 0, STAGE_W, STAGE_H);
+        // 곧 들어갈 전투장 그림을 미리 받아 둔다
+        arenaArt(tournamentKey, 'top', getArenaDecks(tournamentKey));
+        arenaArt(tournamentKey, 'top', 1);
         return;
     }
     const sky = ctx.createLinearGradient(0, 0, 0, 140);
