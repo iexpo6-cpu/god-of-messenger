@@ -26,16 +26,17 @@ const GAP = 22;
 const CENTER_W = 190;
 const INK = '#4a3418';
 const SCROLLBAR: React.CSSProperties = { scrollbarColor: '#b8985c #ead9b0' };
-const NAME_COLOR: Partial<Record<TournamentEntrant['kind'], string>> = { companion: '#2f6b57', rival: '#5a3f86' };
+const NAME_COLOR: Partial<Record<TournamentEntrant['kind'], string>> = { companion: '#2f6b57', rival: '#5a3f86', clone: '#31405f' };
 
 const PLATE: Record<TournamentEntrant['kind'], { fill: string; text: string }> = {
     player: { fill: '#b23a2b', text: '#fff6e4' },
     companion: { fill: '#2f6b57', text: '#f1fbf2' },
     rival: { fill: '#5a3f86', text: '#f6efff' },
     classmate: { fill: '#f9efd5', text: '#3a2a16' },
+    clone: { fill: '#31405f', text: '#eaf1ff' },
     other: { fill: '#e9d9b4', text: '#4a3a22' }
 };
-const LEGEND: Array<[TournamentEntrant['kind'], string]> = [['player', '나'], ['companion', '동료'], ['rival', '라이벌'], ['classmate', '반 친구']];
+const LEGEND: Array<[TournamentEntrant['kind'], string]> = [['player', '나'], ['companion', '동료'], ['rival', '라이벌'], ['classmate', '반 친구'], ['clone', '지난 시즌의 나']];
 
 const fitText = (ctx: CanvasRenderingContext2D, text: string, max: number): string => {
     if (ctx.measureText(text).width <= max) return text;
@@ -112,7 +113,7 @@ const buildLayout = (size: number) => {
 
 const drawBracket = (ctx: CanvasRenderingContext2D, tree: TournamentBracketTree, urls: string[], layout: ReturnType<typeof buildLayout>): boolean => {
     const { width, height, pos, sideRounds } = layout;
-    const size = tree.entrants.length;
+    const size = tree.rounds[0].length;
     let ready = true;
     ctx.clearRect(0, 0, width, height);
     ctx.textBaseline = 'middle';
@@ -258,7 +259,9 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [box, setBox] = useState({ w: 0, h: 0 });
     const [viewChoice, setViewChoice] = useState<boolean | null>(null);
-    const layout = useMemo(() => (tree ? buildLayout(tree.entrants.length) : null), [tree]);
+    // 128명 대회는 첫 라운드가 끝나면 남은 64명부터 그려 글자를 키운다
+    const shown = useMemo(() => (tree && tree.rounds[0].length > 64 && tree.rounds.length > 1 ? { ...tree, rounds: tree.rounds.slice(1) } : tree), [tree]);
+    const layout = useMemo(() => (shown ? buildLayout(shown.rounds[0].length) : null), [shown]);
     const urls = useMemo(
         () => (tree ? tree.entrants.map(e => (e.kind === 'player' ? resolveEntityRpgSprite(character as any).url : resolveEntrantSprite(e, character))) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -282,7 +285,7 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
     useEffect(() => {
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d');
-        if (!canvas || !ctx || !tree || !layout) return;
+        if (!canvas || !ctx || !shown || !layout) return;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.round(layout.width * scale * dpr);
         canvas.height = Math.round(layout.height * scale * dpr);
@@ -291,27 +294,27 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
         const draw = () => {
             ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
             // 캐릭터 그림을 아직 불러오는 중이면 잠시 뒤 다시 그린다
-            if (!drawBracket(ctx, tree, urls, layout) && tries++ < 80) timer = window.setTimeout(draw, 150);
+            if (!drawBracket(ctx, shown, urls, layout) && tries++ < 80) timer = window.setTimeout(draw, 150);
         };
         draw();
         return () => window.clearTimeout(timer);
-    }, [tree, urls, layout, scale]);
+    }, [shown, urls, layout, scale]);
 
     // 확대해서 볼 때는 내 자리부터 보여 준다
     useEffect(() => {
         const el = scrollRef.current;
-        if (!el || !tree || !layout || scale !== 1) return;
+        if (!el || !shown || !layout || scale !== 1) return;
         let r = 0;
-        tree.rounds.forEach((row, i) => {
+        shown.rounds.forEach((row, i) => {
             if (row[0] === 0 && i < layout.sideRounds) r = i;
         });
         const p = layout.pos[r][0];
         el.scrollTo({ left: p.x + p.w / 2 - el.clientWidth / 2, top: p.y - el.clientHeight / 2 });
-    }, [tree, layout, scale]);
+    }, [shown, layout, scale]);
 
     const known = useMemo(() => {
         if (!tree) return [];
-        const order: Record<string, number> = { companion: 0, rival: 1, classmate: 2 };
+        const order: Record<string, number> = { clone: 0, companion: 0, rival: 1, classmate: 2 };
         return tree.entrants
             .map((e, id) => ({ e, id, ...progressOf(tree, id) }))
             .filter(k => k.e.kind in order)

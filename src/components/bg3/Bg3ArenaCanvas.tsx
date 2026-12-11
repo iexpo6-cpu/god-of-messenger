@@ -436,7 +436,7 @@ export interface Bg3ArenaCanvasProps {
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
     arenaTheme?: Bg3ArenaTheme;
-    /** 토너먼트장 관중 구성 (없으면 진행 중인 학교 토너먼트 기준) */
+    /** 경기장 그림과 관중을 정하는 대회 (없으면 진행 중인 학교 토너먼트 기준) */
     crowdKey?: string;
     isOneOnOne?: boolean;
     challengerCompanionId?: string;
@@ -3460,7 +3460,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
             let hasTournamentArt = false;
             if (isTournamentArena) {
-                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH);
+                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH, crowdKey);
                 // 큰 타격(화면 흔들림)이 나오면 관중이 잠깐 일제히 환호한다
                 if (now < shakeRef.current.until) crowdExciteUntilRef.current = now + 1400;
                 const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));
@@ -4132,7 +4132,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
-                    const enemySheetUrl = isTournamentArena ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
+                    const enemySheetUrl = isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;

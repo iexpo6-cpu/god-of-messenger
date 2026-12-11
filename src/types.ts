@@ -990,7 +990,7 @@ export interface GrandArenaState {
 
 export interface TranscendentArenaState {
     seasonMonth: string; // 'YYYY-MM' (월 1회 시즌제)
-    currentRound: number; // 16 -> 8 -> 4 -> 2(결승) -> 0(우승 완료)
+    currentRound: number; // 128 -> 64 -> ... -> 2(결승) -> 0(우승 완료)
     isEliminated: boolean;
     lastParticipationMonth?: string;
     winCount: number;
@@ -1000,6 +1000,7 @@ export interface TranscendentArenaState {
         stats: Stats;
         shinryokuType: string;
     };
+    tree?: TournamentBracketTree;
 }
 
 export interface AbyssTowerState {
@@ -1709,7 +1710,8 @@ export interface TournamentMatch {
 /** 토너먼트 참가 선수 한 명 */
 export interface TournamentEntrant {
     name: string;
-    kind: 'player' | 'companion' | 'classmate' | 'rival' | 'other';
+    /** clone: 지난 시즌 우승자였던 나의 분신 (초월 그랜드 아레나 결승) */
+    kind: 'player' | 'companion' | 'classmate' | 'rival' | 'clone' | 'other';
     /** 동료·반 친구의 id */
     refId?: string;
     gender: '남성' | '여성';
@@ -1745,7 +1747,7 @@ export interface TournamentHistory {
 }
 
 export interface TournamentPostMatchData {
-    tournamentType: 'school' | 'arena';
+    tournamentType: 'school' | 'arena' | 'transcendent';
     /** 학교 토너먼트 경기 결과 (없으면 승리) */
     outcome?: 'win' | 'champion' | 'defeat';
     tournamentName: string;

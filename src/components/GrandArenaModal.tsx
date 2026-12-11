@@ -4,7 +4,7 @@ import { Character, GrandArenaState, Enemy, ClassTier, SkillType, JobType, Stats
 import { generateArenaParticipant } from '../grandArena';
 import { ARENA_SIZE, ensureArenaBracket, entrantFullName, getBracketOpponent } from '../services/tournamentBracketService';
 import { GRAND_ARENA_KEY } from '../utils/tournamentArenaView';
-import TournamentArenaEntryModal, { ArenaStage } from './TournamentArenaEntryModal';
+import TournamentArenaEntryModal, { ArenaApplyScreen } from './TournamentArenaEntryModal';
 import TournamentBracketBoard from './TournamentBracketBoard';
 import { TournamentBoardFooter, tournamentStatusText } from './TournamentModal';
 
@@ -151,28 +151,15 @@ const GrandArenaModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
     }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
-            <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
-                <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
-                    <ArenaStage character={character} tournament={{ key: GRAND_ARENA_KEY }} onArrived={() => undefined} solo />
-                    <div className="absolute inset-x-0 top-0 pt-3 pb-8 text-center pointer-events-none bg-gradient-to-b from-black/70 to-transparent">
-                        <div className="text-xs sm:text-sm font-medium text-[#e9dcc0]">{currentYear}년 12월 정기 대회</div>
-                        <div className="text-2xl sm:text-4xl font-black text-white leading-tight">그랜드 아레나</div>
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-10 text-center pointer-events-none bg-gradient-to-t from-black/75 to-transparent text-sm sm:text-lg font-bold text-white break-keep">
-                        전 세계 용병 64명이 겨루는 대회입니다. 한 번 지면 올해 도전은 끝납니다.
-                    </div>
-                </div>
-                <div className="flex gap-2 p-3 sm:p-4 shrink-0">
-                    <button type="button" onClick={onClose} className="px-4 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold whitespace-nowrap">
-                        돌아가기
-                    </button>
-                    <button type="button" onClick={handleEnterArena} className="flex-1 py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] text-white text-base sm:text-lg font-black">
-                        참가 신청
-                    </button>
-                </div>
-            </div>
-        </div>
+        <ArenaApplyScreen
+            character={character}
+            arenaKey={GRAND_ARENA_KEY}
+            title="그랜드 아레나"
+            subtitle={`${currentYear}년 12월 정기 대회`}
+            description="전 세계 용병 64명이 겨루는 대회입니다. 한 번 지면 올해 도전은 끝납니다."
+            onApply={handleEnterArena}
+            onClose={onClose}
+        />
     );
 };
 

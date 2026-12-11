@@ -35,8 +35,8 @@ import {
     rollSuddenPostCombatEvent
 } from './suddenEventService';
 import { safeAddMemory } from './combatPerformanceService';
-import { buildArenaDefeatPostMatch, buildTournamentDefeatPostMatch } from './tournamentAftermathService';
-import { recordArenaMatch, recordSchoolMatch } from './tournamentBracketService';
+import { buildArenaDefeatPostMatch, buildTranscendentPostMatch, buildTournamentDefeatPostMatch } from './tournamentAftermathService';
+import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch } from './tournamentBracketService';
 import { shouldDeferDemonGodToImperial, withMagyeTempleConquered } from './guideEndingService';
 
 export interface PostCombatResolutionCallbacks {
@@ -271,8 +271,10 @@ export const resolvePostCombatEvents = ({
         if (contextType === 'transcendent_arena' && finalChar.transcendentArenaState) {
             finalChar.transcendentArenaState = {
                 ...finalChar.transcendentArenaState,
+                tree: recordTranscendentMatch(finalChar, finalChar.transcendentArenaState, false),
                 isEliminated: true
             };
+            setPendingTournamentPostMatch(buildTranscendentPostMatch(finalChar, combatState?.enemies, finalChar.transcendentArenaState.currentRound, 'defeat'));
             setResultModalData({
                 type: 'failure',
                 title: '초월 그랜드 아레나 패배',
@@ -848,6 +850,7 @@ export const resolvePostCombatEvents = ({
         } else if (contextType === 'transcendent_arena' && finalChar.transcendentArenaState) {
             const tArena = { ...finalChar.transcendentArenaState };
             const curRound = tArena.currentRound;
+            tArena.tree = recordTranscendentMatch(finalChar, tArena, true);
             const prevWins = tArena.winCount || 0;
             const rewardScale = 1 + prevWins * 0.5;
             const enemyAvgLv =
@@ -938,6 +941,7 @@ export const resolvePostCombatEvents = ({
                 ];
             }
             finalChar.transcendentArenaState = tArena;
+            setPendingTournamentPostMatch(buildTranscendentPostMatch(finalChar, defeatedEnemies, curRound, curRound <= 2 ? 'champion' : 'win'));
         } else if ((contextType === 'abyss_tower_mob' || contextType === 'abyss_tower_boss') && finalChar.abyssTowerState) {
             const tower = { ...finalChar.abyssTowerState };
             const curFloor = tower.currentFloor || 1;

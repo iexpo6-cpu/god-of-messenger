@@ -4,6 +4,7 @@ import { Character, TournamentState } from '../types';
 import { DIRECTION_ROW_MAP, SpriteDirection, getCachedRpgSpriteImage, resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import {
     GRAND_ARENA_KEY,
+    TRANSCENDENT_ARENA_KEY,
     STAGE_FLOOR_Y,
     STAGE_H,
     STAGE_W,
@@ -76,7 +77,7 @@ const drawCheerBubble = (ctx: CanvasRenderingContext2D, x: number, y: number, te
 };
 
 /** 관중이 찬 경기장 정면. solo면 상대 없이 혼자 가운데로 걸어 나온다 */
-export const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentState, 'key' | 'opponentName'>; onArrived: () => void; solo?: boolean }> = ({ character, tournament, onArrived, solo = false }) => {
+const ArenaStage: React.FC<{ character?: Character; tournament: Pick<TournamentState, 'key' | 'opponentName'>; onArrived: () => void; solo?: boolean }> = ({ character, tournament, onArrived, solo = false }) => {
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const arrivedRef = useRef(onArrived);
@@ -125,7 +126,7 @@ export const ArenaStage: React.FC<{ character?: Character; tournament: Pick<Tour
             const viewHalf = w / scale / 2;
             const visible = { x0: STAGE_W / 2 - viewHalf, x1: STAGE_W / 2 + viewHalf, y0: 0, y1: STAGE_H };
 
-            drawTournamentStageBackdrop(ctx);
+            drawTournamentStageBackdrop(ctx, tournament.key);
             const excite = t < WALK_IN_MS + 900 ? 0.85 : 0;
             drawCrowd(ctx, seats, now, excite, visible);
 
@@ -150,11 +151,57 @@ export const ArenaStage: React.FC<{ character?: Character; tournament: Pick<Tour
         };
         raf = requestAnimationFrame(render);
         return () => cancelAnimationFrame(raf);
-    }, [seats, playerUrl, opponentUrl, solo]);
+    }, [seats, playerUrl, opponentUrl, solo, tournament.key]);
 
     return (
         <div ref={boxRef} className="absolute inset-0">
             <canvas ref={canvasRef} className="block w-full h-full" />
+        </div>
+    );
+};
+
+const noop = () => undefined;
+
+/** 아레나 참가 신청 화면: 관중이 찬 경기장에 혼자 걸어 나온 뒤 신청한다 */
+export const ArenaApplyScreen: React.FC<{
+    character: Character;
+    arenaKey: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    /** 참가할 수 없으면 신청 버튼을 막는다 */
+    canApply?: boolean;
+    onApply: () => void;
+    onClose: () => void;
+}> = ({ character, arenaKey, title, subtitle, description, canApply = true, onApply, onClose }) => {
+    const stage = useMemo(() => ({ key: arenaKey }), [arenaKey]);
+    return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+            <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
+                <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
+                    <ArenaStage character={character} tournament={stage} onArrived={noop} solo />
+                    <div className="absolute inset-x-0 top-0 pt-3 pb-8 text-center pointer-events-none bg-gradient-to-b from-black/70 to-transparent">
+                        <div className="text-xs sm:text-sm font-medium text-[#e9dcc0]">{subtitle}</div>
+                        <div className="text-2xl sm:text-4xl font-black text-white leading-tight">{title}</div>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-10 text-center pointer-events-none bg-gradient-to-t from-black/75 to-transparent text-sm sm:text-lg font-bold text-white break-keep">
+                        {description}
+                    </div>
+                </div>
+                <div className="flex gap-2 p-3 sm:p-4 shrink-0">
+                    <button type="button" onClick={onClose} className="px-4 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold whitespace-nowrap">
+                        돌아가기
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onApply}
+                        disabled={!canApply}
+                        className="flex-1 py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] disabled:bg-[#3d3630] disabled:text-[#8d8171] text-white text-base sm:text-lg font-black"
+                    >
+                        {canApply ? '참가 신청' : '참가 자격이 부족합니다'}
+                    </button>
+                </div>
+            </div>
         </div>
     );
 };
@@ -166,8 +213,12 @@ const TournamentArenaEntryModal: React.FC<Props> = ({ tournament, character, onE
     const opponentRep = opponentFull.match(/\[(.+?)\]/)?.[1];
     const opponentName = opponentFull.replace(/\[.*?\]/g, '').trim();
     const playerName = character?.name || '나';
-    const isGrandArena = tournament.key === GRAND_ARENA_KEY;
-    const affiliation = isGrandArena ? `${character?.mercenaryData?.rank || 'F'}급 용병` : character?.schoolData?.schoolName;
+    const affiliation =
+        tournament.key === GRAND_ARENA_KEY
+            ? `${character?.mercenaryData?.rank || 'F'}급 용병`
+            : tournament.key === TRANSCENDENT_ARENA_KEY
+              ? `Lv.${(character?.level || 1).toLocaleString()}`
+              : character?.schoolData?.schoolName;
 
     return (
         <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in`}>

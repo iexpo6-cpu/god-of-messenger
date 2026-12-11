@@ -1,9 +1,9 @@
 import { Character, Companion, Enemy, JobType, SimpleStudent, TournamentEntrant, TournamentPostMatchData } from '../types';
-import { resolveEntityRpgSprite } from './rpgSpriteManifest';
+import { getRpgSpriteUrlByKey, resolveEntityRpgSprite } from './rpgSpriteManifest';
 import { getStudentCompanions, stripEntrantName } from './tournamentBracketService';
 
 /**
- * 토너먼트(학교 · 그랜드 아레나) 경기 직후 장면 자료
+ * 토너먼트(학교 · 그랜드 아레나 · 초월 그랜드 아레나) 경기 직후 장면 자료
  * - 패배했을 때 장면을 띄울 상대 정보
  * - 경기장으로 뛰어 내려온 친구·담임 선생님·동료와 결과별 대사
  */
@@ -19,6 +19,19 @@ export const buildArenaDefeatPostMatch = (char: Character, enemy: Enemy | undefi
         tournamentType: 'arena',
         tournamentName: '그랜드 아레나',
         opponent: { ...base.opponent, name: e.name || '상대 용병', job: e.job || JobType.MERCENARY, mercenaryRank: e.mercenaryRank }
+    };
+};
+
+/** 초월 그랜드 아레나: 상대 다섯 중 챔피언이 이야기 상대가 된다 */
+export const buildTranscendentPostMatch = (char: Character, enemies: Enemy[] | undefined, round: number, outcome: TournamentOutcome): TournamentPostMatchData => {
+    const champion = (enemies || []).find(e => /^\[(초월 아레나|디펜딩 챔피언)/.test(e.name || '')) || (enemies || [])[0];
+    const base = buildTournamentDefeatPostMatch(char, champion, round);
+    return {
+        ...base,
+        tournamentType: 'transcendent',
+        outcome,
+        tournamentName: '초월 그랜드 아레나',
+        opponent: { ...base.opponent, name: champion?.name || '만신전 챔피언', job: (champion as any)?.job || JobType.MERCENARY }
     };
 };
 
@@ -161,6 +174,60 @@ const ARENA_LINES: Record<TournamentOutcome, Partial<Record<FriendMood, string[]
     }
 };
 
+/** 초월 그랜드 아레나: 동료와 만신전 대심판관 */
+const TRANSCENDENT_LINES: Record<TournamentOutcome, Partial<Record<FriendMood, string[][]>>> = {
+    win: {
+        host: [['승자를 선언한다.', '만신전의 별들이 그대의 승리를 지켜보았노라. {r}의 승자는 그대다.', '숨을 고르라. 다음 상대 또한 인간의 한계를 넘어선 자일 터이니.']],
+        comrade: [
+            ['해냈어요!', '혼자서 다섯을 쓰러뜨리다니… 신들도 자리에서 일어나 보고 있었어요!', '다음 경기까지 시간이 조금 있어요. 상처부터 돌봐요.'],
+            ['믿기지 않아요!', '{o}의 신력이 하늘을 가르는데도 물러서지 않더라고요. 정말 대단했어요.'],
+            ['{r} 돌파!', '처음 만났을 때만 해도 이런 곳에 함께 서게 될 줄은 몰랐어요.'],
+            ['계속 가요!', '관중석의 신들이 우리 이름을 묻고 다녀요. 어깨가 으쓱하던데요?'],
+            ['멋졌어요!', '마지막 순간에 별이 쏟아지는 것 같았어요. 눈을 뗄 수가 없었어요.']
+        ]
+    },
+    champion: {
+        host: [['새로운 패자여!', '만신전의 모든 별이 그대에게 고개를 숙인다. 이번 시즌의 정점은 그대다.', '그대의 힘은 분신으로 새겨져 다음 시즌 결승을 지킬 것이다. 스스로를 넘어설 준비를 하라.']],
+        comrade: [
+            ['정상이에요!!', '신들의 투기장에서 우승이라니! 이걸 누가 믿어 주겠어요?', '그래도 우리는 봤어요. 처음부터 끝까지, 전부 다요.'],
+            ['만신전의 패자!', '예전에 함께 걷던 흙길이 생각나네요. 우리, 정말 멀리까지 왔어요.'],
+            ['최고예요!', '신들이 박수를 치는 광경은 평생 다시 못 볼 줄 알았어요. 고마워요, 여기까지 데려와 줘서.'],
+            ['우리 대장이에요!', '옆자리 신께 자랑하고 왔어요. 저 사람이 우리 대장이라고요!'],
+            ['축하해요!', '하늘의 별이 전부 당신을 비추는 것 같아요. 오늘만큼은 마음껏 기뻐해요.'],
+            ['꿈만 같아요…', '다음 시즌에는 오늘의 당신과 싸워야 한다던데, 그것도 이겨 버릴 거죠?']
+        ]
+    },
+    defeat: {
+        host: [['여기까지로다.', '{r}에서 그대의 걸음이 멈추었으나, 만신전은 그 투지를 기억할 것이다.', '달이 바뀌면 문은 다시 열린다. 더 높은 곳에서 기다리겠노라.']],
+        comrade: [
+            ['정신이 들어요?!', '다행이다… 움직이지 말고 잠깐만 기대 있어요.', '신들의 무대에서 이만큼 버틴 사람이 또 어디 있겠어요.'],
+            ['괜찮아요.', '저 다섯을 상대로 끝까지 검을 놓지 않았잖아요. 그걸로 충분히 멋있었어요.'],
+            ['돌아가요, 같이.', '{o}의 싸움법은 똑똑히 봐 뒀어요. 다음 달에는 다를 거예요.'],
+            ['고개 들어요.', '관중석의 신들도 박수를 멈추지 않고 있어요. 들리죠?']
+        ]
+    }
+};
+
+const TRANSCENDENT_OPPONENT_LINES: Record<TournamentOutcome, { shout: string; greet: string }> = {
+    win: { shout: '이럴 수가…', greet: '우리 다섯이 힘을 합쳤는데도 닿지 않다니. 그대, 정말 인간이 맞나?' },
+    champion: { shout: '만신전의 패자여.', greet: '졌다. 한 점의 변명도 떠오르지 않는군. 이 자리의 주인은 그대다.' },
+    defeat: { shout: '훌륭했다.', greet: '혼자 우리 다섯 앞에 선 자는 오랜만이었다. 일어설 수 있겠나?' }
+};
+
+/** 초월자들의 마지막 말. 호감도나 인연 목록에는 영향을 주지 않는다 */
+export const TRANSCENDENT_QUOTES = {
+    beaten: [
+        '그대가 어디까지 오를지 지켜보겠다. 우리의 패배가 부끄럽지 않도록 끝까지 이겨라.',
+        '고향에 돌아가면 오늘 일을 노래로 남기겠다. 진 쪽의 노래지만 나쁘지 않군.',
+        '다음 시즌에 다시 만나자. 그때는 우리도 지금보다 높은 곳에 서 있을 것이다.'
+    ],
+    winner: [
+        '그대의 검에는 아직 다 드러내지 않은 힘이 있더군. 다음 시즌에 그것을 보여 다오.',
+        '오늘 이겼다고 자만하지 않겠다. 그대가 다시 오면 처음부터 전력으로 맞이하지.',
+        '우리 동료들도 그대의 이름을 묻더군. 강한 자는 기억되는 법이다.'
+    ]
+};
+
 const ARENA_OPPONENT_LINES: Record<TournamentOutcome, { shout: string; greet: string }> = {
     win: { shout: '내가 지다니…', greet: '…대단하군. 이 바닥에서 오래 굴렀지만 이렇게 밀린 건 오랜만이야. 할 말이 있나?' },
     champion: { shout: '졌다, 챔피언.', greet: '결승까지 올라와서 무릎을 꿇는군. 그래도 상대가 당신이라 납득이 가.' },
@@ -168,7 +235,7 @@ const ARENA_OPPONENT_LINES: Record<TournamentOutcome, { shout: string; greet: st
 };
 
 /** 원래 아는 사이인 상대(동료·라이벌·반 친구)와의 대화: [외치는 말, 첫마디, 마무리 말] */
-const KNOWN_OPPONENT_LINES: Record<'companion' | 'rival' | 'classmate', Record<'beaten' | 'winner', Array<[string, string, string]>>> = {
+const KNOWN_OPPONENT_LINES: Record<'companion' | 'rival' | 'classmate' | 'clone', Record<'beaten' | 'winner', Array<[string, string, string]>>> = {
     companion: {
         beaten: [
             ['역시 강해!', '하아… 졌다. 매일 곁에서 봐 왔는데도 막을 수가 없네.', '그래도 전력으로 부딪쳐 볼 수 있어서 좋았어. 이제부턴 내 몫까지 응원할게!'],
@@ -185,6 +252,14 @@ const KNOWN_OPPONENT_LINES: Record<'companion' | 'rival' | 'classmate', Record<'
         ],
         winner: [
             ['봤냐!', '드디어 이겼다. 이 순간을 얼마나 기다렸는지 알아?', '…그런데 이걸로 끝내지 마. 다시 일어나서 덤벼. 넌 그런 녀석이잖아.']
+        ]
+    },
+    clone: {
+        beaten: [
+            ['…강해졌구나.', '나는 지난번 이 자리에 섰던 너다. 그런데 너는 이미 그때의 네가 아니군.', '이제 편히 사라질 수 있겠어. 다음 시즌에는 오늘의 네가 이 자리를 지킬 테니.']
+        ],
+        winner: [
+            ['멈춰 있었나?', '나는 지난번 이 자리에 섰던 너다. 과거의 자신에게 진 기분은 어떻지?', '실망하지 마라. 나를 넘는 순간, 너는 분명 더 강해져 있을 것이다.']
         ]
     },
     classmate: {
@@ -263,7 +338,7 @@ export interface AftermathFriend {
 }
 
 export const getOpponentAftermathLines = (data: TournamentPostMatchData) =>
-    (data.tournamentType === 'arena' ? ARENA_OPPONENT_LINES : OPPONENT_LINES)[data.outcome || 'win'];
+    (data.tournamentType === 'transcendent' ? TRANSCENDENT_OPPONENT_LINES : data.tournamentType === 'arena' ? ARENA_OPPONENT_LINES : OPPONENT_LINES)[data.outcome || 'win'];
 
 /** 경기장으로 내려온 친구들: 호감도가 높은 순서로, 라이벌과 담임 선생님을 함께 부른다 */
 export const buildAftermathFriends = (character: Character, data: TournamentPostMatchData): AftermathFriend[] => {
@@ -271,12 +346,13 @@ export const buildAftermathFriends = (character: Character, data: TournamentPost
     const school = character.schoolData;
     const loc = character.currentLocation;
     const opponent = stripEntrantName(data.opponent.name);
-    const isArena = data.tournamentType === 'arena';
+    const isTranscendent = data.tournamentType === 'transcendent';
+    const isArena = data.tournamentType !== 'school';
     const pools: Partial<Record<FriendMood, string[][]>> = {};
     const draw = (mood: FriendMood): string[] => {
         let pool = pools[mood];
         if (!pool || pool.length === 0) {
-            const source: Partial<Record<FriendMood, string[][]>> = isArena || mood === 'comrade' ? ARENA_LINES[outcome] : LINES[outcome];
+            const source: Partial<Record<FriendMood, string[][]>> = isTranscendent ? TRANSCENDENT_LINES[outcome] : isArena || mood === 'comrade' ? ARENA_LINES[outcome] : LINES[outcome];
             pool = [...(source[mood] || [])].sort(() => Math.random() - 0.5);
             pools[mood] = pool;
         }
@@ -312,11 +388,14 @@ export const buildAftermathFriends = (character: Character, data: TournamentPost
     if (isArena) {
         const party = [...(character.companions || [])].filter(c => c && !c.isMonster && !c.isDead).sort(byBond);
         const [shout, ...lines] = draw('host');
+        const hostName = isTranscendent ? '만신전 대심판관' : '아레나 진행자';
         const host: AftermathFriend = {
             key: 'arena_host',
-            name: '아레나 진행자',
-            title: '그랜드 아레나',
-            spriteUrl: resolveEntityRpgSprite({ id: 'arena_host', name: '아레나 진행자', gender: 'male' }, loc?.region, loc?.nation).url,
+            name: hostName,
+            title: data.tournamentName,
+            spriteUrl: isTranscendent
+                ? getRpgSpriteUrlByKey('shingye_female')
+                : resolveEntityRpgSprite({ id: 'arena_host', name: hostName, gender: 'male' }, loc?.region, loc?.nation).url,
             shout,
             lines
         };

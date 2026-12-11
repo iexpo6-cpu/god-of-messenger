@@ -32,9 +32,14 @@ const getArt = (path: string): HTMLImageElement | null => {
     return null;
 };
 
-/** 위에서 내려다본 전투장 그림 · 정면에서 본 입장 화면 그림 */
-export const TOURNAMENT_TOP_ART = 'backgrounds/tournament_arena_top.webp';
-export const TOURNAMENT_STAGE_ART = 'backgrounds/tournament_arena_stage.webp';
+export const GRAND_ARENA_KEY = 'grand_arena';
+export const TRANSCENDENT_ARENA_KEY = 'transcendent_arena';
+
+/** 대회별 경기장 그림. top은 위에서 내려다본 전투장, stage는 정면에서 본 입장 화면 (좌석 배치는 모두 같다) */
+const arenaArt = (tournamentKey: string | undefined, view: 'top' | 'stage'): HTMLImageElement | null => {
+    const name = tournamentKey === GRAND_ARENA_KEY || tournamentKey === TRANSCENDENT_ARENA_KEY ? tournamentKey : 'tournament_arena';
+    return getArt(`backgrounds/${name}_${view}.webp`);
+};
 
 const hashText = (str: string): number => {
     let h = 2166136261;
@@ -64,6 +69,7 @@ export const guessTournamentGender = (opponentName: string): 'male' | 'female' =
 const companionSpriteCache = new WeakMap<object, string>();
 export const resolveEntrantSprite = (entrant: TournamentEntrant, character?: Character): string => {
     const loc = character?.currentLocation;
+    if (entrant.kind === 'clone' && character) return resolveEntityRpgSprite(character as any).url;
     const companion = findEntrantCompanion(character, entrant);
     if (companion) {
         let url = companionSpriteCache.get(companion);
@@ -123,28 +129,29 @@ export interface TournamentCrowdCast {
 }
 
 /** 관중으로 앉을 캐릭터 시트 주소 모음 */
-export const GRAND_ARENA_KEY = 'grand_arena';
-
 export const buildTournamentCrowdCast = (character?: Character, tournamentKey?: string): TournamentCrowdCast => {
-    const isArena = tournamentKey === GRAND_ARENA_KEY;
+    const isTranscendent = tournamentKey === TRANSCENDENT_ARENA_KEY;
+    const isArena = tournamentKey === GRAND_ARENA_KEY || isTranscendent;
     const school = isArena ? undefined : character?.schoolData;
     const region = character?.currentLocation?.region;
     const nation = character?.currentLocation?.nation || character?.nation;
     const known = [school?.homeroomTeacher, ...(school?.classmates || [])].filter(Boolean).slice(0, 24);
     // 교정 캔버스와 같은 방식(id·이름·성별)으로 골라 반 친구가 같은 모습으로 보이게 한다
     const friends = known.map((s: any) => resolveEntityRpgSprite({ id: s.id, name: s.name, gender: s.gender }, region, nation).url);
-    // 그랜드 아레나는 동료들이 앞줄에서 응원한다
+    // 두 아레나는 동료들이 앞줄에서 응원한다
     if (isArena) (character?.companions || []).filter(c => c && !c.isMonster && !c.isDead).forEach(c => friends.push(resolveEntityRpgSprite(c as any, region, nation).url));
 
     const isWorld = tournamentKey === 'high_world' || isArena;
     const regionKey = mapRegionToSpriteKey(region, nation);
     const pool = RPG_SPRITE_CATALOG.filter(item => {
+        // 만신전에는 신계·마계·이종족의 초월자들이 모인다
+        if (isTranscendent) return item.tag === 'NPC' ? /royal|noble/.test(item.key) : item.tag !== '인간계';
         if (item.tag === 'NPC') return (isArena ? /civil|elder|merchant|guard/ : /child|civil|teacher|student|streetkid|elder/).test(item.key) || (isWorld && /royal|noble/.test(item.key));
         return isWorld || item.tag === '인간계' || item.regionKey === regionKey;
     });
     const rnd = makeRandom(hashText(`${tournamentKey || 'school'}|${nation || ''}`));
     const shuffled = pool
-        .map(item => ({ item, w: rnd() - (!isWorld && item.regionKey === regionKey ? 0.45 : 0) }))
+        .map(item => ({ item, w: rnd() - ((isTranscendent ? item.tag === '신계' : !isWorld && item.regionKey === regionKey) ? 0.45 : 0) }))
         .sort((a, b) => a.w - b.w)
         .slice(0, 40);
     return { friends: Array.from(new Set(friends)), others: shuffled.map(({ item }) => getRpgSpriteUrlByKey(item.key)) };
@@ -242,8 +249,8 @@ const drawTopFallback = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: 
 };
 
 /** 전투장 바닥까지 포함한 경기장 그림. 그림이 아직 없으면 false (호출한 쪽이 기존 바닥을 그린다) */
-export const drawTournamentTopBackdrop = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number): boolean => {
-    const art = getArt(TOURNAMENT_TOP_ART);
+export const drawTournamentTopBackdrop = (ctx: CanvasRenderingContext2D, arenaW: number, arenaH: number, tournamentKey?: string): boolean => {
+    const art = arenaArt(tournamentKey, 'top');
     if (!art) {
         drawTopFallback(ctx, arenaW, arenaH);
         return false;
@@ -344,8 +351,8 @@ export const buildTournamentStageSeats = (cast: TournamentCrowdCast): CrowdSeat[
     return seats;
 };
 
-export const drawTournamentStageBackdrop = (ctx: CanvasRenderingContext2D) => {
-    const art = getArt(TOURNAMENT_STAGE_ART);
+export const drawTournamentStageBackdrop = (ctx: CanvasRenderingContext2D, tournamentKey?: string) => {
+    const art = arenaArt(tournamentKey, 'stage');
     if (art) {
         ctx.drawImage(art, 0, 0, STAGE_W, STAGE_H);
         return;

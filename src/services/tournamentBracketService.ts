@@ -1,9 +1,10 @@
-import { Character, Companion, GrandArenaState, JobType, TournamentBracketTree, TournamentEntrant, TournamentState } from '../types';
+import { Character, Companion, GrandArenaState, JobType, TournamentBracketTree, TournamentEntrant, TournamentState, TranscendentArenaState } from '../types';
 import { NATION_DATA, WORLD_GEOGRAPHY } from '../constants';
+import { TRANSCENDENT_NATION_POOL } from '../transcendentArena';
 import { generateName } from '../utils/npcGeneration';
 
 /**
- * 토너먼트 대진표 (학교 토너먼트 · 그랜드 아레나 공용)
+ * 토너먼트 대진표 (학교 토너먼트 · 그랜드 아레나 · 초월 그랜드 아레나 공용)
  * - 참가자 전원의 명단과 라운드별 승자를 저장해 대회 전체의 진행을 보여 준다.
  * - 플레이어는 항상 0번 자리. 플레이어가 한 경기를 치르면 같은 라운드의 다른 경기도 함께 끝난다.
  * - 학교 토너먼트에는 반 친구와, 이미 동료가 된 학생도 선수로 나온다.
@@ -240,32 +241,61 @@ export const recordSchoolMatch = (char: Character, t: TournamentState, won: bool
 
 export const ARENA_SIZE = 64;
 
-export const ensureArenaBracket = (char: Character, arena: GrandArenaState): GrandArenaState => {
-    if (arena.tree || arena.isEliminated || arena.currentRound < 1) return arena;
-    const used = new Set<string>([char.name, ...(char.companions || []).map(c => c.name)]);
-    const newName = makeNameFactory(used);
-    const nations = Object.keys(NATION_DATA);
+const buildOpenTree = (char: Character, size: number, nations: string[], currentRound: number): TournamentBracketTree => {
+    const newName = makeNameFactory(new Set<string>([char.name, ...(char.companions || []).map(c => c.name)]));
     const entrants: TournamentEntrant[] = [
         { name: char.name, kind: 'player', gender: toGender(char.gender), nation: char.nation || char.currentLocation?.nation, power: 0 }
     ];
-    while (entrants.length < ARENA_SIZE) {
+    while (entrants.length < size) {
         const gender = Math.random() < 0.5 ? 'male' : 'female';
         const nation = pickOne(nations);
         entrants.push({ name: newName(nation, gender), kind: 'other', gender: toGender(gender), nation, rep: nation, power: Math.random() * 30 });
     }
-    return { ...arena, tree: fastForward({ entrants, rounds: [entrants.map((_, i) => i)] }, arena.currentRound) };
+    return fastForward({ entrants, rounds: [entrants.map((_, i) => i)] }, currentRound);
 };
+
+export const ensureArenaBracket = (char: Character, arena: GrandArenaState): GrandArenaState =>
+    arena.tree || arena.isEliminated || arena.currentRound < 1
+        ? arena
+        : { ...arena, tree: buildOpenTree(char, ARENA_SIZE, Object.keys(NATION_DATA), arena.currentRound) };
 
 export const recordArenaMatch = (char: Character, arena: GrandArenaState, won: boolean): TournamentBracketTree | undefined => {
     const tree = ensureArenaBracket(char, arena).tree;
     return tree ? advanceBracket(tree, won) : undefined;
 };
 
-/** 이름으로 지금 대회(학교·그랜드 아레나)의 선수를 찾는다 */
+export const TRANSCENDENT_SIZE = 128;
+
+/** 초월 그랜드 아레나. 지난 우승 기록이 있으면 그때의 나(분신)가 반대편에서 결승까지 올라온다 */
+export const ensureTranscendentBracket = (char: Character, arena: TranscendentArenaState): TranscendentArenaState => {
+    if (arena.tree || arena.isEliminated || arena.currentRound < 2) return arena;
+    const tree = buildOpenTree(char, TRANSCENDENT_SIZE, TRANSCENDENT_NATION_POOL, arena.currentRound);
+    const champion = arena.defendingChampionSnapshot;
+    if (champion) {
+        // 반대편에서 아직 남아 있는 첫 선수를 분신으로 바꾼다
+        const row = currentRow(tree);
+        tree.entrants[row[row.length / 2]] = {
+            name: `${champion.name}의 분신`,
+            kind: 'clone',
+            gender: toGender(char.gender),
+            nation: char.nation,
+            rep: '지난 시즌 우승자',
+            power: 999
+        };
+    }
+    return { ...arena, tree };
+};
+
+export const recordTranscendentMatch = (char: Character, arena: TranscendentArenaState, won: boolean): TournamentBracketTree | undefined => {
+    const tree = ensureTranscendentBracket(char, arena).tree;
+    return tree ? advanceBracket(tree, won) : undefined;
+};
+
+/** 이름으로 지금 대회의 선수를 찾는다 */
 export const findTournamentEntrant = (char: Character | undefined, fullName: string): TournamentEntrant | undefined => {
     const name = stripEntrantName(fullName);
     const inTree = (tree?: TournamentBracketTree) => tree?.entrants.find(e => e.kind !== 'player' && e.name === name);
-    return inTree(char?.schoolData?.currentTournament?.tree) || inTree(char?.mercenaryData?.arenaState?.tree);
+    return inTree(char?.schoolData?.currentTournament?.tree) || inTree(char?.mercenaryData?.arenaState?.tree) || inTree(char?.transcendentArenaState?.tree);
 };
 
 export const findEntrantCompanion = (char: Character | undefined, entrant?: TournamentEntrant): Companion | undefined =>

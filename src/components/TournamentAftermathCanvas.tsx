@@ -5,6 +5,7 @@ import { DIRECTION_ROW_MAP, SpriteDirection, getCachedRpgSpriteImage, resolveEnt
 import { buildAftermathFriends, getOpponentAftermathLines } from '../services/tournamentAftermathService';
 import {
     GRAND_ARENA_KEY,
+    TRANSCENDENT_ARENA_KEY,
     buildTournamentCrowdCast,
     buildTournamentTopSeats,
     drawCrowd,
@@ -118,8 +119,12 @@ const drawName = (ctx: CanvasRenderingContext2D, x: number, y: number, text: str
 /** 경기 직후의 토너먼트장. 걸어 다니며 상대 선수와 달려온 친구들에게 말을 걸 수 있다 */
 const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpponent, knownLines, onLeave }) => {
     const outcome = data.outcome || 'win';
-    const isArena = data.tournamentType === 'arena';
-    const tree = isArena ? character.mercenaryData?.arenaState?.tree : character.schoolData?.currentTournament?.tree;
+    const [tournamentKey, tree] =
+        data.tournamentType === 'transcendent'
+            ? [TRANSCENDENT_ARENA_KEY, character.transcendentArenaState?.tree]
+            : data.tournamentType === 'arena'
+              ? [GRAND_ARENA_KEY, character.mercenaryData?.arenaState?.tree]
+              : [character.schoolData?.currentTournament?.key, character.schoolData?.currentTournament?.tree];
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dpadDirRef = useRef<SpriteDirection | null>(null);
@@ -134,7 +139,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
         const opponent: Actor = {
             key: 'opponent',
             name: data.opponent.name.replace(/\[.*?\]/g, '').trim(),
-            title: `${data.roundLabel} 상대 · Lv.${data.opponent.level}`,
+            title: `${data.roundLabel} 상대 · Lv.${data.opponent.level.toLocaleString()}`,
             url: resolveTournamentOpponentSprite(data.opponent.name, character),
             shout: opp.shout,
             lines: [opp.greet],
@@ -151,7 +156,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             actors: [opponent, ...friends],
             player: { x: CX, y: START_Y, dir: 'up' as SpriteDirection, walking: false },
             playerUrl: resolveEntityRpgSprite(character as any).url,
-            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, isArena ? GRAND_ARENA_KEY : character.schoolData?.currentTournament?.key)),
+            seats: buildTournamentTopSeats(W, H, buildTournamentCrowdCast(character, tournamentKey)),
             rect: getTournamentTopRect(W, H),
             confetti: Array.from({ length: outcome === 'champion' ? 110 : 0 }, (_, i) => ({
                 x: Math.random(),
@@ -353,7 +358,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
 
-            if (!drawTournamentTopBackdrop(ctx, W, H)) {
+            if (!drawTournamentTopBackdrop(ctx, W, H, tournamentKey)) {
                 ctx.fillStyle = '#c8ad80';
                 ctx.fillRect(0, 0, W, H);
             }
@@ -410,7 +415,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
         };
         raf = requestAnimationFrame(render);
         return () => cancelAnimationFrame(raf);
-    }, [scene, outcome]);
+    }, [scene, outcome, tournamentKey]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (dialog) {

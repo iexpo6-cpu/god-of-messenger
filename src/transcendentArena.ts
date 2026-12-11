@@ -1,15 +1,7 @@
-import { ClassTier, Enemy, JobType, MercenaryRank, SkillType, Stats, TranscendentArenaState } from './types';
+import { ClassTier, Enemy, JobType, MercenaryRank, SkillType, Stats, TournamentEntrant, TranscendentArenaState } from './types';
 import { SHINRYOKU_TYPES_LIST } from './constants';
 import { DIVINE_MONSTER_IMAGE_MAP } from './divinemonsterfield';
 import { generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getTierByLevel } from './utils';
-
-export const TRANSCENDENT_ARENA_CHEERS = [
-    "신의 거처 만신전이 초월자들의 격돌로 진동합니다!",
-    "신계와 인간계의 경계를 넘은 자들만의 성전, 초월 그랜드 아레나!",
-    "전 세계 각국의 최강자 5인 편성이 맞붙는 만신전 결투가 시작됩니다!",
-    "이번 달 만신전의 패자는 누가 될 것인가?!",
-    "별빛과 신력이 투기장 상공을 수놓고 있습니다!"
-];
 
 export const TRANSCENDENT_ARENA_CHAMPION_TITLES = [
     "만신전의 패자",
@@ -28,7 +20,7 @@ const SUFFIX_COMPANION_TITLES = [
     "심연의 검귀"
 ];
 
-const TRANSCENDENT_NATION_POOL = [
+export const TRANSCENDENT_NATION_POOL = [
     '대한민국', '일본', '중국', '영국', '프랑스', '독일', '이탈리아', '스페인',
     '러시아', '노르웨이', '스웨덴', '스위스', '오스트리아', '그리스', '폴란드',
     '미국', '캐나다', '브라질', '이집트', '인도', '태국', '터키',
@@ -93,7 +85,9 @@ const pickDistinctNations = (count: number): string[] => {
 export const generateTranscendentArenaOpponents = (
     round: number,
     defendingChampion?: TranscendentArenaState['defendingChampionSnapshot'],
-    winCount: number = 0
+    winCount: number = 0,
+    /** 대진표의 상대 선수. 이름·국적·성별만 따르고 실력은 라운드 기준 그대로다 */
+    entrant?: TournamentEntrant
 ): Enemy[] => {
     const meta = getTranscendentRoundMeta(round, winCount);
     const pickLv = (offset: number = 0) =>
@@ -102,14 +96,14 @@ export const generateTranscendentArenaOpponents = (
     const pickShinryoku = () =>
         SHINRYOKU_TYPES_LIST[Math.floor(Math.random() * SHINRYOKU_TYPES_LIST.length)] || '빛';
 
-    const nations = pickDistinctNations(4);
+    const nations = pickDistinctNations(5).filter(n => n !== entrant?.nation);
     const isFinal = round <= 2;
 
     // 1. 메인 챔피언 (결승전이고 디펜딩 챔피언 스냅샷이 있으면 분신 소환)
-    const champNation = nations[0];
-    const champGender = Math.random() < 0.5 ? '남성' : '여성';
+    const champNation = entrant?.nation || nations[4];
+    const champGender = entrant?.gender || (Math.random() < 0.5 ? '남성' : '여성');
     const champRace = getRaceByNation(champNation);
-    const champRawName = generateName(champNation, champGender === '남성' ? 'male' : 'female');
+    const champRawName = entrant?.name || generateName(champNation, champGender === '남성' ? 'male' : 'female');
     const champLv = pickLv(40);
     const champShinryoku = isFinal && defendingChampion ? defendingChampion.shinryokuType : pickShinryoku();
     const baseScaledChamp = buildScaledArenaStats(champLv, meta.hpMult, meta.statMult);
@@ -131,8 +125,8 @@ export const generateTranscendentArenaOpponents = (
 
     const champTitle = TRANSCENDENT_ARENA_CHAMPION_TITLES[Math.floor(Math.random() * TRANSCENDENT_ARENA_CHAMPION_TITLES.length)];
     const champName = isFinal && defendingChampion
-        ? `[디펜딩 챔피언 분신] ${defendingChampion.name}`
-        : `[초월 아레나] ${champTitle} ${champRawName}`;
+        ? `[디펜딩 챔피언] ${defendingChampion.name}의 분신`
+        : `[초월 아레나] ${champRawName}`;
     const champVisual = generateDefaultVisualUrl(champRawName, champNation, champRace, champGender);
 
     const mainChampion: Enemy = {
@@ -144,7 +138,7 @@ export const generateTranscendentArenaOpponents = (
         stats: champStats,
         shinryokuType: champShinryoku,
         statusEffects: [],
-        description: `${champNation} 대표로 출전한 Lv.${champLv.toLocaleString()} 만신전 초월 챔피언입니다.`,
+        description: `${champNation} 대표로 출전한 Lv.${champLv.toLocaleString()} 만신전 초월 챔피언입니다. 별칭은 '${champTitle}'입니다.`,
         skills: [
             {
                 name: '성좌 파멸참',
@@ -183,7 +177,7 @@ export const generateTranscendentArenaOpponents = (
 
     // 2~4. 수호 동료 3인 (각기 다른 국가 + generateDefaultVisualUrl)
     const companions: Enemy[] = [1, 2, 3].map((idx) => {
-        const compNation = nations[idx];
+        const compNation = nations[idx - 1];
         const compGender = Math.random() < 0.5 ? '남성' : '여성';
         const compRace = getRaceByNation(compNation);
         const compRawName = generateName(compNation, compGender === '남성' ? 'male' : 'female');

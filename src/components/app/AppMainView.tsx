@@ -519,7 +519,6 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                             {isTranscendentArenaOpen ? (
                                 <TranscendentArenaModal
                                     key="transcendent-arena-modal-main"
-                                    embedded
                                     character={character}
                                     onClose={() => setIsTranscendentArenaOpen(false)}
                                     onUpdateCharacter={handleUpdateCharacter}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Character, SimpleStudent, TournamentPostMatchData, JobType, CombatStyle } from '../types';
 import { generateDefaultVisualUrl } from '../utils';
 import { getTournamentOpponentGender } from '../utils/tournamentArenaView';
-import { ARENA_QUOTES, WINNER_QUOTES, pickKnownOpponentLines } from '../services/tournamentAftermathService';
+import { ARENA_QUOTES, TRANSCENDENT_QUOTES, WINNER_QUOTES, pickKnownOpponentLines } from '../services/tournamentAftermathService';
 import { findTournamentEntrant } from '../services/tournamentBracketService';
 import TournamentAftermathCanvas from './TournamentAftermathCanvas';
 
@@ -41,7 +41,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
   
   // 성별은 화면에 보이는 외형과 같은 기준(대진표 명단)을 쓴다
   const opponentGender = getTournamentOpponentGender(data.opponent.name, character) === 'female' ? '여성' : '남성';
-  // 동료·라이벌·반 친구는 이미 아는 사이라 전용 대사를 하고, 호감도나 인연 목록은 바꾸지 않는다
+  // 동료·라이벌·반 친구와 나의 분신은 이미 아는 사이라 전용 대사를 하고, 호감도나 인연 목록은 바꾸지 않는다
   const [knownLines] = useState(() => pickKnownOpponentLines(findTournamentEntrant(character, data.opponent.name), data.outcome || 'win'));
   const [talked, setTalked] = useState(false);
   const opponentRace = data.opponent.race || character.race || '인간';
@@ -54,6 +54,10 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
   const handleTalk = (): { quote: string; result?: string } => {
     setTalked(true);
     if (knownLines) return { quote: knownLines.closing };
+    if (data.tournamentType === 'transcendent') {
+      const lines = data.outcome === 'defeat' ? TRANSCENDENT_QUOTES.winner : TRANSCENDENT_QUOTES.beaten;
+      return { quote: lines[Math.floor(Math.random() * lines.length)] };
+    }
     // 호감도 랜덤 결정: 50% 확률로 상승 (+5 ~ +15), 50% 확률로 하락 (-5 ~ -15)
     const isPositive = Math.random() >= 0.5;
     const delta = isPositive
@@ -127,7 +131,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
     onClose();
   };
 
-  // 경기장 안에서 직접 걸어가 이야기하는 장면으로 보여 준다 (학교 토너먼트 · 그랜드 아레나 공용)
+  // 경기장 안에서 직접 걸어가 이야기하는 장면으로 보여 준다 (학교 토너먼트 · 그랜드 아레나 · 초월 그랜드 아레나 공용)
   return (
     <TournamentAftermathCanvas
       character={character}

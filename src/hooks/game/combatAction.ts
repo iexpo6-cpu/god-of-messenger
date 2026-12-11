@@ -2,8 +2,8 @@
  * 전투 중 handleAction 처리: 플레이어·동료·적 턴 진행, 피해·상태이상 계산, 전투 종료 정산.
  * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
  */
-import { buildArenaDefeatPostMatch, buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
-import { recordArenaMatch, recordSchoolMatch } from '../../services/tournamentBracketService';
+import { buildArenaDefeatPostMatch, buildTranscendentPostMatch, buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
+import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch } from '../../services/tournamentBracketService';
 import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } from './gameHelpers';
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
 import { addDays, addMasteryExp, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
@@ -3578,8 +3578,10 @@ let targetIdx = -1;
                  if (contextType === 'transcendent_arena' && finalChar.transcendentArenaState) {
                      finalChar.transcendentArenaState = {
                          ...finalChar.transcendentArenaState,
+                         tree: recordTranscendentMatch(finalChar, finalChar.transcendentArenaState, false),
                          isEliminated: true
                      };
+                     setPendingTournamentPostMatch(buildTranscendentPostMatch(finalChar, combatState?.enemies, finalChar.transcendentArenaState.currentRound, 'defeat'));
                      setResultModalData({
                         type: 'failure',
                         title: '초월 그랜드 아레나 패배',
@@ -3997,6 +3999,7 @@ dom.corruption += 10000;
                     else if (contextType === 'transcendent_arena' && finalChar.transcendentArenaState) {
                         const tArena = { ...finalChar.transcendentArenaState };
                         const curRound = tArena.currentRound;
+                        tArena.tree = recordTranscendentMatch(finalChar, tArena, true);
                         const prevWins = tArena.winCount || 0;
                         const rewardScale = 1 + prevWins * 0.5;
                         const enemyAvgLv = finalEnemies.length > 0
@@ -4075,6 +4078,7 @@ dom.corruption += 10000;
                             ];
                         }
                         finalChar.transcendentArenaState = tArena;
+                        setPendingTournamentPostMatch(buildTranscendentPostMatch(finalChar, finalEnemies as Enemy[], curRound, curRound <= 2 ? 'champion' : 'win'));
                     }
                     else if ((contextType === 'abyss_tower_mob' || contextType === 'abyss_tower_boss') && finalChar.abyssTowerState) {
                         const tower = { ...finalChar.abyssTowerState };
