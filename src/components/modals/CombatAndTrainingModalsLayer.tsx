@@ -313,6 +313,7 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
 
       {trainingReportData && (
         <TrainingReportModal 
+          character={character} 
           data={trainingReportData} 
           onClose={() => setTrainingReportData(null)} 
         />

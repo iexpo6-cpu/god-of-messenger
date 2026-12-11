@@ -34,7 +34,7 @@ export const getStageArt = (path: string): HTMLImageElement | null => {
     artCache.set(path, null);
     const img = new Image();
     img.onload = () => artCache.set(path, img);
-    img.src = /^(https?:|data:|blob:)/.test(path) ? path : visualUrl(path);
+    img.src = /^(https?:|data:|blob:)/.test(path) ? path : visualUrl(path.replace(/^\.?\/?assets\/visuals\//, ''));
     return null;
 };
 

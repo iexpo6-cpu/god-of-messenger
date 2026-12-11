@@ -35,7 +35,7 @@ export const buildRivalAwakeningScene = (char: Character, rival: SimpleStudent):
     ];
     if (party[0]) lines.push({ speaker: 'p0', text: pick(['우리 결사대가 그 길에 함께한다.', '대장의 싸움은 곧 우리의 싸움이지.']), fx: 'march' });
     lines.push({ speaker: 'player', text: pick(['좋아. 얼마든지 받아 주지.', '…도망칠 생각은 없어. 언제든 와.']) });
-    lines.push({ speaker: 'narrator', text: `${rival.name}이(가) 단 한 명뿐인 '영원의 라이벌'이 되었다.`, fx: 'fail', card: levelCard(char, rival) });
+    lines.push({ speaker: 'narrator', text: `${rival.name}이(가) 단 한 명뿐인 '영원의 라이벌'이 되었다.`, fx: 'march', card: levelCard(char, rival) });
     return script('rival_awaken', '🔥', `운명의 숙적 — ${rival.name}`, [person('r', rival), ...party.map((p, i) => person(`p${i}`, p))], lines, {
         backdrop: 'mil_wall',
         glowKey: 'r'
@@ -79,7 +79,7 @@ export const buildRivalDuelScene = (char: Character, rival: SimpleStudent, city:
     ];
     party.forEach((p, i) => lines.push({ speaker: `p${i}`, text: pick(i === 0 ? ['결사대, 전투 준비!', '대장, 뒤는 맡겨 주십시오.'] : ['이번엔 우리가 이긴다.', '봐주지 않을 거야.']) }));
     if (ally) lines.push({ speaker: 'narrator', text: `${ally.name}이(가) ${char.name}의 곁에서 무기를 고쳐 쥔다.` });
-    lines.push({ speaker: 'player', text: pick(['말은 됐어. 시작하자.', '좋아, 결판을 내자!']), fx: 'fail' });
+    lines.push({ speaker: 'player', text: pick(['말은 됐어. 시작하자.', '좋아, 결판을 내자!']), fx: 'march' });
     return script('rival_duel', '⚔️', `숙명의 결투 — ${rival.name}`, [person('r', rival), ...party.map((p, i) => person(`p${i}`, p))], lines, { backdrop: 'mil_plaza' });
 };
 

@@ -1432,7 +1432,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
             {/* 실종자 구출 감사 모달 */}
             {rescuedModalInfo && (
                 <RescueGratitudeModal
-                    rescued={rescuedModalInfo}
+                    rescued={rescuedModalInfo} character={character}
                     onClose={() => setRescuedModalInfo(null)}
                 />
             )}

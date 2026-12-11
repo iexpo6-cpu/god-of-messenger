@@ -9,11 +9,8 @@ import {
 } from '../services/childAcademyService';
 import { getAbsoluteMinutes } from '../services/trainingService';
 import { getYear } from '../utils';
-import { 
-  GraduationCap, X, Award, Sparkles, User, Shield, Zap, Heart, 
-  CheckCircle2, AlertCircle, ChevronRight, UserCheck, Plus, Trash2, 
-  TrendingUp, Clock, BookOpen 
-} from 'lucide-react';
+import { X } from 'lucide-react';
+import ChildAcademyStage, { AcademyPupil, ACADEMY_SEATS } from './stage/ChildAcademyStage';
 
 interface Props {
   isOpen: boolean;
@@ -35,15 +32,15 @@ const STAT_NAME_KR: Record<ChildAcademyTrainee['targetStat'], string> = {
   maxMp: 'MP'
 };
 
-const STAT_OPTIONS: { key: ChildAcademyTrainee['targetStat']; label: string; icon: any; color: string; desc: string }[] = [
-  { key: 'str', label: 'STR', icon: Shield, color: 'text-red-400', desc: '근력과 최대 체력이 집중 상승합니다.' },
-  { key: 'int', label: 'INT', icon: Zap, color: 'text-blue-400', desc: '지능과 최대 마나가 집중 상승합니다.' },
-  { key: 'def', label: 'DEF', icon: Shield, color: 'text-amber-400', desc: '방어력과 신체 내구도가 집중 상승합니다.' },
-  { key: 'agi', label: 'AGI', icon: Sparkles, color: 'text-emerald-400', desc: '민첩성과 순발력이 집중 상승합니다.' },
-  { key: 'wis', label: 'WIS', icon: Award, color: 'text-purple-400', desc: '지혜와 최대 마나가 집중 상승합니다.' },
-  { key: 'ctrl', label: 'CTRL', icon: Award, color: 'text-pink-400', desc: '통제력과 학업 성취도가 집중 상승합니다.' },
-  { key: 'maxHp', label: 'HP', icon: Heart, color: 'text-rose-400', desc: '최대 체력이 대폭 상승합니다.' },
-  { key: 'maxMp', label: 'MP', icon: Zap, color: 'text-cyan-400', desc: '최대 마나가 대폭 상승합니다.' },
+const STAT_OPTIONS: { key: ChildAcademyTrainee['targetStat']; desc: string }[] = [
+  { key: 'str', desc: '근력과 최대 체력이 오릅니다.' },
+  { key: 'int', desc: '지능과 최대 마나가 오릅니다.' },
+  { key: 'def', desc: '방어력과 최대 체력이 오릅니다.' },
+  { key: 'agi', desc: '민첩이 오릅니다.' },
+  { key: 'wis', desc: '지혜와 최대 마나가 오릅니다.' },
+  { key: 'ctrl', desc: '통제력과 학업 성취도가 오릅니다.' },
+  { key: 'maxHp', desc: '최대 체력이 크게 오릅니다.' },
+  { key: 'maxMp', desc: '최대 마나가 크게 오릅니다.' },
 ];
 
 export const ChildAcademyModal: React.FC<Props> = ({
@@ -57,6 +54,8 @@ export const ChildAcademyModal: React.FC<Props> = ({
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [selectedStat, setSelectedStat] = useState<ChildAcademyTrainee['targetStat']>('str');
   const [resultMessage, setResultMessage] = useState<string | null>(null);
+  /** 방금 한 특별 지도 (교실에서 훈장이 다가가는 장면) */
+  const [lesson, setLesson] = useState<{ key: number; childId: string; text: string } | null>(null);
 
   // 현재 유년 서당 인스턴스 확인
   const currentInstance = useMemo(() => {
@@ -272,481 +271,189 @@ export const ChildAcademyModal: React.FC<Props> = ({
     targetComp.affection = Math.min(100, (targetComp.affection || 0) + 3);
 
     onUpdateCharacter(newChar, `[유년 서당] 스승 [${teacherStats.name}]이 '${targetComp.name}'에게 특별 개인지도를 진행했습니다.`);
+    const big = selectedStat === 'maxHp' || selectedStat === 'maxMp';
+    setLesson(prev => ({ key: (prev?.key || 0) + 1, childId, text: `+${big ? hpGain * 2 : gain} ${STAT_NAME_KR[selectedStat]}` }));
     setResultMessage(`'${targetComp.name}'에게 특별 개인지도를 실시했습니다. (스승 지도 배수 ${mult.toFixed(2)}배 적용)`);
   };
 
   const curYear = getYear(character.currentDate || '2000-01-01');
+  const ageOf = (c: Companion) =>
+    typeof c.birthYear === 'number' ? curYear - c.birthYear : typeof c.age === 'number' ? c.age : parseInt(String(c.age || '0'), 10);
+
+  const pupils: AcademyPupil[] = useMemo(() => eligibleChildren.map(c => {
+    const t = trainees.find(x => x.companionId === c.id);
+    return {
+      id: c.id,
+      name: c.name,
+      age: ageOf(c),
+      entity: c,
+      enrolled: !!t,
+      stat: t ? STAT_NAME_KR[t.targetStat] : undefined,
+      percent: t ? getChildAcademyTraineeLiveProgress(t, character.currentDate, character.currentTime, !!teacherCompanion).progressPercent : 0
+    };
+  }), [eligibleChildren, trainees, character.currentDate, character.currentTime, teacherCompanion, curYear]);
 
   if (!isOpen) return null;
 
+  const child = eligibleChildren.find(c => c.id === selectedChildId) || eligibleChildren[0];
+  const trainee = child ? trainees.find(t => t.companionId === child.id) : undefined;
+  const live = trainee ? getChildAcademyTraineeLiveProgress(trainee, character.currentDate, character.currentTime, !!teacherCompanion) : null;
+  const pickChild = (id: string) => {
+    setSelectedChildId(id);
+    const t = trainees.find(x => x.companionId === id);
+    if (t) setSelectedStat(t.targetStat);
+  };
+  const statValue = (c: Companion, key: ChildAcademyTrainee['targetStat']) =>
+    (c.stats as any)?.[key] || (key === 'maxHp' ? 100 : key === 'maxMp' ? 50 : 10);
+
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-[#070b16] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-amber-500/30 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden text-slate-100">
-        
-        {/* 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-white/10 bg-[#0c1324]/80 flex justify-between items-center shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 sm:p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-400">
-              <GraduationCap className="w-6 h-6 sm:w-7 sm:h-7" />
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
+      <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
+        <div className="relative w-full aspect-[4/3] sm:aspect-video shrink min-h-[190px] overflow-hidden bg-[#2a2430]">
+          <ChildAcademyStage
+            character={character}
+            pupils={pupils}
+            teacher={teacherCompanion}
+            selectedId={child?.id}
+            lesson={lesson}
+            onSelect={pickChild}
+          />
+          <div className="absolute left-0 top-0 p-3 sm:p-4 pointer-events-none [text-shadow:0_2px_4px_rgba(0,0,0,0.95),0_0_12px_rgba(0,0,0,0.8)]">
+            <div className="text-xl sm:text-3xl font-black text-white leading-tight">유년 서당 <span className="text-[#ffcf5a]">Lv.{facilityLevel}</span></div>
+            <div className="text-xs sm:text-sm text-[#e9dcc0]">
+              학생 {trainees.length}명 / 정원 {totalCapacity}명{facilityCount > 1 ? ` (서당 ${facilityCount}채)` : ''}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">유년 서당</h2>
-                <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-400 border border-amber-700/50 font-bold">
-                  {facilityLevel}등급
-                </span>
-                <span className="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-[#16203a] text-slate-300 border border-amber-200/15 font-bold">
-                  수강 정원: {trainees.length} / {totalCapacity}명 (서당 {facilityCount}동)
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                대기 동료 중 20세 미만의 학동을 등록하면 스승에 의해 목표 능력치가 매일 자동으로 육성됩니다. (전투 훈련 중이거나 파견 중인 동료 제외)
-              </p>
+            <div className={`text-xs sm:text-sm font-bold ${teacherCompanion ? 'text-[#b9e6a2]' : 'text-[#ffb3a6]'}`}>
+              {teacherCompanion ? `${teacherStats.name} 훈장 · 성장 ${teacherStats.bonusRate.toFixed(2)}배` : '훈장이 없어 수업이 멈춰 있습니다'}
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {onFacilityUpgrade && currentInstance && (
-              <button
-                type="button"
-                onClick={() => onFacilityUpgrade('child_academy', currentInstance.id)}
-                className="hidden sm:inline-flex px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-500 text-white transition-colors"
-              >
-                시설 증축
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
-            >
-              <X size={20} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="absolute top-2 right-2 p-2 rounded-md bg-black/50 hover:bg-black/80 text-white"
+          >
+            <X size={22} />
+          </button>
         </div>
 
-        {/* 메인 내용 (모바일 최적화 스크롤) */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">
-
-          {/* 알림 배너 */}
+        <div className="p-3 sm:p-4 space-y-3 overflow-y-auto shrink-0 max-h-[56vh] sm:max-h-[50vh]">
           {resultMessage && (
-            <div className="p-3 bg-emerald-950/70 border border-emerald-500/40 rounded-2xl flex items-center justify-between text-xs sm:text-sm text-emerald-300 font-bold">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                <span>{resultMessage}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setResultMessage(null)}
-                className="text-xs text-emerald-400 hover:text-white ml-2 underline"
-              >
-                확인
-              </button>
+            <div className="px-3 py-2 rounded-md bg-[#2f4a2a] text-sm font-bold text-[#e2f5d6] flex items-center gap-2">
+              <span className="flex-1">{resultMessage}</span>
+              <button type="button" onClick={() => setResultMessage(null)} className="underline shrink-0">확인</button>
             </div>
           )}
-
-          {/* 스승 미배치 시 최상단 경고 배너 */}
-          {teacherStats.name === '미배치' && (
-            <div className="p-3.5 bg-rose-950/80 border-2 border-rose-500/70 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-200 shadow-lg">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-rose-900/60 border border-rose-500/40 rounded-xl text-rose-300 shrink-0">
-                  <AlertCircle size={22} className="animate-pulse" />
-                </div>
-                <div>
-                  <div className="font-black text-sm sm:text-base text-white flex items-center gap-2">
-                    <span>스승 미배치 경고 (수련 시간 누적 정지)</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-rose-900 text-rose-300 border border-rose-700 font-bold">
-                      훈련 대기
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-rose-300/90 mt-1 leading-relaxed">
-                    서당에 스승(훈장)이 배치되지 않아 학동들의 훈련 시간이 누적되지 않고 멈춰 있습니다. 기지 본부에서 서당 시설의 <strong>[담당자 배치]</strong>를 눌러 스승을 배치해야 8시간 자동 수련이 시작됩니다. (스승 역량과 시설 등급에 따라 <strong>최대 5배 훈육 보너스</strong> 적용)
-                  </p>
-                </div>
-              </div>
-            </div>
+          {!teacherCompanion && (
+            <p className="text-sm text-[#ffd9d2]">기지에서 이 서당에 담당자를 배치하면 수업이 시작됩니다. 훈장이 강할수록 최대 5배까지 빨리 자랍니다.</p>
           )}
 
-          {/* 담당 훈장 정보 바 */}
-          <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            teacherStats.name === '미배치' 
-              ? 'bg-rose-950/30 border-rose-700/50' 
-              : 'bg-[#0c1324]/90 border-white/10'
-          }`}>
-            <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 rounded-xl border flex items-center justify-center text-xl overflow-hidden shrink-0 ${
-                teacherStats.name === '미배치'
-                  ? 'bg-rose-950 border-rose-700/60 text-rose-400'
-                  : 'bg-[#16203a] border-amber-200/15 text-amber-400'
-              }`}>
-                {teacherCompanion && (teacherCompanion as any).visualUrl ? (
-                  <img src={(teacherCompanion as any).visualUrl} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <UserCheck className={teacherStats.name === '미배치' ? 'text-rose-400' : 'text-amber-400'} size={24} />
-                )}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                    teacherStats.name === '미배치'
-                      ? 'bg-rose-900/60 text-rose-300 border-rose-700/60'
-                      : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                  }`}>
-                    담당 훈장 스승
-                  </span>
-                  <span className="text-sm sm:text-base font-extrabold text-white">{teacherStats.name}</span>
-                  {teacherStats.name !== '미배치' && (
-                    <span className="text-xs text-slate-400 font-medium">({teacherStats.job})</span>
-                  )}
-                </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  {teacherStats.name === '미배치' ? (
-                    <span className="text-rose-400 font-bold">
-                      스승 미배치: 기지에서 담당 훈장을 배치해야 수련 시간이 정상 누적됩니다. (배치 시 최대 5배 훈육 보너스)
-                    </span>
-                  ) : (
-                    <>전투력 {teacherStats.cp.toLocaleString()} ➔ 자동 지도 효율 <span className="text-amber-300 font-bold">{teacherStats.bonusRate.toFixed(2)}배 (최대 5배)</span> ({teacherStats.specialtyText})</>
-                  )}
-                </p>
-              </div>
+          {!child ? (
+            <div className="py-6 text-center">
+              <p className="text-base font-black text-white">배울 수 있는 아이가 없습니다</p>
+              <p className="mt-1 text-sm text-[#cbbda0]">대기 동료 중 20세 미만이고, 전투 훈련이나 파견 중이 아닌 아이만 다닐 수 있습니다.</p>
             </div>
-            {teacherStats.name === '미배치' && (
-              <span className="text-xs text-rose-300 font-bold bg-rose-950/80 px-3 py-1.5 rounded-xl border border-rose-600/60 shrink-0">
-                기지에서 스승을 배치해야 훈련이 시작됩니다
-              </span>
-            )}
-          </div>
-
-          {/* 중앙 영역: 수강 대상(대기 동료 중 20세 미만) 목록 & 자동 훈련 등록 현황 */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-            {/* 좌측: 수강 대상자 목록 */}
-            <div className="md:col-span-1 p-4 rounded-2xl bg-[#0c1324]/60 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <User size={14} className="text-amber-400" />
-                  <span>수강 대상 학동 ({eligibleChildren.length}명)</span>
-                </h4>
-              </div>
-
-              {eligibleChildren.length === 0 ? (
-                <div className="p-6 text-center text-slate-500 text-xs rounded-xl bg-[#070b16] border border-[#0c1324] space-y-2">
-                  <BookOpen className="w-8 h-8 mx-auto text-slate-600" />
-                  <p className="font-bold text-slate-400">수강 대상 학동이 없습니다.</p>
-                  <p className="text-[10px] leading-relaxed">
-                    대기 동료 중 20세 미만이며, 전투 훈련소에서 훈련 중이지 않고 파견되지 않은 학동만 수강할 수 있습니다.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-60 sm:max-h-80 overflow-y-auto pr-1">
-                  {eligibleChildren.map((child) => {
-                    const isSelected = selectedChildId === child.id;
-                    const traineeData = trainees.find(t => t.companionId === child.id);
-                    const ageNum = typeof child.birthYear === 'number' 
-                      ? curYear - child.birthYear 
-                      : (typeof child.age === 'number' ? child.age : parseInt(String(child.age || '0'), 10));
-                    const assignedStatName = traineeData ? (STAT_NAME_KR[traineeData.targetStat] || traineeData.targetStat) : '';
-
+          ) : (
+            <>
+              {(eligibleChildren.length > 1) && (
+                <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+                  {eligibleChildren.map(c => {
+                    const on = c.id === child.id;
                     return (
                       <button
-                        key={child.id}
+                        key={c.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedChildId(child.id);
-                          if (traineeData) setSelectedStat(traineeData.targetStat);
-                        }}
-                        className={`w-full p-2.5 rounded-xl text-left transition-all border flex items-center justify-between ${
-                          isSelected
-                            ? 'bg-amber-950/40 border-amber-500/60 text-white shadow-md'
-                            : 'bg-[#070b16]/60 border-white/10 hover:border-amber-200/15 text-slate-300'
-                        }`}
+                        onClick={() => pickChild(c.id)}
+                        className={`shrink-0 px-3 py-2 rounded-md text-sm font-bold ${on ? 'bg-[#ffcf5a] text-[#2a1e0c]' : 'bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0]'}`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
-                            {child.name.slice(0, 1)}
-                          </div>
-                          <div className="truncate">
-                            <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
-                              <span>{child.name}</span>
-                              {traineeData && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                                  수강 중
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[10px] text-slate-400">
-                              {(() => {
-                                if (!traineeData) return `${ageNum}세 · 미등록`;
-                                const hasTeacher = Boolean(teacherCompanion);
-                                const live = getChildAcademyTraineeLiveProgress(traineeData, character.currentDate, character.currentTime, hasTeacher);
-                                if (!hasTeacher) {
-                                  return `${ageNum}세 · [${assignedStatName}] 스승 미배치 (수련 정지)`;
-                                }
-                                return `${ageNum}세 · [${assignedStatName}] ${live.currentHours}시간 ${live.currentMinutesRem}분/8시간`;
-                              })()}
-                            </div>
-                          </div>
-                        </div>
-                        {isSelected && <ChevronRight size={16} className="text-amber-400 shrink-0" />}
+                        {c.name}{trainees.some(t => t.companionId === c.id) ? '' : ' (미등록)'}
                       </button>
                     );
                   })}
                 </div>
               )}
-            </div>
 
-            {/* 우측: 선택된 아이 상세 & 자동 훈련 설정 */}
-            <div className="md:col-span-2 p-4 rounded-2xl bg-[#0c1324]/60 border border-white/10 space-y-4">
-              {(() => {
-                const currentChild = eligibleChildren.find(c => c.id === selectedChildId) || eligibleChildren[0];
-                if (!currentChild) {
-                  return (
-                    <div className="p-12 text-center text-slate-500 text-xs">
-                      <GraduationCap className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-                      수강 가능한 대기 학동을 선택하세요.
-                    </div>
-                  );
-                }
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-lg sm:text-xl font-black text-white">{child.name}</span>
+                <span className="text-sm text-[#cbbda0]">
+                  {ageOf(child)}세 · 호감도 {child.affection || 0}%
+                  {child.childData?.parentNames?.length ? ` · 부모 ${child.childData.parentNames.join(', ')}` : ''}
+                </span>
+                {trainee && (
+                  <button type="button" onClick={() => handleRemoveTrainee(child.id)} className="ml-auto text-sm font-bold text-[#ffb3a6] underline">
+                    수강 해제
+                  </button>
+                )}
+              </div>
 
-                const currentTrainee = trainees.find(t => t.companionId === currentChild.id);
-                const ageNum = typeof currentChild.birthYear === 'number' 
-                  ? curYear - currentChild.birthYear 
-                  : (typeof currentChild.age === 'number' ? currentChild.age : parseInt(String(currentChild.age || '0'), 10));
-                const currentStatName = currentTrainee ? (STAT_NAME_KR[currentTrainee.targetStat] || currentTrainee.targetStat) : '';
-                const targetStatName = STAT_NAME_KR[selectedStat] || selectedStat;
-
-                return (
-                  <div className="space-y-4">
-                    {/* 상단 프로필 */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-base font-extrabold text-white">{currentChild.name}</h3>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-400 border border-amber-700/50 font-bold">
-                            {ageNum}세 (대기 학동)
-                          </span>
-                          {currentTrainee ? (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
-                              8시간 자동 수련 중
-                            </span>
-                          ) : (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#16203a] text-slate-400 border border-amber-200/15">
-                              미등록
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          {currentChild.childData?.parentNames ? `부모: ${currentChild.childData.parentNames.join(', ')}` : '가문 학동'} · 호감도 {currentChild.affection || 0}%
-                        </p>
-                      </div>
-
-                      {/* 등록 해제 버튼 */}
-                      {currentTrainee && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveTrainee(currentChild.id)}
-                          className="px-2.5 py-1 text-xs text-rose-400 hover:text-white rounded-lg bg-rose-950/40 border border-rose-800/40 hover:bg-rose-900/50 transition-colors flex items-center gap-1 self-start sm:self-auto cursor-pointer"
-                        >
-                          <Trash2 size={12} />
-                          <span>수강 해제</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {/* 8시간 자동 훈련 진행 현황 (전투 훈련소 방식) */}
-                    {currentTrainee && (() => {
-                      const hasTeacher = Boolean(teacherCompanion);
-                      const live = getChildAcademyTraineeLiveProgress(currentTrainee, character.currentDate, character.currentTime, hasTeacher);
-                      const totalTrainedHours = currentTrainee.totalHoursTrained || (currentTrainee.accumulatedDays ? currentTrainee.accumulatedDays * 8 : 0);
-
-                      return (
-                        <div className={`p-3.5 rounded-2xl space-y-2 border ${
-                          hasTeacher 
-                            ? 'bg-[#070b16]/80 border-amber-500/30' 
-                            : 'bg-rose-950/20 border-rose-600/40'
-                        }`}>
-                          {!hasTeacher && (
-                            <div className="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-xs font-semibold flex items-center gap-2">
-                              <AlertCircle size={16} className="text-rose-400 shrink-0" />
-                              <span>스승이 미배치되어 수련 시간이 정지되었습니다. 기지에서 담당 훈장을 배치하면 최대 5배 훈육 보너스로 수련이 즉시 재개됩니다.</span>
-                            </div>
-                          )}
-
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
-                            <span className="font-bold text-slate-200 flex items-center gap-1.5 flex-wrap">
-                              <Clock size={14} className={hasTeacher ? 'text-amber-400' : 'text-rose-400'} />
-                              <span>8시간 수련 정산 진행도</span>
-                              <span className="text-[10px] font-normal text-slate-400">
-                                (시작: {live.startDate} {live.startTime})
-                              </span>
-                            </span>
-                            <span className={`font-black font-mono ${hasTeacher ? 'text-amber-400' : 'text-rose-400'}`}>
-                              {hasTeacher 
-                                ? `${live.currentHours}시간 ${live.currentMinutesRem}분 / 8시간 (${live.progressPercent}%)`
-                                : '수련 시간 누적 정지 (스승 미배치)'
-                              }
-                            </span>
-                          </div>
-
-                          {/* 게이지 바 */}
-                          <div className="w-full bg-[#16203a] rounded-full h-2.5 overflow-hidden p-0.5 border border-amber-200/15">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                hasTeacher ? 'bg-gradient-to-r from-amber-500 to-amber-400' : 'bg-slate-600'
-                              }`}
-                              style={{ width: `${live.progressPercent}%` }}
-                            />
-                          </div>
-
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 gap-1">
-                            <span>
-                              {hasTeacher ? (
-                                <>다음 정산까지: <strong className="text-emerald-400">{live.remainingHours}시간 {live.remainingMinutesRem > 0 ? `${live.remainingMinutesRem}분 ` : ''}</strong>남음 (취침 시간 22:00~06:00 제외)</>
-                              ) : (
-                                <strong className="text-rose-400">스승 배치 시 8시간 수련 진행 및 정산 시작</strong>
-                              )}
-                            </span>
-                            <span className="text-slate-400">
-                              누적 수련: <strong className="text-white">{totalTrainedHours}시간</strong>
-                            </span>
-                          </div>
-
-                          {currentTrainee.lastGainDetail && (
-                            <div className="text-[11px] bg-amber-950/30 border border-amber-800/30 p-2 rounded-xl text-amber-300 flex flex-wrap items-center justify-between gap-1">
-                              <span>최근 훈련 성과:</span>
-                              <strong className="text-white">{currentTrainee.lastGainDetail} (서신함 보고 완료)</strong>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                    {/* 현재 능력치 현황 (STR, INT, DEF, AGI, WIS, CTRL, HP, MP) */}
-                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-xs bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">STR</div>
-                        <div className="font-extrabold text-red-400">{currentChild.stats?.str || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">INT</div>
-                        <div className="font-extrabold text-blue-400">{currentChild.stats?.int || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">DEF</div>
-                        <div className="font-extrabold text-amber-400">{currentChild.stats?.def || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">AGI</div>
-                        <div className="font-extrabold text-emerald-400">{currentChild.stats?.agi || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">WIS</div>
-                        <div className="font-extrabold text-purple-400">{currentChild.stats?.wis || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">CTRL</div>
-                        <div className="font-extrabold text-pink-400">{currentChild.stats?.ctrl || 10}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">HP</div>
-                        <div className="font-extrabold text-rose-400">{currentChild.stats?.maxHp || 100}</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold">MP</div>
-                        <div className="font-extrabold text-cyan-400">{currentChild.stats?.maxMp || 50}</div>
-                      </div>
-                    </div>
-
-                    {/* 자동 육성 목표 능력치 선택 (전투 훈련소 스타일) */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-300 flex items-center gap-1">
-                          <TrendingUp size={14} className="text-amber-400" />
-                          <span>스승 지도 자동 육성 목표 능력치 설정</span>
-                        </span>
-                        {currentTrainee && (
-                          <span className="text-[11px] text-amber-400 font-bold">
-                            현재 지정: {currentStatName}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {STAT_OPTIONS.map((opt) => {
-                          const isPicked = selectedStat === opt.key;
-                          const Icon = opt.icon;
-                          return (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() => setSelectedStat(opt.key)}
-                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                                isPicked
-                                  ? 'bg-amber-950/40 border-amber-500/70 text-white shadow-md'
-                                  : 'bg-[#070b16]/50 border-white/10 hover:border-amber-200/15 text-slate-400'
-                              }`}
-                            >
-                              <div className={`flex items-center gap-1.5 text-xs font-bold ${opt.color}`}>
-                                <Icon size={14} />
-                                <span>{opt.label}</span>
-                              </div>
-                              <p className="text-[10px] text-slate-400 mt-1 leading-tight line-clamp-1">
-                                {opt.desc}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 액션 버튼 그룹 */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => handleRegisterOrUpdateTrainee(currentChild.id, selectedStat)}
-                        className="py-3 px-4 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-lg shadow-amber-950/40 transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
-                      >
-                        <Plus size={16} />
-                        <span>
-                          {currentTrainee ? `목표를 [${targetStatName}]으로 변경` : `서당 입학 및 8시간 수련 시작 (${trainees.length}/${totalCapacity})`}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleInstantLesson(currentChild.id)}
-                        disabled={!teacherCompanion}
-                        className={`py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 active:scale-98 ${
-                          teacherCompanion
-                            ? 'bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 cursor-pointer'
-                            : 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed'
-                        }`}
-                      >
-                        <Sparkles size={16} className="text-amber-400" />
-                        <span>즉시 1회 특별 개인지도</span>
-                      </button>
-                    </div>
-
+              {live && (
+                <div>
+                  <div className="flex justify-between text-sm text-[#e9dcc0]">
+                    <span className="font-bold">
+                      {STAT_NAME_KR[trainee!.targetStat]} 수업 {teacherCompanion ? `${live.currentHours}시간 ${live.currentMinutesRem}분 / 8시간` : '멈춤'}
+                    </span>
+                    <span className="text-[#cbbda0]">지금까지 {trainee!.totalHoursTrained || (trainee!.accumulatedDays ? trainee!.accumulatedDays * 8 : 0)}시간</span>
                   </div>
-                );
-              })()}
-            </div>
+                  <div className="mt-1 h-3 rounded-sm bg-[#0f0c0a] overflow-hidden">
+                    <div className={`h-full ${teacherCompanion ? 'bg-[#7ecb5f]' : 'bg-[#6d665b]'}`} style={{ width: `${live.progressPercent}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-[#cbbda0]">
+                    {teacherCompanion ? `${live.remainingHours}시간 ${live.remainingMinutesRem > 0 ? `${live.remainingMinutesRem}분 ` : ''}더 배우면 능력치가 오르고 서신함에 보고서가 옵니다. (22시~6시는 쉽니다)` : ''}
+                    {trainee!.lastGainDetail ? ` 지난 성과: ${trainee!.lastGainDetail}` : ''}
+                  </p>
+                </div>
+              )}
 
-          </div>
+              <div>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                  {STAT_OPTIONS.map(opt => {
+                    const on = selectedStat === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setSelectedStat(opt.key)}
+                        className={`py-2 rounded-md text-center ${on ? 'bg-[#ffcf5a] text-[#2a1e0c]' : 'bg-[#2a231d] hover:bg-[#3a3129] text-[#e9dcc0]'}`}
+                      >
+                        <span className="block text-sm font-black">{STAT_NAME_KR[opt.key]}</span>
+                        <span className="block text-xs font-bold opacity-80">{statValue(child, opt.key).toLocaleString()}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#cbbda0]">{STAT_OPTIONS.find(o => o.key === selectedStat)?.desc}</p>
+              </div>
 
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleRegisterOrUpdateTrainee(child.id, selectedStat)}
+                  className="flex-1 py-3 rounded-md bg-[#b23a2b] hover:bg-[#c94636] text-white text-base font-black"
+                >
+                  {trainee ? `${STAT_NAME_KR[selectedStat]} 수업으로 바꾸기` : '서당에 입학시키기'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInstantLesson(child.id)}
+                  disabled={!teacherCompanion}
+                  className="flex-1 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] disabled:text-[#8d8069] text-white text-base font-black"
+                >
+                  특별 지도 1회
+                </button>
+                {onFacilityUpgrade && currentInstance && (
+                  <button
+                    type="button"
+                    onClick={() => onFacilityUpgrade('child_academy', currentInstance.id)}
+                    className="px-5 py-3 rounded-md bg-[#332c26] hover:bg-[#42392f] text-[#e9dcc0] text-sm font-bold whitespace-nowrap"
+                  >
+                    시설 증축
+                  </button>
+                )}
+              </div>
+              {eligibleChildren.length > ACADEMY_SEATS && <p className="text-xs text-[#cbbda0]">교실 그림에는 {ACADEMY_SEATS}명까지만 보입니다.</p>}
+            </>
+          )}
         </div>
-
-        {/* 하단 푸터 */}
-        <div className="p-4 bg-[#0c1324] border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-          <span>※ 유년 서당은 20세 미만 대기 학동만 입학 가능하며, 주간 8시간(취침 시간 22:00~06:00 제외) 수련을 완료할 때마다 능력치가 상승하고 서신함에 훈련 보고서가 도착합니다.</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors text-xs self-end sm:self-auto cursor-pointer"
-          >
-            닫기
-          </button>
-        </div>
-
       </div>
     </div>
   );

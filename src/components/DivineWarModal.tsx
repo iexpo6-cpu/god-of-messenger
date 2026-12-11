@@ -6,6 +6,7 @@ import { DIVINE_WAR_CONSTANTS, generateDivineWarEnemies } from '../divineWarSyst
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { buildDivineGiftScene } from '../services/worldAffairsStageScenes';
 import { TEMPLE_MESSENGER_MAP, WORLD_GEOGRAPHY } from '../constants';
+import DivineWarScene, { DivineWarSide } from './stage/DivineWarScene';
 import StrategicMapCanvas, { getTempleStrategicPos, StrategicArrow, StrategicNode } from './map/StrategicMapCanvas';
 import { getSuccessionTrialStatus, generateSuccessionTrialEnemies, SUCCESSION_TRIAL_TYPE } from '../services/guideEndingService';
 
@@ -21,6 +22,8 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
     const [activeTargetId, setActiveTargetId] = useState<'god' | string>(targetId);
     const [isProcessing, setIsProcessing] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
+    /** 선포 장면. 끝나면 begin이 악명·전투를 반영한다 */
+    const [scene, setScene] = useState<{ place: string; isGod: boolean; side: DivineWarSide; enemies: Enemy[]; begin: () => void } | null>(null);
 
     const isGod = activeTargetId === 'god' || activeTargetId === '신의 거처';
     const targetName = isGod ? "절대신 엘라" : activeTargetId;
@@ -72,6 +75,25 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
 
     const handleStartInvasion = () => {
         const combatType: CombatState['type'] = isGod ? 'god_rebellion' : 'temple_invasion';
+        let nation = "신계";
+        let city = isGod ? "신의 거처" : activeTargetId;
+        
+        if (!isGod) {
+            for (const r in WORLD_GEOGRAPHY) {
+                for (const n in WORLD_GEOGRAPHY[r]) {
+                    if (WORLD_GEOGRAPHY[r][n].cities.includes(activeTargetId)) {
+                        nation = n;
+                        break;
+                    }
+                }
+            }
+        }
+
+        const enemies = generateDivineWarEnemies(isGod ? 'GOD' : 'TEMPLE', nation, city, character.level);
+        setScene({ place: city, isGod, side: 'human', enemies, begin: () => beginInvasion(enemies, combatType, city, nation) });
+    };
+
+    const beginInvasion = (enemies: Enemy[], combatType: CombatState['type'], city: string, nation: string) => {
         const infamyGain = isGod ? DIVINE_WAR_CONSTANTS.GOD_REBELLION_INFAMY : DIVINE_WAR_CONSTANTS.TEMPLE_INVASION_INFAMY;
         
         const actualInfamy = relation.affection <= -100 ? 0 : infamyGain;
@@ -104,22 +126,6 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
             newChar.divineRelations.temples[activeTargetId].status = "적대";
         }
 
-        let nation = "신계";
-        let city = isGod ? "신의 거처" : activeTargetId;
-        
-        if (!isGod) {
-            for (const r in WORLD_GEOGRAPHY) {
-                for (const n in WORLD_GEOGRAPHY[r]) {
-                    if (WORLD_GEOGRAPHY[r][n].cities.includes(activeTargetId)) {
-                        nation = n;
-                        break;
-                    }
-                }
-            }
-        }
-
-        const enemies = generateDivineWarEnemies(isGod ? 'GOD' : 'TEMPLE', nation, city, character.level);
-        
         onUpdateCharacter(newChar, `[${isGod ? '신의 반란' : '성전 침공'}] ${targetName}에 대한 무력 행사를 개시합니다!`);
         onBattle(enemies, combatType, targetName, city, nation);
         onClose();
@@ -131,14 +137,27 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
     const handleStartSuccessionTrial = () => {
         if (!trialStatus.available) return;
         if (!window.confirm('절대신 엘라의 계승 시련에 도전합니다.\n이기면 엘라가 신좌를 넘겨주며 신계의 길이 끝납니다(계승 엔딩). 지면 언제든 다시 도전할 수 있습니다.')) return;
-        onUpdateCharacter({ ...character }, '[계승 시련] 절대신 엘라가 당신을 시험하기 위해 신좌에서 내려옵니다.');
-        onBattle(generateSuccessionTrialEnemies(), SUCCESSION_TRIAL_TYPE, '계승 시련', '신의 거처', '신계');
-        onClose();
+        const enemies = generateSuccessionTrialEnemies();
+        setScene({
+            place: '신의 거처',
+            isGod: true,
+            side: 'trial',
+            enemies,
+            begin: () => {
+                onUpdateCharacter({ ...character }, '[계승 시련] 절대신 엘라가 당신을 시험하기 위해 신좌에서 내려옵니다.');
+                onBattle(enemies, SUCCESSION_TRIAL_TYPE, '계승 시련', '신의 거처', '신계');
+                onClose();
+            }
+        });
     };
 
     const userGold = character.money || 0;
     const userCrystal = character.base?.resources?.manaCrystal || 0;
     const hasEnoughForGift = userGold >= DIVINE_WAR_CONSTANTS.GIFT_COST_GOLD && userCrystal >= DIVINE_WAR_CONSTANTS.GIFT_COST_CRYSTAL;
+
+    if (scene) {
+        return <DivineWarScene character={character} place={scene.place} isGod={scene.isGod} side={scene.side} enemies={scene.enemies} onDone={scene.begin} />;
+    }
 
     return (
         <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">

@@ -82,6 +82,10 @@ export const useTrainingHandlers = ({ character, setCharacter, handleUpdateChara
       
       setTrainingReportData({
           type: 'stat',
+          targetId,
+          statKey,
+          rolls: { great: rollRes.greatSuccessCount, success: rollRes.successCount, fail: rollRes.failCount },
+          trainerName: rates.trainerName,
           targetName: targetEntity.name,
           trainingCount: amount,
           baseGain: `+${baseGainTotal} ${statKey.toUpperCase()}`,
@@ -161,6 +165,10 @@ export const useTrainingHandlers = ({ character, setCharacter, handleUpdateChara
       
       setTrainingReportData({
           type: 'mastery',
+          targetId,
+          weaponType,
+          rolls: { great: rollRes.greatSuccessCount, success: rollRes.successCount, fail: rollRes.failCount },
+          trainerName: rates.trainerName,
           targetName: targetEntity.name,
           trainingCount: amount,
           baseGain: `+${baseExpGain} EXP`,
@@ -264,6 +272,9 @@ export const useTrainingHandlers = ({ character, setCharacter, handleUpdateChara
       
       setTrainingReportData({
           type: 'exp',
+          targetId: effectiveTargetId,
+          rolls: { great: rollRes.greatSuccessCount, success: rollRes.successCount, fail: rollRes.failCount },
+          trainerName: rates.trainerName,
           targetName: targetName,
           trainingCount: amount,
           baseGain: `+${baseExpGain.toLocaleString()} EXP`,
