@@ -121,7 +121,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
 
         setResultModalData({
             type: 'levelup',
-            title: '🔨 고대 대장장이의 불꽃 주입 대성공!',
+            title: '고대 대장장이의 불꽃 주입 대성공!',
             message: `고대 대장장이가 망치를 내리치자 황금빛 불꽃이 솟구치며 [${updatedItem.name}]의 강화 단계가 단숨에 +${gain} 상승했습니다!`,
             items: [
                 { label: '대상 장비', after: `${activeEquipEntry.ownerName} - ${updatedItem.name}` },
@@ -129,7 +129,8 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                 ...(unlockedOptions.length > 0
                     ? [{ label: '추가 개방 옵션', after: unlockedOptions.join(', ') }]
                     : [])
-            ]
+            ],
+            theater: { kind: 'ancientForge', item: updatedItem, ownerId: activeEquipEntry.ownerId, from: oldEnh, to: newEnh }
         });
     };
 
@@ -166,7 +167,7 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
 
             setResultModalData({
                 type: 'levelup',
-                title: '⚡ 고대의 스킬 비전 전수 완료!',
+                title: '고대의 스킬 비전 전수 완료!',
                 message: `고대 대장장이의 가르침으로 ${target.name}의 [${targetSkill.name}] 경지가 한 단계 돌파되었습니다!`,
                 items: [
                     { label: '전수 대상', after: target.name },
@@ -175,7 +176,8 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
                     ...(newMpCost < oldMpCost
                         ? [{ label: 'MP 소모량 감소', before: `${oldMpCost} MP`, after: `${newMpCost} MP (-${oldMpCost - newMpCost})` }]
                         : [])
-                ]
+                ],
+                theater: { kind: 'ancientTeach', targetId: selectedTargetId, label: targetSkill.name, from: oldLv, to: newLv }
             });
         } else {
             const { oldLevel, newLevel, weaponName } = applyAncientBlacksmithMasteryLevelUp(target, selectedWeaponType);
@@ -185,13 +187,14 @@ export const SuddenEventModal: React.FC<SuddenEventModalProps> = ({
 
             setResultModalData({
                 type: 'levelup',
-                title: '⚔️ 고대의 무기 비전 전수 완료!',
+                title: '고대의 무기 비전 전수 완료!',
                 message: `고대 대장장이가 무기를 다루는 극의를 전수하여 ${target.name}의 [${weaponName}] 숙련도가 즉시 상승했습니다!`,
                 items: [
                     { label: '전수 대상', after: target.name },
                     { label: '무기 계통', after: `${weaponName} 숙련도` },
                     { label: '숙련도 레벨', before: `Lv.${oldLevel}`, after: `Lv.${newLevel} (+1 UP!)` }
-                ]
+                ],
+                theater: { kind: 'ancientTeach', targetId: selectedTargetId, label: `${weaponName} 숙련`, weaponType: selectedWeaponType, from: oldLevel, to: newLevel }
             });
         }
     };

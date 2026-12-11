@@ -1543,6 +1543,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* [NEW] 학생 조언/칭찬/훈계 대화형 상호작용 모달 */}
             {mentoringTargetStudent && (
                 <StudentAdviceModal
+                    character={character}
                     student={mentoringTargetStudent}
                     initialMode={mentoringMode}
                     currentDate={character.currentDate}

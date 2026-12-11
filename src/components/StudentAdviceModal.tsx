@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { SimpleStudent } from '../types';
+import { Character, SimpleStudent } from '../types';
+import TheaterScene from './stage/TheaterScene';
+import type { TheaterScript } from './stage/TheaterScene';
+import { buildTheater } from '../services/theaterScripts';
 import { 
     ADVICE_OPTIONS, 
     PRAISE_OPTIONS, 
@@ -15,6 +18,7 @@ import {
 import { X, Sparkles, Compass, Award, ShieldAlert, CheckCircle, MessageSquareQuote } from 'lucide-react';
 
 interface Props {
+    character?: Character;
     student: SimpleStudent;
     initialMode: 'advice' | 'praise' | 'scold';
     currentDate?: string;
@@ -23,6 +27,7 @@ interface Props {
 }
 
 export const StudentAdviceModal: React.FC<Props> = ({
+    character,
     student,
     initialMode,
     currentDate,
@@ -32,13 +37,18 @@ export const StudentAdviceModal: React.FC<Props> = ({
     const [mode, setMode] = useState<'advice' | 'praise' | 'scold' | 'feedback'>(initialMode);
     const [feedback, setFeedback] = useState<InteractionFeedbackResult | null>(null);
 
+    const [scene, setScene] = useState<TheaterScript | null>(null);
+
     const analysis: StudentProfileAnalysis = getStudentProfileAnalysis(student);
+    const play = (talk: 'advice' | 'praise' | 'scold', mine: string, res: InteractionFeedbackResult) =>
+        character && setScene(buildTheater(character, { kind: 'studentTalk', student, mode: talk, worry: analysis.worryDetail, mine, reply: res.dialogue, gains: res.statChanges }));
 
     // 훈계 모드로 바로 들어온 경우 즉시 실행
     React.useEffect(() => {
         if (initialMode === 'scold') {
             const res = executeScoldInteraction(student, currentDate);
             setFeedback(res);
+            play('scold', '정신 차려라! 전장에서 졸면 다시는 눈을 못 뜬다!', res);
             setMode('feedback');
         }
     }, [initialMode, student, currentDate]);
@@ -47,12 +57,14 @@ export const StudentAdviceModal: React.FC<Props> = ({
         const res = executeAdviceInteraction(student, option, currentDate);
         setFeedback(res);
         setMode('feedback');
+        play('advice', option.quote, res);
     };
 
     const handleSelectPraise = (option: PraiseOption) => {
         const res = executePraiseInteraction(student, option, currentDate);
         setFeedback(res);
         setMode('feedback');
+        play('praise', option.quote, res);
     };
 
     const handleConfirmFeedback = () => {
@@ -61,6 +73,8 @@ export const StudentAdviceModal: React.FC<Props> = ({
         }
         onClose();
     };
+
+    if (scene) return <TheaterScene script={scene} onDone={() => setScene(null)} />;
 
     return (
         <div id="student-advice-overlay" className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">

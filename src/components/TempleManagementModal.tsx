@@ -236,7 +236,11 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 { label: '전수 대상', after: `${finalTargetName} (${targetInfo.role})` }, 
                 { label: statKey.toUpperCase(), after: `+${actualBoost}` },
                 { label: '누적 강화', after: `${requiredCount}회` }
-            ] 
+            ],
+            theater: {
+                kind: 'templeGift', temple: loc.city || '', mode: 'power', messengerId: activeMessenger.id || 'player', targetId: boostTargetId,
+                caption: `${({ maxHp: '생명력', maxMp: '마력', str: '물리 공격력', int: '마법 공격력', def: '방어력', agi: '민첩', wis: '지혜', ctrl: '통제력' } as Record<string, string>)[statKey] || statKey} +${actualBoost}`
+            }
         });
     };
 
@@ -308,7 +312,8 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             type: 'success',
             title: '강화 성공!',
             message: `${templeElement} ${type === 'damage' ? '피해' : '저항'}가 1% 상승했습니다.`,
-            items: []
+            items: [],
+            theater: { kind: 'templeGift', temple: loc.city || '', mode: type, messengerId: activeMessenger ? activeMessenger.id || 'player' : undefined, targetId: boostTargetId, caption: `${templeElement} ${type === 'damage' ? '피해' : '저항'} +1%` }
         });
     };
 
@@ -346,7 +351,8 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             items: [
                 { label: '레벨', before: `Lv.${currentLevel}`, after: `Lv.${nextLevel}` },
                 { label: '효과', after: facilityId === 'altar' ? `신앙심 획득 ${1 + (nextLevel - 1) * 0.5}배` : facilityId === 'lab' ? `재료 수량 ${nextLevel}개` : '권능 해방' }
-            ]
+            ],
+            theater: { kind: 'templeBuild', region: loc.region, nation: loc.nation, temple: loc.city || '', facility: facilityId, name: facilityName, from: currentLevel, to: nextLevel }
         });
     };
 
@@ -453,7 +459,8 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             type: 'success',
             title: '잠재력 돌파 성공!',
             message: `${comp.name}의 클래스 해방 한계 잠재력이 [파이널 클래스] (으)로 상승했습니다!\n이제 파이널 클래스로 각성할 수 있습니다.`,
-            items: []
+            items: [],
+            theater: { kind: 'templeGift', temple: loc.city || '', mode: 'potential', messengerId: activeMessenger ? activeMessenger.id || 'player' : undefined, targetId: companionId, caption: '파이널 클래스 잠재력!' }
         });
     };
 

@@ -265,7 +265,9 @@ export const buildMilitaryLogScenes = (char: Character, lines: string[], memory:
     const known = (memory.milInvaders || []).filter(n => pending.includes(n));
     const invaders = Array.from(new Set(all(/^\[긴급\] (.+?)의 군대가 국경을 넘어 침공을 개시/).map(m => m[1]))).filter(n => !known.includes(n));
     memory.milInvaders = [...known, ...invaders];
-    if (invaders.length) scenes.push(buildInvasionScene(char, invaders.slice(0, 3)));
+    // 대응 창(WarInvasionModal)이 침공 장면을 직접 틀어 주므로, 창이 뜨지 않는 침공만 여기서 보여 준다
+    const unseen = invaders.filter(n => !pending.includes(n));
+    if (unseen.length) scenes.push(buildInvasionScene(char, unseen.slice(0, 3)));
 
     const order = last(/^\[지휘 명령\] 지역 대장 '(.+?)'으로부터 특별 토벌/);
     if (order) scenes.push(buildSpecialOrderScene(char, order[1]));

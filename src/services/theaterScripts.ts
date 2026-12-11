@@ -8,6 +8,7 @@ import { bossSprite } from '../components/stage/DivineWarScene';
 import { getCityBackgroundUrl } from './cityBackgroundManifest';
 import { getRpgSpriteUrlByKey, resolveEntityRpgSprite } from './rpgSpriteManifest';
 import { NATION_LEADERS, DEFAULT_LEADER } from '../worldData';
+import { MoreTheaterRequest, buildMoreTheater } from './theaterScriptsLife';
 import { clamp01, drawDust, drawGlow, drawSlash, drawStageText, easeOut } from '../utils/stageCanvasKit';
 
 /** 결과 창(ResultData)에 실어 보내는 장면 주문. 인물 그림은 재생 직전에 캐릭터 정보로 채운다 */
@@ -20,15 +21,16 @@ export type TheaterRequest =
     | { kind: 'guardianBond'; name: string; image?: string }
     | { kind: 'guardianJoin'; name: string; image?: string }
     | { kind: 'summon'; target: Companion }
-    | { kind: 'summonJoin'; target: Companion };
+    | { kind: 'summonJoin'; target: Companion }
+    | MoreTheaterRequest;
 
-const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
-const key = getRpgSpriteUrlByKey;
-const INTERIOR = 'city_tiles/interior_props/';
+export const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+export const key = getRpgSpriteUrlByKey;
+export const INTERIOR = 'city_tiles/interior_props/';
 
-const spriteOf = (c: Character, e: any) => resolveEntityRpgSprite(e, c.currentLocation?.region, c.currentLocation?.nation).url;
-const cityArt = (region?: string, nation?: string, city?: string) => getCityBackgroundUrl(region, nation, city).replace(/^\.?\/?assets\/visuals\//, '');
-const hereArt = (c: Character) => cityArt(c.currentLocation?.region, c.currentLocation?.nation, c.currentLocation?.city);
+export const spriteOf = (c: Character, e: any) => resolveEntityRpgSprite(e, c.currentLocation?.region, c.currentLocation?.nation).url;
+export const cityArt = (region?: string, nation?: string, city?: string) => getCityBackgroundUrl(region, nation, city).replace(/^\.?\/?assets\/visuals\//, '');
+export const hereArt = (c: Character) => cityArt(c.currentLocation?.region, c.currentLocation?.nation, c.currentLocation?.city);
 const soldierKey = (c: Character) => {
     const r = `${c.currentLocation?.region || ''}`;
     if (r.includes('마계')) return 'npc_soldier_magye';
@@ -36,9 +38,9 @@ const soldierKey = (c: Character) => {
     return r.includes('유럽') ? 'npc_soldier_europe' : 'npc_soldier_modern';
 };
 
-const hero = (c: Character, pose: Partial<ActorPose>, size = 196): TheaterActor => ({ id: 'me', name: c.name, url: spriteOf(c, c), size, nameColor: '#cfe5ff', ...pose });
+export const hero = (c: Character, pose: Partial<ActorPose>, size = 196): TheaterActor => ({ id: 'me', name: c.name, url: spriteOf(c, c), size, nameColor: '#cfe5ff', ...pose });
 /** 몬스터든 사람이든 있는 그림으로 */
-const being = (c: Character, id: string, e: any, pose: Partial<ActorPose>, size = 176): TheaterActor => ({
+export const being = (c: Character, id: string, e: any, pose: Partial<TheaterActor>, size = 176): TheaterActor => ({
     id,
     name: e.name,
     size,
@@ -46,12 +48,12 @@ const being = (c: Character, id: string, e: any, pose: Partial<ActorPose>, size 
     ...(e.isMonster || e.monsterData ? { monster: e.visualUrl || e.monsterData?.visualUrl, url: key('shingye_male_g1') } : { url: spriteOf(c, e) }),
     ...pose
 });
-const friends = (c: Character, spots: Array<Partial<ActorPose>>): TheaterActor[] =>
+export const friends = (c: Character, spots: Array<Partial<ActorPose>>): TheaterActor[] =>
     (c.companions || []).filter(f => f && !(f as any).isDead && !(f as any).isMonster).slice(0, spots.length)
         .map((f, i) => ({ id: `ally${i}`, name: f.name, url: spriteOf(c, f), size: 162, nameColor: '#d9f2c4', ...spots[i] }));
 
 /** 하늘에서 내려오는 빛기둥 */
-const beam = ({ ctx, view, now }: TheaterPaint, x: number, y: number, w: number, power: number, color = '255, 236, 170') => {
+export const beam = ({ ctx, view, now }: TheaterPaint, x: number, y: number, w: number, power: number, color = '255, 236, 170') => {
     if (power <= 0.01) return;
     const a = power * (0.62 + Math.sin(now * 0.004) * 0.07);
     ctx.save();
@@ -73,7 +75,7 @@ const beam = ({ ctx, view, now }: TheaterPaint, x: number, y: number, w: number,
     drawGlow(ctx, x, y - 12, w * 1.7, now, power * 1.1, color);
 };
 /** 피어오르는 빛가루 */
-const motes = ({ ctx, now }: TheaterPaint, x: number, y: number, w: number, h: number, n: number, color: string, alpha = 1) => {
+export const motes = ({ ctx, now }: TheaterPaint, x: number, y: number, w: number, h: number, n: number, color: string, alpha = 1) => {
     ctx.save();
     for (let i = 0; i < n; i++) {
         const p = ((now * 0.00022 * (1 + (i % 5) * 0.16) + i * 0.618) % 1);
@@ -282,7 +284,7 @@ const ritual = (c: Character, r: Extract<TheaterRequest, { kind: 'ritual' }>): T
 const guardianActor = (name: string, image: string | undefined, pose: Partial<ActorPose>, size = 270): TheaterActor => ({
     id: 'beast', name, monster: image, url: key('shingye_male_g1'), size, nameColor: '#ffe27a', ...pose
 });
-const templeArt = (c: Character) => cityArt(c.currentLocation?.region || '신계', c.currentLocation?.nation, c.currentLocation?.city);
+export const templeArt = (c: Character) => cityArt(c.currentLocation?.region || '신계', c.currentLocation?.nation, c.currentLocation?.city);
 
 const guardianTrain = (c: Character, r: Extract<TheaterRequest, { kind: 'guardianTrain' }>): TheaterScript => ({
     title: '수호수 훈련',
@@ -461,5 +463,6 @@ export const buildTheater = (c: Character, r: TheaterRequest): TheaterScript => 
         case 'guardianJoin': return guardianJoin(c, r);
         case 'summon': return summon(c, r.target);
         case 'summonJoin': return summonJoin(c, r.target);
+        default: return buildMoreTheater(c, r);
     }
 };

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BaseDefenseReportData, Character } from '../types';
+import BaseRuinStage from './stage/BaseRuinStage';
 import { repairBaseDamages } from '../services/baseDefenseService';
 import { 
     AlertOctagon, 
@@ -182,7 +183,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
-                                    기지 방어 실패 피해 통계 리포트
+                                    기지 피해 보고
                                 </h2>
                                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${severityBadge.color}`}>
                                     {severityBadge.text}
@@ -204,6 +205,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-6 overflow-y-auto space-y-5 text-slate-200 text-xs sm:text-sm">
+                    <BaseRuinStage report={report} character={character} />
                     {/* 1. 전투 및 습격 개요 카드 */}
                     <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">

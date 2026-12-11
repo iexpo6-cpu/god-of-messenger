@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { EventSceneScript } from '../services/choiceEventScenes';
 import EventSceneStage from './EventSceneStage';
-import TheaterScene from './stage/TheaterScene';
+import TheaterScene, { type TheaterScript } from './stage/TheaterScene';
 import { TheaterRequest, buildTheater } from '../services/theaterScripts';
 import { useCharacterContext } from '../context/GameContext';
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight, ShieldAlert, Sparkles, TrendingUp, HelpCircle } from 'lucide-react';
@@ -30,10 +30,13 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
     // 같은 연출을 두 번 틀지 않도록, 이미 본 대본을 기억한다
     const [playedStage, setPlayedStage] = useState<EventSceneScript | null>(null);
     const [playedTheater, setPlayedTheater] = useState<TheaterRequest | null>(null);
+    // 장면 도중 화면이 다시 그려져도 대사가 바뀌지 않게, 대본은 한 번만 만든다
+    const made = useRef<{ th: TheaterRequest; script: TheaterScript } | null>(null);
     if (!data) return null;
     if (data.theater && character && playedTheater !== data.theater) {
         const th = data.theater;
-        return <TheaterScene script={buildTheater(character, th)} onDone={() => setPlayedTheater(th)} />;
+        if (made.current?.th !== th) made.current = { th, script: buildTheater(character, th) };
+        return <TheaterScene script={made.current!.script} onDone={() => setPlayedTheater(th)} />;
     }
     if (data.stage && character && playedStage !== data.stage) {
         const st = data.stage;

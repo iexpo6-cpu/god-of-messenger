@@ -5,6 +5,7 @@ import {
     Mountain, Shield, Zap, Leaf, Gem, Apple, Activity, Store, Package, Lock
 } from 'lucide-react';
 import { Character } from '../types';
+import TradeStage, { TradeDeal } from './stage/TradeStage';
 import { RESOURCE_SELL_PRICES, SHINRYOKU_TYPES_LIST } from '../constants';
 
 interface Props {
@@ -111,6 +112,7 @@ const TradeExchangeModal: React.FC<Props> = ({
     const [selectedItem, setSelectedItem] = useState<ResourceItemDef | null>(null);
     const [tradeQuantity, setTradeQuantity] = useState<number>(1);
     const [notice, setNotice] = useState<string | null>(null);
+    const [deal, setDeal] = useState<TradeDeal | null>(null);
 
     // 시설 레벨에 따른 구매 할인율 (Lv.1: 0%, Lv.2: 4%, Lv.3: 8%, Lv.4: 12%, Lv.5: 16%)
     const discountPercent = Math.min(25, (Math.max(1, facilityLevel) - 1) * 4);
@@ -206,6 +208,7 @@ const TradeExchangeModal: React.FC<Props> = ({
 
             const logMsg = `[물자 교류소] ${selectedItem.name} x${tradeQuantity} 구매 완료. (-${totalCost.toLocaleString()} 골드)`;
             onUpdateCharacter(newChar, logMsg);
+            setDeal(d => ({ n: (d?.n || 0) + 1, mode, name: selectedItem.name, qty: tradeQuantity, gold: totalCost }));
             setNotice(`${selectedItem.name} ${tradeQuantity}개를 성공적으로 구매했습니다! (-${totalCost.toLocaleString()} 골드)`);
             setTimeout(() => setNotice(null), 3000);
         } else {
@@ -226,6 +229,7 @@ const TradeExchangeModal: React.FC<Props> = ({
 
             const logMsg = `[물자 교류소] ${selectedItem.name} x${tradeQuantity} 판매 완료. (+${totalEarn.toLocaleString()} 골드)`;
             onUpdateCharacter(newChar, logMsg);
+            setDeal(d => ({ n: (d?.n || 0) + 1, mode, name: selectedItem.name, qty: tradeQuantity, gold: totalEarn }));
             setNotice(`${selectedItem.name} ${tradeQuantity}개를 성공적으로 판매했습니다! (+${totalEarn.toLocaleString()} 골드)`);
             setTimeout(() => setNotice(null), 3000);
         }
@@ -273,6 +277,8 @@ const TradeExchangeModal: React.FC<Props> = ({
                         </button>
                     </div>
                 </div>
+
+                <TradeStage character={character} deal={deal} />
 
                 {/* 안내 알림 바 */}
                 {notice && (

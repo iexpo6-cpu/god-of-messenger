@@ -62,6 +62,7 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
 
             let successCount = 0;
             const successNames: string[] = [];
+            const successIds: string[] = [];
 
             const applyStat = (entity: any) => {
                 const roll = Math.random() * 100;
@@ -73,6 +74,7 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     if (targetStat === 'maxMp') entity.stats.mp += (config.statGain * 10);
                     successCount++;
                     successNames.push(entity.name);
+                    successIds.push(entity === newChar ? 'player' : entity.id);
                 }
 
                 // 고강도 훈련 리스크 (호감도 감소)
@@ -121,10 +123,11 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                     { label: '성공률 달성', after: `${successCount} / ${totalTrainees}명` },
                     { label: '소모 자금', after: `-${totalCost.toLocaleString()} G` },
                     ...(intensity === 'High' ? [{ label: '단원 호감도', after: '하락 (엄격한 훈련)' }] : [])
-                ]
+                ],
+                theater: { kind: 'mercTrain', intensity, stat: targetStat, memberIds: groupMembers.map(m => m.id), successIds }
             });
             setIsProcessing(false);
-        }, 1500);
+        }, 80);
     };
 
     return (

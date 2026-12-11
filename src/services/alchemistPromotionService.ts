@@ -1,6 +1,5 @@
 import { Character, Companion, AlchemistRank } from '../types';
 import { calculateFinalStats } from '../utils';
-import { buildPromotionScene } from './companionStageScenes';
 import { ResultData } from '../components/ActionResultModal';
 
 export interface AlchemistRankConfig {
@@ -306,12 +305,7 @@ export function executeAlchemistPromotion(
             { label: '지혜(WIS)', before: `${status.currentWis}`, after: `충족 (기준: ${status.reqWis})` },
             { label: '추가 생산 보너스', before: `+${status.currentConfig.bonusProduction}`, after: `+${nextConfig.bonusProduction}` }
         ],
-        stage: buildPromotionScene(character, targetComp, `${nextConfig.label} 연금술사`, {
-            announcer: '연금술 협회장',
-            announcerGender: 'female',
-            field: '연금술사 승급',
-            emoji: '⚗️',
-        }),
+        theater: { kind: 'alchemist', targetId: companionId, label: nextConfig.label },
     };
 
     return {

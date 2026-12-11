@@ -33,6 +33,10 @@ export interface TheaterActor extends Partial<ActorPose> {
     nameColor?: string;
     /** 몸 뒤로 비치는 빛 ('r, g, b') */
     aura?: string;
+    /** 사람 대신 그리는 물건 그림 (마차·상자·건물). size가 폭이 된다 */
+    art?: string;
+    /** 장면마다 되풀이하는 몸짓 (t: 장면이 시작된 뒤 흐른 ms) */
+    act?: (beat: number, t: number) => { x?: number; lift?: number; rot?: number; walk?: boolean } | null;
 }
 
 export interface TheaterProp {
@@ -90,6 +94,8 @@ export interface TheaterScript {
     paintBack?: (p: TheaterPaint) => void;
     paintFront?: (p: TheaterPaint) => void;
     finishLabel?: string;
+    /** 큰 글씨의 높이를 직접 정할 때 (가운데 그림을 가리지 않게) */
+    captionY?: number;
     /** 자주 반복하는 장면: 마지막 장면도 저절로 끝난다 */
     auto?: boolean;
 }
@@ -160,7 +166,8 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
     useEffect(() => {
         if (!prefs.enabled) end();
         sets.forEach(s => getStageArt(s.bg));
-    }, [prefs.enabled, end, sets]);
+        script.actors.forEach(a => a.art && getStageArt(a.art));
+    }, [prefs.enabled, end, sets, script]);
     useEffect(() => {
         if (!prefs.enabled || (idx >= last && !script.auto)) return;
         const b = script.beats[idx];
@@ -270,17 +277,28 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
             const size = (a.size || 180) * (s < 0.7 ? 0.86 : 1);
             const walking = !cut && q < 1 && (from[a.id].x !== to[a.id].x || from[a.id].y !== to[a.id].y) && to[a.id].lift < 20;
             const bob = b.who === a.id && p.kneel < 0.5 ? Math.abs(Math.sin(t * 0.007)) * 8 * clamp01(2 - t / 900) : 0;
-            const lift = p.lift + bob + (p.float ? p.float + Math.sin(now * 0.0018 + i) * p.float * 0.35 : 0);
+            const act = a.act?.(idx, t);
+            const lift = p.lift + (act?.lift || 0) + bob + (p.float ? p.float + Math.sin(now * 0.0018 + i) * p.float * 0.35 : 0);
             items.push({
                 y: p.y,
                 paint: () => {
                     if (a.aura) drawGlow(ctx, p.x, p.y - lift - size * 0.5, size * 1.25, now, 1.1 * p.alpha, a.aura);
                     ctx.save();
-                    ctx.translate(p.x, p.y);
+                    ctx.translate(p.x + (act?.x || 0) * s, p.y);
                     if (p.kneel > 0) ctx.scale(1, 1 - p.kneel * 0.27);
-                    const o = { size, lift, alpha: p.alpha };
-                    if (a.monster && getFieldMonsterSprite(a.monster, 420)) drawStageMonster(ctx, a.monster, '', 0, 0, p.dir === 'right', o);
-                    else if (a.url) drawStagePerson(ctx, a.url, 0, 0, p.dir, walking, now + i * 97, o);
+                    const o = { size, lift, alpha: p.alpha, rot: act?.rot };
+                    const art = a.art ? getStageArt(a.art) : null;
+                    if (a.art) {
+                        if (art) {
+                            const h = (art.height / art.width) * size;
+                            ctx.globalAlpha *= p.alpha;
+                            ctx.translate(0, -lift);
+                            if (act?.rot) ctx.rotate(act.rot);
+                            if (p.dir === 'right') ctx.scale(-1, 1);
+                            ctx.drawImage(art, -size / 2, -h, size, h);
+                        }
+                    } else if (a.monster && getFieldMonsterSprite(a.monster, 420)) drawStageMonster(ctx, a.monster, '', 0, 0, p.dir === 'right', o);
+                    else if (a.url) drawStagePerson(ctx, a.url, 0, 0, p.dir, walking || !!act?.walk, now + i * 97, o);
                     ctx.restore();
                 }
             });
@@ -307,7 +325,7 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
         if (b.caption) {
             const c = clamp01(t / 450);
             const size = Math.min(64, (view.hw * 1.75) / Math.max(5, b.caption.length * 0.82));
-            const y = up ? view.top + (720 - view.top) * 0.36 : 250;
+            const y = script.captionY ?? (up ? view.top + (720 - view.top) * 0.36 : 250);
             ctx.save();
             ctx.globalAlpha = c * 0.55;
             const band = ctx.createLinearGradient(-view.hw, 0, view.hw, 0);

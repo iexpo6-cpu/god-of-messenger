@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Character, Companion, JobType } from '../types';
 import { isGodJob, getGodTransformedVisualUrl } from '../services/visualManager';
+import TheaterScene, { type TheaterScript } from './stage/TheaterScene';
+import { buildTheater } from '../services/theaterScripts';
 import { GodAppearanceModal, GodAppearanceTarget } from './GodAppearanceModal';
 
 interface Props {
@@ -14,6 +16,8 @@ interface Props {
  * 전후 비교 및 선택 모달을 표시하는 관리자 컴포넌트입니다.
  */
 export const GodAppearanceManager: React.FC<Props> = ({ character, onUpdateCharacter }) => {
+    // 장면이 도는 동안 화면이 다시 그려져도 대사가 바뀌지 않게, 대본은 고른 순간 한 번만 만든다
+    const [changing, setChanging] = useState<{ id: string; script: TheaterScript } | null>(null);
     // 외형 선택이 대기 중인 대상 탐색
     const pendingTarget = useMemo<GodAppearanceTarget | null>(() => {
         if (!character) return null;
@@ -120,12 +124,42 @@ export const GodAppearanceManager: React.FC<Props> = ({ character, onUpdateChara
         }
     };
 
-    if (!pendingTarget) return null;
+    if (!pendingTarget || !character) return null;
+
+    const startChange = () => {
+        const before = pendingTarget.originalVisualUrl || pendingTarget.visualUrl || '';
+        setChanging({
+            id: pendingTarget.id,
+            script: buildTheater(character, {
+                kind: 'godForm',
+                name: pendingTarget.name,
+                job: pendingTarget.job ? pendingTarget.job.toString() : '신의 사자',
+                demon: pendingTarget.job === JobType.DEMON_GOD,
+                before,
+                targetId: pendingTarget.id,
+                after: getGodTransformedVisualUrl(pendingTarget.job, pendingTarget.gender) || before
+            })
+        });
+    };
+
+    // 변환을 고르면 장면을 먼저 보여 주고, 끝난 뒤에 실제로 바꾼다
+    if (changing?.id === pendingTarget.id) {
+        return (
+            <TheaterScene
+                key={changing.id}
+                script={changing.script}
+                onDone={() => {
+                    setChanging(null);
+                    handleSelectChoice(pendingTarget.id, 'transformed');
+                }}
+            />
+        );
+    }
 
     return (
         <GodAppearanceModal
             target={pendingTarget}
-            onSelectChoice={handleSelectChoice}
+            onSelectChoice={(id, choice) => (choice === 'transformed' ? startChange() : handleSelectChoice(id, choice))}
         />
     );
 };
