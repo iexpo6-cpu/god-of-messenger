@@ -7,10 +7,9 @@ import type { Character, Companion } from '../types';
 import type { TheaterActor, TheaterPaint, TheaterProp, TheaterScript } from '../components/stage/TheaterScene';
 import { DRILL_ART, drillOf } from '../components/stage/TrainingStage';
 import { WORLD_GEOGRAPHY } from '../constants';
-import { getConstructionSpriteUrl } from './cityAssetManifest';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from './fieldMonsterSprite';
 import { clamp01, drawDust, drawGlow, drawSlash, drawStagePerson, drawStageText, easeOut, getStageArt } from '../utils/stageCanvasKit';
-import { beam, being, cityArt, hereArt, hero, key, motes, pick, soldierKey, spriteOf, templeArt } from './theaterScripts';
+import { beam, being, cityArt, hereArt, hero, key, motes, pick, soldierKey, spriteOf } from './theaterScripts';
 import { cheer, elementFx, enemySoldier, findPerson, fxOf, jab, josa, smoke } from './theaterScriptsLife';
 
 const INTERIOR = 'city_tiles/interior_props/';
@@ -18,17 +17,18 @@ const INTERIOR = 'city_tiles/interior_props/';
 /** 장면마다 쓰는 배경. 전용 그림이 생기면 여기만 바꾼다 */
 type Scene = Pick<TheaterScript, 'bg' | 'ground' | 'tint'>;
 const SET = {
-    evolve: (): Scene => ({ bg: 'scene_dungeon_hall.webp', tint: 'rgba(20, 30, 80, 0.2)' }),
-    gate: (): Scene => ({ bg: 'scene_merc_road.webp' }),
-    ranch: (): Scene => ({ bg: 'scene_mil_village.webp' }),
-    judge: (c: Character): Scene => ({ bg: templeArt(c), ground: true }),
-    moon: (): Scene => ({ bg: 'scene_merc_road.webp', tint: 'rgba(14, 20, 70, 0.46)' }),
-    sky: (): Scene => ({ bg: cityArt('신계', '', '신의 거처'), ground: true }),
-    field: (): Scene => ({ bg: 'scene_mil_village.webp' }),
-    library: (): Scene => ({ bg: 'scene_prophet_room.webp' }),
-    dorm: (): Scene => ({ bg: 'scene_village_school.webp' }),
+    evolve: (): Scene => ({ bg: 'scene_evolve_altar.webp' }),
+    gate: (): Scene => ({ bg: 'scene_base_gate.webp' }),
+    ranch: (): Scene => ({ bg: 'scene_ranch_yard.webp' }),
+    judge: (): Scene => ({ bg: 'scene_judge_hall.webp' }),
+    moon: (): Scene => ({ bg: 'scene_moon_hill.webp' }),
+    sky: (): Scene => ({ bg: 'scene_sky_terrace.webp' }),
+    field: (): Scene => ({ bg: 'scene_gold_field.webp' }),
+    library: (): Scene => ({ bg: 'scene_old_library.webp' }),
+    dorm: (): Scene => ({ bg: 'scene_dorm_room.webp' }),
     craft: (): Scene => ({ bg: 'scene_lab.webp' }),
-    fort: (): Scene => ({ bg: 'scene_mil_wall.webp' })
+    fort: (): Scene => ({ bg: 'scene_fort_site.webp' }),
+    fortDone: (): Scene => ({ bg: 'scene_mil_wall.webp' })
 };
 
 export type MonsterCareMode = 'feed' | 'clean' | 'train' | 'harvest' | 'release';
@@ -259,9 +259,7 @@ const depart = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'depart' }
         sub: r.place,
         ...SET.gate(),
         auto: !war,
-        props: war
-            ? [{ path: `${INTERIOR}merc_banner.png`, x: -440, y: 600, w: 96 }, { path: `${INTERIOR}merc_banner.png`, x: 440, y: 600, w: 96 }]
-            : r.mode === 'team' ? [{ path: `${INTERIOR}overland_obj_wagon.png`, x: 350, y: 596, w: 170 }] : [],
+        props: r.mode === 'team' ? [{ path: `${INTERIOR}overland_obj_wagon.png`, x: 350, y: 596, w: 170 }] : [],
         actors: [
             ...troops,
             ...spots.map((s): TheaterActor => being(c, s.id, s.v, { x: s.x, y: s.y, dir: 'left' }, s.y < 620 ? 154 : 172)),
@@ -442,11 +440,7 @@ const judge = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'judge' }>)
     return {
         title: { execute: '성전의 심판', mercy: '자비', refuse: '엇갈린 길' }[r.mode],
         sub: r.visitor?.name,
-        ...SET.judge(c),
-        props: [
-            { path: `${INTERIOR}royal_brazier.png`, x: -420, y: 596, w: 78, glow: '255, 170, 80' },
-            { path: `${INTERIOR}royal_brazier.png`, x: 440, y: 596, w: 78, glow: '255, 170, 80' }
-        ],
+        ...SET.judge(),
         actors: [hero(c, { x: -190, y: 660, dir: 'right' }), visitor, ...guards],
         beats: out
             ? [
@@ -507,11 +501,6 @@ const sworn = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'sworn' }>)
         title: `${r.title} 결의`,
         sub: `${c.name} · ${pal.name}`,
         ...SET.moon(),
-        props: [
-            { path: `${INTERIOR}house_tea_table.png`, x: 0, y: 628, w: 150 },
-            { path: `${INTERIOR}lantern_post.png`, x: -330, y: 610, w: 62, glow: '255, 190, 100' },
-            { path: `${INTERIOR}lantern_post.png`, x: 330, y: 610, w: 62, glow: '255, 190, 100' }
-        ],
         actors: [hero(c, { x: -150, y: 664, dir: 'right' }, 200), being(c, 'pal', pal, { x: 150, y: 664, dir: 'left', nameColor: '#d9f2c4' }, 196)],
         beats: [
             { who: 'me', text: `${pal.name}, 우리 오늘부터 ${josa(r.title, '이', '가')} 되자.` },
@@ -713,10 +702,8 @@ const library = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'library'
     return {
         title: dark ? '금서 구역' : '도서관의 일주일',
         ...SET.library(),
-        ...(dark ? { tint: 'rgba(16, 8, 40, 0.5)' } : {}),
+        ...(dark ? { tint: 'rgba(16, 8, 40, 0.28)' } : {}),
         props: [
-            { path: `${INTERIOR}bookshelf.png`, x: -390, y: 606, w: 170 },
-            { path: dark ? 'dungeon/arcane_bookshelf.png' : `${INTERIOR}bookshelf.png`, x: 400, y: 606, w: 170, ...(dark ? { glow: purple } : {}) },
             { path: `${INTERIOR}${STAND}`, x: 70, y: 660, w: 112 }
         ],
         actors: [
@@ -786,12 +773,11 @@ const dormRest = (c: Character): TheaterScript => ({
     title: '기숙사의 밤',
     ...SET.dorm(),
     auto: true,
-    props: [{ path: `${INTERIOR}house_bed_single.png`, x: 60, y: 640, w: 180 }],
     actors: [hero(c, { x: -160, y: 668, dir: 'right', act: (b, t) => (b === 2 ? cheer(t) : null) }, 188)],
     beats: [
         { who: 'me', text: '하암… 오늘은 푹 자야지.', ms: 1600, moveMs: 1200, move: { me: { x: -40 } } },
-        { ms: 2400, moveMs: 350, move: { me: { x: 40, y: 630, alpha: 0 } } },
-        { who: 'me', text: '개운하다! 새 아침이야!', caption: '체력과 마력 회복', ms: 1900, moveMs: 400, move: { me: { x: -120, y: 668, alpha: 1, dir: 'down' } } }
+        { ms: 2400, moveMs: 500, move: { me: { x: -30, y: 520, scale: 0.8, dir: 'up', alpha: 0 } } },
+        { who: 'me', text: '개운하다! 새 아침이야!', caption: '체력과 마력 회복', ms: 1900, moveMs: 400, move: { me: { x: -120, y: 668, scale: 1, alpha: 1, dir: 'down' } } }
     ],
     paintFront: p => {
         const { ctx, view, beat, t, now } = p;
@@ -801,7 +787,7 @@ const dormRest = (c: Character): TheaterScript => ({
         if (beat === 1) {
             [0, 1, 2].forEach(i => {
                 const q = (now * 0.0005 + i / 3) % 1;
-                drawStageText(ctx, 100 * p.s + q * 70, 530 - q * 130, 'Z', { size: 30 + q * 26, color: '#dfe9ff', alpha: Math.sin(q * Math.PI) });
+                drawStageText(ctx, (q * 80 - 110) * view.cover, 720 - (400 + q * 130) * view.cover, 'Z', { size: 30 + q * 26, color: '#dfe9ff', alpha: Math.sin(q * Math.PI) });
             });
         }
         if (beat === 2) motes(p, p.pos('me').x, 650, 80, 220, 16, '#c8ffd2');
@@ -950,9 +936,9 @@ const fort = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'fort' }>): 
     return {
         title: start ? '방어 진지 착공' : '방어 진지 준공',
         sub: `${r.city} · ${r.label}`,
-        ...SET.fort(),
+        ...(start ? SET.fort() : SET.fortDone()),
         props: start
-            ? [{ path: getConstructionSpriteUrl('medium'), x: 80, y: 622, w: 300, from: 1 }, { path: `${INTERIOR}merc_supply_crate.png`, x: -170, y: 606, w: 92 }]
+            ? []
             : [
                 { path: `${INTERIOR}watchtower_ballista.png`, x: -190, y: 620, w: 190 },
                 { path: `${INTERIOR}watchtower_ballista.png`, x: 250, y: 620, w: 190, flip: true },

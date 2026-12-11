@@ -33,7 +33,7 @@ import { checkAndTriggerJealousyEvent } from '../services/relationshipEventServi
 import { isCompanionEligibleForSwitch, switchPlayerAndCompanion } from '../services/playerCompanionSwitchService';
 import { CombatEstimateModal } from './CombatEstimateModal';
 import { getCleanseAilments, getBuffEffectSummaries } from './combat/SkillSelector';
-import { canStartRomance } from '../services/romanceEthicsService';
+import { areBothAdults, canStartRomance } from '../services/romanceEthicsService';
 import { buildCompanionBondScene } from '../services/lifeMomentStageScenes';
 
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
@@ -871,7 +871,7 @@ const handleRenameSubmit = () => {
   
   const currentYear = getYear(character?.currentDate || '2000-01-01');
   const ethicsAllowed = canStartRomance(character, companion, currentYear);
-  const canConfess = !isMonster && !companion.isLover && !companion.isSpouse && !isChild && isDifferentGender && companion.affection >= 70;
+  const canConfess = !isMonster && !companion.isLover && !companion.isSpouse && !isChild && isDifferentGender && ethicsAllowed && companion.affection >= 70;
 
   const handleBreakUpConfirm = () => {
       if (!character || !onUpdateCharacter) return;
@@ -941,14 +941,10 @@ const handleRenameSubmit = () => {
   };
 
   const handleConfessionConfirm = () => {
-      if (!character || !onUpdateCharacter) return;
+      // 성인과 미성년자 사이의 고백은 할 수 없다
+      if (!character || !onUpdateCharacter || !canConfess) return;
       
-      const isCrossAge = !ethicsAllowed;
-      const baseChance = isCrossAge ? 15 : 50;
-      const bonus = isCrossAge 
-          ? Math.floor(Math.max(0, companion.affection - 70) * 0.5) 
-          : Math.max(0, companion.affection - 70);
-      const chance = isCrossAge ? Math.min(35, baseChance + bonus) : Math.min(100, baseChance + bonus);
+      const chance = Math.min(100, 50 + Math.max(0, companion.affection - 70));
       
       const roll = Math.random() * 100;
       const success = roll < chance;
@@ -968,10 +964,6 @@ const handleRenameSubmit = () => {
           return;
       }
 
-      // 미성년자와 성인 간의 고백인 경우 성공과 실패 여부에 상관없이 악명도 15 상승
-      if (isCrossAge) {
-          newChar.infamy = (newChar.infamy || 0) + 15;
-      }
       
       if (success) {
           const targetArray = isInactive ? newChar.inactiveCompanions! : newChar.companions;
@@ -991,16 +983,14 @@ const handleRenameSubmit = () => {
               }
           }
 
-          const infamyLog = isCrossAge ? ' 세간의 따가운 눈총으로 악명도가 15 상승했습니다.' : '';
-          onUpdateCharacter(newChar, `[시스템] 고백 성공! ${companion.name}와(과) 연인이 되었습니다.${infamyLog}`);
+          onUpdateCharacter(newChar, `[시스템] 고백 성공! ${companion.name}와(과) 연인이 되었습니다.`);
           setResultData({
               type: 'success',
               title: '고백 성공!',
-              message: `${companion.name}: "저도... 당신을 좋아해요."\n연인이 되었습니다!${isCrossAge ? '\n(세간의 비난으로 악명도가 15 상승했습니다)' : ''}`,
+              message: `${companion.name}: "저도... 당신을 좋아해요."\n연인이 되었습니다!`,
               items: [
                   { label: '관계', after: '연인' }, 
-                  { label: '호감도', after: '+10' },
-                  ...(isCrossAge ? [{ label: '악명도', after: '+15' }] : [])
+                  { label: '호감도', after: '+10' }
               ]
           });
       } else {
@@ -1010,15 +1000,13 @@ const handleRenameSubmit = () => {
               affection: Math.max(-100, targetArray[compIndex].affection - 10) 
           };
           
-          const infamyLog = isCrossAge ? ' 부적절한 고백 시도로 세간에 구설수가 돌아 악명도가 15 상승했습니다.' : '';
-          onUpdateCharacter(newChar, `[시스템] 고백 실패... ${companion.name}와(과) 어색한 사이가 되었습니다.${infamyLog}`);
+          onUpdateCharacter(newChar, `[시스템] 고백 실패... ${companion.name}와(과) 어색한 사이가 되었습니다.`);
           setResultData({
               type: 'failure',
               title: '고백 실패...',
-              message: `${companion.name}: "${isCrossAge ? '미안해요... 나이 차이도 있고 아직은 받아들이기 어려워요.' : '미안해요... 아직은 준비가 안 됐어요.'}"\n(거절당했습니다${isCrossAge ? ', 악명도가 15 상승했습니다' : ''})`,
+              message: `${companion.name}: "미안해요... 아직은 준비가 안 됐어요."\n(거절당했습니다)`,
               items: [
-                  { label: '호감도', after: '-10' },
-                  ...(isCrossAge ? [{ label: '악명도', after: '+15' }] : [])
+                  { label: '호감도', after: '-10' }
               ]
           });
       }
@@ -1600,10 +1588,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         )}
 
         {showConfessModal && (() => {
-            const isCrossAge = !ethicsAllowed;
-            const estChance = isCrossAge 
-                ? Math.min(35, 15 + Math.floor(Math.max(0, companion.affection - 70) * 0.5))
-                : Math.min(100, 50 + Math.max(0, companion.affection - 70));
+            const estChance = Math.min(100, 50 + Math.max(0, companion.affection - 70));
 
             return (
                 <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
@@ -1615,18 +1600,6 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             성공하면 연인이 되지만, 실패하면 관계가 어색해질 수 있습니다.
                         </p>
 
-                        {isCrossAge && (
-                            <div className="bg-rose-950/60 border border-rose-600/70 p-2.5 rounded-lg mb-3 text-left">
-                                <div className="flex items-center gap-1.5 text-rose-300 font-bold text-xs mb-1">
-                                    <AlertCircle size={14} className="shrink-0 text-rose-400" />
-                                    <span>세간의 따가운 시선 (미성년자 성인 관계)</span>
-                                </div>
-                                <p className="text-[11px] text-rose-200/90 leading-tight">
-                                    미성년자와 성인 간의 교제 시도로 인해 성공 확률이 대폭 낮아지며, 고백의 성공 및 실패 여부와 무관하게 <strong>악명도가 15 상승</strong>합니다.
-                                </p>
-                            </div>
-                        )}
-
                         <div className="bg-[#16203a] p-3 rounded border border-amber-200/15 mb-4 sm:mb-5 text-left space-y-1">
                             <div className="flex justify-between text-xs text-slate-400">
                                 <span>현재 호감도</span>
@@ -1634,16 +1607,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             </div>
                             <div className="flex justify-between text-xs text-slate-400">
                                 <span>성공 확률 (예상)</span>
-                                <span className={isCrossAge ? "text-amber-400 font-bold" : "text-green-400 font-bold"}>
-                                    {estChance}%{isCrossAge ? ' (패널티 적용)' : ''}
+                                <span className="text-green-400 font-bold">
+                                    {estChance}%
                                 </span>
                             </div>
-                            {isCrossAge && (
-                                <div className="flex justify-between text-xs text-rose-300 pt-1 border-t border-amber-200/15">
-                                    <span>악명도 변동</span>
-                                    <span className="font-bold text-rose-400">+15 (고백 즉시 적용)</span>
-                                </div>
-                            )}
                         </div>
 
                         <div className="flex gap-2 sm:gap-3">
@@ -1979,14 +1946,9 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                          {canConfess && (
                              <button 
                                  onClick={() => setShowConfessModal(true)} 
-                                 className={`px-3 py-1 border rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse ${
-                                     !ethicsAllowed 
-                                         ? 'bg-rose-950/60 hover:bg-rose-900 border-rose-500 text-rose-300' 
-                                         : 'bg-pink-900/40 hover:bg-pink-800/60 border border-pink-500 text-pink-300'
-                                 }`}
-                                 title={!ethicsAllowed ? '미성년자와 성인 간의 교제 시도: 성공 확률 감소 및 악명도 상승 주의' : undefined}
+                                 className={`px-3 py-1 border rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse bg-pink-900/40 hover:bg-pink-800/60 border border-pink-500 text-pink-300`}
                              >
-                                 <Heart size={12} className="mr-1"/> 고백{!ethicsAllowed ? ' (악명도 주의)' : ''}
+                                 <Heart size={12} className="mr-1"/> 고백
                              </button>
                          )}
                          
@@ -1994,7 +1956,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                              <button onClick={() => setShowBreakUpConfirm(true)} className="px-3 py-1 bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-slate-400 hover:text-white rounded text-xs transition-colors flex items-center mr-2 shrink-0"><HeartCrack size={12} className="mr-1"/> 이별</button>
                          )}
 
-                         {!isMonster && isLoverWithPlayer && !companion.isSpouse && character && (
+                         {!isMonster && isLoverWithPlayer && !companion.isSpouse && character && areBothAdults(character, companion, currentYear) && (
                              companion.affection >= 100 && companion.loyalty >= 100 ? (
                                 <button onClick={() => setShowMarriageModal(true)} className="px-3 py-1 bg-gradient-to-r from-pink-900 to-rose-900 border border-pink-500 text-pink-200 rounded text-xs transition-colors flex items-center mr-2 shrink-0 hover:brightness-110"><Gem size={12} className="mr-1"/> 청혼</button>
                              ) : (

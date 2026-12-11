@@ -5,7 +5,8 @@ import { BaseResidentEntity } from '../../services/baseTilemapEngine';
 import { hasDimensionalLeapSkill } from '../../services/travelCalculationService';
 import { areSiblings } from '../../services/siblingService';
 import { advanceGameTime, applyRestHealing } from '../../services/gameTimeService';
-import { addDays } from '../../utils';
+import { addDays, getYear } from '../../utils';
+import { areBothAdults, canStartRomance } from '../../services/romanceEthicsService';
 import { baseGreetReply, getRelationVoice, withRang, RelationVoice } from '../../services/relationSpeech';
 import { FlaskConical, Gift, Hammer, Heart, MessageCircle, Moon, Sparkles, UserPlus, Users, X } from 'lucide-react';
 
@@ -433,9 +434,10 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
     const isSameGender = pGender !== 'U' && cGender !== 'U' && pGender === cGender;
     const isDifferentGender = pGender !== 'U' && cGender !== 'U' && pGender !== cGender;
     // 고백은 이성 동료에게만 (성별을 알 수 없으면 막음)
-    const canConfess = !isSpouse && !isLover && !isSibling && !isFamily && isDifferentGender && (liveComp.affection || 0) >= 70;
+    const currentYear = getYear(character.currentDate || '2000-01-01');
+    const canConfess = canStartRomance(character, liveComp, currentYear) && !isSpouse && !isLover && !isSibling && !isFamily && isDifferentGender && (liveComp.affection || 0) >= 70;
     const isInHousing = facilityType === 'housing';
-    const canOfferSleep = isInHousing && (isLover || isSpouse);
+    const canOfferSleep = isInHousing && (isLover || isSpouse) && areBothAdults(character, liveComp, currentYear);
 
     const isFemaleGender = (g?: string) => g === '여성' || g === '여자' || g === 'female' || g === 'Female';
 

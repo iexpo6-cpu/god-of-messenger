@@ -48,6 +48,10 @@ export const isAdult = (person: any, currentYear?: number): boolean => {
     return getPersonAgeNumber(person, currentYear) >= 20;
 };
 
+/** 둘 다 성인인지 (청혼 · 동침은 성인끼리만) */
+export const areBothAdults = (personA: any, personB: any, currentYear?: number): boolean =>
+    !!personA && !!personB && isAdult(personA, currentYear) && isAdult(personB, currentYear);
+
 /**
  * 두 인물 간의 연애 / 썸 시작 가능 여부 판별
  * 윤리 규칙:

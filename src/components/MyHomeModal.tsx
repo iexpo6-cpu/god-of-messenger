@@ -10,7 +10,7 @@ import ChildCareModal from './ChildCareModal';
 import FamilyTreeModal from './FamilyTreeModal';
 import { advanceGameTime, getTimeOfDay } from '../services/gameTimeService';
 import { syncAllSiblingRelations } from '../services/siblingService';
-import { canStartRomance, getRomanceEthicsNotice } from '../services/romanceEthicsService';
+import { areBothAdults, canStartRomance, getRomanceEthicsNotice } from '../services/romanceEthicsService';
 
 interface Props {
     character: Character;
@@ -398,6 +398,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
 
     const handleInteraction = (type: 'talk' | 'date' | 'intimacy' | 'party' | 'strategy' | 'chore') => {
         if (!selectedMember || isSelectedChild) return;
+        if (type === 'intimacy' && !areBothAdults(character, selectedMember, getYear(character.currentDate || '2000-01-01'))) return;
 
         const minutesToAdvance = type === 'party' ? 360 : 60;
         const timeRes = advanceGameTime(character, minutesToAdvance, {
@@ -1032,6 +1033,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                             </button>
 
                                             <div className="relative">
+                                                {areBothAdults(character, selectedMember, getYear(character.currentDate || '2000-01-01')) && (
                                                 <button 
                                                     onClick={() => handleInteraction('intimacy')}
                                                     className="w-full py-3 bg-gradient-to-r from-rose-955/50 to-purple-955/50 hover:from-rose-900/50 hover:to-purple-900/50 border border-rose-500/40 hover:border-rose-400 rounded-xl flex items-center justify-center group transition-all shadow-md active:scale-95"
@@ -1044,6 +1046,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
                                                         <div className="text-[11px] text-rose-300/80">깊은 사랑 나누기 (체력/마력 완전 회복, 1시간 소요)</div>
                                                     </div>
                                                 </button>
+                                                )}
                                             </div>
                                         </>
                                     ) : (
