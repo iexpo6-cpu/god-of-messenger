@@ -50,7 +50,7 @@ export type WorldTheaterRequest =
     | { kind: 'office'; mode: 'send' | 'report'; memberId: string; city: string; label: string; stat: string; gain?: string };
 
 /** 그림 한 장을 가운데 맞춰 그린다 */
-const drawArt = (ctx: CanvasRenderingContext2D, url: string | undefined, x: number, y: number, size: number, alpha = 1) => {
+export const drawArt = (ctx: CanvasRenderingContext2D, url: string | undefined, x: number, y: number, size: number, alpha = 1) => {
     const img = url ? getStageArt(url) : null;
     if (!img || alpha <= 0.01) return false;
     const k = size / Math.max(img.width, img.height);
@@ -129,7 +129,7 @@ const gather = ({ ctx, now }: TheaterPaint, x: number, y: number, color: string,
     ctx.restore();
 };
 /** 바닥을 따라 퍼지는 충격파 */
-const shock = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, q: number, color: string) => {
+export const shock = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, q: number, color: string) => {
     if (q <= 0 || q >= 1) return;
     ctx.save();
     ctx.globalAlpha = 1 - q;
@@ -478,7 +478,7 @@ const judge = (c: Character, r: Extract<WorldTheaterRequest, { kind: 'judge' }>)
 };
 
 // ───────────── 의형제 · 의자매 결의 ─────────────
-const petals = ({ ctx, now, view }: TheaterPaint, n: number) => {
+export const petals = ({ ctx, now, view }: TheaterPaint, n: number) => {
     ctx.save();
     ctx.fillStyle = '#ffc2d6';
     for (let i = 0; i < n; i++) {

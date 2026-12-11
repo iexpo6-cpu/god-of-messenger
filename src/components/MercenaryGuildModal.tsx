@@ -681,7 +681,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         }
 
         onUpdateCharacter(newChar, `[용병 의뢰 수락] 의뢰명: ${quest.title}`);
-        setResultData({ type: 'success', title: '의뢰 수주', message: `의뢰를 수락했습니다. '의뢰 일지'에서 진행 상황을 확인하세요.`, items: [] });
+        setResultData({ type: 'success', title: '의뢰 수주', theater: { kind: 'acceptQuest', place: 'guild', title: quest.title, reward: quest.rewardGold ? `보수 ${quest.rewardGold.toLocaleString()} G` : undefined }, message: `의뢰를 수락했습니다. '의뢰 일지'에서 진행 상황을 확인하세요.`, items: [] });
         setSelectedQuest(null);
     };
 
@@ -735,6 +735,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         setResultData({ 
             type: 'success', 
             title: '현상수배 수주 완료', 
+            theater: { kind: 'acceptQuest', place: 'bounty', title: criminal.name, image: criminal.visualUrl, reward: `현상금 ${criminal.rewardGold.toLocaleString()} G` },
             message: `지명수배범 [${criminal.name}]의 추적을 개시합니다.\n필드 탐색이나 도시 잠입 시 조우할 확률이 증가합니다.`, 
             items: [
                 { label: '수배 대상', after: criminal.name },

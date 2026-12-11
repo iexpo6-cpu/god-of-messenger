@@ -461,7 +461,7 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         newChar.mercenaryData.activeQuests = [...(newChar.mercenaryData.activeQuests || []), quest];
         newChar.availableDemonQuests = availableDemonQuests.filter(q => q.id !== quest.id);
         onUpdateCharacter(newChar, `[마인 계약] '${quest.title}' 계약을 체결했습니다.`);
-        setResultData({ type: 'success', title: '계약 체결', message: `계약이 성립되었습니다.`, items: [{ label: '계약명', after: quest.title }] });
+        setResultData({ type: 'success', title: '계약 체결', theater: { kind: 'acceptQuest', place: 'demon', title: quest.title }, message: `계약이 성립되었습니다.`, items: [{ label: '계약명', after: quest.title }] });
     };
 
     const handleRecruit = (demon: Companion) => {

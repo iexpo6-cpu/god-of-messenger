@@ -398,7 +398,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         newChar.mercenaryData.activeQuests = [...(newChar.mercenaryData.activeQuests || []), quest];
         newChar.availableBeastQuests = availableBeastQuests.filter(q => q.id !== quest.id);
         onUpdateCharacter(newChar, `[수인 퀘스트] '${quest.title}' 도전을 수락했습니다.`);
-        setResultData({ type: 'success', title: '도전 시작', message: `${leaderTitle}: "너의 강함을 증명해라!"`, items: [{ label: '의뢰', after: quest.title }] });
+        setResultData({ type: 'success', title: '도전 시작', theater: { kind: 'acceptQuest', place: 'beast', title: quest.title, host: leaderTitle }, message: `${leaderTitle}: "너의 강함을 증명해라!"`, items: [{ label: '의뢰', after: quest.title }] });
     };
 
     const handleRecruit = (beast: Companion) => {

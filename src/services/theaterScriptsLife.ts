@@ -11,6 +11,7 @@ import { getBaseBuildingSpriteUrl, getBaseFacilityLevelSpriteUrl, getConstructio
 import { clamp01, drawDust, drawGlow, drawSlash, drawStagePerson, drawStageText, easeOut, getStageArt } from '../utils/stageCanvasKit';
 import { beam, being, cityArt, friends, hero, key, motes, pick, spriteOf } from './theaterScripts';
 import { type WorldTheaterRequest, buildWorldTheater } from './theaterScriptsWorld';
+import { type DeedTheaterRequest, buildDeedTheater } from './theaterScriptsDeeds';
 
 // theaterScripts와 서로 불러 쓰는 사이라, 모듈이 열릴 때 바로 쓰는 값은 여기에 따로 둔다
 const INTERIOR = 'city_tiles/interior_props/';
@@ -34,6 +35,7 @@ export type MoreTheaterRequest =
     | { kind: 'ancientTeach'; targetId: string; label: string; weaponType?: string; from: number; to: number }
     | { kind: 'studentTalk'; student: SimpleStudent; mode: 'advice' | 'praise' | 'scold'; worry?: string; mine: string; reply: string; gains: string[] }
     | { kind: 'alchemist'; targetId: string; label: string }
+    | DeedTheaterRequest
     | WorldTheaterRequest;
 
 const people = (c: Character): any[] => [...(c.companions || []), ...(c.inactiveCompanions || [])];
@@ -736,6 +738,16 @@ export const buildMoreTheater = (c: Character, r: MoreTheaterRequest): TheaterSc
         case 'ancientTeach': return ancientTeach(c, r);
         case 'studentTalk': return studentTalk(c, r);
         case 'alchemist': return alchemist(c, r);
+        case 'confess':
+        case 'construct':
+        case 'freeSlave':
+        case 'mediate':
+        case 'offering':
+        case 'abyssBeast':
+        case 'abyssFacility':
+        case 'acceptQuest':
+        case 'armyOrder':
+        case 'envoy': return buildDeedTheater(c, r);
         default: return buildWorldTheater(c, r);
     }
 };

@@ -987,6 +987,7 @@ const handleRenameSubmit = () => {
           setResultData({
               type: 'success',
               title: '고백 성공!',
+              theater: { kind: 'confess', targetId: companion.id, ok: true },
               message: `${companion.name}: "저도... 당신을 좋아해요."\n연인이 되었습니다!`,
               items: [
                   { label: '관계', after: '연인' }, 
@@ -1004,6 +1005,7 @@ const handleRenameSubmit = () => {
           setResultData({
               type: 'failure',
               title: '고백 실패...',
+              theater: { kind: 'confess', targetId: companion.id, ok: false },
               message: `${companion.name}: "미안해요... 아직은 준비가 안 됐어요."\n(거절당했습니다)`,
               items: [
                   { label: '호감도', after: '-10' }
@@ -1347,6 +1349,7 @@ const handleRenameSubmit = () => {
     setResultData({
         type: 'levelup',
         title: '노예 해방',
+        theater: { kind: 'freeSlave', targetId: companion.id },
         message: `${companion.name}이(가) 자유를 되찾았습니다!\n"감사합니다... 이 은혜는 평생 잊지 않겠습니다."\n호감도가 크게 상승하고 관계가 일반 동료로 재편되었습니다.`,
         items: [
             { label: '직업 변경', before: '노예', after: '무직(자유인)' },

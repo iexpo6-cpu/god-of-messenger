@@ -3,7 +3,7 @@
  * 영입 경로(여관·길드·성전·인맥·용병단…)가 많아 각 창을 고치는 대신 명단 변화로 한 번에 처리한다.
  * 저장 불러오기·새 게임처럼 명단이 통째로 바뀌는 경우는 연출하지 않는다.
  * 창이 바로 닫히는 곳에서 playGlobalStage로 보낸 연출도 여기서 재생한다.
- * 기지 공사(본부·시설·주택·부지·방어 시설)가 끝나는 순간도 기지 상태 변화로 잡아 완공 장면을 띄운다.
+ * 기지 공사(본부·시설·주택·부지·방어 시설)를 시작하거나 끝내는 순간도 기지 상태 변화로 잡아 공사 장면을 띄운다.
  * 동료가 노환·지병·암살로 세상을 떠나면(사인이 남은 경우) 임종·비보 장면을 띄운다.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,7 +12,9 @@ import type { EventSceneScript } from '../services/choiceEventScenes';
 import { buildDepartureScene, buildRecruitScene, isChildCompanion, isMonsterCompanion } from '../services/companionStageScenes';
 import EventSceneStage from './EventSceneStage';
 import { consumeSkipJoinScene, subscribeGlobalStage } from '../services/globalStage';
-import { buildConstructionCompleteScene, diffCompletedConstructions } from '../services/baseLifeStageScenes';
+import { diffSites, snapshotSites } from '../services/baseLifeStageScenes';
+import type { TheaterRequest } from '../services/theaterScripts';
+import TheaterFirst from './stage/TheaterFirst';
 import { FACILITIES_INFO } from '../constants';
 import { buildCompanionDeathScene } from '../services/lifeMomentStageScenes';
 import { AlbumEntry, buildMissedDigestScene, enqueueScene, subscribeSceneAlbum, syncSceneAlbumWithSave } from '../services/scenePreferences';
@@ -135,18 +137,23 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [character?.id, character?.companions, character?.inactiveCompanions]);
 
-    // 기지 공사 완공: 시간 엔진·기지 창 등 어디서 끝나든 "공사 중 → 완공" 변화를 보고 한 번만 연출한다
-    const prevBaseRef = useRef<{ charId?: string; date?: string; base: any } | null>(null);
+    // 기지 공사: 시간 엔진·기지 창 등 어디서 시작하고 끝나든 기지 상태 변화를 보고 한 번만 연출한다
+    const [works, setWorks] = useState<TheaterRequest[]>([]);
+    const prevBaseRef = useRef<{ charId?: string; date?: string; sites: ReturnType<typeof snapshotSites> } | null>(null);
     useEffect(() => {
         const prev = prevBaseRef.current;
-        prevBaseRef.current = { charId: character?.id, date: character?.currentDate, base: character?.base };
-        if (!character || !prev || prev.charId !== character.id || !prev.base || !character.base) return;
+        const sites = snapshotSites(character?.base, type => FACILITIES_INFO.find(f => f.id === type)?.name || type);
+        prevBaseRef.current = { charId: character?.id, date: character?.currentDate, sites };
+        if (!character || !prev || prev.charId !== character.id) return;
         if (prev.date && character.currentDate && character.currentDate < prev.date) return;
-        const done = diffCompletedConstructions(prev.base, character.base, type => FACILITIES_INFO.find(f => f.id === type)?.name || type);
-        if (done.length === 0 || done.length > 6) return;
-        setQueue(q => [...q, buildConstructionCompleteScene(character, done)]);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [character?.id, character?.base]);
+        const { started, done } = diffSites(prev.sites, sites);
+        if (started.length + done.length === 0 || started.length + done.length > 6) return;
+        const scene = (mode: 'start' | 'done', list: typeof sites): TheaterRequest[] => {
+            const s = list.find(v => v.kind === 'hq') || list[0];
+            return s ? [{ kind: 'construct', mode, what: s.kind, name: s.name, type: s.type, level: mode === 'start' ? s.target || s.level : s.level, more: list.length - 1 }] : [];
+        };
+        setWorks(w => [...w, ...scene('done', done), ...scene('start', started)]);
+    }, [character]);
 
     // 다른 창에서 보낸 연출 (창이 닫혀도 이어서 재생)
     useEffect(() => subscribeGlobalStage(sc => setQueue(q => [...q, sc])), []);
@@ -188,7 +195,9 @@ const RosterStageWatcher: React.FC<Props> = ({ character, enabled, onAlbumChange
         setPlaySeq(n => n + 1);
     }, []);
 
-    if (!enabled || !character || queue.length === 0) return null;
+    if (!enabled || !character) return null;
+    if (works.length > 0) return <TheaterFirst request={works[0]} onDone={() => setWorks(w => w.slice(1))} />;
+    if (queue.length === 0) return null;
     const sc = queue[0];
     return (
         <EventSceneStage

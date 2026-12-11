@@ -87,6 +87,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'success',
                 title: '봉헌 완료',
+                theater: { kind: 'offering', mode: 'gift', gains: [`신과의 친밀도 ${newAff}`] },
                 message: '신의 시선이 잠시 당신에게 머눕니다. 영혼이 맑아지는 기분입니다.',
                 items: [{ label: '신과의 친밀도', before: newAff - 1, after: newAff }]
             });

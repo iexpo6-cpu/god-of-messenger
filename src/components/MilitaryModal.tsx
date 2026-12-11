@@ -480,7 +480,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         newChar.militaryData!.activeMissions = [...activeMissions, mission];
         newChar.militaryData!.availableMissions = (newChar.militaryData!.availableMissions || []).filter(m => m.id !== mission.id);
         onUpdateCharacter(newChar, `[군사 작전 수령] ${mission.title}`);
-        setResultData({ type: 'success', title: '작전 명령 수령', message: "지휘부 작전 명령을 정식 수령했습니다.", items: [{ label: '작전명', after: mission.title }] });
+        setResultData({ type: 'success', title: '작전 명령 수령', theater: { kind: 'armyOrder', title: mission.title }, message: "지휘부 작전 명령을 정식 수령했습니다.", items: [{ label: '작전명', after: mission.title }] });
         setSelectedMission(null);
     };
 
@@ -499,6 +499,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         setResultData({
             type: 'success',
             title: '외교 사절단 호위 개시',
+            theater: { kind: 'envoy', mode: 'start', nation: mission.destination?.nation, city: destCity },
             message: `${destNation} ${destCity}(으)로 향하는 외교 사절단의 호위를 시작했습니다.\n목적지 도시에 안전하게 도착하십시오. (월드 지도에서 ${destCity}(으)로 이동)`,
             items: [
                 { label: '호위 대상', after: '외교 사절단' },
@@ -523,6 +524,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
         setResultData({
             type: 'success',
             title: '외교 호위 완수',
+            theater: { kind: 'envoy', mode: 'done', nation: mission.destination?.nation, city: destCity, gains: [`+${gold.toLocaleString()} G`, `공적치 +${merit}`, `경험치 +${exp.toLocaleString()}`] },
             message: `외교 사절단을 ${destCity}까지 안전하게 호송했습니다!\n사절단장: "목적지에 무사히 도달했습니다. 뛰어난 호위 덕분에 국가 간 회담을 성공적으로 시작할 수 있게 되었습니다."`,
             items: [
                 { label: '획득 골드', after: `+${gold.toLocaleString()} G` },

@@ -58,77 +58,32 @@ const lootText = (loot: string[], max = 4) => {
     return loot.length > max ? `${shown} 외 ${loot.length - max}종` : shown;
 };
 
-// ───────────── 기지 공사 완공 ─────────────
+// ───────────── 기지 공사 착공 · 완공 ─────────────
 export type ConstructionKind = 'hq' | 'facility' | 'house' | 'expand' | 'defense' | 'remodel';
-export interface CompletedConstruction {
-    kind: ConstructionKind;
-    name: string;
-    level?: number;
-}
-
-export const buildConstructionCompleteScene = (char: Character, done: CompletedConstruction[]): EventSceneScript => {
-    const hq = done.find(d => d.kind === 'hq');
-    const first = hq || done[0];
-    const label = (d: CompletedConstruction) => (d.level && d.kind !== 'expand' && d.kind !== 'defense' ? `${d.name} Lv.${d.level}` : d.name);
-    const foreman = extra('f', '현장 감독', 'male');
-    const lines: Line[] = [
-        { speaker: 'narrator', text: '마지막 망치질 소리가 멎고, 흙먼지 속에서 비계가 하나둘 걷힌다.', fx: 'sparks' },
-        {
-            speaker: 'f',
-            text:
-                done.length > 1
-                    ? `공사 전부 끝났습니다! ${done.map(label).join(', ')} — 오늘부터 바로 쓰실 수 있습니다!`
-                    : pick([`공사 끝났습니다! [${label(first)}], 오늘부터 가동합니다!`, `보십쇼, 이음새 하나 어긋난 데 없습니다. [${label(first)}] 완공입니다!`]),
-            fx: 'success',
-        },
+/** 공사 여부만 뽑아 둔 기지 상태 (원본이 제자리에서 바뀌어도 비교할 수 있게 복사해 둔다) */
+interface Site { key: string; kind: ConstructionKind; name: string; type?: string; level?: number; target?: number; building: boolean }
+export const snapshotSites = (base: any, facilityName: (type: string) => string): Site[] => {
+    if (!base) return [];
+    const size = (n: any) => (n ? ` (${n}×${n})` : '');
+    return [
+        { key: 'hq', kind: 'hq', name: '기지 본부', level: base.level, target: base.targetLevel, building: !!base.underConstruction },
+        { key: 'remodel', kind: 'remodel', name: '기지 외형 개축', level: base.level, building: !!base.exteriorRemodelUnderConstruction },
+        { key: 'map', kind: 'expand', name: `영지 확장${size(base.targetMapSize || base.mapWidth)}`, building: !!base.mapExpansionUnderConstruction },
+        { key: 'grid', kind: 'expand', name: `부지 확장${size(base.targetGridSize || base.gridSize)}`, building: !!base.gridExpansionUnderConstruction },
+        ...(base.layout || []).map((i: any): Site => ({ key: `f_${i.id}`, kind: 'facility', name: facilityName(i.type), type: i.type, level: i.level, target: i.targetLevel, building: !!i.underConstruction })),
+        ...(base.houses || []).map((h: any): Site => ({ key: `h_${h.id}`, kind: 'house', name: h.name || '주택', level: h.level, target: h.targetLevel, building: !!h.underConstruction })),
+        ...(base.defenseStructures || []).map((d: any): Site => ({ key: `d_${d.id}`, kind: 'defense', name: d.name || '방어 시설', building: !!d.underConstruction }))
     ];
-    if (hq) {
-        lines.push({ speaker: 'narrator', text: `본부 꼭대기에 새 깃발이 오른다. 기지가 한 단계 커졌다 — 본부 Lv.${hq.level ?? ''}!`, fx: 'holy' });
-    } else if (first.kind === 'house') {
-        lines.push({ speaker: 'narrator', text: '새 집 창문에 불이 켜진다. 곧 누군가 이곳에서 하루를 마무리하겠지.' });
-    } else if (first.kind === 'expand') {
-        lines.push({ speaker: 'narrator', text: '울타리가 바깥으로 물러나고, 새로 다진 땅이 햇빛을 받아 반짝인다.' });
-    } else if (first.kind === 'defense') {
-        lines.push({ speaker: 'narrator', text: '새 방벽 위로 경비병이 올라서서 창을 고쳐 잡는다.' });
-    }
-    lines.push({ speaker: 'player', text: pick(['수고 많으셨어요. 잘 쓰겠습니다!', '좋아, 이제 더 바빠지겠네.', '훌륭해요. 기지가 점점 모양을 갖춰 가네요.']) });
-    return script('construction_done', hq ? '🏰' : '🏗️', hq ? `기지 본부 증축 완공` : `완공 — ${label(first)}${done.length > 1 ? ` 외 ${done.length - 1}건` : ''}`, [foreman], lines, {
-        ambientFx: hq ? 'cheer' : undefined,
-    });
 };
 
-/** 이전·현재 기지 상태를 비교해 이번에 끝난 공사 목록을 뽑는다 */
-export const diffCompletedConstructions = (prevBase: any, nowBase: any, facilityName: (type: string) => string): CompletedConstruction[] => {
-    if (!prevBase || !nowBase) return [];
-    const done: CompletedConstruction[] = [];
-    if (prevBase.underConstruction && !nowBase.underConstruction && (nowBase.level || 0) > (prevBase.level || 0)) {
-        done.push({ kind: 'hq', name: '기지 본부', level: nowBase.level });
-    }
-    if (prevBase.exteriorRemodelUnderConstruction && !nowBase.exteriorRemodelUnderConstruction) {
-        done.push({ kind: 'remodel', name: '기지 외형 개축' });
-    }
-    if (prevBase.mapExpansionUnderConstruction && !nowBase.mapExpansionUnderConstruction) {
-        done.push({ kind: 'expand', name: `영지 확장 (${nowBase.mapWidth || ''}×${nowBase.mapHeight || ''})` });
-    }
-    if (prevBase.gridExpansionUnderConstruction && !nowBase.gridExpansionUnderConstruction) {
-        done.push({ kind: 'expand', name: `부지 확장 (${nowBase.gridSize || ''}×${nowBase.gridSize || ''})` });
-    }
-    const prevLayout = new Map<string, any>((prevBase.layout || []).map((i: any) => [i.id, i]));
-    (nowBase.layout || []).forEach((i: any) => {
-        const p = prevLayout.get(i.id);
-        if (p?.underConstruction && !i.underConstruction) done.push({ kind: 'facility', name: facilityName(i.type), level: i.level });
-    });
-    const prevHouses = new Map<string, any>((prevBase.houses || []).map((h: any) => [h.id, h]));
-    (nowBase.houses || []).forEach((h: any) => {
-        const p = prevHouses.get(h.id);
-        if (p?.underConstruction && !h.underConstruction) done.push({ kind: 'house', name: h.name || '주택', level: h.level });
-    });
-    const prevDef = new Map<string, any>((prevBase.defenseStructures || []).map((d: any) => [d.id, d]));
-    (nowBase.defenseStructures || []).forEach((d: any) => {
-        const p = prevDef.get(d.id);
-        if (p?.underConstruction && !d.underConstruction) done.push({ kind: 'defense', name: `방어 시설: ${d.name || ''}` });
-    });
-    return done;
+/** 이번에 시작한 공사와 끝난 공사 */
+export const diffSites = (prev: Site[], now: Site[]): { started: Site[]; done: Site[] } => {
+    const before = new Map(prev.map(s => [s.key, s]));
+    return {
+        started: now.filter(s => s.building && !before.get(s.key)?.building),
+        // 취소된 본부 증축은 완공이 아니다
+        done: now.filter(s => !s.building && before.get(s.key)?.building && (s.kind !== 'hq' || (s.level || 0) > (before.get(s.key)!.level || 0)))
+    };
 };
 
 // ───────────── 농장 수확 · 광산 채굴 ─────────────

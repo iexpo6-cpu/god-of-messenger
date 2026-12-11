@@ -599,6 +599,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 }
                 setResultData({
                     type: 'success', title: type === 'RECONCILE' ? '갈등 중재 성공' : '합동 훈련 성공', message: result.log,
+                    theater: { kind: 'mediate', mode: type === 'RECONCILE' ? 'reconcile' : 'train', aId: selectedComp.id, bId: targetComp.id },
                     items: [{ label: '관계 변화', after: RELATION_STYLE[nextType].label }, { label: '플레이어 충성도', after: '+5 (양측)' }, { label: '소요 시간', after: '1일' }]
                 });
             } else {

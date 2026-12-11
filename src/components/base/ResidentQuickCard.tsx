@@ -8,6 +8,8 @@ import { advanceGameTime, applyRestHealing } from '../../services/gameTimeServic
 import { addDays, getYear } from '../../utils';
 import { areBothAdults, canStartRomance } from '../../services/romanceEthicsService';
 import { baseGreetReply, getRelationVoice, withRang, RelationVoice } from '../../services/relationSpeech';
+import type { TheaterRequest } from '../../services/theaterScripts';
+import TheaterFirst from '../stage/TheaterFirst';
 import { FlaskConical, Gift, Hammer, Heart, MessageCircle, Moon, Sparkles, UserPlus, Users, X } from 'lucide-react';
 
 interface ResidentQuickCardProps {
@@ -244,6 +246,8 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
     onClose
 }) => {
     const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+    /** 고백 장면 */
+    const [theater, setTheater] = useState<TheaterRequest | null>(null);
     const [showChatChoices, setShowChatChoices] = useState(false);
     const [showGiftMenu, setShowGiftMenu] = useState(false);
     const [showDetailModal, setShowDetailModal] = useState(false);
@@ -529,6 +533,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
         const success = Math.random() * 100 < successRate;
         setShowChatChoices(false);
         setShowGiftMenu(false);
+        setTheater({ kind: 'confess', targetId: liveComp.id, ok: success });
         if (success) {
             setFeedbackMsg(`💘 고백 성공! "${character.name}님... 저도 계속 같은 마음이었어요!" (연인 관계 성립, 호감도 +5)`);
             updateCompanionInChar(comp => {
@@ -623,6 +628,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
 
     return (
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-[#070b16]/95 border border-indigo-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+            {theater && <TheaterFirst request={theater} onDone={() => setTheater(null)} />}
             <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                     {liveComp.visualUrl ? (

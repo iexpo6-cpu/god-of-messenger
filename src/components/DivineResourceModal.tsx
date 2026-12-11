@@ -6,6 +6,7 @@ import { DIVINE_MESSENGER_CONFIG } from '../awakening';
 import { TEMPLE_MESSENGER_MAP, SHINRYOKU_TYPES_LIST } from '../constants';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { getItemImage } from '../services/rpgIconService';
 
 interface Props {
     character: Character;
@@ -178,6 +179,14 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
         setResultData({
             type: 'success',
             title: '자원 정제 완료',
+            theater: {
+                kind: 'offering', mode: 'refine', element: templeElement, image: success ? getItemImage(gainedItems[0]) || undefined : undefined,
+                gains: [
+                    `신앙심 +${production.faith}`,
+                    ...(primordialSuccess ? ['태초의 빛 +1'] : []),
+                    ...(production.shardGain > 0 ? [`조각 +${production.shardGain}`] : [])
+                ]
+            },
             message: `성전 인원들의 헌신으로 성스러운 기운이 모였습니다. ${production.isBlessed ? '(축복의 기운이 깃들었습니다!)' : ''}`,
             items: [
                 { label: '신앙심 획득', after: `+${production.faith} (${production.altarMult}배)` },

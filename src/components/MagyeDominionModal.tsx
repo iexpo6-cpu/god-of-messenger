@@ -283,6 +283,7 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         setResultData({
             type: 'success',
             title: '시설 업그레이드',
+            theater: { kind: 'abyssFacility', facility: fid, name: ({ harvester: '영혼 수확기', breeder: '마물 배양장', torture: '공포의 고문실' } as Record<string, string>)[fid] || '심연 시설', to: curLv + 1 },
             message: '지배지 내부의 마력 가동 시설이 더욱 견고해졌습니다.',
             items: [
                 { label: '시설 레벨', before: `Lv.${curLv}`, after: `Lv.${curLv + 1}` },

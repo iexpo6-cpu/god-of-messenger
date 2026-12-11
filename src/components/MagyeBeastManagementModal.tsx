@@ -124,6 +124,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
             setResultData({
                 type: 'levelup',
                 title: '심연 강화 성공',
+                theater: { kind: 'abyssBeast', name: targetBeast.name, image: targetBeast.visualUrl || targetBeast.imageUrl, label: `${statKey.toUpperCase()} +${boost}` },
                 message: '도시의 타락한 에너지가 마수의 육신을 재편했습니다.',
                 items: [
                     { label: statKey.toUpperCase(), after: `+${boost}` },

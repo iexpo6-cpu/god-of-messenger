@@ -414,7 +414,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
         newChar.mercenaryData.activeQuests = [...(newChar.mercenaryData.activeQuests || []), quest];
         newChar.availableElfQuests = availableElfQuests.filter(q => q.id !== quest.id);
         onUpdateCharacter(newChar, `[엘프 퀘스트] '${quest.title}' 임무를 수락했습니다.`);
-        setResultData({ type: 'success', title: '임무 수락', message: `${leaderTitle}: "숲의 안녕을 위해 힘써주게나."`, items: [{ label: '임무', after: quest.title }] });
+        setResultData({ type: 'success', title: '임무 수락', theater: { kind: 'acceptQuest', place: 'elf', title: quest.title, host: leaderTitle }, message: `${leaderTitle}: "숲의 안녕을 위해 힘써주게나."`, items: [{ label: '임무', after: quest.title }] });
     };
 
     const handleRecruit = (elf: Companion) => {
