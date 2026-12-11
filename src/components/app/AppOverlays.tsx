@@ -991,6 +991,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
         handleUpdateCharacter={handleUpdateCharacter}
         handleBattleTrigger={handleBattleTrigger}
         setResultModalData={setResultModalData}
+        inCombat={sceneType === 'combat'}
         isMagyeHeavenWarOpen={isMagyeHeavenWarOpen}
         setIsMagyeHeavenWarOpen={setIsMagyeHeavenWarOpen}
       />

@@ -1,19 +1,18 @@
-import React, { useState } from 'react';
-import { Character, Enemy } from '../types';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Character, Enemy, JobType } from '../types';
+import { isMessengerJob } from '../messengerofgodvisual';
 import { generateProceduralEnemy } from '../utils';
 import { Sword, X, Shield, Users } from 'lucide-react';
 import { ResultData } from './ActionResultModal';
 import WarTacticsModal from './WarTacticsModal';
-import TheaterScene from './stage/TheaterScene';
+import TheaterScene, { type TheaterScript } from './stage/TheaterScene';
 import { buildTheater } from '../services/theaterScripts';
-
-/** 이미 본 침공 장면 (같은 침공 창이 다시 열려도 또 틀지 않는다) */
-const seenInvasions = new Set<string>();
 
 interface WarInvasionModalProps {
   character: Character;
   pendingInvasions: string[];
-  onClose: () => void;
+  /** 전투 중에는 창도 표시도 감춘다 */
+  enabled?: boolean;
   onUpdateCharacter: (newChar: Character, logMsg?: string) => void;
   onSetResultModalData?: (data: ResultData) => void;
   onBattle: (enemies: Enemy[], type: string, source?: string, city?: string, nation?: string) => void;
@@ -22,23 +21,37 @@ interface WarInvasionModalProps {
 export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
   character,
   pendingInvasions,
-  onClose,
+  enabled = true,
   onUpdateCharacter,
   onSetResultModalData,
   onBattle,
 }) => {
   const [selectedNation, setSelectedNation] = useState<string>(pendingInvasions[0] || '');
-  const [isWarTacticsOpen, setIsWarTacticsOpen] = useState(false);
+  // 전술 방어전 상대. 이긴 뒤 침공 목록이 바뀌어도 상대가 바뀌지 않게 따로 기억한다
+  const [tacticsNation, setTacticsNation] = useState<string | null>(null);
+  // 창을 닫아도 침공은 남는다. 화면 왼쪽 표시를 눌러 다시 연다
+  const [hidden, setHidden] = useState(false);
+  const [intro, setIntro] = useState<TheaterScript | null>(null);
+  const known = useRef<string[]>([]);
 
-  const sceneKey = `${character.name}|${character.currentDate}|${pendingInvasions?.join(',')}`;
-  const [introDone, setIntroDone] = useState(() => seenInvasions.has(sceneKey));
-  const [intro] = useState(() => buildTheater(character, { kind: 'invasion', nation: pendingInvasions?.[0] || '' }));
+  // 새로운 나라가 쳐들어오면 닫아 둔 창도 다시 열고 침공 장면부터 보여 준다
+  useLayoutEffect(() => {
+    const newcomer = pendingInvasions.find(n => !known.current.includes(n));
+    known.current = pendingInvasions;
+    if (!newcomer) return;
+    setSelectedNation(newcomer);
+    setIntro(buildTheater(character, { kind: 'invasion', nation: newcomer }));
+    setHidden(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingInvasions]);
 
   if (!pendingInvasions || pendingInvasions.length === 0) {
     return null;
   }
 
-  const activeNation = selectedNation || pendingInvasions[0];
+  const activeNation = pendingInvasions.includes(selectedNation) ? selectedNation : pendingInvasions[0];
+  // 월말 점유율 하락은 군인과 신의 사자에게만 적용된다 (timePassage의 규칙과 같다)
+  const losesAtMonthEnd = character.job === JobType.SOLDIER || isMessengerJob(character.job);
 
   // 방어 직접 참전 전투 개시
   const handleDirectBattle = (nation: string) => {
@@ -61,7 +74,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
     onUpdateCharacter(updatedChar, `[전쟁 방어전 출전] ${nation} 침공군과의 직접 전투에 돌입합니다.`);
 
     onBattle(enemies, 'military_defense', `${nation} 침공군`, character.currentLocation?.city || '수도', nation);
-    onClose();
+    setHidden(true);
   };
 
   // 군대 위임 및 후퇴 (점유율 하락)
@@ -102,35 +115,32 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
       });
     }
 
-    const nextList = pendingInvasions.filter(n => n !== nation);
-    if (nextList.length > 0) {
-      setSelectedNation(nextList[0]);
-    } else {
-      onClose();
-    }
   };
 
-  if (!introDone) {
+  if (!enabled) return null;
+
+  if (intro) return <TheaterScene script={intro} onDone={() => setIntro(null)} />;
+
+  if (hidden) {
     return (
-      <TheaterScene
-        script={intro}
-        onDone={() => {
-          seenInvasions.add(sceneKey);
-          setIntroDone(true);
-        }}
-      />
+      <button
+        onClick={() => setHidden(false)}
+        className="fixed left-0 top-[38%] z-[45] flex items-center gap-1.5 rounded-r-md border border-l-0 border-[#8a3a2c] bg-[#b23a2b] py-2.5 pl-2 pr-3 text-sm font-black text-white shadow-lg hover:bg-[#c94636]"
+      >
+        <Sword size={16} /> 침공 {pendingInvasions.length}
+      </button>
     );
   }
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-      {isWarTacticsOpen && (
+      {tacticsNation && (
         <WarTacticsModal
-          isOpen={isWarTacticsOpen}
+          isOpen
           mode="defense"
-          targetNation={activeNation}
+          targetNation={tacticsNation}
           character={character}
-          onClose={() => setIsWarTacticsOpen(false)}
+          onClose={() => setTacticsNation(null)}
           onUpdateCharacter={(newChar, msg) => {
             onUpdateCharacter(newChar, msg);
           }}
@@ -139,13 +149,13 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
               onSetResultModalData({
                 type: 'success',
                 title: '전술 방어전 대승리!',
-                message: `${activeNation} 침공 부대와 적장을 완벽히 격퇴하고 전선 점유율을 확보했습니다!`,
+                message: `${tacticsNation} 침공 부대와 적장을 완벽히 격퇴하고 전선 점유율을 확보했습니다!`,
                 items: [
                   { label: '적용 계급 규정', after: rankName },
                   { label: '전선 점유율 상승', after: `+${occGain}% 상승!` },
                   { label: '현재 전선 점유율', before: `${prevOcc}%`, after: `${newOcc}%` }
                 ],
-                theater: { kind: 'invasionRepelled', nation: activeNation }
+                theater: { kind: 'invasionRepelled', nation: tacticsNation }
               });
             }
           }}
@@ -159,7 +169,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
             <h2 className="text-3xl sm:text-4xl font-black text-white">{activeNation} 침공</h2>
             <p className="mt-1 text-base text-[#e9dcc0]">적군이 성벽 앞까지 왔습니다. 방어를 포기하면 전선 점유율이 10% 떨어집니다.</p>
           </div>
-          <button onClick={onClose} aria-label="닫기" className="absolute right-2 top-2 rounded-md bg-black/50 p-2 text-white hover:bg-black/80">
+          <button onClick={() => setHidden(true)} aria-label="나중에 대응" className="absolute right-2 top-2 rounded-md bg-black/50 p-2 text-white hover:bg-black/80">
             <X size={22} />
           </button>
         </div>
@@ -179,7 +189,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
             </div>
           )}
           <button
-            onClick={() => setIsWarTacticsOpen(true)}
+            onClick={() => setTacticsNation(activeNation)}
             className="flex w-full items-center justify-center gap-2 rounded-md bg-[#b23a2b] py-3.5 text-lg font-black text-white hover:bg-[#c94636]"
           >
             <Users size={20} /> 동료를 모아 총력 방어
@@ -192,6 +202,9 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
               <Shield size={18} /> 방어 포기 (−10%)
             </button>
           </div>
+          <p className="text-center text-sm text-[#cbbda0]">
+            창을 닫아도 침공은 사라지지 않습니다.{losesAtMonthEnd && ' 이번 달 안에 막지 않으면 점유율이 떨어집니다.'}
+          </p>
         </div>
       </div>
     </div>

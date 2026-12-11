@@ -14,6 +14,7 @@ interface Props {
   handleUpdateCharacter: (newChar: Character, logMsg?: string) => void;
   handleBattleTrigger: (enemies: any, type: any, source?: string, locationName?: string, nationName?: string, specialIdx?: number) => void;
   setResultModalData: (data: ResultData | null) => void;
+  inCombat: boolean;
   isMagyeHeavenWarOpen: boolean;
   setIsMagyeHeavenWarOpen: (open: boolean) => void;
 }
@@ -24,6 +25,7 @@ export const WarAndMagyeModalsLayer: React.FC<Props> = ({
   handleUpdateCharacter,
   handleBattleTrigger,
   setResultModalData,
+  inCombat,
   isMagyeHeavenWarOpen,
   setIsMagyeHeavenWarOpen
 }) => {
@@ -63,13 +65,7 @@ export const WarAndMagyeModalsLayer: React.FC<Props> = ({
         <WarInvasionModal
           character={character}
           pendingInvasions={character.militaryData.pendingInvasions}
-          onClose={() => {
-            const newChar = { ...character };
-            if (newChar.militaryData) {
-              newChar.militaryData = { ...newChar.militaryData, pendingInvasions: [] };
-            }
-            handleUpdateCharacter(newChar);
-          }}
+          enabled={!inCombat}
           onUpdateCharacter={handleUpdateCharacter}
           onSetResultModalData={setResultModalData}
           onBattle={(enemies, type, source, city, nation) => {
