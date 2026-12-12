@@ -1364,6 +1364,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     vfxPixelSize = Math.round(Math.max(180, Math.min(920, metersToPx(maxDimM) * scale)));
                 }
 
+                // 클래스 등급이 높을수록 크게: 파이널이 타격 범위를 꽉 채우고, 그 아래 등급은 범위 안에서 작아진다
+                const tierSizeRatio: Partial<Record<ClassTier, number>> = {
+                    [ClassTier.FIRST]: 0.6,
+                    [ClassTier.SECOND]: 0.73,
+                    [ClassTier.LAST]: 0.86,
+                    [ClassTier.FINAL]: 1
+                };
+                vfxPixelSize = Math.round(vfxPixelSize * (tierSizeRatio[skill?.tier as ClassTier] ?? 1));
+
                 combatVfxBus.emit({
                     id: `bg3_vfx_${Date.now()}`,
                     shinryokuType: (skill as any)?.shinryokuType || targeting.shinryokuType,
