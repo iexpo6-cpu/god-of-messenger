@@ -169,6 +169,7 @@ import React, { useState } from 'react';
             setResultData({
                 type: 'success',
                 title: '월간 신성 조공 수령',
+                theater: { kind: 'tribute', mode: 'monthly', nation: targetNation, knight: dispatchedKnight, gains: [`+${goldGain.toLocaleString()} G`, `신앙심 +${faithGain}`] },
                 message: `파견된 기사가 현지에서 사자님의 위엄(영향력 ${rel.influence}%)과 신앙(신성도 ${rel.faithPoints})에 따라 자원을 수거해왔습니다.`,
                 items: [
                     { label: '획득 신앙심', after: `+${faithGain}` },
@@ -204,6 +205,7 @@ import React, { useState } from 'react';
             setResultData({
                 type: 'success',
                 title: '연간 성궤 헌금 수령',
+                theater: { kind: 'tribute', mode: 'annual', nation: targetNation, gains: [`+${goldGain.toLocaleString()} G`, `신앙심 +${faithGain}`] },
                 message: `${targetNation}의 온 백성이 사자님의 비호(영향력 ${rel.influence}%)와 두터운 신앙(신성도 ${rel.faithPoints})에 감사하며 성궤를 가득 채웠습니다.`,
                 items: [
                     { label: '총 획득 골드', after: `${goldGain.toLocaleString()} G` },

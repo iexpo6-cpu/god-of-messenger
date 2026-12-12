@@ -5,6 +5,7 @@ import { X, Search, Skull, Target, Sword, Coins, Loader2, MessageCircle, Gavel, 
 import { calculateTotalStats, getYear, generateCompanionStats, getTierByLevel, addDays, generateName, calculateItemPrice, generateEnemyStats, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
 import { WORLD_GEOGRAPHY, INFAMY_CONFIG, MAX_PARTY_SIZE, SHINRYOKU_TYPES_LIST, HUMANOID_CLASSES, NATION_DATA, getHumanoidClassByTier } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import { getItemImage } from '../services/rpgIconService';
 import { useResultStage } from './EventSceneStage';
 import { buildBackAlleyScene } from '../services/milestoneStageScenes';
 import { convertCriminalToEnemy, generateGreatCriminals } from '../criminals';
@@ -499,6 +500,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         setResultData({
             type: 'success',
             title: '기록 말소 성공',
+            theater: { kind: 'launder', target: currentLaundryTarget.name },
             message: `뒷골목의 연줄을 동원해 ${currentLaundryTarget.name}의 어두운 과거를 일부 지워냈습니다.`,
             items: [
                 { label: '악명 감소', after: `-${laundryAmount}` },
@@ -706,6 +708,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         setResultData({
             type: 'success',
             title: '암시장 거래 완료',
+            theater: { kind: 'blackMarket', item: targetItem.item.name, image: getItemImage(targetItem.item) || undefined, price: `${targetItem.price.toLocaleString()} G` },
             message: `밀수꾼: "크큭... 이 물건의 진가를 아는 자에게 넘어가 다행이군. 암시장 물품은 매월 1회만 한정 입고되니, 가방(인벤토리)에서 신중히 사용하게나."`,
             items: modalItems
         });

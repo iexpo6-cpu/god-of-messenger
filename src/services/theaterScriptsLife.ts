@@ -747,7 +747,13 @@ export const buildMoreTheater = (c: Character, r: MoreTheaterRequest): TheaterSc
         case 'abyssFacility':
         case 'acceptQuest':
         case 'armyOrder':
-        case 'envoy': return buildDeedTheater(c, r);
+        case 'envoy':
+        case 'tribute':
+        case 'launder':
+        case 'blackMarket':
+        case 'tax':
+        case 'withdraw':
+        case 'appoint': return buildDeedTheater(c, r);
         default: return buildWorldTheater(c, r);
     }
 };

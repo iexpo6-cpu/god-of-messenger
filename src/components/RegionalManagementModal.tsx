@@ -688,6 +688,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: sentimentLoss > 5 ? 'warning' : 'success',
                 title: '세율 정책 공포 완료',
+                theater: { kind: 'tax', city, from: oldRate, to: newRate, loss: sentimentLoss },
                 message: `${city}의 조세 세율이 ${newRate}%로 조정되었습니다.`,
                 items: [
                     { label: '이전 세율', before: `${oldRate}%`, after: `${newRate}%` },
@@ -749,6 +750,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
             setResultData({
                 type: 'destroy',
                 title: '지역 예산 사적 인출',
+                theater: { kind: 'withdraw', city, amount: `${withdrawAmount.toLocaleString()} G`, loss: sentimentLoss },
                 message: `공금을 개인 자산으로 인출했습니다. 불법 횡령 소문으로 주민 민심이 악화되고 악명이 상승합니다.`,
                 items: [
                     { label: '획득 골드', after: `+${withdrawAmount.toLocaleString()} G` },

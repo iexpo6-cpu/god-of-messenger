@@ -35,7 +35,13 @@ export type DeedTheaterRequest =
     | { kind: 'abyssFacility'; facility: string; name: string; to: number }
     | { kind: 'acceptQuest'; place: OrderPlace; title: string; host?: string; image?: string; reward?: string }
     | { kind: 'armyOrder'; title: string }
-    | { kind: 'envoy'; mode: 'start' | 'done'; nation?: string; city: string; gains?: string[] };
+    | { kind: 'envoy'; mode: 'start' | 'done'; nation?: string; city: string; gains?: string[] }
+    | { kind: 'tribute'; mode: 'monthly' | 'annual'; nation: string; knight?: any; gains: string[] }
+    | { kind: 'launder'; target: string }
+    | { kind: 'blackMarket'; item: string; image?: string; price: string }
+    | { kind: 'tax'; city: string; from: number; to: number; loss: number }
+    | { kind: 'withdraw'; city: string; amount: string; loss: number }
+    | { kind: 'appoint'; person: any; post: string; place?: string };
 
 // ───────────── 고백 ─────────────
 const heart = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
@@ -628,6 +634,219 @@ const envoy = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'envoy' }>):
     };
 };
 
+// ───────────── 금화 ─────────────
+const coin = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, turn: number) => {
+    ctx.fillStyle = '#8a5a10';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * Math.max(0.2, Math.abs(Math.cos(turn))), r, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd34d';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 1.5, r * 0.72 * Math.max(0.2, Math.abs(Math.cos(turn))), r * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+};
+/** (x, y)에서 솟구쳤다가 바닥에 흩어지는 금화 */
+const coinBurst = ({ ctx }: TheaterPaint, x: number, y: number, floor: number, t: number, n: number, s: number) => {
+    for (let i = 0; i < n; i++) {
+        const age = t - i * 26;
+        if (age < 0) continue;
+        const q = clamp01(age / (620 + (i % 5) * 70));
+        const side = ((i * 0.618) % 1) * 2 - 1;
+        const rest = floor - ((i * 7) % 26);
+        const py = y + (rest - y) * q - Math.sin(q * Math.PI) * (130 + (i % 4) * 45);
+        coin(ctx, x + side * 260 * s * q, py, 9 + (i % 3) * 2, q < 1 ? age * 0.018 + i : i);
+    }
+};
+
+// ───────────── 보호국 조공 · 헌금 ─────────────
+const tribute = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'tribute' }>): TheaterScript => {
+    const annual = r.mode === 'annual';
+    const chest = (open: boolean, from: number, to?: number): TheaterProp => ({ path: `dungeon/chest_${open ? 'open' : 'closed'}.png`, x: 40, y: 668, w: 190, from, to });
+    const lead: TheaterActor = r.knight
+        ? being(c, 'lead', r.knight, { x: 820, y: 665, dir: 'left', nameColor: '#ffe27a' }, 200)
+        : { id: 'lead', name: '사절 대표', url: key('npc_noble_male'), size: 196, nameColor: '#ffe27a', x: 820, y: 665, dir: 'left' };
+    const folk = annual ? ['npc_farmer_female', 'npc_elder_grandpa', 'npc_child_boy', 'npc_civil_merchant'] : ['npc_soldier_europe', 'npc_soldier_europe'];
+    return {
+        title: annual ? '성궤 헌금' : '월간 조공',
+        sub: r.nation,
+        bg: cityArt(undefined, r.nation),
+        ground: true,
+        props: [chest(false, 1, 1), chest(true, 2)],
+        actors: [
+            hero(c, { x: -250, y: 668, dir: 'right' }, 204),
+            lead,
+            ...folk.map((k, i): TheaterActor => ({ id: `f${i}`, url: key(k), size: 154, x: 900 + i * 80, y: i % 2 ? 704 : 628, dir: 'left', act: (b, t) => (b >= 2 ? cheer(t, i) : null) }))
+        ],
+        beats: [
+            { who: 'lead', text: annual ? '사자님, 온 백성이 한 해의 감사를 모아 왔습니다.' : '다녀왔습니다. 이번 달 거둔 것을 바칩니다.', moveMs: 1500, move: { lead: { x: 250 }, ...Object.fromEntries(folk.map((_, i) => [`f${i}`, { x: 350 + i * 62 }])) } },
+            { who: 'lead', text: annual ? '부디 받아 주십시오.' : '확인해 주십시오.', ms: 1700, shake: true },
+            { caption: r.gains.slice(0, 2).join('   '), flash: true, ms: 2400 },
+            { who: 'me', text: annual ? '여러분의 마음, 잊지 않겠습니다.' : '수고했어. 잘 받았다.' }
+        ],
+        paintFront: p => {
+            if (p.beat < 2) return;
+            const t = p.beat === 2 ? p.t : 5000;
+            drawGlow(p.ctx, 40 * p.s, 610, 190, p.now, 1.1, '255, 214, 100');
+            coinBurst(p, 40 * p.s, 590, 690, t, 46, p.s);
+        }
+    };
+};
+
+// ───────────── 뒷골목: 기록 말소 · 암시장 ─────────────
+const launder = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'launder' }>): TheaterScript => {
+    const sheet: Paper = { head: '수 배 기 록', title: r.target, foot: '열람 후 폐기', stamp: '말소', color: '#b3261e' };
+    return {
+        title: '기록 말소',
+        sub: r.target,
+        bg: 'scene_merc_alley.webp',
+        tint: 'rgba(10, 8, 26, 0.3)',
+        actors: [
+            hero(c, { x: -210, y: 690, dir: 'right' }, 196),
+            { id: 'fixer', name: '뒷골목 해결사', url: key('npc_streetkid_male'), size: 190, nameColor: '#c9b8ff', x: 210, y: 690, dir: 'left' }
+        ],
+        beats: [
+            { who: 'fixer', text: '서류는 빼 왔어. 이것만 사라지면 돼.', ms: 1900 },
+            { ms: 1400 },
+            { ms: 1200, shake: true },
+            { ms: 2000 },
+            { caption: '기록이 사라졌다', who: 'fixer', text: '이런 일은 처음부터 없었던 거야.' }
+        ],
+        paintFront: p => {
+            const { beat, t } = p;
+            if (beat < 1 || beat > 3) return;
+            const burn = beat === 3 ? clamp01(t / 1700) : 0;
+            p.ctx.save();
+            p.ctx.globalAlpha = 1 - burn;
+            drawPaper(p, sheet, beat === 1 ? easeOut(clamp01(t / 450)) : 1, beat === 2 ? t - 200 : beat === 3 ? 999 : 0);
+            p.ctx.restore();
+            if (beat !== 3) return;
+            const a = Math.sin(burn * Math.PI);
+            drawGlow(p.ctx, 0, 440 - burn * 150, 230, p.now, a * 2, '255, 130, 40');
+            p.ctx.save();
+            p.ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 46; i++) {
+                const q = (p.now * 0.0011 + i * 0.618) % 1;
+                p.ctx.globalAlpha = a * (1 - q);
+                p.ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd86a';
+                p.ctx.beginPath();
+                p.ctx.arc(Math.sin(i * 12.9) * 200 * p.s + Math.sin(q * 6 + i) * 14, 480 - burn * 190 - q * 150, 4 + (i % 4) * 3 * (1 - q), 0, Math.PI * 2);
+                p.ctx.fill();
+            }
+            p.ctx.restore();
+        }
+    };
+};
+const blackMarket = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'blackMarket' }>): TheaterScript => ({
+    title: '심야 암시장',
+    sub: r.price,
+    bg: 'scene_merc_alley.webp',
+    tint: 'rgba(14, 6, 30, 0.34)',
+    auto: true,
+    captionY: 210,
+    props: [{ path: 'dungeon/barrel_crates.png', x: 330, y: 650, w: 180 }],
+    actors: [
+        hero(c, { x: -200, y: 686, dir: 'right' }, 196),
+        { id: 'seller', name: '밀수꾼', url: key('npc_civil_merchant'), size: 192, nameColor: '#c9b8ff', x: 170, y: 686, dir: 'left' }
+    ],
+    beats: [
+        { who: 'seller', text: pick(['쉿… 오늘 들어온 물건이야. 보라고.', '값은 치렀으니 물건을 내주지.']), ms: 1700 },
+        { ms: 1500, shake: true },
+        { caption: r.item, flash: true, ms: 1900 }
+    ],
+    paintFront: p => {
+        if (p.beat < 1) return;
+        const q = p.beat === 1 ? easeOut(clamp01(p.t / 900)) : 1;
+        const y = 560 - q * 190 + Math.sin(p.now * 0.004) * 6;
+        drawGlow(p.ctx, 0, y, 170, p.now, q * 1.6, '190, 130, 255');
+        drawArt(p.ctx, r.image, 0, y, 60 + q * 90, q);
+        if (p.beat === 2) motes(p, 0, y + 90, 130, 200, 18, '#e3c2ff');
+    }
+});
+
+// ───────────── 지역 통치: 세율 공고 · 예산 인출 ─────────────
+const tax = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'tax' }>): TheaterScript => {
+    const bad = r.loss > 0;
+    const sheet: Paper = { head: `${r.city} 조세 공고`, title: `세율 ${r.from}% → ${r.to}%`, foot: '오늘부터 시행한다', stamp: '공포', color: '#b3261e' };
+    const folk = ['npc_farmer_male', 'npc_elder_grandma', 'npc_civil_merchant', 'npc_farmer_female'];
+    return {
+        title: '세율 공포',
+        sub: r.city,
+        bg: 'scene_mil_plaza.webp',
+        actors: [
+            hero(c, { x: -330, y: 660, dir: 'right' }, 196),
+            { id: 'crier', name: '포고관', url: key('npc_quest_officer'), size: 190, nameColor: '#ffe27a', x: -110, y: 664, dir: 'right' },
+            ...folk.map((k, i): TheaterActor => ({ id: `f${i}`, url: key(k), size: 162, x: 110 + i * 105, y: i % 2 ? 704 : 632, dir: 'left', act: (b, t) => (b >= 3 && !bad ? cheer(t, i) : null) }))
+        ],
+        beats: [
+            { who: 'crier', text: '모두 들으시오! 새 세율을 알리겠소!', ms: 1900 },
+            { ms: 1500 },
+            { ms: 1500, shake: true },
+            bad
+                ? { who: 'f1', text: '또 올랐어? 이러다 다 굶겠네…', caption: `민심 -${r.loss}%`, ms: 2600, shake: true, move: { f0: { dir: 'down' }, f2: { dir: 'down' } } }
+                : { who: 'f1', text: r.to < r.from ? '세금이 내렸어! 올해는 숨통이 트이겠구나!' : '그 정도면 견딜 만하지.', ms: 2600 }
+        ],
+        paintBack: p => {
+            if (p.beat === 3 && bad) [220, 380].forEach(x => smoke(p, x * p.s, 500, 24, clamp01(p.t / 500)));
+        },
+        paintFront: paperFront(sheet)
+    };
+};
+const withdraw = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'withdraw' }>): TheaterScript => ({
+    title: '예산 인출',
+    sub: r.city,
+    bg: 'scene_mil_office.webp',
+    tint: 'rgba(8, 10, 34, 0.42)',
+    props: [{ path: 'dungeon/chest_closed.png', x: 40, y: 668, w: 200, from: 0, to: 0 }, { path: 'dungeon/chest_open.png', x: 40, y: 668, w: 200, from: 1 }],
+    actors: [
+        hero(c, { x: -190, y: 670, dir: 'right' }, 206),
+        { id: 'clerk', name: '회계관', url: key('npc_scholar'), size: 184, x: 300, y: 666, dir: 'left' }
+    ],
+    beats: [
+        { who: 'clerk', text: '그, 그건 지역 예산입니다…', ms: 1900 },
+        { who: 'me', text: '장부는 알아서 맞춰 두게.', ms: 2200, shake: true },
+        { caption: `+${r.amount}`, flash: true, ms: 2200 },
+        { who: 'clerk', text: '벌써 소문이 돌 겁니다…', caption: `민심 -${r.loss}%`, move: { clerk: { dir: 'down' } } }
+    ],
+    paintFront: p => {
+        if (p.beat < 1) return;
+        drawGlow(p.ctx, 40 * p.s, 610, 150, p.now, 0.9, '255, 214, 100');
+        // 금화가 상자에서 주머니로 옮겨 간다
+        const me = p.pos('me');
+        for (let i = 0; i < 16 && p.beat < 3; i++) {
+            const q = (p.now * 0.0009 + i / 16) % 1;
+            coin(p.ctx, 40 * p.s + (me.x - 40 * p.s) * q, 590 + (me.y - 90 - 590) * q - Math.sin(q * Math.PI) * 130, 10, q * 9 + i);
+        }
+    }
+});
+
+// ───────────── 군 인사 임명 ─────────────
+const appoint = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'appoint' }>): TheaterScript => {
+    const self = r.person?.id === (c as any).id || r.person?.name === c.name;
+    const sol = key(soldierKey(c));
+    const sheet: Paper = { head: '임 명 장', title: `${r.person?.name || '대원'} — ${r.post}`, foot: r.place, stamp: '임명', color: '#1f5a8a' };
+    const star: TheaterActor = self
+        ? hero(c, { x: -110, y: 690, dir: 'right' }, 202)
+        : being(c, 'me', r.person, { x: -110, y: 690, dir: 'right', nameColor: '#d9f2c4' }, 202);
+    return {
+        title: '인사 임명',
+        sub: r.post,
+        bg: 'scene_mil_yard.webp',
+        actors: [
+            star,
+            { id: 'boss', name: '인사 장교', url: key('npc_elder_general'), size: 200, nameColor: '#ffe27a', x: 160, y: 686, dir: 'left' },
+            ...[-390, -300, 330, 420].map((x, i): TheaterActor => ({ id: `s${i}`, url: sol, size: 150, x, y: i % 2 ? 640 : 606, dir: x < 0 ? 'right' : 'left', act: (b, t) => (b === 4 ? cheer(t, i) : null) }))
+        ],
+        beats: [
+            { who: 'boss', text: `${r.person?.name || '대원'}, 앞으로!`, ms: 1600, move: { me: { x: -60 } } },
+            { ms: 1500 },
+            { ms: 1400, shake: true },
+            { who: 'me', text: '명 받들겠습니다!', ms: 1800 },
+            { caption: `${r.post} 임명`, flash: true }
+        ],
+        paintFront: paperFront(sheet)
+    };
+};
+
 export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterScript => {
     switch (r.kind) {
         case 'confess': return confess(c, r);
@@ -640,5 +859,11 @@ export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterSc
         case 'acceptQuest': return acceptQuest(c, r);
         case 'armyOrder': return armyOrder(c, r);
         case 'envoy': return envoy(c, r);
+        case 'tribute': return tribute(c, r);
+        case 'launder': return launder(c, r);
+        case 'blackMarket': return blackMarket(c, r);
+        case 'tax': return tax(c, r);
+        case 'withdraw': return withdraw(c, r);
+        case 'appoint': return appoint(c, r);
     }
 };

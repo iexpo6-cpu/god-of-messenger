@@ -4,6 +4,7 @@ import { Character, MilitaryRank, Companion, JobType, ClassTier, Location, Stats
 import { X, Shield, Sword, Crown, MapPin, Users, Send, Target, Medal, AlertTriangle,ArrowRight,Coins, CheckCircle, Search, Loader2, Building2, TowerControl, ListOrdered, Award, UserPlus, Star, Lock, Info, Flame, ShieldCheck, LogOut, RefreshCw, UserCheck, Sparkles, UserMinus, ShieldAlert, ChevronRight, Globe, UserX } from 'lucide-react';
 import { WORLD_GEOGRAPHY, MILITARY_RANK_ORDER, SHINRYOKU_TYPES_LIST, MILITARY_RANK_THRESHOLD } from '../constants';
 import { generateName, generateCompanionStats, getTierByLevel, generateMilitaryLevelByRank, addDays, getYear, generateDefaultVisualUrl, getRaceByNation, assignRandomCombatStyle } from '../utils';
+import { skipJoinSceneFor } from '../services/globalStage';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { buildAppointmentScene } from '../services/worldAffairsStageScenes';
 import MilitaryDispatchModal from './MilitaryDispatchModal';
@@ -368,11 +369,13 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             } as Companion, true, true);
             if (!newChar.inactiveCompanions) newChar.inactiveCompanions = [];
             newChar.inactiveCompanions.push(deputy);
+            // 임명 장면이 따로 있으니 '새 동료 합류' 장면은 건너뛴다
+            skipJoinSceneFor(deputy.id);
         }
         if (!newChar.militaryData!.regionalViceAppointments) newChar.militaryData!.regionalViceAppointments = {};
         newChar.militaryData!.regionalViceAppointments[currentCity] = companionId || deputy.id;
         onUpdateCharacter(newChar, `[군사 인사] ${fallbackCommander.name} 지휘관이 ${deputy.name} 대원을 ${currentCity} 부대장으로 선임했습니다.`);
-        setResultData({ type: 'success', title: '부좌 선임 완료', message: `${deputy.name}이(가) 지휘부의 부대장이 되었습니다.`, items: [{ label: '이름', after: deputy.name }, { label: '부임지', after: currentCity }] });
+        setResultData({ type: 'success', title: '부좌 선임 완료', theater: { kind: 'appoint', person: deputy, post: '부대장', place: currentCity }, message: `${deputy.name}이(가) 지휘부의 부대장이 되었습니다.`, items: [{ label: '이름', after: deputy.name }, { label: '부임지', after: currentCity }] });
     };
 
     const handleAppointSpecialMember = (type: 'Elite' | 'Royal', targetId: string) => {
@@ -398,7 +401,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             if (!newChar.militaryData!.royalGuardMemberIds.includes(targetId)) newChar.militaryData!.royalGuardMemberIds.push(targetId);
         }
         onUpdateCharacter(newChar, `[특수 부대 편성] ${targetEntity.name}을(를) ${type === 'Elite' ? '정예' : '친위'} 대원으로 선임했습니다.`);
-        setResultData({ type: 'success', title: '특수 대원 선임', message: `${targetEntity.name}이(가) 특수 부대원이 되었습니다.`, items: [] });
+        setResultData({ type: 'success', title: '특수 대원 선임', theater: { kind: 'appoint', person: targetEntity, post: type === 'Elite' ? '정예 대원' : '친위 대원' }, message: `${targetEntity.name}이(가) 특수 부대원이 되었습니다.`, items: [] });
     };
 
     const handleDismissSpecialMember = (type: 'Elite' | 'Royal', targetId: string) => {
@@ -449,7 +452,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             newChar.militaryData!.royalGuardCommanderId = targetId;
         }
         onUpdateCharacter(newChar, `[인사 발령] ${targetName}을(를) 보직 임명했습니다.`);
-        setResultData({ type: 'success', title: '인사 발령 성공', message: `${targetName}에게 임무를 부여했습니다.`, items: [] });
+        setResultData({ type: 'success', title: '인사 발령 성공', theater: { kind: 'appoint', person: targetId === 'player' ? newChar : allComps.find(v => v.id === targetId), post: type === 'Regional' ? '지역 사령관' : type === 'Elite' ? '정예부대장' : '친위대장', place: type === 'Regional' ? city : undefined }, message: `${targetName}에게 임무를 부여했습니다.`, items: [] });
     };
 
     const allCompsInMilitary = allComps.filter(c => c.job === JobType.SOLDIER && c.nation === nation);
