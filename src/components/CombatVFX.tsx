@@ -1743,8 +1743,9 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                             ? '50%'
                             : (targetPos ? `${targetPos.y}px` : '50%'),
                         transform: 'translate(-50%, -50%)',
-                        width: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : vfx.vfxPixelSize ? `${vfx.vfxPixelSize}px` : (isAoe ? '420px' : '300px'),
-                        height: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : vfx.vfxPixelSize ? `${vfx.vfxPixelSize}px` : (isAoe ? '420px' : '300px'),
+                        width: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : `${getFrameStageSize(vfx.frameAnimation, vfx.vfxPixelSize || (isAoe ? 420 : 300))}px`,
+                        height: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : `${getFrameStageSize(vfx.frameAnimation, vfx.vfxPixelSize || (isAoe ? 420 : 300))}px`,
+                        flexShrink: 0,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center'
@@ -1753,6 +1754,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                     <SkillFrameAnimationRenderer
                         anim={vfx.frameAnimation}
                         isPlaying={true}
+                        fitSize={vfx.frameAnimation.playMode === 'fullscreen' ? undefined : vfx.vfxPixelSize || (isAoe ? 420 : 300)}
                         loop={vfx.frameAnimation.loopCount === 0 || (vfx.frameAnimation.loopCount || 1) > 1}
                         playbackSpeed={vfx.frameAnimation.playbackSpeed || 1}
                         className="w-full h-full"
@@ -1981,6 +1983,8 @@ export interface SkillFrameAnimationRendererProps {
     loop?: boolean;
     className?: string;
     showCrosshair?: boolean;
+    /** 그림 크기의 기준이 되는 한 변(px). 그리는 영역을 더 넓게 잡아도 그림 크기는 이 값을 따른다 */
+    fitSize?: number;
     interactiveDrag?: boolean;
     onFrameDrag?: (frameId: string, newX: number, newY: number) => void;
 }
@@ -2112,6 +2116,18 @@ const BLEND_MODE_MAP: Record<string, GlobalCompositeOperation> = {
     overlay: 'overlay'
 };
 
+/** 프레임 크기·위치·회전까지 잘리지 않고 다 담기는 정사각 영역의 한 변(px). 기준 크기보다 작아지지는 않는다 */
+const getFrameStageSize = (anim: SkillFrameAnimation, box: number): number => {
+    const fit = (box * 0.86) / 220;
+    const extent = (anim.frames || []).reduce((max: number, f: any) => {
+        let w = ((f.width || 220) * fit * Math.abs(f.scale ?? 1)) / 2;
+        let h = ((f.height || 220) * fit * Math.abs(f.scale ?? 1)) / 2;
+        if (f.rotation) w = h = Math.hypot(w, h);
+        return Math.max(max, Math.abs(f.x || 0) + w, Math.abs(f.y || 0) + h);
+    }, 0);
+    return Math.round(Math.min(2400, Math.max(box, extent * 2)));
+};
+
 export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererProps> = ({
     anim,
     isPlaying = true,
@@ -2120,7 +2136,8 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
     playbackSpeed = 1,
     loop = true,
     className = '',
-    showCrosshair = false
+    showCrosshair = false,
+    fitSize
 }) => {
     const frames = anim?.frames || [];
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -2202,7 +2219,7 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
         ctx.globalAlpha = Math.max(0, Math.min(1, (frame.opacity ?? 1) * alphaMultiplier));
         ctx.globalCompositeOperation = BLEND_MODE_MAP[frame.blendMode || 'screen'] || 'screen';
 
-        const logicalMin = Math.min(cx * 2, cy * 2);
+        const logicalMin = fitSize || Math.min(cx * 2, cy * 2);
         const fitFactor = logicalMin > 0 ? (logicalMin * 0.86) / 220 : 1;
         const w = (frame.width || 220) * fitFactor;
         const h = (frame.height || 220) * fitFactor;
@@ -2255,7 +2272,7 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
 
             ctx.restore();
         },
-        [frames, showCrosshair]
+        [frames, showCrosshair, fitSize]
     );
 
     // 3. 캔버스 해상도 최적화
@@ -2271,7 +2288,10 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
             const rawW = Math.max(1, Math.round(rect.width) || 280);
             const rawH = Math.max(1, Math.round(rect.height) || 280);
 
-            const MAX_CANVAS_DIM = isCoarseOrSmallScreen() ? 220 : 280;
+            const small = isCoarseOrSmallScreen();
+            const baseDim = small ? 220 : 280;
+            // 영역을 넓힌 만큼 해상도도 늘려 선명도를 유지한다 (상한 있음)
+            const MAX_CANVAS_DIM = fitSize ? Math.min(small ? 660 : 1120, Math.round(baseDim * Math.max(1, rawW / fitSize))) : baseDim;
             let targetW = rawW;
             let targetH = rawH;
             let scale = 1;
