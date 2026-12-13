@@ -38,10 +38,29 @@ const SPECS: Record<WeaponFxKind, FxSpec> = {
     grimoire: { ranged: true, size: 130, anchor: shot(0.52, 0.76, 0.73, 0.49) }
 };
 
-/** 손에 쥐는 모습. 그림이 있는 종류만 올린다 */
-const HELD: Partial<Record<WeaponFxKind, { url: string; motion: 'swing' | 'thrust' | 'aim'; length: number }>> = {
-    sword: { url: '/assets/visuals/weapon_sword.webp', motion: 'swing', length: 52 }
+/**
+ * 손에 쥐는 모습. 그림은 모두 날·총구가 위를 향한다.
+ * swing 위에서 아래로 벤다 · thrust 내지른다 · aim 상대를 겨눈다 · bow 세워 든다 · float 앞에 띄운다
+ */
+type HeldMotion = 'swing' | 'thrust' | 'aim' | 'bow' | 'float';
+
+const HELD: Record<WeaponFxKind, { motion: HeldMotion; length: number; reach?: number }> = {
+    sword: { motion: 'swing', length: 52 },
+    axe: { motion: 'swing', length: 48 },
+    blunt: { motion: 'swing', length: 48 },
+    spear: { motion: 'thrust', length: 68, reach: -30 },
+    knuckle: { motion: 'thrust', length: 26, reach: 6 },
+    bow: { motion: 'bow', length: 46 },
+    crossbow: { motion: 'aim', length: 40, reach: 0 },
+    thrown: { motion: 'aim', length: 28, reach: 10 },
+    firearm: { motion: 'aim', length: 48, reach: -6 },
+    heavy: { motion: 'aim', length: 46, reach: -8 },
+    staff: { motion: 'aim', length: 54, reach: -14 },
+    energy: { motion: 'aim', length: 46, reach: -6 },
+    grimoire: { motion: 'float', length: 24 }
 };
+
+const heldUrl = (kind: WeaponFxKind) => `/assets/visuals/weapon_${kind}.webp`;
 
 const BY_TYPE: Record<string, WeaponFxKind> = {
     Sword: 'sword', Spear: 'spear', Axe: 'axe', Blunt: 'blunt', Knuckle: 'knuckle',
@@ -72,8 +91,7 @@ const MELEE_MS = 420;
 /** 미리 받아 두기 */
 export const loadWeaponFx = (kind: WeaponFxKind) => {
     getStageArt(`/assets/visuals/wfx_${kind}.webp`);
-    const held = HELD[kind];
-    if (held) getStageArt(held.url);
+    getStageArt(heldUrl(kind));
 };
 
 /** 효과 한 칸을 그린다. 다 끝났으면 false */
@@ -130,24 +148,35 @@ export interface WeaponSwing {
 export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, x: number, y: number, now: number): boolean => {
     const held = HELD[swing.kind];
     const t = (now - swing.start) / HELD_MS;
-    if (!held || t >= 1) return false;
-    const image = getStageArt(held.url);
+    if (t >= 1) return false;
+    const image = getStageArt(heldUrl(swing.kind));
     if (!image) return true;
     const side = Math.cos(swing.angle) < -0.01 ? -1 : 1;
     const ease = 1 - Math.pow(1 - Math.min(1, t / 0.6), 3);
     const length = held.length;
     const w = length * image.width / image.height;
-    let turn = swing.angle;
-    let reach = 10;
-    // 칼은 위에서 아래로 베고, 창은 찌르고, 나머지는 겨눈다
-    if (held.motion === 'swing') turn += side * (-2.1 + 3.0 * ease);
-    else if (held.motion === 'thrust') reach = -length * 0.5 + 40 * Math.sin(Math.min(1, t / 0.7) * Math.PI);
+    const punch = Math.sin(Math.min(1, t / 0.7) * Math.PI);
 
     ctx.save();
     ctx.translate(x, y);
     ctx.globalAlpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
-    ctx.rotate(turn + Math.PI / 2);
-    ctx.drawImage(image, -w / 2, -reach - length, w, length);
+    if (held.motion === 'float') {
+        ctx.drawImage(image, side * 16 - w / 2, -length - 2 - 5 * punch, w, length);
+    } else if (held.motion === 'bow') {
+        // 활의 휜 쪽이 상대를 향하고 시위가 몸 쪽에 온다
+        ctx.rotate(swing.angle);
+        ctx.scale(-1, side);
+        ctx.drawImage(image, -14 - w / 2, -length / 2, w, length);
+    } else {
+        let turn = swing.angle;
+        let reach = held.reach ?? 10;
+        if (held.motion === 'swing') turn += side * (-2.1 + 3.0 * ease);
+        else if (held.motion === 'thrust') reach += 24 * punch;
+        ctx.rotate(turn + Math.PI / 2);
+        // 왼쪽을 겨눌 때 총 손잡이가 위로 가지 않게 뒤집는다
+        if (side < 0) ctx.scale(-1, 1);
+        ctx.drawImage(image, -w / 2, -reach - length, w, length);
+    }
     ctx.restore();
     return true;
 };
