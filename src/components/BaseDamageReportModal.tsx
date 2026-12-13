@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { BaseDefenseReportData, Character } from '../types';
 import BaseRuinStage from './stage/BaseRuinStage';
+import TheaterFirst from './stage/TheaterFirst';
+import type { TheaterRequest } from '../services/theaterScripts';
 import { repairBaseDamages } from '../services/baseDefenseService';
 import { 
     AlertOctagon, 
@@ -42,6 +44,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 }) => {
     const [report, setReport] = useState<BaseDefenseReportData>(initialReport);
     const [repairMessage, setRepairMessage] = useState<string | null>(null);
+    const [repairScene, setRepairScene] = useState<TheaterRequest | null>(null);
 
     const base = character.base;
     const res = base?.resources || {
@@ -152,6 +155,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
         if (result.success) {
             setReport(prev => ({ ...prev, restored: true }));
             setRepairMessage(result.message);
+            setRepairScene({ kind: 'repair', level: result.updatedCharacter.base?.level || 1, count: report.facilityDamages?.length || 0 });
             if (onUpdateCharacter) {
                 onUpdateCharacter(result.updatedCharacter, `[기지 긴급 복구] 모든 시설과 본부의 수리를 성공적으로 마쳤습니다.`);
             }
@@ -173,6 +177,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
+            {repairScene && <TheaterFirst request={repairScene} onDone={() => setRepairScene(null)} />}
             <div className="bg-[#070b16] border-2 border-red-600/80 rounded-2xl w-full max-w-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-red-950/90 max-h-[92vh] flex flex-col overflow-hidden">
                 {/* 상단 헤더 */}
                 <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/80 via-[#0c1324] to-[#070b16] border-b border-red-800/50 flex items-center justify-between shrink-0">

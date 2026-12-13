@@ -47,7 +47,8 @@ export type DeedTheaterRequest =
     | { kind: 'support'; mode: 'resource' | 'personnel'; helperId?: string; gain: string }
     | { kind: 'slaughter'; name: string; image?: string; product: string }
     | { kind: 'breeder'; name: string; image?: string; breederId: string; stat: string }
-    | { kind: 'part'; mode: 'lover' | 'sibling'; targetId: string; title?: string };
+    | { kind: 'part'; mode: 'lover' | 'sibling'; targetId: string; title?: string }
+    | { kind: 'repair'; level: number; count: number };
 
 // ───────────── 고백 ─────────────
 const heart = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
@@ -1074,6 +1075,50 @@ const part = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'part' }>): T
     };
 };
 
+// ───────────── 기지 긴급 복구 ─────────────
+/** 무너진 터에 일꾼들이 달려들고, 먼지가 걷히면 본부가 다시 서 있다 */
+const repair = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'repair' }>): TheaterScript => {
+    const art = buildingArt(c, { kind: 'construct', mode: 'done', what: 'hq', name: '', level: r.level });
+    const worker = (id: string, k: string, x: number, y: number, dir: 'left' | 'right', label?: string): TheaterActor => ({
+        id, name: label, url: key(k), size: 162, x: x * 2.2, y, dir,
+        act: (b, t) => (b === 1 || b === 2 ? jab(t + Math.abs(x) * 3, 520, dir === 'right' ? 1 : -1, 24) : b === 3 ? cheer(t, x) : null)
+    });
+    const crew = ['b1', 'b2', 'b3', 'b4'];
+    const spots = [-250, 250, -150, 160];
+    return {
+        title: '긴급 복구',
+        sub: r.count > 0 ? `파손 시설 ${r.count}곳` : '기지 본부',
+        bg: 'scene_fort_site.webp',
+        auto: true,
+        actors: [
+            { id: 'ruin', art: getConstructionSpriteUrl('hq'), size: 430, x: 0, y: 616 },
+            { id: 'new', art: art || getConstructionSpriteUrl('hq'), size: 460, x: 0, y: 616, alpha: 0 },
+            worker('b1', 'npc_civil_smith', spots[0], 650, 'right', '현장 감독'),
+            worker('b2', 'npc_farmer_male', spots[1], 656, 'left'),
+            worker('b3', 'npc_civil_youth', spots[2], 702, 'right'),
+            worker('b4', 'npc_farmer_female', spots[3], 704, 'left'),
+            hero(c, { x: 390, y: 690, dir: 'left' }, 186)
+        ],
+        beats: [
+            { who: 'me', text: '서둘러 주게. 무너진 곳부터 다시 세운다!', ms: 1900, moveMs: 900, move: Object.fromEntries(crew.map((id, i) => [id, { x: spots[i] }])) },
+            { who: 'b1', text: '전원 붙어라! 하나, 둘!', ms: 1800, shake: true },
+            { ms: 1600, shake: true, moveMs: 1500, move: { ruin: { alpha: 0 }, new: { alpha: 1 } } },
+            { caption: '복구 완료!', flash: true, ms: 2200, move: Object.fromEntries(crew.map(id => [id, { dir: 'down' as const }])) }
+        ],
+        paintBack: p => {
+            if (p.beat < 2) [-130, 0, 140].forEach((x, i) => smoke(p, x * p.s, 520 - (i % 2) * 70, 40, 1));
+            if (p.beat === 3) {
+                beam(p, 0, 620, 220, 0.8);
+                motes(p, 0, 620, 260 * p.s, 380, 28, '#fff0bd');
+            }
+        },
+        paintFront: p => {
+            if (p.beat !== 1 && p.beat !== 2) return;
+            [-190, 190, -60, 90].forEach((x, i) => drawDust(p.ctx, x * p.s, 606 + (i % 3) * 30, 140, ((p.t + i * 190) % 620) / 620));
+        }
+    };
+};
+
 export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterScript => {
     switch (r.kind) {
         case 'confess': return confess(c, r);
@@ -1098,5 +1143,6 @@ export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterSc
         case 'slaughter': return slaughter(c, r);
         case 'breeder': return breeder(c, r);
         case 'part': return part(c, r);
+        case 'repair': return repair(c, r);
     }
 };
