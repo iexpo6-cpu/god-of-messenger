@@ -29,6 +29,22 @@ const ROOM = 'scene_dorm_room.webp';
 const prop = (name: string, x: number, y: number, w: number, glow?: string): TheaterProp => ({ path: `${INTERIOR}${name}.png`, x, y, w, glow });
 const hearth = (p: TheaterPaint, x: number) => drawGlow(p.ctx, x, 560, 130, p.now, 1.4, '255, 160, 70');
 
+/** 두 사람 사이에서 천천히 떠오르는 하트 */
+const hearts = (p: TheaterPaint, n: number) => {
+    const { ctx, now } = p;
+    ctx.save();
+    ctx.textAlign = 'center';
+    for (let i = 0; i < n; i++) {
+        const q = (now * 0.00016 + i / n) % 1;
+        const x = Math.sin(i * 2.4 + now * 0.0011) * (50 + (i % 5) * 34) * p.s;
+        ctx.globalAlpha = Math.sin(q * Math.PI) * 0.9;
+        ctx.font = `${22 + (i % 3) * 9}px sans-serif`;
+        ctx.fillStyle = i % 2 ? '#ff7fa4' : '#ffb3c6';
+        ctx.fillText('♥', x, 560 - q * 320);
+    }
+    ctx.restore();
+};
+
 export const buildHomeTheater = (c: Character, r: HomeTheaterRequest): TheaterScript => {
     const mate: any = findPerson(c, r.partnerId);
     const year = Number((c.currentDate || '').slice(0, 4)) || undefined;
@@ -125,26 +141,34 @@ export const buildHomeTheater = (c: Character, r: HomeTheaterRequest): TheaterSc
             };
         case 'sleep': {
             if (!isAdult(c, year) || !areBothAdults(c, mate, year)) return talk();
-            const dark = (p: TheaterPaint) => (p.beat === 2 ? Math.min(1, p.t / 1200) * 0.72 : 0);
+            // 가까이 다가서고 마음을 전한 뒤 불이 꺼지는 데까지만 보여 준다
             return {
                 ...base,
-                title: '함께 쉬는 밤',
-                props: [prop('house_bed_king', 0, 640, 300), prop('house_fireplace', 370, 610, 190)],
+                title: '사랑이 깊어지는 밤',
+                props: [prop('house_bed_king', 0, 630, 300), prop('house_fireplace', 370, 610, 190)],
                 actors: [me(-250), you(250)],
                 beats: [
-                    { who: 'me', text: '오늘은 같이 쉬지 않을래?', ms: 2600, moveMs: 1100, move: { me: { x: -190 }, mate: { x: 190 } } },
-                    { who: 'mate', text: pick(['…응, 좋아.', '그 말 기다렸어.']), ms: 2400 },
-                    { caption: '🌙 깊은 밤이 지나고…', ms: 3200, move: { me: { alpha: 0 }, mate: { alpha: 0 } } },
-                    { who: 'mate', text: '잘 잤어? 좋은 아침.', flash: true, ms: 2800, move: { me: { alpha: 1 }, mate: { alpha: 1 } } },
-                    { caption: '푹 쉬고 기운을 되찾았습니다', ms: 2800 }
+                    { who: 'me', text: '오늘 밤은… 곁에 있어 줄래?', ms: 2600, moveMs: 1300, move: { me: { x: -130 }, mate: { x: 130 } } },
+                    { who: 'mate', text: pick(['…나도 그 말 기다렸어.', '응. 오늘은 떨어지기 싫어.']), ms: 2600 },
+                    { who: 'me', text: '사랑해.', ms: 2400, moveMs: 1200, move: { me: { x: -48 }, mate: { x: 48 } } },
+                    { who: 'mate', text: pick(['나도… 정말 많이 사랑해.', '나도 사랑해. 언제까지나.']), ms: 2800, moveMs: 600, move: { mate: { x: 40, lift: 8 } } },
+                    { caption: '♥ 서로의 온기 속에서 밤이 깊어 갑니다', ms: 4200, moveMs: 1600, move: { me: { alpha: 0 }, mate: { alpha: 0, lift: 0 } } },
+                    { who: 'mate', text: pick(['좋은 아침… 어젯밤, 정말 행복했어.', '조금만 더 이대로 있자.']), flash: true, ms: 3200, move: { me: { alpha: 1 }, mate: { alpha: 1 } } },
+                    { caption: '마음이 한층 더 가까워졌습니다', ms: 3000 }
                 ],
-                paintBack: p => hearth(p, 370 * p.s),
+                paintBack: p => {
+                    hearth(p, 370 * p.s);
+                    if (p.beat >= 2 && p.beat < 5) drawGlow(p.ctx, 0, 560, 290, p.now, 1.3, '255, 120, 150');
+                },
                 paintFront: p => {
-                    const a = dark(p);
-                    if (!a) return;
-                    p.ctx.fillStyle = `rgba(6, 10, 34, ${a})`;
-                    p.ctx.fillRect(-p.view.hw, p.view.top - 120, p.view.hw * 2, 960 - p.view.top);
-                    motes(p, 0, 520, 480 * p.s, 360, 26, '#cfe0ff');
+                    if (p.beat === 4) {
+                        // 촛불만 남은 장밋빛 어둠
+                        p.ctx.fillStyle = `rgba(38, 6, 34, ${Math.min(1, p.t / 1500) * 0.74})`;
+                        p.ctx.fillRect(-p.view.hw, p.view.top - 120, p.view.hw * 2, 960 - p.view.top);
+                        drawGlow(p.ctx, 0, 520, 260, p.now, 1.6, '255, 130, 120');
+                        petals(p, 26);
+                    }
+                    if (p.beat >= 2) hearts(p, p.beat === 4 ? 16 : 8);
                 }
             };
         }
