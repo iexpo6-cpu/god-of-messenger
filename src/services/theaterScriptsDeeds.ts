@@ -41,7 +41,8 @@ export type DeedTheaterRequest =
     | { kind: 'blackMarket'; item: string; image?: string; price: string }
     | { kind: 'tax'; city: string; from: number; to: number; loss: number }
     | { kind: 'withdraw'; city: string; amount: string; loss: number }
-    | { kind: 'appoint'; person: any; post: string; place?: string };
+    | { kind: 'appoint'; person: any; post: string; place?: string }
+    | { kind: 'match'; aId: string; bId: string; ok: boolean };
 
 // ───────────── 고백 ─────────────
 const heart = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
@@ -847,6 +848,64 @@ const appoint = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'appoint' 
     };
 };
 
+// ───────────── 인연 주선 ─────────────
+/** 소개해 주고 자리를 비켜 준다. 잘되면 나란히 걸어가고, 아니면 인사하고 각자 돌아간다 */
+const match = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'match' }>): TheaterScript => {
+    const a = findPerson(c, r.aId);
+    const b = findPerson(c, r.bId);
+    return {
+        title: '인연 주선',
+        sub: `${a.name} · ${b.name}`,
+        bg: hereArt(c),
+        ground: true,
+        tint: 'rgba(255, 170, 120, 0.12)',
+        actors: [
+            hero(c, { x: 0, y: 640, dir: 'down' }, 186),
+            being(c, 'a', a, { x: -720, y: 676, dir: 'right', nameColor: '#ffe6b8' }, 200),
+            being(c, 'b', b, { x: 720, y: 676, dir: 'left', nameColor: '#ffe6b8' }, 200)
+        ],
+        beats: [
+            { who: 'me', text: '둘 다 이쪽이야. 서로 잘 맞을 것 같아서 불렀어.', ms: 2300, moveMs: 1500, move: { a: { x: -180 }, b: { x: 180 } } },
+            { who: 'a', text: pick(['안녕하세요. 이야기는 많이 들었어요.', '처음 뵙겠습니다. 조금 떨리네요.']), ms: 1900 },
+            { who: 'b', text: pick(['저도요. 만나서 반가워요.', '저야말로요. 편하게 이야기해요.']), ms: 1900 },
+            { who: 'me', text: '그럼 난 이만. 천천히 이야기 나눠.', ms: 2100, moveMs: 1700, move: { me: { x: -640, dir: 'left' }, a: { x: -90 }, b: { x: 90 } } },
+            { ms: 2400 },
+            ...(r.ok
+                ? [
+                    { who: 'a', text: '괜찮다면… 앞으로도 계속 만나고 싶어요.', move: { a: { x: -68 } } },
+                    { who: 'b', text: '좋아요. 저도 그렇게 말하려던 참이에요.', move: { b: { x: 68 } } },
+                    { caption: '연인이 되었다', flash: true, ms: 2800, moveMs: 2600, move: { a: { x: 300, dir: 'right' as const }, b: { x: 436, dir: 'right' as const } } }
+                ]
+                : [
+                    { who: 'b', text: '오늘 즐거웠어요. 좋은 친구가 될 것 같아요.' },
+                    { who: 'a', text: '저도요. 다음에 또 이야기해요.' },
+                    { caption: '친구로 남기로 했다', ms: 2800, moveMs: 2600, move: { a: { x: -520, dir: 'left' as const }, b: { x: 520, dir: 'right' as const } } }
+                ])
+        ],
+        paintBack: p => {
+            if (p.beat === 4) drawGlow(p.ctx, 0, 580, 260, p.now, 0.9, '255, 206, 130');
+            if (r.ok && p.beat >= 5) drawGlow(p.ctx, (p.pos('a').x + p.pos('b').x) / 2, 570, 280, p.now, 1.2, '255, 150, 180');
+        },
+        paintFront: p => {
+            petals(p, 18);
+            const mid = (p.pos('a').x + p.pos('b').x) / 2;
+            if (p.beat === 4) {
+                // 이야기꽃: 두 사람 사이로 빛이 번갈아 피어오른다
+                motes(p, mid, 600, 90 * p.s, 220, 14, '#ffe9b0');
+                return;
+            }
+            if (!r.ok || p.beat < 5) return;
+            p.ctx.save();
+            for (let i = 0; i < (p.beat === 7 ? 9 : 4); i++) {
+                const q = (p.now * 0.00028 + i * 0.618) % 1;
+                p.ctx.globalAlpha = Math.sin(q * Math.PI);
+                heart(p.ctx, mid + Math.sin(i * 12.9 + q * 3) * 90 * p.s, 560 - q * 260, 9 + (i % 4) * 4, i % 3 ? '#ff7f9f' : '#ffc0cf');
+            }
+            p.ctx.restore();
+        }
+    };
+};
+
 export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterScript => {
     switch (r.kind) {
         case 'confess': return confess(c, r);
@@ -865,5 +924,6 @@ export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterSc
         case 'tax': return tax(c, r);
         case 'withdraw': return withdraw(c, r);
         case 'appoint': return appoint(c, r);
+        case 'match': return match(c, r);
     }
 };

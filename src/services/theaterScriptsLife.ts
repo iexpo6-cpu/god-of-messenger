@@ -753,7 +753,8 @@ export const buildMoreTheater = (c: Character, r: MoreTheaterRequest): TheaterSc
         case 'blackMarket':
         case 'tax':
         case 'withdraw':
-        case 'appoint': return buildDeedTheater(c, r);
+        case 'appoint':
+        case 'match': return buildDeedTheater(c, r);
         default: return buildWorldTheater(c, r);
     }
 };

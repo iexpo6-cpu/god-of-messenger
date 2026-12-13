@@ -645,6 +645,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
         setResultData({
             type: success ? 'success' : 'info',
             title: success ? '인연 맺어주기 성공!' : '인연 맺어주기 결과',
+            theater: { kind: 'match', aId: matchSlot1.id, bId: matchSlot2.id, ok: success },
             message: `${detailMsg}${systemLogs.length > 0 ? '\n\n[주선 기간 중 발생한 소식]\n' + systemLogs.slice(0, 2).join('\n') : ''}`,
             items: [
                 { label: '관계', after: success ? '연인' : '친구' },
