@@ -12,7 +12,7 @@ import { Character } from '../types';
 import type { GuideDialogue } from './guideScript';
 import { getGuideObjective } from './guideService';
 
-const FLAVOR_MODEL = 'gemini-2.5-flash';
+const FLAVOR_MODEL = 'gemini-3.5-flash-lite';
 const FLAVOR_TIMEOUT_MS = 10000;
 const FLAVOR_MAX_CHARS = 160;
 const CACHE_PREFIX = 'guide_flavor:';

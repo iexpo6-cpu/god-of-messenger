@@ -22,8 +22,10 @@ const getAi = () => {
   return new GoogleGenAI({ apiKey });
 };
 
-const GEMINI_FLASH_MODEL = 'gemini-2.5-flash';
-const GEMINI_PRO_MODEL = 'gemini-2.5-pro';
+// 이야기·대화: 게임 진행 서사와 인물이 직접 말하는 호출
+const GEMINI_STORY_MODEL = 'gemini-3.8-flash';
+// 짧은 문구·목록 생성: 이름, 설명, 의뢰, 뉴스, 반응 등
+const GEMINI_LITE_MODEL = 'gemini-3.5-flash-lite';
 
 let chatSession: any = null;
 
@@ -358,7 +360,7 @@ export const generateClassDescriptionOnly = async (className: string, tier: Clas
 
     const ai = getAi();
     const result = await ai.models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+        model: GEMINI_LITE_MODEL,
         contents: [{ role: 'user', parts: [{ text: prompt }] }]
     });
 
@@ -392,7 +394,7 @@ export const generateClassNameOnlySuggestion = async (description: string, tier:
 
     const ai = getAi();
     const result = await ai.models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+        model: GEMINI_LITE_MODEL,
         contents: [{ role: 'user', parts: [{ text: prompt }] }]
     });
 
@@ -454,7 +456,7 @@ export const chatWithStudent = async (student: SimpleStudent, message: string, p
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_STORY_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -518,7 +520,7 @@ export const chatWithSocialBond = async (bond: SimpleStudent, message: string, p
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_PRO_MODEL,
+            model: GEMINI_STORY_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -563,7 +565,7 @@ export const chatWithCriminal = async (criminal: Criminal, message: string, play
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_STORY_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -617,7 +619,7 @@ export const enrichRecruitsWithAI = async (recruits: Companion[]): Promise<Compa
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -662,7 +664,7 @@ export const persuadeCompanionJob = async (companion: Companion, targetJob: JobT
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_STORY_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -716,7 +718,7 @@ export const generateMercenaryQuests = async (character: Character, monsterPool:
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { 
                 responseMimeType: "application/json",
@@ -765,7 +767,7 @@ export const generateElfQuestsWithAI = async (character: Character, monsterPool:
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { 
                 responseMimeType: "application/json",
@@ -812,7 +814,7 @@ export const generateBeastQuestsWithAI = async (character: Character, monsterPoo
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { 
                 responseMimeType: "application/json",
@@ -859,7 +861,7 @@ export const generateDemonQuestsWithAI = async (character: Character, monsterPoo
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { 
                 responseMimeType: "application/json",
@@ -927,7 +929,7 @@ export const generateMilitaryMissions = async (character: Character, monsterPool
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { 
                 responseMimeType: "application/json",
@@ -981,7 +983,7 @@ export const generateClassSuggestion = async (elementType: string): Promise<{ na
 
     const ai = getAi();
     const result = await ai.models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+        model: GEMINI_LITE_MODEL,
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: { responseMimeType: "application/json" }
     });
@@ -1062,7 +1064,7 @@ export const generateSkillSuggestion = async (
 
     const ai = getAi();
     const response = await ai.models.generateContent({ 
-        model: GEMINI_FLASH_MODEL,
+        model: GEMINI_LITE_MODEL,
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: { 
             responseMimeType: "application/json",
@@ -1137,7 +1139,7 @@ export const generateSkillNameOnlySuggestion = async (
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -1180,7 +1182,7 @@ export const generateSkillDescriptionSuggestion = async (
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -1214,7 +1216,7 @@ export const generateMonsterEvolution = async (monster: CapturedMonster, iStage:
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1258,7 +1260,7 @@ export const generateMonsterSkills = async (monster: CapturedMonster, iStage: st
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1319,7 +1321,7 @@ export const generateCraftingResults = async (type: string, subType: string, rar
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1354,7 +1356,7 @@ export const generateCompanionProfile = async (playerLevel: number, playerAgeStr
 
         const ai = getAi();
         const response = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: {
                 responseMimeType: "application/json",
@@ -1431,7 +1433,7 @@ export const chatWithCompanion = async (companion: Companion, message: string, p
 
     const ai = getAi();
     const result = await ai.models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+        model: GEMINI_STORY_MODEL,
         contents: [{ role: 'user', parts: [{ text: prompt }] }]
     });
 
@@ -1488,7 +1490,7 @@ export const chatWithVisitor = async (visitor: TempleVisitor, message: string, m
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_STORY_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
         });
 
@@ -1590,7 +1592,7 @@ export const generateWorldReactions = async (character: Character): Promise<Worl
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1667,7 +1669,7 @@ export const generateNewsArticles = async (character: Character): Promise<NewsAr
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1738,7 +1740,7 @@ export const generateInterviewQuestions = async (character: Character, skeleton?
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1784,7 +1786,7 @@ export const evaluateInterviewAnswer = async (
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1817,7 +1819,7 @@ export const generateCommentReply = async (post: WorldReaction, userComment: str
 
         const ai = getAi();
         const result = await ai.models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+            model: GEMINI_LITE_MODEL,
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             config: { responseMimeType: "application/json" }
         });
@@ -1883,7 +1885,7 @@ export const initializeGameWithCharacter = async (characterData: any): Promise<G
     return await retryOperation(async () => {
         const ai = getAi();
         chatSession = ai.chats.create({
-          model: GEMINI_FLASH_MODEL,
+          model: GEMINI_STORY_MODEL,
           config: {
             systemInstruction: SYSTEM_PROMPT + STATUS_STRICT_PROMPT,
             responseMimeType: "application/json",
@@ -1920,8 +1922,7 @@ export const resumeGame = async (historyMessages: { role: string, text: string }
 
         const ai = getAi();
         chatSession = ai.chats.create({
-            // [FIX] Always use gemini-3-pro-preview for complex tasks (like resuming session context) as per guidelines
-            model: GEMINI_PRO_MODEL,
+            model: GEMINI_STORY_MODEL,
             config: {
                 systemInstruction: SYSTEM_PROMPT + STATUS_STRICT_PROMPT,
                 responseMimeType: "application/json",
