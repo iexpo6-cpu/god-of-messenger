@@ -532,6 +532,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
         setResultData({
             type: resultType,
             title: memoryAction,
+            theater: { kind: 'home', act: type === 'intimacy' ? 'sleep' : type, partnerId: targetComp.id },
             message: `${detailMsg}${systemLogs.length > 0 ? '\n\n[활동 중 발생한 소식]\n' + systemLogs.slice(0, 2).join('\n') : ''}`,
             items: resultItems
         });

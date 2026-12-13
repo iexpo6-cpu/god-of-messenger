@@ -65,18 +65,6 @@ export const buildProposalScene = (char: Character, spouse: any, success: boolea
     return script('wedding', '💒', `결혼식 — ${p} ♥ ${s}`, actors, lines, 'petals');
 };
 
-// ───────────── 신탁 ─────────────
-export const buildOracleScene = (char: Character, oracle: { title?: string; details?: string; targetName?: string }, templeCity: string): EventSceneScript => {
-    const p = char.name;
-    return script('oracle', '✨', `신의 신탁 — ${oracle.title || ''}`, [extra('ella', '절대신 엘라', 'female', true)], [
-        { speaker: 'narrator', text: `${templeCity} 성전에서 기도를 올리던 중, 천장에서 눈부신 빛기둥이 내려온다.`, fx: 'holy' },
-        { speaker: 'ella', text: `나의 사자, ${p}여. 고개를 들라.`, fx: 'holy' },
-        { speaker: 'ella', text: oracle.details || '세상에 어둠이 드리우고 있다.' },
-        { speaker: 'ella', text: `${oracle.targetName || '그 존재'}을(를) 쓰러뜨려 나의 뜻을 세상에 증명하라.`, fx: 'holy' },
-        { speaker: 'player', text: '…신의 뜻을 받들겠습니다.' },
-    ]);
-};
-
 // ───────────── 신의 사자 각성 ─────────────
 export const buildAwakeningScene = (char: Character, target: any | null, title: string): EventSceneScript => {
     const isPlayer = !target;

@@ -97,6 +97,7 @@ import { processImmediateLevelUp } from './services/levelUpHelper';
 import { processTimeSkip } from './services/timeEngine';
 import { useMonthlyWorldNews } from './hooks/useMonthlyWorldNews';
 import { useConnectionNewsStage } from './hooks/app/useConnectionNewsStage';
+import LifeMomentTheater from './components/stage/LifeMomentTheater';
 import { handleMagyeDemotion } from './magyeInternalWarSystem';
 import { returnMonsterToFarm, recruitMonster } from './services/monsterManager';
 import { AFRICA_BOSSES, AMERICA_BOSSES, ASIA_BOSSES, DETAILED_BOSSES, DIVINE_REALM_BOSSES, EUROPE_BOSSES, FANTASY_BOSSES, SEASONAL_BOSSES, generateBossMonster } from './bossMonsters';
@@ -4907,6 +4908,7 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
   return (
     <GameProvider character={character} combatState={combatState} setCharacter={setCharacter} setCombatState={setCombatState} handleAction={handleActionWithTime}>
       <div className="flex flex-col h-[100dvh] bg-slate-950 text-slate-200 overflow-hidden font-sans">
+      <LifeMomentTheater character={character} busy={sceneType === 'combat'} />
       {/* 하루 결산 완충 장치: 가벼운 상단 텍스트 알림 배너 */}
       <AnimatePresence>
         {dayChangeToast && (

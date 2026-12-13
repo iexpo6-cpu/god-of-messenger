@@ -112,7 +112,27 @@ interface Props {
 
 const BASE: ActorPose = { x: 0, y: 650, dir: 'down', alpha: 1, lift: 0, kneel: 0, float: 0, scale: 1 };
 
+/** 지금 화면에 떠 있는 장면 수. 뒤따르는 장면이 겹치지 않고 기다리게 한다 */
+let openScenes = 0;
+const sceneListeners = new Set<() => void>();
+const changeOpenScenes = (d: number) => {
+    openScenes += d;
+    sceneListeners.forEach(f => f());
+};
+export const useOpenScenes = () =>
+    React.useSyncExternalStore(
+        f => {
+            sceneListeners.add(f);
+            return () => void sceneListeners.delete(f);
+        },
+        () => openScenes
+    );
+
 const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 100000 }) => {
+    React.useEffect(() => {
+        changeOpenScenes(1);
+        return () => changeOpenScenes(-1);
+    }, []);
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const beatAt = useRef(0);

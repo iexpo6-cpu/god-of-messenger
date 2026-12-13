@@ -502,6 +502,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
 
         setShowChatChoices(false);
         setShowGiftMenu(false);
+        setTheater({ kind: 'home', act: 'sleep', partnerId: resident.id });
         setFeedbackMsg(
             `🌙 ${targetComp.name}와(과) 8시간 동안 따뜻한 밤을 보내며 휴식했습니다. (호감도 +5, 피로도·HP/MP 회복${pregnancyMsg})`
         );
@@ -566,6 +567,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
             return;
         }
         const loyaltyText = opt.loyaltyGain ? `, 충성도 +${opt.loyaltyGain}` : '';
+        setTheater({ kind: 'home', act: 'chat', partnerId: resident.id, topic: opt.label.replace(/^[^\s]+\s*/, ''), reply: opt.reply });
         setFeedbackMsg(`💬 "${opt.reply}" (호감도 +${opt.affectionGain}${loyaltyText})`);
         setShowChatChoices(false);
         setShowGiftMenu(false);
@@ -583,6 +585,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
         const item = character.inventory?.[invIndex];
         if (!item || !onUpdateCharacter) return;
         const gain = RARITY_AFFECTION_GAINS[item.rarity] || 1;
+        setTheater({ kind: 'home', act: 'gift', partnerId: resident.id, item: item.name });
         setFeedbackMsg(`🎁 ${item.name} 선물 완료! "정말 고마워요!" (호감도 +${gain})`);
         setShowGiftMenu(false);
         updateCompanionInChar((comp, draft) => {

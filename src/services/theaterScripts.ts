@@ -2,6 +2,8 @@
  * TheaterScene에 넘길 장면 대본.
  * 이미 정해진 결과(승패·성공 여부·대상)를 받아 보여 주기만 하고, 게임 수치는 다루지 않는다.
  */
+import { buildMilestoneTheater, type MilestoneTheaterRequest } from './theaterScriptsMilestones';
+import { buildHomeTheater, type HomeTheaterRequest } from './theaterScriptsHome';
 import type { Character, Companion, MagyeDivineWar } from '../types';
 import type { ActorPose, TheaterActor, TheaterPaint, TheaterScript } from '../components/stage/TheaterScene';
 import { bossSprite } from '../components/stage/DivineWarScene';
@@ -13,6 +15,8 @@ import { clamp01, drawDust, drawGlow, drawSlash, drawStageText, easeOut } from '
 
 /** 결과 창(ResultData)에 실어 보내는 장면 주문. 인물 그림은 재생 직전에 캐릭터 정보로 채운다 */
 export type TheaterRequest =
+    | MilestoneTheaterRequest
+    | HomeTheaterRequest
     | { kind: 'conquer'; nation: string }
     | { kind: 'subject'; nation: string }
     | { kind: 'jail'; days: number }
@@ -454,6 +458,11 @@ const summonJoin = (c: Character, t: Companion): TheaterScript => ({
 
 export const buildTheater = (c: Character, r: TheaterRequest): TheaterScript => {
     switch (r.kind) {
+        case 'home': return buildHomeTheater(c, r);
+        case 'ending':
+        case 'oracle':
+        case 'titleGet':
+        case 'pregnancy': return buildMilestoneTheater(c, r);
         case 'conquer': return conquer(c, r.nation);
         case 'subject': return subject(c, r.nation);
         case 'jail': return jail(c, r.days);

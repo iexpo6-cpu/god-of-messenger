@@ -5,6 +5,7 @@
  * - 갈림길(fork_choice): 대사 뒤 신계/마계 선택 → 확인 → 엘라의 반응 대사 + 길 목표.
  */
 import React from 'react';
+import TheaterFirst from './stage/TheaterFirst';
 import { X, Sun, CheckCircle2, Circle, ChevronRight, ScrollText, Skull, AlertTriangle, Crown, Swords, Sparkles } from 'lucide-react';
 import { Character, GuideAct, GuidePath } from '../types';
 import { GUIDE_ACTS, GUIDE_OBJECTIVES, GUIDE_FORK_LEVEL, GUIDE_PATH_OBJECTIVES, GUIDE_PATH_LABEL, GuideObjective } from '../services/guideService';
@@ -117,6 +118,15 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogueKey]);
 
+  // 새로 받는 신탁은 먼저 장면으로 보여 준다 (다시 보기 · 엔딩 대사는 제외)
+  const oracleScene = React.useMemo(
+    () => (isDialogueMode && dialogue && !dialogue.id.startsWith('ending_')
+      ? { kind: 'oracle' as const, issuer: dialogue.speaker, title: dialogue.title, lines: dialogue.lines.map(l => renderGuideLine(l, character)) }
+      : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dialogueKey]
+  );
+
   if (!dialogue) return null;
   const flavor = flavors[dialogue.id];
   const lines = dialogue.lines.map(l => renderGuideLine(l, character));
@@ -167,6 +177,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
   const isDark = dialogue.id === 'fork_dark' || dialogue.speaker === IMPERIAL_SPEAKER || dialogue.id === 'ending_betrayal';
 
   return (
+    <TheaterFirst request={oracleScene} onDone={() => setLineIdx(lines.length - 1)}>
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className={`w-full max-w-lg bg-[#0c1324] border rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? 'border-red-500/40 shadow-[0_0_60px_rgba(220,38,38,0.2)]' : 'border-amber-400/40 shadow-[0_0_60px_rgba(251,191,36,0.15)]'}`}
@@ -354,6 +365,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
         </div>
       </div>
     </div>
+    </TheaterFirst>
   );
 };
 
