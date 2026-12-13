@@ -1,3 +1,4 @@
+import AuraSettingRow from './AuraSettingRow';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import CreditsPanel from './settings/CreditsPanel';
@@ -903,6 +904,8 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
+
+                <AuraSettingRow />
 
                 {/* 날짜 변경 알림 토글 */}
                 <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">

@@ -10,6 +10,7 @@ import { STAGE_FONT, clamp01, drawDust, drawGlow, drawStageText, easeOut, getSta
 import { beam, being, cityArt, hereArt, hero, key, motes, pick, soldierKey, spriteOf } from './theaterScripts';
 import { cheer, elementFx, findPerson, fxOf, jab, josa, smoke } from './theaterScriptsLife';
 import { drawArt, petals, shock } from './theaterScriptsWorld';
+import { AuraArt, drawAura, getAuraImage, isAuraDisabled } from './auraService';
 
 const INTERIOR = 'city_tiles/interior_props/';
 
@@ -1121,38 +1122,25 @@ const repair = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'repair' }>
 };
 
 // ───────────── 클래스 해방 ─────────────
-const TIER: Record<string, { label: string; rgb: string; art: string; rank: number }> = {
-    [ClassTier.FIRST]: { label: '퍼스트', rgb: '120, 190, 255', art: 'aura_first.webp', rank: 1 },
-    [ClassTier.SECOND]: { label: '세컨드', rgb: '180, 130, 255', art: 'aura_second.webp', rank: 2 },
-    [ClassTier.LAST]: { label: '라스트', rgb: '255, 110, 90', art: 'aura_last.webp', rank: 3 },
-    [ClassTier.FINAL]: { label: '파이널', rgb: '255, 215, 110', art: 'aura_final.webp', rank: 4 }
+const TIER: Record<string, { label: string; rgb: string; art: AuraArt; rank: number }> = {
+    [ClassTier.FIRST]: { label: '퍼스트', rgb: '120, 190, 255', art: 'first', rank: 1 },
+    [ClassTier.SECOND]: { label: '세컨드', rgb: '180, 130, 255', art: 'second', rank: 2 },
+    [ClassTier.LAST]: { label: '라스트', rgb: '255, 110, 90', art: 'last', rank: 3 },
+    [ClassTier.FINAL]: { label: '파이널', rgb: '255, 215, 110', art: 'final', rank: 4 }
 };
 
-/** 등급이 높을수록 크고 짙은 오라. 전용 그림(assets/visuals/aura_*.webp)이 있으면 그 그림을, 없으면 빛으로 대신한다 */
+/** 등급이 높을수록 크고 짙은 오라 */
 const aura = (p: TheaterPaint, tier: typeof TIER[string], power: number) => {
     const me = p.pos('me');
-    const h = (330 + tier.rank * 80) * (0.55 + power * 0.45);
-    const pulse = 1 + Math.sin(p.now * 0.006) * 0.035;
-    const art = getStageArt(tier.art);
-    if (!art) {
-        drawGlow(p.ctx, me.x, me.y - 110, h * 0.5, p.now, (0.5 + tier.rank * 0.3) * power, tier.rgb);
-        motes(p, me.x, me.y, h * 0.22, h * 0.7, 8 + tier.rank * 9, `rgb(${tier.rgb})`);
-        return;
-    }
-    const w = (art.width / art.height) * h;
-    p.ctx.save();
-    // 검은 바탕의 그림도 빛만 남는다
-    p.ctx.globalCompositeOperation = 'screen';
-    p.ctx.globalAlpha = power;
-    p.ctx.drawImage(art, me.x - (w * pulse) / 2, me.y + 34 - h * pulse, w * pulse, h * pulse);
-    p.ctx.globalAlpha = power * (0.25 + Math.sin(p.now * 0.004) * 0.15);
-    p.ctx.drawImage(art, me.x - w * 0.56, me.y + 34 - h * 1.12, w * 1.12, h * 1.12);
-    p.ctx.restore();
+    const image = getAuraImage(tier.art);
+    if (image) drawAura(p.ctx, image, me.x, me.y, (330 + tier.rank * 80) * (0.55 + power * 0.45), p.now, power);
+    else drawGlow(p.ctx, me.x, me.y - 110, 200 + tier.rank * 30, p.now, (0.5 + tier.rank * 0.3) * power, tier.rgb);
 };
 
 const classUp = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'classUp' }>): TheaterScript => {
     const tier = TIER[r.tier] || TIER[ClassTier.FIRST];
     const name = r.person?.name || c.name;
+    const hidden = isAuraDisabled() || (r.person || c).auraStyle?.off;
     const spot = { x: 0, y: 668, dir: 'down' as const };
     return {
         title: `${tier.label} 클래스`,
@@ -1160,16 +1148,15 @@ const classUp = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'classUp' 
         bg: hereArt(c),
         ground: true,
         tint: 'rgba(6, 8, 24, 0.62)',
-        captionY: 190,
         actors: [r.person ? being(c, 'me', r.person, spot, 236) : hero(c, spot, 240)],
         beats: [
             { who: 'me', text: pick(['몸속에서 힘이 끓어오른다…!', '이 느낌… 지금까지와는 전혀 달라.']), ms: 1900 },
-            { caption: `${tier.label} 클래스 해방!`, flash: true, shake: true, ms: 2100 },
-            { caption: `${r.className}!`, flash: true, shake: true, ms: 2400, moveMs: 700, move: { me: { lift: 6 + tier.rank * 8 } } },
+            { who: 'me', text: `${tier.label} 클래스 해방!`, shout: true, flash: true, shake: true, ms: 2100 },
+            { who: 'me', text: `${r.className}!`, shout: true, flash: true, shake: true, ms: 2400, moveMs: 700, move: { me: { lift: 6 + tier.rank * 8 } } },
             { who: 'me', text: pick(['이것이… 새로운 나의 힘.', '한계를 넘었다. 이제 더 멀리 갈 수 있어.']), ms: 2400 }
         ],
         paintBack: p => {
-            aura(p, tier, p.beat === 0 ? clamp01(p.t / 1800) * 0.4 : 1);
+            if (!hidden) aura(p, tier, p.beat === 0 ? clamp01(p.t / 1800) * 0.4 : 1);
             if (p.beat >= 1) beam(p, p.pos('me').x, p.pos('me').y, 90 + tier.rank * 30, 0.25 + tier.rank * 0.1);
         },
         paintFront: p => {

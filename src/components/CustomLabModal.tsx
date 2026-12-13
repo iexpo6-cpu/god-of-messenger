@@ -1,3 +1,4 @@
+import AuraLabPanel from './AuraLabPanel';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import SpriteTransmutePanel from './SpriteTransmutePanel';
 import TheaterFirst from './stage/TheaterFirst';
@@ -373,7 +374,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
     return 'custom';
   }, [initialTab, isBgmUnlocked, isTransmuteUnlocked]);
 
-  const [activeTab, setActiveTab] = useState<'custom' | 'transmute' | 'bgm'>(defaultTab);
+  const [activeTab, setActiveTab] = useState<'custom' | 'transmute' | 'bgm' | 'aura'>(defaultTab);
 
   // Result Overlay
   const [resultOverlay, setResultOverlay] = useState<{
@@ -1332,11 +1333,22 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
               Lv.5 {isBgmUnlocked ? '해금' : '필요'}
             </span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('aura')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
+              activeTab === 'aura' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+            }`}
+          >
+            <span>✨ 오라</span>
+          </button>
         </div>
 
         {/* Main Content Area */}
         <div className="p-3 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
           
+          {activeTab === 'aura' && <AuraLabPanel character={character} onUpdateCharacter={onUpdateCharacter} />}
+
           {/* ================================================================ */}
           {/* TAB: CUSTOM (커스텀 개조 승격) - Lv.1 */}
           {/* ================================================================ */}

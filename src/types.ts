@@ -1214,6 +1214,7 @@ export interface SpriteRecolorConfig {
   rules: SpriteRecolorRule[];
 }
 export interface Companion {
+    auraStyle?: { off?: boolean; art?: 'first' | 'second' | 'last' | 'final'; color?: string };
   id: string;
   name: string;
   levelCapUnlockCount?: number; // 초월의 성소에서 개별 해방한 누적 횟수
@@ -1915,6 +1916,7 @@ export interface TacticalPreset {
 }
 
 export interface Character {
+    auraStyle?: { off?: boolean; art?: 'first' | 'second' | 'last' | 'final'; color?: string };
   id?: string;
   name: string;
   /** 추억 앨범: 다시 볼 수 있게 남긴 큰 사건 장면 (services/scenePreferences AlbumEntry) */

@@ -71,6 +71,8 @@ export interface TheaterBeat {
     text?: string;
     /** 화면 가운데 큰 글씨 */
     caption?: string;
+    /** 외치는 대사: 말풍선을 크게 */
+    shout?: boolean;
     ms?: number;
     move?: Record<string, Partial<ActorPose>>;
     moveMs?: number;
@@ -318,7 +320,7 @@ const TheaterScene: React.FC<Props> = ({ script: initial, onDone, zIndex = 10000
             const a = script.actors.find(v => v.id === b.who);
             const p = pos(b.who);
             const size = (a?.size || 180) * (s < 0.7 ? 0.86 : 1) * p.scale;
-            drawStageBubble(ctx, view, p.x, p.y - p.lift - p.float - size * (1 - p.kneel * 0.25) - 14, b.text, 24);
+            drawStageBubble(ctx, view, p.x, p.y - p.lift - p.float - size * (1 - p.kneel * 0.25) - 14, b.text, b.shout ? 42 : 24);
         }
         ctx.restore();
         ctx.restore();

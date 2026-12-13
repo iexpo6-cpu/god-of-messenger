@@ -307,6 +307,7 @@ export function switchPlayerAndCompanion(
     // 직업 및 클래스
     job: companion.job || JobType.UNEMPLOYED,
     classType: companion.classType || companion.firstClassName || '전투계열',
+    auraStyle: companion.auraStyle,
     firstClassName: companion.firstClassName || companion.classType || '미정',
     firstClassDescription: companion.firstClassDescription || '',
     secondClassName: companion.secondClassName,
@@ -481,6 +482,7 @@ export function switchPlayerAndCompanion(
 
     job: player.job,
     classType: player.classType || player.firstClassName || '전투계열',
+    auraStyle: player.auraStyle,
     firstClassName: player.firstClassName,
     firstClassDescription: player.firstClassDescription,
     secondClassName: player.secondClassName,

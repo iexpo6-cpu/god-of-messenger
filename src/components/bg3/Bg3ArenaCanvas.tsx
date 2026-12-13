@@ -65,6 +65,7 @@ import {
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
+import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
 import { ItemSelectionModal } from '../combat/ItemSelectionModal';
@@ -4149,6 +4150,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.arc(0, 0, u.radius + 13, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.restore();
+                }
+
+                // 클래스를 해방한 아군의 오라 (인물 뒤)
+                if (!isDissolving && u.team === 'ally' && !u.isSummon) {
+                    const aura = resolveAura(u.sourceEntity);
+                    const auraImage = aura && getAuraImage(aura.art, aura.color);
+                    if (aura && auraImage) drawAura(ctx, auraImage, ux, uy + 12 - jumpArcY, 100 + aura.rank * 16, now, 0.9);
                 }
 
                 // Draw Unit Sprite / Enemy Token

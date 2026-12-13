@@ -1,3 +1,5 @@
+import AuraOverlay from './AuraOverlay';
+import type { AuraArt } from '../../services/auraService';
 import React, { memo } from 'react';
 import { ActiveStatus, Skill } from '../../types';
 import { Skull, User, Flame, Star, Zap, Snowflake, Mountain, Eclipse, Sword, Activity, Droplets, Wind, Hammer, Sun, Moon, Leaf, Crown, Target } from 'lucide-react';
@@ -51,6 +53,8 @@ interface PartyCardProps {
     skills?: Skill[];
     breakGauge?: number;
     maxBreakGauge?: number;
+    auraArt?: AuraArt;
+    auraColor?: string;
 }
 
 const PartyCardComponent = ({ 
@@ -76,7 +80,9 @@ const PartyCardComponent = ({
     isHit, 
     skills,
     breakGauge,
-    maxBreakGauge
+    maxBreakGauge,
+    auraArt,
+    auraColor
 }: PartyCardProps) => {
     const isDead = hp <= 0;
     const isLowHp = hp > 0 && maxHp > 0 && (hp / maxHp) <= 0.25;
@@ -178,6 +184,8 @@ const PartyCardComponent = ({
                         </div>
                     )}
                     
+                    {auraArt && !isDead && <AuraOverlay art={auraArt} color={auraColor} />}
+
                     {/* Mount Badge on bottom-left */}
                     {mountVisualUrl && (
                         <div 
@@ -294,6 +302,7 @@ const arePartyCardPropsEqual = (prev: PartyCardProps, next: PartyCardProps): boo
     if (prev.selectable !== next.selectable) return false;
     if (prev.isHit !== next.isHit) return false;
     if (prev.unusableLabel !== next.unusableLabel) return false;
+    if (prev.auraArt !== next.auraArt || prev.auraColor !== next.auraColor) return false;
     if (prev.mountName !== next.mountName) return false;
     if (prev.mountVisualUrl !== next.mountVisualUrl) return false;
     if (prev.name !== next.name) return false;

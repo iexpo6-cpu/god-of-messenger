@@ -1,3 +1,4 @@
+import { resolveAura } from '../../services/auraService';
 import React, { memo, useCallback, useMemo } from 'react';
 import { Companion, Skill } from '../../types';
 import { PartyCard } from './PartyCard';
@@ -110,6 +111,8 @@ export const CombatAlliesGrid = memo(({
                                                 onClick={() => handleAllyClick(member.name, member.entity, member.isPlayer)}
                                                 statusEffects={member.statusEffects}
                                                 visualUrl={member.visualUrl}
+                                                auraArt={resolveAura(member.entity)?.art}
+                                                auraColor={resolveAura(member.entity)?.color}
                                                 breakGauge={(member.entity as any)?.breakGauge}
                                                 maxBreakGauge={(member.entity as any)?.maxBreakGauge ?? getAllyMaxBreakGauge(member.isPlayer ? member.entity : undefined, member.entity)}
                                                 unusableLabel={
