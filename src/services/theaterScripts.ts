@@ -460,6 +460,7 @@ export const buildTheater = (c: Character, r: TheaterRequest): TheaterScript => 
     switch (r.kind) {
         case 'home': return buildHomeTheater(c, r);
         case 'ending':
+        case 'awakening':
         case 'oracle':
         case 'titleGet':
         case 'pregnancy': return buildMilestoneTheater(c, r);

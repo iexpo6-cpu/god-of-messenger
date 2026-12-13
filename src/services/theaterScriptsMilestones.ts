@@ -15,6 +15,7 @@ export type EndingKind = 'succession' | 'loyal' | 'betrayal' | 'demonGod';
 
 export type MilestoneTheaterRequest =
     | { kind: 'ending'; ending: EndingKind }
+    | { kind: 'awakening'; targetId?: string; title: string }
     /** issuer: 말하는 이 이름이나 성전 이름 ('태양의 사자의 성전', '선대 화염의 사자', '절대 신 엘라') */
     | { kind: 'oracle'; issuer: string; title: string; lines: string[]; atTemple?: boolean }
     | { kind: 'titleGet'; title: string; personId?: string }
@@ -175,6 +176,34 @@ const oracle = (c: Character, r: Extract<MilestoneTheaterRequest, { kind: 'oracl
     };
 };
 
+// ───────────── 신의 사자 임명 ─────────────
+const awakening = (c: Character, r: Extract<MilestoneTheaterRequest, { kind: 'awakening' }>): TheaterScript => {
+    const who = r.targetId ? findPerson(c, r.targetId) : null;
+    const name = who?.name || c.name;
+    const spot = { x: 0, y: 720, dir: 'up' as const };
+    return {
+        title: '신의 사자 강림',
+        sub: name,
+        bg: 'backgrounds/shingye/shingye_god_abode.jpg',
+        tint: 'rgba(8, 6, 30, 0.3)',
+        captionY: 190,
+        actors: [divine('god', '절대신 엘라', { alpha: 0, lift: 70 }), who ? being(c, 'me', who, spot, 190) : hero(c, spot, 190)],
+        beats: [
+            { flash: true, ms: 1800, moveMs: 1500, move: { god: { alpha: 1, lift: 0 }, me: { kneel: 1 } } },
+            { who: 'god', text: `${name}. 그대의 신력이 마침내 그릇을 채웠구나.`, ms: 3400 },
+            { who: 'god', text: `이제 ${r.title}의 권능을 이어받아, 나의 뜻을 대행하라.`, ms: 3600 },
+            { ms: 1800, flash: true, shake: true, moveMs: 1200, move: { god: { alpha: 0.35 }, me: { kneel: 0, lift: 60, dir: 'down' } } },
+            { who: 'me', text: '…느껴져. 신의 힘이 내 안에서 숨 쉬고 있어.', ms: 3000, moveMs: 700, move: { me: { lift: 0 } } },
+            { caption: `${r.title} 각성!`, flash: true, ms: 3600 }
+        ],
+        paintBack: p => {
+            drawGlow(p.ctx, 0, 400, 330, p.now, 1, LOOK.ella.aura);
+            if (p.beat >= 3) beam(p, 0, 725, 180, 0.95);
+        },
+        paintFront: p => motes(p, 0, 690, 400 * p.s, 470, p.beat >= 3 ? 44 : 22, LOOK.ella.color)
+    };
+};
+
 // ───────────── 칭호 ─────────────
 const titleGet = (c: Character, r: Extract<MilestoneTheaterRequest, { kind: 'titleGet' }>): TheaterScript => {
     const who = r.personId ? findPerson(c, r.personId) : null;
@@ -240,6 +269,8 @@ export const buildMilestoneTheater = (c: Character, r: MilestoneTheaterRequest):
     switch (r.kind) {
         case 'ending':
             return r.ending === 'succession' ? succession(c) : r.ending === 'loyal' ? loyal(c) : r.ending === 'betrayal' ? betrayal(c) : demonGod(c);
+        case 'awakening':
+            return awakening(c, r);
         case 'oracle':
             return oracle(c, r);
         case 'titleGet':

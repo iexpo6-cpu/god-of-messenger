@@ -65,25 +65,6 @@ export const buildProposalScene = (char: Character, spouse: any, success: boolea
     return script('wedding', '💒', `결혼식 — ${p} ♥ ${s}`, actors, lines, 'petals');
 };
 
-// ───────────── 신의 사자 각성 ─────────────
-export const buildAwakeningScene = (char: Character, target: any | null, title: string): EventSceneScript => {
-    const isPlayer = !target;
-    const who = isPlayer ? 'player' : 'target';
-    const name = isPlayer ? char.name : target?.name || '동료';
-    const actors = [extra('ella', '절대신 엘라', 'female', true), ...(isPlayer ? [] : [person('target', target, name)])];
-    return {
-        ...script('awakening', '👑', `신의 사자 강림 — ${name}`, actors, [
-            { speaker: 'narrator', text: '하늘이 갈라지며 신성한 빛이 쏟아진다.', fx: 'holy' },
-            { speaker: 'ella', text: `${name}. 그대의 신력이 마침내 그릇을 채웠구나.` },
-            { speaker: 'ella', text: `이제 ${title}의 권능을 이어받아, 나의 뜻을 대행하라.`, fx: 'holy' },
-            { speaker: 'narrator', text: '빛이 몸속으로 스며들며 모습이 바뀌어 간다!', fx: 'transform' },
-            { speaker: who, text: '…느껴져. 신의 힘이 내 안에서 숨 쉬고 있어.' },
-            { speaker: 'narrator', text: `${name}은(는) ${title}(으)로 각성했다!`, fx: 'success' },
-        ]),
-        glowKey: isPlayer ? 'player' : 'target',
-    };
-};
-
 // ───────────── 대장장이 제작 완료 ─────────────
 export const buildForgeScene = (char: Character, smith: any, success: boolean, great: boolean, itemName: string): EventSceneScript => {
     const n = smith?.name || '대장장이';
