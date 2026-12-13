@@ -4,8 +4,8 @@ import { SHINRYOKU_AFFINITY } from '../constants';
 import { generateClassSuggestion, generateClassDescriptionOnly, generateClassNameOnlySuggestion } from '../services/geminiService';
 import { Sparkles, Crown, Flame, Zap, Snowflake, Mountain, Eclipse, Sword, Activity, Droplets, Wind, Hammer, Sun, Moon, Leaf, Loader2, Brain, Sparkle, X, Stars } from 'lucide-react';
 import ActionResultModal, { ResultData } from './ActionResultModal';
-import { useResultStage } from './EventSceneStage';
-import { buildClassEvolutionScene } from '../services/milestoneStageScenes';
+import TheaterFirst from './stage/TheaterFirst';
+import type { TheaterRequest } from '../services/theaterScripts';
 
 interface Props {
   tier: ClassTier;
@@ -37,7 +37,7 @@ const SHINRYOKU_TYPES = [
 ];
 
 const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialDesc = '', onClose, onSubmit, character, subject }) => {
-  const { stage, playStage, stageNode } = useResultStage((character || {}) as Character, '전직 완료');
+  const [upScene, setUpScene] = useState<TheaterRequest | null>(null);
   const [name, setName] = useState(initialName);
   const [desc, setDesc] = useState(initialDesc);
   const [selectedType, setSelectedType] = useState<string>('');
@@ -238,7 +238,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
 
   return (
     <div className="fixed inset-0 z-[250] flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-md sm:p-4 animate-in fade-in duration-300">
-      {stageNode}
+      {upScene && <TheaterFirst request={upScene} onDone={() => { setUpScene(null); onSubmit(name, desc, selectedType); }} />}
       {actionResult && (
         <ActionResultModal
           data={actionResult}
@@ -431,10 +431,10 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
             onClick={() => {
               if (name.trim() && desc.trim()) {
                 if (isFirstClass && !selectedType) return;
-                if (stage) return;
+                if (upScene) return;
                 if (character) {
-                  // 변신 연출이 끝나면 전직 확정
-                  playStage(buildClassEvolutionScene(character, subject || null, tier, name.trim()), () => onSubmit(name, desc, selectedType));
+                  // 해방 장면이 끝나면 전직 확정
+                  setUpScene({ kind: 'classUp', tier, className: name.trim(), person: subject || undefined });
                 } else {
                   onSubmit(name, desc, selectedType);
                 }

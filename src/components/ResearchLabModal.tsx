@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import ResearchLabStage, { LabOutcome } from './stage/ResearchLabStage';
+import LabSkillVfx from './stage/LabSkillVfx';
 import { getScenePrefs } from '../services/scenePreferences';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -1436,6 +1437,7 @@ export const ResearchLabModal: React.FC<Props> = ({
                                     progress={processingProgress}
                                     outcome={labOutcome}
                                 />
+                                {currentSelectedSkill && <LabSkillVfx skill={currentSelectedSkill} shinryokuType={activeTarget?.shinryokuType} />}
                             </div>
                             <div className="shrink-0 px-4 py-4 sm:px-6 text-[#e9dcc0]">
                                 <p className="text-base font-bold">{labOutcome ? labOutcome.text : processingMessage}</p>

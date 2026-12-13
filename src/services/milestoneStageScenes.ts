@@ -77,31 +77,6 @@ export const buildOracleScene = (char: Character, oracle: { title?: string; deta
     ]);
 };
 
-// ───────────── 전직(클래스 진화) ─────────────
-const TIER_LABEL: Record<string, string> = { FIRST: '1차 전직', SECOND: '2차 전직', LAST: '라스트 클래스', FINAL: '파이널 클래스' };
-
-export const buildClassEvolutionScene = (char: Character, subject: any | null, tierKey: string, className: string): EventSceneScript => {
-    const isPlayer = !subject;
-    const who = isPlayer ? 'player' : 'subject';
-    const name = isPlayer ? char.name : subject?.name || '동료';
-    const tier = TIER_LABEL[tierKey] || tierKey || '전직';
-    const actors = isPlayer ? [] : [person('subject', subject, name)];
-    const s = script(
-        `class_${tierKey}`,
-        '🌟',
-        `${tier} — ${name}`,
-        actors,
-        [
-            { speaker: 'narrator', text: `${name}의 몸 안에서 신력이 끓어오르기 시작한다…`, fx: 'holy' },
-            { speaker: who, text: '이 느낌… 지금까지와는 전혀 달라.' },
-            { speaker: 'narrator', text: '눈부신 빛이 온몸을 감싼다!', fx: 'transform' },
-            { speaker: who, text: pick(['이것이… 새로운 나의 힘.', '보여 줄게. 다시 태어난 나를!', '한계를 넘었다. 이제 더 멀리 갈 수 있어.']) },
-            { speaker: 'narrator', text: `${name}은(는) [${className}](으)로 거듭났다!`, fx: 'success' },
-        ]
-    );
-    return { ...s, glowKey: isPlayer ? 'player' : 'subject' };
-};
-
 // ───────────── 신의 사자 각성 ─────────────
 export const buildAwakeningScene = (char: Character, target: any | null, title: string): EventSceneScript => {
     const isPlayer = !target;
