@@ -11,9 +11,60 @@ interface Props {
     onUpdateCharacter: (newChar: Character, log?: string) => void;
 }
 
-const COLORS = ['#ff3b3b', '#ff9d2e', '#ffe14d', '#4dff88', '#3fe0ff', '#3f7bff', '#b14dff', '#ff5fc8', '#ffffff'];
+/** 색상은 가로, 진하기는 세로. 그림의 밝기는 그대로라 색상·진하기만 고른다 */
+const ColorPalette: React.FC<{ label: string; value?: string; onPreview: (color?: string) => void; onPick: (color?: string) => void }> = ({ label, value, onPreview, onPick }) => {
+    const [mark, setMark] = useState<{ x: number; y: number; color: string } | null>(null);
+    const dragging = useRef(false);
+    const at = (e: React.PointerEvent<HTMLDivElement>) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        const s = 1 - y;
+        const channel = (n: number) => {
+            const k = (n + x * 12) % 12;
+            const v = 0.55 - s * 0.45 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+            return Math.round(v * 255).toString(16).padStart(2, '0');
+        };
+        return { x, y, color: `#${channel(0)}${channel(8)}${channel(4)}` };
+    };
+    const move = (e: React.PointerEvent<HTMLDivElement>) => {
+        const next = at(e);
+        setMark(next);
+        onPreview(next.color);
+    };
+    const shown = mark && mark.color === value ? mark : null;
+    return (
+        <div className="space-y-2">
+            <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-slate-200">{label}</span>
+                <span className="w-6 h-6 rounded-md border border-white/30" style={{ background: value || 'linear-gradient(135deg,#f55,#5f5,#55f)' }} />
+                <button
+                    type="button"
+                    onClick={() => { setMark(null); onPick(undefined); }}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-bold ${!value ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-[#0c1324] border-white/15 text-slate-200'}`}
+                >
+                    원래 색
+                </button>
+            </div>
+            <div
+                role="application"
+                aria-label={`${label} 팔레트`}
+                className="relative h-28 w-full rounded-lg border border-white/20 cursor-crosshair touch-none"
+                style={{ background: 'linear-gradient(to bottom, rgba(140,140,140,0), #8c8c8c), linear-gradient(to right, #ff2a2a, #ffff2a, #2aff2a, #2affff, #2a2aff, #ff2aff, #ff2a2a)' }}
+                onPointerDown={e => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
+                onPointerMove={e => { if (dragging.current) move(e); }}
+                onPointerUp={e => { if (!dragging.current) return; dragging.current = false; const next = at(e); setMark(next); onPick(next.color); }}
+                onPointerCancel={() => { dragging.current = false; onPreview(undefined); }}
+            >
+                {shown && <span className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white shadow pointer-events-none" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
+            </div>
+        </div>
+    );
+};
 
 const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
+    /** 팔레트를 끄는 동안 저장 전에 미리 보여 줄 색 */
+    const [draft, setDraft] = useState<{ part: 'aura' | 'fx'; color: string } | null>(null);
     const [targetId, setTargetId] = useState('player');
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,7 +84,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
     useStageLoop(boxRef, canvasRef, (ctx, view, now) => {
         ctx.fillStyle = '#090b16';
         ctx.fillRect(-view.hw, view.top, view.hw * 2, 720 - view.top);
-        const image = art && !style.off ? getAuraImage(art, style.color) : null;
+        const image = art && !style.off ? getAuraImage(art, draft?.part === 'aura' ? draft.color : style.color) : null;
         if (image) drawAura(ctx, image, 0, 590, 540, now);
         drawStagePerson(ctx, sprite, 0, 590, weapon ? 'right' : 'down', false, now, { size: 230 });
         if (!weapon) return;
@@ -44,7 +95,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         ctx.translate(0, 590);
         ctx.scale(230 / 62, 230 / 62);
         drawHeldWeapon(ctx, { kind: weapon, start: now - t, angle: 0 }, 0, -19, now);
-        drawWeaponFx(ctx, { kind: weapon, start: now - t, flight: ranged ? 280 : 0, from: { x: 0, y: -12 }, to: { x: ranged ? 120 : 60, y: -12 }, color: target.weaponFxColor }, now);
+        drawWeaponFx(ctx, { kind: weapon, start: now - t, flight: ranged ? 280 : 0, from: { x: 0, y: -12 }, to: { x: ranged ? 120 : 60, y: -12 }, color: draft?.part === 'fx' ? draft.color : target.weaponFxColor }, now);
         ctx.restore();
     });
 
@@ -92,52 +143,25 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                             </button>
                         ))}
                     </div>
-                    <div className="flex flex-wrap gap-2 items-center">
-                        <button type="button" className={chip(!style.color)} onClick={() => save({ ...style, off: false, color: undefined })}>원래 색</button>
-                        {COLORS.map(c => (
-                            <button
-                                key={c}
-                                type="button"
-                                aria-label={`오라 색 ${c}`}
-                                onClick={() => save({ ...style, off: false, color: c })}
-                                className={`w-9 h-9 rounded-full border-2 ${style.color === c ? 'border-amber-300 scale-110' : 'border-white/20'}`}
-                                style={{ backgroundColor: c }}
-                            />
-                        ))}
-                        <input
-                            type="color"
-                            aria-label="오라 색 직접 고르기"
-                            value={style.color || '#3fe0ff'}
-                            onChange={e => save({ ...style, off: false, color: e.target.value })}
-                            className="w-10 h-9 rounded bg-transparent cursor-pointer"
-                        />
-                    </div>
+                    <ColorPalette
+                        key={`aura-${targetId}`}
+                        label="오라 색"
+                        value={style.color}
+                        onPreview={color => setDraft(color ? { part: 'aura', color } : null)}
+                        onPick={color => { setDraft(null); save({ ...style, off: false, color }); }}
+                    />
                 </>
             )}
 
             {weapon && (
-                <div className="space-y-2 pt-3 border-t border-white/10">
-                    <p className="text-sm font-bold text-slate-200">공격 효과 색</p>
-                    <div className="flex flex-wrap gap-2 items-center">
-                        <button type="button" className={chip(!target.weaponFxColor)} onClick={() => saveFxColor(undefined)}>원래 색</button>
-                        {COLORS.map(c => (
-                            <button
-                                key={c}
-                                type="button"
-                                aria-label={`공격 효과 색 ${c}`}
-                                onClick={() => saveFxColor(c)}
-                                className={`w-9 h-9 rounded-full border-2 ${target.weaponFxColor === c ? 'border-amber-300 scale-110' : 'border-white/20'}`}
-                                style={{ backgroundColor: c }}
-                            />
-                        ))}
-                        <input
-                            type="color"
-                            aria-label="공격 효과 색 직접 고르기"
-                            value={target.weaponFxColor || '#3fe0ff'}
-                            onChange={e => saveFxColor(e.target.value)}
-                            className="w-10 h-9 rounded bg-transparent cursor-pointer"
-                        />
-                    </div>
+                <div className="pt-3 border-t border-white/10">
+                    <ColorPalette
+                        key={`fx-${targetId}`}
+                        label="공격 효과 색"
+                        value={target.weaponFxColor}
+                        onPreview={color => setDraft(color ? { part: 'fx', color } : null)}
+                        onPick={color => { setDraft(null); saveFxColor(color); }}
+                    />
                 </div>
             )}
         </div>

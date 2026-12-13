@@ -67,6 +67,7 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } fro
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, loadWeaponFx, weaponFxKind, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
 import { ItemSelectionModal } from '../combat/ItemSelectionModal';
@@ -898,6 +899,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
     const swingMapRef = useRef<Record<string, WeaponSwing>>({});
     const weaponFxRef = useRef<WeaponFx[]>([]);
+    const tierFxRef = useRef<TierFx[]>([]);
     const hitFlashRef = useRef<Record<string, number>>({});
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
     // 타격감: 맞는 순간 섬광 · 밀려남 · 아주 짧은 정지 · 치명타 테두리
@@ -1459,6 +1461,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
                 spawnParticles(centerX, centerY, targeting.vfxColor, 34, 4.4);
                 triggerShake(11, 300);
+            }
+
+            // 속성 + 클래스 단계 부가 효과
+            const tierFx = caster.team === 'ally' && !caster.isSummon
+                ? tierFxOf((skill as any)?.shinryokuType || targeting.shinryokuType, (skill as any)?.tier, (caster.sourceEntity as any)?.classTier)
+                : null;
+            if (tierFx) {
+                targets.forEach(t => tierFxRef.current.push({ ...tierFx, x: t.x, y: t.y + 12, start: impNow, color: (caster.sourceEntity as any)?.weaponFxColor }));
             }
 
             targets.forEach(t => {
@@ -4574,6 +4584,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             slashArcsRef.current = slashArcsRef.current.filter(s => now - s.startTime < s.duration);
             slashArcsRef.current.forEach(s => drawHitSlash(ctx, s, now));
             weaponFxRef.current = weaponFxRef.current.filter(fx => drawWeaponFx(ctx, fx, now));
+            tierFxRef.current = tierFxRef.current.filter(fx => drawTierFx(ctx, fx, now));
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);
