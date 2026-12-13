@@ -66,6 +66,7 @@ import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
+import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, loadWeaponFx, weaponFxKind, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
 import { ItemSelectionModal } from '../combat/ItemSelectionModal';
@@ -895,6 +896,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const floatsRef = useRef<FloatTextFx[]>([]);
     const walkAnimRef = useRef<WalkAnim | null>(null);
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
+    const swingMapRef = useRef<Record<string, WeaponSwing>>({});
+    const weaponFxRef = useRef<WeaponFx[]>([]);
     const hitFlashRef = useRef<Record<string, number>>({});
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
     // 타격감: 맞는 순간 섬광 · 밀려남 · 아주 짧은 정지 · 치명타 테두리
@@ -1395,10 +1398,28 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // Layer B: On-Field Canvas Projectiles / Lunge / Slash Arc / AoE Ring
+            // 아군의 주무기 연출: 근접 무기는 근접 기술에, 원거리 무기는 원거리 기술에만
+            const fxKind = caster.team === 'ally' && !caster.isSummon ? weaponFxKind(caster.sourceEntity) : null;
+            const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
+            if (weaponKind) {
+                loadWeaponFx(weaponKind);
+                const dest = targeting.isRanged && targets.length !== 1 ? { x: centerX, y: centerY } : { x: targets[0].x, y: targets[0].y };
+                const startAt = performance.now();
+                swingMapRef.current[caster.id] = { kind: weaponKind, start: startAt, angle: Math.atan2(dest.y - caster.y, dest.x - caster.x) };
+                weaponFxRef.current.push({
+                    kind: weaponKind,
+                    start: startAt,
+                    flight: targeting.isRanged ? (fastMode ? 170 : 280) : 0,
+                    from: { x: caster.x, y: caster.y - 12 },
+                    to: { x: dest.x, y: dest.y - 12 }
+                });
+            }
+
             if (targeting.isRanged) {
                 const destX = targets.length === 1 ? targets[0].x : centerX;
                 const destY = targets.length === 1 ? targets[0].y : centerY;
-                projectilesRef.current.push({
+                // 무기 효과가 날아가면 둥근 탄은 그리지 않는다
+                if (!weaponKind) projectilesRef.current.push({
                     id: `proj_${now}_${Math.random()}`,
                     sx: caster.x,
                     sy: caster.y - 12,
@@ -4264,6 +4285,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
                     }
 
+                    const swing = swingMapRef.current[u.id];
+                    if (swing && !drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
+
                     // 탈것 장착 아군: 캐릭터 좌측 하단에 탈것 visualUrl 원형 메달 상시 표기!
                     if (u.mountName) {
                         const mx = ux - u.radius - 7;
@@ -4548,6 +4572,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 8. Layer B Live On-Field VFX: Wide Glowing Slash Arcs
             slashArcsRef.current = slashArcsRef.current.filter(s => now - s.startTime < s.duration);
             slashArcsRef.current.forEach(s => drawHitSlash(ctx, s, now));
+            weaponFxRef.current = weaponFxRef.current.filter(fx => drawWeaponFx(ctx, fx, now));
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);
