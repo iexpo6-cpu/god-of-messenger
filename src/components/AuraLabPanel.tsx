@@ -1,7 +1,7 @@
 /** 커스텀 개조실의 오라 탭: 인물별로 오라 모양·색을 바꾸거나 끈다 */
 import React, { useRef, useState } from 'react';
 import { Character, Companion } from '../types';
-import { AURA_LIST, AuraStyle, classRank, drawAura, getAuraImage, isAuraDisabled } from '../services/auraService';
+import { AuraStyle, drawAura, getAuraChoices, getAuraImage, isAuraDisabled, pickAura } from '../services/auraService';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { drawStagePerson, useStageLoop } from '../utils/stageCanvasKit';
 
@@ -24,15 +24,14 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             .map(c => ({ id: c.id, entity: c }))
     ];
     const target = (people.find(p => p.id === targetId) || people[0]).entity;
-    const rank = classRank(target.classTier);
     const style: AuraStyle = target.auraStyle || {};
-    const art = AURA_LIST.find(a => a.id === style.art && a.rank <= rank)?.id || AURA_LIST[Math.max(0, rank - 1)].id;
+    const art = pickAura(target)?.id;
     const sprite = resolveEntityRpgSprite(target, character.currentLocation?.region, character.currentLocation?.nation).url;
 
     useStageLoop(boxRef, canvasRef, (ctx, view, now) => {
         ctx.fillStyle = '#090b16';
         ctx.fillRect(-view.hw, view.top, view.hw * 2, 720 - view.top);
-        const image = rank && !style.off ? getAuraImage(art, style.color) : null;
+        const image = art && !style.off ? getAuraImage(art, style.color) : null;
         if (image) drawAura(ctx, image, 0, 590, 540, now);
         drawStagePerson(ctx, sprite, 0, 590, 'down', false, now, { size: 230 });
     });
@@ -64,7 +63,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             </div>
 
             {isAuraDisabled() && <p className="text-xs text-rose-300 font-bold">게임 설정에서 오라가 꺼져 있어 전투에서는 보이지 않습니다.</p>}
-            {!rank ? (
+            {!art ? (
                 <p className="text-sm text-slate-400">클래스를 해방하면 오라가 생깁니다.</p>
             ) : (
                 <>
@@ -73,9 +72,9 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                         <button type="button" className={chip(!!style.off)} onClick={() => save({ ...style, off: true })}>오라 끄기</button>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        {AURA_LIST.map(a => (
-                            <button key={a.id} type="button" disabled={a.rank > rank} className={chip(a.id === art)} onClick={() => save({ ...style, off: false, art: a.id })}>
-                                {a.label} <span className="opacity-70">({a.tier}{a.rank > rank ? ' 해방 필요' : ''})</span>
+                        {getAuraChoices(target).map(a => (
+                            <button key={a.id} type="button" disabled={a.locked} className={chip(a.id === art)} onClick={() => save({ ...style, off: false, art: a.id })}>
+                                {a.label} <span className="opacity-70">({a.tier}{a.locked ? ' 해방 필요' : ''})</span>
                             </button>
                         ))}
                     </div>

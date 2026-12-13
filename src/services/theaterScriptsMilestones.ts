@@ -4,8 +4,9 @@
  * 이미 정해진 결과를 보여 주기만 하고, 게임 수치는 다루지 않는다.
  */
 import type { Character } from '../types';
-import type { TheaterActor, TheaterScript } from '../components/stage/TheaterScene';
+import type { TheaterActor, TheaterPaint, TheaterScript } from '../components/stage/TheaterScene';
 import { drawGlow } from '../utils/stageCanvasKit';
+import { AuraArt, drawAura, getAuraImage, getJobAura, isAuraDisabled } from './auraService';
 import { SEASONAL_BOSSES } from '../bossMonsters';
 import { beam, being, hereArt, hero, motes, pick } from './theaterScripts';
 import { findPerson } from './theaterScriptsLife';
@@ -42,6 +43,14 @@ const LOOK: Record<string, { color: string; aura: string }> = {
 const divine = (id: string, who: string, pose: Partial<TheaterActor> = {}): TheaterActor => {
     const i = getDivineIssuer(who);
     return { id, name: i.name, monster: i.image, size: 300, x: 0, y: 615, dir: 'down', nameColor: LOOK[i.key].color, aura: LOOK[i.key].aura, ...pose };
+};
+
+/** 주인공이나 동료(id) 뒤에 직업 전용 오라를 피운다 */
+const jobAura = (p: TheaterPaint, id: string, art: AuraArt | undefined, h: number) => {
+    if (!art || isAuraDisabled()) return;
+    const image = getAuraImage(art);
+    const a = p.pos(id);
+    if (image) drawAura(p.ctx, image, a.x, a.y - a.lift, h, p.now, Math.min(1, p.t / 900));
 };
 
 // ───────────── 엔딩 ─────────────
@@ -117,7 +126,10 @@ const betrayal = (c: Character): TheaterScript => ({
         { caption: '유일신', flash: true, ms: 4000 }
     ],
     paintBack: p => {
-        if (p.beat >= 4) drawGlow(p.ctx, 0, 470, 400, p.now, 1.5, '190, 60, 255');
+        if (p.beat >= 4) {
+                drawGlow(p.ctx, 0, 470, 400, p.now, 1.5, '190, 60, 255');
+                jobAura(p, 'me', 'demongod', 500);
+            }
     },
     paintFront: p => {
         if (p.beat === 2) shock(p.ctx, p.pos('imp').x, 580, 300, p.t / 900, 'rgb(255, 70, 110)');
@@ -144,7 +156,10 @@ const demonGod = (c: Character): TheaterScript => {
             { caption: '새로운 마신', flash: true, ms: 4000 }
         ],
         paintBack: p => {
-            if (p.beat >= 1) drawGlow(p.ctx, 0, 470, 370, p.now, 1.3, '200, 50, 120');
+            if (p.beat >= 1) {
+                drawGlow(p.ctx, 0, 470, 370, p.now, 1.3, '200, 50, 120');
+                jobAura(p, 'me', 'demongod', 500);
+            }
         },
         paintFront: p => {
             if (p.beat >= 4) motes(p, 0, 660, 440 * p.s, 470, 40, '#ff8ad0');
@@ -192,13 +207,18 @@ const awakening = (c: Character, r: Extract<MilestoneTheaterRequest, { kind: 'aw
             { flash: true, ms: 1800, moveMs: 1500, move: { god: { alpha: 1, lift: 0 }, me: { kneel: 1 } } },
             { who: 'god', text: `${name}. 그대의 신력이 마침내 그릇을 채웠구나.`, ms: 3400 },
             { who: 'god', text: `이제 ${r.title}의 권능을 이어받아, 나의 뜻을 대행하라.`, ms: 3600 },
-            { ms: 1800, flash: true, shake: true, moveMs: 1200, move: { god: { alpha: 0.35 }, me: { kneel: 0, lift: 60, dir: 'down' } } },
+            { ms: 1800, flash: true, shake: true, moveMs: 1200, move: { god: { alpha: 0.35 }, me: { kneel: 0, lift: 40, y: 640, dir: 'down' } } },
             { who: 'me', text: '…느껴져. 신의 힘이 내 안에서 숨 쉬고 있어.', ms: 3000, moveMs: 700, move: { me: { lift: 0 } } },
             { caption: `${r.title} 각성!`, flash: true, ms: 3600 }
         ],
         paintBack: p => {
             drawGlow(p.ctx, 0, 400, 330, p.now, 1, LOOK.ella.aura);
-            if (p.beat >= 3) beam(p, 0, 725, 180, 0.95);
+            if (p.beat >= 3) {
+                // 밝은 배경에서는 오라가 묻히므로 어둡게 가라앉힌 뒤 피운다
+                p.ctx.fillStyle = `rgba(6, 4, 24, ${0.68 * Math.min(1, p.t / 700 + (p.beat > 3 ? 1 : 0))})`;
+                p.ctx.fillRect(-p.view.hw, p.view.top - 120, p.view.hw * 2, 960 - p.view.top);
+                jobAura(p, 'me', getJobAura(r.title.match(/[가-힣]+의 사자/)?.[0])?.id, 470);
+            }
         },
         paintFront: p => motes(p, 0, 690, 400 * p.s, 470, p.beat >= 3 ? 44 : 22, LOOK.ella.color)
     };
