@@ -362,7 +362,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
       onUpdateCharacter(newChar, logMsg);
       setSelectedMonsterId(null);
-      setResultData({ type: 'info', title: '도축 완료', message: `${selectedMonster.slaughterProduct}을(를) 얻었습니다.`, items: [{ label: '획득', after: selectedMonster.slaughterProduct }] });
+      setResultData({ type: 'info', title: '도축 완료', theater: { kind: 'slaughter', name: selectedMonster.name, image: pictureOf(selectedMonster), product: selectedMonster.slaughterProduct }, message: `${selectedMonster.slaughterProduct}을(를) 얻었습니다.`, items: [{ label: '획득', after: selectedMonster.slaughterProduct }] });
   });
 
   const handleDistributeStat = (statName: keyof Stats) => {
@@ -784,6 +784,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
     setResultData({
       type: 'success',
       title: '전담 사육사 배정 완료',
+      theater: { kind: 'breeder', name: selectedMonster.name, image: pictureOf(selectedMonster), breederId, stat: statKr },
       message: `${selectedMonster.name}의 훈련을 사육사 [${breederName}]에게 전담하도록 배정했습니다.`,
       items: [
         { label: '전담 사육사', after: breederName },

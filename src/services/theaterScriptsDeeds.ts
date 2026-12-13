@@ -42,7 +42,12 @@ export type DeedTheaterRequest =
     | { kind: 'tax'; city: string; from: number; to: number; loss: number }
     | { kind: 'withdraw'; city: string; amount: string; loss: number }
     | { kind: 'appoint'; person: any; post: string; place?: string }
-    | { kind: 'match'; aId: string; bId: string; ok: boolean };
+    | { kind: 'match'; aId: string; bId: string; ok: boolean }
+    | { kind: 'auctionSold'; item: string; image?: string; price: string }
+    | { kind: 'support'; mode: 'resource' | 'personnel'; helperId?: string; gain: string }
+    | { kind: 'slaughter'; name: string; image?: string; product: string }
+    | { kind: 'breeder'; name: string; image?: string; breederId: string; stat: string }
+    | { kind: 'part'; mode: 'lover' | 'sibling'; targetId: string; title?: string };
 
 // ───────────── 고백 ─────────────
 const heart = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
@@ -906,6 +911,169 @@ const match = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'match' }>):
     };
 };
 
+// ───────────── 경매 낙찰 ─────────────
+const auctionSold = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'auctionSold' }>): TheaterScript => {
+    const sheet: Paper = { head: '낙 찰 증 서', title: r.item, foot: r.price, stamp: '낙찰', color: '#b3261e' };
+    return {
+        title: '심야 경매',
+        sub: r.price,
+        bg: 'scene_merc_hq.webp',
+        tint: 'rgba(30, 10, 34, 0.34)',
+        auto: true,
+        actors: [
+            hero(c, { x: -220, y: 690, dir: 'right' }, 196),
+            { id: 'host', name: '경매사', url: key('npc_quest_noble'), size: 194, nameColor: '#ffe27a', x: 30, y: 660, dir: 'down' },
+            { id: 'r1', name: '경쟁자', url: key('npc_noble_male'), size: 180, x: 240, y: 694, dir: 'left' },
+            { id: 'r2', url: key('npc_civil_merchant'), size: 166, x: 370, y: 650, dir: 'left' }
+        ],
+        beats: [
+            { who: 'host', text: '더 없으십니까? 셋… 둘… 하나!', ms: 2000 },
+            { ms: 1500 },
+            { ms: 1700, shake: true },
+            { who: 'r1', text: '쳇, 이번엔 양보하지.', caption: '낙찰!', flash: true, ms: 2200, move: { r1: { dir: 'right' } } }
+        ],
+        paintBack: p => {
+            if (p.beat === 3) motes(p, p.pos('me').x, 690, 140 * p.s, 380, 24, '#ffe9a0');
+        },
+        paintFront: p => {
+            paperFront(sheet)(p);
+            if (p.beat !== 3) return;
+            // 증서가 걷히면 낙찰품이 떠오른다
+            const q = easeOut(clamp01((p.t - 200) / 700));
+            const y = 500 - q * 170 + Math.sin(p.now * 0.004) * 6;
+            drawGlow(p.ctx, 0, y, 170, p.now, q * 1.6, '255, 214, 110');
+            drawArt(p.ctx, r.image, 0, y, 60 + q * 90, q);
+        }
+    };
+};
+
+// ───────────── 파견 긴급 지원 ─────────────
+const support = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'support' }>): TheaterScript => {
+    const goods = r.mode === 'resource';
+    const helper = goods ? null : findPerson(c, r.helperId);
+    const sol = key(soldierKey(c));
+    return {
+        title: '긴급 지원',
+        sub: goods ? '물자 수송' : helper.name,
+        bg: 'scene_base_gate.webp',
+        auto: true,
+        actors: [
+            hero(c, { x: -300, y: 660, dir: 'right' }, 196),
+            ...(goods
+                ? [
+                    { id: 'cart', art: `${INTERIOR}overland_obj_wagon.png`, size: 230, x: -20, y: 690 },
+                    { id: 'go', name: '수송대', url: sol, size: 170, x: 130, y: 694, dir: 'right' as const }
+                ]
+                : [being(c, 'go', helper, { x: -60, y: 686, dir: 'left', nameColor: '#d9f2c4' }, 200)])
+        ],
+        beats: [
+            { who: 'me', text: goods ? '식량과 자금이다. 늦지 않게 전해 줘!' : `${helper.name}, 지금 바로 가 줘. 현장이 위험해!`, ms: 2000 },
+            { who: 'go', text: goods ? '맡겨 주십시오. 전속력으로 가겠습니다!' : '알겠습니다. 반드시 데리고 돌아올게요!', ms: 1900, shake: true },
+            { ms: 1900, moveMs: 1800, move: goods ? { cart: { x: 760 }, go: { x: 900 } } : { go: { x: 820, dir: 'right' } } },
+            { caption: r.gain, flash: true, ms: 2000 }
+        ],
+        paintFront: p => {
+            if (p.beat !== 2) return;
+            const at = p.pos(goods ? 'cart' : 'go');
+            [70, 150, 220].forEach((d, i) => drawDust(p.ctx, at.x - d * p.s, at.y - 6, 100, ((p.t + i * 210) % 640) / 640));
+        }
+    };
+};
+
+// ───────────── 사육장: 도축 · 전담 사육사 ─────────────
+const beastActor = (r: { name: string; image?: string }, pose: Partial<TheaterActor>): TheaterActor => ({ id: 'beast', name: r.name, nameColor: '#ffe27a', monster: r.image, size: 220, x: 120, y: 660, dir: 'left', ...pose });
+/** 피 없이 보여 준다: 인사를 하고, 화면이 어두워졌다가, 얻은 것만 남는다 */
+const slaughter = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'slaughter' }>): TheaterScript => ({
+    title: '도축',
+    sub: r.name,
+    bg: 'scene_ranch_yard.webp',
+    auto: true,
+    props: [{ path: 'dungeon/barrel_crates.png', x: 130, y: 668, w: 200, from: 3, glow: '255, 214, 130' }],
+    actors: [hero(c, { x: -170, y: 664, dir: 'right' }, 196), beastActor(r, {})],
+    beats: [
+        { who: 'me', text: '그동안 잘 자라 줬다. 고맙다.', ms: 2000 },
+        { ms: 1100, moveMs: 900, move: { me: { x: -40, kneel: 1 } } },
+        { ms: 1400, moveMs: 600, move: { beast: { alpha: 0 } } },
+        { caption: `${r.product} 획득`, flash: true, ms: 2200, move: { me: { x: -130, kneel: 0 } } }
+    ],
+    paintFront: p => {
+        if (p.beat !== 2) return;
+        p.ctx.save();
+        p.ctx.fillStyle = `rgba(6, 4, 12, ${0.92 * Math.sin(clamp01(p.t / 1400) * Math.PI)})`;
+        p.ctx.fillRect(-p.view.hw, -200, p.view.hw * 2, 1400);
+        p.ctx.restore();
+    }
+});
+const breeder = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'breeder' }>): TheaterScript => {
+    const keeper = findPerson(c, r.breederId);
+    return {
+        title: '전담 사육사 배정',
+        sub: `${r.name} · ${keeper.name}`,
+        bg: 'scene_ranch_yard.webp',
+        actors: [
+            hero(c, { x: -310, y: 660, dir: 'right' }, 190),
+            being(c, 'keeper', keeper, { x: -760, y: 690, dir: 'right', nameColor: '#d9f2c4' }, 200),
+            beastActor(r, { act: (b, t) => (b >= 3 ? cheer(t) : null) })
+        ],
+        beats: [
+            { who: 'me', text: `${keeper.name}, 앞으로 ${josa(r.name, '을', '를')} 맡아 줘.`, ms: 2200, moveMs: 1500, move: { keeper: { x: -110 } } },
+            { who: 'keeper', text: pick(['맡겨 주세요. 잘 키워 보겠습니다.', '좋은 눈을 가진 녀석이네요. 제가 돌볼게요.']), ms: 2000 },
+            { ms: 1800, moveMs: 1000, move: { keeper: { x: -20 } } },
+            { caption: `${r.stat} 집중 육성`, flash: true, who: 'keeper', text: '벌써 저를 따르네요!' }
+        ],
+        paintFront: p => {
+            if (p.beat < 2) return;
+            const at = p.pos('beast');
+            p.ctx.save();
+            for (let i = 0; i < 6; i++) {
+                const q = (p.now * 0.0004 + i * 0.618) % 1;
+                p.ctx.globalAlpha = Math.sin(q * Math.PI);
+                heart(p.ctx, at.x + Math.sin(i * 12.9 + q * 3) * 80 * p.s, 520 - q * 200, 8 + (i % 3) * 4, i % 2 ? '#ff9ab4' : '#ffd0da');
+            }
+            p.ctx.restore();
+        }
+    };
+};
+
+// ───────────── 관계 정리: 이별 · 의형제 파기 ─────────────
+const part = (c: Character, r: Extract<DeedTheaterRequest, { kind: 'part' }>): TheaterScript => {
+    const pal = findPerson(c, r.targetId);
+    const lover = r.mode === 'lover';
+    const bond = r.title || '결의';
+    return {
+        title: lover ? '이별' : `${bond} 파기`,
+        sub: pal.name,
+        bg: hereArt(c),
+        ground: true,
+        tint: 'rgba(30, 50, 100, 0.34)',
+        actors: [hero(c, { x: -140, y: 665, dir: 'right' }, 204), being(c, 'pal', pal, { x: 140, y: 665, dir: 'left', nameColor: '#cfe0ff' }, 200)],
+        beats: [
+            { who: 'me', text: lover ? '우리… 여기까지 하자.' : `${josa(bond, '은', '는')} 여기까지 하자.`, ms: 2100 },
+            { who: 'pal', text: lover ? pick(['…그렇게 결정한 거군요.', '알겠어요. 붙잡지 않을게요.']) : pick(['…뜻이 그렇다면 따르겠습니다.', '아쉽지만, 알겠습니다.']), ms: 2200, move: { pal: { dir: 'down' } } },
+            { ms: 1800, shake: true },
+            { caption: lover ? '연인 관계를 정리했다' : '동료 사이로 돌아갔다', moveMs: 2600, ms: 3000, move: { pal: { x: 340, dir: 'right' }, me: { x: -240, dir: 'down' } } }
+        ],
+        paintFront: p => {
+            petals(p, 8);
+            if (p.beat < 2) return;
+            // 가운데의 마음이 둘로 갈라져 떨어진다
+            const q = p.beat === 2 ? clamp01((p.t - 500) / 1200) : 1;
+            if (q >= 1) return;
+            [-1, 1].forEach(d => {
+                p.ctx.save();
+                p.ctx.globalAlpha = 1 - q;
+                p.ctx.translate(d * q * 70, 420 + q * q * 180);
+                p.ctx.rotate(d * q * 0.7);
+                p.ctx.beginPath();
+                p.ctx.rect(d < 0 ? -90 : 0, -80, 90, 160);
+                p.ctx.clip();
+                heart(p.ctx, 0, 0, 40, lover ? '#d8607a' : '#e0b85a');
+                p.ctx.restore();
+            });
+        }
+    };
+};
+
 export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterScript => {
     switch (r.kind) {
         case 'confess': return confess(c, r);
@@ -925,5 +1093,10 @@ export const buildDeedTheater = (c: Character, r: DeedTheaterRequest): TheaterSc
         case 'withdraw': return withdraw(c, r);
         case 'appoint': return appoint(c, r);
         case 'match': return match(c, r);
+        case 'auctionSold': return auctionSold(c, r);
+        case 'support': return support(c, r);
+        case 'slaughter': return slaughter(c, r);
+        case 'breeder': return breeder(c, r);
+        case 'part': return part(c, r);
     }
 };

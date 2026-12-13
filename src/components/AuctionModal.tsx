@@ -7,6 +7,9 @@ import { Gavel, X } from 'lucide-react';
 import { ItemTooltip } from './CharacterSheet';
 import { WEAPON_TYPES, ARMOR_TYPES, SUB_WEAPON_TYPES, ACCESSORY_TYPES, RARITY_CONFIG, getCrystalKey } from './WorkshopModal';
 import ActionResultModal, { ResultData } from './ActionResultModal';
+import TheaterFirst from './stage/TheaterFirst';
+import { getItemImage } from '../services/rpgIconService';
+import type { TheaterRequest } from '../services/theaterScripts';
 import {SHINRYOKU_TYPES_LIST} from '../constants'
 import AuctionStage, { AuctionCall, formatBid } from './stage/AuctionStage';
 
@@ -247,6 +250,13 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
         }, ANSWER_MS);
     };
 
+    // 낙찰되는 순간 장면을 한 번 보여 준다
+    const [soldScene, setSoldScene] = React.useState<TheaterRequest | null>(null);
+    React.useEffect(() => {
+        if (auctionStatus !== 'won' || !auctionItem) return;
+        setSoldScene({ kind: 'auctionSold', item: auctionItem.name, image: getItemImage(auctionItem), price: `${currentBid.toLocaleString()} G` });
+    }, [auctionStatus]);
+
     const handleClaim = () => {
         if (auctionStatus !== 'won' || !auctionItem) return;
         const newChar = { ...character };
@@ -295,6 +305,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+            {soldScene && <TheaterFirst request={soldScene} onDone={() => setSoldScene(null)} />}
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 

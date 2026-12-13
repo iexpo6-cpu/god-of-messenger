@@ -1143,6 +1143,12 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
         setResultData({
             type: 'success',
             title: '긴급 지원 완료',
+            theater: {
+                kind: 'support',
+                mode: type,
+                helperId: supportCompanionId,
+                gain: type === 'resource' ? '성공률 +10%' : `성공률 +${character.inactiveCompanions?.find(c => c.id === supportCompanionId)?.level || 0}%`
+            },
             message: logMsg,
             items: [{ label: '지원 방식', after: type === 'resource' ? '물자 지원 (골드/식량)' : '구원 대원 파견' }]
         });

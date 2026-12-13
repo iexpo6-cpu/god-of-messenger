@@ -935,6 +935,7 @@ const handleRenameSubmit = () => {
       setResultData({
           type: 'failure',
           title: '이별',
+          theater: { kind: 'part', mode: 'lover', targetId: companion.id },
           message: `${companion.name}와(과) 헤어졌습니다.\n서로 남남이 되었습니다.`,
           items: [{ label: '관계', after: '동료' }, { label: '호감도', after: '-30' }]
       });
@@ -1142,6 +1143,7 @@ const handleRenameSubmit = () => {
       setResultData({
           type: 'warning',
           title: `${siblingTitle} 파기`,
+          theater: { kind: 'part', mode: 'sibling', targetId: companion.id, title: siblingTitle },
           message: `${companion.name}님과의 ${siblingTitle} 결의를 정리하고 일반적인 동료 관계로 돌아갔습니다.`,
           items: [
               { label: '관계', after: '동료' },

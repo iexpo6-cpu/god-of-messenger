@@ -754,7 +754,12 @@ export const buildMoreTheater = (c: Character, r: MoreTheaterRequest): TheaterSc
         case 'tax':
         case 'withdraw':
         case 'appoint':
-        case 'match': return buildDeedTheater(c, r);
+        case 'match':
+        case 'auctionSold':
+        case 'support':
+        case 'slaughter':
+        case 'breeder':
+        case 'part': return buildDeedTheater(c, r);
         default: return buildWorldTheater(c, r);
     }
 };
