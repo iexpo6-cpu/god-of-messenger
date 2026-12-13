@@ -1411,7 +1411,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     start: startAt,
                     flight: targeting.isRanged ? (fastMode ? 170 : 280) : 0,
                     from: { x: caster.x, y: caster.y - 12 },
-                    to: { x: dest.x, y: dest.y - 12 }
+                    to: { x: dest.x, y: dest.y - 12 },
+                    color: (caster.sourceEntity as any)?.weaponFxColor
                 });
             }
 

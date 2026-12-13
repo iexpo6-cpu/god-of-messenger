@@ -1215,6 +1215,8 @@ export interface SpriteRecolorConfig {
 }
 export interface Companion {
     auraStyle?: { off?: boolean; art?: string; color?: string };
+    /** 커스텀 개조실에서 고른 무기 공격 효과 색 (없으면 그림 본래 색) */
+    weaponFxColor?: string;
   id: string;
   name: string;
   levelCapUnlockCount?: number; // 초월의 성소에서 개별 해방한 누적 횟수
@@ -1917,6 +1919,8 @@ export interface TacticalPreset {
 
 export interface Character {
     auraStyle?: { off?: boolean; art?: string; color?: string };
+    /** 커스텀 개조실에서 고른 무기 공격 효과 색 (없으면 그림 본래 색) */
+    weaponFxColor?: string;
   id?: string;
   name: string;
   /** 추억 앨범: 다시 볼 수 있게 남긴 큰 사건 장면 (services/scenePreferences AlbumEntry) */

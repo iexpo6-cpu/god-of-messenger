@@ -83,7 +83,32 @@ export interface WeaponFx {
     flight: number;
     from: { x: number; y: number };
     to: { x: number; y: number };
+    color?: string;
 }
+
+const tinted = new Map<string, HTMLCanvasElement>();
+
+/** 밝기는 두고 색만 입힌다 (검은 바탕은 검게 남는다) */
+const fxImage = (kind: WeaponFxKind, color?: string): HTMLImageElement | HTMLCanvasElement | null => {
+    const base = getStageArt(`/assets/visuals/wfx_${kind}.webp`);
+    if (!base || !color) return base;
+    const key = `${kind}|${color}`;
+    let canvas = tinted.get(key);
+    if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.width = base.width;
+        canvas.height = base.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(base, 0, 0);
+        ctx.globalCompositeOperation = 'color';
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // 색 고르기를 끄는 동안 캔버스가 쌓이지 않게
+        if (tinted.size > 24) tinted.clear();
+        tinted.set(key, canvas);
+    }
+    return canvas;
+};
 
 const IMPACT_MS = 300;
 const MELEE_MS = 420;
@@ -100,7 +125,7 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     const spec = SPECS[fx.kind];
     const total = spec.ranged ? fx.flight + IMPACT_MS : MELEE_MS;
     if (t >= total) return false;
-    const image = getStageArt(`/assets/visuals/wfx_${fx.kind}.webp`);
+    const image = fxImage(fx.kind, fx.color);
     if (!image || t < 0) return true;
 
     const angle = Math.atan2(fx.to.y - fx.from.y, fx.to.x - fx.from.x);
