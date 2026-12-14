@@ -66,7 +66,7 @@ import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, loadWeaponFx, weaponFxKind, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
@@ -1407,7 +1407,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 loadWeaponFx(weaponKind);
                 const dest = targeting.isRanged && targets.length !== 1 ? { x: centerX, y: centerY } : { x: targets[0].x, y: targets[0].y };
                 const startAt = performance.now();
-                swingMapRef.current[caster.id] = { kind: weaponKind, start: startAt, angle: Math.atan2(dest.y - caster.y, dest.x - caster.x) };
+                const angle = Math.atan2(dest.y - caster.y, dest.x - caster.x);
+                swingMapRef.current[caster.id] = { kind: weaponKind, start: startAt, angle };
+                // 휘두르는 동안 상대 쪽을 본다
+                setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
                 weaponFxRef.current.push({
                     kind: weaponKind,
                     start: startAt,
@@ -3988,6 +3991,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const sortedUnits = [...unitsRef.current]
                 .filter(u => u.hp > 0 || (u.team === 'ally' && !u.isSummon) || now - (deathAtRef.current[u.id] ?? -1e9) < DISSOLVE_MS)
                 .sort((a, b) => a.y - b.y);
+            const heldDraws: Array<() => void> = [];
             sortedUnits.forEach(u => {
                 // 전투불능 동료 -> 무덤(비석) 오브젝트 렌더링 (추후 assets/visuals/gravestone.png 생성 시 자동 표시)
                 if (u.hp <= 0 && u.team === 'ally' && !u.isSummon) {
@@ -4296,8 +4300,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
                     }
 
+                    // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
                     const swing = swingMapRef.current[u.id];
-                    if (swing && !drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
+                    if (swing) heldDraws.push(() => {
+                        if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
+                    });
 
                     // 탈것 장착 아군: 캐릭터 좌측 하단에 탈것 visualUrl 원형 메달 상시 표기!
                     if (u.mountName) {
@@ -4489,6 +4496,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.fillText(tip, ux, barY - 23);
                 }
             });
+            heldDraws.forEach(draw => draw());
 
             // 5-b. 맞을 대상 머리 위 화살표 (유닛 위에 그려 가려지지 않게 · 이미 명중률 툴팁이 뜬 유닛은 생략)
             if (aimPreview && aimPreview.targets.length > 0) {

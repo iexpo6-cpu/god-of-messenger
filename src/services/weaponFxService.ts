@@ -173,13 +173,22 @@ export interface WeaponSwing {
 }
 
 /** (x, y)는 인물의 몸 가운데. 다 끝났으면 false */
+/** 공격 방향을 향해 캐릭터가 돌아서는 쪽 */
+export const facingOf = (angle: number): 'up' | 'down' | 'left' | 'right' =>
+    Math.abs(Math.sin(angle)) > Math.abs(Math.cos(angle))
+        ? (Math.sin(angle) > 0 ? 'down' : 'up')
+        : (Math.cos(angle) < 0 ? 'left' : 'right');
+
 export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, x: number, y: number, now: number): boolean => {
     const held = HELD[swing.kind];
     const t = (now - swing.start) / HELD_MS;
     if (t >= 1) return false;
     const image = getStageArt(heldUrl(swing.kind));
     if (!image) return true;
-    const side = Math.cos(swing.angle) < -0.01 ? -1 : 1;
+    const face = facingOf(swing.angle);
+    // 앞·뒤를 볼 때는 몸에 가리지 않게 손이 있는 옆으로 뺀다 (앞모습은 화면 왼쪽, 뒷모습은 오른쪽)
+    const vertical = face === 'up' || face === 'down';
+    const side = face === 'left' || face === 'down' ? -1 : 1;
     const moved = Math.min(1, (now - swing.start) / MOVE_MS);
     const ease = 1 - Math.pow(1 - moved, 3);
     const length = held.length * HELD_SCALE;
@@ -187,7 +196,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const punch = Math.sin(moved * Math.PI);
 
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(vertical ? x + side * 19 : x, y);
     ctx.globalAlpha = t < 0.82 ? 1 : (1 - t) / 0.18;
     if (held.motion === 'float') {
         ctx.drawImage(image, side * 16 - w / 2, -length - 2 - 5 * punch, w, length);
@@ -199,7 +208,12 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     } else {
         let turn = swing.angle;
         let reach = held.reach ?? 10;
-        if (held.motion === 'swing') turn += side * (-2.1 + 3.0 * ease);
+        if (held.motion === 'swing') {
+            // 앞: 머리 위에서 발치로 내려치고, 뒤: 아래에서 위로 올려친다
+            if (face === 'down') turn = -Math.PI / 2 - 0.5 - 2.6 * ease;
+            else if (face === 'up') turn = 0.9 - 2.2 * ease;
+            else turn += side * (-2.1 + 3.0 * ease);
+        }
         else if (held.motion === 'thrust') reach += 24 * punch;
         ctx.rotate(turn + Math.PI / 2);
         // 왼쪽을 겨눌 때 총 손잡이가 위로 가지 않게 뒤집는다
