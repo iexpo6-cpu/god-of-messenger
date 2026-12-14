@@ -67,7 +67,8 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } fro
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
-import { applyUnitMotion, type AttackMotion } from '../../services/unitMotion';
+import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
+import { getStageArt } from '../../utils/stageCanvasKit';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
@@ -4215,7 +4216,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.globalAlpha = Math.max(0, 1 - dissolveP);
                     ctx.filter = `grayscale(1) brightness(${(1.6 + dissolveP * 1.6).toFixed(2)})`;
                 } else if (isFlashing) ctx.filter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
-                if (!isDissolving) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
+                // 동작 그림이 있는 아군은 그 칸을 보여 주고, 나머지는 그림을 기울인다
+                const pose = !isDissolving && u.team === 'ally' ? poseFrameOf(u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id]) : null;
+                const poseArt = pose ? getStageArt(pose.url) : null;
+                if (!isDissolving && !poseArt) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
@@ -4304,7 +4308,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 } else {
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                     const sz = u.isPlayer ? 62 : 54;
-                    if (sheet) {
+                    if (sheet && pose && poseArt) {
+                        const pw = poseArt.width / 8;
+                        ctx.save();
+                        ctx.translate(ux, 0);
+                        if (pose.flip) ctx.scale(-1, 1);
+                        ctx.drawImage(poseArt, pose.frame * pw, 0, pw, poseArt.height, -sz, drawY - sz * 0.78, sz * 2, sz);
+                        ctx.restore();
+                    } else if (sheet) {
                         const fw = sheet.width / 3;
                         const fh = sheet.height / 4;
                         const row = DIRECTION_ROW_MAP[u.dir] ?? 0;

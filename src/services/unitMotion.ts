@@ -57,6 +57,32 @@ const hurtPose = (start: number, angle: number, now: number): Pose => {
     };
 };
 
+/**
+ * 팔다리가 움직이는 동작 그림이 있는 인물.
+ * motion_<이름>.webp: 오른쪽을 보는 8칸 (0~3 공격, 4~7 피격), 칸 폭은 걷기 그림 한 칸의 두 배
+ */
+const POSE_SHEETS = new Set(['europe_male_2']);
+
+export interface PoseFrame { url: string; frame: number; flip: boolean }
+
+/** 지금 보여 줄 동작 칸. 동작 그림이 없거나 쉬는 중이면 null */
+export const poseFrameOf = (
+    spriteUrl: string | undefined,
+    now: number,
+    attack?: AttackMotion,
+    hurt?: { start: number; angle: number }
+): PoseFrame | null => {
+    const name = spriteUrl?.match(/([^\/]+)\.png/)?.[1];
+    if (!name || !POSE_SHEETS.has(name)) return null;
+    const url = `/assets/visuals/motion_${name}.webp`;
+    const h = hurt ? (now - hurt.start) / HURT_MS : -1;
+    // 맞는 쪽은 때린 사람을 보고 있다
+    if (h >= 0 && h < 1) return { url, frame: h < 0.25 ? 4 : h < 0.65 ? 5 : 6, flip: Math.cos(hurt!.angle) > 0 };
+    const a = attack ? (now - attack.start) / ATTACK_MS : -1;
+    if (a >= 0 && a < 1) return { url, frame: a < 0.1 ? 0 : a < 0.33 ? 1 : a < 0.7 ? 2 : 3, flip: Math.cos(attack!.angle) < -0.01 };
+    return null;
+};
+
 /** (x, foot)은 인물의 발밑. 호출한 쪽에서 save/restore 한다 */
 export const applyUnitMotion = (
     ctx: CanvasRenderingContext2D,
