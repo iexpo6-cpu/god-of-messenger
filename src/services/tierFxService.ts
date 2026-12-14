@@ -6,11 +6,23 @@ import { getStageArt } from '../utils/stageCanvasKit';
 import { classRank } from './auraService';
 import { ClassTier } from '../types';
 
-export type TierElement = 'fire';
+export type TierElement = 'fire' | 'ice' | 'lightning' | 'solar' | 'light' | 'moon' | 'earth' | 'steel' | 'wind' | 'bloom';
 
-const ELEMENTS: Record<TierElement, { match: RegExp; url: string; ground: Array<[number, number]> }> = {
-    // ground: 칸마다 불길의 발밑 위치 (0~1)
-    fire: { match: /화염/, url: '/assets/visuals/tier_fire.webp', ground: [[0.51, 0.75], [0.5, 0.76], [0.5, 0.85], [0.5, 0.79]] }
+/** ground: 칸마다 맞은 사람의 발밑에 맞출 위치 (0~1). 공중에 터지는 그림은 가운데가 몸에 오도록 아래쪽 값을 쓴다 */
+const spec = (match: RegExp, element: TierElement, ...ground: Array<[number, number]>) =>
+    ({ match, url: `/assets/visuals/tier_${element}.webp`, ground });
+
+const ELEMENTS: Record<TierElement, ReturnType<typeof spec>> = {
+    fire: spec(/화염/, 'fire', [0.51, 0.75], [0.5, 0.76], [0.5, 0.85], [0.5, 0.79]),
+    ice: spec(/빙결/, 'ice', [0.5, 0.73], [0.5, 0.64], [0.48, 0.78], [0.5, 0.66]),
+    lightning: spec(/전격/, 'lightning', [0.5, 0.69], [0.5, 0.61], [0.5, 0.8], [0.49, 0.81]),
+    solar: spec(/태양/, 'solar', [0.5, 0.67], [0.5, 0.67], [0.5, 0.67], [0.5, 0.75]),
+    light: spec(/광휘|신성/, 'light', [0.5, 0.67], [0.5, 0.67], [0.5, 0.82], [0.5, 0.81]),
+    moon: spec(/월광/, 'moon', [0.52, 0.67], [0.5, 0.67], [0.5, 0.7], [0.5, 0.75]),
+    earth: spec(/대지/, 'earth', [0.49, 0.64], [0.5, 0.6], [0.5, 0.76], [0.49, 0.78]),
+    steel: spec(/강철/, 'steel', [0.5, 0.71], [0.5, 0.64], [0.5, 0.78], [0.5, 0.75]),
+    wind: spec(/질풍/, 'wind', [0.5, 0.69], [0.5, 0.62], [0.49, 0.78], [0.5, 0.79]),
+    bloom: spec(/초화/, 'bloom', [0.5, 0.71], [0.49, 0.6], [0.49, 0.76], [0.5, 0.75])
 };
 
 const TIER_MS = 650;
