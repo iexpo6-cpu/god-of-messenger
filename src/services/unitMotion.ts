@@ -4,12 +4,17 @@
  */
 import { MOTION_SHEETS } from './motionSheets';
 import type { CustomPose } from './poseImport';
+import type { HeldMotion } from './weaponFxService';
 
 export interface AttackMotion {
     start: number;
     /** 대상이 있는 방향 (라디안) */
     angle: number;
     ranged: boolean;
+    /** 손에 든 무기의 움직임. 있으면 무기에 맞는 칸을 고른다 */
+    style?: HeldMotion;
+    /** 동작 칸을 넘기는 전체 시간. 없으면 ATTACK_MS */
+    ms?: number;
 }
 
 export const ATTACK_MS = 430;
@@ -59,7 +64,22 @@ const hurtPose = (start: number, angle: number, now: number): Pose => {
     };
 };
 
-export interface PoseFrame { url: string; frame: number; count: number; flip: boolean }
+export interface PoseFrame {
+    url: string;
+    frame: number;
+    count: number;
+    flip: boolean;
+    /** 공격 동작 중일 때만: 0 대기 · 1 당김 · 2 뻗음 · 3 마무리 */
+    step?: number;
+    /** 공격 동작의 진행 정도 0~1 */
+    progress?: number;
+}
+
+/** 겨누거나 쏘는 무기는 팔을 뒤로 당기지 않고 바로 뻗어 버틴다 */
+const attackStep = (a: number, style?: HeldMotion) => {
+    if (style === 'aim' || style === 'bow' || style === 'float') return a < 0.15 ? 0 : 2;
+    return a < 0.1 ? 0 : a < 0.33 ? 1 : a < 0.7 ? 2 : 3;
+};
 
 const POSE_SHEETS = new Set(MOTION_SHEETS);
 
@@ -82,8 +102,12 @@ export const poseFrameOf = (
     const h = hurt ? (now - hurt.start) / HURT_MS : -1;
     // 맞는 쪽은 때린 사람을 보고 있다
     if (h >= 0 && h < 1) return pick(custom?.hurt, 4, h < 0.25 ? 0 : h < 0.65 ? 1 : 2, Math.cos(hurt!.angle) > 0);
-    const a = attack ? (now - attack.start) / ATTACK_MS : -1;
-    if (a >= 0 && a < 1) return pick(custom?.attack, 0, a < 0.1 ? 0 : a < 0.33 ? 1 : a < 0.7 ? 2 : 3, Math.cos(attack!.angle) < -0.01);
+    const a = attack ? (now - attack.start) / (attack.ms || ATTACK_MS) : -1;
+    if (a >= 0 && a < 1) {
+        const step = attackStep(a, attack!.style);
+        const frame = pick(custom?.attack, 0, step, Math.cos(attack!.angle) < -0.01);
+        return frame && { ...frame, step, progress: a };
+    }
     return null;
 };
 

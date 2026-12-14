@@ -45,7 +45,7 @@ const SPECS: Record<WeaponFxKind, FxSpec> = {
  * 손에 쥐는 모습. 그림은 모두 날·총구가 위를 향한다.
  * swing 위에서 아래로 벤다 · thrust 내지른다 · aim 상대를 겨눈다 · bow 세워 든다 · float 앞에 띄운다
  */
-type HeldMotion = 'swing' | 'thrust' | 'aim' | 'bow' | 'float';
+export type HeldMotion = 'swing' | 'thrust' | 'aim' | 'bow' | 'float';
 
 const HELD: Record<WeaponFxKind, { motion: HeldMotion; length: number; reach?: number }> = {
     sword: { motion: 'swing', length: 52 },
@@ -186,6 +186,8 @@ export interface WeaponSwing {
     start: number;
     /** 대상이 있는 방향 (라디안) */
     angle: number;
+    /** 손에 붙여 그리기 시작했으면 동작 그림이 끝날 때 함께 사라진다 */
+    inHand?: boolean;
 }
 
 /** (x, y)는 인물의 몸 가운데. 다 끝났으면 false */
@@ -243,4 +245,91 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     }
     ctx.restore();
     return true;
+};
+
+export const heldMotionOf = (kind: WeaponFxKind): HeldMotion => HELD[kind].motion;
+/** 무기를 든 공격은 동작 그림을 조금 더 길게 보여 준다 */
+export const ARMED_ATTACK_MS = 520;
+
+/** 그림 아래 끝에서 손으로 쥐는 곳까지 (길이에 대한 비율) */
+const GRIP: Record<WeaponFxKind, number> = {
+    sword: 0.14, axe: 0.16, blunt: 0.16, spear: 0.45, knuckle: 0.5,
+    bow: 0.5, crossbow: 0.35, thrown: 0.5, firearm: 0.25, heavy: 0.3, staff: 0.35, energy: 0.25, grimoire: 0
+};
+const HAND_SCALE = 0.9;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
+
+/** 활에 메긴 화살. pull만큼 뒤로 당겨져 있다 */
+const drawNockedArrow = (ctx: CanvasRenderingContext2D, pull: number) => {
+    const tail = -pull;
+    const tip = tail + 26;
+    ctx.fillStyle = '#3b2a1a';
+    ctx.fillRect(tail - 1, -2, tip - tail + 1, 3);
+    ctx.fillStyle = '#d9b77c';
+    ctx.fillRect(tail, -1, tip - tail, 1);
+    ctx.fillStyle = '#eef2f7';
+    ctx.beginPath(); ctx.moveTo(tip + 5, -0.5); ctx.lineTo(tip, -3.5); ctx.lineTo(tip, 2.5); ctx.fill();
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(tail, -3, 5, 2);
+    ctx.fillRect(tail, 0, 5, 2);
+};
+
+/**
+ * 동작 그림의 손에 무기를 쥐여 그린다. 인물이 오른쪽을 본다고 보고 그린 뒤 flip이면 통째로 뒤집는다.
+ * progress는 공격 동작 진행 정도(0~1)로, 동작 칸이 넘어가는 시점과 같다.
+ */
+export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, hand: { x: number; y: number }, flip: boolean, progress: number, now: number): void => {
+    const held = HELD[swing.kind];
+    const image = getStageArt(swing.art?.url || heldUrl(swing.kind, swing.grade));
+    if (!image) return;
+    const length = held.length * HAND_SCALE;
+    const frames = swing.art?.frames || 1;
+    const fw = image.width / frames;
+    const cell = Math.floor((now - swing.start) / FRAME_MS) % frames;
+    const w = Math.min(length * 1.6, length * fw / image.height);
+    const grip = GRIP[swing.kind];
+    const put = (dx: number, dy: number) => ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length);
+    // 상대가 위나 아래에 있으면 그쪽으로 기울인다
+    const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(swing.angle), Math.abs(Math.cos(swing.angle)))));
+
+    ctx.save();
+    ctx.translate(hand.x, hand.y);
+    if (flip) ctx.scale(-1, 1);
+    ctx.globalAlpha = progress < 0.85 ? 1 : (1 - progress) / 0.15;
+
+    if (held.motion === 'float') {
+        // 얼굴을 가리지 않게 손 앞쪽에 띄운다
+        put(-w / 2 + 14, -length - 2 - 4 * Math.sin(progress * Math.PI));
+    } else if (held.motion === 'bow') {
+        ctx.rotate(tilt);
+        ctx.save();
+        ctx.scale(-1, 1);
+        put(-w / 2, -length / 2);
+        ctx.restore();
+        // 놓기 전까지 화살을 메기고 뒤로 당긴다
+        if (progress < 0.35) drawNockedArrow(ctx, lerp(4, 15, progress / 0.28));
+    } else {
+        // 그림은 날·총구가 위(0)를 향한다. 시계 방향이 +
+        let turn: number;
+        if (held.motion === 'swing') {
+            // 세워 들기 → 머리 뒤로 젖히기 → 앞으로 내려치기
+            if (progress < 0.1) turn = 0.35;
+            else if (progress < 0.33) turn = lerp(0.35, -1.25, (progress - 0.1) / 0.12);
+            else if (progress < 0.7) turn = lerp(-0.5, 1.95, (progress - 0.33) / 0.14);
+            else turn = lerp(1.95, 2.25, (progress - 0.7) / 0.3);
+            turn += tilt * 0.6;
+        } else if (held.motion === 'thrust') {
+            turn = Math.PI / 2 + tilt;
+        } else {
+            // 겨누기: 쏘는 순간 총구가 살짝 들린다
+            const kick = progress > 0.3 && progress < 0.55 ? Math.sin(((progress - 0.3) / 0.25) * Math.PI) : 0;
+            const base = swing.kind === 'staff' ? 0.6 : Math.PI / 2;
+            turn = base + tilt - kick * 0.22;
+            ctx.translate(-kick * 3, 0);
+        }
+        ctx.rotate(turn);
+        put(-w / 2, -length * (1 - grip));
+    }
+    ctx.restore();
 };

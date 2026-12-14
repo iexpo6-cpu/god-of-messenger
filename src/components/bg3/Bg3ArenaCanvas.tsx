@@ -66,10 +66,11 @@ import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawHandWeapon, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
+import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
@@ -1432,7 +1433,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 공격 동작 (보조 기술은 빼고)
             if (targets[0] && !targeting.isSupport) {
-                attackRef.current[caster.id] = { start: performance.now(), angle: Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x), ranged: !!targeting.isRanged };
+                const armed = weaponKind && !isWeaponFxOff() ? { style: heldMotionOf(weaponKind), ms: ARMED_ATTACK_MS } : {};
+                attackRef.current[caster.id] = { start: performance.now(), angle: Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x), ranged: !!targeting.isRanged, ...armed };
             }
 
             if (targeting.isRanged) {
@@ -4333,9 +4335,23 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                     // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
                     const swing = swingMapRef.current[u.id];
-                    if (swing) heldDraws.push(() => {
-                        if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
-                    });
+                    // 동작 그림이 있으면 그 칸의 손에 쥐여 그리고, 없으면 몸 옆에서 휘두른다
+                    const step = pose?.step;
+                    const hand = swing && poseArt && step !== undefined ? handOf(poseArt, pose!.url, pose!.frame, pose!.count, step) : null;
+                    if (swing && hand) {
+                        swing.inHand = true;
+                        const at = { x: ux + (pose!.flip ? -1 : 1) * (hand.x - 0.5) * sz * 2, y: drawY - sz * 0.78 + hand.y * sz };
+                        const flip = pose!.flip;
+                        const progress = pose!.progress!;
+                        heldDraws.push(() => drawHandWeapon(ctx, swing, at, flip, progress, now));
+                    } else if (swing?.inHand) {
+                        // 동작이 끝났다. 맞아서 끊긴 동안은 잠시 감춘다
+                        if (!pose) delete swingMapRef.current[u.id];
+                    } else if (swing) {
+                        heldDraws.push(() => {
+                            if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
+                        });
+                    }
 
                     // 탈것 장착 아군: 캐릭터 좌측 하단에 탈것 visualUrl 원형 메달 상시 표기!
                     if (u.mountName) {
