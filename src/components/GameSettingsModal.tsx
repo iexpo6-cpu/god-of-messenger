@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import CreditsPanel from './settings/CreditsPanel';
 import SceneSettingsPanel from './settings/SceneSettingsPanel';
+import WeaponFxSettingPanel from './settings/WeaponFxSettingPanel';
 import { 
   X, 
   Palette, 
@@ -765,6 +766,8 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
+
+                <WeaponFxSettingPanel />
 
                 {/* 이야기 장면 연출 설정 */}
                 <SceneSettingsPanel />

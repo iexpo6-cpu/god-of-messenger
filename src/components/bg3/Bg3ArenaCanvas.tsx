@@ -66,7 +66,7 @@ import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
@@ -1419,7 +1419,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
-                weaponFxRef.current.push({
+                if (!isWeaponFxOff()) weaponFxRef.current.push({
                     kind: weaponKind,
                     start: startAt,
                     flight: targeting.isRanged ? (fastMode ? 170 : 280) : 0,
@@ -1438,7 +1438,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const destX = targets.length === 1 ? targets[0].x : centerX;
                 const destY = targets.length === 1 ? targets[0].y : centerY;
                 // 무기 효과가 날아가면 둥근 탄은 그리지 않는다
-                if (!weaponKind) projectilesRef.current.push({
+                if (!weaponKind || isWeaponFxOff()) projectilesRef.current.push({
                     id: `proj_${now}_${Math.random()}`,
                     sx: caster.x,
                     sy: caster.y - 12,

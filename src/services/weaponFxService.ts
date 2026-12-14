@@ -119,6 +119,11 @@ const fxImage = (kind: WeaponFxKind, color?: string): HTMLImageElement | HTMLCan
 const IMPACT_MS = 300;
 const MELEE_MS = 420;
 
+const OFF_KEY = 'game_disable_weapon_fx';
+/** 게임 설정의 '무기 이펙트 끄기'. 휘두르는 무기와 인물 동작은 그대로 두고 베기·발사 효과만 뺀다 */
+export const isWeaponFxOff = () => localStorage.getItem(OFF_KEY) === 'true';
+export const setWeaponFxOff = (off: boolean) => localStorage.setItem(OFF_KEY, String(off));
+
 /** 미리 받아 두기 */
 export const loadWeaponFx = (kind: WeaponFxKind, grade = 1, art?: WeaponArt) => {
     getStageArt(`/assets/visuals/wfx_${kind}.webp`);
