@@ -3,6 +3,7 @@ import { Check, Copy, Download, Trash2, Upload } from 'lucide-react';
 import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
 import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
+import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { buildPoseReference, convertPoseSheet, CustomPose, POSE_PROMPTS } from '../../services/poseImport';
 
 interface Props {
@@ -36,9 +37,10 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                 ctx.clearRect(0, 0, 320, 120);
                 ctx.imageSmoothingEnabled = false;
                 const t = now % 1400;
+                const shown: CustomPose = { ...getLpcActionPose(spriteUrl), ...pose };
                 [
-                    poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false }, undefined, pose),
-                    poseFrameOf(spriteUrl, t, undefined, { start: 200, angle: Math.PI }, pose)
+                    poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false }, undefined, shown),
+                    poseFrameOf(spriteUrl, t, undefined, { start: 200, angle: Math.PI }, shown)
                 ].forEach((p, i) => {
                     const art = p && getStageArt(p.url);
                     const x = 80 + i * 160;

@@ -9,6 +9,8 @@
 import type { LpcAppearance } from '../types';
 import { getLpcAssetUrl, getLpcPart, getLpcPartTint, loadLpcManifest, LpcManifest } from './lpcPartsService';
 import { tintImageData } from './spriteRecolorService';
+import { getStageArt } from '../utils/stageCanvasKit';
+import type { CustomPose } from './poseImport';
 
 const LPC_MARK = '#lpc=';
 
@@ -114,6 +116,9 @@ interface ResolvedLayer {
     zPos: number;
     order: number;
     url: string;
+    rel: string;
+    /** 무기·방패는 동작 그림이 없으면 빼고 그려도 된다 */
+    optional: boolean;
     tint?: string;
 }
 
@@ -129,7 +134,7 @@ const resolveLayers = (appearance: LpcAppearance): ResolvedLayer[] => {
             if (!files) continue;
             const rel = (sel.variant && files[sel.variant]) || files.default || Object.values(files)[0];
             if (!rel) continue;
-            out.push({ zPos: layer.zPos, order, url: getLpcAssetUrl(rel), tint });
+            out.push({ zPos: layer.zPos, order, url: getLpcAssetUrl(rel), rel, optional: part.slot === 'weapon' || part.slot === 'shield', tint });
         }
     });
     return out.sort((a, b) => a.zPos - b.zPos || a.order - b.order);
@@ -196,4 +201,66 @@ export const composeLpcAppearance = async (appearance: LpcAppearance): Promise<s
         }
     }
     return out.toDataURL('image/png');
+};
+
+// 공격·피격 동작 띠: 파츠 옆의 .act.png(112x56 칸 8개)를 걷기 그림과 같은 순서로 겹친다
+let actionIndex: Promise<Record<string, string>> | null = null;
+const loadActionIndex = () =>
+    (actionIndex ??= fetch(getLpcAssetUrl('actions.json'))
+        .then(r => (r.ok ? r.json() : {}))
+        .catch(() => ({})));
+
+const composeActionStrip = async (layers: ResolvedLayer[], index: Record<string, string>, flag: 's' | 'h'): Promise<string | undefined> => {
+    const has = (l: ResolvedLayer) => !!index[l.rel]?.includes(flag);
+    // 몸에 걸친 파츠가 하나라도 빠지면 사라져 보이므로 만들지 않는다 (전투에서는 그림을 기울인다)
+    if (layers.some(l => !l.optional && !has(l))) return undefined;
+    const usable = layers.filter(has);
+    const images = await Promise.all(usable.map(l => loadLayerImage(l.url.replace(/\.png$/, '.act.png'))));
+    const out = document.createElement('canvas');
+    out.width = 448;
+    out.height = 56;
+    const scratch = document.createElement('canvas');
+    scratch.width = 448;
+    scratch.height = 56;
+    const octx = out.getContext('2d');
+    const sctx = scratch.getContext('2d', { willReadFrequently: true });
+    if (!octx || !sctx) return undefined;
+    const from = flag === 's' ? 0 : 448;
+    usable.forEach((layer, i) => {
+        const img = images[i];
+        if (!img) return;
+        sctx.clearRect(0, 0, 448, 56);
+        sctx.drawImage(img, from, 0, 448, 56, 0, 0, 448, 56);
+        if (layer.tint) {
+            const data = sctx.getImageData(0, 0, 448, 56);
+            tintImageData(data, layer.tint);
+            sctx.putImageData(data, 0, 0);
+        }
+        octx.drawImage(scratch, 0, 0);
+    });
+    return out.toDataURL('image/png');
+};
+
+const actionPoses = new Map<string, CustomPose>();
+
+/** LPC 조합 외형의 공격·피격 띠(4칸씩). 처음 부를 때 만들기 시작하고, 다 되기 전에는 빈 값 */
+export const getLpcActionPose = (url: string | undefined): CustomPose | undefined => {
+    const parsed = url ? parseLpcSpriteUrl(url) : null;
+    if (!parsed) return undefined;
+    const cached = actionPoses.get(parsed.hash);
+    if (cached) return cached;
+    const pose: CustomPose = {};
+    actionPoses.set(parsed.hash, pose);
+    (async () => {
+        const [manifest, index] = await Promise.all([loadLpcManifest(), loadActionIndex()]);
+        const appearance = parsed.appearance || (parsed.factory && normalizeAppearance(parsed.factory(manifest)));
+        if (!appearance) return;
+        const layers = resolveLayers(normalizeAppearance(appearance));
+        if (layers.length === 0) return;
+        [pose.attack, pose.hurt] = await Promise.all([composeActionStrip(layers, index, 's'), composeActionStrip(layers, index, 'h')]);
+        // 첫 공격에서 바로 보이도록 미리 읽어 둔다
+        if (pose.attack) getStageArt(pose.attack);
+        if (pose.hurt) getStageArt(pose.hurt);
+    })().catch(() => actionPoses.delete(parsed.hash));
+    return pose;
 };

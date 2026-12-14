@@ -6,6 +6,8 @@
 각 파츠는 아래에 적힌 라이선스 중 하나로 사용합니다. 변환된 이미지와 이를 합성한 캐릭터 스프라이트에도
 같은 라이선스(CC-BY-SA는 동일조건변경허락)가 적용됩니다. 코드에는 적용되지 않습니다.
 
+`*.act.png`(공격·피격 동작 띠)도 같은 원본 파츠의 slash·hurt 그림을 잘라 배치한 것이며, 저작자와 라이선스는 아래 파츠별 표기를 따릅니다.
+
 ## arms/armour/plate/male
 - 저작자: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
 - 라이선스: OGA-BY 3.0, CC-BY-SA 3.0

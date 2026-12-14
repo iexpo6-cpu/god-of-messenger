@@ -69,6 +69,7 @@ import { drawAura, getAuraImage, resolveAura } from '../../services/auraService'
 import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
+import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
@@ -4219,7 +4220,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
                 const enemySheetUrl = u.team !== 'enemy' ? undefined : isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                 // 동작 그림이 있는 인물은 그 칸을 보여 주고, 나머지는 그림을 기울인다
-                const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? (u.sourceEntity as any)?.customPose : undefined);
+                const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? { ...getLpcActionPose(u.spriteUrl), ...(u.sourceEntity as any)?.customPose } : undefined);
                 const poseArt = pose ? getStageArt(pose.url) : null;
                 if (!isDissolving && !poseArt) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
                 const drawPose = (size: number) => {
