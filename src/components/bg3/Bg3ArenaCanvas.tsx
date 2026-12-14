@@ -1405,11 +1405,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
             if (weaponKind) {
                 const grade = weaponGradeOf(caster.sourceEntity);
-                loadWeaponFx(weaponKind, grade);
+                const art = (caster.sourceEntity as any)?.customWeaponArt?.[weaponKind];
+                loadWeaponFx(weaponKind, grade, art);
                 const dest = targeting.isRanged && targets.length !== 1 ? { x: centerX, y: centerY } : { x: targets[0].x, y: targets[0].y };
                 const startAt = performance.now();
                 const angle = Math.atan2(dest.y - caster.y, dest.x - caster.x);
-                swingMapRef.current[caster.id] = { kind: weaponKind, grade, start: startAt, angle };
+                swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
                 weaponFxRef.current.push({

@@ -6,6 +6,7 @@
 import { getStageArt } from '../utils/stageCanvasKit';
 import { COMBAT_STYLE_CONFIG } from '../constants';
 import type { CombatStyle } from '../types';
+import type { WeaponArt } from './weaponArtImport';
 
 export type WeaponFxKind =
     | 'sword' | 'spear' | 'axe' | 'blunt' | 'knuckle'
@@ -119,9 +120,9 @@ const IMPACT_MS = 300;
 const MELEE_MS = 420;
 
 /** 미리 받아 두기 */
-export const loadWeaponFx = (kind: WeaponFxKind, grade = 1) => {
+export const loadWeaponFx = (kind: WeaponFxKind, grade = 1, art?: WeaponArt) => {
     getStageArt(`/assets/visuals/wfx_${kind}.webp`);
-    getStageArt(heldUrl(kind, grade));
+    getStageArt(art?.url || heldUrl(kind, grade));
 };
 
 /** 효과 한 칸을 그린다. 다 끝났으면 false */
@@ -169,10 +170,14 @@ export const HELD_MS = 850;
 /** 휘두르고 내지르는 동작 자체는 빠르게 끝내고, 남은 시간은 쥐고 있는다 */
 const MOVE_MS = 260;
 const HELD_SCALE = 1.35;
+/** 올린 그림이 여러 칸일 때 한 칸을 보여 주는 시간 */
+const FRAME_MS = 90;
 
 export interface WeaponSwing {
     kind: WeaponFxKind;
     grade?: number;
+    /** 개조실에서 올린 그림. 있으면 등급 그림 대신 쓴다 */
+    art?: WeaponArt;
     start: number;
     /** 대상이 있는 방향 (라디안) */
     angle: number;
@@ -189,7 +194,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const held = HELD[swing.kind];
     const t = (now - swing.start) / HELD_MS;
     if (t >= 1) return false;
-    const image = getStageArt(heldUrl(swing.kind, swing.grade));
+    const image = getStageArt(swing.art?.url || heldUrl(swing.kind, swing.grade));
     if (!image) return true;
     const face = facingOf(swing.angle);
     // 앞·뒤를 볼 때는 몸에 가리지 않게 손이 있는 옆으로 뺀다 (앞모습은 화면 왼쪽, 뒷모습은 오른쪽)
@@ -198,19 +203,24 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const moved = Math.min(1, (now - swing.start) / MOVE_MS);
     const ease = 1 - Math.pow(1 - moved, 3);
     const length = held.length * HELD_SCALE;
-    const w = length * image.width / image.height;
+    const frames = swing.art?.frames || 1;
+    const fw = image.width / frames;
+    const frame = Math.floor((now - swing.start) / FRAME_MS) % frames;
+    // 넓적한 그림을 올려도 화면을 덮지 않게
+    const w = Math.min(length * 1.6, length * fw / image.height);
+    const put = (dx: number, dy: number) => ctx.drawImage(image, frame * fw, 0, fw, image.height, dx, dy, w, length);
     const punch = Math.sin(moved * Math.PI);
 
     ctx.save();
     ctx.translate(vertical ? x + side * 19 : x, y);
     ctx.globalAlpha = t < 0.82 ? 1 : (1 - t) / 0.18;
     if (held.motion === 'float') {
-        ctx.drawImage(image, side * 16 - w / 2, -length - 2 - 5 * punch, w, length);
+        put(side * 16 - w / 2, -length - 2 - 5 * punch);
     } else if (held.motion === 'bow') {
         // 활의 휜 쪽이 상대를 향하고 시위가 몸 쪽에 온다
         ctx.rotate(swing.angle);
         ctx.scale(-1, side);
-        ctx.drawImage(image, -14 - w / 2, -length / 2, w, length);
+        put(-14 - w / 2, -length / 2);
     } else {
         let turn = swing.angle;
         let reach = held.reach ?? 10;
@@ -224,7 +234,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         ctx.rotate(turn + Math.PI / 2);
         // 왼쪽을 겨눌 때 총 손잡이가 위로 가지 않게 뒤집는다
         if (side < 0) ctx.scale(-1, 1);
-        ctx.drawImage(image, -w / 2, -reach - length, w, length);
+        put(-w / 2, -reach - length);
     }
     ctx.restore();
     return true;

@@ -1,8 +1,10 @@
-/** 커스텀 개조실의 오라 탭: 인물별로 오라 모양·색을 바꾸거나 끄고, 무기 공격 효과 색을 고른다 */
+/** 커스텀 개조실의 오라 탭: 인물별로 오라 모양·색을 바꾸거나 끄고, 무기 공격 효과 색과 손에 든 무기 그림을 고른다 */
 import React, { useRef, useState } from 'react';
 import { Character, Companion } from '../types';
 import { AuraStyle, drawAura, getAuraChoices, getAuraImage, isAuraDisabled, pickAura } from '../services/auraService';
 import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, weaponFxKind, weaponGradeOf } from '../services/weaponFxService';
+import { WeaponArt } from '../services/weaponArtImport';
+import WeaponArtEditor from './WeaponArtEditor';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { drawStagePerson, useStageLoop } from '../utils/stageCanvasKit';
 
@@ -66,6 +68,8 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
     /** 팔레트를 끄는 동안 저장 전에 미리 보여 줄 색 */
     const [draft, setDraft] = useState<{ part: 'aura' | 'fx'; color: string } | null>(null);
     const [targetId, setTargetId] = useState('player');
+    /** 올리는 중인 무기 그림 (저장 전 미리보기) */
+    const [artDraft, setArtDraft] = useState<WeaponArt | null>(null);
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -79,6 +83,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
     const style: AuraStyle = target.auraStyle || {};
     const art = pickAura(target)?.id;
     const weapon = weaponFxKind(target);
+    const savedArt: WeaponArt | undefined = weapon ? target.customWeaponArt?.[weapon] : undefined;
     const sprite = resolveEntityRpgSprite(target, character.currentLocation?.region, character.currentLocation?.nation).url;
 
     useStageLoop(boxRef, canvasRef, (ctx, view, now) => {
@@ -94,12 +99,12 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         ctx.save();
         ctx.translate(0, 590);
         ctx.scale(230 / 62, 230 / 62);
-        drawHeldWeapon(ctx, { kind: weapon, grade: weaponGradeOf(target), start: now - t, angle: 0 }, 0, -19, now);
+        drawHeldWeapon(ctx, { kind: weapon, grade: weaponGradeOf(target), art: artDraft || savedArt, start: now - t, angle: 0 }, 0, -19, now);
         drawWeaponFx(ctx, { kind: weapon, start: now - t, flight: ranged ? 280 : 0, from: { x: 0, y: -12 }, to: { x: ranged ? 120 : 60, y: -12 }, color: draft?.part === 'fx' ? draft.color : target.weaponFxColor }, now);
         ctx.restore();
     });
 
-    const apply = (change: { auraStyle?: AuraStyle; weaponFxColor?: string }, what: string) => {
+    const apply = (change: { auraStyle?: AuraStyle; weaponFxColor?: string; customWeaponArt?: Record<string, WeaponArt> }, what: string) => {
         const patch = (c: Companion) => (c.id === target.id ? { ...c, ...change } : c);
         onUpdateCharacter(
             targetId === 'player'
@@ -110,6 +115,14 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
     };
     const save = (next: AuraStyle) => apply({ auraStyle: next }, '오라를');
     const saveFxColor = (color?: string) => apply({ weaponFxColor: color }, '공격 효과 색을');
+    const saveArt = (art?: WeaponArt) => {
+        if (!weapon) return;
+        const next = { ...(target.customWeaponArt || {}) };
+        if (art) next[weapon] = art;
+        else delete next[weapon];
+        setArtDraft(null);
+        apply({ customWeaponArt: next }, '무기 그림을');
+    };
 
     const chip = (on: boolean) => `px-3 py-2 rounded-lg border text-xs font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${on ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-[#0c1324] border-white/15 text-slate-200 hover:bg-[#16203a]'}`;
 
@@ -117,7 +130,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
                 {people.map(p => (
-                    <button key={p.id} type="button" className={chip(p.id === targetId)} onClick={() => setTargetId(p.id)}>
+                    <button key={p.id} type="button" className={chip(p.id === targetId)} onClick={() => { setArtDraft(null); setTargetId(p.id); }}>
                         {p.entity.name}
                     </button>
                 ))}
@@ -151,6 +164,16 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                         onPick={color => { setDraft(null); save({ ...style, off: false, color }); }}
                     />
                 </>
+            )}
+
+            {weapon && (
+                <WeaponArtEditor
+                    key={`art-${targetId}-${weapon}`}
+                    kind={weapon}
+                    saved={savedArt}
+                    onPreview={setArtDraft}
+                    onSave={saveArt}
+                />
             )}
 
             {weapon && (
