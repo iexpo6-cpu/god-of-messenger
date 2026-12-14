@@ -67,6 +67,8 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } fro
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { applyUnitMotion, type AttackMotion } from '../../services/unitMotion';
+import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
@@ -897,6 +899,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const floatsRef = useRef<FloatTextFx[]>([]);
     const walkAnimRef = useRef<WalkAnim | null>(null);
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
+    const attackRef = useRef<Record<string, AttackMotion>>({});
+    const hurtRef = useRef<Record<string, { start: number; angle: number }>>({});
     const swingMapRef = useRef<Record<string, WeaponSwing>>({});
     const weaponFxRef = useRef<WeaponFx[]>([]);
     const tierFxRef = useRef<TierFx[]>([]);
@@ -1423,6 +1427,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
             }
 
+            // 공격 동작 (보조 기술은 빼고)
+            if (targets[0] && !targeting.isSupport) {
+                attackRef.current[caster.id] = { start: performance.now(), angle: Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x), ranged: !!targeting.isRanged };
+            }
+
             if (targeting.isRanged) {
                 const destX = targets.length === 1 ? targets[0].x : centerX;
                 const destY = targets.length === 1 ? targets[0].y : centerY;
@@ -1489,6 +1498,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     scale: caster.isBoss ? 1.45 : 1.15
                 });
                 hitFlashRef.current[t.id] = impNow + 220;
+                if (!targeting.isSupport && t.id !== caster.id) hurtRef.current[t.id] = { start: impNow, angle: ang };
                 impactFlashesRef.current.push({ x: t.x, y: t.y - 14, color: targeting.vfxColor, startTime: impNow, duration: 170, size: caster.isBoss ? 62 : 46 });
                 knockRef.current[t.id] = { dx: Math.cos(ang) * 11, dy: Math.sin(ang) * 11, start: impNow, dur: 230 };
                 spawnParticles(t.x, t.y, targeting.vfxColor, 18, 3.5);
@@ -4205,6 +4215,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.globalAlpha = Math.max(0, 1 - dissolveP);
                     ctx.filter = `grayscale(1) brightness(${(1.6 + dissolveP * 1.6).toFixed(2)})`;
                 } else if (isFlashing) ctx.filter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
+                if (!isDissolving) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
 
                 if (u.team === 'enemy') {
                     const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
@@ -4443,23 +4454,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const buffCount = (u.activeBuffs || []).length;
                 const statusCount = (u.activeStatuses || []).length;
                 if (buffCount > 0 || statusCount > 0) {
-                    const totalDots = Math.min(5, buffCount + statusCount);
-                    const startX = ux - ((totalDots - 1) * 10) / 2;
-                    for (let bi = 0; bi < Math.min(3, buffCount); bi++) {
-                        ctx.fillStyle = u.activeBuffs[bi].color || '#fde047';
+                    // 같은 그림은 한 번만, 상태이상을 먼저 보여 준다
+                    const icons = [...new Set([
+                        ...(u.activeStatuses || []).map(st => statusIconIndex(st.name)),
+                        ...(u.activeBuffs || []).map(bf => statusIconIndex((bf as any).name || '', true))
+                    ])].slice(0, 5);
+                    const startX = ux - ((icons.length - 1) * 17) / 2;
+                    icons.forEach((icon, i) => {
+                        if (drawStatusIcon(ctx, icon, startX + i * 17, barY - 25, 16)) return;
+                        ctx.fillStyle = '#f43f5e';
                         ctx.beginPath();
-                        ctx.arc(startX + bi * 10, barY - 22, 3.5, 0, Math.PI * 2);
+                        ctx.arc(startX + i * 17, barY - 22, 3.5, 0, Math.PI * 2);
                         ctx.fill();
-                        ctx.strokeStyle = '#020617';
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                    }
-                    for (let si = 0; si < Math.min(2, statusCount); si++) {
-                        ctx.fillStyle = u.activeStatuses[si].color || '#f43f5e';
-                        ctx.beginPath();
-                        ctx.arc(startX + (Math.min(3, buffCount) + si) * 10, barY - 22, 3.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
+                    });
                 }
 
                 const displayUnitName = `Lv.${u.level} ${u.name}`;
