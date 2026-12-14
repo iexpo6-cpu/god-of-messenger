@@ -1,5 +1,5 @@
 /** 커스텀 개조실: 손에 든 무기 그림을 직접 올려 바꾼다 (배경 지우기·세우기·칸 나누기는 자동) */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { DEFAULT_WEAPON_ART_OPTIONS, WeaponArt, WeaponArtOptions, convertWeaponArt, readImageFile } from '../services/weaponArtImport';
 import type { WeaponFxKind } from '../services/weaponFxService';
 
@@ -54,6 +54,20 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
         }
     };
 
+    const original = useMemo(() => source?.toDataURL(), [source]);
+    const picked = options.colors || [];
+
+    /** 원본에서 누른 자리의 색을 배경색으로 더한다 */
+    const pickColor = (e: React.MouseEvent<HTMLImageElement>) => {
+        if (!source) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = Math.min(source.width - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * source.width)));
+        const y = Math.min(source.height - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * source.height)));
+        const [red, green, blue, alpha] = source.getContext('2d')!.getImageData(x, y, 1, 1).data;
+        if (alpha < 16) return;
+        change({ colors: [...picked, [red, green, blue]] });
+    };
+
     const close = () => {
         setSource(null);
         setResult(null);
@@ -90,6 +104,34 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
 
             {source && (
                 <>
+                    <div className="space-y-2">
+                        <p className="text-xs font-bold text-amber-300">원본에서 지울 배경색을 눌러 뽑으세요. 여러 색을 차례로 뽑을 수 있습니다.</p>
+                        <div
+                            className="rounded-lg border border-white/15 p-2 flex justify-center"
+                            style={{ background: 'repeating-conic-gradient(#2a3247 0% 25%, #1b2133 0% 50%) 0 0 / 20px 20px' }}
+                        >
+                            <img
+                                src={original} alt="올린 원본 (누르면 색 뽑기)" onClick={pickColor} draggable={false}
+                                className="block h-auto cursor-crosshair"
+                                style={{ width: `min(100%, ${Math.round(224 * source.width / source.height)}px)`, imageRendering: source.height < 160 ? 'pixelated' : 'auto' }}
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
+                            {picked.length === 0 && <span>지금은 배경색을 자동으로 고릅니다.</span>}
+                            {picked.map((c, i) => (
+                                <button
+                                    key={i} type="button" className={`${button} flex items-center gap-2`}
+                                    aria-label={`뽑은 색 ${i + 1} 빼기`}
+                                    onClick={() => change({ colors: picked.filter((_, j) => j !== i) })}
+                                >
+                                    <span className="w-5 h-5 rounded border border-white/40" style={{ background: `rgb(${c.join(',')})` }} />
+                                    빼기
+                                </button>
+                            ))}
+                            {picked.length > 0 && <button type="button" className={button} onClick={() => change({ colors: [] })}>자동으로</button>}
+                        </div>
+                    </div>
+
                     <label className="flex items-center gap-3 text-xs font-bold text-slate-300">
                         배경 지우기 강도
                         <input

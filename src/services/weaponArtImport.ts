@@ -17,6 +17,8 @@ export interface WeaponArtOptions {
     /** 시계 방향 90도 회전 횟수 */
     turns: number;
     flip: boolean;
+    /** 원본에서 직접 뽑은 배경색. 있으면 자동 판단 대신 이 색들을 지운다 */
+    colors?: Array<[number, number, number]>;
 }
 
 export const DEFAULT_WEAPON_ART_OPTIONS: WeaponArtOptions = { tolerance: 48, frames: 0, turns: 0, flip: false };
@@ -51,8 +53,8 @@ export const readImageFile = (file: File): Promise<HTMLCanvasElement> =>
         img.src = url;
     });
 
-/** 배경이 있으면 지운다. 이미 투명한 그림은 그대로 둔다 */
-const removeBackground = (source: HTMLCanvasElement, tolerance: number): HTMLCanvasElement => {
+/** 배경이 있으면 지운다. 색을 뽑지 않았다면 이미 투명한 그림은 그대로 둔다 */
+const removeBackground = (source: HTMLCanvasElement, tolerance: number, picked: Array<[number, number, number]> = []): HTMLCanvasElement => {
     const w = source.width;
     const h = source.height;
     const canvas = makeCanvas(w, h);
@@ -64,7 +66,7 @@ const removeBackground = (source: HTMLCanvasElement, tolerance: number): HTMLCan
     const border: number[] = [];
     for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x);
     for (let y = 1; y < h - 1; y++) border.push(y * w, y * w + w - 1);
-    if (border.filter(p => d[p * 4 + 3] < 16).length > border.length * 0.3) return canvas;
+    if (!picked.length && border.filter(p => d[p * 4 + 3] < 16).length > border.length * 0.3) return canvas;
 
     // 테두리에서 많이 나오는 색 (바둑판 무늬처럼 두세 색인 배경도 잡는다)
     const bins = new Map<number, { n: number; r: number; g: number; b: number }>();
@@ -75,7 +77,7 @@ const removeBackground = (source: HTMLCanvasElement, tolerance: number): HTMLCan
         bin.n++; bin.r += r; bin.g += g; bin.b += b;
         bins.set(key, bin);
     }
-    const colors = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 3)
+    const colors: number[][] = picked.length ? picked : [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 3)
         .filter((c, i) => i === 0 || c.n > border.length * 0.1)
         .map(c => [c.r / c.n, c.g / c.n, c.b / c.n]);
     const distance = (p: number) => Math.min(...colors.map(([r, g, b]) => Math.hypot(d[p * 4] - r, d[p * 4 + 1] - g, d[p * 4 + 2] - b)));
@@ -84,8 +86,10 @@ const removeBackground = (source: HTMLCanvasElement, tolerance: number): HTMLCan
     const [br, bg, bb] = colors[0];
     // 자홍·초록 같은 선명한 단색 배경은 안쪽에 갇힌 구멍까지 지운다
     const chroma = Math.max(br, bg, bb) - Math.min(br, bg, bb) > 150;
-    if (chroma) {
-        for (let p = 0; p < w * h; p++) if (distance(p) <= tolerance * 2) cleared[p] = 1;
+    // 직접 뽑은 색은 안쪽에 갇힌 곳까지 어디서든 지운다
+    if (chroma || picked.length) {
+        const limit = chroma ? tolerance * 2 : tolerance;
+        for (let p = 0; p < w * h; p++) if (distance(p) <= limit) cleared[p] = 1;
     }
     const stack: number[] = [];
     const visit = (p: number) => {
@@ -201,7 +205,7 @@ const trimmed = (canvas: HTMLCanvasElement) => boxWithin(alphaOf(canvas), canvas
 
 /** upright: 길쭉한 무기는 알아서 세운다 (책처럼 넓은 것은 끈다) */
 export const convertWeaponArt = (source: HTMLCanvasElement, options: WeaponArtOptions, upright = true): WeaponArt => {
-    const clean = removeBackground(source, options.tolerance);
+    const clean = removeBackground(source, options.tolerance, options.colors);
     const { width, height } = clean;
     const data = alphaOf(clean);
     const runs = columnRuns(data, width, height);
