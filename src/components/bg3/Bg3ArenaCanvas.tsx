@@ -4216,18 +4216,28 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.globalAlpha = Math.max(0, 1 - dissolveP);
                     ctx.filter = `grayscale(1) brightness(${(1.6 + dissolveP * 1.6).toFixed(2)})`;
                 } else if (isFlashing) ctx.filter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
-                // 동작 그림이 있는 아군은 그 칸을 보여 주고, 나머지는 그림을 기울인다
-                const pose = !isDissolving && u.team === 'ally' ? poseFrameOf(u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id]) : null;
+                const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
+                const enemySheetUrl = u.team !== 'enemy' ? undefined : isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
+                // 동작 그림이 있는 인물은 그 칸을 보여 주고, 나머지는 그림을 기울인다
+                const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? (u.sourceEntity as any)?.customPose : undefined);
                 const poseArt = pose ? getStageArt(pose.url) : null;
                 if (!isDissolving && !poseArt) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
+                const drawPose = (size: number) => {
+                    const pw = poseArt!.width / pose!.count;
+                    ctx.save();
+                    ctx.translate(ux, 0);
+                    if (pose!.flip) ctx.scale(-1, 1);
+                    ctx.drawImage(poseArt!, pose!.frame * pw, 0, pw, poseArt!.height, -size, drawY - size * 0.78, size * 2, size);
+                    ctx.restore();
+                };
 
                 if (u.team === 'enemy') {
-                    const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
-                    const enemySheetUrl = isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;
-                    if (enemySheet) {
+                    if (enemySheet && pose && poseArt) {
+                        drawPose(u.isBoss ? 72 : 56);
+                    } else if (enemySheet) {
                         const charSz = u.isBoss ? 72 : 56;
                         const fw = enemySheet.width / 3;
                         const fh = enemySheet.height / 4;
@@ -4309,12 +4319,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                     const sz = u.isPlayer ? 62 : 54;
                     if (sheet && pose && poseArt) {
-                        const pw = poseArt.width / 8;
-                        ctx.save();
-                        ctx.translate(ux, 0);
-                        if (pose.flip) ctx.scale(-1, 1);
-                        ctx.drawImage(poseArt, pose.frame * pw, 0, pw, poseArt.height, -sz, drawY - sz * 0.78, sz * 2, sz);
-                        ctx.restore();
+                        drawPose(sz);
                     } else if (sheet) {
                         const fw = sheet.width / 3;
                         const fh = sheet.height / 4;

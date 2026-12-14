@@ -1219,6 +1219,7 @@ export interface Companion {
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
     customWeaponArt?: Record<string, { url: string; frames: number }>;
+    customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id: string;
   name: string;
   levelCapUnlockCount?: number; // 초월의 성소에서 개별 해방한 누적 횟수
@@ -1925,6 +1926,7 @@ export interface Character {
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
     customWeaponArt?: Record<string, { url: string; frames: number }>;
+    customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id?: string;
   name: string;
   /** 추억 앨범: 다시 볼 수 있게 남긴 큰 사건 장면 (services/scenePreferences AlbumEntry) */

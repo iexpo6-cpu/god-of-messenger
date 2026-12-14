@@ -15,6 +15,8 @@ import { Upload, RotateCcw, Check, Sparkles, Users, Download, Pipette } from 'lu
 import { buildRecolorUrl } from '../services/spriteRecolorService';
 import SpriteRecolorSection from './sprite/SpriteRecolorSection';
 import LpcCustomizerSection from './sprite/LpcCustomizerSection';
+import PoseUploadSection from './sprite/PoseUploadSection';
+import type { CustomPose } from '../services/poseImport';
 
 interface Props {
     character: Character;
@@ -213,7 +215,13 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                       lpcAppearance: undefined
                   };
 
+        // 외형이 달라지면 예전 외형에 맞춰 올린 동작 그림은 지운다
+        const nextUrl = resolveEntityRpgSprite({ ...targetEntity, ...patch }, character.currentLocation?.region, character.currentLocation?.nation).url;
+        const customPose: CustomPose | undefined = nextUrl === appliedUrl ? targetEntity?.customPose : undefined;
+        Object.assign(patch, { customPose });
+
         if (targetId === 'player') {
+            nextChar.customPose = customPose;
             nextChar.rpgSpriteKey = patch.rpgSpriteKey;
             nextChar.customSpriteUrl = patch.customSpriteUrl;
             nextChar.spriteRecolor = patch.spriteRecolor;
@@ -239,6 +247,21 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
         const logMsg = `[커스텀 연구소] ${targetEntity.name}의 2D 스프라이트를 [${label}](으)로 변환했습니다.`;
         onUpdateCharacter(nextChar, logMsg);
         onSuccessNotice?.('2D 스프라이트 변환 완료', `${targetEntity.name}의 필드/전장 스프라이트가 [${label}](으)로 적용되었습니다.`);
+    };
+
+    // 지금 적용돼 있는 외형 (동작 그림은 이 그림에 맞춘다)
+    const appliedUrl = resolveEntityRpgSprite(targetEntity, character.currentLocation?.region, character.currentLocation?.nation).url;
+
+    const handlePoseChange = (customPose: CustomPose | undefined, what: string) => {
+        const nextChar: Character = { ...character };
+        if (targetId === 'player') nextChar.customPose = customPose;
+        else {
+            nextChar.companions = (character.companions || []).map(c => (c.id === targetId ? { ...c, customPose } : c));
+            nextChar.inactiveCompanions = (character.inactiveCompanions || []).map(c => (c.id === targetId ? { ...c, customPose } : c));
+        }
+        const done = customPose ? `${what} 동작 그림을 바꿨습니다.` : '동작 그림을 지웠습니다.';
+        onUpdateCharacter(nextChar, `[커스텀 연구소] ${targetEntity.name}의 ${done}`);
+        onSuccessNotice?.('동작 그림', `${targetEntity.name}의 ${done}`);
     };
 
     const handleDownloadCurrent = () => {
@@ -448,6 +471,14 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     )}
                 </div>
             </div>
+
+            <PoseUploadSection
+                key={targetId}
+                name={targetEntity.name}
+                spriteUrl={appliedUrl}
+                pose={targetEntity.customPose}
+                onChange={handlePoseChange}
+            />
 
             {/* 색상 변경 (공식 시트에만 적용, 업로드한 스프라이트는 제외) */}
             {mode === 'official' && !uploadedDataUrl && (

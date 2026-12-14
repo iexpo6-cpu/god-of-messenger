@@ -1,0 +1,163 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Copy, Download, Trash2, Upload } from 'lucide-react';
+import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
+import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
+import { getStageArt } from '../../utils/stageCanvasKit';
+import { buildPoseReference, convertPoseSheet, CustomPose, POSE_PROMPTS } from '../../services/poseImport';
+
+interface Props {
+    name: string;
+    /** 지금 적용돼 있는 걷기 스프라이트 주소 */
+    spriteUrl: string;
+    pose?: CustomPose;
+    onChange: (pose: CustomPose | undefined, what: string) => void;
+}
+
+type Kind = 'both' | 'attack' | 'hurt';
+
+const UPLOADS: { kind: Kind; label: string }[] = [
+    { kind: 'both', label: '공격+피격 한 장 (4칸×2줄)' },
+    { kind: 'attack', label: '공격 (가로 4칸)' },
+    { kind: 'hurt', label: '피격 (가로 4칸)' }
+];
+
+const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange }) => {
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [copied, setCopied] = useState('');
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    // 왼쪽은 공격, 오른쪽은 피격을 되풀이해 보여 준다
+    useEffect(() => {
+        let raf = 0;
+        const loop = (now: number) => {
+            const ctx = canvasRef.current?.getContext('2d');
+            if (ctx) {
+                ctx.clearRect(0, 0, 320, 120);
+                ctx.imageSmoothingEnabled = false;
+                const t = now % 1400;
+                [
+                    poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false }, undefined, pose),
+                    poseFrameOf(spriteUrl, t, undefined, { start: 200, angle: Math.PI }, pose)
+                ].forEach((p, i) => {
+                    const art = p && getStageArt(p.url);
+                    const x = 80 + i * 160;
+                    if (p && art) {
+                        const pw = art.width / p.count;
+                        ctx.save();
+                        ctx.translate(x, 0);
+                        if (p.flip) ctx.scale(-1, 1);
+                        ctx.drawImage(art, p.frame * pw, 0, pw, art.height, -96, 12, 192, 96);
+                        ctx.restore();
+                    } else {
+                        const walk = getStageArt(spriteUrl);
+                        if (walk) ctx.drawImage(walk, walk.width / 3, walk.height / 2, walk.width / 3, walk.height / 4, x - 48, 12, 96, 96);
+                    }
+                });
+            }
+            raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    }, [spriteUrl, pose]);
+
+    const upload = async (kind: Kind, file?: File) => {
+        if (!file) return;
+        setError('');
+        setBusy(true);
+        try {
+            const walk = await loadRpgSpriteImage(spriteUrl);
+            if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
+            const strips = await convertPoseSheet(await readFileAsDataUrl(file), kind === 'both' ? 2 : 1, walk);
+            const next: CustomPose = { ...pose };
+            if (kind === 'both') [next.attack, next.hurt] = strips;
+            else next[kind] = strips[0];
+            onChange(next, kind === 'both' ? '공격·피격' : kind === 'attack' ? '공격' : '피격');
+        } catch (err: any) {
+            setError(err?.message || '동작 그림을 바꾸지 못했습니다.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const copy = async (id: string, text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopied(id);
+            setTimeout(() => setCopied(''), 1800);
+        } catch {
+            setError('복사하지 못했습니다. 프롬프트 글을 직접 선택해 복사해 주세요.');
+        }
+    };
+
+    const saveReference = async () => {
+        const walk = await loadRpgSpriteImage(spriteUrl);
+        if (!walk) return;
+        const a = document.createElement('a');
+        a.href = buildPoseReference(walk);
+        a.download = `${name}_참고그림.png`;
+        a.click();
+    };
+
+    return (
+        <div className="bg-[#070b16]/75 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-sm font-black text-amber-300">⚔️ 공격·피격 동작 그림</span>
+                <span className="text-[11px] text-slate-400">외형을 먼저 적용한 뒤 올리세요. 외형을 바꾸면 올린 동작 그림은 지워집니다.</span>
+            </div>
+
+            <div className="flex justify-center">
+                <div className="text-center">
+                    <canvas ref={canvasRef} width={320} height={120} className="w-80 max-w-full rounded-xl bg-[#0c1324]" />
+                    <div className="flex justify-around text-xs font-bold text-slate-300 mt-1">
+                        <span>공격{pose?.attack ? ' (올린 그림)' : ''}</span>
+                        <span>피격{pose?.hurt ? ' (올린 그림)' : ''}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+                {UPLOADS.map(u => (
+                    <label key={u.kind} className={`px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5 ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+                        <Upload size={12} /> {u.label}
+                        <input
+                            type="file"
+                            accept="image/png,image/webp,image/jpeg"
+                            className="hidden"
+                            onChange={e => { upload(u.kind, e.target.files?.[0]); e.target.value = ''; }}
+                        />
+                    </label>
+                ))}
+                {(pose?.attack || pose?.hurt) && (
+                    <button type="button" onClick={() => onChange(undefined, '')} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-slate-300 text-xs font-bold flex items-center gap-1">
+                        <Trash2 size={12} /> 동작 그림 지우기
+                    </button>
+                )}
+            </div>
+            {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
+            {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
+
+            <div className="space-y-2 border-t border-white/10 pt-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-xs font-black text-slate-200">추천 프롬프트 (참고 그림을 첨부하고 붙여 넣으세요)</span>
+                    <button type="button" onClick={saveReference} className="text-xs font-bold text-cyan-300 flex items-center gap-1">
+                        <Download size={12} /> 참고 그림 저장
+                    </button>
+                </div>
+                {POSE_PROMPTS.map(p => (
+                    <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-xs font-bold text-amber-200">{p.label}</span>
+                            <button type="button" onClick={() => copy(p.id, p.text)} className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-black flex items-center gap-1">
+                                {copied === p.id ? <Check size={12} /> : <Copy size={12} />} {copied === p.id ? '복사됨' : '복사'}
+                            </button>
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+export default PoseUploadSection;
