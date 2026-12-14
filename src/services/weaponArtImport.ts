@@ -7,6 +7,8 @@ export interface WeaponArt {
     url: string;
     /** 가로로 이어 붙인 칸 수. 2 이상이면 공격할 때 차례로 넘긴다 */
     frames: number;
+    /** 손으로 쥐는 곳 (한 칸의 왼쪽 위에서부터의 비율). 없으면 그림에서 찾는다 */
+    grip?: { x: number; y: number };
 }
 
 export interface WeaponArtOptions {

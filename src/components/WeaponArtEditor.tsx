@@ -1,7 +1,8 @@
 /** 커스텀 개조실: 손에 든 무기 그림을 직접 올려 바꾼다 (배경 지우기·세우기·칸 나누기는 자동) */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_WEAPON_ART_OPTIONS, WeaponArt, WeaponArtOptions, convertWeaponArt, readImageFile } from '../services/weaponArtImport';
-import type { WeaponFxKind } from '../services/weaponFxService';
+import { autoGrip, isUpsideDown, type WeaponFxKind } from '../services/weaponFxService';
+import { getStageArt } from '../utils/stageCanvasKit';
 
 interface Props {
     kind: WeaponFxKind;
@@ -27,6 +28,9 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
     const [result, setResult] = useState<WeaponArt | null>(null);
     const [error, setError] = useState('');
 
+    /** 변환된 그림의 손잡이 자리 (직접 고른 곳이 없을 때 보여 줄 점) */
+    const [found, setFound] = useState<{ x: number; y: number } | null>(null);
+
     const convert = (image: HTMLCanvasElement, next: WeaponArtOptions) => {
         setOptions(next);
         try {
@@ -48,7 +52,16 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
         try {
             const image = await readImageFile(file);
             setSource(image);
-            convert(image, DEFAULT_WEAPON_ART_OPTIONS);
+            // 날·머리가 아래로 향한 그림은 처음 한 번 뒤집어 세운다
+            let first = DEFAULT_WEAPON_ART_OPTIONS;
+            try {
+                const art = convertWeaponArt(image, first, !KEEP_ANGLE.includes(kind));
+                const probe = new Image();
+                probe.src = art.url;
+                await probe.decode();
+                if (isUpsideDown(probe, art.frames, kind)) first = { ...first, turns: (first.turns + 2) % 4 };
+            } catch { /* 변환 오류는 아래에서 알린다 */ }
+            convert(image, first);
         } catch (err) {
             setError((err as Error).message);
         }
@@ -77,6 +90,31 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
 
     const change = (patch: Partial<WeaponArtOptions>) => source && convert(source, { ...options, ...patch });
     const shown = result || (!source ? saved : undefined);
+    const movable = kind !== 'grimoire';
+
+    // 변환된 그림을 읽어 손잡이 점을 찍는다
+    useEffect(() => {
+        setFound(null);
+        if (!shown || shown.grip) return;
+        const image = new Image();
+        let alive = true;
+        image.onload = () => alive && setFound(autoGrip(image, shown.frames, kind));
+        image.src = shown.url;
+        return () => { alive = false; };
+    }, [shown?.url, shown?.grip, kind]);
+    const grip = shown?.grip || found;
+
+    /** 그림에서 누른 곳을 손잡이로 정한다 */
+    const setGrip = (e: React.MouseEvent<HTMLImageElement>) => {
+        if (!shown || !movable) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const next = { x: (((e.clientX - r.left) / r.width) * shown.frames) % 1, y: (e.clientY - r.top) / r.height };
+        const art = { ...shown, grip: next };
+        if (result) {
+            setResult(art);
+            onPreview(art);
+        } else onSave(art);
+    };
 
     return (
         <div className="pt-3 border-t border-white/10 space-y-3">
@@ -98,9 +136,22 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
                     className="rounded-lg border border-white/15 p-3 flex justify-center"
                     style={{ background: 'repeating-conic-gradient(#2a3247 0% 25%, #1b2133 0% 50%) 0 0 / 20px 20px' }}
                 >
-                    <img src={shown.url} alt="변환된 무기 그림" className="max-h-44 max-w-full object-contain" />
+                    <span className="relative inline-block">
+                        <img
+                            src={shown.url} alt="변환된 무기 그림 (누르면 손잡이 위치 지정)" onClick={setGrip} draggable={false}
+                            className={`block max-h-44 max-w-full ${movable ? 'cursor-crosshair' : ''}`}
+                        />
+                        {grip && movable && (
+                            <span
+                                className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-rose-500 shadow pointer-events-none"
+                                style={{ left: `${(grip.x / shown.frames) * 100}%`, top: `${grip.y * 100}%` }}
+                            />
+                        )}
+                    </span>
                 </div>
             )}
+
+            {shown && movable && <p className="text-xs text-slate-400">빨간 점이 손으로 쥐는 곳입니다. 자동으로 찾은 자리가 어긋나면 손잡이를 눌러 주세요.</p>}
 
             {source && (
                 <>

@@ -2,7 +2,11 @@
 import React, { useRef, useState } from 'react';
 import { Character, Companion } from '../types';
 import { AuraStyle, drawAura, getAuraChoices, getAuraImage, isAuraDisabled, pickAura } from '../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, weaponFxKind, weaponGradeOf } from '../services/weaponFxService';
+import { ARMED_ATTACK_MS, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf } from '../services/weaponFxService';
+import { poseFrameOf } from '../services/unitMotion';
+import { handOf } from '../services/handAnchor';
+import { getLpcActionPose } from '../services/lpcCompositeService';
+import { getStageArt } from '../utils/stageCanvasKit';
 import { WeaponArt } from '../services/weaponArtImport';
 import WeaponArtEditor from './WeaponArtEditor';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
@@ -91,15 +95,31 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         ctx.fillRect(-view.hw, view.top, view.hw * 2, 720 - view.top);
         const image = art && !style.off ? getAuraImage(art, draft?.part === 'aura' ? draft.color : style.color) : null;
         if (image) drawAura(ctx, image, 0, 590, 540, now);
-        drawStagePerson(ctx, sprite, 0, 590, weapon ? 'right' : 'down', false, now, { size: 230 });
-        if (!weapon) return;
+        if (!weapon) {
+            drawStagePerson(ctx, sprite, 0, 590, 'down', false, now, { size: 230 });
+            return;
+        }
         // 전투 크기(인물 62)를 미리보기 크기(230)로 키워 공격 효과를 되풀이한다
         const t = now % 1400;
         const ranged = isRangedWeaponFx(weapon);
         ctx.save();
         ctx.translate(0, 590);
         ctx.scale(230 / 62, 230 / 62);
-        drawHeldWeapon(ctx, { kind: weapon, grade: weaponGradeOf(target), art: artDraft || savedArt, start: now - t, angle: 0 }, 0, -19, now);
+        const swing = { kind: weapon, grade: weaponGradeOf(target), art: artDraft || savedArt, start: now - t, angle: 0 };
+        // 전투와 같이 공격 동작의 손에 쥐여 보여 준다. 쉬는 동안은 준비 자세로 들고 있는다
+        const attacking = t < ARMED_ATTACK_MS;
+        const pose = poseFrameOf(sprite, attacking ? now : 0, { start: attacking ? now - t : 0, angle: 0, ranged, style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS },
+            undefined, { ...getLpcActionPose(sprite), ...target.customPose });
+        const poseImage = pose ? getStageArt(pose.url) : null;
+        const hand = pose && poseImage ? handOf(poseImage, pose.url, pose.frame, pose.count, pose.step!) : null;
+        if (pose && poseImage && hand) {
+            const cell = poseImage.width / pose.count;
+            ctx.drawImage(poseImage, pose.frame * cell, 0, cell, poseImage.height, -62, -59, 124, 62);
+            drawHandWeapon(ctx, swing, { x: (hand.x - 0.5) * 124, y: -59 + hand.y * 62 }, false, attacking ? pose.progress! : 0, now);
+        } else {
+            drawStagePerson(ctx, sprite, 0, 0, 'right', false, now, { size: 62 });
+            drawHeldWeapon(ctx, swing, 0, -19, now);
+        }
         drawWeaponFx(ctx, { kind: weapon, start: now - t, flight: ranged ? 280 : 0, from: { x: 0, y: -12 }, to: { x: ranged ? 120 : 60, y: -12 }, color: draft?.part === 'fx' ? draft.color : target.weaponFxColor }, now);
         ctx.restore();
     });

@@ -260,6 +260,71 @@ const HAND_SCALE = 0.9;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
 
+export interface Grip { x: number; y: number }
+
+const gripCache = new WeakMap<object, Grip>();
+
+/** 그림 한 칸의 줄마다 불투명한 너비와 가운데를 잰다 */
+const rowsOf = (image: HTMLImageElement | HTMLCanvasElement, frames: number) => {
+    const w = Math.max(1, Math.round(image.width / frames));
+    const h = image.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(image, 0, 0, w, h, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    return Array.from({ length: h }, (_, y) => {
+        let count = 0;
+        let sum = 0;
+        for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 128) { count++; sum += x; }
+        return { width: count / w, center: count ? (sum / count + 0.5) / w : 0.5 };
+    });
+};
+
+/**
+ * 올린 무기 그림에서 손으로 쥘 곳을 고른다 (왼쪽 위에서부터의 비율).
+ * 검은 날밑 아래 손잡이, 긴 자루 무기는 자루가 지나는 자리, 너클·마도서는 가운데.
+ */
+export const autoGrip = (image: HTMLImageElement | HTMLCanvasElement, frames: number, kind: WeaponFxKind): Grip => {
+    const known = gripCache.get(image);
+    if (known) return known;
+    let grip: Grip = { x: 0.5, y: 1 - GRIP[kind] };
+    try {
+        if (kind === 'knuckle' || kind === 'grimoire') grip = { x: 0.5, y: 0.5 };
+        else {
+            const rows = rowsOf(image, frames);
+            const h = rows.length;
+            let y = grip.y;
+            if (kind === 'sword') {
+                // 아래쪽 절반에서 가장 넓은 줄이 날밑이다. 손잡이는 그 아래 가운데
+                let guard = Math.floor(h / 2);
+                for (let i = guard; i < h; i++) if (rows[i].width > rows[guard].width) guard = i;
+                if (guard < h * 0.93) y = (guard + 1 + h) / 2 / h;
+            }
+            const from = Math.max(0, Math.floor((y - 0.06) * h));
+            const near = rows.slice(from, Math.min(h, Math.ceil((y + 0.06) * h))).filter(r => r.width > 0);
+            grip = { x: near.length ? near.reduce((sum, r) => sum + r.center, 0) / near.length : 0.5, y };
+        }
+    } catch {
+        // 화소를 읽을 수 없는 그림은 종류별 기본 위치를 쓴다
+    }
+    gripCache.set(image, grip);
+    return grip;
+};
+
+/** 검·도끼·둔기·지팡이가 거꾸로 서 있으면 true (검은 날밑이 아래, 나머지는 머리가 위여야 한다) */
+export const isUpsideDown = (image: HTMLImageElement | HTMLCanvasElement, frames: number, kind: WeaponFxKind): boolean => {
+    if (!['sword', 'axe', 'blunt', 'staff'].includes(kind)) return false;
+    const rows = rowsOf(image, frames);
+    const widths = rows.map(r => r.width);
+    const widest = widths.indexOf(Math.max(...widths));
+    const median = [...widths].sort((a, b) => a - b)[Math.floor(widths.length / 2)];
+    // 한눈에 넓은 부분이 있을 때만 판단한다
+    if (widths[widest] < median * 1.8) return false;
+    return kind === 'sword' ? widest < rows.length * 0.4 : widest > rows.length * 0.6;
+};
+
 /** 활에 메긴 화살. pull만큼 뒤로 당겨져 있다 */
 const drawNockedArrow = (ctx: CanvasRenderingContext2D, pull: number) => {
     const tail = -pull;
@@ -288,7 +353,8 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const fw = image.width / frames;
     const cell = Math.floor((now - swing.start) / FRAME_MS) % frames;
     const w = Math.min(length * 1.6, length * fw / image.height);
-    const grip = GRIP[swing.kind];
+    // 올린 그림은 직접 고른 손잡이, 없으면 그림에서 찾은 손잡이를 쥔다
+    const grip = swing.art ? swing.art.grip || autoGrip(image, frames, swing.kind) : { x: 0.5, y: 1 - GRIP[swing.kind] };
     const put = (dx: number, dy: number) => ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length);
     // 상대가 위나 아래에 있으면 그쪽으로 기울인다
     const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(swing.angle), Math.abs(Math.cos(swing.angle)))));
@@ -305,7 +371,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         ctx.rotate(tilt);
         ctx.save();
         ctx.scale(-1, 1);
-        put(-w / 2, -length / 2);
+        put(-w * grip.x, -length * grip.y);
         ctx.restore();
         // 놓기 전까지 화살을 메기고 뒤로 당긴다
         if (progress < 0.35) drawNockedArrow(ctx, lerp(4, 15, progress / 0.28));
@@ -329,7 +395,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
             ctx.translate(-kick * 3, 0);
         }
         ctx.rotate(turn);
-        put(-w / 2, -length * (1 - grip));
+        put(-w * grip.x, -length * grip.y);
     }
     ctx.restore();
 };

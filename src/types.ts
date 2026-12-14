@@ -1218,7 +1218,7 @@ export interface Companion {
     /** 커스텀 개조실에서 고른 무기 공격 효과 색 (없으면 그림 본래 색) */
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
-    customWeaponArt?: Record<string, { url: string; frames: number }>;
+    customWeaponArt?: Record<string, { url: string; frames: number; grip?: { x: number; y: number } }>;
     customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id: string;
   name: string;
@@ -1925,7 +1925,7 @@ export interface Character {
     /** 커스텀 개조실에서 고른 무기 공격 효과 색 (없으면 그림 본래 색) */
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
-    customWeaponArt?: Record<string, { url: string; frames: number }>;
+    customWeaponArt?: Record<string, { url: string; frames: number; grip?: { x: number; y: number } }>;
     customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id?: string;
   name: string;
