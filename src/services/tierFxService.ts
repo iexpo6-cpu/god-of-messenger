@@ -42,11 +42,11 @@ export interface TierFx {
     color?: string;
 }
 
-/** 기술의 속성·등급으로 정한다. 해당 그림이 없거나 해방 전이면 null */
+/** 기술(일반공격은 시전자)의 속성·등급으로 정한다. 해방 전이면 첫 단계, 해당 그림이 없으면 null */
 export const tierFxOf = (shinryokuType: string | undefined, skillTier?: ClassTier, casterTier?: ClassTier): { element: TierElement; step: number } | null => {
     const element = (Object.keys(ELEMENTS) as TierElement[]).find(k => ELEMENTS[k].match.test(String(shinryokuType || '')));
-    const rank = classRank(skillTier) || classRank(casterTier);
-    if (!element || !rank) return null;
+    const rank = classRank(skillTier) || classRank(casterTier) || 1;
+    if (!element) return null;
     getStageArt(ELEMENTS[element].url);
     return { element, step: rank - 1 };
 };
