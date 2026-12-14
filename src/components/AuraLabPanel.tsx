@@ -2,7 +2,7 @@
 import React, { useRef, useState } from 'react';
 import { Character, Companion } from '../types';
 import { AuraStyle, drawAura, getAuraChoices, getAuraImage, isAuraDisabled, pickAura } from '../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, weaponFxKind } from '../services/weaponFxService';
+import { drawHeldWeapon, drawWeaponFx, isRangedWeaponFx, weaponFxKind, weaponGradeOf } from '../services/weaponFxService';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { drawStagePerson, useStageLoop } from '../utils/stageCanvasKit';
 
@@ -94,7 +94,7 @@ const AuraLabPanel: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         ctx.save();
         ctx.translate(0, 590);
         ctx.scale(230 / 62, 230 / 62);
-        drawHeldWeapon(ctx, { kind: weapon, start: now - t, angle: 0 }, 0, -19, now);
+        drawHeldWeapon(ctx, { kind: weapon, grade: weaponGradeOf(target), start: now - t, angle: 0 }, 0, -19, now);
         drawWeaponFx(ctx, { kind: weapon, start: now - t, flight: ranged ? 280 : 0, from: { x: 0, y: -12 }, to: { x: ranged ? 120 : 60, y: -12 }, color: draft?.part === 'fx' ? draft.color : target.weaponFxColor }, now);
         ctx.restore();
     });

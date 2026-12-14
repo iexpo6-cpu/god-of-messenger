@@ -66,7 +66,7 @@ import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
-import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawHeldWeapon, drawWeaponFx, facingOf, isRangedWeaponFx, loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { pushHitParticles, stepAndDrawParticle, drawHitSlash, drawHitShockwave, drawImpactFlash, drawCritVignette, knockbackFactor, type HitParticleKind, type ImpactFlash, drawFloatText, inferFloatKind, type FloatKind, elementFxKindOf, makeElementFx, pushElementParticles, drawElementFx, type ElementFx, pushDissolveParticles, drawBattleEndBand } from './bg3HitFx';
 import { SkillSelector } from '../combat/SkillSelector';
@@ -1404,11 +1404,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const fxKind = caster.team === 'ally' && !caster.isSummon ? weaponFxKind(caster.sourceEntity) : null;
             const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
             if (weaponKind) {
-                loadWeaponFx(weaponKind);
+                const grade = weaponGradeOf(caster.sourceEntity);
+                loadWeaponFx(weaponKind, grade);
                 const dest = targeting.isRanged && targets.length !== 1 ? { x: centerX, y: centerY } : { x: targets[0].x, y: targets[0].y };
                 const startAt = performance.now();
                 const angle = Math.atan2(dest.y - caster.y, dest.x - caster.x);
-                swingMapRef.current[caster.id] = { kind: weaponKind, start: startAt, angle };
+                swingMapRef.current[caster.id] = { kind: weaponKind, grade, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
                 weaponFxRef.current.push({

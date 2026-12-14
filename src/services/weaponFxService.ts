@@ -4,6 +4,8 @@
  * 주무기 종류로만 정하고 보조무기는 영향을 주지 않는다.
  */
 import { getStageArt } from '../utils/stageCanvasKit';
+import { COMBAT_STYLE_CONFIG } from '../constants';
+import type { CombatStyle } from '../types';
 
 export type WeaponFxKind =
     | 'sword' | 'spear' | 'axe' | 'blunt' | 'knuckle'
@@ -60,7 +62,10 @@ const HELD: Record<WeaponFxKind, { motion: HeldMotion; length: number; reach?: n
     grimoire: { motion: 'float', length: 24 }
 };
 
-const heldUrl = (kind: WeaponFxKind) => `/assets/visuals/weapon_${kind}.webp`;
+/** 손에 든 무기의 등급: 전투 계열 차수(1~4차) */
+export const weaponGradeOf = (entity: any): number => COMBAT_STYLE_CONFIG[entity?.combatStyle as CombatStyle]?.tier || 1;
+
+const heldUrl = (kind: WeaponFxKind, grade = 1) => `/assets/visuals/weapon_${kind}_${Math.max(1, Math.min(4, grade))}.webp`;
 
 const BY_TYPE: Record<string, WeaponFxKind> = {
     Sword: 'sword', Spear: 'spear', Axe: 'axe', Blunt: 'blunt', Knuckle: 'knuckle',
@@ -114,9 +119,9 @@ const IMPACT_MS = 300;
 const MELEE_MS = 420;
 
 /** 미리 받아 두기 */
-export const loadWeaponFx = (kind: WeaponFxKind) => {
+export const loadWeaponFx = (kind: WeaponFxKind, grade = 1) => {
     getStageArt(`/assets/visuals/wfx_${kind}.webp`);
-    getStageArt(heldUrl(kind));
+    getStageArt(heldUrl(kind, grade));
 };
 
 /** 효과 한 칸을 그린다. 다 끝났으면 false */
@@ -167,6 +172,7 @@ const HELD_SCALE = 1.35;
 
 export interface WeaponSwing {
     kind: WeaponFxKind;
+    grade?: number;
     start: number;
     /** 대상이 있는 방향 (라디안) */
     angle: number;
@@ -183,7 +189,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const held = HELD[swing.kind];
     const t = (now - swing.start) / HELD_MS;
     if (t >= 1) return false;
-    const image = getStageArt(heldUrl(swing.kind));
+    const image = getStageArt(heldUrl(swing.kind, swing.grade));
     if (!image) return true;
     const face = facingOf(swing.angle);
     // 앞·뒤를 볼 때는 몸에 가리지 않게 손이 있는 옆으로 뺀다 (앞모습은 화면 왼쪽, 뒷모습은 오른쪽)
