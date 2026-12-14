@@ -21,7 +21,7 @@ const WeaponFxSettingPanel: React.FC = () => {
                 <div className="min-w-0">
                     <span className="text-xs font-bold text-slate-200 block truncate">무기 이펙트</span>
                     <span className="text-[10px] text-slate-400 block truncate">
-                        {off ? '무기의 베기·발사 효과를 숨깁니다' : '공격할 때 무기의 베기·발사 효과 표시'}
+                        {off ? '휘두르는 무기와 베기·발사 효과를 숨깁니다' : '공격할 때 무기 그림과 베기·발사 효과 표시'}
                     </span>
                 </div>
             </div>

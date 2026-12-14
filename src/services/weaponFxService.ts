@@ -120,7 +120,7 @@ const IMPACT_MS = 300;
 const MELEE_MS = 420;
 
 const OFF_KEY = 'game_disable_weapon_fx';
-/** 게임 설정의 '무기 이펙트 끄기'. 휘두르는 무기와 인물 동작은 그대로 두고 베기·발사 효과만 뺀다 */
+/** 게임 설정의 '무기 이펙트 끄기'. 휘두르는 무기 그림과 베기·발사 효과를 빼고 인물 동작은 그대로 둔다 */
 export const isWeaponFxOff = () => localStorage.getItem(OFF_KEY) === 'true';
 export const setWeaponFxOff = (off: boolean) => localStorage.setItem(OFF_KEY, String(off));
 

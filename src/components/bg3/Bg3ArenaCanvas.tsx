@@ -1416,7 +1416,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const dest = targeting.isRanged && targets.length !== 1 ? { x: centerX, y: centerY } : { x: targets[0].x, y: targets[0].y };
                 const startAt = performance.now();
                 const angle = Math.atan2(dest.y - caster.y, dest.x - caster.x);
-                swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
+                // 무기 이펙트를 끄면 손에 든 무기 그림도 그리지 않는다
+                if (!isWeaponFxOff()) swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
                 if (!isWeaponFxOff()) weaponFxRef.current.push({
