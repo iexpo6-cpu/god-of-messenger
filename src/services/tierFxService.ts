@@ -6,7 +6,7 @@ import { getStageArt } from '../utils/stageCanvasKit';
 import { classRank } from './auraService';
 import { ClassTier } from '../types';
 
-export type TierElement = 'fire' | 'ice' | 'lightning' | 'solar' | 'light' | 'moon' | 'earth' | 'steel' | 'wind' | 'bloom';
+export type TierElement = 'fire' | 'ice' | 'lightning' | 'solar' | 'light' | 'moon' | 'earth' | 'steel' | 'wind' | 'bloom' | 'dark' | 'sea' | 'force';
 
 /** ground: 칸마다 맞은 사람의 발밑에 맞출 위치 (0~1). 공중에 터지는 그림은 가운데가 몸에 오도록 아래쪽 값을 쓴다 */
 const spec = (match: RegExp, element: TierElement, ...ground: Array<[number, number]>) =>
@@ -22,7 +22,10 @@ const ELEMENTS: Record<TierElement, ReturnType<typeof spec>> = {
     earth: spec(/대지/, 'earth', [0.49, 0.64], [0.5, 0.6], [0.5, 0.76], [0.49, 0.78]),
     steel: spec(/강철/, 'steel', [0.5, 0.71], [0.5, 0.64], [0.5, 0.78], [0.5, 0.75]),
     wind: spec(/질풍/, 'wind', [0.5, 0.69], [0.5, 0.62], [0.49, 0.78], [0.5, 0.79]),
-    bloom: spec(/초화/, 'bloom', [0.5, 0.71], [0.49, 0.6], [0.49, 0.76], [0.5, 0.75])
+    bloom: spec(/초화/, 'bloom', [0.5, 0.71], [0.49, 0.6], [0.49, 0.76], [0.5, 0.75]),
+    dark: spec(/암흑/, 'dark', [0.51, 0.61], [0.5, 0.64], [0.5, 0.78], [0.5, 0.75]),
+    sea: spec(/해수/, 'sea', [0.5, 0.64], [0.5, 0.62], [0.5, 0.8], [0.5, 0.79]),
+    force: spec(/신체강화|무기강화/, 'force', [0.5, 0.68], [0.5, 0.68], [0.5, 0.67], [0.49, 0.78])
 };
 
 const TIER_MS = 650;

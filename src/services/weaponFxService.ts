@@ -160,7 +160,10 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     return true;
 };
 
-export const HELD_MS = 380;
+export const HELD_MS = 850;
+/** 휘두르고 내지르는 동작 자체는 빠르게 끝내고, 남은 시간은 쥐고 있는다 */
+const MOVE_MS = 260;
+const HELD_SCALE = 1.35;
 
 export interface WeaponSwing {
     kind: WeaponFxKind;
@@ -177,14 +180,15 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const image = getStageArt(heldUrl(swing.kind));
     if (!image) return true;
     const side = Math.cos(swing.angle) < -0.01 ? -1 : 1;
-    const ease = 1 - Math.pow(1 - Math.min(1, t / 0.6), 3);
-    const length = held.length;
+    const moved = Math.min(1, (now - swing.start) / MOVE_MS);
+    const ease = 1 - Math.pow(1 - moved, 3);
+    const length = held.length * HELD_SCALE;
     const w = length * image.width / image.height;
-    const punch = Math.sin(Math.min(1, t / 0.7) * Math.PI);
+    const punch = Math.sin(moved * Math.PI);
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.globalAlpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+    ctx.globalAlpha = t < 0.82 ? 1 : (1 - t) / 0.18;
     if (held.motion === 'float') {
         ctx.drawImage(image, side * 16 - w / 2, -length - 2 - 5 * punch, w, length);
     } else if (held.motion === 'bow') {
