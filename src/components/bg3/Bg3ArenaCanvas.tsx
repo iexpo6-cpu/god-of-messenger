@@ -70,7 +70,7 @@ import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
 import { isLowSpec } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
-import { drawHandWeapon, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
@@ -4313,7 +4313,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.filter = 'none';
                 };
                 const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
-                const enemySheetUrl = u.team !== 'enemy' ? undefined : isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
+                const enemySheetUrl = u.team !== 'enemy' ? undefined : isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : u.npcSprite ? u.spriteUrl : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                 // 동작 그림이 있는 인물은 그 칸을 보여 주고, 나머지는 그림을 기울인다
                 const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? { ...getLpcActionPose(u.spriteUrl), ...(u.sourceEntity as any)?.customPose } : undefined);
                 const poseArt = pose ? getStageArt(pose.url) : null;
@@ -4436,6 +4436,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const progress = pose!.progress!;
                         heldDraws.push(() => {
                             const tip = drawHandWeapon(ctx, swing, at, flip, progress, now);
+                            // 근접 효과는 손에 든 무기를 계속 따라간다
+                            if (tip) weaponFxRef.current.forEach(f => { if (f.owner === u.id && f.flight === 0) attachMeleeFx(f, at, tip); });
                             // 쏘는 순간의 무기 끝에서 효과가 나가게 한 번만 맞춘다
                             const fx = tip && progress >= 0.3 ? weaponFxRef.current.find(f => f.owner === u.id && f.flight > 0 && !f.fromTip) : undefined;
                             if (fx) { fx.from = tip!; fx.fromTip = true; }

@@ -177,6 +177,8 @@ export interface Bg3Unit {
     activeStatuses: Bg3StatusEffect[];
     buffAtkMult: number;
     spriteUrl: string;
+    /** 적이 NPC라 spriteUrl의 인물 그림으로 그린다 (몬스터 그림 대신) */
+    npcSprite?: boolean;
     regionKey: RpgSpriteRegionKey;
     genderKey: RpgSpriteGenderKey;
     visualUrl?: string;
@@ -647,8 +649,10 @@ export const buildBg3EnemyUnits = (
         const mob = inferBg3Mobility(enemy.name || '', isBoss, agi);
         const weaponZone = resolveWeaponBasicAttackZone(syncedEnemy, { isEnemy: true });
         const passiveBonuses = extractPassiveCombatBonuses(enemy.skills || [], maxHp, maxMp, (enemy as any).statusEffects);
+        // 대련·결투 상대 NPC는 마을에서 보던 외형 그대로
+        const npcLook = (enemy as any).npcLook;
         const sprite = resolveEntityRpgSprite(
-            { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
+            npcLook || { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
             region,
             nation
         );
@@ -702,6 +706,7 @@ export const buildBg3EnemyUnits = (
             activeStatuses: [],
             buffAtkMult: 1,
             spriteUrl: sprite.url,
+            npcSprite: Boolean(npcLook),
             regionKey: sprite.regionKey,
             genderKey: sprite.genderKey,
             visualUrl: enemy.visualUrl,

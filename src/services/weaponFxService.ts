@@ -97,7 +97,21 @@ export interface WeaponFx {
     owner?: string;
     /** from이 무기 끝에 맞춰졌다 */
     fromTip?: boolean;
+    /** 근접: 손에 든 무기를 따라가는 효과 중심과 방향. 없으면 맞는 상대 자리에 그린다 */
+    at?: { x: number; y: number; angle: number };
 }
+
+/** 근접 효과를 손에 든 무기에 붙인다. 찌르기는 무기 끝에, 베기·내려치기는 날 가운데에 */
+export const attachMeleeFx = (fx: WeaponFx, hand: { x: number; y: number }, tip: { x: number; y: number }) => {
+    const thrust = HELD[fx.kind].motion === 'thrust';
+    const along = thrust ? 1 : 0.75;
+    fx.at = {
+        x: hand.x + (tip.x - hand.x) * along,
+        y: hand.y + (tip.y - hand.y) * along,
+        // 찌르기는 무기가 뻗은 방향, 베기는 상대를 향한 좌우 방향
+        angle: thrust ? Math.atan2(tip.y - hand.y, tip.x - hand.x) : Math.atan2(0, fx.to.x - fx.from.x)
+    };
+};
 
 const tinted = new Map<string, HTMLCanvasElement>();
 
@@ -149,10 +163,11 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     const image = fxImage(fx.kind, fx.color, fx.art);
     if (!image || t < 0) return true;
 
-    const angle = Math.atan2(fx.to.y - fx.from.y, fx.to.x - fx.from.x);
+    const held = !spec.ranged ? fx.at : undefined;
+    const angle = held ? held.angle : Math.atan2(fx.to.y - fx.from.y, fx.to.x - fx.from.x);
     let frame: number;
-    let x = fx.to.x;
-    let y = fx.to.y;
+    let x = held ? held.x : fx.to.x;
+    let y = held ? held.y : fx.to.y;
     if (!spec.ranged) {
         frame = Math.min(3, Math.floor((t / MELEE_MS) * 4));
     } else if (t < fx.flight) {

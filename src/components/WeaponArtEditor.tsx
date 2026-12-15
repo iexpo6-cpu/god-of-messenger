@@ -1,12 +1,14 @@
 /** 커스텀 개조실: 손에 든 무기 그림을 직접 올려 바꾼다 (배경 지우기·세우기·칸 나누기는 자동) */
 import React, { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_WEAPON_ART_OPTIONS, WeaponArt, WeaponArtOptions, convertWeaponArt, readImageFile } from '../services/weaponArtImport';
+import { DEFAULT_WEAPON_ART_OPTIONS, WeaponArt, WeaponArtOptions, convertWeaponArt, readImageFile, readImageUrl } from '../services/weaponArtImport';
 import { autoGrip, isUpsideDown, type WeaponFxKind } from '../services/weaponFxService';
 import { getStageArt } from '../utils/stageCanvasKit';
 
 interface Props {
     kind: WeaponFxKind;
     saved?: WeaponArt;
+    /** 지금 장착한 무기의 아이템 그림 */
+    equippedUrl?: string;
     /** 위의 인물 미리보기에 저장 전 그림을 보여 준다 */
     onPreview: (art: WeaponArt | null) => void;
     onSave: (art?: WeaponArt) => void;
@@ -22,7 +24,7 @@ const KEEP_ANGLE: WeaponFxKind[] = ['grimoire', 'crossbow', 'knuckle'];
 
 const button = 'px-3 py-2 rounded-lg border text-xs font-bold bg-[#0c1324] border-white/15 text-slate-200 hover:bg-[#16203a]';
 
-const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) => {
+const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview, onSave }) => {
     const [source, setSource] = useState<HTMLCanvasElement | null>(null);
     const [options, setOptions] = useState<WeaponArtOptions>(DEFAULT_WEAPON_ART_OPTIONS);
     const [result, setResult] = useState<WeaponArt | null>(null);
@@ -45,12 +47,9 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
         }
     };
 
-    const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
+    const open = async (read: () => Promise<HTMLCanvasElement>) => {
         try {
-            const image = await readImageFile(file);
+            const image = await read();
             setSource(image);
             // 날·머리가 아래로 향한 그림은 처음 한 번 뒤집어 세운다
             let first = DEFAULT_WEAPON_ART_OPTIONS;
@@ -65,6 +64,12 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
         } catch (err) {
             setError((err as Error).message);
         }
+    };
+
+    const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) open(() => readImageFile(file));
     };
 
     const original = useMemo(() => source?.toDataURL(), [source]);
@@ -124,6 +129,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, onPreview, onSave }) =>
                     그림 올리기
                     <input type="file" accept="image/*" className="hidden" onChange={pick} />
                 </label>
+                {equippedUrl && <button type="button" className={button} onClick={() => open(() => readImageUrl(equippedUrl))}>장착 무기 그림 사용</button>}
                 {saved && !source && <button type="button" className={button} onClick={() => onSave(undefined)}>원래 그림으로</button>}
             </div>
             <p className="text-xs text-slate-400">

@@ -487,6 +487,13 @@ export const applyNpcBossGimmicks = (enemy: Enemy, level: number, isBoss: boolea
  * NPC 기본 객체(SimpleStudent 또는 Companion)로부터 고도화된 적(Enemy) 객체 단일 생성
  * - 해당 NPC가 실제로 갖고 있는 스킬(npc.skills)을 온전히 탑재
  */
+/** 전투에서도 마을에서 보던 그 사람 모습으로 그리도록 외형 정보만 옮긴다 */
+export const npcLookOf = (npc: any) => ({
+    id: npc.id, name: npc.name, gender: npc.gender, race: npc.race, region: npc.region, nation: npc.nation,
+    rpgSpriteKey: npc.rpgSpriteKey, customSpriteUrl: npc.customSpriteUrl, spriteRecolor: npc.spriteRecolor,
+    lpcAppearance: npc.lpcAppearance, equipment: npc.equipment
+});
+
 export const scaleNpcEnemyStats = (
     npc: SimpleStudent | Companion,
     isBoss: boolean = false,
@@ -562,6 +569,7 @@ export const scaleNpcEnemyStats = (
     };
 
     (enemy as any).isNpc = true;
+    (enemy as any).npcLook = npcLookOf(npc);
 
     // 특수 기믹 및 각성 보정
     applyNpcBossGimmicks(enemy, level, isBoss || isRivalTitle);

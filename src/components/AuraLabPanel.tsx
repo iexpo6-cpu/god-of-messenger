@@ -5,7 +5,7 @@ import { AuraStyle, drawAura, drawCustomAura, getAuraChoices, getAuraImage, isAu
 import { FxArt, drawCustomHitFx } from '../services/customFx';
 import FxArtEditor from './FxArtEditor';
 import { drawElementFx, elementFxKindOf, makeElementFx } from './bg3/bg3HitFx';
-import { ARMED_ATTACK_MS, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff } from '../services/weaponFxService';
+import { ARMED_ATTACK_MS, attachMeleeFx, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff , type WeaponFx } from '../services/weaponFxService';
 import { poseFrameOf } from '../services/unitMotion';
 import { handOf } from '../services/handAnchor';
 import { getLpcActionPose } from '../services/lpcCompositeService';
@@ -156,11 +156,13 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
         const hand = pose && poseImage ? handOf(poseImage, pose.url, pose.frame, pose.count, pose.step!) : null;
         let from = { x: 0, y: -12 };
         let fromTip = false;
+        let held: { hand: { x: number; y: number }; tip: { x: number; y: number } } | null = null;
         if (pose && poseImage && hand) {
             const cell = poseImage.width / pose.count;
             ctx.drawImage(poseImage, pose.frame * cell, 0, cell, poseImage.height, -62, -59, 124, 62);
             const at = { x: (hand.x - 0.5) * 124, y: -59 + hand.y * 62 };
             const tip = drawHandWeapon(ctx, swing, at, false, attacking ? pose.progress! : 0, now);
+            if (tip) held = { hand: at, tip };
             if (tip && ranged) {
                 // 쏘고 난 뒤에도 효과는 쏜 순간의 끝에서 나간다
                 if (attacking && pose.progress! >= 0.3 && tipRef.current.start !== Math.round(now - t)) tipRef.current = { start: Math.round(now - t), tip };
@@ -171,11 +173,13 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             drawStagePerson(ctx, sprite, 0, 0, 'right', false, now, { size: 62 });
             drawHeldWeapon(ctx, swing, 0, -19, now);
         }
-        drawWeaponFx(ctx, {
+        const fx: WeaponFx = {
             kind: weapon, start: now - t + (ranged ? 160 : 170), flight: ranged ? 210 : 0, from, fromTip,
             to: { x: ranged ? 130 : 56, y: ranged ? from.y : -12 }, art: fxDraft || savedWeaponFx,
             color: draft?.part === 'fx' ? draft.color : target.weaponFxColor
-        }, now);
+        };
+        if (!ranged && held) attachMeleeFx(fx, held.hand, held.tip);
+        drawWeaponFx(ctx, fx, now);
         ctx.restore();
     });
 
@@ -279,6 +283,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
                         key={`art-${targetId}-${weapon}`}
                         kind={weapon}
                         saved={savedArt}
+                        equippedUrl={target.equipment?.weapon?.imageUrl}
                         onPreview={setArtDraft}
                         onSave={saveArt}
                     />

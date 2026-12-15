@@ -36,25 +36,30 @@ const makeCanvas = (w: number, h: number) => {
     return canvas;
 };
 
-/** 파일을 캔버스로 읽는다 */
-export const readImageFile = (file: File): Promise<HTMLCanvasElement> =>
+/** 주소(장착 무기의 imageUrl 등)의 그림을 캔버스로 읽는다. 다른 사이트 그림은 허락하는 곳만 읽힌다 */
+export const readImageUrl = (url: string): Promise<HTMLCanvasElement> =>
     new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.onload = () => {
-            URL.revokeObjectURL(url);
             const scale = Math.min(1, MAX_SOURCE / Math.max(img.width, img.height));
             const canvas = makeCanvas(img.width * scale, img.height * scale);
             canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas);
         };
-        img.onerror = () => {
-            URL.revokeObjectURL(url);
-            reject(new Error('그림 파일을 읽지 못했습니다.'));
-        };
+        img.onerror = () => reject(new Error('그림을 읽지 못했습니다.'));
         img.src = url;
     });
 
+/** 파일을 캔버스로 읽는다 */
+export const readImageFile = async (file: File): Promise<HTMLCanvasElement> => {
+    const url = URL.createObjectURL(file);
+    try {
+        return await readImageUrl(url);
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+};
 /** 배경이 있으면 지운다. 색을 뽑지 않았다면 이미 투명한 그림은 그대로 둔다 */
 export const removeBackground = (source: HTMLCanvasElement, tolerance: number, picked: Array<[number, number, number]> = []): HTMLCanvasElement => {
     const w = source.width;

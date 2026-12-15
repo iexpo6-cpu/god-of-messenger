@@ -8,6 +8,7 @@ import { generateEnemyStats, generateName, generateProceduralEnemy } from '../..
 import { SHINRYOKU_TYPES_LIST } from '../../constants';
 import { findEntrantCompanion, findTournamentEntrant } from '../../services/tournamentBracketService';
 import { createSparringEnemy } from '../../services/sparringCombatService';
+import { npcLookOf } from '../../services/npcCombatScaling';
 import React from 'react';
 import type { Message } from '../useGame';
 
@@ -106,6 +107,7 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                     statusEffects: [],
                     description: `당신의 학급 동료인 ${student.name}입니다.`
                 }];
+                (finalEnemies[0] as any).npcLook = npcLookOf(student);
                 battleMsg = `[전투 돌입] ${student.name}와(과)의 대련을 시작합니다!`;
             } 
             else {
