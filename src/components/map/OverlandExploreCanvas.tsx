@@ -48,6 +48,7 @@ import {
     NATION_THEMES
 } from '../../monsterfield';
 import { ArrowLeft, Compass, Flame, ShoppingBag, Sparkles } from 'lucide-react';
+import { isCanvasCovered } from '../../services/perfMode';
 
 const CITY_TILE_SIZE = 48;
 
@@ -958,6 +959,12 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         let uiTick = 0;
 
         const loop = (now: number) => {
+            // 창에 완전히 가려진 동안은 다시 그리지 않는다
+            if (isCanvasCovered(canvasRef.current)) {
+                last = now;
+                rafId = requestAnimationFrame(loop);
+                return;
+            }
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
             const p = playerRef.current;

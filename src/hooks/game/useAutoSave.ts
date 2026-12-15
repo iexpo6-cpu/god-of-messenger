@@ -8,6 +8,7 @@ import { Character, CombatState } from '../../types';
 import { getSaveSlotKey, optimizeSaveData } from '../../utils';
 import { elixirRealtimeService } from '../../services/elixirRealtimeService';
 import { GameStorage } from '@/storage';
+import { perfRecord } from '../../services/perfMode';
 
 export const useAutoSaveSetting = () => {
   const [autoSaveEnabled, setAutoSaveEnabled] = useState<boolean>(() => {
@@ -58,10 +59,13 @@ export const useAutoSaveEffect = ({ view, autoSaveEnabled, messages, choices, ch
       try {
         isAutoSavingRef.current = true;
         const key = getSaveSlotKey(0); // Slot 0 is auto-save
+        const t0 = performance.now();
         const syncedChar = elixirRealtimeService.syncToCharacter(character);
         const rawSave = { timestamp: new Date().toISOString(), character: syncedChar, messages, choices, sceneType };
         const saveData = optimizeSaveData(rawSave);
+        const t1 = performance.now();
         await GameStorage.set(key, saveData);
+        perfRecord('자동 저장', performance.now() - t0, `준비 ${Math.round(t1 - t0)}ms · 메시지 ${messages.length}`);
         console.log("Auto-save completed to Slot 0");
       } catch (e) {
         console.error("Auto-save failed", e);
@@ -71,7 +75,16 @@ export const useAutoSaveEffect = ({ view, autoSaveEnabled, messages, choices, ch
     };
 
     // [최적화] 연속 전투 및 로그 누적 시 메인 스레드 I/O 블로킹 방지를 위해 디바운스를 5초로 최적화
-    const timer = setTimeout(triggerAutoSave, 5000);
-    return () => clearTimeout(timer);
+    // 5초 뒤에도 바로 돌리지 않고 브라우저가 한가할 때 돌린다 (입력·연출이 멈추지 않게). 늦어도 3초 안에는 실행.
+    let idleId: number | undefined;
+    const timer = setTimeout(() => {
+      const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => number);
+      if (ric) idleId = ric(() => { void triggerAutoSave(); }, { timeout: 3000 });
+      else void triggerAutoSave();
+    }, 5000);
+    return () => {
+      clearTimeout(timer);
+      if (idleId !== undefined) (window as any).cancelIdleCallback?.(idleId);
+    };
   }, [messages, autoSaveEnabled, view, sceneType, combatState?.isEnded]);
 };

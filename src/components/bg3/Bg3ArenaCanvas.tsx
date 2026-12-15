@@ -68,7 +68,7 @@ import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
-import { isLowSpec } from '../../services/perfMode';
+import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
@@ -1023,19 +1023,31 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         );
         getGravestoneImage();
         getEscapePortalImage();
+        // 그림이 하나 올 때마다 전투 화면 전체를 다시 그리지 않고, 한 프레임에 한 번만 다시 그린다
+        const doneLoad = perfStart('전투 그림 받기');
+        let pending = 0;
+        let tickQueued = false;
+        const queueTick = () => {
+            if (!alive || tickQueued) return;
+            tickQueued = true;
+            requestAnimationFrame(() => {
+                tickQueued = false;
+                if (alive) setAssetTick(t => t + 1);
+            });
+        };
+        const track = (p: Promise<unknown>) => {
+            pending++;
+            p.then(queueTick, queueTick).finally(() => {
+                if (--pending === 0) doneLoad(`${unitsRef.current.length}명`);
+            });
+        };
         unitsRef.current.forEach(u => {
             if (u.enemyTokenPart) urls.add(getPropAssetUrl('srpg', u.enemyTokenPart));
-            if (u.team === 'enemy' && u.visualUrl) {
-                loadTransparentMonsterSprite(u.visualUrl).then(() => alive && setAssetTick(t => t + 1));
-            }
-            if (u.mountVisualUrl) {
-                loadTransparentMonsterSprite(u.mountVisualUrl).then(() => alive && setAssetTick(t => t + 1));
-            }
-            loadRpgSpriteImage(u.spriteUrl).then(() => alive && setAssetTick(t => t + 1));
+            if (u.team === 'enemy' && u.visualUrl) track(loadTransparentMonsterSprite(u.visualUrl));
+            if (u.mountVisualUrl) track(loadTransparentMonsterSprite(u.mountVisualUrl));
+            track(loadRpgSpriteImage(u.spriteUrl));
         });
-        urls.forEach(url => {
-            loadCityAssetImage(url).then(() => alive && setAssetTick(t => t + 1));
-        });
+        urls.forEach(url => track(loadCityAssetImage(url)));
 
         // 모든 참여 유닛 스킬의 커스텀 프레임 애니메이션 사전 로드 (CombatInterface.tsx와 동일)
         const allSkills = unitsRef.current.flatMap(u => u.skills || []);
@@ -5401,6 +5413,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 <canvas
                     ref={canvasRef}
+                    data-bg3-arena="1"
                     onContextMenu={e => e.preventDefault()}
                     onMouseDown={e => {
                         if (e.button === 2 || e.button === 1) {
