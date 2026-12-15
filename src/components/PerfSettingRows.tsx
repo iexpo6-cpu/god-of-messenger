@@ -9,8 +9,8 @@ const QUALITY: Array<{ id: QualitySetting; label: string }> = [
 ];
 
 const HINT: Record<QualitySetting, string> = {
-    auto: '느려지면 알아서 낮춤',
-    high: '모든 연출 표시',
+    auto: '태블릿·휴대폰은 낮음으로 시작, PC는 느려지면 낮춤',
+    high: '모든 연출 표시 (태블릿은 전투가 느릴 수 있음)',
     low: '렉이 있을 때 (번짐·오라 끔, 30fps)'
 };
 

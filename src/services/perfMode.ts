@@ -17,8 +17,10 @@ const write = (key: string, value: string) => {
 const saved = typeof window !== 'undefined' ? read(QUALITY_KEY) : null;
 let quality: QualitySetting = saved === 'high' || saved === 'low' ? saved : 'auto';
 let showStats = typeof window !== 'undefined' && read(STATS_KEY) === '1';
-/** 자동일 때 느려서 낮음으로 내려갔는지 (이번 실행 동안 유지) */
-let autoLow = false;
+/** 손가락으로 쓰는 기기(태블릿·휴대폰) */
+const isTouchDevice = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+/** 자동일 때 낮음으로 내려갔는지 (이번 실행 동안 유지). 터치 기기는 처음부터 낮음으로 시작해 첫 전투의 렉을 피한다 */
+let autoLow = quality === 'auto' && isTouchDevice();
 
 export const getQualitySetting = () => quality;
 export const isLowSpec = () => quality === 'low' || (quality === 'auto' && autoLow);
@@ -26,7 +28,7 @@ export const isPerfStatsShown = () => showStats;
 
 export const setQualitySetting = (next: QualitySetting) => {
     quality = next;
-    autoLow = false;
+    autoLow = next === 'auto' && isTouchDevice();
     write(QUALITY_KEY, next);
     apply();
 };
@@ -45,8 +47,12 @@ let lastTs = 0;
 let windowStart = 0;
 let frames = 0;
 let slow = 0;
-/** 연달아 느렸던 1초 구간 수 */
+/** 연달아 느렸던 0.5초 구간 수 */
 let slowSeconds = 0;
+/** 이 시간(ms)마다 평균 프레임을 따진다 */
+const WINDOW_MS = 500;
+/** 느린 구간이 이만큼 이어지면 낮음으로 내린다 (1초) */
+const SLOW_WINDOWS = 2;
 let box: HTMLDivElement | null = null;
 
 const tick = (now: number) => {
@@ -60,11 +66,11 @@ const tick = (now: number) => {
         frames++;
         if (gap > 33.5) slow++;
         const span = now - windowStart;
-        if (span >= 1000) {
+        if (span >= WINDOW_MS) {
             const fps = (frames * 1000) / span;
             // 절전 모드의 30fps 고정은 느린 것으로 치지 않는다
             slowSeconds = fps < 27 ? slowSeconds + 1 : 0;
-            if (quality === 'auto' && !autoLow && slowSeconds >= 3) {
+            if (quality === 'auto' && !autoLow && slowSeconds >= SLOW_WINDOWS) {
                 autoLow = true;
                 apply();
             }
