@@ -65,7 +65,9 @@ import {
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
-import { drawAura, getAuraImage, resolveAura } from '../../services/auraService';
+import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
+import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
+import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
@@ -906,6 +908,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const hurtRef = useRef<Record<string, { start: number; angle: number }>>({});
     const swingMapRef = useRef<Record<string, WeaponSwing>>({});
     const weaponFxRef = useRef<WeaponFx[]>([]);
+    const customHitFxRef = useRef<CustomHitFx[]>([]);
     const tierFxRef = useRef<TierFx[]>([]);
     const hitFlashRef = useRef<Record<string, number>>({});
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
@@ -1410,6 +1413,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 아군의 주무기 연출: 근접 무기는 근접 기술에, 원거리 무기는 원거리 기술에만
             const fxKind = caster.team === 'ally' && !caster.isSummon ? weaponFxKind(caster.sourceEntity) : null;
             const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
+            // 무기를 손에 든 동작이 있으면 효과를 휘두르고 쏘는 순간에 맞춰 늦춘다
+            let armedRanged = false;
+            let armedMelee = false;
             if (weaponKind) {
                 const grade = weaponGradeOf(caster.sourceEntity);
                 const art = (caster.sourceEntity as any)?.customWeaponArt?.[weaponKind];
@@ -1421,10 +1427,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (!isWeaponFxOff()) swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
+                armedRanged = !isWeaponFxOff() && !!targeting.isRanged;
+                armedMelee = !isWeaponFxOff() && !targeting.isRanged;
+                const customFx = (caster.sourceEntity as any)?.customWeaponFx?.[weaponKind];
+                if (customFx) getFxImage(customFx.url);
                 if (!isWeaponFxOff()) weaponFxRef.current.push({
                     kind: weaponKind,
-                    start: startAt,
-                    flight: targeting.isRanged ? (fastMode ? 170 : 280) : 0,
+                    owner: caster.id,
+                    art: customFx,
+                    start: startAt + (targeting.isRanged ? 160 : 170),
+                    flight: targeting.isRanged ? (fastMode ? 130 : 210) : 0,
                     from: { x: caster.x, y: caster.y - 12 },
                     to: { x: dest.x, y: dest.y - 12 },
                     color: (caster.sourceEntity as any)?.weaponFxColor
@@ -1452,7 +1464,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     duration: fastMode ? 170 : 280,
                     radius: targeting.shape !== 'single' ? 14 : 9
                 });
-                await waitMs(fastMode ? 160 : 260);
+                // 무기 효과는 늦게 떠나므로 닿을 때까지 기다린다
+                await waitMs(armedRanged ? (fastMode ? 290 : 370) : (fastMode ? 160 : 260));
             } else if (targets[0]) {
                 const dx = targets[0].x - caster.x;
                 const dy = targets[0].y - caster.y;
@@ -1462,7 +1475,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     dy: (dy / len) * 26,
                     until: performance.now() + 210
                 };
-                await waitMs(fastMode ? 70 : 120);
+                await waitMs(armedMelee ? (fastMode ? 170 : 210) : (fastMode ? 70 : 120));
             }
 
             // Impact slashes & AoE ring
@@ -1482,8 +1495,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 triggerShake(11, 300);
             }
 
+            // 개조실에서 올린 속성 효과가 있으면 기본 속성 효과 대신 쓴다
+            const customHit = caster.team === 'ally' && !caster.isSummon && !targeting.isSupport ? (caster.sourceEntity as any)?.customElementFx : undefined;
+            if (customHit) getFxImage(customHit.url);
+
             // 속성 + 클래스 단계 부가 효과
-            const tierFx = caster.team === 'ally' && !caster.isSummon
+            const tierFx = !customHit && caster.team === 'ally' && !caster.isSummon
                 ? tierFxOf((skill as any)?.shinryokuType || targeting.shinryokuType, (skill as any)?.tier, (caster.sourceEntity as any)?.classTier)
                 : null;
             if (tierFx) {
@@ -1508,7 +1525,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 knockRef.current[t.id] = { dx: Math.cos(ang) * 11, dy: Math.sin(ang) * 11, start: impNow, dur: 230 };
                 spawnParticles(t.x, t.y, targeting.vfxColor, 18, 3.5);
                 // 속성별 효과 (화염=불길, 빙결=얼음 조각, 전격=번개, 광휘=빛기둥, 암흑=검은 소용돌이 …)
-                if (elemKind && !targeting.isSupport) {
+                if (customHit && t.id !== caster.id) {
+                    customHitFxRef.current.push({ art: customHit, x: t.x, y: t.y - 16, start: impNow, size: caster.isBoss || targeting.shape !== 'single' ? 130 : 100 });
+                } else if (elemKind && !targeting.isSupport) {
                     if (elementFxRef.current.length > 40) elementFxRef.current.splice(0, elementFxRef.current.length - 40);
                     elementFxRef.current.push(makeElementFx(elemKind, t.x, t.y, impNow, caster.isBoss || targeting.shape !== 'single'));
                     if (!fastMode) pushElementParticles(particlesRef.current, elemKind, t.x, t.y);
@@ -4209,7 +4228,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (!isDissolving && u.team === 'ally' && !u.isSummon) {
                     const aura = resolveAura(u.sourceEntity);
                     const auraImage = aura && getAuraImage(aura.art, aura.color);
-                    if (aura && auraImage) drawAura(ctx, auraImage, ux, uy + 12 - jumpArcY, 100 + aura.rank * 16, now, 0.9);
+                    if (aura?.custom) drawCustomAura(ctx, aura.custom, ux, uy + 12 - jumpArcY, 100 + aura.rank * 16, now, 0.9);
+                    else if (aura && auraImage) drawAura(ctx, auraImage, ux, uy + 12 - jumpArcY, 100 + aura.rank * 16, now, 0.9);
                 }
 
                 // Draw Unit Sprite / Enemy Token
@@ -4343,7 +4363,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const at = { x: ux + (pose!.flip ? -1 : 1) * (hand.x - 0.5) * sz * 2, y: drawY - sz * 0.78 + hand.y * sz };
                         const flip = pose!.flip;
                         const progress = pose!.progress!;
-                        heldDraws.push(() => drawHandWeapon(ctx, swing, at, flip, progress, now));
+                        heldDraws.push(() => {
+                            const tip = drawHandWeapon(ctx, swing, at, flip, progress, now);
+                            // 쏘는 순간의 무기 끝에서 효과가 나가게 한 번만 맞춘다
+                            const fx = tip && progress >= 0.3 ? weaponFxRef.current.find(f => f.owner === u.id && f.flight > 0 && !f.fromTip) : undefined;
+                            if (fx) { fx.from = tip!; fx.fromTip = true; }
+                        });
                     } else if (swing?.inHand) {
                         // 동작이 끝났다. 맞아서 끊긴 동안은 잠시 감춘다
                         if (!pose) delete swingMapRef.current[u.id];
@@ -4636,6 +4661,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             slashArcsRef.current.forEach(s => drawHitSlash(ctx, s, now));
             weaponFxRef.current = weaponFxRef.current.filter(fx => drawWeaponFx(ctx, fx, now));
             tierFxRef.current = tierFxRef.current.filter(fx => drawTierFx(ctx, fx, now));
+            customHitFxRef.current = customHitFxRef.current.filter(fx => drawCustomHitFx(ctx, fx, getFxImage(fx.art.url), now));
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);

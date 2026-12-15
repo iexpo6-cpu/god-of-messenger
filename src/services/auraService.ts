@@ -4,6 +4,7 @@
  */
 import { ClassTier } from '../types';
 import { getStageArt } from '../utils/stageCanvasKit';
+import type { FxArt } from './customFx';
 
 export type AuraArt =
     | 'first' | 'second' | 'last' | 'final'
@@ -80,12 +81,14 @@ export const pickAura = (entity: any): AuraInfo | undefined => {
 };
 
 /** 지금 보여 줄 오라. 없거나 꺼 두었으면 null */
-export const resolveAura = (entity: any): { art: AuraArt; color?: string; rank: number } | null => {
+export const resolveAura = (entity: any): { art: AuraArt; color?: string; rank: number; custom?: FxArt } | null => {
     const picked = pickAura(entity);
     const style: AuraStyle = entity?.auraStyle || {};
-    if (!picked || style.off || isAuraDisabled()) return null;
+    // 올린 오라는 클래스를 해방하기 전에도 보인다
+    const custom: FxArt | undefined = entity?.customAura;
+    if ((!picked && !custom) || style.off || isAuraDisabled()) return null;
     const rank = Math.max(classRank(entity?.classTier), getJobAura(entity?.job)?.rank || 0);
-    return { art: picked.id, color: style.color, rank };
+    return { art: picked?.id || 'first', color: style.color, rank: rank || 1, custom };
 };
 
 const tinted = new Map<string, HTMLCanvasElement>();
@@ -109,6 +112,20 @@ export const getAuraImage = (art: AuraArt, color?: string): HTMLImageElement | H
         tinted.set(key, canvas);
     }
     return canvas;
+};
+
+/** 올린 오라: 인물 뒤에 높이 h로. 여러 칸이면 차례로 되풀이한다 */
+export const drawCustomAura = (ctx: CanvasRenderingContext2D, art: FxArt, x: number, footY: number, h: number, now: number, alpha = 1) => {
+    const image = getStageArt(art.url);
+    if (!image) return;
+    const pulse = 1 + Math.sin(now * 0.006) * 0.035;
+    const fw = image.width / art.frames;
+    const w = (fw / image.height) * h * pulse;
+    ctx.save();
+    if (art.blend === 'screen') ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(image, (Math.floor(now / 110) % art.frames) * fw, 0, fw, image.height, x - w / 2, footY + h * 0.13 - h * pulse, w, h * pulse);
+    ctx.restore();
 };
 
 /** (x, footY)에 선 인물 뒤에 높이 h의 오라를 그린다 */

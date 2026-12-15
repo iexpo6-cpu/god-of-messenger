@@ -1219,6 +1219,9 @@ export interface Companion {
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
     customWeaponArt?: Record<string, { url: string; frames: number; grip?: { x: number; y: number } }>;
+    customWeaponFx?: Record<string, import('./services/customFx').FxArt>; // 개조실에서 올린 무기 공격 효과
+    customAura?: import('./services/customFx').FxArt;
+    customElementFx?: import('./services/customFx').FxArt; // 적을 맞힌 자리의 속성 효과
     customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id: string;
   name: string;
@@ -1926,6 +1929,9 @@ export interface Character {
     weaponFxColor?: string;
     /** 커스텀 개조실에서 올린 손에 든 무기 그림 (무기 종류별) */
     customWeaponArt?: Record<string, { url: string; frames: number; grip?: { x: number; y: number } }>;
+    customWeaponFx?: Record<string, import('./services/customFx').FxArt>; // 개조실에서 올린 무기 공격 효과
+    customAura?: import('./services/customFx').FxArt;
+    customElementFx?: import('./services/customFx').FxArt; // 적을 맞힌 자리의 속성 효과
     customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id?: string;
   name: string;

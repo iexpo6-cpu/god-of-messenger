@@ -56,7 +56,7 @@ export const readImageFile = (file: File): Promise<HTMLCanvasElement> =>
     });
 
 /** 배경이 있으면 지운다. 색을 뽑지 않았다면 이미 투명한 그림은 그대로 둔다 */
-const removeBackground = (source: HTMLCanvasElement, tolerance: number, picked: Array<[number, number, number]> = []): HTMLCanvasElement => {
+export const removeBackground = (source: HTMLCanvasElement, tolerance: number, picked: Array<[number, number, number]> = []): HTMLCanvasElement => {
     const w = source.width;
     const h = source.height;
     const canvas = makeCanvas(w, h);

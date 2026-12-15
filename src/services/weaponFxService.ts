@@ -7,6 +7,7 @@ import { getStageArt } from '../utils/stageCanvasKit';
 import { COMBAT_STYLE_CONFIG } from '../constants';
 import type { CombatStyle } from '../types';
 import type { WeaponArt } from './weaponArtImport';
+import { drawFxCell, type FxArt } from './customFx';
 
 export type WeaponFxKind =
     | 'sword' | 'spear' | 'axe' | 'blunt' | 'knuckle'
@@ -90,15 +91,21 @@ export interface WeaponFx {
     from: { x: number; y: number };
     to: { x: number; y: number };
     color?: string;
+    /** 개조실에서 올린 효과 그림. 있으면 기본 효과 대신 쓴다 */
+    art?: FxArt;
+    /** 쏜 사람. 손에 든 무기의 끝(총구·화살촉)을 from으로 삼을 때 찾는다 */
+    owner?: string;
+    /** from이 무기 끝에 맞춰졌다 */
+    fromTip?: boolean;
 }
 
 const tinted = new Map<string, HTMLCanvasElement>();
 
 /** 밝기는 두고 색만 입힌다 (검은 바탕은 검게 남는다) */
-const fxImage = (kind: WeaponFxKind, color?: string): HTMLImageElement | HTMLCanvasElement | null => {
-    const base = getStageArt(`/assets/visuals/wfx_${kind}.webp`);
+const fxImage = (kind: WeaponFxKind, color?: string, art?: FxArt): HTMLImageElement | HTMLCanvasElement | null => {
+    const base = getStageArt(art?.url || `/assets/visuals/wfx_${kind}.webp`);
     if (!base || !color) return base;
-    const key = `${kind}|${color}`;
+    const key = `${art?.url || kind}|${color}`;
     let canvas = tinted.get(key);
     if (!canvas) {
         canvas = document.createElement('canvas');
@@ -109,6 +116,9 @@ const fxImage = (kind: WeaponFxKind, color?: string): HTMLImageElement | HTMLCan
         ctx.globalCompositeOperation = 'color';
         ctx.fillStyle = color;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // 투명한 그림은 색이 바탕까지 번지지 않게 원래 모양만 남긴다
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(base, 0, 0);
         // 색 고르기를 끄는 동안 캔버스가 쌓이지 않게
         if (tinted.size > 24) tinted.clear();
         tinted.set(key, canvas);
@@ -136,7 +146,7 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     const spec = SPECS[fx.kind];
     const total = spec.ranged ? fx.flight + IMPACT_MS : MELEE_MS;
     if (t >= total) return false;
-    const image = fxImage(fx.kind, fx.color);
+    const image = fxImage(fx.kind, fx.color, fx.art);
     if (!image || t < 0) return true;
 
     const angle = Math.atan2(fx.to.y - fx.from.y, fx.to.x - fx.from.x);
@@ -148,14 +158,27 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     } else if (t < fx.flight) {
         const p = t / fx.flight;
         frame = p < 0.35 ? 0 : 1;
-        const move = spec.muzzle ? (frame === 0 ? 0 : (p - 0.35) / 0.65) : p;
-        // 쏘는 사람 몸 바깥에서 출발
-        const sx = fx.from.x + Math.cos(angle) * 18;
-        const sy = fx.from.y + Math.sin(angle) * 18;
+        // 올린 그림은 한 장일 수 있어 섬광을 기다리지 않고 바로 날아간다
+        const move = spec.muzzle && !fx.art ? (frame === 0 ? 0 : (p - 0.35) / 0.65) : p;
+        // 무기 끝에서, 끝을 모르면 쏘는 사람 몸 바깥에서 출발
+        const sx = fx.fromTip ? fx.from.x : fx.from.x + Math.cos(angle) * 18;
+        const sy = fx.fromTip ? fx.from.y : fx.from.y + Math.sin(angle) * 18;
         x = sx + (fx.to.x - sx) * move;
         y = sy + (fx.to.y - sy) * move;
     } else {
         frame = t - fx.flight < IMPACT_MS * 0.55 ? 2 : 3;
+    }
+
+    if (fx.art) {
+        // 올린 그림: 근접은 처음부터 끝까지, 원거리는 네 단계(발사·비행·명중·사라짐)에 칸을 나눠 준다
+        const step = spec.ranged ? Math.floor((frame * fx.art.frames) / 4) : Math.floor((t / MELEE_MS) * fx.art.frames);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        if (Math.cos(angle) < -0.01) ctx.scale(1, -1);
+        drawFxCell(ctx, image, fx.art, step, 0, 0, spec.size * 0.75);
+        ctx.restore();
+        return true;
     }
 
     const c = image.height;
@@ -343,11 +366,12 @@ const drawNockedArrow = (ctx: CanvasRenderingContext2D, pull: number) => {
 /**
  * 동작 그림의 손에 무기를 쥐여 그린다. 인물이 오른쪽을 본다고 보고 그린 뒤 flip이면 통째로 뒤집는다.
  * progress는 공격 동작 진행 정도(0~1)로, 동작 칸이 넘어가는 시점과 같다.
+ * 돌려주는 값은 무기 끝(총구·화살촉·칼끝)의 자리.
  */
-export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, hand: { x: number; y: number }, flip: boolean, progress: number, now: number): void => {
+export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, hand: { x: number; y: number }, flip: boolean, progress: number, now: number): { x: number; y: number } | null => {
     const held = HELD[swing.kind];
     const image = getStageArt(swing.art?.url || heldUrl(swing.kind, swing.grade));
-    if (!image) return;
+    if (!image) return null;
     const length = held.length * HAND_SCALE;
     const frames = swing.art?.frames || 1;
     const fw = image.width / frames;
@@ -359,6 +383,13 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     // 상대가 위나 아래에 있으면 그쪽으로 기울인다
     const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(swing.angle), Math.abs(Math.cos(swing.angle)))));
 
+    /** 손 기준 좌표(turn만큼 돌린)를 화면 좌표로 */
+    const at = (lx: number, ly: number, turn: number, shift = 0) => ({
+        x: hand.x + (flip ? -1 : 1) * (lx * Math.cos(turn) - ly * Math.sin(turn) + shift),
+        y: hand.y + lx * Math.sin(turn) + ly * Math.cos(turn)
+    });
+    let tip = at(0, 0, 0);
+
     ctx.save();
     ctx.translate(hand.x, hand.y);
     if (flip) ctx.scale(-1, 1);
@@ -367,6 +398,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     if (held.motion === 'float') {
         // 얼굴을 가리지 않게 손 앞쪽에 띄운다
         put(-w / 2 + 14, -length - 2 - 4 * Math.sin(progress * Math.PI));
+        tip = at(14 + w / 2, -length / 2 - 2, 0);
     } else if (held.motion === 'bow') {
         ctx.rotate(tilt);
         ctx.save();
@@ -375,6 +407,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         ctx.restore();
         // 놓기 전까지 화살을 메기고 뒤로 당긴다
         if (progress < 0.35) drawNockedArrow(ctx, lerp(4, 15, progress / 0.28));
+        tip = at(18, 0, tilt);
     } else {
         // 그림은 날·총구가 위(0)를 향한다. 시계 방향이 +
         let turn: number;
@@ -396,6 +429,8 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         }
         ctx.rotate(turn);
         put(-w * grip.x, -length * grip.y);
+        tip = at(w * (0.5 - grip.x), -length * grip.y, turn);
     }
     ctx.restore();
+    return tip;
 };
