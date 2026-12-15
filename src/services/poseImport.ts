@@ -3,7 +3,12 @@
  * 배경(왼쪽 위 색)을 지우고, 걷기 그림에 키·발 위치·머리 위치를 맞춘다.
  * 결과: 줄마다 384×192 칸 4개짜리 띠 하나
  */
-export interface CustomPose { attack?: string; hurt?: string }
+/** 무기에 따라 고르는 공격 동작. 한 장(4칸×6줄)에 이 차례로 위에서부터 그린다 */
+export const POSE_KINDS = ['thrust', 'slash', 'swing', 'smash', 'bow', 'gun'] as const;
+export type PoseKind = typeof POSE_KINDS[number];
+export const POSE_KIND_LABELS: Record<PoseKind, string> = { thrust: '찌르기', slash: '베기', swing: '휘두르기', smash: '내려찍기', bow: '활쏘기', gun: '총쏘기' };
+
+export interface CustomPose { attack?: string; hurt?: string; /** 무기 종류별 공격 동작 띠. 없는 종류는 attack을 쓴다 */ kinds?: Partial<Record<PoseKind, string>> }
 
 export const POSE_CELL_W = 384;
 export const POSE_CELL_H = 192;
@@ -61,7 +66,7 @@ const headCenter = (ctx: CanvasRenderingContext2D, box: Box) => {
     return head.x + head.w / 2;
 };
 
-export const convertPoseSheet = async (sourceUrl: string, rows: 1 | 2, walkSheet: HTMLImageElement): Promise<string[]> => {
+export const convertPoseSheet = async (sourceUrl: string, rows: number, walkSheet: HTMLImageElement): Promise<string[]> => {
     const img = await loadImage(sourceUrl);
     const shrink = Math.min(1, 1600 / img.width);
     const src = makeCanvas(Math.round(img.width * shrink), Math.round(img.height * shrink));
@@ -89,7 +94,7 @@ export const convertPoseSheet = async (sourceUrl: string, rows: 1 | 2, walkSheet
             // 생성 그림 오른쪽 아래의 반짝임 표시는 잘라 낸다
             const last = r === rows - 1 && c === 3;
             const box = solidBox(sctx, { x: c * cw, y: r * ch, w: last ? Math.floor(cw * 0.84) : cw, h: ch });
-            if (!box || box.h < ch * 0.2) throw new Error(`${r * 4 + c + 1}번째 칸에서 인물을 찾지 못했습니다. 배경이 한 가지 색인지, ${rows === 2 ? '4칸×2줄' : '가로 4칸'}인지 확인해 주세요.`);
+            if (!box || box.h < ch * 0.2) throw new Error(`${r * 4 + c + 1}번째 칸에서 인물을 찾지 못했습니다. 배경이 한 가지 색인지, ${rows === 1 ? '가로 4칸' : `4칸×${rows}줄`}인지 확인해 주세요.`);
             boxes.push(box);
         }
     }
@@ -135,7 +140,10 @@ const TAIL = 'All poses seen from the side facing RIGHT, same size, feet on the 
 const ATTACK = '(1) ready stance, (2) wind-up with right arm pulled back, (3) lunging strike with arm fully extended forward, (4) follow-through';
 const HURT = '(1) flinch, (2) head and body knocked backward, (3) stumbling, (4) kneeling exhausted';
 
+const SIX = '(row 1 THRUST: both hands gripping a long spear, wind-up crouch, lunging thrust with both arms fully extended forward, recover), (row 2 SLASH: one hand gripping a sword, raise the right hand up behind the shoulder, diagonal downward cut with the arm extended, recover), (row 3 SWING: both hands gripping a weapon, twist the torso far back so both fists wrap behind the back, then both arms sweep forward horizontally at shoulder height in a wide arc, recover), (row 4 SMASH: both hands gripping a weapon, raise both arms high overhead, then slam down forward with the whole body leaning, recover), (row 5 BOW: left arm straight forward holding a bow, right hand pulls the string to the chest, release with the right hand snapping back, recover), (row 6 GUN: both hands gripping a gun, aim with both arms extended forward, firing recoil with arms kicking up and the body leaning back, recover)';
+
 export const POSE_PROMPTS = [
+    { id: 'six', label: '무기별 6동작 한 장 (4칸×6줄, 비율 3:4)', text: `${COMMON} An action pose sprite sheet in a strict grid of 4 columns and 6 rows, every cell the same size with no gaps, lines, text or shadows. Each row is one attack, columns left to right: (1) ready, (2) wind-up, (3) strike, (4) recovery. Rows from top: ${SIX}. ${TAIL}`.replace('Background one flat', 'The same character in every cell, same scale. Background one flat') },
     { id: 'both', label: '공격+피격 한 장 (추천)', text: `${COMMON} An action pose sprite sheet in a strict grid of 4 columns and 2 rows. Row 1 attack sequence: ${ATTACK}. Row 2 getting hit sequence: ${HURT}. ${TAIL}` },
     { id: 'attack', label: '공격만', text: `${COMMON} An attack animation strip with exactly 4 poses in one horizontal row: ${ATTACK}. ${TAIL}` },
     { id: 'hurt', label: '피격만', text: `${COMMON} A getting-hit animation strip with exactly 4 poses in one horizontal row: ${HURT}. ${TAIL}` }

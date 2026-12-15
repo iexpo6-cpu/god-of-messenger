@@ -1222,7 +1222,7 @@ export interface Companion {
     customWeaponFx?: Record<string, import('./services/customFx').FxArt>; // 개조실에서 올린 무기 공격 효과
     customAura?: import('./services/customFx').FxArt;
     customElementFx?: import('./services/customFx').FxArt; // 적을 맞힌 자리의 속성 효과
-    customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
+    customPose?: { attack?: string; hurt?: string; kinds?: Record<string, string> }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id: string;
   name: string;
   levelCapUnlockCount?: number; // 초월의 성소에서 개별 해방한 누적 횟수
@@ -1932,7 +1932,7 @@ export interface Character {
     customWeaponFx?: Record<string, import('./services/customFx').FxArt>; // 개조실에서 올린 무기 공격 효과
     customAura?: import('./services/customFx').FxArt;
     customElementFx?: import('./services/customFx').FxArt; // 적을 맞힌 자리의 속성 효과
-    customPose?: { attack?: string; hurt?: string }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
+    customPose?: { attack?: string; hurt?: string; kinds?: Record<string, string> }; // 개조실에서 올린 공격·피격 동작 띠(Data URL)
   id?: string;
   name: string;
   /** 추억 앨범: 다시 볼 수 있게 남긴 큰 사건 장면 (services/scenePreferences AlbumEntry) */

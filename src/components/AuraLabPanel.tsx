@@ -151,7 +151,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
         const swing = { kind: weapon, grade: weaponGradeOf(target), art: artDraft || savedArt, start: now - t, angle: 0 };
         // 전투와 같이 공격 동작의 손에 쥐여 보여 준다. 쉬는 동안은 준비 자세로 들고 있는다
         const attacking = t < ARMED_ATTACK_MS;
-        const pose = poseFrameOf(sprite, attacking ? now : 0, { start: attacking ? now - t : 0, angle: 0, ranged, style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS },
+        const pose = poseFrameOf(sprite, attacking ? now : 0, { start: attacking ? now - t : 0, angle: 0, ranged, style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS, weapon },
             undefined, { ...getLpcActionPose(sprite), ...target.customPose });
         const poseImage = pose ? getStageArt(pose.url) : null;
         const hand = pose && poseImage ? handOf(poseImage, pose.url, pose.frame, pose.count, pose.step!) : null;

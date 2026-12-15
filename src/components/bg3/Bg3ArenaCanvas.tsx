@@ -1449,7 +1449,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 공격 동작 (보조 기술은 빼고)
             if (targets[0] && !targeting.isSupport) {
-                const armed = weaponKind && !isWeaponFxOff() ? { style: heldMotionOf(weaponKind), ms: ARMED_ATTACK_MS } : {};
+                const armed = weaponKind && !isWeaponFxOff() ? { style: heldMotionOf(weaponKind), ms: ARMED_ATTACK_MS, weapon: weaponKind } : {};
                 attackRef.current[caster.id] = { start: performance.now(), angle: Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x), ranged: !!targeting.isRanged, ...armed };
             }
 

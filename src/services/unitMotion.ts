@@ -3,8 +3,8 @@
  * 발밑을 축으로 기울이고 늘였다 줄인다.
  */
 import { MOTION_SHEETS } from './motionSheets';
-import type { CustomPose } from './poseImport';
-import type { HeldMotion } from './weaponFxService';
+import type { CustomPose, PoseKind } from './poseImport';
+import type { HeldMotion, WeaponFxKind } from './weaponFxService';
 
 export interface AttackMotion {
     start: number;
@@ -15,7 +15,15 @@ export interface AttackMotion {
     style?: HeldMotion;
     /** 동작 칸을 넘기는 전체 시간. 없으면 ATTACK_MS */
     ms?: number;
+    /** 든 무기 종류. 무기별 동작 그림이 있으면 그것을 쓴다 */
+    weapon?: WeaponFxKind;
 }
+
+/** 무기 종류에 맞는 공격 동작. 정해 둔 것이 없으면 기본 공격 그림을 쓴다 */
+export const poseKindOf = (weapon?: WeaponFxKind): PoseKind | undefined => ({
+    sword: 'slash', axe: 'smash', blunt: 'swing', spear: 'thrust', knuckle: 'thrust',
+    bow: 'bow', crossbow: 'gun', firearm: 'gun', heavy: 'gun', energy: 'gun'
+} as Partial<Record<WeaponFxKind, PoseKind>>)[weapon as WeaponFxKind];
 
 export const ATTACK_MS = 430;
 export const HURT_MS = 360;
@@ -105,7 +113,8 @@ export const poseFrameOf = (
     const a = attack ? (now - attack.start) / (attack.ms || ATTACK_MS) : -1;
     if (a >= 0 && a < 1) {
         const step = attackStep(a, attack!.style);
-        const frame = pick(custom?.attack, 0, step, Math.cos(attack!.angle) < -0.01);
+        const kind = poseKindOf(attack!.weapon);
+        const frame = pick((kind && custom?.kinds?.[kind]) || custom?.attack, 0, step, Math.cos(attack!.angle) < -0.01);
         return frame && { ...frame, step, progress: a };
     }
     return null;

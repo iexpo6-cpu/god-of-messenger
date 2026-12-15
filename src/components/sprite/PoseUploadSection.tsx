@@ -4,7 +4,7 @@ import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteM
 import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
-import { buildPoseReference, convertPoseSheet, CustomPose, POSE_PROMPTS } from '../../services/poseImport';
+import { buildPoseReference, convertPoseSheet, CustomPose, POSE_KINDS, POSE_KIND_LABELS, POSE_PROMPTS } from '../../services/poseImport';
 
 interface Props {
     name: string;
@@ -14,9 +14,10 @@ interface Props {
     onChange: (pose: CustomPose | undefined, what: string) => void;
 }
 
-type Kind = 'both' | 'attack' | 'hurt';
+type Kind = 'both' | 'attack' | 'hurt' | 'six';
 
 const UPLOADS: { kind: Kind; label: string }[] = [
+    { kind: 'six', label: '무기별 6동작 한 장 (4칸×6줄)' },
     { kind: 'both', label: '공격+피격 한 장 (4칸×2줄)' },
     { kind: 'attack', label: '공격 (가로 4칸)' },
     { kind: 'hurt', label: '피격 (가로 4칸)' }
@@ -70,11 +71,12 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
         try {
             const walk = await loadRpgSpriteImage(spriteUrl);
             if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
-            const strips = await convertPoseSheet(await readFileAsDataUrl(file), kind === 'both' ? 2 : 1, walk);
+            const strips = await convertPoseSheet(await readFileAsDataUrl(file), kind === 'six' ? 6 : kind === 'both' ? 2 : 1, walk);
             const next: CustomPose = { ...pose };
-            if (kind === 'both') [next.attack, next.hurt] = strips;
+            if (kind === 'six') next.kinds = Object.fromEntries(POSE_KINDS.map((k, i) => [k, strips[i]]));
+            else if (kind === 'both') [next.attack, next.hurt] = strips;
             else next[kind] = strips[0];
-            onChange(next, kind === 'both' ? '공격·피격' : kind === 'attack' ? '공격' : '피격');
+            onChange(next, kind === 'six' ? '무기별 공격' : kind === 'both' ? '공격·피격' : kind === 'attack' ? '공격' : '피격');
         } catch (err: any) {
             setError(err?.message || '동작 그림을 바꾸지 못했습니다.');
         } finally {
@@ -130,12 +132,17 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                         />
                     </label>
                 ))}
-                {(pose?.attack || pose?.hurt) && (
+                {(pose?.attack || pose?.hurt || pose?.kinds) && (
                     <button type="button" onClick={() => onChange(undefined, '')} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-slate-300 text-xs font-bold flex items-center gap-1">
                         <Trash2 size={12} /> 동작 그림 지우기
                     </button>
                 )}
             </div>
+            {pose?.kinds && (
+                <p className="text-[11px] text-emerald-300 font-bold">
+                    무기별 동작 적용됨: {POSE_KINDS.filter(k => pose.kinds?.[k]).map(k => POSE_KIND_LABELS[k]).join(' · ')} (그 외 무기는 위의 공격 그림)
+                </p>
+            )}
             {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
             {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
 
