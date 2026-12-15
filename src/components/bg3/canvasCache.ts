@@ -11,6 +11,20 @@ export const battlePixelRatio = (): number => {
     return Math.min(window.devicePixelRatio || 1, touch ? 1.25 : 1.5);
 };
 
+const widthCache = new Map<string, number>();
+
+/** 같은 글씨체·같은 글자의 폭은 한 번만 잰다 (매 프레임 같은 글자를 다시 재던 비용을 없앤다) */
+export const textWidth = (ctx: CanvasRenderingContext2D, text: string): number => {
+    const key = `|`;
+    let w = widthCache.get(key);
+    if (w === undefined) {
+        w = ctx.measureText(text).width;
+        if (widthCache.size > 2000) widthCache.clear();
+        widthCache.set(key, w);
+    }
+    return w;
+};
+
 const layers = new Map<string, HTMLCanvasElement>();
 
 /** key가 같으면 처음 그려 둔 판(w×h)을 그대로 쓴다 */

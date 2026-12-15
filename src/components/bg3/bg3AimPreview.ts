@@ -1,3 +1,4 @@
+import { textWidth } from './canvasCache';
 import {
     Bg3Obstacle,
     Bg3SkillTargeting,
@@ -297,7 +298,7 @@ export const drawAimPill = (ctx: CanvasRenderingContext2D, x: number, y: number,
     if (!text) return;
     ctx.save();
     ctx.font = font;
-    const w = ctx.measureText(text).width + 16;
+    const w = textWidth(ctx, text) + 16;
     ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
     ctx.beginPath();
     ctx.roundRect(x - w / 2, y - 11, w, 21, 7);

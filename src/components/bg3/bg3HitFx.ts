@@ -1,3 +1,4 @@
+import { textWidth } from './canvasCache';
 /**
  * BG3 전장 B층(캔버스에 직접 그리는) 타격 이펙트.
  * 스킬 프레임 애니메이션·컷신 그림(A층, CombatVFX)은 건드리지 않고,
@@ -393,7 +394,7 @@ export const drawFloatText = (ctx: CanvasRenderingContext2D, f: FloatTextLike, n
         const shake = t < 0.2 ? Math.sin(t * 90) * 2.5 * (1 - t / 0.2) : 0;
         ctx.globalAlpha = fadeA;
         ctx.font = `800 ${Math.round(12.5 * f.scale)}px sans-serif`;
-        const w = ctx.measureText(f.text).width + 14;
+        const w = textWidth(ctx, f.text) + 14;
         const h = 18 * f.scale;
         ctx.fillStyle = 'rgba(12,74,110,.82)';
         ctx.strokeStyle = 'rgba(125,211,252,.85)';
@@ -413,7 +414,7 @@ export const drawFloatText = (ctx: CanvasRenderingContext2D, f: FloatTextLike, n
     const pop = t < 0.1 ? 0.7 + 0.3 * easeOutBack(t / 0.1) : 1;
     ctx.globalAlpha = fadeA;
     ctx.font = `900 ${Math.round(14 * f.scale * pop)}px sans-serif`;
-    const w = ctx.measureText(f.text).width + 16;
+    const w = textWidth(ctx, f.text) + 16;
     const h = 20 * f.scale * pop;
     const grad = ctx.createLinearGradient(f.x - w / 2, 0, f.x + w / 2, 0);
     grad.addColorStop(0, 'rgba(7,11,22,0)');

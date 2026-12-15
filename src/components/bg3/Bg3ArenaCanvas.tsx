@@ -67,7 +67,7 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, boss
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
-import { battlePixelRatio, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
+import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
 import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
@@ -3730,7 +3730,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (sInfo) {
                     ctx.save();
                     ctx.font = 'bold 9.5px sans-serif';
-                    const tw = ctx.measureText(sInfo.label).width + 10;
+                    const tw = textWidth(ctx, sInfo.label) + 10;
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                     ctx.beginPath();
                     ctx.roundRect(pool.x - tw / 2, pool.y - 8, tw, 16, 5);
@@ -3780,7 +3780,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 이동 가능 거리 필 라벨 (원 상단)
                     const moveLabel = `👣 이동 가능 ${curActive.remainingMeters.toFixed(1)}m / ${curActive.moveMeters.toFixed(1)}m`;
                     ctx.font = 'bold 11.5px sans-serif';
-                    const mTw = ctx.measureText(moveLabel).width + 14;
+                    const mTw = textWidth(ctx, moveLabel) + 14;
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
                     ctx.beginPath();
                     ctx.roundRect(curActive.x - mTw / 2, curActive.y - mrPx - 23, mTw, 19, 6);
@@ -3909,7 +3909,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (obsTip) {
                     ctx.save();
                     ctx.font = 'bold 9px sans-serif';
-                    const otw = ctx.measureText(obsTip).width + 10;
+                    const otw = textWidth(ctx, obsTip) + 10;
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                     ctx.beginPath();
                     ctx.roundRect(obs.x - otw / 2, obs.y + obs.radius * 0.68, otw, 15, 4);
@@ -4572,7 +4572,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const badgeText = isBroken ? '💥BREAK' : `⚡${curBrk}/${maxBrk}`;
                     ctx.save();
                     ctx.font = 'bold 9px sans-serif';
-                    const tw = ctx.measureText(badgeText).width + 8;
+                    const tw = textWidth(ctx, badgeText) + 8;
                     ctx.fillStyle = isBroken ? 'rgba(153, 27, 27, 0.92)' : u.team === 'ally' ? 'rgba(12, 74, 110, 0.92)' : 'rgba(120, 53, 15, 0.92)';
                     ctx.strokeStyle = isBroken ? '#f87171' : u.team === 'ally' ? '#38bdf8' : '#fbbf24';
                     ctx.lineWidth = 1;
@@ -4629,7 +4629,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             : '';
                     const tip = `🎯 ${prev.hitChance}% · 예상 ${formatCompactKorean(prev.damage)}${prev.comboName ? ` · ${prev.comboName}` : ''}${matchupTag}`;
                     ctx.font = 'bold 12px sans-serif';
-                    const tw = ctx.measureText(tip).width + 16;
+                    const tw = textWidth(ctx, tip) + 16;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                     ctx.beginPath();
                     ctx.roundRect(ux - tw / 2, barY - 38, tw, 22, 8);

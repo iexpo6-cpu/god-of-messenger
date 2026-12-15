@@ -27,6 +27,52 @@ const STAT_PATTERNS: Record<string, keyof Stats> = {
 };
 
 
+// 능력치 이름마다 정규식을 한 번만 만든다 (예전에는 옵션 하나, 이름 하나마다 새로 만들어 전투 중 계산이 매우 느렸다)
+const STAT_REGEXES: Array<{ regex: RegExp; statKey: keyof Stats }> = Object.entries(STAT_PATTERNS).map(([pattern, statKey]) => ({
+    regex: new RegExp(`(?:^|\\s)${pattern.replace(/\s+/g, '\\s*')}(?:\\s*[:+ ]\\s*|\\s+)([+-]?\\d+)(?![\\d%])`, 'i'),
+    statKey,
+}));
+const ALL_STAT_REGEX = /(?:ALL|모든|전체)\s*(?:STATS?|스탯|능력치)(?:\s*[:+ ]\s*|\s+)([+-]?\d+)(?!\s*%)/i;
+
+interface OptionBonus {
+    /** 모든 능력치에 더하는 값 (없으면 null) */
+    all: number | null;
+    /** 능력치별로 더하는 값 */
+    per: Array<[keyof Stats, number]>;
+}
+const NO_OPTION_BONUS: OptionBonus = { all: null, per: [] };
+const optionBonusCache = new Map<string, OptionBonus>();
+
+/** 장비 보조옵션 글 하나가 능력치에 더하는 값을 읽는다. 물리·마법 옵션은 여기서 다루지 않는다 */
+const parseOptionBonus = (opt: string): OptionBonus => {
+    const cached = optionBonusCache.get(opt);
+    if (cached) return cached;
+    const cleanOpt = opt.replace(/[\[\]\(\)]/g, ' ').toUpperCase();
+    let result: OptionBonus;
+    if (cleanOpt.includes('물리') || cleanOpt.includes('마법') || cleanOpt.includes('PHYSICAL') || cleanOpt.includes('MAGIC')) {
+        result = NO_OPTION_BONUS;
+    } else {
+        let all: number | null = null;
+        const allMatch = cleanOpt.match(ALL_STAT_REGEX);
+        if (allMatch) {
+            const v = parseInt(allMatch[1]);
+            if (!isNaN(v)) all = v;
+        }
+        const per: Array<[keyof Stats, number]> = [];
+        for (const { regex, statKey } of STAT_REGEXES) {
+            const m = cleanOpt.match(regex);
+            if (m) {
+                const v = parseInt(m[1]);
+                if (!isNaN(v)) per.push([statKey, v]);
+            }
+        }
+        result = all === null && !per.length ? NO_OPTION_BONUS : { all, per };
+    }
+    if (optionBonusCache.size > 4000) optionBonusCache.clear();
+    optionBonusCache.set(opt, result);
+    return result;
+};
+
 export const calculateTotalStats = (character: Character | Companion | Enemy): { total: Stats, bonus: Partial<Stats> } => {
     const defaultStats: Stats = { hp: 100, maxHp: 100, mp: 50, maxMp: 50, str: 10, int: 10, wis: 10, def: 10, agi: 10, ctrl: 10 };
     
@@ -90,35 +136,19 @@ export const calculateTotalStats = (character: Character | Companion | Enemy): {
 
                 if (it.secondaryOptions) {
                     it.secondaryOptions.forEach(opt => {
-                        const cleanOpt = opt.replace(/[\[\]\(\)]/g, ' ').toUpperCase();
-                        
-                        if (cleanOpt.includes("물리") || cleanOpt.includes("마법") || cleanOpt.includes("PHYSICAL") || cleanOpt.includes("MAGIC")) return;
-
-                        const allStatFlatMatch = cleanOpt.match(/(?:ALL|모든|전체)\s*(?:STATS?|스탯|능력치)(?:\s*[:+ ]\s*|\s+)([+-]?\d+)(?!\s*%)/i);
-                        if (allStatFlatMatch) {
-                            const val = parseInt(allStatFlatMatch[1]);
-                            if (!isNaN(val)) {
-                                const allKeys: (keyof Stats)[] = ['str', 'int', 'wis', 'def', 'agi', 'ctrl', 'maxHp', 'maxMp'];
-                                allKeys.forEach(k => {
-                                    bonusStats[k] = (bonusStats[k] || 0) + val;
-                                    (baseStats as any)[k] = ((baseStats as any)[k] || 0) + val;
-                                });
-                            }
+                        // 옵션 글 하나를 읽는 일(정규식 수십 개)은 같은 글이면 한 번만 한다
+                        const parsed = parseOptionBonus(opt);
+                        if (parsed.all !== null) {
+                            const val = parsed.all;
+                            const allKeys: (keyof Stats)[] = ['str', 'int', 'wis', 'def', 'agi', 'ctrl', 'maxHp', 'maxMp'];
+                            allKeys.forEach(k => {
+                                bonusStats[k] = (bonusStats[k] || 0) + val;
+                                (baseStats as any)[k] = ((baseStats as any)[k] || 0) + val;
+                            });
                         }
-
-                        for (const [pattern, statKey] of Object.entries(STAT_PATTERNS)) {
-                            const regex = new RegExp(
-  `(?:^|\\s)${pattern.replace(/\s+/g, '\\s*')}(?:\\s*[:+ ]\\s*|\\s+)([+-]?\\d+)(?![\\d%])`,
-  'i'
-);
-                            const match = cleanOpt.match(regex);
-                            if (match) {
-                                const val = parseInt(match[1]);
-                                if (!isNaN(val)) {
-                                    bonusStats[statKey] = (bonusStats[statKey] || 0) + val;
-                                    (baseStats as any)[statKey] = ((baseStats as any)[statKey] || 0) + val;
-                                }
-                            }
+                        for (const [statKey, val] of parsed.per) {
+                            bonusStats[statKey] = (bonusStats[statKey] || 0) + val;
+                            (baseStats as any)[statKey] = ((baseStats as any)[statKey] || 0) + val;
                         }
                     });
                 }
