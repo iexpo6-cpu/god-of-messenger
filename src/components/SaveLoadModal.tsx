@@ -264,15 +264,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
           if (compressed) {
             const parsedLight = await decompressData(compressed);
             let finalData = parsedLight;
+            const restoring = restoreImagesToSaveData(parsedLight, token);
             try {
-              const { restoredData } = await withTimeout(
-                restoreImagesToSaveData(parsedLight, token),
-                10000,
-                `슬롯 ${slotNum} 이미지 복원`
-              );
+              const { restoredData } = await withTimeout(restoring, 10000, `슬롯 ${slotNum} 이미지 복원`);
               finalData = restoredData;
             } catch (imgErr) {
               console.warn(`[AutoSync] 슬롯 ${slotNum} 이미지 복원 지연/스킵 (경량 세이브 우선 반영):`, imgErr);
+              // 시간이 지나도 받기를 멈추지 않고, 끝나면 같은 세이브에 그림을 채워 넣는다 (그 사이 새로 저장했으면 건드리지 않는다)
+              restoring
+                .then(async ({ restoredData }) => {
+                  const current: any = await GameStorage.get(key);
+                  if (current && current.timestamp === (parsedLight as any)?.timestamp) {
+                    await GameStorage.set(key, restoredData);
+                    refreshSlots().catch(() => {});
+                  }
+                })
+                .catch(e => console.warn(`[AutoSync] 슬롯 ${slotNum} 이미지 뒤늦은 복원 실패:`, e));
             }
             await GameStorage.set(key, finalData);
             updatedLocalCount++;
@@ -525,8 +532,11 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
         if (sbCompressed) {
           setCloudProgress({ current: 2, total: 3, label: `압축 해제 및 Google Drive 이미지 복원 중` });
           const parsedLight = await decompressData(sbCompressed);
-          const { restoredData } = await restoreImagesToSaveData(parsedLight, token);
+          const { restoredData, missingCount } = await restoreImagesToSaveData(parsedLight, token);
           finalData = restoredData;
+          if (missingCount > 0) {
+            setAccountSyncMsg(`이미지 ${missingCount}개를 아직 복원하지 못했습니다. 구글 로그인을 확인하고 다시 불러오면 이어서 복원합니다.`);
+          }
           restoredTimestamp = parsedLight?.timestamp;
         }
       }

@@ -597,7 +597,26 @@ const deleteDriveFilesBatch = async (fileIds: string[], accessToken: string): Pr
   return deleted;
 };
 
-export const listCustomImageFilesInDrive = async (accessToken: string): Promise<Record<string, string>> => {
+/**
+ * 일시적으로 막히는 경우(요청 한도·서버 오류·끊긴 연결)는 간격을 늘려 가며 다시 시도한다.
+ * 그림이 많으면 드라이브가 한꺼번에 오는 요청을 잠깐 거절하는데, 한 번만 시도하면 그림이 비어 보였다.
+ */
+const fetchWithRetry = async (url: string, init: RequestInit, tries = 4): Promise<Response> => {
+  let last: unknown;
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok || (res.status !== 429 && res.status < 500 && res.status !== 403)) return res;
+      last = new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      last = err;
+    }
+    await new Promise(r => setTimeout(r, 400 * 2 ** attempt));
+  }
+  throw last instanceof Error ? last : new Error('드라이브 요청 실패');
+};
+
+export const listCustomImageFilesInDrive = async (accessToken: string, options: { strict?: boolean } = {}): Promise<Record<string, string>> => {
   const folderId = await findOrCreateCustomImagesFolder(accessToken);
   const fileMap: Record<string, string> = {};
   const duplicateIds: string[] = [];
@@ -606,10 +625,18 @@ export const listCustomImageFilesInDrive = async (accessToken: string): Promise<
   do {
     const query = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
     const url = `https://www.googleapis.com/drive/v3/files?q=${query}&pageSize=1000&fields=nextPageToken,files(id,name)${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-    const res = await fetch(url, {
-      headers: { 'Authorization': `Bearer ${accessToken}` }
-    });
-    if (!res.ok) break;
+    let res: Response;
+    try {
+      res = await fetchWithRetry(url, { headers: { 'Authorization': `Bearer ${accessToken}` } });
+    } catch (err) {
+      // 복원할 때는 목록이 반쪽이면 있는 그림도 없다고 판단하므로 실패로 알린다
+      if (options.strict) throw err;
+      break;
+    }
+    if (!res.ok) {
+      if (options.strict) throw new Error(`이미지 목록 조회 실패 (${res.status})`);
+      break;
+    }
     const data = await res.json();
     (data.files || []).forEach((f: any) => {
       if (f?.name && f?.id) {
@@ -827,10 +854,11 @@ export const downloadImagesFromDrive = async (
   const result: Record<string, string> = {};
   if (!hashes.length) return result;
 
-  const existingMap = await listCustomImageFilesInDrive(accessToken);
+  const existingMap = await listCustomImageFilesInDrive(accessToken, { strict: true });
   const targets = hashes.filter(h => Boolean(existingMap[h]));
   let done = 0;
-  const BATCH_SIZE = 5;
+  // 한꺼번에 많이 요청하면 드라이브가 거절하므로 적게 나눠 받는다
+  const BATCH_SIZE = 3;
 
   for (let i = 0; i < targets.length; i += BATCH_SIZE) {
     const batch = targets.slice(i, i + BATCH_SIZE);
@@ -838,7 +866,7 @@ export const downloadImagesFromDrive = async (
       batch.map(async (hash) => {
         const fileId = existingMap[hash];
         try {
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          const res = await fetchWithRetry(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
             headers: { 'Authorization': `Bearer ${accessToken}` }
           });
           if (res.ok) {
