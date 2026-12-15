@@ -399,10 +399,28 @@ export const FACILITY_INTERIOR_BLUEPRINTS: Record<string, FacilityInteriorBluepr
         },
         secondaryStations: [
             {
+                kind: 'weapon_rack',
+                label: '무기 이펙트 거치대',
+                subLabel: '무기 그림 · 공격 효과 꾸미기',
+                actionSubModal: 'custom_lab:weaponfx'
+            },
+            {
+                kind: 'vfx_prism',
+                label: '오라 프리즘',
+                subLabel: '인물 뒤에 두르는 오라 꾸미기',
+                actionSubModal: 'custom_lab:aura'
+            },
+            {
+                kind: 'element_pillar',
+                label: '속성 이펙트 기둥',
+                subLabel: '적중 속성 효과 꾸미기',
+                actionSubModal: 'custom_lab:element'
+            },
+            {
                 kind: 'music_box',
                 label: '등장 테마 오르골',
                 subLabel: '등장 BGM 및 사운드 커스터마이징',
-                actionSubModal: 'custom_lab'
+                actionSubModal: 'custom_lab:bgm'
             }
         ],
         decorKinds: ['mana_pillar', 'arcane_core']
@@ -870,7 +888,8 @@ export const generateFacilityInteriorMap = (
         // 2. 보조 상호작용 스테이션
         (blueprint.secondaryStations || []).forEach((sec, idx) => {
             const sx = idx % 2 === 0 ? Math.max(2, primaryX - 4) : Math.min(cols - 4, primaryX + 4);
-            const sy = Math.max(3, primaryY);
+            // 셋째 보조 스테이션부터는 가운데 핵심 스테이션 아랫줄에 둔다
+            const sy = idx >= 2 ? primaryY + 3 : Math.max(3, primaryY);
             props.push({
                 id: `station_sec_${idx}`,
                 kind: sec.kind,

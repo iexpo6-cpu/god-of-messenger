@@ -444,7 +444,19 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     } else {
         // 그림은 날·총구가 위(0)를 향한다. 시계 방향이 +
         let turn: number;
-        if (held.motion === 'swing') {
+        // 옆으로 쓸 때 무기가 화면 쪽으로 향하며 짧아 보이는 정도
+        let reach = 1;
+        if (held.motion === 'swing' && swing.kind === 'blunt') {
+            // 휘두르기: 몸 뒤로 수평하게 젖혔다가 옆으로 크게 쓸어 앞으로 내보낸다
+            if (progress < 0.1) turn = 0.9;
+            else if (progress < 0.33) turn = lerp(0.9, -1.45, (progress - 0.1) / 0.18);
+            else if (progress < 0.62) {
+                const s = (progress - 0.33) / 0.29;
+                turn = lerp(-1.45, 1.55, s);
+                reach = 1 - 0.5 * Math.sin(s * Math.PI);
+            } else turn = lerp(1.55, 1.8, (progress - 0.62) / 0.38);
+            turn += tilt * 0.5;
+        } else if (held.motion === 'swing') {
             // 세워 들기 → 머리 뒤로 젖히기 → 앞으로 내려치기
             if (progress < 0.1) turn = 0.35;
             else if (progress < 0.33) turn = lerp(0.35, -1.25, (progress - 0.1) / 0.12);
@@ -461,8 +473,9 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
             ctx.translate(-kick * 3, 0);
         }
         ctx.rotate(turn);
+        ctx.scale(1, reach);
         put(-w * grip.x, -length * grip.y);
-        tip = at(w * (0.5 - grip.x), -length * grip.y, turn);
+        tip = at(w * (0.5 - grip.x), -length * grip.y * reach, turn);
     }
     ctx.restore();
     return tip;

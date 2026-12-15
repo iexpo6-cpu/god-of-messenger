@@ -286,7 +286,7 @@ interface CustomLabModalProps {
   onUpdateCharacter: (newChar: Character, logMsg?: string) => void;
   facilityLevel?: number;
   instanceId?: string;
-  initialTab?: 'custom' | 'transmute' | 'bgm';
+  initialTab?: 'custom' | 'transmute' | 'bgm' | 'weaponfx' | 'aura' | 'element';
 }
 
 const CUSTOM_CONVERT_MANA_CRYSTAL = 300;
@@ -368,7 +368,8 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
   const isTransmuteUnlocked = facilityLevel >= 3;
   const isBgmUnlocked = facilityLevel >= 5;
 
-  const defaultTab = useMemo<'custom' | 'transmute' | 'bgm'>(() => {
+  const defaultTab = useMemo<'custom' | 'transmute' | 'bgm' | 'weaponfx' | 'aura' | 'element'>(() => {
+    if (initialTab === 'weaponfx' || initialTab === 'aura' || initialTab === 'element') return initialTab;
     if (initialTab === 'bgm' && isBgmUnlocked) return 'bgm';
     if (initialTab === 'transmute' && isTransmuteUnlocked) return 'transmute';
     return 'custom';
@@ -472,7 +473,8 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
   // Reset tab on open if initialTab provided
   useEffect(() => {
     if (isOpen) {
-      if (initialTab === 'bgm' && facilityLevel >= 5) setActiveTab('bgm');
+      if (initialTab === 'weaponfx' || initialTab === 'aura' || initialTab === 'element') setActiveTab(initialTab);
+      else if (initialTab === 'bgm' && facilityLevel >= 5) setActiveTab('bgm');
       else if (initialTab === 'transmute' && facilityLevel >= 3) setActiveTab('transmute');
       else setActiveTab('custom');
     }

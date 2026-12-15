@@ -445,6 +445,8 @@ const BaseModal: React.FC<Props> = ({
     const [isPotentialBreakthroughOpen, setIsPotentialBreakthroughOpen] = useState(false);
     const [isTradeExchangeOpen, setIsTradeExchangeOpen] = useState(false);
     const [isCustomLabOpen, setIsCustomLabOpen] = useState(false);
+    /** 개조실 안쪽 맵에서 오브젝트를 눌러 열 때 바로 보여 줄 탭 */
+    const [customLabTab, setCustomLabTab] = useState<'custom' | 'transmute' | 'bgm' | 'weaponfx' | 'aura' | 'element'>('custom');
     const [isSkillVfxLabOpen, setIsSkillVfxLabOpen] = useState(false);
     const [isChildAcademyOpen, setIsChildAcademyOpen] = useState(false);
     const [isMonsterArenaOpen, setIsMonsterArenaOpen] = useState(false);
@@ -485,7 +487,10 @@ const BaseModal: React.FC<Props> = ({
     // Initial sub-modal routing from quick shortcuts
     useEffect(() => {
         if (initialSubModal && initialSubModal.type) {
-            const { type, instanceId } = initialSubModal;
+            const { instanceId } = initialSubModal;
+            // 'custom_lab:aura'처럼 뒤에 탭 이름이 붙을 수 있다
+            const [type, tabName] = initialSubModal.type.split(':');
+            if (type === 'custom_lab') setCustomLabTab((tabName as typeof customLabTab) || 'custom');
             if (type === 'housing') {
                 setIsHousingModalOpen(true);
                 setSelectedFacility(null);
@@ -2755,7 +2760,8 @@ const BaseModal: React.FC<Props> = ({
                 {isCustomLabOpen && (
                     <CustomLabModal 
                         isOpen={isCustomLabOpen}
-                        onClose={() => setIsCustomLabOpen(false)}
+                        onClose={() => { setIsCustomLabOpen(false); setCustomLabTab('custom'); }}
+                        initialTab={customLabTab}
                         character={character} 
                         onUpdateCharacter={onUpdateCharacter}
                         facilityLevel={
