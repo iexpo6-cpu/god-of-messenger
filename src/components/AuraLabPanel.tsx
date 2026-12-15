@@ -154,7 +154,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
         const pose = poseFrameOf(sprite, attacking ? now : 0, { start: attacking ? now - t : 0, angle: 0, ranged, style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS, weapon },
             undefined, { ...getLpcActionPose(sprite), ...target.customPose });
         const poseImage = pose ? getStageArt(pose.url) : null;
-        const hand = pose && poseImage ? handOf(poseImage, pose.url, pose.frame, pose.count, pose.step!) : null;
+        const hand = pose && poseImage ? handOf(poseImage, pose.url, pose.frame, pose.count, pose.step!, pose.kind) : null;
         let from = { x: 0, y: -12 };
         let fromTip = false;
         let held: { hand: { x: number; y: number }; tip: { x: number; y: number } } | null = null;

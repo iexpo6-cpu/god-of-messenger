@@ -80,6 +80,8 @@ export interface PoseFrame {
     flip: boolean;
     /** 공격 동작 중일 때만: 0 대기 · 1 당김 · 2 뻗음 · 3 마무리 */
     step?: number;
+    /** 무기 종류별 그림을 쓰고 있을 때 그 종류 (손 위치 찾는 법이 종류마다 다르다) */
+    kind?: PoseKind;
     /** 공격 동작의 진행 정도 0~1 */
     progress?: number;
 }
@@ -119,8 +121,11 @@ export const poseFrameOf = (
         const step = attackStep(a, attack!.style);
         const kind = poseKindOf(attack!.weapon);
         const kindName = kind ? kindSheetName(name) : undefined;
-        const frame = pick((kind && custom?.kinds?.[kind]) || custom?.attack || (kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp` : undefined), 0, step, Math.cos(attack!.angle) < -0.01);
-        return frame && { ...frame, step, progress: a };
+        const own = kind && custom?.kinds?.[kind];
+        const kindUrl = kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp` : undefined;
+        const frame = pick(own || custom?.attack || kindUrl, 0, step, Math.cos(attack!.angle) < -0.01);
+        const usedKind = kind && (own || (!custom?.attack && kindUrl)) ? kind : undefined;
+        return frame && { ...frame, step, kind: usedKind, progress: a };
     }
     return null;
 };

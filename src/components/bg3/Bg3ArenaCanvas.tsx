@@ -4428,7 +4428,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const swing = swingMapRef.current[u.id];
                     // 동작 그림이 있으면 그 칸의 손에 쥐여 그리고, 없으면 몸 옆에서 휘두른다
                     const step = pose?.step;
-                    const hand = swing && poseArt && step !== undefined ? handOf(poseArt, pose!.url, pose!.frame, pose!.count, step) : null;
+                    const hand = swing && poseArt && step !== undefined ? handOf(poseArt, pose!.url, pose!.frame, pose!.count, step, pose!.kind) : null;
                     if (swing && hand) {
                         swing.inHand = true;
                         const at = { x: ux + (pose!.flip ? -1 : 1) * (hand.x - 0.5) * sz * 2, y: drawY - sz * 0.78 + hand.y * sz };
