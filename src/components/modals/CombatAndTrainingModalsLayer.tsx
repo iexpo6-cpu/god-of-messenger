@@ -38,7 +38,7 @@ interface Props {
   setResultModalData: (data: ResultData | null) => void;
   setCombatState: (state: CombatState) => void;
   setSceneType: (scene: any) => void;
-  handleBattleTrigger: (enemies: any, type: any, source?: string, locationName?: string, nationName?: string) => void;
+  handleBattleTrigger: (enemies: any, type: any, source?: string, locationName?: string, nationName?: string, rebelRankIdx?: number, fromRematch?: boolean) => void;
   isTacticsOpen: boolean;
   setIsTacticsOpen: (open: boolean) => void;
   isTrainingModalOpen: boolean;
@@ -201,7 +201,7 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
                 }
                 return e;
               });
-              handleBattleTrigger(freshEnemies, nextBattleType as any, bandId);
+              handleBattleTrigger(freshEnemies, nextBattleType as any, bandId, undefined, undefined, undefined, true);
             } else {
               const fallbackLevel = combatResultData?.lastEnemies?.[0]?.level || character.level;
               const enemyCount = Math.floor(Math.random() * 3) + 1;
@@ -218,7 +218,7 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
                 }
                 return e;
               });
-              handleBattleTrigger(freshEnemies, nextBattleType as any, bandId);
+              handleBattleTrigger(freshEnemies, nextBattleType as any, bandId, undefined, undefined, undefined, true);
             }
           }}
         />

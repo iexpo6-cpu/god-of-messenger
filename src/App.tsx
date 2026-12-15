@@ -2708,7 +2708,12 @@ useEffect(() => {
       setActiveMapZone('base');
   };
 
-  const handleBattleTrigger = (enemy: Enemy | Enemy[], combatType: CombatState['type'] = 'normal', defenseSource?: string, targetCity?: string, targetNation?: string, rebelRankIdx?: number) => {
+  const handleBattleTrigger = (enemy: Enemy | Enemy[], combatType: CombatState['type'] = 'normal', defenseSource?: string, targetCity?: string, targetNation?: string, rebelRankIdx?: number, fromRematch?: boolean) => {
+      // 즉시 재전투는 결과 창을 닫는 같은 클릭 안에서 불리므로, 렌더 뒤 effect에서야 비워지는 ref가 아직 남아 있다.
+      // 그대로 두면 "결과가 열려 있다"고 보고 전투 시작을 막아 버려 재전투가 안 된다 → 직접 비운다
+      if (fromRematch && sceneTypeRef.current !== 'combat') {
+          combatResultDataRef.current = null;
+      }
       if (combatResultDataRef.current || sceneTypeRef.current === 'combat') {
           return;
       }
