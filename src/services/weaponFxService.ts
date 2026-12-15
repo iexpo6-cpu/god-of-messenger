@@ -235,8 +235,19 @@ export const facingOf = (angle: number): 'up' | 'down' | 'left' | 'right' =>
         ? (Math.sin(angle) > 0 ? 'down' : 'up')
         : (Math.cos(angle) < 0 ? 'left' : 'right');
 
-export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, x: number, y: number, now: number): boolean => {
+export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing, x: number, y: number, now: number, ends?: { hand: { x: number; y: number }; tip: { x: number; y: number } }): boolean => {
     const held = HELD[swing.kind];
+    // 그리기 좌표를 호출한 쪽의 좌표로 되돌려 무기 쥔 곳·끝을 알려 주기 위해
+    const base = ctx.getTransform();
+    const report = (hx: number, hy: number, tx: number, ty: number) => {
+        if (!ends) return;
+        const to = (lx: number, ly: number) => {
+            const p = base.inverse().transformPoint(ctx.getTransform().transformPoint({ x: lx, y: ly }));
+            return { x: p.x, y: p.y };
+        };
+        ends.hand = to(hx, hy);
+        ends.tip = to(tx, ty);
+    };
     const t = (now - swing.start) / HELD_MS;
     if (t >= 1) return false;
     const image = getStageArt(swing.art?.url || heldUrl(swing.kind, swing.grade));
@@ -261,11 +272,13 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     ctx.globalAlpha = t < 0.82 ? 1 : (1 - t) / 0.18;
     if (held.motion === 'float') {
         put(side * 16 - w / 2, -length - 2 - 5 * punch);
+        report(side * 16, -5, side * 16, -length - 2 - 5 * punch);
     } else if (held.motion === 'bow') {
         // 활의 휜 쪽이 상대를 향하고 시위가 몸 쪽에 온다
         ctx.rotate(swing.angle);
         ctx.scale(-1, side);
         put(-14 - w / 2, -length / 2);
+        report(-14, 0, -14, 0);
     } else {
         let turn = swing.angle;
         let reach = held.reach ?? 10;
@@ -280,6 +293,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         // 왼쪽을 겨눌 때 총 손잡이가 위로 가지 않게 뒤집는다
         if (side < 0) ctx.scale(-1, 1);
         put(-w / 2, -reach - length);
+        report(0, -reach, 0, -reach - length);
     }
     ctx.restore();
     return true;

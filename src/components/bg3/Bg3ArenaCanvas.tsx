@@ -4447,7 +4447,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (!pose) delete swingMapRef.current[u.id];
                     } else if (swing) {
                         heldDraws.push(() => {
-                            if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now)) delete swingMapRef.current[u.id];
+                            const ends = {} as { hand: { x: number; y: number }; tip: { x: number; y: number } };
+                            if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now, ends)) { delete swingMapRef.current[u.id]; return; }
+                            // 동작 그림이 없어도 효과가 몸 옆에서 휘두르는 무기를 따라간다
+                            if (!ends.tip) return;
+                            weaponFxRef.current.forEach(f => {
+                                if (f.owner !== u.id) return;
+                                if (f.flight === 0) attachMeleeFx(f, ends.hand, ends.tip);
+                                else if (!f.fromTip) { f.from = ends.tip; f.fromTip = true; }
+                            });
                         });
                     }
 

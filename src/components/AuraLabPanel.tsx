@@ -171,7 +171,9 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             }
         } else {
             drawStagePerson(ctx, sprite, 0, 0, 'right', false, now, { size: 62 });
-            drawHeldWeapon(ctx, swing, 0, -19, now);
+            const ends = {} as { hand: { x: number; y: number }; tip: { x: number; y: number } };
+            drawHeldWeapon(ctx, swing, 0, -19, now, ends);
+            if (ends.tip) held = ends;
         }
         const fx: WeaponFx = {
             kind: weapon, start: now - t + (ranged ? 160 : 170), flight: ranged ? 210 : 0, from, fromTip,
