@@ -3,6 +3,7 @@
  * 발밑을 축으로 기울이고 늘였다 줄인다.
  */
 import { MOTION_SHEETS } from './motionSheets';
+import { MOTION_KIND_SHEETS } from './motionKindSheets';
 import type { CustomPose, PoseKind } from './poseImport';
 import type { HeldMotion, WeaponFxKind } from './weaponFxService';
 
@@ -90,6 +91,9 @@ const attackStep = (a: number, style?: HeldMotion) => {
 };
 
 const POSE_SHEETS = new Set(MOTION_SHEETS);
+const KIND_SHEETS = new Set(MOTION_KIND_SHEETS);
+/** 색 바꾼 변형(_2, _g1, _g2)은 같은 모양의 기본 그림 동작을 쓴다 */
+const kindSheetName = (name: string | undefined) => (name ? (KIND_SHEETS.has(name) ? name : KIND_SHEETS.has(name.replace(/_(2|g1|g2)$/, '')) ? name.replace(/_(2|g1|g2)$/, '') : undefined) : undefined);
 
 /**
  * 지금 보여 줄 동작 칸. 동작 그림이 없거나 쉬는 중이면 null.
@@ -114,7 +118,8 @@ export const poseFrameOf = (
     if (a >= 0 && a < 1) {
         const step = attackStep(a, attack!.style);
         const kind = poseKindOf(attack!.weapon);
-        const frame = pick((kind && custom?.kinds?.[kind]) || custom?.attack, 0, step, Math.cos(attack!.angle) < -0.01);
+        const kindName = kind ? kindSheetName(name) : undefined;
+        const frame = pick((kind && custom?.kinds?.[kind]) || custom?.attack || (kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp` : undefined), 0, step, Math.cos(attack!.angle) < -0.01);
         return frame && { ...frame, step, progress: a };
     }
     return null;
