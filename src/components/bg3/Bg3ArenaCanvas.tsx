@@ -67,6 +67,7 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } fro
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
+import { battlePixelRatio, cachedLayer, drawLabel } from './canvasCache';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
@@ -3509,13 +3510,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         const render = (now: number) => {
             const canvas = canvasRef.current;
             if (!canvas) {
-                rafId = requestAnimationFrame(render);
+                rafId = requestAnimationFrame(loop);
                 return;
             }
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = battlePixelRatio();
             const targetW = Math.floor(viewportSize.w * dpr);
             const targetH = Math.floor(viewportSize.h * dpr);
             if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -3580,6 +3581,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             ctx.roundRect(0, 0, arenaW, arenaH, 24);
             ctx.clip();
 
+            // Soft edge vignette inside arena
+            const paintVignette = (target: CanvasRenderingContext2D) => {
+                const vig = target.createRadialGradient(arenaW / 2, arenaH / 2, arenaH * 0.36, arenaW / 2, arenaH / 2, arenaW * 0.65);
+                vig.addColorStop(0, 'rgba(0,0,0,0)');
+                vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
+                target.fillStyle = vig;
+                target.fillRect(0, 0, arenaW, arenaH);
+            };
+            let vignetted = false;
+
             if (hasTournamentArt) {
                 // 경기장 그림에 바닥이 이미 들어 있다
             } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
@@ -3587,14 +3598,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             } else {
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
                 if (groundImg) {
-                    ctx.globalAlpha = 0.56;
-                    const tileSz = 112;
-                    for (let gx = 0; gx < arenaW; gx += tileSz) {
-                        for (let gy = 0; gy < arenaH; gy += tileSz) {
-                            ctx.drawImage(groundImg, gx, gy, tileSz, tileSz);
+                    // 타일 수백 장을 매 프레임 깔지 않고 한 번 만든 판을 찍는다
+                    const layer = cachedLayer(`${arena.cultureKey}|${arenaW}x${arenaH}`, arenaW, arenaH, c => {
+                        c.globalAlpha = 0.56;
+                        const tileSz = 112;
+                        for (let gx = 0; gx < arenaW; gx += tileSz) {
+                            for (let gy = 0; gy < arenaH; gy += tileSz) {
+                                c.drawImage(groundImg, gx, gy, tileSz, tileSz);
+                            }
                         }
-                    }
-                    ctx.globalAlpha = 1;
+                        c.globalAlpha = 1;
+                        paintVignette(c);
+                    });
+                    ctx.drawImage(layer, 0, 0);
+                    vignetted = true;
                 } else {
                     const grad = ctx.createRadialGradient(arenaW / 2, arenaH / 2, 120, arenaW / 2, arenaH / 2, arenaW * 0.72);
                     grad.addColorStop(0, 'rgba(30, 58, 42, 0.72)');
@@ -3604,12 +3621,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             }
 
-            // Soft edge vignette inside arena
-            const vig = ctx.createRadialGradient(arenaW / 2, arenaH / 2, arenaH * 0.36, arenaW / 2, arenaH / 2, arenaW * 0.65);
-            vig.addColorStop(0, 'rgba(0,0,0,0)');
-            vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
-            ctx.fillStyle = vig;
-            if (!hasTournamentArt) ctx.fillRect(0, 0, arenaW, arenaH);
+            if (!hasTournamentArt && !vignetted) paintVignette(ctx);
 
             // 0. 일반 사냥 전용 '도망 구역 (Escape Zone)' 렌더링 (전장 하단 후방)
             if (canFlee) {
@@ -4442,16 +4454,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const hpInnerText = (u.shieldHp || 0) > 0
                     ? `${formatCompactKorean(u.hp)} (${hpPctInt}%) +🛡️${formatCompactKorean(u.shieldHp)}`
                     : `${formatCompactKorean(u.hp)} (${hpPctInt}%)`;
-                ctx.save();
-                ctx.font = 'bold 9px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.lineWidth = 2.4;
-                ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
-                ctx.strokeText(hpInnerText, ux, barY + hpBarH / 2 + 0.5);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(hpInnerText, ux, barY + hpBarH / 2 + 0.5);
-                ctx.restore();
+                drawLabel(ctx, hpInnerText, ux, barY + hpBarH / 2 + 0.5, { font: 'bold 9px sans-serif', fill: '#ffffff', stroke: 'rgba(2, 6, 23, 0.9)', lineWidth: 2.4 });
 
                 // 보호막 / 마나 쉴드 파란 게이지 바 (HP 바 바로 위)
                 if ((u.shieldHp || 0) > 0) {
@@ -4473,16 +4476,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.lineWidth = 0.7;
                     ctx.strokeRect(ux - barW / 2, mpY, barW, mpBarH);
 
-                    ctx.save();
-                    ctx.font = 'bold 8.5px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.lineWidth = 2.2;
-                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
-                    ctx.strokeText(`MP ${mpPctInt}%`, ux, mpY + mpBarH / 2 + 0.5);
-                    ctx.fillStyle = '#e0f2fe';
-                    ctx.fillText(`MP ${mpPctInt}%`, ux, mpY + mpBarH / 2 + 0.5);
-                    ctx.restore();
+                    drawLabel(ctx, `MP ${mpPctInt}%`, ux, mpY + mpBarH / 2 + 0.5, { font: 'bold 8.5px sans-serif', fill: '#e0f2fe', stroke: 'rgba(2, 6, 23, 0.9)', lineWidth: 2.2 });
                 }
 
                 // 신력 쉴드(브레이크 게이지) 명시적 뱃지 (HP바 우측)
@@ -4529,12 +4523,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
 
                 const displayUnitName = `Lv.${u.level} ${u.name}`;
-                ctx.font = u.isBoss ? 'bold 13px sans-serif' : 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#020617';
-                ctx.fillText(displayUnitName, ux + 1, barY - 5);
-                ctx.fillStyle = u.team === 'ally' ? '#e0f2fe' : u.isBoss ? '#fde047' : '#fecdd3';
-                ctx.fillText(displayUnitName, ux, barY - 6);
+                // 글자 가운데를 기준선보다 조금 위에 둔다
+                drawLabel(ctx, displayUnitName, ux, barY - 10, {
+                    font: u.isBoss ? 'bold 13px sans-serif' : 'bold 11px sans-serif',
+                    fill: u.team === 'ally' ? '#e0f2fe' : u.isBoss ? '#fde047' : '#fecdd3',
+                    shadow: '#020617'
+                });
 
                 // Hover Damage & Hit Chance Preview over Enemy! (만/억/조 단위 + 신력상성)
                 if (hover && curActive && curActive.team === 'ally' && u.team === 'enemy' && distPx(hover.x, hover.y, u.x, u.y) <= u.radius + 30) {
@@ -4749,10 +4743,23 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             ctx.restore(); // end dpr
 
-            rafId = requestAnimationFrame(render);
+            rafId = requestAnimationFrame(loop);
         };
 
-        rafId = requestAnimationFrame(render);
+        // 프레임 시각은 그 사이에 만든 효과보다 이를 수 있어 쓰지 않는다
+        const loop = () => {
+            try {
+                render(performance.now());
+            } catch (e) {
+                console.error(e);
+                // 그리다 끊기면 저장해 둔 좌표계가 남으므로 캔버스를 비우고 계속 그린다
+                const canvas = canvasRef.current;
+                if (canvas) canvas.width += 0;
+                rafId = requestAnimationFrame(loop);
+            }
+        };
+
+        rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
     }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character]);
 

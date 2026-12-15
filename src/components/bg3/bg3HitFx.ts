@@ -140,7 +140,7 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /** 휘둘러지는 초승달 모양 베기 궤적 (색 겉면 + 흰 속심 + 빛 번짐) */
 export const drawHitSlash = (ctx: CanvasRenderingContext2D, s: HitSlash, now: number) => {
-    const t = Math.min(1, (now - s.startTime) / s.duration);
+    const t = Math.max(0, Math.min(1, (now - s.startTime) / s.duration));
     const sweep = easeOutCubic(Math.min(1, t / 0.32));
     const alpha = t < 0.32 ? 1 : Math.max(0, 1 - (t - 0.32) / 0.68);
     const R = 40 * s.scale * (1 + t * 0.12);
@@ -179,7 +179,7 @@ export const drawHitSlash = (ctx: CanvasRenderingContext2D, s: HitSlash, now: nu
 
 /** 범위 공격·처치 충격파: 빠른 흰 고리 + 느린 색 고리 + 안쪽 빛 */
 export const drawHitShockwave = (ctx: CanvasRenderingContext2D, ex: HitShockwave, now: number) => {
-    const t = Math.min(1, (now - ex.startTime) / ex.duration);
+    const t = Math.max(0, Math.min(1, (now - ex.startTime) / ex.duration));
     const fast = easeOutCubic(Math.min(1, t / 0.6));
     const slow = easeOutCubic(t);
     ctx.save();
@@ -215,7 +215,7 @@ export const drawHitShockwave = (ctx: CanvasRenderingContext2D, ex: HitShockwave
 
 /** 맞는 순간 번쩍이는 섬광 + 십자 빛살 */
 export const drawImpactFlash = (ctx: CanvasRenderingContext2D, f: ImpactFlash, now: number) => {
-    const t = Math.min(1, (now - f.startTime) / f.duration);
+    const t = Math.max(0, Math.min(1, (now - f.startTime) / f.duration));
     const a = 1 - t;
     const r = f.size * (0.45 + easeOutCubic(t) * 0.75);
     ctx.save();
