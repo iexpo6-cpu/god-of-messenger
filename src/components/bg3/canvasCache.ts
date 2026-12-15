@@ -2,8 +2,11 @@
  * 전투 화면에서 매 프레임 같은 모양으로 다시 그리던 것(바닥, 이름표 글자)을 한 번 그려 두고 다시 쓴다.
  */
 
+import { isLowSpec } from '../../services/perfMode';
+
 /** 전투 캔버스 해상도 상한. 고해상도 휴대폰·태블릿은 화소 수가 몇 배라 그대로 그리면 느리다 */
 export const battlePixelRatio = (): number => {
+    if (isLowSpec()) return 1;
     const touch = window.matchMedia?.('(pointer: coarse)').matches;
     return Math.min(window.devicePixelRatio || 1, touch ? 1.25 : 1.5);
 };
@@ -75,3 +78,69 @@ export const drawLabel = (ctx: CanvasRenderingContext2D, text: string, x: number
     }
     ctx.drawImage(label.canvas, x - label.w / 2, y - label.h / 2, label.w, label.h);
 };
+
+const tinted = new Map<string, HTMLCanvasElement>();
+const imageIds = new WeakMap<object, number>();
+let nextImageId = 1;
+const imageId = (img: object) => {
+    let id = imageIds.get(img);
+    if (!id) imageIds.set(img, (id = nextImageId++));
+    return id;
+};
+
+/** ctx.filter를 걸어 그리면 매 프레임 다시 계산하므로, 거른 그림을 한 번 만들어 두고 쓴다 */
+export const filteredImage = (img: HTMLImageElement | HTMLCanvasElement, filter: string): HTMLImageElement | HTMLCanvasElement => {
+    const w = (img as HTMLImageElement).naturalWidth || img.width;
+    const h = (img as HTMLImageElement).naturalHeight || img.height;
+    if (!w || !h) return img;
+    const key = `${imageId(img)}|${w}x${h}|${filter}`;
+    let out = tinted.get(key);
+    if (!out) {
+        out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const c = out.getContext('2d')!;
+        c.filter = filter;
+        c.drawImage(img, 0, 0);
+        if (tinted.size >= 48) tinted.delete(tinted.keys().next().value!);
+        tinted.set(key, out);
+    }
+    return out;
+};
+
+const glows = new Map<string, HTMLCanvasElement>();
+
+/**
+ * shadowBlur 번짐을 한 번만 그려 두고 다시 쓴다. paint는 (0,0)~(w,h) 안에 모양을 그린다.
+ * (x, y)는 그 판의 왼쪽 위가 놓일 자리.
+ */
+export const drawGlow = (
+    ctx: CanvasRenderingContext2D, key: string, x: number, y: number, w: number, h: number,
+    color: string, blur: number, paint: (c: CanvasRenderingContext2D) => void
+) => {
+    const scale = Math.max(1, Math.ceil(ctx.getTransform().a * 4) / 4);
+    // 번짐 크기는 화면 화소 기준이라 그만큼 여백을 둔다
+    const pad = Math.ceil((blur * 2) / scale) + 2;
+    const id = `${scale}|${w}x${h}|${color}|${blur}|${key}`;
+    let glow = glows.get(id);
+    if (!glow) {
+        glow = document.createElement('canvas');
+        glow.width = Math.ceil((w + pad * 2) * scale);
+        glow.height = Math.ceil((h + pad * 2) * scale);
+        const c = glow.getContext('2d')!;
+        c.scale(scale, scale);
+        c.translate(pad, pad);
+        c.shadowColor = color;
+        c.shadowBlur = blur;
+        paint(c);
+        if (glows.size >= 96) glows.delete(glows.keys().next().value!);
+        glows.set(id, glow);
+    }
+    ctx.drawImage(glow, x - pad, y - pad, glow.width / scale, glow.height / scale);
+};
+
+/** 그림에 번짐을 붙여 그린다 */
+export const drawGlowImage = (
+    ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvasElement,
+    x: number, y: number, w: number, h: number, color: string, blur: number
+) => drawGlow(ctx, `img${imageId(img)}`, x, y, w, h, color, blur, c => c.drawImage(img, 0, 0, w, h));

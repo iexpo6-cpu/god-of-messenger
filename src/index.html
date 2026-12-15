@@ -185,6 +185,24 @@
         }
       }
 
+      /* 그래픽 품질 낮음: 화면 크기와 상관없이 흐림·반복 애니메이션 끄기 */
+      html.low-spec [class*="backdrop-blur"] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      html.low-spec .fixed.inset-0[class*="bg-black\/"] {
+        background-color: rgba(3, 7, 18, 0.94) !important;
+      }
+      html.low-spec .animate-pulse,
+      html.low-spec .animate-ping,
+      html.low-spec .animate-bounce,
+      html.low-spec .animate-shake {
+        animation: none !important;
+      }
+      html.low-spec .animate-ping {
+        opacity: 0 !important;
+      }
+
       /* Manual toggle class for disabling blur across all devices */
       body.no-backdrop-blur [class*="backdrop-blur"],
       body.no-backdrop-blur .backdrop-blur-sm,

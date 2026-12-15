@@ -1,4 +1,5 @@
 import AuraSettingRow from './AuraSettingRow';
+import { PerfSettingRows } from './PerfSettingRows';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import CreditsPanel from './settings/CreditsPanel';
@@ -907,6 +908,8 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
+
+                <PerfSettingRows />
 
                 <AuraSettingRow />
 

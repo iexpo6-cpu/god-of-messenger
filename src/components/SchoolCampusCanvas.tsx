@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
+import { isCanvasCovered } from '../services/perfMode';
 import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
@@ -2107,6 +2108,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         let uiTick = 0;
 
         const loop = (now: number) => {
+            // 창에 완전히 가려진 동안은 다시 그리지 않는다
+            if (isCanvasCovered(canvasRef.current)) {
+                rafId = requestAnimationFrame(loop);
+                return;
+            }
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
             const p = playerRef.current;

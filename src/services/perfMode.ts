@@ -1,0 +1,133 @@
+/**
+ * 그래픽 품질(자동·높음·낮음)과 성능 표시.
+ * 낮음이면 전투·연출이 번짐과 오라를 빼고 30fps로 그린다. 높음은 원래 화면 그대로.
+ */
+export type QualitySetting = 'auto' | 'high' | 'low';
+
+const QUALITY_KEY = 'shinryoku_gfx_quality';
+const STATS_KEY = 'shinryoku_perf_stats';
+
+const read = (key: string): string | null => {
+    try { return localStorage.getItem(key); } catch { return null; }
+};
+const write = (key: string, value: string) => {
+    try { localStorage.setItem(key, value); } catch { /* 저장이 막힌 브라우저 */ }
+};
+
+const saved = typeof window !== 'undefined' ? read(QUALITY_KEY) : null;
+let quality: QualitySetting = saved === 'high' || saved === 'low' ? saved : 'auto';
+let showStats = typeof window !== 'undefined' && read(STATS_KEY) === '1';
+/** 자동일 때 느려서 낮음으로 내려갔는지 (이번 실행 동안 유지) */
+let autoLow = false;
+
+export const getQualitySetting = () => quality;
+export const isLowSpec = () => quality === 'low' || (quality === 'auto' && autoLow);
+export const isPerfStatsShown = () => showStats;
+
+export const setQualitySetting = (next: QualitySetting) => {
+    quality = next;
+    autoLow = false;
+    write(QUALITY_KEY, next);
+    apply();
+};
+
+export const setPerfStatsShown = (next: boolean) => {
+    showStats = next;
+    write(STATS_KEY, next ? '1' : '0');
+    apply();
+};
+
+// ---------------------------------------------------------------- 프레임 시간 재기
+
+let rafId = 0;
+let lastTs = 0;
+let windowStart = 0;
+let frames = 0;
+let slow = 0;
+/** 연달아 느렸던 1초 구간 수 */
+let slowSeconds = 0;
+let box: HTMLDivElement | null = null;
+
+const tick = (now: number) => {
+    const gap = now - lastTs;
+    lastTs = now;
+    // 다른 창에 갔다 온 것처럼 크게 끊긴 구간은 버린다
+    if (document.hidden || gap > 500) {
+        windowStart = now;
+        frames = slow = 0;
+    } else {
+        frames++;
+        if (gap > 33.5) slow++;
+        const span = now - windowStart;
+        if (span >= 1000) {
+            const fps = (frames * 1000) / span;
+            // 절전 모드의 30fps 고정은 느린 것으로 치지 않는다
+            slowSeconds = fps < 27 ? slowSeconds + 1 : 0;
+            if (quality === 'auto' && !autoLow && slowSeconds >= 3) {
+                autoLow = true;
+                apply();
+            }
+            if (box) {
+                box.textContent = `${Math.round(fps)}fps · 느린 프레임 ${slow}\n`
+                    + `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x\n`
+                    + `품질 ${isLowSpec() ? '낮음' : '높음'}${quality === 'auto' ? ' (자동)' : ''}`;
+            }
+            windowStart = now;
+            frames = slow = 0;
+        }
+    }
+    rafId = needsMonitor() ? requestAnimationFrame(tick) : 0;
+};
+
+/** 재야 할 일이 있을 때만 돈다 */
+const needsMonitor = () => showStats || (quality === 'auto' && !autoLow);
+
+const apply = () => {
+    document.documentElement.classList.toggle('low-spec', isLowSpec());
+    if (showStats && !box) {
+        box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:2147483647;pointer-events:none;white-space:pre;'
+            + 'font:700 12px/1.45 sans-serif;color:#a7f3d0;background:rgba(2,6,23,0.85);padding:5px 9px;border-radius:8px;';
+        box.textContent = '재는 중…';
+        document.body.appendChild(box);
+    } else if (!showStats && box) {
+        box.remove();
+        box = null;
+    }
+    if (needsMonitor() && !rafId) {
+        lastTs = windowStart = performance.now();
+        frames = slow = slowSeconds = 0;
+        rafId = requestAnimationFrame(tick);
+    }
+};
+
+export const initPerfMode = () => apply();
+
+// ---------------------------------------------------------------- 가려진 맵
+
+const covered = new WeakMap<HTMLCanvasElement, { at: number; value: boolean }>();
+
+/** 캔버스가 화면을 덮는 창에 완전히 가려졌는지. 가려진 맵은 다시 그리지 않아도 된다 */
+export const isCanvasCovered = (canvas: HTMLCanvasElement | null | undefined): boolean => {
+    if (!canvas) return false;
+    const now = performance.now();
+    const last = covered.get(canvas);
+    if (last && now - last.at < 400) return last.value;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width / 2));
+    const y = Math.min(window.innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
+    let el = document.elementFromPoint(x, y);
+    let value = false;
+    while (el && el !== document.body && !el.contains(canvas)) {
+        const box = el.getBoundingClientRect();
+        if (box.width >= window.innerWidth * 0.95 && box.height >= window.innerHeight * 0.95
+            && getComputedStyle(el).position === 'fixed') {
+            value = true;
+            break;
+        }
+        el = el.parentElement;
+    }
+    covered.set(canvas, { at: now, value });
+    return value;
+};

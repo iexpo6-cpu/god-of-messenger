@@ -67,7 +67,8 @@ import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } fro
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
-import { battlePixelRatio, cachedLayer, drawLabel } from './canvasCache';
+import { battlePixelRatio, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
+import { isLowSpec } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
@@ -3516,6 +3517,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
+            const lowSpec = isLowSpec();
             const dpr = battlePixelRatio();
             const targetW = Math.floor(viewportSize.w * dpr);
             const targetH = Math.floor(viewportSize.h * dpr);
@@ -3553,8 +3555,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // Smooth camera lerp toward target
-            cameraRef.current.x += (cameraTargetRef.current.x - cameraRef.current.x) * 0.12;
-            cameraRef.current.y += (cameraTargetRef.current.y - cameraRef.current.y) * 0.12;
+            const follow = lowSpec ? 0.23 : 0.12; // 30fps에서도 같은 속도로 따라가게
+            cameraRef.current.x += (cameraTargetRef.current.x - cameraRef.current.x) * follow;
+            cameraRef.current.y += (cameraTargetRef.current.y - cameraRef.current.y) * follow;
 
             const { scale, offsetX, offsetY } = getTransform();
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
@@ -3567,7 +3570,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 큰 타격(화면 흔들림)이 나오면 관중이 잠깐 일제히 환호한다
                 if (now < shakeRef.current.until) crowdExciteUntilRef.current = now + 1400;
                 const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));
-                drawCrowd(ctx, tournamentSeats, now, excite, {
+                if (!lowSpec) drawCrowd(ctx, tournamentSeats, now, excite, {
                     x0: -offsetX / scale,
                     y0: -offsetY / scale,
                     x1: (viewportSize.w - offsetX) / scale,
@@ -4184,14 +4187,27 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.beginPath();
                     ctx.ellipse(ux, uy + 12, rx * 1.25, ry * 1.25, 0, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.shadowColor = 'rgba(251,191,36,.9)';
-                    ctx.shadowBlur = 10;
+                    if (!lowSpec) {
+                        // 고리의 번짐은 기본 크기로 한 번 그려 두고 맥박에 맞춰 늘린다
+                        const bx = u.radius + 7;
+                        const by = bx * 0.48;
+                        ctx.save();
+                        ctx.translate(ux, uy + 12);
+                        ctx.scale(pulse, pulse);
+                        drawGlow(ctx, 'turnRing', -bx, -by, bx * 2, by * 2, 'rgba(251,191,36,.9)', 10, c => {
+                            c.strokeStyle = '#fcd34d';
+                            c.lineWidth = 2.6;
+                            c.beginPath();
+                            c.ellipse(bx, by, bx, by, 0, 0, Math.PI * 2);
+                            c.stroke();
+                        });
+                        ctx.restore();
+                    }
                     ctx.strokeStyle = '#fcd34d';
                     ctx.lineWidth = 2.6;
                     ctx.beginPath();
                     ctx.ellipse(ux, uy + 12, rx, ry, 0, 0, Math.PI * 2);
                     ctx.stroke();
-                    ctx.shadowBlur = 0;
                     ctx.strokeStyle = 'rgba(254,243,199,.75)';
                     ctx.lineWidth = 1;
                     ctx.beginPath();
@@ -4237,7 +4253,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
 
                 // 클래스를 해방한 아군의 오라 (인물 뒤)
-                if (!isDissolving && u.team === 'ally' && !u.isSummon) {
+                if (!lowSpec && !isDissolving && u.team === 'ally' && !u.isSummon) {
                     const aura = resolveAura(u.sourceEntity);
                     const auraImage = aura && getAuraImage(aura.art, aura.color);
                     if (aura?.custom) drawCustomAura(ctx, aura.custom, ux, uy + 12 - jumpArcY, 100 + aura.rank * 16, now, 0.9);
@@ -4248,10 +4264,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const drawY = uy - jumpArcY - (isDissolving ? dissolveP * 20 : 0);
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
+                let tintFilter = '';
                 if (isDissolving) {
                     ctx.globalAlpha = Math.max(0, 1 - dissolveP);
-                    ctx.filter = `grayscale(1) brightness(${(1.6 + dissolveP * 1.6).toFixed(2)})`;
-                } else if (isFlashing) ctx.filter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
+                    // 0.25 단위로 끊어야 거른 그림을 다시 쓸 수 있다
+                    tintFilter = `grayscale(1) brightness(${(1.6 + Math.round(dissolveP * 4) * 0.4).toFixed(1)})`;
+                } else if (isFlashing) tintFilter = (hitFlashRef.current[u.id] - now) > 150 ? 'brightness(3.4) saturate(0.15)' : 'brightness(1.9)';
+                const tint = (img: HTMLImageElement | HTMLCanvasElement) => tintFilter ? filteredImage(img, tintFilter) : img;
+                const drawChibi = () => {
+                    // 도형으로 그리는 대체 인물은 걸 그림이 없어 filter를 그대로 쓴다
+                    if (tintFilter) ctx.filter = tintFilter;
+                    drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
+                    ctx.filter = 'none';
+                };
                 const isRpgSheetUrl = (url?: string) => !!url && (url.includes('rpg_sprites') || url.includes('_rpg.png'));
                 const enemySheetUrl = u.team !== 'enemy' ? undefined : isTournamentArena && !u.name.startsWith('[만신전 신수]') ? resolveTournamentOpponentSprite(u.name, tournamentCharacterRef.current) : isRpgSheetUrl(u.visualUrl) ? u.visualUrl : (!u.visualUrl && isRpgSheetUrl(u.spriteUrl) ? u.spriteUrl : undefined);
                 // 동작 그림이 있는 인물은 그 칸을 보여 주고, 나머지는 그림을 기울인다
@@ -4263,7 +4288,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.save();
                     ctx.translate(ux, 0);
                     if (pose!.flip) ctx.scale(-1, 1);
-                    ctx.drawImage(poseArt!, pose!.frame * pw, 0, pw, poseArt!.height, -size, drawY - size * 0.78, size * 2, size);
+                    ctx.drawImage(tint(poseArt!), pose!.frame * pw, 0, pw, poseArt!.height, -size, drawY - size * 0.78, size * 2, size);
                     ctx.restore();
                 };
 
@@ -4278,31 +4303,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const fw = enemySheet.width / 3;
                         const fh = enemySheet.height / 4;
                         const row = DIRECTION_ROW_MAP[u.dir] ?? 0;
-                        ctx.drawImage(enemySheet, walkFrame * fw, row * fh, fw, fh, ux - charSz / 2, drawY - charSz * 0.78, charSz, charSz);
+                        ctx.drawImage(tint(enemySheet), walkFrame * fw, row * fh, fw, fh, ux - charSz / 2, drawY - charSz * 0.78, charSz, charSz);
                     } else if (realMonster) {
                         if (realMonster.isCutout) {
                             // 투명화 처리된 실제 몬스터 스프라이트! (비율 유지 + 은은한 그림자)
                             const aspect = realMonster.width / Math.max(1, realMonster.height);
                             const drawW = aspect >= 1 ? sz : sz * aspect;
                             const drawH = aspect >= 1 ? sz / aspect : sz;
-                            ctx.shadowColor = u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)';
-                            ctx.shadowBlur = u.isBoss ? 14 : 8;
-                            ctx.drawImage(realMonster.source, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH);
-                            ctx.shadowBlur = 0;
+                            const body = tint(realMonster.source as HTMLImageElement | HTMLCanvasElement);
+                            if (lowSpec || tintFilter) ctx.drawImage(body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH);
+                            else drawGlowImage(ctx, body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH, u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)', u.isBoss ? 14 : 8);
                         } else {
                             // 풀 채색 판타지 몬스터 일러스트: 원본 100% 보존 + BG3 고급 원형 메달 미니어처 토큰 (aspect-cover 크롭 + 이중 금속 테두리 + 보스 오라)
                             const rad = u.isBoss ? 46 : 31;
                             const cy = drawY - rad * 0.76;
 
                             // 외곽 발광 오라
-                            ctx.save();
-                            ctx.shadowColor = u.isBoss ? 'rgba(251, 191, 36, 0.75)' : 'rgba(244, 63, 94, 0.6)';
-                            ctx.shadowBlur = u.isBoss ? 18 : 10;
-                            ctx.beginPath();
-                            ctx.arc(ux, cy, rad + 2, 0, Math.PI * 2);
-                            ctx.fillStyle = '#0f172a';
-                            ctx.fill();
-                            ctx.restore();
+                            const paintBase = (c: CanvasRenderingContext2D, bx: number, by: number) => {
+                                c.fillStyle = '#0f172a';
+                                c.beginPath();
+                                c.arc(bx, by, rad + 2, 0, Math.PI * 2);
+                                c.fill();
+                            };
+                            if (lowSpec) paintBase(ctx, ux, cy);
+                            else drawGlow(ctx, 'medal', ux - rad - 2, cy - rad - 2, (rad + 2) * 2, (rad + 2) * 2, u.isBoss ? 'rgba(251, 191, 36, 0.75)' : 'rgba(244, 63, 94, 0.6)', u.isBoss ? 18 : 10, c => paintBase(c, rad + 2, rad + 2));
 
                             // 원형 클립 + object-cover 중앙 상단 포커스 (얼굴/상반신이 찌그러지지 않게!)
                             ctx.save();
@@ -4315,7 +4339,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             const coverScale = Math.max((rad * 2) / sw, (rad * 2) / sh);
                             const dw = sw * coverScale;
                             const dh = sh * coverScale;
-                            ctx.drawImage(realMonster.source, ux - dw / 2, cy - dh * 0.44, dw, dh);
+                            ctx.drawImage(tint(realMonster.source as HTMLImageElement | HTMLCanvasElement), ux - dw / 2, cy - dh * 0.44, dw, dh);
 
                             // 은은한 내부 비네팅으로 메달 입체감 강조
                             const innerVig = ctx.createRadialGradient(ux, cy, rad * 0.55, ux, cy, rad);
@@ -4344,12 +4368,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const tok = getCachedCityAssetImage(getPropAssetUrl('srpg', u.enemyTokenPart));
                         const tokSz = u.isBoss ? 88 : 62;
                         if (tok) {
-                            ctx.drawImage(tok, ux - tokSz / 2, drawY - tokSz * 0.72, tokSz, tokSz);
+                            ctx.drawImage(tint(tok), ux - tokSz / 2, drawY - tokSz * 0.72, tokSz, tokSz);
                         } else {
-                            drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
+                            drawChibi();
                         }
                     } else {
-                        drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
+                        drawChibi();
                     }
                 } else {
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
@@ -4360,9 +4384,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const fw = sheet.width / 3;
                         const fh = sheet.height / 4;
                         const row = DIRECTION_ROW_MAP[u.dir] ?? 0;
-                        ctx.drawImage(sheet, walkFrame * fw, row * fh, fw, fh, ux - sz / 2, drawY - sz * 0.78, sz, sz);
+                        ctx.drawImage(tint(sheet), walkFrame * fw, row * fh, fw, fh, ux - sz / 2, drawY - sz * 0.78, sz, sz);
                     } else {
-                        drawFallbackChibiSprite(ctx, ux, drawY + 12, 48, u.dir, walkFrame, u.regionKey, u.genderKey);
+                        drawChibi();
                     }
 
                     // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
@@ -4585,7 +4609,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.save();
                 ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
                 ctx.shadowColor = 'rgba(52, 211, 153, 0.85)';
-                ctx.shadowBlur = 16;
+                ctx.shadowBlur = lowSpec ? 0 : 16;
                 ctx.beginPath();
                 ctx.arc(cx, cy, rad + 2, 0, Math.PI * 2);
                 ctx.fillStyle = '#064e3b';
@@ -4672,7 +4696,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 10. Particles
             particlesRef.current = particlesRef.current.filter(pt => pt.life < pt.maxLife);
             const hitFrozen = now < hitStopUntilRef.current;
-            particlesRef.current.forEach(pt => stepAndDrawParticle(ctx, pt, hitFrozen));
+            particlesRef.current.forEach((pt, i) => {
+                if (!lowSpec) return stepAndDrawParticle(ctx, pt, hitFrozen);
+                // 낮음: 절반만 그리고, 30fps라 수명을 두 배 빨리 보낸다
+                if (!hitFrozen) { pt.life += 1; pt.x += pt.vx; pt.y += pt.vy; }
+                if (i % 2 === 0) stepAndDrawParticle(ctx, pt, hitFrozen);
+                else if (!hitFrozen) pt.life += 1;
+            });
 
             // 10.5 전리품 수루룩 드롭 분수 연출 (몬스터 처치 시 실제 전리품 이미지 + 희귀도 발광 카드!)
             lootDropAnimsRef.current = lootDropAnimsRef.current.filter(ld => now - ld.startTime < ld.duration);
@@ -4696,7 +4726,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.save();
                 ctx.globalAlpha = alpha;
                 ctx.shadowColor = ld.rarityColor;
-                ctx.shadowBlur = 12;
+                ctx.shadowBlur = lowSpec ? 0 : 12;
 
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                 ctx.strokeStyle = ld.rarityColor;
@@ -4747,9 +4777,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         };
 
         // 프레임 시각은 그 사이에 만든 효과보다 이를 수 있어 쓰지 않는다
+        let drawnAt = 0;
         const loop = () => {
+            const at = performance.now();
+            if (isLowSpec() && at - drawnAt < 30) {
+                rafId = requestAnimationFrame(loop);
+                return;
+            }
+            drawnAt = at;
             try {
-                render(performance.now());
+                render(at);
             } catch (e) {
                 console.error(e);
                 // 그리다 끊기면 저장해 둔 좌표계가 남으므로 캔버스를 비우고 계속 그린다

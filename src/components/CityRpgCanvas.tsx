@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
+import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
@@ -874,6 +875,11 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         };
 
         const loop = (now: number) => {
+            // 창에 완전히 가려진 동안은 다시 그리지 않는다
+            if (isCanvasCovered(canvasRef.current)) {
+                rafId = requestAnimationFrame(loop);
+                return;
+            }
             const dt = Math.min(0.05, (now - lastTs) / 1000);
             lastTs = now;
 

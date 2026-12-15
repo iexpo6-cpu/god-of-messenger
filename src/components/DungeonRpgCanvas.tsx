@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character } from '../types';
+import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
@@ -441,6 +442,11 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
         let rafId = 0;
 
         const render = (now: number) => {
+            // 창에 완전히 가려진 동안은 다시 그리지 않는다
+            if (isCanvasCovered(canvasRef.current)) {
+                rafId = requestAnimationFrame(render);
+                return;
+            }
             const canvas = canvasRef.current;
             if (!canvas) {
                 rafId = requestAnimationFrame(render);

@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClassTier, SkillFrameAnimation } from '../types';
+import { isLowSpec } from '../services/perfMode';
 import { Flame, Star, Zap, Snowflake, Droplets, Wind, Mountain, Eclipse, Hammer, Sun, Moon, Leaf, Sword, Activity, Sparkles, Crown, Shield, Heart, Lock, Skull } from 'lucide-react';
 
 export interface CombatVFXData {
@@ -1136,11 +1137,12 @@ export const RenderCustomVfxShape: React.FC<RenderCustomVfxShapeProps> = ({
         const cy = h / 2;
 
         const isCoarse = isCoarseOrSmallScreen();
-        const minFrameInterval = isCoarse ? 32 : 16; // 모바일/태블릿 ~30fps, PC ~60fps 상한
+        const lowSpec = isLowSpec();
+        const minFrameInterval = isCoarse || lowSpec ? 32 : 16; // 모바일/태블릿·낮음 ~30fps, PC ~60fps 상한
 
         // 초기 물리 파티클 풀 생성
         const isHighTier = tier === ClassTier.FINAL || tier === ClassTier.BOND || tier === ClassTier.LAST || shape === 'SUPERNOVA' || shape === 'DIVINE_DOMAIN' || shape === 'DIMENSION_SHATTER';
-        const pCount = isCoarse ? (isHighTier ? 20 : 12) : (isHighTier ? 32 : 20);
+        const pCount = lowSpec ? (isHighTier ? 12 : 8) : isCoarse ? (isHighTier ? 20 : 12) : (isHighTier ? 32 : 20);
         const particles: CanvasParticle[] = [];
 
         const spawnParticles = () => {
