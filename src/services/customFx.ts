@@ -62,6 +62,8 @@ export interface CustomHitFx {
     y: number;
     start: number;
     size: number;
+    /** 왼쪽을 향해 맞았으면 그림을 좌우로 뒤집는다 (그림은 오른쪽을 향하게 그린다) */
+    flip?: boolean;
 }
 
 /** 다 끝났으면 false */
@@ -71,6 +73,11 @@ export const drawCustomHitFx = (ctx: CanvasRenderingContext2D, fx: CustomHitFx, 
     if (!image || t < 0) return true;
     ctx.save();
     ctx.globalAlpha = t < 0.75 ? 1 : (1 - t) / 0.25;
+    if (fx.flip) {
+        ctx.translate(fx.x, 0);
+        ctx.scale(-1, 1);
+        ctx.translate(-fx.x, 0);
+    }
     // 한 장짜리는 커지면서 터지듯 보여 준다
     const grow = fx.art.frames > 1 ? 1 : 0.6 + 0.4 * Math.min(1, t * 3);
     drawFxCell(ctx, image, fx.art, Math.floor(t * fx.art.frames), fx.x, fx.y, fx.size * grow);

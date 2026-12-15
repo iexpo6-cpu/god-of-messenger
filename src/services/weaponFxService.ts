@@ -158,6 +158,17 @@ export const loadWeaponFx = (kind: WeaponFxKind, grade = 1, art?: WeaponArt) => 
     getStageArt(art?.url || heldUrl(kind, grade));
 };
 
+/**
+ * 오른쪽을 향하게 그린 효과를 angle 방향으로 돌려 세운다.
+ * 왼쪽이면 위아래는 두고 좌우만 뒤집어, 그림이 거꾸로 서지 않고 왼쪽을 본다.
+ */
+const faceTo = (ctx: CanvasRenderingContext2D, angle: number) => {
+    if (Math.cos(angle) < -0.01) {
+        ctx.scale(-1, 1);
+        ctx.rotate(Math.PI - angle);
+    } else ctx.rotate(angle);
+};
+
 /** 효과 한 칸을 그린다. 다 끝났으면 false */
 export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: number): boolean => {
     const t = now - fx.start;
@@ -193,8 +204,7 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
         const step = spec.ranged ? Math.floor((frame * fx.art.frames) / 4) : Math.floor((t / MELEE_MS) * fx.art.frames);
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(angle);
-        if (Math.cos(angle) < -0.01) ctx.scale(1, -1);
+        faceTo(ctx, angle);
         drawFxCell(ctx, image, fx.art, step, 0, 0, spec.size * 0.75);
         ctx.restore();
         return true;
@@ -204,9 +214,7 @@ export const drawWeaponFx = (ctx: CanvasRenderingContext2D, fx: WeaponFx, now: n
     const [ax, ay] = spec.anchor[frame];
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(angle);
-    // 왼쪽을 칠 때 그림이 거꾸로 서지 않게 뒤집는다
-    if (Math.cos(angle) < -0.01) ctx.scale(1, -1);
+    faceTo(ctx, angle);
     ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(image, frame * c, 0, c, c, -spec.size * ax, -spec.size * ay, spec.size, spec.size);
     ctx.restore();

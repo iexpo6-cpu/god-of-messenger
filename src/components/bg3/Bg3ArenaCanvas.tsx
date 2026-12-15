@@ -1530,7 +1530,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 spawnParticles(t.x, t.y, targeting.vfxColor, 18, 3.5);
                 // 속성별 효과 (화염=불길, 빙결=얼음 조각, 전격=번개, 광휘=빛기둥, 암흑=검은 소용돌이 …)
                 if (customHit && t.id !== caster.id) {
-                    customHitFxRef.current.push({ art: customHit, x: t.x, y: t.y - 16, start: impNow, size: caster.isBoss || targeting.shape !== 'single' ? 130 : 100 });
+                    customHitFxRef.current.push({ art: customHit, x: t.x, y: t.y - 16, start: impNow, size: caster.isBoss || targeting.shape !== 'single' ? 130 : 100, flip: t.x < caster.x });
                 } else if (elemKind && !targeting.isSupport) {
                     if (elementFxRef.current.length > 40) elementFxRef.current.splice(0, elementFxRef.current.length - 40);
                     elementFxRef.current.push(makeElementFx(elemKind, t.x, t.y, impNow, caster.isBoss || targeting.shape !== 'single'));
