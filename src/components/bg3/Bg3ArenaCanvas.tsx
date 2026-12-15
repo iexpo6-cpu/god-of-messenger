@@ -4437,7 +4437,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         heldDraws.push(() => {
                             const tip = drawHandWeapon(ctx, swing, at, flip, progress, now);
                             // 근접 효과는 손에 든 무기를 계속 따라간다
-                            if (tip) weaponFxRef.current.forEach(f => { if (f.owner === u.id && f.flight === 0) attachMeleeFx(f, at, tip); });
+                            if (tip) weaponFxRef.current.forEach(f => { if (f.owner === u.id && f.flight === 0) attachMeleeFx(f, at, tip, now); });
                             // 쏘는 순간의 무기 끝에서 효과가 나가게 한 번만 맞춘다
                             const fx = tip && progress >= 0.3 ? weaponFxRef.current.find(f => f.owner === u.id && f.flight > 0 && !f.fromTip) : undefined;
                             if (fx) { fx.from = tip!; fx.fromTip = true; }
@@ -4453,7 +4453,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             if (!ends.tip) return;
                             weaponFxRef.current.forEach(f => {
                                 if (f.owner !== u.id) return;
-                                if (f.flight === 0) attachMeleeFx(f, ends.hand, ends.tip);
+                                if (f.flight === 0) attachMeleeFx(f, ends.hand, ends.tip, now);
                                 else if (!f.fromTip) { f.from = ends.tip; f.fromTip = true; }
                             });
                         });

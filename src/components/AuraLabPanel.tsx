@@ -5,7 +5,7 @@ import { AuraStyle, drawAura, drawCustomAura, getAuraChoices, getAuraImage, isAu
 import { FxArt, drawCustomHitFx } from '../services/customFx';
 import FxArtEditor from './FxArtEditor';
 import { drawElementFx, elementFxKindOf, makeElementFx } from './bg3/bg3HitFx';
-import { ARMED_ATTACK_MS, attachMeleeFx, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff , type WeaponFx } from '../services/weaponFxService';
+import { ARMED_ATTACK_MS, SLASH_PIN_MS, attachMeleeFx, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff , type WeaponFx } from '../services/weaponFxService';
 import { poseFrameOf } from '../services/unitMotion';
 import { handOf } from '../services/handAnchor';
 import { getLpcActionPose } from '../services/lpcCompositeService';
@@ -83,6 +83,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
     const canvasRef = useRef<HTMLCanvasElement>(null);
     /** 이번 공격에서 쏜 순간의 무기 끝 */
     const tipRef = useRef<{ start: number; tip?: { x: number; y: number } }>({ start: 0 });
+    const strikeRef = useRef<{ key: number; held: { hand: { x: number; y: number }; tip: { x: number; y: number } } }>({ key: -1, held: { hand: { x: 0, y: 0 }, tip: { x: 0, y: 0 } } });
 
     const people: Array<{ id: string; entity: any }> = [
         { id: 'player', entity: character },
@@ -180,7 +181,12 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             to: { x: ranged ? 130 : 56, y: ranged ? from.y : -12 }, art: fxDraft || savedWeaponFx,
             color: draft?.part === 'fx' ? draft.color : target.weaponFxColor
         };
-        if (!ranged && held) attachMeleeFx(fx, held.hand, held.tip);
+        if (!ranged && held) {
+            // 베기는 맞는 순간(효과가 시작되는 때)의 칼 자리에 고정한다
+            const key = Math.round(now - t);
+            if (now >= fx.start + SLASH_PIN_MS && strikeRef.current.key !== key) strikeRef.current = { key, held };
+            attachMeleeFx(fx, strikeRef.current.key === key ? strikeRef.current.held.hand : held.hand, strikeRef.current.key === key ? strikeRef.current.held.tip : held.tip, now);
+        }
         drawWeaponFx(ctx, fx, now);
         ctx.restore();
     });

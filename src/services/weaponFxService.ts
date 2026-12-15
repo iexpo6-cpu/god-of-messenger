@@ -102,8 +102,12 @@ export interface WeaponFx {
 }
 
 /** 근접 효과를 손에 든 무기에 붙인다. 찌르기는 무기 끝에, 베기·내려치기는 날 가운데에 */
-export const attachMeleeFx = (fx: WeaponFx, hand: { x: number; y: number }, tip: { x: number; y: number }) => {
+/** 베기 효과가 시작하고 이만큼 지난 때의 칼 자리에 고정한다 (칼이 앞으로 나온 때) */
+export const SLASH_PIN_MS = 110;
+export const attachMeleeFx = (fx: WeaponFx, hand: { x: number; y: number }, tip: { x: number; y: number }, now: number) => {
     const thrust = HELD[fx.kind].motion === 'thrust';
+    // 베기는 맞는 순간 칼 자리에 한 번만 붙인다 (따라가면 휘두르는 칼을 쓸며 움직인다)
+    if (!thrust && (fx.at || now < fx.start + SLASH_PIN_MS)) return;
     const along = thrust ? 1 : 0.75;
     fx.at = {
         x: hand.x + (tip.x - hand.x) * along,
