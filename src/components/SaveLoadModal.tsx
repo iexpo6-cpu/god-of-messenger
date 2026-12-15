@@ -35,7 +35,8 @@ import {
 } from '../services/supabaseSaveService';
 import {
   extractImagesFromSaveData,
-  restoreImagesToSaveData
+  restoreImagesToSaveData,
+  countImageRefs
 } from '../services/imageAssetSplitService';
 import { 
   isAutoBackupEnabled, 
@@ -328,6 +329,47 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
       fetchCloudSlotsInfo(false);
     }
   }, [isOpen, activeTab, currentUser, googleToken]);
+
+  const [isRepairingImages, setIsRepairingImages] = useState(false);
+  /** 이 기기 세이브에 비어 있는 이미지(개조실 그림·이펙트 등)를 구글 드라이브에서 다시 받아 채운다 */
+  const handleRepairImages = async () => {
+    const token = getCachedAccessToken() || googleToken;
+    if (!token) {
+      showResult('warning', '구글 로그인이 필요합니다', '이미지는 구글 드라이브에 보관되어 있어서, 구글 계정에 로그인한 뒤 다시 눌러 주세요.');
+      return;
+    }
+    setIsRepairingImages(true);
+    try {
+      let before = 0;
+      let after = 0;
+      let fixedSlots = 0;
+      for (let num = 0; num <= 10; num++) {
+        const key = getSaveSlotKey(num);
+        const data: any = await GameStorage.get(key);
+        const missing = data ? countImageRefs(data) : 0;
+        if (!missing) continue;
+        before += missing;
+        const { restoredData, missingCount } = await restoreImagesToSaveData(data, token);
+        after += missingCount;
+        if (missingCount < missing) {
+          await GameStorage.set(key, restoredData);
+          fixedSlots++;
+        }
+      }
+      await refreshSlots();
+      if (before === 0) {
+        showResult('info', '빠진 이미지가 없습니다', '이 기기의 세이브에는 다시 받을 이미지가 없습니다.');
+      } else if (after === 0) {
+        showResult('success', '이미지를 모두 복구했습니다', `${before}개의 이미지를 구글 드라이브에서 받아 ${fixedSlots}개 슬롯에 채웠습니다.`);
+      } else {
+        showResult('warning', '일부 이미지를 받지 못했습니다', `${before - after}개는 복구했고 ${after}개는 구글 드라이브에서 찾지 못했습니다. 이미지를 올렸던 기기에서 한 번 클라우드 백업을 해 두면 여기서 받을 수 있습니다.`);
+      }
+    } catch (e: any) {
+      showResult('failure', '이미지 복구에 실패했습니다', e?.message || '네트워크 상태를 확인하고 다시 시도해 주세요.');
+    } finally {
+      setIsRepairingImages(false);
+    }
+  };
 
   const showResult = (type: ResultData['type'], title: string, message: string, items: any[] = []) => {
     if (setResultModalData) {
@@ -1201,6 +1243,30 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                 <span>최근 동기화 점검: {autoSyncStatus.lastCheckedTime}</span>
                               ) : null)}
                             </div>
+                          </div>
+                        )}
+                        {currentUser && (
+                          <div className="pt-2 border-t border-slate-800/60 space-y-1.5 text-[10px]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 text-violet-300 font-medium">
+                                <Download size={13} className="text-violet-400 shrink-0" />
+                                <span>이미지 복구</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleRepairImages}
+                                disabled={isRepairingImages || isProcessing}
+                                className="px-2.5 py-1 rounded-lg font-bold text-[10px] bg-violet-600/80 hover:bg-violet-500 text-white border border-violet-400/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                              >
+                                {isRepairingImages && <RefreshCw size={10} className="animate-spin" />}
+                                {isRepairingImages ? '받는 중...' : '빠진 이미지 다시 받기'}
+                              </button>
+                            </div>
+                            <p className="text-slate-500 leading-relaxed">
+                              개조실에서 올린 무기 그림·이펙트·오라·동작 그림 같은 이미지는 세이브와 따로 구글 드라이브(신의사자rpg 폴더의 custom_images)에 보관됩니다.
+                              다른 기기에서 불러온 뒤 이미지가 비어 보이거나 연결이 불안정해 일부만 받아졌다면 이 버튼을 눌러 주세요.
+                              이 기기의 모든 슬롯에서 빠진 이미지만 골라 다시 받아 채우며, 이미 받은 이미지는 건너뜁니다. 구글 로그인이 필요합니다.
+                            </p>
                           </div>
                         )}
                     </div>

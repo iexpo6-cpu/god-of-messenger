@@ -157,6 +157,15 @@ export const extractImagesFromSaveData = async <T>(
     return { lightData, images };
 };
 
+/** 세이브 안에 아직 받지 못해 `imgref:`로 남아 있는 이미지가 몇 개인지 센다 */
+export const countImageRefs = (node: unknown): number => {
+    if (!node) return 0;
+    if (typeof node === 'string') return node.startsWith(IMG_REF_PREFIX) ? 1 : 0;
+    if (Array.isArray(node)) return node.reduce<number>((sum, item) => sum + countImageRefs(item), 0);
+    if (typeof node === 'object') return Object.values(node as Record<string, unknown>).reduce<number>((sum, v) => sum + countImageRefs(v), 0);
+    return 0;
+};
+
 export const restoreImagesToSaveData = async <T>(
     lightData: T,
     googleAccessToken?: string | null,
