@@ -82,6 +82,10 @@ export const MESSENGER_VIDEO_DURATIONS: Partial<Record<JobType, number>> = {
     [JobType.VOID_MESSENGER]: SHORT_DUR,
 };
 
+/** 이름에 보스 이름이 들어 있어도 '~의 분신' 같은 분신은 보스 영상을 쓰지 않는다 */
+export const bossVideoNameOf = (unitName: string): string | undefined =>
+    Object.keys(BOSS_ENTRANCE_VIDEOS).find(boss => unitName.includes(boss) && (!unitName.includes('분신') || boss.includes('분신')));
+
 // [NEW] 보스 등장 전용 영상 매핑
 export const BOSS_ENTRANCE_VIDEOS: Record<string, { url: string, duration: number }> = {
     "절대신 엘라": {

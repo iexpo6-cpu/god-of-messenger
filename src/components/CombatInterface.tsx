@@ -31,7 +31,7 @@ import { CompanionTacticsService } from '../services/companionTacticsService';
 import { getVisualUrlByJob, getRegisteredSkillImage } from '../services/visualManager';
 import { isNinjaCloneSkill, handleNinjaCloneSpawn } from '../services/ninjaCloneService';
 import { Snowflake } from 'lucide-react';
-import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../messengerVideoData';
+import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../messengerVideoData';
 import { CombatVFXOverlay, CombatVFXData, combatVfxBus, preloadSkillFrameAnimations, clearFrameImageCache } from './CombatVFX';
 import { CombatShortcutKeybindModal } from './CombatShortcutKeybindModal';
 import { loadCombatKeybinds, formatKeyDisplay, useCombatKeybindHandler } from '../services/combatKeybindService';
@@ -562,9 +562,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
 
         if (combatState.turn === 1 && combatState.enemies && combatState.enemies.length > 0) {
             // 보스 이름 매핑에서 감지
-            const detectedBossName = Object.keys(BOSS_ENTRANCE_VIDEOS).find(bossName => 
-                combatState.enemies.some(e => e.name.includes(bossName))
-            );
+            const detectedBossName = combatState.enemies.map(e => bossVideoNameOf(e.name)).find(Boolean);
 
             if (detectedBossName) {
                 const videoData = BOSS_ENTRANCE_VIDEOS[detectedBossName];

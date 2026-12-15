@@ -63,7 +63,7 @@ import {
     recoverAllyBreakGauge
 } from '../../services/shinryokuBreakService';
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
-import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS } from '../../messengerVideoData';
+import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
@@ -1044,9 +1044,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         }
 
         // 보스 입장 동영상 자동 감지 및 재생 (BOSS_ENTRANCE_VIDEOS)
-        const detectedBossName = Object.keys(BOSS_ENTRANCE_VIDEOS).find(bossName =>
-            unitsRef.current.some(u => u.team === 'enemy' && u.name.includes(bossName))
-        );
+        // 보스 몬스터에게만 재생한다 (분신·부하는 이름에 보스 이름이 들어 있어도 재생하지 않는다)
+        const detectedBossName = unitsRef.current
+            .filter(u => u.team === 'enemy' && u.isBoss)
+            .map(u => bossVideoNameOf(u.name))
+            .find(Boolean);
         let videoTimer: number | null = null;
         if (detectedBossName) {
             const vData = BOSS_ENTRANCE_VIDEOS[detectedBossName];
