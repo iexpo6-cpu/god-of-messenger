@@ -7,6 +7,8 @@
  *   원본 일러스트를 100% 보존하는 BG3 고급 원형 미니어처 메달(isCutout: false)로 렌더링!
  */
 
+import { decodeThen, runHeavyJob } from '../utils/heavyJobQueue';
+
 export interface CachedMonsterSprite {
     source: HTMLCanvasElement | HTMLImageElement;
     isCutout: boolean;
@@ -152,11 +154,12 @@ export const loadTransparentMonsterSprite = (rawUrl?: string): Promise<CachedMon
     return new Promise(resolve => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload = () => {
+        // 해독을 먼저 하고, 배경 분석은 한 프레임에 하나씩 돌려 전투 시작 때 한꺼번에 멈추지 않게 한다
+        img.onload = () => decodeThen(img, () => runHeavyJob(() => {
             const processed = analyzeAndPrepareMonster(img);
             cutoutCache.set(rawUrl, processed);
             resolve(processed);
-        };
+        }));
         img.onerror = () => {
             const retryImg = new Image();
             retryImg.onload = () => {

@@ -114,6 +114,8 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                 } catch {}
             }
             setLatestSave(best);
+            // 예전 35MB 슬롯은 한가할 때 한 번 가볍게 바꿔서 다음부터 이 화면이 빨리 열리게 한다
+            GameStorage.lightenLegacySlots().catch(() => { /* 다음 실행 때 다시 */ });
         }
     };
 

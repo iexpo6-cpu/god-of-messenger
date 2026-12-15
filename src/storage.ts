@@ -269,6 +269,42 @@ export class GameStorage {
     }
 
     /**
+     * 예전 방식(이미지가 통째로 들어 있는 수십 MB) 슬롯을 한 번만 가볍게 바꿔 다시 쓴다.
+     * 시작 화면·저장 화면이 슬롯을 읽을 때마다 수십 MB를 해독하며 화면을 막던 것을 없앤다.
+     * 한가할 때 슬롯 하나씩, 슬롯마다 한 번만 한다.
+     */
+    static async lightenLegacySlots(): Promise<void> {
+        const DONE_KEY = 'shinryoku_slots_light_v1';
+        let done: string[] = [];
+        try { done = JSON.parse(localStorage.getItem(DONE_KEY) || '[]'); } catch { /* 기록이 깨졌으면 처음부터 */ }
+        const keys = (await this.keys()).filter(k => this.isSaveSlotKey(k) && !done.includes(k));
+        for (const key of keys) {
+            await new Promise<void>(resolve => {
+                const ric = (window as any).requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => void) | undefined;
+                if (ric) ric(() => resolve(), { timeout: 4000 });
+                else setTimeout(resolve, 800);
+            });
+            // 게임이 방금 저장한 슬롯은 이미 가벼운 형식이라 건드리지 않는다
+            if (this.pendingWrites.has(key) || this.lightChain.has(key)) continue;
+            try {
+                const value = await this.get(key);
+                if (value && typeof value === 'object' && value.character) {
+                    const t0 = performance.now();
+                    const light = await this.toLightSave(value);
+                    if (light !== value && !this.pendingWrites.has(key) && !this.lightChain.has(key)) {
+                        await this.setRaw(key, light, true);
+                        perfRecord('예전 슬롯 가볍게 바꾸기', performance.now() - t0, `슬롯 ${key.slice(-8)}`);
+                    }
+                }
+                done.push(key);
+                try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch { /* 저장이 막힌 브라우저 */ }
+            } catch (err) {
+                console.warn('[GameStorage] 예전 슬롯 변환 실패:', key, err);
+            }
+        }
+    }
+
+    /**
      * 기존 LocalStorage 데이터를 IndexedDB로 자동 마이그레이션
      */
     static async migrateFromLocalStorage(prefix: string): Promise<void> {

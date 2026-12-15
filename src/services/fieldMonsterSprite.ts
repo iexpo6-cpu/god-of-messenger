@@ -8,6 +8,8 @@
  *    (본체를 파먹지 않도록 가운데는 항상 그대로 둔다)
  */
 
+import { decodeThen, runHeavyJob } from '../utils/heavyJobQueue';
+
 type Entry = HTMLCanvasElement | 'loading' | { error: number; tries: number };
 
 const cache = new Map<string, Entry>();
@@ -135,7 +137,8 @@ const load = (raw: string, url: string, crossOrigin: boolean, maxSize: number) =
     const img = new Image();
     if (crossOrigin) img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => cache.set(raw, process(img, maxSize));
+    // 해독을 먼저 하고, 배경 지우기는 한 프레임에 하나씩 (수십 마리가 한꺼번에 도착해도 안 멈추게)
+    img.onload = () => decodeThen(img, () => runHeavyJob(() => { cache.set(raw, process(img, maxSize)); }));
     img.onerror = () => {
         // CORS 거부일 수 있으니 한 번은 crossOrigin 없이 (픽셀은 못 읽지만 부드러운 가장자리는 가능)
         if (crossOrigin) { load(raw, url, false, maxSize); return; }
