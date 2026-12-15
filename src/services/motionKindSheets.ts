@@ -1,4 +1,29 @@
 /** 무기별 공격 동작 그림(assets/visuals/motion_<동작>_<이름>.webp 6장)이 있는 기본 스프라이트 */
 export const MOTION_KIND_SHEETS: string[] = [
-    'job_alchemist_female'
+    'abyssalon_female',
+    'abyssalon_male',
+    'africa_female',
+    'africa_female_3',
+    'job_alchemist_female',
+    'job_alchemist_male',
+    'job_archer_female',
+    'job_archer_male',
+    'job_berserker_female',
+    'job_berserker_male',
+    'job_knight_female',
+    'job_knight_male',
+    'job_mage_female',
+    'job_mage_male',
+    'job_monk_female',
+    'job_monk_male',
+    'job_paladin_female',
+    'job_paladin_male',
+    'job_priest_female',
+    'job_priest_male',
+    'job_rogue_female',
+    'job_rogue_male',
+    'job_samurai_female',
+    'job_samurai_male',
+    'job_summoner_female',
+    'job_summoner_male'
 ];
