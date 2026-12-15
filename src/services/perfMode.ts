@@ -115,7 +115,7 @@ export const initPerfMode = () => { apply(); startLongTaskLog(); };
 
 interface PerfEntry { at: number; label: string; ms: number; note?: string }
 const log: PerfEntry[] = [];
-const LOG_MAX = 60;
+const LOG_MAX = 100;
 let longTaskStarted = false;
 
 const pushLog = (label: string, ms: number, note?: string) => {
@@ -149,13 +149,31 @@ function startLongTaskLog() {
         });
         obs.observe({ entryTypes: ['longtask'] });
     } catch { /* 지원하지 않는 브라우저 */ }
+    // 100ms 이상 걸린 화면 한 장은 어느 스크립트(파일:글자 위치)가 오래 잡았는지까지 남긴다
+    try {
+        const loaf = new PerformanceObserver(list => {
+            if (!showStats) return;
+            for (const e of list.getEntries() as any[]) {
+                if (e.duration < 100) continue;
+                const scripts: any[] = e.scripts || [];
+                const top = [...scripts].sort((a, b) => b.duration - a.duration)[0];
+                const scriptMs = Math.round(scripts.reduce((sum, s) => sum + s.duration, 0));
+                const where = top
+                    ? `${top.sourceFunctionName || top.invoker || '?'} ${String(top.sourceURL || '').split('/').pop()}:${top.sourceCharPosition}`
+                    : '스크립트 없음';
+                const paint = e.renderStart ? Math.max(0, Math.round(e.startTime + e.duration - e.renderStart)) : 0;
+                pushLog('느린 화면', e.duration, `${currentScene()} · 스크립트 ${scriptMs}ms · 그리기 ${paint}ms · ${where}`);
+            }
+        });
+        loaf.observe({ type: 'long-animation-frame' } as any);
+    } catch { /* 지원하지 않는 브라우저 */ }
 }
 
 /** 성능 표시 창에서 복사할 글 */
 export const getPerfReport = (): string => {
     const head = `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x · 품질 ${isLowSpec() ? '낮음' : '높음'}${quality === 'auto' ? '(자동)' : ''}`;
     if (!log.length) return `${head}\n기록 없음 (성능 표시를 켠 뒤 렉이 걸리는 동작을 한 번 해 주세요)`;
-    const lines = log.slice(-40).map(e => {
+    const lines = log.slice(-70).map(e => {
         const t = new Date(e.at);
         const hh = `${t.getHours()}`.padStart(2, '0') + ':' + `${t.getMinutes()}`.padStart(2, '0') + ':' + `${t.getSeconds()}`.padStart(2, '0');
         return `${hh} ${e.label} ${e.ms}ms${e.note ? ` (${e.note})` : ''}`;
