@@ -2088,23 +2088,46 @@ const getFrameImage = (url: string, onLoad?: () => void): HTMLCanvasElement | HT
 /**
  * 전투 시작 시 플레이어와 동료의 모든 프레임 애니메이션 이미지를 백그라운드에서 미리 비트맵 캐싱
  */
-export function preloadSkillFrameAnimations(character: any): void {
-    if (!character) return;
+export function preloadSkillFrameAnimations(source: any, maxFrames: number = 120): void {
+    if (!source) return;
     try {
-        const allSkills: any[] = [
-            ...(character.skills || []),
-            ...(character.bondSkills || []),
-            ...((character.companions || []).flatMap((c: any) => c.skills || []))
-        ];
-        allSkills.forEach(skill => {
+        // 캐릭터 객체 또는 스킬 배열을 모두 받는다 (전투 화면은 유닛들의 스킬 배열을 넘긴다)
+        const allSkills: any[] = Array.isArray(source)
+            ? source
+            : [
+                ...(source.skills || []),
+                ...(source.bondSkills || []),
+                ...((source.companions || []).flatMap((c: any) => c.skills || []))
+            ];
+        // 이미지 캐시 한도(360)를 넘겨 서로 밀어내지 않도록 앞쪽 일부만, 같은 이미지는 한 번만
+        const urls: string[] = [];
+        const seen = new Set<string>();
+        for (const skill of allSkills) {
+            if (urls.length >= maxFrames) break;
             if (skill?.frameAnimation?.enabled && Array.isArray(skill.frameAnimation.frames)) {
-                skill.frameAnimation.frames.forEach((f: any) => {
-                    if (f?.imageUrl) {
-                        getFrameImage(f.imageUrl);
+                for (const f of skill.frameAnimation.frames) {
+                    if (f?.imageUrl && !seen.has(f.imageUrl)) {
+                        seen.add(f.imageUrl);
+                        urls.push(f.imageUrl);
+                        if (urls.length >= maxFrames) break;
                     }
-                });
+                }
             }
-        });
+        }
+        if (urls.length === 0) return;
+        // 한꺼번에 디코드하면 화면이 멈추므로 브라우저가 한가할 때 몇 장씩 나눠서 받는다
+        let index = 0;
+        const ric: ((cb: () => void, o?: { timeout: number }) => number) | undefined = (window as any).requestIdleCallback;
+        const step = () => {
+            const end = Math.min(urls.length, index + 4);
+            for (; index < end; index++) getFrameImage(urls[index]);
+            if (index < urls.length) {
+                if (ric) ric(step, { timeout: 500 });
+                else setTimeout(step, 30);
+            }
+        };
+        if (ric) ric(step, { timeout: 500 });
+        else setTimeout(step, 30);
     } catch {
         // ignore preload errors
     }

@@ -1,6 +1,7 @@
 
 import { doc, setDoc, getDocs, collection, getDoc, deleteDoc, Bytes, query, where, DocumentData } from 'firebase/firestore';
 import { auth, db } from './services/firebase';
+import { perfRecord } from './services/perfMode';
 
 export enum OperationType {
   CREATE = 'create',
@@ -97,7 +98,67 @@ export class GameStorage {
 
     private static pendingWrites = new Map<string, { value: any; resolvers: Array<{ resolve: () => void; reject: (err: any) => void }>; timer: any }>();
 
+    /** 세이브 슬롯 키 (자동 저장 0번 포함) */
+    private static isSaveSlotKey(key: string): boolean {
+        return /_save_\d+$/.test(key);
+    }
+
+    private static lightChain = new Map<string, Promise<unknown>>();
+
+    /**
+     * 세이브 안의 base64 이미지를 이미지 저장소(IndexedDB)로 옮기고 imgref:<해시> 로 바꾼 가벼운 본문을 만든다.
+     * 이미지가 디스크에 실제로 기록된 것을 확인하지 못하면 원본 그대로(전체) 돌려줘서 이미지를 잃지 않는다.
+     */
+    private static async toLightSave(value: any): Promise<any> {
+        try {
+            const t0 = performance.now();
+            const { extractImagesFromSaveData, isImageStored } = await import('./services/imageAssetSplitService');
+            const { lightData, images } = await extractImagesFromSaveData(value);
+            if (!images.length) return value;
+            if (!images.every(img => isImageStored(img.hash))) return value;
+            perfRecord('저장 가볍게 만들기', performance.now() - t0, `이미지 ${images.length}장 분리`);
+            return lightData;
+        } catch (err) {
+            console.warn('[GameStorage] 가벼운 저장 실패, 전체 저장으로 대체:', err);
+            return value;
+        }
+    }
+
+    /**
+     * 읽은 세이브의 imgref:<해시> 를 원래 이미지로 되돌려 돌려준다 (이미지가 필요한 곳용).
+     * 목록 미리보기처럼 본문만 필요하면 get() 을 쓴다.
+     */
+    static async getFull(key: string): Promise<any> {
+        const data = await this.get(key);
+        if (!data || typeof data !== 'object') return data;
+        const { countImageRefs, restoreImagesToSaveData } = await import('./services/imageAssetSplitService');
+        if (!countImageRefs(data)) return data;
+        let token: string | null = null;
+        try {
+            const drive = await import('./services/googleDriveService');
+            token = drive.getCachedAccessToken?.() || null;
+        } catch { /* 구글 로그인 없이도 로컬 저장소에서 복원 */ }
+        const t0 = performance.now();
+        const { restoredData } = await restoreImagesToSaveData(data, token);
+        perfRecord('저장 이미지 되살리기', performance.now() - t0, `슬롯 ${key.slice(-8)}`);
+        return restoredData;
+    }
+
     static async set(key: string, value: any, immediate: boolean = false): Promise<void> {
+        if (this.isSaveSlotKey(key) && value && typeof value === 'object' && value.character) {
+            // 같은 슬롯의 저장은 순서를 지킨다 (이미지 분리가 비동기라 뒤 저장이 앞 저장을 앞지르지 않게)
+            const prev = this.lightChain.get(key) ?? Promise.resolve();
+            const job = prev.catch(() => undefined).then(async () => {
+                const prepared = await this.toLightSave(value);
+                return this.setRaw(key, prepared, immediate);
+            });
+            this.lightChain.set(key, job.catch(() => undefined));
+            return job;
+        }
+        return this.setRaw(key, value, immediate);
+    }
+
+    private static async setRaw(key: string, value: any, immediate: boolean = false): Promise<void> {
         // 즉시 저장이 요청된 경우 대기 중인 쓰기를 취소하고 즉시 실행
         if (immediate) {
             const existing = this.pendingWrites.get(key);

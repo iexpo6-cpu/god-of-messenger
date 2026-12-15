@@ -154,7 +154,8 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
           });
       } else { 
           setIsLoading(true); 
-          const data = await GameStorage.get(key); 
+          // 가벼운 세이브는 이미지 참조(imgref)를 원래 이미지로 되살려서 불러온다
+          const data = await GameStorage.getFull(key); 
           if (data) { 
               justLoadedRef.current = true;
               const loadedChar = purgeDeceasedCompanions(data.character);

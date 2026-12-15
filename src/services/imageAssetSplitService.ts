@@ -4,7 +4,7 @@
  *   해시 참조 키(imgref:<sha256>)로 치환합니다.
  */
 
-import { getCachedImagesBatch, setCachedImagesBatch } from './imageAssetCacheService';
+import { getCachedImagesBatch, listMissingPersisted, setCachedImagesBatch } from './imageAssetCacheService';
 import { downloadImagesFromDrive } from './googleDriveService';
 
 export const IMG_REF_PREFIX = 'imgref:';
@@ -25,6 +25,9 @@ const isExtractableBase64Image = (val: unknown): val is string => {
 // 인메모리 이미지 해시 & IndexedDB 기록 캐시 (매 저장마다 동일 이미지 재해시/재쓰기 방지)
 const imageHashMemo = new Map<string, string>();
 const indexedDbSavedHashes = new Set<string>();
+
+/** 이 이미지가 이미지 저장소(IndexedDB)에 실제로 기록된 것을 확인했는지 */
+export const isImageStored = (hash: string): boolean => indexedDbSavedHashes.has(hash);
 
 export const computeImageHash = async (dataUrl: string): Promise<string> => {
     const memoized = imageHashMemo.get(dataUrl);
@@ -48,7 +51,7 @@ export const computeImageHash = async (dataUrl: string): Promise<string> => {
         result = `fnv_${(h1 >>> 0).toString(16)}_${dataUrl.length}`;
     }
 
-    if (imageHashMemo.size > 500) {
+    if (imageHashMemo.size > 6000) {
         imageHashMemo.clear();
     }
     imageHashMemo.set(dataUrl, result);
@@ -149,8 +152,14 @@ export const extractImagesFromSaveData = async <T>(
             }
         });
         if (newCount > 0) {
-            await setCachedImagesBatch(cacheBatch);
-            Object.keys(cacheBatch).forEach(h => indexedDbSavedHashes.add(h));
+            // 이 실행에서 처음 보는 이미지: 이미 저장소에 있는 것은 다시 쓰지 않고 없는 것만 쓴다
+            const candidates = Object.keys(cacheBatch);
+            const missing = new Set(await listMissingPersisted(candidates));
+            const toWrite: Record<string, string> = {};
+            missing.forEach(h => { toWrite[h] = cacheBatch[h]; });
+            // 디스크에 실제로 기록된 경우에만 '저장 완료'로 기억한다 (실패하면 다음 저장 때 다시 시도)
+            const written = missing.size === 0 ? true : await setCachedImagesBatch(toWrite);
+            if (written) candidates.forEach(h => indexedDbSavedHashes.add(h));
         }
     }
 
@@ -218,6 +227,11 @@ export const restoreImagesToSaveData = async <T>(
         } catch (err) {
             console.warn('[ImageSplit] Google Drive 이미지 복원 중 일부 실패:', err);
         }
+    }
+
+    // 되살린 이미지의 해시를 기억해 둔다 → 이어서 저장할 때 같은 이미지를 다시 해시하지 않는다
+    if (imageHashMemo.size + Object.keys(resolvedMap).length <= 6000) {
+        for (const h of Object.keys(resolvedMap)) imageHashMemo.set(resolvedMap[h], h);
     }
 
     let missingCount = 0;

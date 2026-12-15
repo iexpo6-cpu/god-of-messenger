@@ -56,26 +56,59 @@ export const getCachedImageByHash = async (hash: string): Promise<string | null>
     });
 };
 
-export const setCachedImageByHash = async (hash: string, dataUrl: string): Promise<void> => {
-    if (!hash || !dataUrl) return;
+/** 이미지를 저장소에 쓴다. 디스크에 실제로 기록됐을 때만 true (메모리 사본만 남았으면 false) */
+export const setCachedImageByHash = async (hash: string, dataUrl: string): Promise<boolean> => {
+    if (!hash || !dataUrl) return false;
     memoryFallback.set(hash, dataUrl);
 
     const db = await openImageCacheDB();
-    if (!db) return;
+    if (!db) return false;
 
-    return new Promise((resolve) => {
+    return new Promise<boolean>((resolve) => {
         try {
             const tx = db.transaction(STORE_NAME, 'readwrite');
             const store = tx.objectStore(STORE_NAME);
             store.put(dataUrl, hash);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
         } catch {
-            resolve();
+            resolve(false);
         }
     });
 };
 
+/**
+ * 해시들 중 IndexedDB에 실제로 없는 것을 돌려준다 (메모리 사본은 보지 않는다).
+ * 가벼운 세이브를 저장하기 전에 "이미지가 정말 영구 저장됐는지" 확인하고, 없는 것만 새로 쓰는 용도.
+ */
+export const listMissingPersisted = async (hashes: string[]): Promise<string[]> => {
+    if (!hashes.length) return [];
+    const db = await openImageCacheDB();
+    if (!db) return [...hashes];
+
+    return new Promise<string[]>((resolve) => {
+        try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const missing: string[] = [];
+            let left = hashes.length;
+            let settled = false;
+            const done = () => { if (!settled) { settled = true; resolve(missing); } };
+            hashes.forEach((h) => {
+                const req = store.count(h);
+                req.onsuccess = () => {
+                    if (!req.result) missing.push(h);
+                    if (--left === 0) done();
+                };
+                req.onerror = () => { missing.push(h); if (--left === 0) done(); };
+            });
+            tx.onabort = () => { if (!settled) { settled = true; resolve([...hashes]); } };
+        } catch {
+            resolve([...hashes]);
+        }
+    });
+};
 export const getCachedImagesBatch = async (hashes: string[]): Promise<Record<string, string>> => {
     const result: Record<string, string> = {};
     if (!hashes.length) return result;
@@ -89,8 +122,10 @@ export const getCachedImagesBatch = async (hashes: string[]): Promise<Record<str
     return result;
 };
 
-export const setCachedImagesBatch = async (map: Record<string, string>): Promise<void> => {
+/** 여러 장을 쓴다. 하나라도 디스크에 기록하지 못하면 false */
+export const setCachedImagesBatch = async (map: Record<string, string>): Promise<boolean> => {
     const entries = Object.entries(map);
-    if (!entries.length) return;
-    await Promise.all(entries.map(([h, v]) => setCachedImageByHash(h, v)));
+    if (!entries.length) return true;
+    const results = await Promise.all(entries.map(([h, v]) => setCachedImageByHash(h, v)));
+    return results.every(Boolean);
 };

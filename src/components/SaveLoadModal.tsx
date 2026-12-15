@@ -379,12 +379,19 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
     }
   };
 
+  /** 슬롯의 이미지까지 모두 되살린 전체 세이브 (내보내기·백업처럼 이미지가 꼭 필요한 곳용) */
+  const loadFullSlot = async (slotNum: number): Promise<any> => {
+    if (!slots[slotNum - 1]) return null;
+    return await GameStorage.getFull(getSaveSlotKey(slotNum));
+  };
+
   const generateCode = async (slotNum: number, overrideMedia?: boolean, overrideFrame?: boolean) => {
-    const data = slots[slotNum - 1];
-    if (!data) return;
+    if (!slots[slotNum - 1]) return;
     
     setIsProcessing(true);
     try {
+      const data = await loadFullSlot(slotNum);
+      if (!data) return;
       const withMedia = overrideMedia !== undefined ? overrideMedia : includeMediaInExport;
       const withFrame = overrideFrame !== undefined ? overrideFrame : includeFrameAnimationInExport;
       const sanitized = sanitizeSaveDataForExport(data, { 
@@ -629,12 +636,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
       showResult('warning', '권한 부족', '클라우드 연동 로그인이 필요합니다.');
       return;
     }
-    const data = slots[slotNum - 1];
-    if (!data) return;
+    if (!slots[slotNum - 1]) return;
 
     setIsProcessing(true);
     setCloudProgress({ current: 0, total: 4, label: `슬롯 ${slotNum} 데이터 최적화 중` });
     try {
+      const data = await loadFullSlot(slotNum);
+      if (!data) return;
       const sanitizedData = optimizeSaveData(data);
 
       if (useSupabase) {
@@ -724,9 +732,9 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
     try {
       let count = 0;
       for (let i = 0; i < slots.length; i++) {
-        const s = slots[i];
-        if (s) {
+        if (slots[i]) {
           const slotNum = i + 1;
+          const s = await loadFullSlot(slotNum);
           setCloudProgress({ 
             current: count, 
             total: totalToBackup, 
@@ -862,11 +870,12 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
   };
 
   const handleSaveToFile = async (slotNum: number) => {
-    const data = slots[slotNum - 1];
-    if (!data) return;
+    if (!slots[slotNum - 1]) return;
 
     setIsProcessing(true);
     try {
+      const data = await loadFullSlot(slotNum);
+      if (!data) return;
       const sanitized = sanitizeSaveDataForExport(data, { 
         preserveMedia: includeMediaInExport,
         preserveFrameAnimation: includeFrameAnimationInExport
@@ -905,14 +914,15 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
   };
 
   const handleCompressSlotMedia = async (slotNum: number) => {
-    const rawData = slots[slotNum - 1];
-    if (!rawData) return;
+    if (!slots[slotNum - 1]) return;
 
     setCompressingSlot(slotNum);
     setCompressionResult(null);
     setCompressionProgress({ total: 1, current: 0, label: '압축 대상을 탐색하고 있습니다' });
 
     try {
+      const rawData = await loadFullSlot(slotNum);
+      if (!rawData) return;
       const origText = JSON.stringify(rawData);
       const originalSize = origText.length;
 

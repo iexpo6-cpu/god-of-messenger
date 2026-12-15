@@ -158,7 +158,8 @@ const runBackupTask = async (slotNum: number, preloadedData?: any): Promise<void
     if (!targetData) {
       await new Promise(res => setTimeout(res, 100));
       const key = getSaveSlotKey(slotNum);
-      targetData = await GameStorage.get(key);
+      // 백업에는 이미지까지 필요하므로 imgref 를 되살린 전체 세이브를 읽는다
+      targetData = await GameStorage.getFull(key);
     }
 
     if (!targetData) {
