@@ -6,8 +6,10 @@ import { isLowSpec } from '../../services/perfMode';
 
 /** 전투 캔버스 해상도 상한. 고해상도 휴대폰·태블릿은 화소 수가 몇 배라 그대로 그리면 느리다 */
 export const battlePixelRatio = (): number => {
-    if (isLowSpec()) return 1;
     const touch = window.matchMedia?.('(pointer: coarse)').matches;
+    // 낮음 품질이면서 화면이 큰 터치 기기(태블릿)는 그림을 75%로 그려 늘린다.
+    // 화면 갱신마다 스크립트는 10ms 안팎인데 한 장이 100~200ms 걸리는 기록이 있어, 그리기·합성 쪽(화소 수)이 병목으로 보인다
+    if (isLowSpec()) return touch && Math.max(window.innerWidth, window.innerHeight) > 1100 ? 0.75 : 1;
     return Math.min(window.devicePixelRatio || 1, touch ? 1.25 : 1.5);
 };
 

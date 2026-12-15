@@ -5,6 +5,8 @@
  * - CORS 미지원 이미지의 경우에도 오류 없이 부드럽게 기존 인터넷 로딩으로 자동 대비(Fallback) 처리
  */
 
+import { perfRecord } from './perfMode';
+
 const DB_NAME = 'GameImageCacheDB';
 const STORE_NAME = 'images';
 const DB_VERSION = 1;
@@ -54,7 +56,14 @@ export async function getCachedBlob(url: string): Promise<Blob | null> {
         const tx = db.transaction(STORE_NAME, 'readonly');
         const store = tx.objectStore(STORE_NAME);
         const request = store.get(url);
-        request.onsuccess = () => resolve(request.result || null);
+        const t0 = performance.now();
+        request.onsuccess = () => {
+          const result = request.result || null;
+          const ms = performance.now() - t0;
+          // 성능 표시를 켠 동안만 남는다. 느린 기기에서 어떤 그림 읽기가 오래 걸리는지 알아내려는 기록
+          if (ms > 20) perfRecord('이미지 캐시 읽기', ms, `${result ? `${Math.round((result as Blob).size / 1024)}KB ` : '없음 '}${url.slice(-40)}`);
+          resolve(result);
+        };
         request.onerror = () => resolve(null);
       } catch (e) {
         resolve(null);
@@ -100,19 +109,48 @@ export function initGlobalImageCache(): void {
     return;
   }
 
-  const activeBlobUrls = new Map<HTMLImageElement, string>();
+  // 같은 주소는 이번 실행 동안 한 번만 저장소에서 읽고, 만든 Object URL을 모두가 나눠 쓴다.
+  // (예전에는 <img>가 생기거나 src가 다시 대입될 때마다 저장소에서 그림을 다시 읽고 새 주소를 만들어, 느린 기기에서 한 번에 수백 ms 멈췄다)
+  const MAX_SHARED_URLS = 300;
+  const sharedBlobUrls = new Map<string, string>(); // 삽입 순서로 오래된 것부터 밀어낸다
+  const pendingLookups = new Map<string, Promise<string | null>>();
+
+  const resolveBlobUrl = (val: string): Promise<string | null> => {
+    const hit = sharedBlobUrls.get(val);
+    if (hit) {
+      sharedBlobUrls.delete(val);
+      sharedBlobUrls.set(val, hit);
+      return Promise.resolve(hit);
+    }
+    const inflight = pendingLookups.get(val);
+    if (inflight) return inflight;
+    const lookup = getCachedBlob(val)
+      .then((blob) => {
+        pendingLookups.delete(val);
+        if (!blob) return null;
+        const blobUrl = URL.createObjectURL(blob);
+        sharedBlobUrls.set(val, blobUrl);
+        if (sharedBlobUrls.size > MAX_SHARED_URLS) {
+          const oldest = sharedBlobUrls.entries().next().value;
+          if (oldest) {
+            sharedBlobUrls.delete(oldest[0]);
+            URL.revokeObjectURL(oldest[1]); // 이미 화면에 올라온 그림은 주소를 지워도 그대로 보인다
+          }
+        }
+        return blobUrl;
+      })
+      .catch(() => {
+        pendingLookups.delete(val);
+        return null;
+      });
+    pendingLookups.set(val, lookup);
+    return lookup;
+  };
 
   Object.defineProperty(window.HTMLImageElement.prototype, 'src', {
     ...originalSrcDescriptor,
     set: function (this: HTMLImageElement, val: string) {
       const img = this;
-
-      // 이전 생성한 Object URL 해제하여 메모리 누수 방지
-      const prevBlobUrl = activeBlobUrls.get(img);
-      if (prevBlobUrl) {
-        URL.revokeObjectURL(prevBlobUrl);
-        activeBlobUrls.delete(img);
-      }
 
       // 로컬 파일이나 인라인 데이터는 원본 속성 그대로 대입
       if (!val || val.startsWith('data:') || val.startsWith('blob:') || !val.startsWith('http')) {
@@ -121,20 +159,13 @@ export function initGlobalImageCache(): void {
       }
 
       // 비동기로 캐시 확인 및 이미지 로드 처리
-      getCachedBlob(val)
-        .then((blob) => {
-          if (blob) {
-            const blobUrl = URL.createObjectURL(blob);
-            activeBlobUrls.set(img, blobUrl);
-            originalSrcDescriptor.set!.call(img, blobUrl);
-          } else {
-            // 캐시 실패 또는 CORS 미지원 시 기존 URL로 즉시 대체 로딩
-            originalSrcDescriptor.set!.call(img, val);
-          }
-        })
-        .catch(() => {
-          originalSrcDescriptor.set!.call(img, val);
-        });
+      (img as any).__wantSrc = val;
+      resolveBlobUrl(val).then((blobUrl) => {
+        // 그 사이 다른 주소로 바뀐 그림에는 늦게 온 예전 주소를 넣지 않는다
+        if ((img as any).__wantSrc !== val) return;
+        // 캐시 실패 또는 CORS 미지원 시 기존 URL로 즉시 대체 로딩
+        originalSrcDescriptor.set!.call(img, blobUrl || val);
+      });
     }
   });
 }
