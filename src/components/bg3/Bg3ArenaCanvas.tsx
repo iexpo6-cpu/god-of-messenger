@@ -5120,7 +5120,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         }`}
                         title="전체 광활한 전장 한눈에 보기 / 유닛 추적 전환 (WASD·우클릭 드래그 이동)"
                     >
-                        {overviewMode ? '🎯 추적' : '🗺️ 전체'}
+                        {overviewMode ? '🗺️ 전체 보는 중' : '🎯 추적 중'}
                     </button>
                     <button
                         type="button"
@@ -5362,7 +5362,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         }`}
                         title="전체 전장 보기 / 유닛 추적"
                     >
-                        {overviewMode ? '🎯 추적' : '🗺️ 전체'}
+                        {overviewMode ? '🗺️ 전체 보는 중' : '🎯 추적 중'}
                     </button>
                 </div>
 
