@@ -913,6 +913,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const customHitFxRef = useRef<CustomHitFx[]>([]);
     const tierFxRef = useRef<TierFx[]>([]);
     const hitFlashRef = useRef<Record<string, number>>({});
+    // 카메라가 멈춰 있을 때 그대로 다시 찍는 배경·바닥 한 장
+    const backdropRef = useRef<{ canvas: HTMLCanvasElement | null; key: string; lastKey: string }>({ canvas: null, key: '', lastKey: '' });
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
     // 타격감: 맞는 순간 섬광 · 밀려남 · 아주 짧은 정지 · 치명타 테두리
     const impactFlashesRef = useRef<ImpactFlash[]>([]);
@@ -3514,7 +3516,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 rafId = requestAnimationFrame(loop);
                 return;
             }
-            const ctx = canvas.getContext('2d');
+            // 화면 전체를 칠하므로 투명도 없는 캔버스로 만든다 (합성이 가벼움)
+            const ctx = canvas.getContext('2d', { alpha: false });
             if (!ctx) return;
 
             const lowSpec = isLowSpec();
@@ -3538,28 +3541,49 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 shakeY = (Math.random() - 0.5) * s * 2;
             }
 
-            // Fill dark slate backdrop
-            ctx.fillStyle = '#070b14';
-            ctx.fillRect(0, 0, viewportSize.w, viewportSize.h);
-
-            // Background city illustration (subtle atmospheric bleed)
-            if (bgImgRef.current) {
-                ctx.save();
-                ctx.globalAlpha = 0.34;
-                const img = bgImgRef.current;
-                const coverScale = Math.max(viewportSize.w / img.width, viewportSize.h / img.height);
-                const dw = img.width * coverScale;
-                const dh = img.height * coverScale;
-                ctx.drawImage(img, (viewportSize.w - dw) / 2, (viewportSize.h - dh) / 2, dw, dh);
-                ctx.restore();
-            }
-
             // Smooth camera lerp toward target
             const follow = lowSpec ? 0.23 : 0.12; // 30fps에서도 같은 속도로 따라가게
-            cameraRef.current.x += (cameraTargetRef.current.x - cameraRef.current.x) * follow;
-            cameraRef.current.y += (cameraTargetRef.current.y - cameraRef.current.y) * follow;
+            const cam = cameraRef.current;
+            const camTo = cameraTargetRef.current;
+            cam.x += (camTo.x - cam.x) * follow;
+            cam.y += (camTo.y - cam.y) * follow;
+            // 눈에 안 띄는 거리까지 오면 붙여서 완전히 멈춘다
+            if (Math.abs(camTo.x - cam.x) < 0.3 && Math.abs(camTo.y - cam.y) < 0.3) { cam.x = camTo.x; cam.y = camTo.y; }
 
             const { scale, offsetX, offsetY } = getTransform();
+
+            // 배경·바닥이 지난 프레임과 같으면 떠 둔 한 장을 찍고 다시 칠하지 않는다.
+            // 시간에 따라 움직이는 바닥(대회장·훈련장)과 화면이 흔들리는 동안은 제외
+            const groundUrl = getTerrainTileUrl(arena.cultureKey, 'ground');
+            const backdropKey = !isTournamentArena && arena.arenaTheme !== 'training_ground' && arena.arenaTheme !== 'tournament' && !shakeX && !shakeY
+                ? [canvas.width, canvas.height, offsetX, offsetY, scale, arenaW, arenaH, bgImgRef.current?.src, groundUrl, !!getCachedCityAssetImage(groundUrl)].join('|')
+                : '';
+            const backdrop = backdropRef.current;
+            const reuseBackdrop = !!backdropKey && backdrop.key === backdropKey && !!backdrop.canvas;
+
+            if (reuseBackdrop) {
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.drawImage(backdrop.canvas!, 0, 0);
+                ctx.restore();
+            } else {
+                // Fill dark slate backdrop
+                ctx.fillStyle = '#070b14';
+                ctx.fillRect(0, 0, viewportSize.w, viewportSize.h);
+
+                // Background city illustration (subtle atmospheric bleed)
+                if (bgImgRef.current) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.34;
+                    const img = bgImgRef.current;
+                    const coverScale = Math.max(viewportSize.w / img.width, viewportSize.h / img.height);
+                    const dw = img.width * coverScale;
+                    const dh = img.height * coverScale;
+                    ctx.drawImage(img, (viewportSize.w - dw) / 2, (viewportSize.h - dh) / 2, dw, dh);
+                    ctx.restore();
+                }
+            }
+
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
             ctx.scale(scale, scale);
 
@@ -3584,47 +3608,58 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             ctx.roundRect(0, 0, arenaW, arenaH, 24);
             ctx.clip();
 
-            // Soft edge vignette inside arena
-            const paintVignette = (target: CanvasRenderingContext2D) => {
-                const vig = target.createRadialGradient(arenaW / 2, arenaH / 2, arenaH * 0.36, arenaW / 2, arenaH / 2, arenaW * 0.65);
-                vig.addColorStop(0, 'rgba(0,0,0,0)');
-                vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
-                target.fillStyle = vig;
-                target.fillRect(0, 0, arenaW, arenaH);
-            };
-            let vignetted = false;
+            if (!reuseBackdrop) {
+                // Soft edge vignette inside arena
+                const paintVignette = (target: CanvasRenderingContext2D) => {
+                    const vig = target.createRadialGradient(arenaW / 2, arenaH / 2, arenaH * 0.36, arenaW / 2, arenaH / 2, arenaW * 0.65);
+                    vig.addColorStop(0, 'rgba(0,0,0,0)');
+                    vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
+                    target.fillStyle = vig;
+                    target.fillRect(0, 0, arenaW, arenaH);
+                };
+                let vignetted = false;
 
-            if (hasTournamentArt) {
-                // 경기장 그림에 바닥이 이미 들어 있다
-            } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
-                drawThemedArenaGround(ctx, arenaW, arenaH, arena.arenaTheme, now);
-            } else {
-                const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
-                if (groundImg) {
-                    // 타일 수백 장을 매 프레임 깔지 않고 한 번 만든 판을 찍는다
-                    const layer = cachedLayer(`${arena.cultureKey}|${arenaW}x${arenaH}`, arenaW, arenaH, c => {
-                        c.globalAlpha = 0.56;
-                        const tileSz = 112;
-                        for (let gx = 0; gx < arenaW; gx += tileSz) {
-                            for (let gy = 0; gy < arenaH; gy += tileSz) {
-                                c.drawImage(groundImg, gx, gy, tileSz, tileSz);
-                            }
-                        }
-                        c.globalAlpha = 1;
-                        paintVignette(c);
-                    });
-                    ctx.drawImage(layer, 0, 0);
-                    vignetted = true;
+                if (hasTournamentArt) {
+                    // 경기장 그림에 바닥이 이미 들어 있다
+                } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
+                    drawThemedArenaGround(ctx, arenaW, arenaH, arena.arenaTheme, now);
                 } else {
-                    const grad = ctx.createRadialGradient(arenaW / 2, arenaH / 2, 120, arenaW / 2, arenaH / 2, arenaW * 0.72);
-                    grad.addColorStop(0, 'rgba(30, 58, 42, 0.72)');
-                    grad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, arenaW, arenaH);
+                    const groundImg = getCachedCityAssetImage(getTerrainTileUrl(arena.cultureKey, 'ground'));
+                    if (groundImg) {
+                        // 타일 수백 장을 매 프레임 깔지 않고 한 번 만든 판을 찍는다
+                        const layer = cachedLayer(`${arena.cultureKey}|${arenaW}x${arenaH}`, arenaW, arenaH, c => {
+                            c.globalAlpha = 0.56;
+                            const tileSz = 112;
+                            for (let gx = 0; gx < arenaW; gx += tileSz) {
+                                for (let gy = 0; gy < arenaH; gy += tileSz) {
+                                    c.drawImage(groundImg, gx, gy, tileSz, tileSz);
+                                }
+                            }
+                            c.globalAlpha = 1;
+                            paintVignette(c);
+                        });
+                        ctx.drawImage(layer, 0, 0);
+                        vignetted = true;
+                    } else {
+                        const grad = ctx.createRadialGradient(arenaW / 2, arenaH / 2, 120, arenaW / 2, arenaH / 2, arenaW * 0.72);
+                        grad.addColorStop(0, 'rgba(30, 58, 42, 0.72)');
+                        grad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, arenaW, arenaH);
+                    }
+                }
+
+                if (!hasTournamentArt && !vignetted) paintVignette(ctx);
+                // 카메라가 두 프레임 연속 같은 자리면 지금까지 그린 것을 떠 둔다
+                if (backdropKey && backdrop.lastKey === backdropKey) {
+                    const snap = backdrop.canvas || (backdrop.canvas = document.createElement('canvas'));
+                    snap.width = canvas.width;
+                    snap.height = canvas.height;
+                    snap.getContext('2d', { alpha: false })!.drawImage(canvas, 0, 0);
+                    backdrop.key = backdropKey;
                 }
             }
-
-            if (!hasTournamentArt && !vignetted) paintVignette(ctx);
+            backdrop.lastKey = backdropKey;
 
             // 0. 일반 사냥 전용 '도망 구역 (Escape Zone)' 렌더링 (전장 하단 후방)
             if (canFlee) {
