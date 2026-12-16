@@ -8,6 +8,7 @@ import { Character } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
 import { getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../../monsterfield';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
+import { drawFieldMonsterSheet } from '../../services/monsterSheets';
 import type { FieldPracticeOutcome } from '../../services/middleSchoolEventService';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
 import { drawChar, drawLabel, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
@@ -365,7 +366,8 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
                     ctx.fillStyle = 'rgba(0,0,0,0.28)';
                     ctx.beginPath(); ctx.ellipse(m.x, m.y, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
                     const bob = Math.sin(t * 6 + m.x) * 2;
-                    if (spr) drawFieldMonsterSprite(ctx, spr, m.x, m.y + bob * 0.3, 44, m.flip);
+                    if (drawFieldMonsterSheet(ctx, m.url, m, m.x, m.y, m.y + 2, 54, m.flip, m.hurt > 0)) { /* 동작 띠로 그림 */ }
+                    else if (spr) drawFieldMonsterSprite(ctx, spr, m.x, m.y + bob * 0.3, 44, m.flip);
                     else { ctx.fillStyle = '#84cc16'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 12 + bob, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); }
                     if (m.hurt > 0) {
                         ctx.globalCompositeOperation = 'lighter';

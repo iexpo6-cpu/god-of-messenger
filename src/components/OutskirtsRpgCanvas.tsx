@@ -36,6 +36,7 @@ import { parseHour } from '../services/facilityOperatingService';
 import { drawStreetGate } from './district/districtStreetDecor';
 import { drawFieldPortal } from './outskirts/fieldPortal';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
+import { drawFieldMonsterSheet } from '../services/monsterSheets';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
 import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -1120,7 +1121,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
                         const mSprite = getFieldMonsterSprite(m.visualUrl);
                         const mImg = !mSprite && m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
-                        if (mSprite) {
+                        if (drawFieldMonsterSheet(ctx, m.visualUrl, m, mx, my, my + 14, m.isElite ? 62 : 54, m.dir === 'left')) {
+                            // 동작 띠가 있는 몬스터는 걷는 그림으로
+                        } else if (mSprite) {
                             drawFieldMonsterSprite(ctx, mSprite, mx, my + 13 + bob, m.isElite ? 50 : 44, m.dir === 'left');
                         } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
                             ctx.save();

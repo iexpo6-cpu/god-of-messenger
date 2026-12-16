@@ -172,6 +172,14 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
             const matchedBand = bandId ? bands.find(b => b.id === bandId) : undefined;
             const nextBattleType = cType === 'Hunt' ? 'Hunt' : 'normal';
 
+            // 재전투 상대는 방금 싸운 몬스터 그대로다. 체력·상태 이상·브레이크만 처음 상태로 되돌린다
+            const previous = (combatResultData?.lastEnemies || []) as Enemy[];
+            if (previous.length > 0) {
+              const same = previous.map(e => ({ ...e, hp: e.maxHp, statusEffects: [], breakGauge: undefined }));
+              handleBattleTrigger(same, nextBattleType as any, bandId, undefined, undefined, undefined, true);
+              return;
+            }
+
             if (matchedBand) {
               const [minLvl, maxLvl] = matchedBand.levelRange;
               const targetLevel = Math.floor(Math.random() * (maxLvl - minLvl + 1)) + minLvl;

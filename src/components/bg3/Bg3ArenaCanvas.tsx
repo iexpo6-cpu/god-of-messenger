@@ -4335,7 +4335,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
                 const monUrl = u.team === 'enemy' && !enemySheetUrl && !isDissolving ? monsterSheetUrl(u.visualUrl) : undefined;
                 const monArt = monUrl ? getStageArt(monUrl) : null;
-                const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined) : null;
+                // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
+                const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
+                const faceLeft = !!foe && foe.x < u.x;
+                const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined, faceLeft) : null;
                 if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
                 const drawPose = (size: number) => {
                     const pw = poseArt!.width / pose!.count;
@@ -4350,13 +4353,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;
-                    // 원형 메달로 그리던 그림은 쉴 때도 동작 띠 첫 칸을 써서 모습이 바뀌지 않게 한다
-                    if (monArt && (monMove || (realMonster && !realMonster.isCutout))) {
+                    // 동작 띠가 있으면 쉴 때도 첫 칸을 써서 모습과 보는 방향이 바뀌지 않게 한다
+                    if (monArt) {
                         const size = sz * 1.15;
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
                         ctx.save();
                         ctx.translate(ux, 0);
-                        if (monMove?.flip) ctx.scale(-1, 1);
+                        if (monMove ? monMove.flip : faceLeft) ctx.scale(-1, 1);
                         ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
                         ctx.restore();
                     } else if (enemySheet && pose && poseArt) {
