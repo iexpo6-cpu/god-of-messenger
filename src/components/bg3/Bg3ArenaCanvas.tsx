@@ -74,6 +74,7 @@ import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTA
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
+import { monsterSheetUrl, monsterFrameOf, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
@@ -4331,7 +4332,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 동작 그림이 있는 인물은 그 칸을 보여 주고, 나머지는 그림을 기울인다
                 const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? { ...getLpcActionPose(u.spriteUrl), ...(u.sourceEntity as any)?.customPose } : undefined);
                 const poseArt = pose ? getStageArt(pose.url) : null;
-                if (!isDissolving && !poseArt) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
+                // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
+                const monUrl = u.team === 'enemy' && !enemySheetUrl && !isDissolving ? monsterSheetUrl(u.visualUrl) : undefined;
+                const monArt = monUrl ? getStageArt(monUrl) : null;
+                const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined) : null;
+                if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
                 const drawPose = (size: number) => {
                     const pw = poseArt!.width / pose!.count;
                     ctx.save();
@@ -4345,7 +4350,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const enemySheet = enemySheetUrl ? getCachedRpgSpriteImage(enemySheetUrl) : null;
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;
-                    if (enemySheet && pose && poseArt) {
+                    // 원형 메달로 그리던 그림은 쉴 때도 동작 띠 첫 칸을 써서 모습이 바뀌지 않게 한다
+                    if (monArt && (monMove || (realMonster && !realMonster.isCutout))) {
+                        const size = sz * 1.15;
+                        const fw = monArt.width / MONSTER_SHEET_FRAMES;
+                        ctx.save();
+                        ctx.translate(ux, 0);
+                        if (monMove?.flip) ctx.scale(-1, 1);
+                        ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
+                        ctx.restore();
+                    } else if (enemySheet && pose && poseArt) {
                         drawPose(u.isBoss ? 72 : 56);
                     } else if (enemySheet) {
                         const charSz = u.isBoss ? 72 : 56;
