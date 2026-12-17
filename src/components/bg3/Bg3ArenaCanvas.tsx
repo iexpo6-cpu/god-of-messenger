@@ -4234,10 +4234,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const dissolveP = deathAt != null ? Math.min(1, Math.max(0, (now - deathAt) / DISSOLVE_MS)) : -1;
                 const isDissolving = dissolveP >= 0;
 
+                // 일반 보스(신화 제외)의 몬스터 그림은 보통 몬스터의 3배 이상
+                const bossSize = u.team === 'enemy' && u.isBoss && !u.isMythicBoss ? Math.min(340, 76 * 1.15 * 3 * Math.max(1, monsterScale(u))) : 0;
                 if (!isDissolving) {
                 // Ground shadow
                 // 몸집이 큰 몬스터는 그림자도 크게
-                const shadowK = u.team === 'enemy' && monsterSheetUrl(u.visualUrl) ? monsterScale(u) * (u.isBoss ? 1.45 : 1.1) : 1;
+                const shadowK = bossSize ? bossSize / 110 : u.team === 'enemy' && monsterSheetUrl(u.visualUrl) ? monsterScale(u) * (u.isBoss ? 1.45 : 1.1) : 1;
                 ctx.fillStyle = 'rgba(0,0,0,0.45)';
                 ctx.beginPath();
                 ctx.ellipse(ux, uy + 14, u.radius * 0.95 * shadowK, u.radius * 0.42 * shadowK, 0, 0, Math.PI * 2);
@@ -4383,7 +4385,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 동작 띠가 있으면 쉴 때도 첫 칸을 써서 모습과 보는 방향이 바뀌지 않게 한다
                     if (monArt) {
                         // 초대형 보스가 전장을 덮지 않게 상한을 둔다
-                        const size = Math.min(230, sz * 1.15 * monsterScale(u));
+                        const size = bossSize || Math.min(230, sz * 1.15 * monsterScale(u));
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
                         ctx.save();
                         ctx.translate(ux, 0);
@@ -4402,15 +4404,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (realMonster.isCutout) {
                             // 투명화 처리된 실제 몬스터 스프라이트! (비율 유지 + 은은한 그림자)
                             const aspect = realMonster.width / Math.max(1, realMonster.height);
-                            const monSize = sz * monsterScale(u); // 몸집
+                            const monSize = bossSize || sz * monsterScale(u); // 몸집
                             const drawW = aspect >= 1 ? monSize : monSize * aspect;
                             const drawH = aspect >= 1 ? monSize / aspect : monSize;
                             const body = tint(realMonster.source as HTMLImageElement | HTMLCanvasElement);
-                            if (lowSpec || tintFilter) ctx.drawImage(body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH);
-                            else drawGlowImage(ctx, body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH, u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)', u.isBoss ? 14 : 8);
+                            const top = bossSize ? drawY + 30 - drawH : drawY - drawH * 0.82; // 큰 보스는 발끝을 바닥에 맞춘다
+                            if (lowSpec || tintFilter) ctx.drawImage(body, ux - drawW / 2, top, drawW, drawH);
+                            else drawGlowImage(ctx, body, ux - drawW / 2, top, drawW, drawH, u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)', u.isBoss ? 14 : 8);
                         } else {
                             // 풀 채색 판타지 몬스터 일러스트: 원본 100% 보존 + BG3 고급 원형 메달 미니어처 토큰 (aspect-cover 크롭 + 이중 금속 테두리 + 보스 오라)
-                            const rad = u.isBoss ? 46 : 31;
+                            const rad = bossSize ? 93 : u.isBoss ? 46 : 31;
                             const cy = drawY - rad * 0.76;
 
                             // 외곽 발광 오라
@@ -4576,7 +4579,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const hpBarH = 12;
                 const mpBarH = 10;
                 // 큰 몬스터는 이름·체력바를 머리 위로 올린다 (화면 밖으로는 나가지 않게)
-                const monTop = monArt && u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) * 0.9 - 14 : 0;
+                const monTop = bossSize && !enemySheetUrl ? bossSize - 24
+                    : monArt && u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) * 0.9 - 14 : 0;
                 const barY = Math.max(42, drawY - Math.max(u.isBoss ? 96 : 68, monTop));
                 const hpPct = Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)));
                 const hpPctInt = Math.round(hpPct * 100);
