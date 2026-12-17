@@ -40,7 +40,7 @@ import { useRandomEncounter } from '../useRandomEncounter';
 import { drawEncounterNpc } from '../../utils/canvasEncounterNpc';
 import { OVERLAND_HUNTING_SITE_TILE } from '../../utils/outskirtsEvents';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fieldMonsterSprite';
-import { drawFieldMonsterSheet } from '../../services/monsterSheets';
+import { drawFieldMonsterSheet, monsterScale } from '../../services/monsterSheets';
 import { MONSTER_DETECT_RADIUS, drawMonsterAlertMark } from '../../utils/monsterChaseHelper';
 import {
     getHuntBandsForLocation,
@@ -1609,7 +1609,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     if (drawFieldMonsterSheet(ctx, m.visualUrl, m, m.px, m.py, m.py + 15, 54, m.dir === 'left')) {
                         // 동작 띠가 있는 몬스터는 걷는 그림으로
                     } else if (sprite) {
-                        drawFieldMonsterSprite(ctx, sprite, m.px, m.py + 14 + bob, 44, m.dir === 'left');
+                        drawFieldMonsterSprite(ctx, sprite, m.px, m.py + 14 + bob, 44 * monsterScale(m), m.dir === 'left');
                     } else if (img && img.complete && img.naturalWidth > 0) {
                         ctx.save();
                         ctx.translate(m.px, m.py - 4 + bob);

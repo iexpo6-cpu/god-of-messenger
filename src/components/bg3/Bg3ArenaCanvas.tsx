@@ -74,7 +74,7 @@ import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTA
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
-import { monsterSheetUrl, monsterFrameOf, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
+import { monsterSheetUrl, monsterFrameOf, monsterScale, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
@@ -4372,7 +4372,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const sz = u.isBoss ? 112 : 76;
                     // 동작 띠가 있으면 쉴 때도 첫 칸을 써서 모습과 보는 방향이 바뀌지 않게 한다
                     if (monArt) {
-                        const size = sz * 1.15;
+                        const size = sz * 1.15 * monsterScale(u);
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
                         ctx.save();
                         ctx.translate(ux, 0);
@@ -4391,8 +4391,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (realMonster.isCutout) {
                             // 투명화 처리된 실제 몬스터 스프라이트! (비율 유지 + 은은한 그림자)
                             const aspect = realMonster.width / Math.max(1, realMonster.height);
-                            const drawW = aspect >= 1 ? sz : sz * aspect;
-                            const drawH = aspect >= 1 ? sz / aspect : sz;
+                            const monSize = sz * monsterScale(u); // 몸집
+                            const drawW = aspect >= 1 ? monSize : monSize * aspect;
+                            const drawH = aspect >= 1 ? monSize / aspect : monSize;
                             const body = tint(realMonster.source as HTMLImageElement | HTMLCanvasElement);
                             if (lowSpec || tintFilter) ctx.drawImage(body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH);
                             else drawGlowImage(ctx, body, ux - drawW / 2, drawY - drawH * 0.82, drawW, drawH, u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)', u.isBoss ? 14 : 8);
