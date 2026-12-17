@@ -4234,8 +4234,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const dissolveP = deathAt != null ? Math.min(1, Math.max(0, (now - deathAt) / DISSOLVE_MS)) : -1;
                 const isDissolving = dissolveP >= 0;
 
-                // 일반 보스(신화 제외)의 몬스터 그림은 보통 몬스터의 3배 이상
-                const bossSize = u.team === 'enemy' && u.isBoss && !u.isMythicBoss ? Math.min(340, 76 * 1.15 * 3 * Math.max(1, monsterScale(u))) : 0;
+                // 보스 몬스터 그림 크기: 일반 보스는 보통 몬스터의 3배 이상, 신화 보스는 일반 보스의 2배,
+                // 절대신·신의 사자·마신·제너럴은 3배. 사람 모습(RPG 스프라이트)의 보스는 그대로
+                const bossArt = u.team === 'enemy' && u.isBoss && !u.npcSprite && !/rpg_sprites|_rpg\.png/.test(u.visualUrl || u.spriteUrl || '');
+                const bossRank = !u.isMythicBoss ? 1 : /절대신|의 사자|\[성전 사자\]|\[사자\]|엘클|마신 임페리얼|\[마신\]|제너럴/.test(u.name) ? 3 : 2;
+                const bossSize = bossArt ? Math.min(340, 76 * 1.15 * 3 * Math.max(1, monsterScale(u))) * bossRank : 0;
                 if (!isDissolving) {
                 // Ground shadow
                 // 몸집이 큰 몬스터는 그림자도 크게
@@ -4413,7 +4416,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             else drawGlowImage(ctx, body, ux - drawW / 2, top, drawW, drawH, u.isBoss ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 0, 0, 0.65)', u.isBoss ? 14 : 8);
                         } else {
                             // 풀 채색 판타지 몬스터 일러스트: 원본 100% 보존 + BG3 고급 원형 메달 미니어처 토큰 (aspect-cover 크롭 + 이중 금속 테두리 + 보스 오라)
-                            const rad = bossSize ? 93 : u.isBoss ? 46 : 31;
+                            const rad = bossSize ? bossSize * 0.355 : u.isBoss ? 46 : 31;
                             const cy = drawY - rad * 0.76;
 
                             // 외곽 발광 오라
