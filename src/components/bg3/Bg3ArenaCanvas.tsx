@@ -75,6 +75,7 @@ import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
+import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
@@ -4336,6 +4337,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 // Draw Unit Sprite / Enemy Token
                 const drawY = uy - jumpArcY - (isDissolving ? dissolveP * 20 : 0);
+                // 화면에 그려지는 몸 크기 (전투 효과의 크기 기준)
+                const bodySize = bossSize || (u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) : 72);
+                if (bossSize && !lowSpec && !isDissolving) drawBossAura(ctx, ux, drawY + 18, bossSize, now, u.isMythicBoss ? '#a855f7' : '#f43f5e');
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
                 let tintFilter = '';
@@ -4364,7 +4368,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
                 const faceLeft = !!foe && foe.x < u.x;
                 const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined, faceLeft) : null;
-                if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
+                // 몬스터 동작 띠에는 코드 움직임(웅크림·돌진·흔들림)을 더해 4칸의 빈틈을 메운다
+                if (!isDissolving && monArt) applyUnitMotion(ctx, ux, drawY + 14, now, attackRef.current[u.id], hurtRef.current[u.id], Math.min(4, Math.max(1.3, bodySize / 80)), bossSize ? 0.35 : 0.7);
+                else if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
                 // 서 있는 동안 발끝을 고정하고 살짝 숨쉰다
                 if (!isDissolving && !pose && !monMove?.frame && !attackRef.current[u.id] && u.hp > 0) {
                     const breath = Math.sin(now / 420 + u.x * 0.05) * 0.018;
@@ -4576,6 +4582,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 ctx.restore();
                 if (isDissolving) return;
+                if (!lowSpec && u.team === 'enemy' && (monArt || bossSize)) drawAttackFx(ctx, ux, drawY + 18, bodySize, now, attackRef.current[u.id]);
+                drawHitFx(ctx, ux, drawY + 18, bodySize, now, hurtRef.current[u.id]);
 
                 // Name + HP Bar (12px, 내부에 HP 수치+% 정렬) + MP Bar (10px, 내부에 MP % 정렬) + Shield Bar
                 const barW = u.isBoss ? 116 : 86;

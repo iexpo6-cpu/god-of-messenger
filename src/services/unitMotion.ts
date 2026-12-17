@@ -137,13 +137,15 @@ export const applyUnitMotion = (
     foot: number,
     now: number,
     attack?: AttackMotion,
-    hurt?: { start: number; angle: number }
+    hurt?: { start: number; angle: number },
+    reach = 1, // 움직이는 거리 배율 (큰 몸집일수록 크게)
+    tilt = 1 // 기울기 배율 (큰 몸집은 덜 기운다)
 ) => {
     const a = attack ? attackPose(attack, now) : REST;
     const h = hurt ? hurtPose(hurt.start, hurt.angle, now) : REST;
     if (a === REST && h === REST) return;
-    ctx.translate(x + a.x + h.x, foot + a.y + h.y);
-    ctx.rotate(a.rot + h.rot);
+    ctx.translate(x + (a.x + h.x) * reach, foot + (a.y + h.y) * reach);
+    ctx.rotate((a.rot + h.rot) * tilt);
     ctx.scale(a.sx * h.sx, a.sy * h.sy);
     ctx.translate(-x, -foot);
 };
