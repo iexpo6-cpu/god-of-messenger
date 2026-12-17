@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --project src/tsconfig.json && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --project src/tsconfig.json --noEmit",
-    "lint": "tsc --project src/tsconfig.json --noEmit"
+    "dev": "npm --prefix src run dev",
+    "build": "npm --prefix src run build",
+    "preview": "npm --prefix src run preview",
+    "typecheck": "npm --prefix src run typecheck",
+    "lint": "npm --prefix src run lint"
   },
   "devDependencies": {
     "@vitejs/plugin-legacy": "^7.2.1"

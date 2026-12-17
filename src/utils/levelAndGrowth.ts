@@ -155,7 +155,7 @@ export const migrateCompanion =(comp: any, baseLevel?: number, playerAgeStr?: st
         personality: comp.personality && comp.personality !== "알 수 없음" ? comp.personality : "신중함 (ISTJ)", 
         classType: comp.classType || "동료", 
         affection: comp.affection || 50, 
-        loyalty: 50, 
+        loyalty: comp.loyalty ?? 50, 
         chatHistory: comp.chatHistory || [], 
         isLover: comp.isLover || false, 
         breakupWarning: comp.breakupWarning || false, 
@@ -437,7 +437,12 @@ export const getUnlockedSkillSlotsBreakdown = (char: Character): Record<string, 
 };
 
 export const checkAndApplyLevelUp = (char: Character, options?: { skipInactive?: boolean }): { updatedChar: Character, leveledUp: boolean, oldLevel: number, leveledUpCompanions: { companion: Companion, oldLevel: number }[] } => {
-    let updatedChar = { ...char };
+    let updatedChar = {
+        ...char,
+        stats: { ...char.stats },
+        skills: Array.isArray(char.skills) ? char.skills.map(s => ({ ...s })) : char.skills,
+        base: char.base ? { ...char.base } : char.base
+    };
     let leveledUp = false;
     let oldLevel = char.level;
 
@@ -469,7 +474,11 @@ export const checkAndApplyLevelUp = (char: Character, options?: { skipInactive?:
     const applyLevelUpToCompanions = (comps: Companion[], isMonsterUnit = false) => {
         const leveledUpCompanions: { companion: Companion, oldLevel: number }[] = [];
         const updatedComps = comps.map(comp => {
-            let c = { ...comp };
+            let c = {
+                ...comp,
+                stats: { ...comp.stats },
+                skills: Array.isArray(comp.skills) ? comp.skills.map(s => ({ ...s })) : comp.skills
+            };
             const oldLevel = c.level;
             processSkillLevelUp(c); // 동료 스킬 체크
             if (!c.stats.maxHp) c.stats.maxHp = c.level * 20;

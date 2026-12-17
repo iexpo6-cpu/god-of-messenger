@@ -220,8 +220,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
             const lvl = e.level || 1;
             let mult = 20;
             if (lvl > 1000) mult = 500;
-            if (lvl > 800) mult = 300;
-            if (lvl > 600) mult = 200;
+            else if (lvl > 800) mult = 300;
+            else if (lvl > 600) mult = 200;
             else if (lvl > 500) mult = 150;
             else if (lvl > 400) mult = 125;
             else if (lvl > 300) mult = 100;

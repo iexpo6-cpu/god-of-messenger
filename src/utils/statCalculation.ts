@@ -683,7 +683,6 @@ export const calculateDerivedStats = (
                     if (styleBonuses.mAtk) modMAtk += styleBonuses.mAtk;
                     if (styleBonuses.pDef) modPDef += styleBonuses.pDef;
                     if (styleBonuses.mDef) modMDef += styleBonuses.mDef;
-                    if (styleBonuses.agi) modAgi += styleBonuses.agi;
                     if (styleBonuses.crit !== undefined) {
                         const critVal = styleBonuses.crit < 1 ? styleBonuses.crit * 100 : styleBonuses.crit;
                         modCrit += critVal;
@@ -771,6 +770,9 @@ export const calculateDerivedStats = (
     }
     if (shinryokuType && styleBonuses.shinryoku_res && elemental[shinryokuType]) {
         elemental[shinryokuType].res += styleBonuses.shinryoku_res;
+    }
+    if (styleBonuses['atk_에너지']) {
+        modMAtk += styleBonuses['atk_에너지'];
     }
 
     // [MODIFIED] 보스 전리품 세트 효과 및 보스부스트 증폭 연동 (services/bossSetEffectService)
@@ -1182,13 +1184,13 @@ export const calculateDerivedStats = (
                 if (isShinryokuSpecial && passiveScaleAdd > 0) {
                     const specBoost = (passiveScaleAdd * level) / 100;
                     if (skillName.includes('번개') || skillName.includes('뇌전') || skillDesc.includes('번개')) {
-                        if (elemental['뇌전계']) { elemental['뇌전계'].atk += specBoost; elemental['뇌전계'].res += specBoost; }
+                        if (elemental['전격계']) { elemental['전격계'].atk += specBoost; elemental['전격계'].res += specBoost; }
                     }
                     if (skillName.includes('열기') || skillName.includes('화염') || skillDesc.includes('열기')) {
                         if (elemental['화염계']) { elemental['화염계'].atk += specBoost; elemental['화염계'].res += specBoost; }
                     }
                     if (skillName.includes('빙결') || skillName.includes('냉기') || skillDesc.includes('빙결')) {
-                        if (elemental['빙설계']) { elemental['빙설계'].atk += specBoost; elemental['빙설계'].res += specBoost; }
+                        if (elemental['빙결계']) { elemental['빙결계'].atk += specBoost; elemental['빙결계'].res += specBoost; }
                     }
                     if (skillName.includes('독성') || skillName.includes('암흑') || skillDesc.includes('독성')) {
                         if (elemental['암흑계']) { elemental['암흑계'].atk += specBoost; elemental['암흑계'].res += specBoost; }

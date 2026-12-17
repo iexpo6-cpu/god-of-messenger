@@ -221,42 +221,47 @@ export const optimizeSaveData = (rawData: any, options: { preserveMedia?: boolea
 
         // 스킬 미디어 보존 검사
         if (Array.isArray(data.character.skills)) {
-            data.character.skills.forEach((s: any) => {
-                if (s.videoUrl) s.videoUrl = sanitizeMediaUrl(s.videoUrl);
-                if (s.illustrationUrl) s.illustrationUrl = sanitizeMediaUrl(s.illustrationUrl);
-                if (s.imageUrl) s.imageUrl = sanitizeMediaUrl(s.imageUrl);
-            });
+            data.character.skills = data.character.skills.map((s: any) => s ? ({
+                ...s,
+                ...(s.videoUrl ? { videoUrl: sanitizeMediaUrl(s.videoUrl) } : {}),
+                ...(s.illustrationUrl ? { illustrationUrl: sanitizeMediaUrl(s.illustrationUrl) } : {}),
+                ...(s.imageUrl ? { imageUrl: sanitizeMediaUrl(s.imageUrl) } : {})
+            }) : s);
         }
         if (Array.isArray(data.character.bondSkills)) {
-            data.character.bondSkills.forEach((s: any) => {
-                if (s.videoUrl) s.videoUrl = sanitizeMediaUrl(s.videoUrl);
-                if (s.illustrationUrl) s.illustrationUrl = sanitizeMediaUrl(s.illustrationUrl);
-                if (s.imageUrl) s.imageUrl = sanitizeMediaUrl(s.imageUrl);
-            });
+            data.character.bondSkills = data.character.bondSkills.map((s: any) => s ? ({
+                ...s,
+                ...(s.videoUrl ? { videoUrl: sanitizeMediaUrl(s.videoUrl) } : {}),
+                ...(s.illustrationUrl ? { illustrationUrl: sanitizeMediaUrl(s.illustrationUrl) } : {}),
+                ...(s.imageUrl ? { imageUrl: sanitizeMediaUrl(s.imageUrl) } : {})
+            }) : s);
         }
 
         // 동료들의 로그 및 미디어 보존 검사
         const cleanCompanion = (c: any) => {
-            if (!c) return;
-            if (c.saveCode) delete c.saveCode;
-            if (Array.isArray(c.logs) && c.logs.length > 50) {
-                c.logs = c.logs.slice(-50);
+            if (!c) return c;
+            const nextComp = { ...c };
+            if (nextComp.saveCode) delete nextComp.saveCode;
+            if (Array.isArray(nextComp.logs) && nextComp.logs.length > 50) {
+                nextComp.logs = nextComp.logs.slice(-50);
             }
-            if (c.visualUrl) c.visualUrl = sanitizeMediaUrl(c.visualUrl);
-            if (Array.isArray(c.skills)) {
-                c.skills.forEach((s: any) => {
-                    if (s.videoUrl) s.videoUrl = sanitizeMediaUrl(s.videoUrl);
-                    if (s.illustrationUrl) s.illustrationUrl = sanitizeMediaUrl(s.illustrationUrl);
-                    if (s.imageUrl) s.imageUrl = sanitizeMediaUrl(s.imageUrl);
-                });
+            if (nextComp.visualUrl) nextComp.visualUrl = sanitizeMediaUrl(nextComp.visualUrl);
+            if (Array.isArray(nextComp.skills)) {
+                nextComp.skills = nextComp.skills.map((s: any) => s ? ({
+                    ...s,
+                    ...(s.videoUrl ? { videoUrl: sanitizeMediaUrl(s.videoUrl) } : {}),
+                    ...(s.illustrationUrl ? { illustrationUrl: sanitizeMediaUrl(s.illustrationUrl) } : {}),
+                    ...(s.imageUrl ? { imageUrl: sanitizeMediaUrl(s.imageUrl) } : {})
+                }) : s);
             }
+            return nextComp;
         };
 
         if (Array.isArray(data.character.companions)) {
-            data.character.companions.forEach(cleanCompanion);
+            data.character.companions = data.character.companions.map(cleanCompanion);
         }
         if (Array.isArray(data.character.inactiveCompanions)) {
-            data.character.inactiveCompanions.forEach(cleanCompanion);
+            data.character.inactiveCompanions = data.character.inactiveCompanions.map(cleanCompanion);
         }
     }
 

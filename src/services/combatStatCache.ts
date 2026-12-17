@@ -71,11 +71,11 @@ export const buildCombatStatsSignature = (entity: any, excludeBuffs: boolean): s
         }
     }
 
-    // 패시브 스킬 서명 (레벨·공식이 최종 능력치에 곱해지고, 스킬 등급은 클래스 판정에 쓰인다)
+    // 패시브 스킬 서명 (레벨·공식이 최종 능력치에 곱해지고, 스킬 등급·이름·설명 기반 패시브도 포함)
     if (Array.isArray(entity.skills)) {
         for (let i = 0; i < entity.skills.length; i++) {
             const sk = entity.skills[i];
-            if (sk) sig += `|s_${sk.type}:${sk.level || 1}:${sk.tier || ''}:${sk.isPassive ? 1 : 0}:${sk.effectFormula || ''}`;
+            if (sk) sig += `|s_${sk.name || ''}:${sk.type}:${sk.level || 1}:${sk.tier || ''}:${sk.isPassive ? 1 : 0}:${sk.effectFormula || ''}:${sk.description?.length || 0}`;
         }
     }
 
@@ -93,8 +93,12 @@ export const buildCombatStatsSignature = (entity: any, excludeBuffs: boolean): s
     }
 
     // 탈것 서명
-    if (entity.mountedMonster) {
-        const m = entity.mountedMonster;
+    const resolvedMount = entity.mountedMonster || (entity.mountedMonsterId
+        ? (entity.base?.capturedMonsters?.find((m: any) => m?.id === entity.mountedMonsterId)
+            || entity.companions?.find((c: any) => c?.id === entity.mountedMonsterId))
+        : undefined);
+    if (resolvedMount) {
+        const m = resolvedMount;
         const ms = m.stats || {};
         sig += `|m_${m.id || m.name}:${m.level || 1}:${m.bondLevel || 0}:${ms.str || 0},${ms.int || 0},${ms.wis || 0},${ms.def || 0},${ms.agi || 0},${ms.ctrl || 0},${ms.maxHp || 0},${ms.maxMp || 0}`;
     } else if (entity.mountedMonsterId) {

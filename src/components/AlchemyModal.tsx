@@ -556,7 +556,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
   const getRarityCoef = (rarity: ItemRarity, forImbue = false) => {
       if (forImbue && rarity === ItemRarity.MYTHTIC) return 100;
       if (forImbue && rarity === ItemRarity.LEGENDARY) return 10;
-      return RARITY_MULTIPLIERS[rarity] || 1;
+      if (rarity === ItemRarity.MYTHTIC) return 20;
+      return (RARITY_MULTIPLIERS as Record<string, number>)[rarity] || 1;
   };
 
   const applyAlchemyExp = (char: Character, expAmount: number) => {

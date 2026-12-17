@@ -160,10 +160,15 @@ const getEscapePortalImage = (): HTMLImageElement | null => {
 };
 
 // 전리품 드롭 이미지 캐시 (수루룩 드롭 연출용)
+const MAX_LOOT_IMG_CACHE = 150;
 const lootImgCache = new Map<string, HTMLImageElement | null>();
 const getCachedLootImage = (url?: string): HTMLImageElement | null => {
     if (!url) return null;
     if (lootImgCache.has(url)) return lootImgCache.get(url) || null;
+    if (lootImgCache.size >= MAX_LOOT_IMG_CACHE) {
+        const oldestKey = lootImgCache.keys().next().value;
+        if (oldestKey) lootImgCache.delete(oldestKey);
+    }
     lootImgCache.set(url, null);
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -2897,9 +2902,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (hitAllies.length > 0) {
                             let nextU = [...unitsRef.current];
                             hitAllies.forEach(a => {
-                                const dmg = Math.max(120, Math.round(cur.atk * tg.damageMultiplier));
+                                let dmg = Math.max(120, Math.round(cur.atk * tg.damageMultiplier));
+                                if (a.isDefending) dmg = Math.max(1, Math.floor(dmg * 0.5));
+                                const shield = a.shieldHp || 0;
+                                const absorbed = Math.min(shield, dmg);
+                                const hpDmg = Math.max(0, dmg - absorbed);
                                 cb().addFloatText(a.x, a.y - 28, `☄️ -${formatCompactKorean(dmg)}`, '#f43f5e', 1.25);
-                                nextU = nextU.map(u => (u.id === a.id ? { ...u, hp: Math.max(0, u.hp - dmg) } : u));
+                                nextU = nextU.map(u => {
+                                    if (u.id !== a.id) return u;
+                                    const nextHp = Math.max(0, u.hp - hpDmg);
+                                    const nextShield = Math.max(0, shield - absorbed);
+                                    if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                                        (u.sourceEntity as any).stats.hp = nextHp;
+                                    }
+                                    return { ...u, hp: nextHp, shieldHp: nextShield };
+                                });
                             });
                             setUnits(nextU);
                             if (cb().checkBattleOutcome(nextU, roundNum)) {

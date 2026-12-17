@@ -153,9 +153,6 @@ const calculateDamageCore = (
     meta: { hitChance: number; ignoresEvasion: boolean }
 ): DamageCalcResult => {
     try {
-        const atkStats = calculateTotalStats(attacker).total;
-        const defStats = calculateTotalStats(target).total;
-        
         let masteryInfo: { level: number, type: WeaponType } | undefined;
         let subMasteryInfo: { level: number, type: WeaponType } | undefined;
         let elementalSynergy = false;
@@ -654,14 +651,15 @@ const calculateDamageCore = (
             });
         }
 
-        if ((!skill || skill.type === SkillType.PHYSICAL || skill.type === SkillType.MAGIC)) {
+        const isDamagingAttack = !skill || skill.type === SkillType.PHYSICAL || skill.type === SkillType.MAGIC;
+        if (isDamagingAttack) {
             damage = Math.max(1, Math.floor(damage));
         } else {
             damage = 0;
         }
         
         if (isNaN(damage) || !isFinite(damage)) {
-            damage = Math.max(1, Math.floor(atkDerived?.pAtk || 1));
+            damage = isDamagingAttack ? Math.max(1, Math.floor(atkDerived?.pAtk || 1)) : 0;
         }
    // [MODIFIED] 방어 태세 감쇄 효과 적용 로직 추가
         if (target.statusEffects?.some(e => e.name === "방어 태세")) {
@@ -669,6 +667,9 @@ const calculateDamageCore = (
         }
         if (target.statusEffects?.some((e: any) => e.name === "신력 브레이크")) {
             damage = Math.floor(damage * 1.5);
+        }
+        if (isDamagingAttack) {
+            damage = Math.max(1, Math.floor(damage));
         }
         return { damage: Math.floor(damage), isCrit, isMiss: false, affinityEffect, additionalDamage, attackerMythicOptions: atkDerived.mythicOptions, targetMythicOptions: defDerived.mythicOptions };
     } catch (e) {

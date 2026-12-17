@@ -19,6 +19,20 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        chunkSizeWarningLimit: 1200,
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'vendor-react': ['react', 'react-dom'],
+              'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+              'vendor-supabase': ['@supabase/supabase-js'],
+              'vendor-ui': ['lucide-react', 'motion', 'react-markdown'],
+              'vendor-ai': ['@google/genai']
+            }
+          }
+        }
       }
     };
 });

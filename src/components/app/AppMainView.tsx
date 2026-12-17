@@ -8,7 +8,9 @@ import SceneLoadingFallback from '../SceneLoadingFallback';
 import { CityMapBoard, IsolatedCombatContainer } from '../modals/lazyModals';
 import { createInitialParticipantStates } from '../../hooks/useGame';
 import { BattleRole, Character, type CombatState, Companion, type Enemy, Item, type Location, Skill, Stats } from '../../types';
-import { addMasteryExp, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, capEarlyMonsterExp, generateLoot, getCharacterMaxLevel, getMonsterMaxLevel, getRequiredExp, getSkillMasteryMultiplier, getStatPointsPerLevel, getWeaponMasteryMultiplier, getWeaponTypeFromItem } from '../../utils';
+import { addMasteryExp, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, capEarlyMonsterExp, generateLoot, getCharacterMaxLevel, getMonsterMaxLevel, getRequiredExp, getSkillMasteryMultiplier, getStatPointsPerLevel, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processSkillLevelUp } from '../../utils';
+import { processCombatStyleKillProgress } from '../../utils/combatStyleUtils';
+import { processAutomaticGrowth } from '../../services/companionGrowthService';
 import { updateBondSkillMastery } from '../../services/combatUtils';
 import { tickPostCombatStatusEffects } from '../../services/bg3CombatSyncBridge';
 import { MountCombatService } from '../../services/mountCombatService';
@@ -199,21 +201,16 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         const skillMult = Math.max(1, getSkillMasteryMultiplier(nextEntity));
                                         const wepMult = Math.max(1, getWeaponMasteryMultiplier(nextEntity));
 
-                                        // 1. 스킬 숙련도 & 인연 스킬 숙련도 누적 (사용 1회당 +1 × 비약/장비 배율)
+                                        // 1. 스킬 숙련도 & 인연 스킬 숙련도 누적 (사용 1회당 +1 × 비약/장비 배율, 정규 processSkillLevelUp 적용)
                                         if (Object.keys(usedSkillsMap).length > 0) {
                                             const perUseGain = Math.max(1, Math.round((nextEntity.isPotentialLocked ? 2 : 1) * skillMult));
                                             if (Array.isArray(nextEntity.skills)) {
                                                 nextEntity.skills = nextEntity.skills.map((sk: Skill) => {
                                                     const uses = usedSkillsMap[sk.name] || 0;
                                                     if (uses <= 0) return sk;
-                                                    let sLvl = sk.level || 1;
-                                                    let sMas = (sk.currentMastery || 0) + uses * perUseGain;
-                                                    while (sMas >= 100 && sLvl < 10) {
-                                                        sMas -= 100;
-                                                        sLvl += 1;
-                                                    }
-                                                    return { ...sk, level: sLvl, currentMastery: sMas };
+                                                    return { ...sk, currentMastery: (sk.currentMastery || 0) + uses * perUseGain };
                                                 });
+                                                processSkillLevelUp(nextEntity);
                                             }
                                             Object.entries(usedSkillsMap).forEach(([skName, uses]) => {
                                                 for (let ui = 0; ui < uses; ui++) {
@@ -333,6 +330,11 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                                 : { entity: withHp, leveledUp: false };
                                             let nextComp = applyCombatMastery(cLvlRes.entity, c.id);
                                             if (cLvlRes.leveledUp) {
+                                                const grownComp = processAutomaticGrowth(nextComp);
+                                                nextComp = {
+                                                    ...grownComp,
+                                                    statusEffects: grownComp.statusEffects || nextComp.statusEffects || []
+                                                };
                                                 const postCompFinal = calculateFinalStats(nextComp).finalStats;
                                                 nextComp = {
                                                     ...nextComp,
@@ -354,7 +356,10 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         const nextBestiary: Record<string, any> = { ...(updatedChar.bestiary || {}) };
                                         defeated.forEach(en => {
                                             if (!en?.name) return;
-                                            const cleanName = en.name.replace(/^\[BOSS\]\s*|^\[보스\]\s*/i, '').trim();
+                                            const cleanName = en.name
+                                                .replace(/\[.*?\]/g, '')
+                                                .replace(/\s+[A-Z]$/, '')
+                                                .trim();
                                             const prevB = nextBestiary[cleanName] || {
                                                 name: cleanName,
                                                 encountered: true,
@@ -375,14 +380,16 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         });
                                         updatedChar.bestiary = nextBestiary;
 
-                                        // 4-2. 전투계열 숙련도(combatStyleProgress) 상승
-                                        const curStyle = updatedChar.combatStyle;
-                                        if (curStyle && defeated.length > 0) {
-                                            const prevProg = (updatedChar as any).combatStyleProgress || {};
-                                            (updatedChar as any).combatStyleProgress = {
-                                                ...prevProg,
-                                                [curStyle]: (prevProg[curStyle] || 0) + defeated.length
-                                            };
+                                        // 4-2. 전투계열 수련 진행도(processCombatStyleKillProgress) 상승
+                                        if (defeated.length > 0 && updatedChar.targetCombatStyle) {
+                                            const perEnemyExp = Math.max(1, Math.floor(expGain / defeated.length));
+                                            defeated.forEach(en => {
+                                                const styleRes = processCombatStyleKillProgress(updatedChar, en, perEnemyExp);
+                                                updatedChar = styleRes.entity as Character;
+                                                if (styleRes.promotedStyle) {
+                                                    addToLog(`[전투계열 승급] '${styleRes.promotedStyle}' 계열을 습득했습니다!`);
+                                                }
+                                            });
                                         }
 
                                         // 4-3. 일반/용병/군부 퀘스트 처치 진행도 반영
@@ -466,7 +473,7 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                     }
 
                                     const finalStates = createInitialParticipantStates(updatedChar);
-                                    setCharacter(updatedChar);
+                                    handleUpdateCharacter(updatedChar);
 
                                     if (srpgResult.isVictory) {
                                         addToLog(`[전술 대승] ${srpgResult.turns}턴 만에 승리! (EXP +${totalExpGain.toLocaleString()} / 골드 +${totalGoldGain.toLocaleString()} G / 전리품 ${accumulatedLoot.length}개)`);

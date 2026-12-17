@@ -371,12 +371,11 @@ export class GameStorage {
 
     await Promise.all(chunkPromises);
 
-    // 구형 잔여 조각 정리 (단일 청크일 경우 part1, part2가 혹시 존재했다면 조용히 삭제)
-    if (chunks.length === 1) {
-      const p1 = doc(db, 'users', userUid, 'saves', `${slotNum}_part1`);
-      const p2 = doc(db, 'users', userUid, 'saves', `${slotNum}_part2`);
-      deleteDoc(p1).catch(() => {});
-      deleteDoc(p2).catch(() => {});
+    // 구형 잔여 조각 정리 (현재 청크 수보다 큰 _partN 문서가 남지 않도록 정리)
+    for (let staleIdx = chunks.length; staleIdx <= 8; staleIdx++) {
+      if (staleIdx === 0) continue;
+      const staleDoc = doc(db, 'users', userUid, 'saves', `${slotNum}_part${staleIdx}`);
+      deleteDoc(staleDoc).catch(() => {});
     }
 
     return chunks.length;
@@ -710,7 +709,7 @@ export class GameStorage {
     } catch (e: any) {
       const errMsg = e?.message || String(e);
       if (errMsg.includes('Quota exceeded') || errMsg.includes('resource-exhausted') || errMsg.includes('Free daily read units')) {
-        this.isQuotaExceeded = true;
+        this.markQuotaExceeded();
         console.warn("[Cloud Quota Exceeded] Daily Firestore read quota limit reached. Pausing automatic calls.");
       } else {
         console.error("Failed to get cloud info", e);
@@ -740,6 +739,7 @@ export class GameStorage {
         lastSaveAt: null,
         cloudSlotsInfo: {}
       }, { merge: true });
+      this.cloudInfoCache = {};
 
       console.log(`[Cloud] All cloud data cleared.`);
     } catch (e: any) {

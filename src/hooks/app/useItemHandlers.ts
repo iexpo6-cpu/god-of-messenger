@@ -208,15 +208,12 @@ export const useItemHandlers = ({ character, setCharacter, handleUpdateCharacter
       // [NEW] Handle mount unequip
       if (slot === 'mount') {
           if (updatedChar.mountedMonster) {
-              const monster = updatedChar.mountedMonster;
-              
-              monster.isMountedAsMount = false;
+              const monster = { ...updatedChar.mountedMonster, isMountedAsMount: false };
               updatedChar.mountedMonsterId = undefined;
               updatedChar.mountedMonster = undefined;
               
               if (updatedChar.companions.length >= MAX_PARTY_SIZE) {
-                  if (!updatedChar.inactiveCompanions) updatedChar.inactiveCompanions = [];
-                  updatedChar.inactiveCompanions.push(monster);
+                  updatedChar.inactiveCompanions = [...(updatedChar.inactiveCompanions || []), monster];
                   setResultModalData({
                       type: 'success',
                       title: '탈것 해제',
@@ -224,7 +221,7 @@ export const useItemHandlers = ({ character, setCharacter, handleUpdateCharacter
                       items: [{ label: '상태', after: '대기실로 복귀' }]
                   });
               } else {
-                  updatedChar.companions.push(monster);
+                  updatedChar.companions = [...updatedChar.companions, monster];
                   setResultModalData({
                       type: 'success',
                       title: '탈것 해제',
@@ -262,8 +259,11 @@ export const useItemHandlers = ({ character, setCharacter, handleUpdateCharacter
 
             // [MODIFIED] 해제 후 현재 HP/MP가 새로운 최대치를 초과하지 않도록 보정 (Math.min 적용)
           const { finalStats: newFinal } = calculateFinalStats(updatedChar);
-          updatedChar.stats.hp = Math.min(updatedChar.stats.hp, newFinal.maxHp);
-          updatedChar.stats.mp = Math.min(updatedChar.stats.mp, newFinal.maxMp);
+          updatedChar.stats = {
+              ...updatedChar.stats,
+              hp: Math.min(updatedChar.stats.hp, newFinal.maxHp),
+              mp: Math.min(updatedChar.stats.mp, newFinal.maxMp)
+          };
 
           setCharacter(updatedChar); 
           setResultModalData({

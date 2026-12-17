@@ -49,7 +49,8 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
 
   const handleCharacterSubmit = async (formData: any) => {
     setIsLoading(true);
-    const level = formData.startingLevel || 1;
+    try {
+      const level = formData.startingLevel || 1;
     const totalStatPoints = level * 10;
     const statsKeys = ['str', 'int', 'wis', 'def', 'agi', 'ctrl'];
     const distributedStats: any = { hp: 200, maxHp: 200, mp: 200, maxMp: 200 };
@@ -118,8 +119,10 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
 
     setMessages([{ role: 'ai', text: localNarrative }]); 
     setChoices([]); 
-    setView('game'); 
-    setIsLoading(false);
+    setView('game');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleNewGame = () => { 
@@ -154,23 +157,33 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
           });
       } else { 
           setIsLoading(true); 
-          // 가벼운 세이브는 이미지 참조(imgref)를 원래 이미지로 되살려서 불러온다
-          const data = await GameStorage.getFull(key); 
-          if (data) { 
-              justLoadedRef.current = true;
-              const loadedChar = purgeDeceasedCompanions(data.character);
-              elixirRealtimeService.reinitializeFromCharacter(loadedChar);
-              setCharacter(loadedChar); setMessages(data.messages); setChoices(data.choices || []); setSceneType(data.sceneType || 'normal');
-              await resumeGame(data.messages, loadedChar); 
-              setView('game'); setIsSaveLoadOpen(false); 
-          } else {
+          try {
+              // 가벼운 세이브는 이미지 참조(imgref)를 원래 이미지로 되살려서 불러온다
+              const data = await GameStorage.getFull(key); 
+              if (data && data.character) { 
+                  justLoadedRef.current = true;
+                  const loadedChar = purgeDeceasedCompanions(data.character);
+                  elixirRealtimeService.reinitializeFromCharacter(loadedChar);
+                  setCharacter(loadedChar); setMessages(data.messages || []); setChoices(data.choices || []); setSceneType(data.sceneType || 'normal');
+                  await resumeGame(data.messages || [], loadedChar); 
+                  setView('game'); setIsSaveLoadOpen(false); 
+              } else {
+                  setResultModalData({
+                      type: 'warning',
+                      title: '불러오기 실패',
+                      message: '저장된 데이터가 없거나 손상되었습니다.'
+                  });
+              }
+          } catch (err) {
+              console.error('Failed to load save slot:', err);
               setResultModalData({
                   type: 'warning',
-                  title: '불러오기 실패',
-                  message: '저장된 데이터가 없습니다.'
+                  title: '불러오기 오류',
+                  message: '저장 데이터를 불러오는 중 오류가 발생했습니다.'
               });
+          } finally {
+              setIsLoading(false); 
           }
-          setIsLoading(false); 
       }
   };
 
