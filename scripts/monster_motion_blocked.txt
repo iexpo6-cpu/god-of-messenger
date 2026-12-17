@@ -1,4 +1,3 @@
-asia	이누가미	https://i.ibb.co/zWMYBP3s/Kakao-Talk-20260309-161847175-07.png
 asia	가샤도쿠로	https://i.ibb.co/QjFkJKV6/Kakao-Talk-20260309-161847175-05.png
 asia	아웃백 전갈	https://i.ibb.co/BHGBLckZ/Gemini-Generated-Image-fj0bz4fj0bz4fj0b.png
 asia	늪지의 번입	https://i.ibb.co/Rk67Bx93/Gemini-Generated-Image-pqtn79pqtn79pqtn.png
@@ -21,7 +20,6 @@ europe	지혜의 왕 솔로몬의 환영	https://i.ibb.co/5hFP2LSf/Gemini-Genera
 europe	평원 멧돼지	https://i.ibb.co/bM8JFZ8y/Gemini-Generated-Image-fkf1apfkf1apfkf1.png
 europe	야생 올리브 나무 정령	https://i.ibb.co/s9VBnjb9/Gemini-Generated-Image-wf5e72wf5e72wf5e.png
 europe	포도밭 박쥐	https://i.ibb.co/gLK55hM7/Gemini-Generated-Image-himaewhimaewhima.png
-europe	해변 슬라임	https://i.ibb.co/ZRgHKvLg/Gemini-Generated-Image-39weng39weng39we.png
 europe	작은 가고일	https://i.ibb.co/YTPgYyPn/Gemini-Generated-Image-pdnfvkpdnfvkpdnf.png
 europe	성당의 가고일 조각	https://i.ibb.co/S422swTy/Gemini-Generated-Image-gbdp4ggbdp4ggbdp.png
 europe	검투사 견습생	https://i.ibb.co/cSsdvYDk/Gemini-Generated-Image-4aen54aen54aen54.png
@@ -61,12 +59,9 @@ africa	공허의 샤먼	https://i.ibb.co/Xx62pQyh/Gemini-Generated-Image-4joxqj4
 africa	광산 쥐	https://i.ibb.co/5gNhxzHQ/Gemini-Generated-Image-rwpw3grwpw3grwpw.png
 africa	다이아몬드 골렘	https://i.ibb.co/9m0mTMFq/Gemini-Generated-Image-589kgm589kgm589k.png
 africa	지하의 군주	https://i.ibb.co/67QzLj87/Gemini-Generated-Image-2r6g4z2r6g4z2r6g.png
-elf	야생 꽃 사슴	https://i.ibb.co/390jjjRD/Gemini-Generated-Image-smx1q6smx1q6smx1.png
 elf	덩굴 가시 슬라임	https://i.ibb.co/pr6FtbzH/Gemini-Generated-Image-1jpmvs1jpmvs1jpm.png
 elf	숲의 파수꾼	https://i.ibb.co/gFdz1sTH/Gemini-Generated-Image-s7yymxs7yymxs7yy.png
 elf	숲의 대장로 환영	https://i.ibb.co/VWFVM4nw/Gemini-Generated-Image-gkiplugkiplugkip.png
-elf	고대 재앙의 포자	https://i.ibb.co/VctvFh6Z/Gemini-Generated-Image-f5m7l2f5m7l2f5m7.png
-magye	그림자 박쥐	https://i.ibb.co/KjnyWM59/Gemini-Generated-Image-yg7qgbyg7qgbyg7q.png
 magye	고통의 유령	https://i.ibb.co/b5rRqD9G/Gemini-Generated-Image-oikfb8oikfb8oikf.png
 magye	타락한 수견	https://i.ibb.co/vxGkY2xb/Gemini-Generated-Image-rlzyturlzyturlzy.png
 magye	지옥 딱정벌레	https://i.ibb.co/wZDMdZYX/Gemini-Generated-Image-yuvpb0yuvpb0yuvp.png
