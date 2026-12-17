@@ -4382,7 +4382,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const sz = u.isBoss ? 112 : 76;
                     // 동작 띠가 있으면 쉴 때도 첫 칸을 써서 모습과 보는 방향이 바뀌지 않게 한다
                     if (monArt) {
-                        const size = sz * 1.15 * monsterScale(u);
+                        // 초대형 보스가 전장을 덮지 않게 상한을 둔다
+                        const size = Math.min(230, sz * 1.15 * monsterScale(u));
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
                         ctx.save();
                         ctx.translate(ux, 0);
@@ -4574,7 +4575,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const barW = u.isBoss ? 116 : 86;
                 const hpBarH = 12;
                 const mpBarH = 10;
-                const barY = drawY - (u.isBoss ? 96 : 68);
+                // 큰 몬스터는 이름·체력바를 머리 위로 올린다 (화면 밖으로는 나가지 않게)
+                const monTop = monArt && u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) * 0.9 - 14 : 0;
+                const barY = Math.max(42, drawY - Math.max(u.isBoss ? 96 : 68, monTop));
                 const hpPct = Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)));
                 const hpPctInt = Math.round(hpPct * 100);
 

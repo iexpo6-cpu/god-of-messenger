@@ -4,6 +4,7 @@
  */
 import { ATTACK_MS, HURT_MS, type AttackMotion } from './unitMotion';
 import { MONSTER_SHEET_IDS } from './monsterSheetList';
+import { monsterBaseSize } from './monsterSizes';
 import { getStageArt } from '../utils/stageCanvasKit';
 
 const SHEETS = new Set(MONSTER_SHEET_IDS);
@@ -15,30 +16,29 @@ export const monsterSheetUrl = (imageUrl?: string): string | undefined => {
     return id && SHEETS.has(id) ? `/assets/visuals/monster_motion/${id}.webp` : undefined;
 };
 
-// 이름에서 읽는 몸집. 작은 것과 큰 것이 함께 붙으면 곱한다 (예: 거대 쥐)
+// 체급표에 없는 몬스터는 이름에서 몸집을 읽는다. 작은 것과 큰 것이 함께 붙으면 곱한다 (예: 거대 쥐)
 const SMALL_BODY: [RegExp, number][] = [
-    [/새끼|아기|꼬마|박쥐|다람쥐|생쥐|시궁쥐| 쥐|픽시|벌레|나방|반딧불/, 0.72],
-    [/작은|고블린|임프|토끼|요정|페어리|슬라임|거미|두꺼비|고양이|너구리|라쿤|인형|장난감|도깨비불|덩어리/, 0.84],
+    [/새끼|아기|꼬마|박쥐|다람쥐|생쥐|시궁쥐| 쥐|픽시|벌레|나방|반딧불/, 0.6],
+    [/작은|고블린|임프|토끼|요정|페어리|슬라임|거미|두꺼비|고양이|너구리|라쿤|인형|장난감|도깨비불|덩어리/, 0.72],
 ];
 const LARGE_BODY: [RegExp, number][] = [
-    [/거신|거인|타이탄|티탄|드래곤|용왕|고룡|크라켄|리바이어던|베헤모스|히드라|요르문|펜리르/, 1.4],
-    [/골렘|가디언|오우거|트롤|미노타|와이번|맘모스|매머드|코끼리|사이클롭스|거대|군주|제왕|황제|마왕|대왕|대공|절대자/, 1.22],
+    [/거신|거인|타이탄|티탄|드래곤|화룡|용왕|고룡|크라켄|리바이어던|베헤모스|히드라|요르문|펜리르/, 1.75],
+    [/골렘|가디언|오우거|트롤|미노타|와이번|맘모스|매머드|코끼리|사이클롭스|거대|군주|제왕|황제|마왕|대왕|대공|절대자/, 1.35],
 ];
 
 /**
- * 화면에 그릴 때의 크기 배율. 이름의 특징과 레벨로 정한다 (능력치에는 영향 없음).
+ * 화면에 그릴 때의 크기 배율. 몬스터별 체급(monsterSizes)과 레벨로 정한다 (능력치에는 영향 없음).
  * 우두머리·보스 확대는 화면마다 따로 있어 여기서는 넣지 않는다
  */
 export const monsterScale = (mon: object): number => {
     const { name = '', level, levelRange } = mon as { name?: string; level?: number; levelRange?: [number, number] };
-    const small = SMALL_BODY.find(([re]) => re.test(name))?.[1] ?? 1;
-    const large = LARGE_BODY.find(([re]) => re.test(name))?.[1] ?? 1;
+    const body = monsterBaseSize(name)
+        ?? (SMALL_BODY.find(([re]) => re.test(name))?.[1] ?? 1) * (LARGE_BODY.find(([re]) => re.test(name))?.[1] ?? 1);
     const lv = Math.max(1, level ?? levelRange?.[0] ?? 1);
-    // Lv1 0.92 · Lv100 1.06 · Lv1000 1.13
-    const grown = 0.92 + 0.07 * Math.log10(lv);
-    return Math.min(1.5, Math.max(0.68, small * large * grown));
+    // Lv1 0.9 · Lv100 1.1 · Lv1000 1.2
+    const grown = 0.9 + 0.1 * Math.log10(lv);
+    return Math.min(2.3, Math.max(0.45, body * grown));
 };
-
 /** 캐릭터·동료가 입는 몬스터 외형. 스프라이트 주소 대신 'monster-look:<그림 id>' 를 저장한다 */
 export const MONSTER_LOOK = 'monster-look:';
 export const monsterLookSheetUrl = (spriteUrl?: string): string | undefined =>
