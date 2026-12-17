@@ -74,7 +74,7 @@ import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTA
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
-import { monsterSheetUrl, monsterFrameOf, monsterScale, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
+import { monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
@@ -4236,9 +4236,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 if (!isDissolving) {
                 // Ground shadow
+                // 몸집이 큰 몬스터는 그림자도 크게
+                const shadowK = u.team === 'enemy' && monsterSheetUrl(u.visualUrl) ? monsterScale(u) * (u.isBoss ? 1.45 : 1.1) : 1;
                 ctx.fillStyle = 'rgba(0,0,0,0.45)';
                 ctx.beginPath();
-                ctx.ellipse(ux, uy + 14, u.radius * 0.95, u.radius * 0.42, 0, 0, Math.PI * 2);
+                ctx.ellipse(ux, uy + 14, u.radius * 0.95 * shadowK, u.radius * 0.42 * shadowK, 0, 0, Math.PI * 2);
                 ctx.fill();
 
                 // Active / Team Ring — 지금 차례인 유닛은 금빛 이중 고리 + 도는 눈금 + 은은한 빛
@@ -4350,13 +4352,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const pose = isDissolving ? null : poseFrameOf(u.team === 'enemy' ? enemySheetUrl : u.spriteUrl, now, attackRef.current[u.id], hurtRef.current[u.id], u.team === 'ally' ? { ...getLpcActionPose(u.spriteUrl), ...(u.sourceEntity as any)?.customPose } : undefined);
                 const poseArt = pose ? getStageArt(pose.url) : null;
                 // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
-                const monUrl = u.team === 'enemy' && !enemySheetUrl && !isDissolving ? monsterSheetUrl(u.visualUrl) : undefined;
+                // 아군도 몬스터 외형을 입었으면 같은 띠로 그린다
+                const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
                 const monArt = monUrl ? getStageArt(monUrl) : null;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
                 const faceLeft = !!foe && foe.x < u.x;
                 const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined, faceLeft) : null;
                 if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
+                // 서 있는 동안 발끝을 고정하고 살짝 숨쉰다
+                if (!isDissolving && !pose && !monMove?.frame && !attackRef.current[u.id] && u.hp > 0) {
+                    const breath = Math.sin(now / 420 + u.x * 0.05) * 0.018;
+                    ctx.translate(ux, drawY + 14);
+                    ctx.scale(1 - breath * 0.5, 1 + breath);
+                    ctx.translate(-ux, -(drawY + 14));
+                }
                 const drawPose = (size: number) => {
                     const pw = poseArt!.width / pose!.count;
                     ctx.save();
@@ -4462,7 +4472,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 } else {
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                     const sz = u.isPlayer ? 62 : 54;
-                    if (sheet && pose && poseArt) {
+                    if (monArt) {
+                        const size = sz * 1.3;
+                        const fw = monArt.width / MONSTER_SHEET_FRAMES;
+                        ctx.save();
+                        ctx.translate(ux, 0);
+                        if (monMove ? monMove.flip : faceLeft) ctx.scale(-1, 1);
+                        ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + 14 - size * 0.97, size, size);
+                        ctx.restore();
+                        delete swingMapRef.current[u.id]; // 몬스터 그림은 제 무기를 들고 있다
+                    } else if (sheet && pose && poseArt) {
                         drawPose(sz);
                     } else if (sheet) {
                         const fw = sheet.width / 3;

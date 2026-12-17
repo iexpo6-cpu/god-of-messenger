@@ -17,6 +17,8 @@ import SpriteRecolorSection from './sprite/SpriteRecolorSection';
 import LpcCustomizerSection from './sprite/LpcCustomizerSection';
 import PoseUploadSection from './sprite/PoseUploadSection';
 import type { CustomPose } from '../services/poseImport';
+import { getMonsterInfo } from '../monsterfield';
+import { MONSTER_LOOK, monsterSheetUrl } from '../services/monsterSheets';
 
 interface Props {
     character: Character;
@@ -101,6 +103,20 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
             alive = false;
         };
     }, [rawUploadedUrl, bgMode, bgColorHex, bgTolerance]);
+
+    // 몬스터 외형: 도감에서 100회 이상 처치했고 동작 그림이 있는 몬스터 (외형 변환과 같은 조건)
+    const monsterLooks = Object.entries(character.bestiary || {})
+        .filter(([, entry]) => (entry?.defeatedCount || 0) >= 100)
+        .map(([name, entry]) => {
+            const sheet = monsterSheetUrl(getMonsterInfo(name).visualUrl);
+            const id = sheet?.match(/([^/]+)\.webp$/)?.[1];
+            return id ? { name, id, sheet: sheet!, count: entry!.defeatedCount } : null;
+        })
+        .filter((m): m is { name: string; id: string; sheet: string; count: number } => !!m)
+        .sort((a, b) => b.count - a.count);
+    const wornMonster = uploadedDataUrl.startsWith(MONSTER_LOOK)
+        ? monsterLooks.find(m => MONSTER_LOOK + m.id === uploadedDataUrl)?.name || '몬스터'
+        : '';
 
     // 색 교체 전 원본 시트 (선택한 프리셋, 없으면 자동 배정된 시트)
     const baseSprite = resolveEntityRpgSprite(
@@ -235,7 +251,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
             );
         }
 
-        const baseLabel = uploadedDataUrl
+        const baseLabel = wornMonster
+            ? `몬스터 외형: ${wornMonster}`
+            : uploadedDataUrl
             ? '직접 업로드한 커스텀 스프라이트'
             : RPG_SPRITE_CATALOG.find(k => k.key === selectedPresetKey)?.label || '기본 지역 스프라이트';
         const label =
@@ -472,13 +490,16 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                 </div>
             </div>
 
-            <PoseUploadSection
-                key={targetId}
-                name={targetEntity.name}
-                spriteUrl={appliedUrl}
-                pose={targetEntity.customPose}
-                onChange={handlePoseChange}
-            />
+            {/* 몬스터 외형은 제 동작 그림이 있어 따로 올리지 않는다 */}
+            {!appliedUrl.startsWith(MONSTER_LOOK) && (
+                <PoseUploadSection
+                    key={targetId}
+                    name={targetEntity.name}
+                    spriteUrl={appliedUrl}
+                    pose={targetEntity.customPose}
+                    onChange={handlePoseChange}
+                />
+            )}
 
             {/* 색상 변경 (공식 시트에만 적용, 업로드한 스프라이트는 제외) */}
             {mode === 'official' && !uploadedDataUrl && (
@@ -546,6 +567,49 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     })}
                 </div>
             </div>
+            )}
+
+            {/* 몬스터 외형 */}
+            {mode === 'official' && (
+                <div className="bg-[#070b16]/75 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                    <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
+                        <Sparkles size={13} className="text-emerald-400" /> 몬스터 외형 ({monsterLooks.length}종)
+                    </span>
+                    {monsterLooks.length === 0 ? (
+                        <p className="text-[11px] text-slate-400">몬스터 도감에서 100회 이상 처치한 몬스터가 여기에 열립니다.</p>
+                    ) : (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-64 overflow-y-auto pr-1">
+                            {monsterLooks.map(m => (
+                                <button
+                                    key={m.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setRawUploadedUrl('');
+                                        setUploadedDataUrl(MONSTER_LOOK + m.id);
+                                        setSelectedPresetKey('');
+                                        setRecolorRules([]);
+                                    }}
+                                    className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all ${
+                                        uploadedDataUrl === MONSTER_LOOK + m.id
+                                            ? 'bg-emerald-600/25 border-amber-400 shadow-lg'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
+                                    }`}
+                                >
+                                    {/* 띠의 첫 칸만 보여 준다 */}
+                                    <div
+                                        className="w-14 h-14 rounded-lg bg-[#070b16]/70"
+                                        style={{
+                                            backgroundImage: `url(${(import.meta as any).env?.BASE_URL || './'}${m.sheet.slice(1)})`,
+                                            backgroundSize: '1200% 100%',
+                                            backgroundPosition: '0% 0%'
+                                        }}
+                                    />
+                                    <span className="text-[10px] font-bold text-slate-200 truncate w-full text-center">{m.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
             )}
 
             {/* LPC 파츠 조합 커스텀 */}

@@ -686,6 +686,41 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
         return lp;
     }
 
+    // 몬스터 외형(`monster-look:<id>`): 오른쪽을 보는 동작 띠로 4방향 걷기 시트(3×4)를 만든다
+    if (url.startsWith('monster-look:')) {
+        const mp = new Promise<HTMLImageElement | null>((resolve) => {
+            const fail = () => { markSpriteError(url); loadingPromises.delete(url); resolve(null); };
+            const strip = new Image();
+            strip.onerror = fail;
+            strip.onload = () => {
+                const cell = strip.height;
+                const canvas = document.createElement('canvas');
+                canvas.width = cell * 3;
+                canvas.height = cell * 4;
+                const g = canvas.getContext('2d');
+                if (!g) return fail();
+                for (let row = 0; row < 4; row++) {
+                    [1, 0, 3].forEach((frame, col) => { // 왼발 · 정지 · 오른발
+                        g.save();
+                        g.translate(col * cell + cell / 2, row * cell);
+                        if (row === DIRECTION_ROW_MAP.left) g.scale(-1, 1);
+                        g.drawImage(strip, frame * cell, 0, cell, cell, -cell / 2, 0, cell, cell);
+                        g.restore();
+                    });
+                }
+                const dataUrl = canvas.toDataURL('image/png');
+                rememberRecoloredDataUrl(url, dataUrl);
+                const img = new Image();
+                img.onload = () => { spriteImageCache.set(url, img); loadingPromises.delete(url); resolve(img); };
+                img.onerror = fail;
+                img.src = dataUrl;
+            };
+            strip.src = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/monster_motion/${url.slice('monster-look:'.length)}.webp`;
+        });
+        loadingPromises.set(url, mp);
+        return mp;
+    }
+
     // 색 교체 주소(`원본#rc=해시`): 원본을 불러와 색을 바꾼 이미지를 이 주소로 캐시한다.
     const recolor = parseRecolorUrl(url);
     if (recolor) {

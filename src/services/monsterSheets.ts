@@ -39,6 +39,11 @@ export const monsterScale = (mon: object): number => {
     return Math.min(1.5, Math.max(0.68, small * large * grown));
 };
 
+/** 캐릭터·동료가 입는 몬스터 외형. 스프라이트 주소 대신 'monster-look:<그림 id>' 를 저장한다 */
+export const MONSTER_LOOK = 'monster-look:';
+export const monsterLookSheetUrl = (spriteUrl?: string): string | undefined =>
+    spriteUrl?.startsWith(MONSTER_LOOK) ? `/assets/visuals/monster_motion/${spriteUrl.slice(MONSTER_LOOK.length)}.webp` : undefined;
+
 /** 지도 위 몬스터마다 마지막 위치와 움직인 시각 */
 const trail = new WeakMap<object, { x: number; y: number; at: number }>();
 
