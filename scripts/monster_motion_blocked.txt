@@ -1,7 +1,5 @@
 asia	가샤도쿠로	https://i.ibb.co/QjFkJKV6/Kakao-Talk-20260309-161847175-05.png
 asia	아웃백 전갈	https://i.ibb.co/BHGBLckZ/Gemini-Generated-Image-fj0bz4fj0bz4fj0b.png
-asia	늪지의 번입	https://i.ibb.co/Rk67Bx93/Gemini-Generated-Image-pqtn79pqtn79pqtn.png
-asia	가루다의 분신	https://i.ibb.co/5hVprmZQ/Gemini-Generated-Image-2od9l02od9l02od9.png
 asia	태양의 파괴자	https://i.ibb.co/cc3HtQQ0/Gemini-Generated-Image-a9gvyla9gvyla9gv.png
 asia	심연의 디진 로드	https://i.ibb.co/0Rvt64N1/Gemini-Generated-Image-lwtqu3lwtqu3lwtq.png
 asia	사막의 지배자 아포피스의 분신	https://i.ibb.co/ymQBM6G8/Gemini-Generated-Image-rr8fb6rr8fb6rr8f.png
@@ -17,19 +15,14 @@ europe	성검의 수호자	https://i.ibb.co/jvMNHJ9x/Gemini-Generated-Image-33fk
 europe	대현자 멀린의 투영	https://i.ibb.co/MDLXxwnv/Gemini-Generated-Image-x17vmcx17vmcx17v.png
 europe	태초의 호수 요정 비비안	https://i.ibb.co/r2WhCB1Q/Gemini-Generated-Image-tf0tgltf0tgltf0t.png
 europe	지혜의 왕 솔로몬의 환영	https://i.ibb.co/5hFP2LSf/Gemini-Generated-Image-b3lcxeb3lcxeb3lc.png
-europe	평원 멧돼지	https://i.ibb.co/bM8JFZ8y/Gemini-Generated-Image-fkf1apfkf1apfkf1.png
 europe	야생 올리브 나무 정령	https://i.ibb.co/s9VBnjb9/Gemini-Generated-Image-wf5e72wf5e72wf5e.png
 europe	포도밭 박쥐	https://i.ibb.co/gLK55hM7/Gemini-Generated-Image-himaewhimaewhima.png
-europe	작은 가고일	https://i.ibb.co/YTPgYyPn/Gemini-Generated-Image-pdnfvkpdnfvkpdnf.png
-europe	성당의 가고일 조각	https://i.ibb.co/S422swTy/Gemini-Generated-Image-gbdp4ggbdp4ggbdp.png
 europe	검투사 견습생	https://i.ibb.co/cSsdvYDk/Gemini-Generated-Image-4aen54aen54aen54.png
 europe	햇살의 정령	https://i.ibb.co/mFdvT1XQ/Gemini-Generated-Image-luk21dluk21dluk2.png
 europe	성당 수호 사자	https://i.ibb.co/YBB8Nkc6/Gemini-Generated-Image-jzlzgljzlzgljzlz.png
 europe	레오나르도의 기계 거미	https://i.ibb.co/Cp9dfc4T/Gemini-Generated-Image-kdgxekkdgxekkdgx.png
 europe	성기사 단장	https://i.ibb.co/SXW0sDBy/Gemini-Generated-Image-m2to77m2to77m2to.png
 europe	심판의 대행자	https://i.ibb.co/B2dkTNQm/Gemini-Generated-Image-vz0hrvvz0hrvvz0h.png
-europe	태양신 아폴론의 사도	https://i.ibb.co/FbhCJf1W/Gemini-Generated-Image-qmujlzqmujlzqmuj.png
-europe	숲의 픽시(오염)	https://i.ibb.co/WWc5Ftgx/Gemini-Generated-Image-vjsks0vjsks0vjsk.png
 europe	그림자 추적자	https://i.ibb.co/TBMKPd0J/Gemini-Generated-Image-pf5tcppf5tcppf5t.png
 europe	고성의 가고일	https://i.ibb.co/0RV12N2v/Gemini-Generated-Image-8xjk9s8xjk9s8xjk.png
 europe	멸망의 좀비 드래곤	https://i.ibb.co/s9YQpmMS/Gemini-Generated-Image-v6u7gmv6u7gmv6u7.png
@@ -49,8 +42,6 @@ america	공허의 제사장	https://i.ibb.co/LdJ3GvDh/Gemini-Generated-Image-qxi
 america	심연의 잉카 군주	https://i.ibb.co/RkVCVFKm/Gemini-Generated-Image-hyrkuphyrkuphyrk.png
 america	태양신 인티의 투영	https://i.ibb.co/Y7JDGGNJ/Gemini-Generated-Image-yoh7axyoh7axyoh7.png
 america	비취의 창조신	https://i.ibb.co/fV7FgTNQ/Gemini-Generated-Image-ixxpfgixxpfgixxp.png
-africa	모래 슬라임	https://i.ibb.co/G6hJ7hR/Kakao-Talk-20260314-110730979-04.png
-africa	케프리의 거대 스카라베	https://i.ibb.co/k6S4KSQm/Gemini-Generated-Image-s5hde3s5hde3s5hd.png
 africa	사막의 거대 모래벌레	https://i.ibb.co/mCY73TDX/Gemini-Generated-Image-z5qtmjz5qtmjz5qt.png
 africa	파라오의 호위기사	https://i.ibb.co/bj0YrYHJ/Kakao-Talk-20260314-232203381-07.png
 africa	주신 라의 화신	https://i.ibb.co/VWLybk68/Gemini-Generated-Image-tsmniitsmniitsmn.png
