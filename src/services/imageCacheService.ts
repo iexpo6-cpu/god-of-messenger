@@ -6,6 +6,7 @@
  */
 
 import { perfRecord } from './perfMode';
+import { localAppearanceUrl } from './localAppearance';
 
 const DB_NAME = 'GameImageCacheDB';
 const STORE_NAME = 'images';
@@ -147,13 +148,35 @@ export function initGlobalImageCache(): void {
     return lookup;
   };
 
+  // 게임에 담아 둔 외형 그림은 인터넷 대신 그 파일을 쓴다. 파일을 못 읽으면 원래 주소로 한 번 더 시도한다
+  const useLocalCopy = (img: HTMLImageElement, val: string): boolean => {
+    const local = val ? localAppearanceUrl(val) : undefined;
+    if (!local) return false;
+    (img as any).__wantSrc = val;
+    img.addEventListener('error', () => {
+      if ((img as any).__wantSrc === val) originalSrcDescriptor.set!.call(img, val);
+    }, { once: true });
+    originalSrcDescriptor.set!.call(img, local);
+    return true;
+  };
+
+  // React 의 <img src> 는 속성 대입이 아니라 setAttribute 를 쓴다
+  const originalSetAttribute = window.HTMLImageElement.prototype.setAttribute;
+  window.HTMLImageElement.prototype.setAttribute = function (this: HTMLImageElement, name: string, value: string) {
+    if (name === 'src' && typeof value === 'string' && useLocalCopy(this, value)) return;
+    originalSetAttribute.call(this, name, value);
+  };
+
   Object.defineProperty(window.HTMLImageElement.prototype, 'src', {
     ...originalSrcDescriptor,
     set: function (this: HTMLImageElement, val: string) {
       const img = this;
 
+      if (typeof val === 'string' && useLocalCopy(img, val)) return;
+
       // 로컬 파일이나 인라인 데이터는 원본 속성 그대로 대입
       if (!val || val.startsWith('data:') || val.startsWith('blob:') || !val.startsWith('http')) {
+        (img as any).__wantSrc = val;
         originalSrcDescriptor.set!.call(img, val);
         return;
       }
