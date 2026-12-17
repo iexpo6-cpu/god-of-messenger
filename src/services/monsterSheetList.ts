@@ -1103,4 +1103,6 @@ export const MONSTER_SHEET_IDS: string[] = [
     'zhdC6RTV',
     'zhxbScdq',
     'zvccBVJ',
+    'DDrvwX0P',
+    'r2tjt6CQ',
 ];
