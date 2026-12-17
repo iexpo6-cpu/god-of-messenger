@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
+import { drawFieldMonsterSheet } from '../services/monsterSheets';
 import { Character, Enemy, JobType, TemplePersonnel } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -104,6 +106,9 @@ interface TempleNpc {
     gender: RpgSpriteGenderKey;
     spriteUrl: string;
     monsterVisualUrl?: string;
+    goal?: { x: number; y: number } | null;
+    rest?: number;
+    faceLeft?: boolean;
     bubbleTone?: 'praise' | 'hostile' | 'neutral';
     patrolRadius: number;
     reverenceLine: string;
@@ -925,29 +930,10 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         // 멈춤/재출발 거리를 다르게 둬서 경계에서 덜덜 떨지 않게
                         n.engaged = n.engaged ? distToP < TILE * 4.6 : distToP < TILE * 3.6;
                         if (n.engaged) {
-                            const pdx = p.x - nx;
-                            const pdy = p.y - ny;
-                            n.dir = Math.abs(pdx) > Math.abs(pdy) ? (pdx > 0 ? 'right' : 'left') : (pdy > 0 ? 'down' : 'up');
-                            n.walkFrame = 1;
-                            n.animT = 0;
+                            haltStroll(n);
+                            faceToward(n, p.x - nx, p.y - ny);
                         } else {
-                            // 각자 순찰 시간을 따로 흘려서, 멈췄던 자리에서 그대로 이어 걷는다 (순간이동 없음)
-                            n.patrolPhase = (n.patrolPhase ?? 0) + dt * 1000;
-                            const ang = n.patrolPhase * 0.0005 + idx * 1.7;
-                            const nextTx = n.homeTx + Math.cos(ang) * (n.patrolRadius * 0.45);
-                            const nextTy = n.homeTy + Math.sin(ang * 0.7) * (n.patrolRadius * 0.35);
-                            const mdx = nextTx - n.tx;
-                            const mdy = nextTy - n.ty;
-                            n.tx = nextTx;
-                            n.ty = nextTy;
-                            if (Math.abs(mdx) + Math.abs(mdy) > 0.0001) {
-                                n.dir = Math.abs(mdx) > Math.abs(mdy) ? (mdx > 0 ? 'right' : 'left') : (mdy > 0 ? 'down' : 'up');
-                                n.animT = (n.animT ?? 0) + dt;
-                                if (n.animT >= 0.24) {
-                                    n.animT = 0;
-                                    n.walkFrame = ((n.walkFrame ?? 1) + 1) % 3;
-                                }
-                            }
+                            stepStroll(n, dt, (tx, ty) => isBlocked((tx + 0.5) * TILE, (ty + 0.5) * TILE));
                         }
                         if (distToP < nearND) {
                             nearND = distToP;
@@ -1076,7 +1062,13 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         if (nx < camX - 90 || nx > camX + canvas.width + 90 || ny < camY - 90 || ny > camY + canvas.height + 90) return;
 
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
-                        if (mImg && mImg.complete && mImg.naturalWidth > 0) {
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
+                            // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
+                            ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+                            ctx.beginPath();
+                            ctx.ellipse(nx, ny + 22, 34, 10, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
                             ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
                             ctx.beginPath();
                             ctx.ellipse(nx, ny + 22, 34, 12, 0, 0, Math.PI * 2);

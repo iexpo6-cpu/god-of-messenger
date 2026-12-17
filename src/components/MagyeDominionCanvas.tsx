@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
+import { drawFieldMonsterSheet } from '../services/monsterSheets';
+import { getMonsterInfo } from '../monsterfield';
 import { Character, DominionData, Enemy, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -95,6 +98,12 @@ interface MagyeNpc {
     dialogue: string;
     action?: MagyeActionKind;
     isBeast?: boolean;
+    monsterVisualUrl?: string;
+    walkFrame?: number;
+    animT?: number;
+    goal?: { x: number; y: number } | null;
+    rest?: number;
+    faceLeft?: boolean;
 }
 
 interface MagyeDominionCanvasProps {
@@ -443,6 +452,23 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             { kind: 'dominion_tab', tab: 'extraction' }
         );
 
+        const beast = dominion.guardian;
+        if (beast) {
+            addUnit(
+                'magye_guardian_beast',
+                beast.name,
+                '수호 마수',
+                36,
+                42,
+                'male',
+                `크르릉... ${targetLabel}께 복종합니다.`,
+                `${beast.name}이(가) 지배지의 어둠을 지키고 있습니다.`,
+                { kind: 'dominion_tab', tab: 'beast' },
+                true
+            );
+            list[list.length - 1].monsterVisualUrl = (beast as any).visualUrl || (beast as any).imageUrl || getMonsterInfo(beast.name).visualUrl;
+        }
+
         const overseerSpawns = [
             [67, 52], [73, 52], [105, 76], [108, 76]
         ];
@@ -506,7 +532,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         });
 
         return list;
-    }, [nation, city, requiredDominionJob, praisedTarget, bubbleTone, dominion.fear, dominion.corruption, dominion.personnel, allComps]);
+    }, [nation, city, requiredDominionJob, praisedTarget, bubbleTone, dominion.fear, dominion.corruption, dominion.personnel, dominion.guardian, allComps]);
 
     const npcRuntimeRef = useRef<MagyeNpc[]>([]);
     useEffect(() => {
@@ -756,18 +782,15 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                     let nearN: MagyeNpc | null = null;
                     let nearND = TILE * 2.2;
-                    npcRuntimeRef.current.forEach((n, idx) => {
+                    npcRuntimeRef.current.forEach(n => {
                         const nx = n.tx * TILE + TILE / 2;
                         const ny = n.ty * TILE + TILE / 2;
                         const distToP = Math.hypot(p.x - nx, p.y - ny);
                         if (distToP < TILE * 4.0) {
-                            const pdx = p.x - nx;
-                            const pdy = p.y - ny;
-                            n.dir = Math.abs(pdx) > Math.abs(pdy) ? (pdx > 0 ? 'right' : 'left') : (pdy > 0 ? 'down' : 'up');
+                            haltStroll(n);
+                            faceToward(n, p.x - nx, p.y - ny);
                         } else {
-                            const ang = now * 0.0005 + idx * 1.9;
-                            n.tx = n.homeTx + Math.cos(ang) * (n.patrolRadius * 0.45);
-                            n.ty = n.homeTy + Math.sin(ang * 0.7) * (n.patrolRadius * 0.35);
+                            stepStroll(n, dt, (tx, ty) => isBlocked((tx + 0.5) * TILE, (ty + 0.5) * TILE));
                         }
                         if (distToP < nearND) {
                             nearND = distToP;
@@ -892,7 +915,9 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                         const spr = getCachedRpgSpriteImage(n.spriteUrl);
                         const drawSize = n.isBeast ? 62 : 48;
-                        if (spr && spr.complete && spr.naturalWidth > 0) {
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
+                            // 수호 마수는 제 몬스터 동작 그림으로
+                        } else if (spr && spr.complete && spr.naturalWidth > 0) {
                             ctx.fillStyle = 'rgba(0,0,0,0.35)';
                             ctx.beginPath();
                             ctx.ellipse(nx, ny + 18, 13, 5, 0, 0, Math.PI * 2);
@@ -900,7 +925,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             const cellW = spr.naturalWidth / 3;
                             const cellH = spr.naturalHeight / 4;
                             const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
-                            ctx.drawImage(spr, cellW, row * cellH, cellW, cellH, nx - drawSize / 2, ny - drawSize / 2 - 4, drawSize, drawSize);
+                            ctx.drawImage(spr, (n.walkFrame ?? 1) * cellW, row * cellH, cellW, cellH, nx - drawSize / 2, ny - drawSize / 2 - 4, drawSize, drawSize);
                         } else {
                             drawFallbackChibiSprite(ctx, nx, ny + 18, drawSize, n.dir, 1, 'magye', n.gender);
                         }

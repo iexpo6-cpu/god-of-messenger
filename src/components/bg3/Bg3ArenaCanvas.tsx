@@ -4582,7 +4582,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 ctx.restore();
                 if (isDissolving) return;
-                if (!lowSpec && u.team === 'enemy' && (monArt || bossSize)) drawAttackFx(ctx, ux, drawY + 18, bodySize, now, attackRef.current[u.id]);
+                if (!lowSpec && (monArt || bossSize)) drawAttackFx(ctx, ux, drawY + 18, bodySize, now, attackRef.current[u.id]);
                 drawHitFx(ctx, ux, drawY + 18, bodySize, now, hurtRef.current[u.id]);
 
                 // Name + HP Bar (12px, 내부에 HP 수치+% 정렬) + MP Bar (10px, 내부에 MP % 정렬) + Shield Bar
