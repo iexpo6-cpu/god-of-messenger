@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import { Character, Companion, ClassTier, Enemy, Skill, SkillType } from '../types';
 import { getCompanionCP, getCompanionPureCP, checkAndInitializeLiberationEligibility, isMonsterCompanion } from '../services/companionGrowthService';
 import { useResultStage } from './EventSceneStage';
@@ -26,7 +27,14 @@ export interface TrialMessengerInfo {
     skills: Skill[];
 }
 
+/** 시련 모형의 그림은 신화보스에 설정된 신의 사자 그림을 그대로 쓴다 (동작 시트도 그쪽 것이 연결된다) */
 export const getTrialMessengerForShinryoku = (shinryokuType?: string): TrialMessengerInfo => {
+    const info = baseTrialMessenger(shinryokuType);
+    const mythicVisual = SEASONAL_BOSSES[info.bossKey]?.visualUrl;
+    return mythicVisual ? { ...info, visualUrl: mythicVisual } : info;
+};
+
+const baseTrialMessenger = (shinryokuType?: string): TrialMessengerInfo => {
     const rawType = (shinryokuType || '').trim();
 
     // 1. 태양계
