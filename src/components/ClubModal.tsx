@@ -166,6 +166,7 @@ const GET_CLUB_SUB_ACTIVITIES = (club: ClubType): SubActivityOption[] => {
                     contributionGain: 15,
                     itemReward: {
                         name: "정제된 마력 결정",
+                        imageUrl: "https://i.ibb.co/GEN0026/generated.png",
                         type: "Etc",
                         rarity: ItemRarity.MAGIC,
                         description: "마법 공학부 연구실에서 고순도로 정제한 보석 결정입니다.",
@@ -242,6 +243,7 @@ const GET_CLUB_SUB_ACTIVITIES = (club: ClubType): SubActivityOption[] => {
                     contributionGain: 20,
                     itemReward: {
                         name: "압수된 마력 결정",
+                        imageUrl: "https://i.ibb.co/GEN0027/generated.png",
                         type: "Etc",
                         rarity: ItemRarity.MAGIC,
                         description: "불량 학생들에게서 단속을 통해 압수한 순도 높은 마력 결정입니다.",
@@ -270,6 +272,7 @@ const GET_CLUB_SUB_ACTIVITIES = (club: ClubType): SubActivityOption[] => {
                     contributionGain: 25,
                     itemReward: {
                         name: "압수된 희귀 마력 결정",
+                        imageUrl: "https://i.ibb.co/GEN0028/generated.png",
                         type: "Etc",
                         rarity: ItemRarity.RARE,
                         description: "비밀 유흥 모임 단속 과정에서 압수한 고가치 희귀 결정입니다.",
@@ -420,6 +423,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             newChar.schoolData!.reputation += 1;
             const crystal: Item = {
                 name: "압수된 마력 결정",
+                imageUrl: "https://i.ibb.co/GEN0027/generated.png",
                 type: "Etc",
                 rarity: ItemRarity.MAGIC,
                 description: "불량 학생들에게서 압수한 순도 높은 결정입니다.",

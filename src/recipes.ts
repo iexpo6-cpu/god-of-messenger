@@ -318,6 +318,7 @@ export const RECIPES: Recipe[] = [
 export const COOKED_ITEMS: Record<string, Item> = {
     'item_vegetable_soup': {
         name: '야채 스프',
+        imageUrl: 'https://i.ibb.co/GEN0001/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.NORMAL,
         description: '따뜻한 야채 스프입니다. HP를 100 회복하고 피로도를 15 회복합니다.',
@@ -327,6 +328,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_fruit_salad': {
         name: '과일 샐러드',
+        imageUrl: 'https://i.ibb.co/GEN0002/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.MAGIC,
         description: '상큼한 과일 샐러드입니다. MP를 500 회복하고 피로도를 20 회복합니다.',
@@ -336,6 +338,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_ginseng_chicken': {
         name: '삼계탕',
+        imageUrl: 'https://i.ibb.co/GEN0003/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '기력 회복에 좋은 삼계탕입니다. 피로도를 45 회복하며 10턴 동안 모든 스탯이 일시적으로 5 증가합니다.',
@@ -345,6 +348,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_steak': {
         name: '스테이크',
+        imageUrl: 'https://i.ibb.co/GEN0004/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '든든한 스테이크입니다. HP를 300 회복하고 피로도를 25 회복합니다.',
@@ -354,6 +358,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_elixir': {
         name: '만능 영약',
+        imageUrl: 'https://i.ibb.co/GEN0005/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.EPIC,
         description: '모든 것을 회복시키는 영약입니다. HP와 MP를 500 회복하며 피로도를 50 회복합니다.',
@@ -363,6 +368,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_garlic_steak': {
         name: '마늘 스테이크',
+        imageUrl: 'https://i.ibb.co/GEN0006/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.EPIC,
         description: '마늘 향이 가득한 스테이크입니다. 피로도를 30 회복하며 10턴 동안 STR이 일시적으로 10 증가합니다.',
@@ -372,6 +378,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_tomato_salad': {
         name: '토마토 샐러드',
+        imageUrl: 'https://i.ibb.co/GEN0007/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.MAGIC,
         description: '신선한 토마토 샐러드입니다. MP를 100 회복하고 피로도를 15 회복합니다.',
@@ -381,6 +388,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_sweet_potato_pie': {
         name: '고구마 파이',
+        imageUrl: 'https://i.ibb.co/GEN0008/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '달콤한 고구마 파이입니다. HP를 200 회복하고 피로도를 20 회복합니다.',
@@ -390,6 +398,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_watermelon_juice': {
         name: '수박 주스',
+        imageUrl: 'https://i.ibb.co/GEN0009/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.MAGIC,
         description: '시원한 수박 주스입니다. MP를 150 회복하고 피로도를 25 회복합니다.',
@@ -399,6 +408,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_rice_porridge': {
         name: '쌀죽',
+        imageUrl: 'https://i.ibb.co/GEN0010/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.NORMAL,
         description: '부드러운 쌀죽입니다. HP를 50 회복하고 피로도를 15 회복합니다.',
@@ -408,6 +418,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_slime_pudding': {
         name: '슬라임 젤리 푸딩',
+        imageUrl: 'https://i.ibb.co/GEN0011/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.NORMAL,
         description: '말랑말랑한 슬라임 젤리 푸딩입니다. HP를 50 회복하고 피로도를 10 회복합니다.',
@@ -417,6 +428,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_goblin_ear_fry': {
         name: '고블린 귀 튀김',
+        imageUrl: 'https://i.ibb.co/GEN0012/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.NORMAL,
         description: '바삭한 고블린 귀 튀김입니다. 피로도를 15 회복하며 10턴 동안 STR이 일시적으로 5 증가합니다.',
@@ -426,6 +438,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_orc_tooth_soup': {
         name: '오크 어금니 탕',
+        imageUrl: 'https://i.ibb.co/GEN0013/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '진한 오크 어금니 탕입니다. HP를 200 회복하고 피로도를 30 회복합니다.',
@@ -435,6 +448,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_shark_fin': {
         name: '상어 지느러미 찜',
+        imageUrl: 'https://i.ibb.co/GEN0014/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.EPIC,
         description: '고급 상어 지느러미 찜입니다. 피로도를 60 회복하며 10턴 동안 모든 스탯이 일시적으로 10 증가합니다.',
@@ -444,6 +458,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_kraken_leg': {
         name: '크라켄 다리 구이',
+        imageUrl: 'https://i.ibb.co/GEN0015/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '쫄깃한 크라켄 다리 구이입니다. HP를 400 회복하고 피로도를 40 회복합니다.',
@@ -453,6 +468,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_dragon_scale_fry': {
         name: '드래곤 비늘 튀김',
+        imageUrl: 'https://i.ibb.co/GEN0016/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.EPIC,
         description: '전설적인 드래곤 비늘 튀김입니다. 피로도를 50 회복하며 10턴 동안 DEF가 일시적으로 20 증가합니다.',
@@ -462,6 +478,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_vampire_cocktail': {
         name: '뱀파이어 블러드 칵테일',
+        imageUrl: 'https://i.ibb.co/GEN0017/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '매혹적인 뱀파이어 블러드 칵테일입니다. MP를 300 회복하고 피로도를 35 회복합니다.',
@@ -471,6 +488,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_zombie_tartare': {
         name: '좀비 살점 육회',
+        imageUrl: 'https://i.ibb.co/GEN0018/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.NORMAL,
         description: '기괴한 좀비 살점 육회입니다. HP를 150 회복하고 피로도를 10 회복하지만 MP가 50 감소합니다.',
@@ -480,6 +498,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_angel_cake': {
         name: '엔젤 푸드 케이크',
+        imageUrl: 'https://i.ibb.co/GEN0019/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.EPIC,
         description: '천상의 맛 엔젤 푸드 케이크입니다. 피로도를 80 회복하며 10턴 동안 모든 스탯이 일시적으로 15 증가합니다.',
@@ -489,6 +508,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_herbal_tea': {
         name: '특제 허브차',
+        imageUrl: 'https://i.ibb.co/GEN0020/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.MAGIC,
         description: '심신을 편안하게 진정시키는 특제 허브차입니다. 피로도를 40 회복하고 MP를 200 회복합니다.',
@@ -498,6 +518,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_mana_fruit_smoothie': {
         name: '마력 열매 스무디',
+        imageUrl: 'https://i.ibb.co/GEN0021/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.MAGIC,
         description: '달콤하고 시원한 마력 열매 스무디입니다. 피로도를 35 회복하고 MP를 300 회복합니다.',
@@ -507,6 +528,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_vitality_stew': {
         name: '활력 전골',
+        imageUrl: 'https://i.ibb.co/GEN0022/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.RARE,
         description: '진한 국물로 원기를 채우는 활력 전골입니다. 피로도를 60 회복하고 HP를 350 회복합니다.',
@@ -516,6 +538,7 @@ export const COOKED_ITEMS: Record<string, Item> = {
     },
     'item_golden_apple_juice': {
         name: '황금 사과 주스',
+        imageUrl: 'https://i.ibb.co/GEN0023/generated.png',
         type: 'Consumable',
         rarity: ItemRarity.UNIQUE,
         description: '신비로운 황금 사과로 착즙한 영험한 주스입니다. 피로도를 100 회복하고 HP와 MP를 400 회복합니다.',

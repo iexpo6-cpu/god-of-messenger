@@ -99,7 +99,7 @@ export const applyDungeonResult = (char: Character, o: DungeonOutcome, teamIds: 
     let itemText = '';
     if (g === 'S') {
         const item: Item = {
-            id: `dungeon_exam_${Date.now()}`, name: '레귤러스 토벌 우수 휘장', type: 'Accessory', rarity: ItemRarity.RARE,
+            id: `dungeon_exam_${Date.now()}`, name: '레귤러스 토벌 우수 휘장', imageUrl: 'https://i.ibb.co/GEN0025/generated.png', type: 'Accessory', rarity: ItemRarity.RARE,
             description: '고급 레귤러스 학교 기말 합동 토벌에서 S 평가를 받은 팀에게 주는 휘장.', stats: { str: 3, def: 3 } as any, quantity: 1
         };
         next = { ...next, inventory: [...((next as any).inventory || []), item] } as Character;
