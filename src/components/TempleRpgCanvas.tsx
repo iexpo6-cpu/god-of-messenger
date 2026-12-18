@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
+import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
 import { Character, Enemy, JobType, TemplePersonnel } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -106,6 +107,7 @@ interface TempleNpc {
     gender: RpgSpriteGenderKey;
     spriteUrl: string;
     monsterVisualUrl?: string;
+    growthScale?: number;
     goal?: { x: number; y: number } | null;
     rest?: number;
     faceLeft?: boolean;
@@ -473,7 +475,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             dialogue: string,
             action?: TempleActionKind,
             isGuardian = false,
-            monsterVisualUrl?: string
+            monsterVisualUrl?: string,
+            growthScale = 1
         ) => {
             const spr = resolveNpcRpgSprite({ id, name, role, gender }, '신계', nation);
             const finalLine =
@@ -500,6 +503,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 gender,
                 spriteUrl: spr.url,
                 monsterVisualUrl,
+                growthScale,
                 bubbleTone,
                 patrolRadius: isGuardian ? 1.4 : 2.2,
                 reverenceLine: finalLine,
@@ -531,7 +535,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             `${targetLabel}의 기운이 온 성역에 가득합니다. 수호수 성소에서 저를 단련하실 수 있습니다.`,
             { kind: 'temple_tab', tab: 'guardian' },
             true,
-            guardianBoss.visualUrl
+            guardianBoss.visualUrl,
+            guardianScaleOf(guardianStageOf((character.base?.guardianData as any)?.[`_${nation}`]))
         );
         addUnit(
             'temple_reception_steward',
@@ -637,7 +642,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         });
 
         return list;
-    }, [nation, city, cultureKey, isEllaSanctum, character.isGodDefeated, requiredMessengerJob, praisedTarget, bubbleTone, guardianBoss.name, guardianBoss.visualUrl, visitors, personnel.knightIds, personnel.butlerIds, personnel.maidIds, allComps]);
+    }, [nation, city, cultureKey, isEllaSanctum, character.isGodDefeated, requiredMessengerJob, praisedTarget, bubbleTone, guardianBoss.name, guardianBoss.visualUrl, character.base?.guardianData, visitors, personnel.knightIds, personnel.butlerIds, personnel.maidIds, allComps]);
 
     const npcRuntimeRef = useRef<TempleNpc[]>([]);
     useEffect(() => {
@@ -1063,8 +1068,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
                         // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
-                        const guardSize = Math.min(260, 150 * monsterScale({ name: n.name, level: 100 }));
-                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150, !!n.faceLeft)) {
+                        const growth = n.growthScale || 1;
+                        const guardSize = Math.min(520, 150 * growth * monsterScale({ name: n.name, level: 100 }));
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150 * growth, !!n.faceLeft)) {
                             // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
                             ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
                             ctx.beginPath();
@@ -1075,7 +1081,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             ctx.beginPath();
                             ctx.ellipse(nx, ny + 22, 52, 14, 0, 0, Math.PI * 2);
                             ctx.fill();
-                            drawScaledImg(ctx, mImg, `guardian_${n.monsterVisualUrl}`, nx - 72, ny - 120, 144, 144);
+                            drawScaledImg(ctx, mImg, `guardian_${n.monsterVisualUrl}`, nx - 72 * growth, ny - 24 - 96 * growth, 144 * growth, 144 * growth);
                         } else {
                             const spr = getCachedRpgSpriteImage(n.spriteUrl);
                             const drawSize = n.isGuardian ? 64 : 48;

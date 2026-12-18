@@ -5,6 +5,7 @@ import { X, Shield, Sword, Heart, Target, Sparkles, UserPlus, Zap, Activity, Bra
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import { BossData } from '../bossMonsters';
 import { assignRandomCombatStyle } from '../utils';
+import { GUARDIAN_MAX_STAGE, GUARDIAN_STAGE_COST, guardianStageOf, guardianScaleOf, guardianStatMult } from '../services/guardianGrowth';
 
 interface Props {
     character: Character;
@@ -46,6 +47,51 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
 
     const trainCount = localGuardian.trainCount || 0;
     const successRate = 20 + (MAX_TRAIN_COUNT - trainCount) * 0.8;
+    const growthStage = guardianStageOf(localGuardian as any);
+    const nextCost = growthStage < GUARDIAN_MAX_STAGE ? GUARDIAN_STAGE_COST[growthStage + 1] : null;
+    const essenceName = materialName || '사자의 정수';
+    const essenceHave = character.inventory.filter(i => i.name === essenceName).length;
+    const manaHave = character.base?.resources?.manaCrystal || 0;
+
+    // 성체화: 재료만 있으면 확실히 한 단계 성장 (실패 없음) — 몸집이 커지고 모든 능력치 +10%
+    const handleGrowStage = () => {
+        if (isRecruited || !nextCost || !character.base) return;
+        const missing: string[] = [];
+        if (manaHave < nextCost.mana) missing.push(`마정석 ${(nextCost.mana - manaHave).toLocaleString()}개`);
+        if (essenceHave < nextCost.essence) missing.push(` ${nextCost.essence - essenceHave}개`);
+        if (missing.length > 0) {
+            setResultData({ type: 'warning', title: '재료 부족', message: '성체화에는 마정석과 정수가 필요합니다.', items: missing.map(m => ({ label: '부족', after: m })) });
+            return;
+        }
+        const newChar = JSON.parse(JSON.stringify(character)) as Character;
+        if (!newChar.base) return;
+        if (!newChar.base.resources) newChar.base.resources = {} as any;
+        newChar.base.resources.manaCrystal = (newChar.base.resources.manaCrystal || 0) - nextCost.mana;
+        let toRemove = nextCost.essence;
+        newChar.inventory = newChar.inventory.filter(item => {
+            if (toRemove > 0 && item.name === essenceName) { toRemove--; return false; }
+            return true;
+        });
+        const ratio = guardianStatMult(growthStage + 1) / guardianStatMult(growthStage);
+        const newStats = { ...localGuardian.stats } as Stats;
+        (Object.keys(newStats) as (keyof Stats)[]).forEach(k => {
+            const v = newStats[k];
+            if (typeof v === 'number') (newStats as any)[k] = Math.floor(v * ratio);
+        });
+        if (!newChar.base.guardianData) newChar.base.guardianData = {};
+        newChar.base.guardianData[guardianId] = { ...localGuardian, stats: newStats, growthStage: growthStage + 1 } as any;
+        onUpdateCharacter(newChar, `[수호수 성체화] ${bossData.name}이(가) ${growthStage + 1}단계로 자라 몸집이 커지고 모든 능력치가 늘어났습니다.`);
+        setResultData({
+            type: 'success',
+            title: '성체화 성공!',
+            message: `의 몸집이 한층 커지고 힘이 깃들었습니다.`,
+            items: [
+                { label: '성체화 단계', before: `/${GUARDIAN_MAX_STAGE}`, after: `/${GUARDIAN_MAX_STAGE}` },
+                { label: '크기', before: `×${guardianScaleOf(growthStage)}`, after: `×${guardianScaleOf(growthStage + 1)}` },
+                { label: '능력치 보너스', after: `+${(growthStage + 1) * 10}%` }
+            ]
+        });
+    };
 
     const handleTrainStat = (statKey: keyof Stats) => {
         if (isRecruited) return;
@@ -281,12 +327,42 @@ const GuardianManagementModal: React.FC<Props> = ({ character, bossData, onClose
                         
                         <div className="lg:col-span-1 space-y-5">
                             <div className="aspect-square rounded-2xl overflow-hidden border-2 border-indigo-500/30 shadow-2xl relative group max-w-sm mx-auto lg:max-w-none">
-                                <img src={bossData.visualUrl} alt="Guardian" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                <img src={bossData.visualUrl} alt="Guardian" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" style={{ transform: `scale(${1 + (guardianScaleOf(growthStage) - 1) * 0.3})`, transformOrigin: 'center 70%' }} />
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#070b16]/80 to-transparent"></div>
                                 <div className="absolute bottom-4 left-4 right-4">
                                     <span className="text-[10px] text-indigo-400 font-bold bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800">레벨 {localGuardian.level}</span>
                                     <h3 className="text-lg sm:text-xl font-bold text-white mt-1 truncate">{bossData.name}</h3>
                                 </div>
+                            </div>
+
+                            <div className="bg-[#070b16] p-4 rounded-2xl border border-amber-500/40 space-y-3">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-xs text-amber-400 font-bold">성체화 (크기·능력치)</span>
+                                    <span className="text-xs font-mono text-white">{growthStage} / {GUARDIAN_MAX_STAGE}</span>
+                                </div>
+                                <div className="flex gap-1">
+                                    {Array.from({ length: GUARDIAN_MAX_STAGE }).map((_, i) => (
+                                        <div key={i} className={`h-2 flex-1 rounded-full border border-white/10 ${i < growthStage ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]' : 'bg-[#0c1324]'}`}></div>
+                                    ))}
+                                </div>
+                                <div className="flex justify-between text-[10px] text-slate-400">
+                                    <span>크기 ×{guardianScaleOf(growthStage)}</span>
+                                    <span>능력치 +{growthStage * 10}%</span>
+                                </div>
+                                {nextCost ? (
+                                    <>
+                                        <div className="text-[10px] text-slate-300 space-y-0.5">
+                                            <div className={manaHave >= nextCost.mana ? 'text-purple-300' : 'text-red-400'}>마정석 {manaHave.toLocaleString()} / {nextCost.mana.toLocaleString()}</div>
+                                            <div className={essenceHave >= nextCost.essence ? 'text-amber-300' : 'text-red-400'}>{essenceName} {essenceHave} / {nextCost.essence}</div>
+                                            <div className="text-slate-500">다음: 크기 ×{guardianScaleOf(growthStage + 1)} · 능력치 +{(growthStage + 1) * 10}% (실패 없음)</div>
+                                        </div>
+                                        <button onClick={handleGrowStage} disabled={isRecruited} className={`w-full py-2.5 rounded-xl font-bold text-xs border ${isRecruited ? 'bg-[#070b16] text-slate-700 border-[#0c1324] cursor-not-allowed' : 'bg-gradient-to-r from-amber-700 to-amber-500 text-white border-amber-400/50 hover:scale-[1.02] active:scale-95'}`}>
+                                            {growthStage + 1}단계로 성체화
+                                        </button>
+                                    </>
+                                ) : (
+                                    <div className="text-center text-xs font-bold text-amber-300">최종 단계에 도달했습니다</div>
+                                )}
                             </div>
 
                             <div className="bg-[#070b16] p-4 rounded-2xl border border-indigo-500/30 space-y-3">

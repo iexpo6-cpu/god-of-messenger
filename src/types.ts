@@ -2612,7 +2612,7 @@ export interface Base {
   farmAutoPlantConfig?: Record<string, string>; // [NEW] instanceId -> cropId (자동 재배 지시)
   mineSpecializations?: Record<string, string>; // [NEW] instanceId -> specializationId
   dispatched?: DispatchMission[];
-  guardianData?: Record<string, { level: number, stats: Stats, affection: number, trainCount?: number }>; 
+  guardianData?: Record<string, { level: number, stats: Stats, affection: number, trainCount?: number, growthStage?: number }>; 
   templePersonnel?: Record<string, TemplePersonnel>;
   divinePowerBoosts?: Record<string, number>;
   elementalDamageBoosts?: Record<string, number>;

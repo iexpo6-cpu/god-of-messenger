@@ -3675,7 +3675,8 @@ useEffect(() => {
               level: comp.level,
               stats: { ...comp.stats },
               affection: comp.affection,
-              trainCount: (newChar.base.guardianData[guardianId] as any)?.trainCount || 0
+              trainCount: (newChar.base.guardianData[guardianId] as any)?.trainCount || 0,
+              growthStage: (newChar.base.guardianData[guardianId] as any)?.growthStage || 0
           };
 
           const newCompanions = [...newChar.companions];
