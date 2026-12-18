@@ -345,13 +345,14 @@ export const getFallbackImage = (type: string, weaponType?: string) => {
         if (weaponType === 'Bow') return "https://i.ibb.co/0jm72MhS/2.png";
         if (weaponType === 'Axe') return "https://i.ibb.co/G4Zt9Gnb/4.png";
         if (weaponType === 'Blunt') return "https://i.ibb.co/QFwcSGBC/6.png";
-        return "https://i.ibb.co/Kz56VGDS/image.png";
+        // 종류를 모르는 무기는 기본 검 그림 (예전 교차 무기 로고는 너무 밋밋했다)
+        return "https://i.ibb.co/qGb8FPt/7.png";
     }
     if (type === 'SubWeapon') return "https://i.ibb.co/mCWSXPpC/Kakao-Talk-20251224-165703403-01.png";
     if (type === 'Body' || type.includes('Armor')) return "https://i.ibb.co/dRJr9BC/1.png";
     if (type === 'Head') return "https://i.ibb.co/cSM290NW/3.png";
     if (type === 'Feet') return "https://i.ibb.co/8DBbN4hs/Gemini-Generated-Image-ble476ble476ble4.png";
-    if (type === 'Hand') return "https://i.ibb.co/Kz56VGDS/image.png";
+    if (type === 'Hand') return "https://i.ibb.co/sv9KMmM6/Gemini-Generated-Image-wwlb0uwwlb0uwwlb.png";
     if (type === 'Accessory') return "https://i.ibb.co/35yMc1WV/Kakao-Talk-20251224-165703403.png";
     if (type.includes('Consumable')) return "https://i.ibb.co/7dckmsMV/1.png";
     return "https://i.ibb.co/6RsrXBZW/image.png";
