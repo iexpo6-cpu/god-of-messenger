@@ -1783,7 +1783,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // Smooth walk / jump animation
     const animateMove = useCallback(
-        async (unitId: string, tx: number, ty: number, isJump = false, path?: Array<{ x: number; y: number }>) => {
+        async (unitId: string, tx: number, ty: number, isJump = false, path?: Array<{ x: number; y: number }>, opts?: { ms?: number; free?: boolean }) => {
             const cur = unitsRef.current.find(u => u.id === unitId);
             if (!cur) return;
             // 장애물을 돌아가는 경로가 있으면 꺾이는 지점마다 나눠 걷는다 (이동력도 경로 길이만큼 소모)
@@ -1798,13 +1798,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             const lastFrom = legs.length > 1 ? legs[legs.length - 2] : { x: cur.x, y: cur.y };
             const dir = calcDir(tx - lastFrom.x, ty - lastFrom.y);
-            const totalDur = fastMode ? Math.min(320, Math.max(140, d * 0.7)) : Math.min(720, Math.max(220, d * 1.35));
+            const totalDur = opts?.ms ?? (fastMode ? Math.min(320, Math.max(140, d * 0.7)) : Math.min(720, Math.max(220, d * 1.35)));
             let sx = cur.x;
             let sy = cur.y;
+            let lastWalk: WalkAnim | null = null;
             for (const p of legs) {
                 const legLen = distPx(sx, sy, p.x, p.y);
                 const legDur = Math.max(40, totalDur * (d > 0 ? legLen / d : 1));
-                walkAnimRef.current = {
+                lastWalk = {
                     unitId,
                     sx,
                     sy,
@@ -1814,11 +1815,25 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     startTime: performance.now(),
                     duration: legDur
                 };
+                walkAnimRef.current = lastWalk;
                 await waitMs(legDur);
                 sx = p.x;
                 sy = p.y;
             }
-            walkAnimRef.current = null;
+            // 걷는 그림을 바로 치우면 새 위치가 화면에 반영되기 전 한두 프레임 동안 출발점으로 되돌아가 보인다(순간이동처럼).
+            // 새 위치가 반영될 때까지 도착점에 붙여 둔다.
+            {
+                const mine = lastWalk;
+                const t0 = performance.now();
+                const release = () => {
+                    const u = unitsRef.current.find(x => x.id === unitId);
+                    const landed = !u || (Math.abs(u.x - tx) < 0.5 && Math.abs(u.y - ty) < 0.5);
+                    if (landed || performance.now() - t0 > 600) {
+                        if (walkAnimRef.current === mine) walkAnimRef.current = null;
+                    } else requestAnimationFrame(release);
+                };
+                requestAnimationFrame(release);
+            }
             const steppedFortIdx = arena.obstacles.findIndex(
                 o => o.kind === 'fort' && distPx(tx, ty, o.x, o.y) <= o.radius + 26
             );
@@ -1843,7 +1858,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         dir,
                         hp: nextHp,
                         // 점프 애니메이션은 밀쳐짐·합류 같은 강제 이동에도 쓰이므로 이동력은 여기서 빼지 않는다 (도약은 핸들러에서 차감)
-                        remainingMeters: isJump ? u.remainingMeters : Math.max(0, +(u.remainingMeters - pxToMeters(d)).toFixed(1)),
+                        remainingMeters: isJump || opts?.free ? u.remainingMeters : Math.max(0, +(u.remainingMeters - pxToMeters(d)).toFixed(1)),
                         hasBonusAction: isJump ? false : u.hasBonusAction
                     };
                 })
@@ -2193,7 +2208,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 텔레포트: 장애물·기회공격 무시하고 즉시 순간이동!
                     spawnParticles(caster.x, caster.y, '#c084fc', 24, 4.0);
                     addFloatText(caster.x, caster.y - 32, '⚡ 순간이동!', '#c084fc', 1.15);
-                    setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, x: landX, y: landY, dir: faceDir } : u)));
+                    // 한 칸에 바로 옮기지 않고 아주 빠르게 미끄러져 가서(이동력은 쓰지 않음) 갑자기 사라졌다 나타나는 어색함을 줄인다
+                    await animateMove(caster.id, landX, landY, false, undefined, { ms: fastMode ? 110 : 180, free: true });
+                    setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: faceDir } : u)));
                     cameraTargetRef.current = { x: landX, y: landY };
                     spawnParticles(landX, landY, '#fde047', 26, 4.2);
                     addFloatText(landX, landY - 36, '⚡ 텔레포트 타격!', '#fde047', 1.2);
