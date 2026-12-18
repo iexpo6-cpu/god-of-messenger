@@ -185,6 +185,7 @@ export const MONSTER_SHEET_IDS: string[] = [
     '847n67Nr',
     '84R4d5P4',
     '84TvpDyD',
+    '84gMBZzT',
     '8D6jPzZY',
     '8DQrKmNG',
     '8Ddydmnr',
