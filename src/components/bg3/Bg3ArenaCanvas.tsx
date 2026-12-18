@@ -1053,6 +1053,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             if (u.enemyTokenPart) urls.add(getPropAssetUrl('srpg', u.enemyTokenPart));
             if (u.team === 'enemy' && u.visualUrl) track(loadTransparentMonsterSprite(u.visualUrl));
             if (u.mountVisualUrl) track(loadTransparentMonsterSprite(u.mountVisualUrl));
+            if (u.mountVisualUrl) { const ms = monsterSheetUrl(u.mountVisualUrl); if (ms) getStageArt(ms); } // 탈것 동작 띠도 미리 받아 둔다
             track(loadRpgSpriteImage(u.spriteUrl));
         });
         urls.forEach(url => track(loadCityAssetImage(url)));
@@ -2516,7 +2517,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         tx: liveMountTarget.x,
                         ty: liveMountTarget.y,
                         startTime: performance.now(),
-                        duration: 540
+                        duration: 780
                     });
 
                     const mountAttackSkills = (mount.skills || []).filter(
@@ -4761,55 +4762,63 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             mountDashAnimsRef.current = mountDashAnimsRef.current.filter(anim => now - anim.startTime < anim.duration);
             mountDashAnimsRef.current.forEach(anim => {
                 const p = Math.min(1, (now - anim.startTime) / anim.duration);
-                const lungeT = p < 0.55 ? p / 0.55 : 1 - (p - 0.55) / 0.45;
+                // 0~0.4 달려감 → 0.4~0.7 공격(제자리에서 덮침) → 0.7~1 물러나며 사라짐
+                const lungeT = p < 0.4 ? p / 0.4 : p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
                 const ease = 1 - Math.pow(1 - lungeT, 2);
-                const cx = anim.sx + (anim.tx - anim.sx) * ease;
-                const cy = anim.sy + (anim.ty - anim.sy) * ease - Math.sin(lungeT * Math.PI) * 24;
-                const mSprite = getCachedMonsterSprite(anim.visualUrl);
-                const rad = 24;
+                // 목표 바로 앞까지만 간다 (겹치지 않게 조금 앞에서 멈춤)
+                const dxm = anim.tx - anim.sx, dym = anim.ty - anim.sy;
+                const lenm = Math.max(1, Math.hypot(dxm, dym));
+                const stop = Math.max(0, lenm - 34) / lenm;
+                const cx = anim.sx + dxm * stop * ease;
+                const foot = anim.sy + dym * stop * ease + 14;
+                const sheetUrl = monsterSheetUrl(anim.visualUrl);
+                const sheet = sheetUrl ? getStageArt(sheetUrl) : null;
+                const mSprite = sheet ? null : getCachedMonsterSprite(anim.visualUrl);
+                const size = Math.min(150, 76 * 1.15 * monsterScale({ name: anim.mountName } as any));
+                const faceLeft = dxm < 0;
+                const alpha = p > 0.88 ? (1 - p) / 0.12 : 1;
 
+                // 발밑 그림자
                 ctx.save();
-                ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
-                ctx.shadowColor = 'rgba(52, 211, 153, 0.85)';
-                ctx.shadowBlur = lowSpec ? 0 : 16;
+                ctx.globalAlpha = alpha * 0.4;
+                ctx.fillStyle = '#000';
                 ctx.beginPath();
-                ctx.arc(cx, cy, rad + 2, 0, Math.PI * 2);
-                ctx.fillStyle = '#064e3b';
+                ctx.ellipse(cx, foot, size * 0.32, size * 0.1, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
 
                 ctx.save();
-                ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
-                if (mSprite) {
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-                    ctx.closePath();
-                    ctx.clip();
+                ctx.globalAlpha = alpha;
+                ctx.translate(cx, foot);
+                if (faceLeft) ctx.scale(-1, 1);
+                if (sheet) {
+                    // 동작 띠: 달릴 때 0~3칸, 공격할 때 4~7칸 (오른쪽을 보는 그림)
+                    const fw = sheet.width / MONSTER_SHEET_FRAMES;
+                    const frame = p < 0.4 || p >= 0.7 ? Math.floor(now / 90) % 4 : 4 + Math.min(3, Math.floor(((p - 0.4) / 0.3) * 4));
+                    ctx.drawImage(sheet, frame * fw, 0, fw, sheet.height, -size / 2, -size * 0.98, size, size);
+                } else if (mSprite) {
                     const sw = mSprite.width || 64;
                     const sh = mSprite.height || 64;
-                    const sc = Math.max((rad * 2) / sw, (rad * 2) / sh);
-                    ctx.drawImage(mSprite.source, cx - (sw * sc) / 2, cy - (sh * sc) * 0.45, sw * sc, sh * sc);
+                    const sc = size / Math.max(sw, sh);
+                    ctx.drawImage(mSprite.source, -(sw * sc) / 2, -sh * sc * 0.98, sw * sc, sh * sc);
                 } else {
-                    ctx.font = 'bold 22px sans-serif';
+                    ctx.font = 'bold 30px sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('🐎', cx, cy + 8);
+                    ctx.fillText('🐎', 0, -8);
                 }
                 ctx.restore();
 
+                // 때리는 순간 타격선
+                if (p >= 0.45 && p < 0.7) drawHitFx(ctx, anim.tx, anim.ty + 10, size, now, { start: anim.startTime + anim.duration * 0.45 });
+
                 ctx.save();
-                ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
-                ctx.strokeStyle = '#6ee7b7';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.globalAlpha = alpha;
                 ctx.font = 'bold 10px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#6ee7b7';
-                ctx.fillText(`🐎 ${anim.mountName}`, cx, cy - rad - 6);
+                ctx.fillText(`🐎 ${anim.mountName}`, cx, foot - size - 4);
                 ctx.restore();
             });
-
             projectilesRef.current = projectilesRef.current.filter(p => now - p.startTime < p.duration);
             projectilesRef.current.forEach(p => {
                 const t = Math.min(1, (now - p.startTime) / p.duration);
