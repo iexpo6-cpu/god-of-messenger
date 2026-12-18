@@ -26,6 +26,45 @@ interface Props {
     onSuccessNotice?: (title: string, message: string) => void;
 }
 
+/** 몬스터 외형의 동작 미리보기: 대기·걷기·공격·피격을 직접 눌러 확인한다 (12칸 띠: 0~3 이동 · 4~7 공격 · 8~11 피격) */
+const MonsterMotionPreview: React.FC<{ id: string; name: string }> = ({ id, name }) => {
+    const [motion, setMotion] = useState<'idle' | 'walk' | 'attack' | 'hurt'>('attack');
+    const [tick, setTick] = useState(0);
+    useEffect(() => {
+        const iv = setInterval(() => setTick(n => n + 1), motion === 'walk' ? 130 : 110);
+        return () => clearInterval(iv);
+    }, [motion]);
+    // 공격·피격은 4칸을 한 번 보여 주고 잠깐 쉰 뒤 반복한다
+    const cycle = tick % 9;
+    const step = Math.min(3, cycle);
+    const rest = cycle >= 4;
+    const frame = motion === 'idle' ? 0 : motion === 'walk' ? tick % 4 : motion === 'attack' ? (rest ? 0 : 4 + step) : (rest ? 0 : 8 + step);
+    const url = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/monster_motion/${id}.webp`;
+    const tabs: ['idle' | 'walk' | 'attack' | 'hurt', string][] = [['idle', '대기'], ['walk', '걷기'], ['attack', '공격'], ['hurt', '피격']];
+    return (
+        <div className="bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-3 flex items-center gap-4">
+            <div
+                className="w-28 h-28 shrink-0 rounded-lg border border-amber-200/15 bg-[#0c1324]"
+                style={{ backgroundImage: `url(${url})`, backgroundRepeat: 'no-repeat', backgroundSize: '1200% 100%', backgroundPosition: `${(frame / 11) * 100}% 0` }}
+            />
+            <div className="space-y-2 min-w-0">
+                <div className="text-xs font-black text-amber-300 truncate">{name} 동작 미리보기</div>
+                <div className="flex gap-1.5 flex-wrap">
+                    {tabs.map(([k, label]) => (
+                        <button
+                            key={k}
+                            onClick={() => { setMotion(k); setTick(0); }}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${motion === k ? 'bg-amber-600 text-white border-amber-400' : 'bg-[#16203a] text-slate-300 border-white/10'}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                <p className="text-[10px] text-slate-400">전투에서도 공격할 때 공격 동작, 맞을 때 피격 동작이 이 그림으로 나옵니다.</p>
+            </div>
+        </div>
+    );
+};
 const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, onSuccessNotice }) => {
     const [targetId, setTargetId] = useState<string>('player');
     const [selectedPresetKey, setSelectedPresetKey] = useState<string>(character.rpgSpriteKey || '');
@@ -489,6 +528,13 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     )}
                 </div>
             </div>
+
+            {/* 고른 몬스터 외형의 동작 미리보기 */}
+            {(uploadedDataUrl.startsWith(MONSTER_LOOK) || appliedUrl.startsWith(MONSTER_LOOK)) && (() => {
+                const cur = uploadedDataUrl.startsWith(MONSTER_LOOK) ? uploadedDataUrl : appliedUrl;
+                const mid = cur.slice(MONSTER_LOOK.length);
+                return <MonsterMotionPreview key={mid} id={mid} name={monsterLooks.find(m => m.id === mid)?.name || '몬스터'} />;
+            })()}
 
             {/* 몬스터 외형은 제 동작 그림이 있어 따로 올리지 않는다 */}
             {!appliedUrl.startsWith(MONSTER_LOOK) && (
