@@ -17,6 +17,7 @@ import { getAllyMaxBreakGauge, getEnemyMaxBreakGauge } from './shinryokuBreakSer
 import { CityCultureKey, resolveCityCultureKey } from './cityAssetManifest';
 import {
     resolveEntityRpgSprite,
+    resolveNpcRpgSprite,
     RpgSpriteGenderKey,
     RpgSpriteRegionKey,
     SpriteDirection
@@ -653,11 +654,16 @@ export const buildBg3EnemyUnits = (
         const passiveBonuses = extractPassiveCombatBonuses(enemy.skills || [], maxHp, maxMp, (enemy as any).statusEffects);
         // 대련·결투 상대 NPC는 마을에서 보던 외형 그대로
         const npcLook = (enemy as any).npcLook;
-        const sprite = resolveEntityRpgSprite(
-            npcLook || { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
-            region,
-            nation
-        );
+        // 그림 주소가 없는 사람 모습 적(경비대장·자객·반란군 등)은 이름에서 역할을 읽어 기존 NPC 스프라이트를 쓴다
+        const humanRole = npcLook || enemy.visualUrl ? undefined : humanEnemyRoleOf(enemy.name || '');
+        const enemyGender = (enemy as any).gender || (idx % 2 === 0 ? 'male' : 'female');
+        const sprite = humanRole
+            ? resolveNpcRpgSprite({ id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: enemyGender, role: humanRole }, region, nation)
+            : resolveEntityRpgSprite(
+                npcLook || { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
+                region,
+                nation
+            );
 
         const maxBrk = getEnemyMaxBreakGauge(enemy);
         return {
@@ -716,6 +722,17 @@ export const buildBg3EnemyUnits = (
             sourceEntity: syncedEnemy
         };
     });
+};
+
+/** 그림 없는 사람 모습 적의 이름에서 NPC 스프라이트 역할을 읽는다 (해당 없으면 undefined) */
+const humanEnemyRoleOf = (name: string): string | undefined => {
+    if (/경비|수비|위병|병사|정예병|친위|호위|순찰|근위/.test(name)) return '경비병';
+    if (/자객|암살|검사|무사|낭인|도적|산적|용병|기습대|침입|사냥꾼|결투 상대|투사/.test(name)) return '용병';
+    if (/귀족|왕족|황제|총사령|사령관/.test(name)) return '귀족';
+    if (/학자|마법사|사제|연금|술사/.test(name)) return '학자';
+    if (/상인|행상|장인|대장장이/.test(name)) return '상인';
+    if (/반란|주민|농민|방문객|반역자|폭도/.test(name)) return '주민';
+    return undefined;
 };
 
 /**
