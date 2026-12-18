@@ -245,7 +245,7 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
                 m.vx *= 1 - 6 * dt; m.vy *= 1 - 6 * dt;
             } else if (d < 190 && !s.knocked) {
                 m.x += (dx / d) * 62 * dt; m.y += (dy / d) * 62 * dt;
-                m.flip = dx < 0;
+                if (Math.abs(dx) > 6) m.flip = dx < 0; // 가로 위치가 거의 같으면 방향을 유지 (좌우 깜빡임 방지)
             } else {
                 m.wander -= dt;
                 if (m.wander <= 0) { m.wander = rand(1, 2.5); m.vx = rand(-30, 30); m.vy = rand(-30, 30); }

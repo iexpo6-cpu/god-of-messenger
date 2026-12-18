@@ -887,7 +887,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         if (!isBlocked(nx, ny)) {
                             m.px = nx;
                             m.py = ny;
-                            m.dir = p.x < m.px ? 'left' : 'right';
+                            // 플레이어와 가로 위치가 거의 같으면 방향을 바꾸지 않는다 (위아래로 쫓을 때 좌우가 깜빡이던 문제)
+                            if (Math.abs(p.x - m.px) > 6) m.dir = p.x < m.px ? 'left' : 'right';
                         }
                     } else {
                         m.isAlerted = false;
@@ -905,7 +906,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                                 if (!isBlocked(nx, ny)) {
                                     m.px = nx;
                                     m.py = ny;
-                                    m.dir = dx < 0 ? 'left' : 'right';
+                                    if (Math.abs(dx) > 6) m.dir = dx < 0 ? 'left' : 'right';
                                 } else {
                                     m.targetPx = null;
                                     m.targetPy = null;
