@@ -74,6 +74,7 @@ import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTA
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
+import { bossBaseSize } from '../../services/bossSizes';
 import { monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
@@ -4239,7 +4240,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 절대신·신의 사자·마신·제너럴은 3배. 사람 모습(RPG 스프라이트)의 보스는 그대로
                 const bossArt = u.team === 'enemy' && u.isBoss && !u.npcSprite && !/rpg_sprites|_rpg\.png/.test(u.visualUrl || u.spriteUrl || '');
                 const bossRank = !u.isMythicBoss ? 1 : /절대신|의 사자|\[성전 사자\]|\[사자\]|엘클|마신 임페리얼|\[마신\]|제너럴/.test(u.name) ? 3 : 2;
-                const bossSize = bossArt ? Math.min(340, 76 * 1.15 * 3 * Math.max(1, monsterScale(u))) * bossRank : 0;
+                // 몸집은 보스 이름별(bossSizes): 사람만 한 보스는 조금 작게, 용·거인·크라켄은 훨씬 크게
+                const bossBody = bossArt ? bossBaseSize(u.name) * (0.9 + 0.1 * Math.log10(Math.max(1, u.level || 1))) : 1;
+                const bossSize = bossArt
+                    ? (u.isMythicBoss ? Math.min(1000, 76 * 1.15 * 3 * Math.min(1.6, bossBody) * bossRank) : Math.min(520, 76 * 1.15 * 3 * bossBody))
+                    : 0;
                 if (!isDissolving) {
                 // Ground shadow
                 // 몸집이 큰 몬스터는 그림자도 크게
