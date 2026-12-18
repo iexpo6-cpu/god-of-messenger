@@ -4344,7 +4344,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const drawY = uy - jumpArcY - (isDissolving ? dissolveP * 20 : 0);
                 // 화면에 그려지는 몸 크기 (전투 효과의 크기 기준)
                 const bodySize = bossSize || (u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) : 72);
-                if (bossSize && !lowSpec && !isDissolving) drawBossAura(ctx, ux, drawY + 18, bossSize, now, u.isMythicBoss ? '#a855f7' : '#f43f5e');
+                if (bossSize && !lowSpec && !isDissolving) {
+                    // 보스 종류별 오라: 절대신 엘라 7 · 마신 6 · 제너럴 5 · 신의 사자 4 · 신화보스 3 · 일반보스 2 · 그 밖의 보스 1
+                    const auraKind = /절대신|엘라/.test(u.name) ? 7
+                        : /마신 임페리얼|\[마신\]/.test(u.name) ? 6
+                        : /제너럴/.test(u.name) ? 5
+                        : /의 사자|\[성전 사자\]|\[사자\]|엘클/.test(u.name) ? 4
+                        : u.isMythicBoss ? 3
+                        : /^\[(BOSS|보스)\]/.test(u.name) ? 1 : 2;
+                    drawBossAura(ctx, ux, drawY + 18, bossSize, now, u.isMythicBoss ? '#a855f7' : '#f43f5e', auraKind);
+                }
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
                 let tintFilter = '';

@@ -5,7 +5,7 @@
 import { ATTACK_MS, HURT_MS, type AttackMotion } from './unitMotion';
 import { getStageArt } from '../utils/stageCanvasKit';
 
-type FxName = 'dust' | 'hit' | 'charge' | 'burst' | 'aura';
+type FxName = 'dust' | 'hit' | 'charge' | 'burst' | 'aura' | 'aura1' | 'aura2' | 'aura3' | 'aura4' | 'aura5' | 'aura6' | 'aura7';
 const CELL = 256;
 
 const tinted = new Map<string, HTMLCanvasElement>();
@@ -50,9 +50,25 @@ const drawFx = (
     ctx.restore();
 };
 
-/** 보스 발밑에서 계속 타오르는 기운. 몸보다 먼저 그린다 */
-export const drawBossAura = (ctx: CanvasRenderingContext2D, x: number, foot: number, size: number, now: number, color: string) => {
-    drawFx(ctx, 'aura', (now % 480) / 480, x, foot, size * 1.1, color, 0.7, 0.66);
+/**
+ * 보스 종류별 오라 (1 보스 · 2 일반보스 · 3 신화보스 · 4 신의 사자 · 5 제너럴 · 6 마신 · 7 절대신 엘라).
+ * 그림 속 땅에 닿는 고리 높이(anchor)와 입힐 색
+ */
+const AURA_KINDS: Record<number, { anchor: number; color: string }> = {
+    1: { anchor: 0.6, color: '#fb923c' },
+    2: { anchor: 0.61, color: '#f43f5e' },
+    3: { anchor: 0.64, color: '#a855f7' },
+    4: { anchor: 0.68, color: '#fde68a' },
+    5: { anchor: 0.58, color: '#ef4444' },
+    6: { anchor: 0.6, color: '#8b5cf6' },
+    7: { anchor: 0.82, color: '#fde047' },
+};
+
+/** 보스 발밑에서 계속 타오르는 기운. 몸보다 먼저 그린다. kind 가 없으면 예전 기운 */
+export const drawBossAura = (ctx: CanvasRenderingContext2D, x: number, foot: number, size: number, now: number, color: string, kind?: number) => {
+    const k = kind ? AURA_KINDS[kind] : undefined;
+    if (!k) return drawFx(ctx, 'aura', (now % 480) / 480, x, foot, size * 1.1, color, 0.7, 0.66);
+    drawFx(ctx, `aura${kind}` as FxName, (now % 640) / 640, x, foot, size * 1.3, k.color, 0.85, k.anchor);
 };
 
 /**
