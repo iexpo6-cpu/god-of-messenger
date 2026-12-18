@@ -6,6 +6,7 @@ import { type Character, ClassTier, CombatState, Enemy, SkillType } from '../../
 import { getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../../monsterfield';
 import { generateEnemyStats, generateName, generateProceduralEnemy } from '../../utils';
 import { SHINRYOKU_TYPES_LIST } from '../../constants';
+import { trainingMonsterVisual } from '../../services/trainingMonsterArt';
 import { findEntrantCompanion, findTournamentEntrant } from '../../services/tournamentBracketService';
 import { createSparringEnemy } from '../../services/sparringCombatService';
 import { npcLookOf } from '../../services/npcCombatScaling';
@@ -130,6 +131,7 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                 shinryokuType: "강철계",
                 statusEffects: [],
                 skills: [],
+                visualUrl: trainingMonsterVisual("훈련용 마물"),
                 description: "강의 시범을 위해 소환된 훈련용 마물입니다."
             }];
             battleMsg = `[시스템] ${actionText} - 시범 전투를 시작합니다!`;
@@ -307,6 +309,7 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                 shinryokuType: isPvP ? "무속성" : "강철계",
                 statusEffects: [],
                 skills: examSkills,
+                visualUrl: trainingMonsterVisual(monsterName),
                 description: `${schoolTier === 'Elementary' ? '초등부' : schoolTier === 'Middle' ? '중등부' : '고등부'} ${schoolGrade}학년 ${isFinalExam ? '학말고사' : '중간고사'} 실기 평가 대상입니다.`
             }];
             battleMsg = `[시스템] ${actionText} - ${monsterName} (Lv.${targetLevel}) 등장!`;

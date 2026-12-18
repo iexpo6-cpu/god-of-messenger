@@ -1,5 +1,6 @@
 
 import { getHighBattleState, teamBattlePassedForGrade } from '../services/highSchoolBattleService';
+import { trainingMonsterVisual } from '../services/trainingMonsterArt';
 import HighSchoolBattleModal from './HighSchoolBattleModal';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, SchoolData, SimpleStudent, WeaponType, Companion, ClassTier, TournamentState, Location, SkillType, Stats, JobType, RelationType, SchoolTier } from '../types';
@@ -1097,6 +1098,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 mp: monsterLevel * 10
             },
             statusEffects: [],
+            visualUrl: trainingMonsterVisual('훈련용 마물'),
             description: '강의 시범을 위해 준비된 훈련용 마물입니다.'
         };
 
