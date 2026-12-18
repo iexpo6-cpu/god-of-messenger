@@ -380,7 +380,7 @@ const createShopItem = (name: string, type: Item['type'], rarity: ItemRarity, co
     const item: Item = {
         name, type, rarity, description: desc, stats, secondaryOptions: options, enhancement: 0, stock: stock, weaponType, elementalType, price: cost, reputationReq, reputationPriceMod
     };
-    item.imageUrl = getRegisteredItemImage(name) || ITEM_IMAGE_MAP[name] || getFallbackImage(type);
+    item.imageUrl = getRegisteredItemImage(name) || ITEM_IMAGE_MAP[name] || getFallbackImage(type, weaponType);
     return item;
 };
 
@@ -666,6 +666,81 @@ const EXTENDED_TIER_4_ARMOR = [
 ];
 
 
+// ==========================================
+// [SHOP SUPPLEMENT] 등급 사이 빈 구간을 메우는 상점 추가 상품
+// 가격 기준: 같은 단계 기존 상품의 능력치 대비 가격 비율을 따른다.
+// ==========================================
+const SUPP_TIER_1_GENERAL = [
+    createShopItem("구운 감자", "Consumable", ItemRarity.NORMAL, 120, "HP 20 회복", undefined, ["HP 20 회복"], 999),
+    createShopItem("약초 차", "Consumable", ItemRarity.NORMAL, 150, "MP 10 회복", undefined, ["MP 10 회복"], 999),
+];
+const SUPP_TIER_1_WEAPONS = [
+    createShopItem("연습용 석궁", "Weapon", ItemRarity.NORMAL, 750, "화살 대신 볼트를 쏘는 연습용 석궁", { agi: 2, str: 1 }, ["물리 명중률 +1%"], 999, 'Crossbow'),
+];
+const SUPP_TIER_1_ARMOR = [
+    createShopItem("나무 구슬 팔찌", "Accessory", ItemRarity.NORMAL, 600, "소박한 나무 구슬을 꿴 팔찌", { wis: 1 }, ["MP +1%"], 999),
+];
+
+const SUPP_TIER_2_GENERAL = [
+    createShopItem("상처 치료 연고", "Consumable", ItemRarity.NORMAL, 700, "HP 120 회복", undefined, ["HP 120 회복"], 200),
+    createShopItem("마력 허브", "Consumable", ItemRarity.NORMAL, 800, "MP 60 회복", undefined, ["MP 60 회복"], 200),
+    createShopItem("민첩의 물약", "Consumable", ItemRarity.NORMAL, 8000, "일시적으로 몸놀림을 가볍게 한다", undefined, ["AGI +5%"], 50),
+];
+const SUPP_TIER_2_ARMOR = [
+    createShopItem("철 모자", "Head", ItemRarity.NORMAL, 4500, "이마와 머리를 보호하는 철제 모자", { def: 4 }, ["물리 방어력 +2"], 100),
+    createShopItem("철판 부츠", "Feet", ItemRarity.NORMAL, 4800, "발등에 철판을 덧댄 부츠", { def: 3, agi: 2 }, [], 100),
+    createShopItem("철 손목보호대", "Hand", ItemRarity.NORMAL, 3800, "손목과 손등을 지키는 철제 보호대", { def: 3 }, [], 100),
+    createShopItem("견습 기사 갑옷", "Body", ItemRarity.NORMAL, 7000, "견습 기사에게 지급되는 경갑", { def: 8 }, ["물리 방어력 +5"], 80),
+    createShopItem("구리 반지", "Accessory", ItemRarity.NORMAL, 4000, "구리로 만든 소박한 반지", { wis: 3, def: 2 }, ["최대 MP +2%"], 100),
+    createShopItem("가죽 허리띠", "Accessory", ItemRarity.NORMAL, 4500, "튼튼한 가죽 허리띠", { def: 2, hp: 60 }, ["HP +2%"], 100),
+    createShopItem("수정 목걸이", "Accessory", ItemRarity.MAGIC, 7000, "맑은 수정이 달린 목걸이", { int: 4, wis: 4 }, ["MP +3%"], 80),
+];
+
+const SUPP_TIER_3_GENERAL = [
+    createShopItem("정신 집중 약", "Consumable", ItemRarity.MAGIC, 12000, "일시적으로 집중력을 끌어올린다", undefined, ["INT +5%"], 20),
+    createShopItem("철벽의 물약", "Consumable", ItemRarity.MAGIC, 12000, "일시적으로 피부를 단단하게 만든다", undefined, ["물리 방어력 +10%"], 20),
+];
+const SUPP_TIER_3_WEAPONS = [
+    createShopItem("휴대용 소형 대포", "Weapon", ItemRarity.MAGIC, 90000, "어깨에 걸치고 쏘는 소형 화포", { str: 40 }, ["물리 공격력 +10%"], 15, 'Heavy'),
+    createShopItem("초기형 에너지 블레이드", "Weapon", ItemRarity.MAGIC, 85000, "불안정하지만 날카로운 에너지 칼날", { int: 25, agi: 25 }, ["전격계 속성 피해 +10%"], 15, 'Energy', '전격계'),
+];
+const SUPP_TIER_3_ARMOR = [
+    createShopItem("강철 판금 흉갑", "Body", ItemRarity.MAGIC, 60000, "가슴과 배를 단단히 감싸는 강철 흉갑", { def: 22 }, ["물리 방어력 +12%"], 40),
+    createShopItem("정령의 로브", "Body", ItemRarity.MAGIC, 45000, "정령의 숨결이 스며든 로브", { def: 6, wis: 25, int: 10 }, ["마법 방어력 +18%", "MP +5%"], 40),
+    createShopItem("철벽 방패", "SubWeapon", ItemRarity.MAGIC, 38000, "두꺼운 강철판을 댄 방패", { def: 20 }, ["물리 방어력 +10%"], 40, 'Shield'),
+    createShopItem("도적의 두건", "Head", ItemRarity.MAGIC, 22000, "그림자처럼 움직이게 돕는 두건", { agi: 8, def: 4 }, ["회피율 +5%"], 40),
+    createShopItem("탐험가의 장화", "Feet", ItemRarity.MAGIC, 24000, "먼 길에도 지치지 않는 장화", { agi: 10, def: 5 }, ["AGI +3%"], 40),
+    createShopItem("은 반지", "Accessory", ItemRarity.MAGIC, 35000, "날렵한 손놀림을 돕는 은반지", { str: 8, agi: 8 }, ["치명타 확률 +3%"], 40),
+    createShopItem("마력 수정 귀걸이", "Accessory", ItemRarity.MAGIC, 40000, "마력이 스민 수정 귀걸이", { int: 12, wis: 10 }, ["최대 MP +5%"], 40),
+];
+
+const SUPP_TIER_4_GENERAL = [
+    createShopItem("초특급 HP 포션", "Consumable", ItemRarity.RARE, 28000, "HP 6000 회복", undefined, ["HP 6000 회복"], 30),
+    createShopItem("초특급 MP 포션", "Consumable", ItemRarity.RARE, 30000, "MP 3500 회복", undefined, ["MP 3500 회복"], 30),
+    createShopItem("거인의 비약", "Consumable", ItemRarity.RARE, 75000, "일시적으로 힘을 크게 끌어올린다 (10턴)", undefined, ["STR +20% (10턴)"], 10),
+    createShopItem("대현자의 비약", "Consumable", ItemRarity.RARE, 75000, "일시적으로 지력을 크게 끌어올린다 (10턴)", undefined, ["INT +20% (10턴)"], 10),
+];
+const SUPP_TIER_4_ARMOR = [
+    createShopItem("투사의 가죽 갑옷", "Body", ItemRarity.RARE, 650000, "움직임을 해치지 않는 고급 가죽 갑옷", { def: 50, agi: 25 }, ["물리 방어력 +20%", "회피율 +8%"], 10),
+    createShopItem("미스릴 장갑", "Hand", ItemRarity.RARE, 380000, "미스릴을 엮어 만든 가벼운 장갑", { def: 25, agi: 15 }, ["물리 공격력 +6%"], 10),
+    createShopItem("미스릴 부츠", "Feet", ItemRarity.RARE, 420000, "미스릴로 보강한 가벼운 부츠", { def: 25, agi: 20 }, ["회피율 +8%"], 10),
+    createShopItem("미스릴 반지", "Accessory", ItemRarity.RARE, 450000, "미스릴로 세공한 반지", { str: 18, agi: 18 }, ["치명타율 +8%"], 10),
+    createShopItem("현자의 목걸이", "Accessory", ItemRarity.RARE, 520000, "지혜를 모아주는 목걸이", { int: 35, wis: 35 }, ["최대 MP +12%"], 10),
+];
+const SUPP_TIER_4_WEAPONS = [
+    createShopItem("미스릴 쌍단검", "SubWeapon", ItemRarity.RARE, 520000, "한 쌍으로 쓰는 가벼운 단검", { agi: 35, str: 15 }, ["치명타율 +25%", "AGI +5%"], 10, 'SubSword'),
+    createShopItem("공성 투석포", "Weapon", ItemRarity.EPIC, 5500000, "성벽을 부수는 투석 장치를 소형화한 중화기", { str: 105 }, ["물리 공격력 +30%"], 5, 'Heavy'),
+    createShopItem("에테르 블레이드", "Weapon", ItemRarity.EPIC, 6200000, "에테르를 칼날로 벼려낸 에너지 검", { int: 75, agi: 70 }, ["전격계 속성 피해 +30%", "AGI +15%"], 5, 'Energy', '전격계'),
+];
+const SUPP_TIER_4_EPIC_ARMOR = [
+    createShopItem("성은의 사제복", "Body", ItemRarity.EPIC, 3000000, "신의 은총을 두른 사제복", { def: 45, wis: 70, int: 40 }, ["마법 방어력 +30%", "최대 MP +15%"], 5),
+    createShopItem("미스릴 풀 플레이트", "Body", ItemRarity.EPIC, 3800000, "전신을 미스릴로 감싼 중갑", { def: 95, hp: 600 }, ["물리 방어력 +35%"], 5),
+    createShopItem("폭풍의 투구", "Head", ItemRarity.EPIC, 2100000, "폭풍처럼 빠른 움직임을 돕는 투구", { def: 40, agi: 35 }, ["AGI +12%", "회피율 +10%"], 5),
+    createShopItem("뇌신의 장갑", "Hand", ItemRarity.EPIC, 2300000, "번개를 휘감은 장갑", { str: 40, agi: 30 }, ["물리 공격력 +15%", "전격계 속성 부여"], 5, undefined, '전격계'),
+    createShopItem("수호룡의 목걸이", "Accessory", ItemRarity.EPIC, 2600000, "수호룡의 비늘로 만든 목걸이", { def: 40, hp: 500, wis: 30 }, ["모든 속성 저항 +15%"], 5),
+    createShopItem("마나 샘의 반지", "Accessory", ItemRarity.EPIC, 2400000, "마나 샘의 물방울이 맺힌 반지", { int: 45, wis: 45 }, ["최대 MP +20%"], 5),
+];
+
 // Nation Specific Items Registry
 export const NATION_SPECIFIC_ITEMS: Record<string, Item[]> = {
 
@@ -753,24 +828,25 @@ export const NATION_SPECIFIC_ITEMS: Record<string, Item[]> = {
 // Consolidated Shop Inventory with Explicit Categories & Cumulative Tiers
 export const SHOP_INVENTORY: Record<CityTier, { general: Item[], weapon: Item[], armor: Item[] }> = {
     'Village': {
-        general: [...TIER_1_GENERAL, ...EXTENDED_TIER_1_GENERAL],
-        weapon: [...TIER_1_WEAPONS, ...EXTENDED_TIER_1_WEAPONS],
-        armor: [...TIER_1_ARMOR, ...EXTENDED_TIER_1_ARMOR]
+        general: [...TIER_1_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...SUPP_TIER_1_GENERAL],
+        weapon: [...TIER_1_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...SUPP_TIER_1_WEAPONS],
+        armor: [...TIER_1_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...SUPP_TIER_1_ARMOR]
     },
     'Town': {
-        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL],
-        weapon: [...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS],
-        armor: [...TIER_1_ARMOR, ...TIER_2_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR]
+        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL, ...SUPP_TIER_1_GENERAL, ...SUPP_TIER_2_GENERAL],
+        weapon: [...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS, ...SUPP_TIER_1_WEAPONS],
+        armor: [...TIER_1_ARMOR, ...TIER_2_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR, ...SUPP_TIER_1_ARMOR, ...SUPP_TIER_2_ARMOR]
     },
     'City': {
-        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...TIER_3_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL, ...EXTENDED_TIER_3_GENERAL],
-        weapon: [...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...TIER_3_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS, ...EXTENDED_TIER_3_WEAPONS],
-        armor: [...TIER_1_ARMOR, ...TIER_2_ARMOR, ...TIER_3_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR, ...EXTENDED_TIER_3_ARMOR]
+        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...TIER_3_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL, ...EXTENDED_TIER_3_GENERAL, ...SUPP_TIER_1_GENERAL, ...SUPP_TIER_2_GENERAL, ...SUPP_TIER_3_GENERAL],
+        weapon: [...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...TIER_3_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS, ...EXTENDED_TIER_3_WEAPONS, ...SUPP_TIER_1_WEAPONS, ...SUPP_TIER_3_WEAPONS],
+        armor: [...TIER_1_ARMOR, ...TIER_2_ARMOR, ...TIER_3_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR, ...EXTENDED_TIER_3_ARMOR, ...SUPP_TIER_1_ARMOR, ...SUPP_TIER_2_ARMOR, ...SUPP_TIER_3_ARMOR]
     },
     'Capital': {
-        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...TIER_3_GENERAL, ...TIER_4_GENERAL, ...TIER_5_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL, ...EXTENDED_TIER_3_GENERAL, ...EXTENDED_TIER_4_GENERAL],
+        general: [...TIER_1_GENERAL, ...TIER_2_GENERAL, ...TIER_3_GENERAL, ...TIER_4_GENERAL, ...TIER_5_GENERAL, ...EXTENDED_TIER_1_GENERAL, ...EXTENDED_TIER_2_GENERAL, ...EXTENDED_TIER_3_GENERAL, ...EXTENDED_TIER_4_GENERAL, ...SUPP_TIER_1_GENERAL, ...SUPP_TIER_2_GENERAL, ...SUPP_TIER_3_GENERAL, ...SUPP_TIER_4_GENERAL],
         weapon: [
             ...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...TIER_3_WEAPONS, ...TIER_4_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS, ...EXTENDED_TIER_3_WEAPONS, ...EXTENDED_TIER_4_WEAPONS,
+            ...SUPP_TIER_1_WEAPONS, ...SUPP_TIER_3_WEAPONS, ...SUPP_TIER_4_WEAPONS,
             // Capital Exclusives (Tier 5+)
             createShopItem("마왕의 검 (레플리카)", "Weapon", ItemRarity.LEGENDARY, 10000000, "마왕이 사용하던 검의 모조품", { str: 200, ctrl: 50 }, ["물리 공격력 +100%", "암흑계 속성 부여", "암흑계 속성 피해 +20%"], 1, 'Sword', '암흑계'),
             createShopItem("천국의 활", "Weapon", ItemRarity.LEGENDARY, 9500000, "천사가 사용하던 활", { agi: 150, wis: 50 }, ["광휘계 속성 부여", "물리 명중률 +100%"], 1, 'Bow', '광휘계'),
@@ -778,6 +854,7 @@ export const SHOP_INVENTORY: Record<CityTier, { general: Item[], weapon: Item[],
         ],
         armor: [
             ...TIER_1_ARMOR, ...TIER_2_ARMOR, ...TIER_3_ARMOR, ...TIER_4_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR, ...EXTENDED_TIER_3_ARMOR, ...EXTENDED_TIER_4_ARMOR,
+            ...SUPP_TIER_1_ARMOR, ...SUPP_TIER_2_ARMOR, ...SUPP_TIER_3_ARMOR, ...SUPP_TIER_4_ARMOR, ...SUPP_TIER_4_EPIC_ARMOR,
             // Capital Exclusives (Tier 5+)
             createShopItem("아다만티움 갑옷", "Body", ItemRarity.EPIC, 5000000, "절대 부서지지 않는 갑옷", { def: 150 }, ["물리 방어력 +50%","마법 방어력 +20%"], 1),
             createShopItem("천사의 날개 신발", "Feet", ItemRarity.EPIC, 4500000, "하늘을 걷는 듯한 신발", { agi: 80 }, ["물리 회피율 +30%", "마법 회피율 +30%", "질풍계 속성 부여"], 1, undefined, '질풍계'),
