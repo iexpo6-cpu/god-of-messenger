@@ -674,6 +674,7 @@ export const ITEM_IMAGE_IDS: string[] = [
     'VsNS629',
     'W4Z1801V',
     'W4b5rtC1',
+    'W7ppfqf',
     'WW15B385',
     'WW35f3N8',
     'WWSPGjLP',
