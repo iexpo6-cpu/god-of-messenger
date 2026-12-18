@@ -5,6 +5,102 @@ import { getRegisteredItemImage, isFallbackVisualUrl } from './services/visualRe
 // [NEW] 아이템 종류별 이미지 매핑 테이블
 export const ITEM_IMAGE_MAP: Record<string, string> = {
     // 국가별 특산품 (생성 그림)
+    "도깨비 방망이": "https://i.ibb.co/NAT0101/generated.png",
+    "할리우드 스턴트 재킷": "https://i.ibb.co/NAT0102/generated.png",
+    "셜록의 추리 파이프": "https://i.ibb.co/NAT0103/generated.png",
+    "사무라이 대태도": "https://i.ibb.co/NAT0104/generated.png",
+    "태극 수련 장갑": "https://i.ibb.co/NAT0105/generated.png",
+    "혁명가의 삼색 깃발 창": "https://i.ibb.co/NAT0106/generated.png",
+    "증기 기관 건틀릿": "https://i.ibb.co/NAT0107/generated.png",
+    "시베리아 늑대 모피 망토": "https://i.ibb.co/NAT0108/generated.png",
+    "오시리스의 저울 반지": "https://i.ibb.co/NAT0109/generated.png",
+    "황제 직속 전령의 장화": "https://i.ibb.co/NAT0110/generated.png",
+    "망령 등불": "https://i.ibb.co/NAT0111/generated.png",
+    "달빛 샘물 포션": "https://i.ibb.co/NAT0112/generated.png",
+    "검투 승리자의 월계관": "https://i.ibb.co/NAT0113/generated.png",
+    "향신료 용기 폭탄": "https://i.ibb.co/NAT0114/generated.png",
+    "코끼리 신 가네샤의 조각상": "https://i.ibb.co/NAT0115/generated.png",
+    "코끼리 몰이꾼의 갈고리": "https://i.ibb.co/NAT0116/generated.png",
+    "황금 사원 수호 사자 갑옷": "https://i.ibb.co/NAT0117/generated.png",
+    "아오자이 은신 의복": "https://i.ibb.co/NAT0118/generated.png",
+    "호치민 루트 유격 활": "https://i.ibb.co/NAT0119/generated.png",
+    "열도 해적 단도": "https://i.ibb.co/NAT0120/generated.png",
+    "화산섬 수호 검": "https://i.ibb.co/NAT0121/generated.png",
+    "바틱 마력 두건": "https://i.ibb.co/NAT0122/generated.png",
+    "코모도 용 가죽 갑옷": "https://i.ibb.co/NAT0123/generated.png",
+    "정글 약초 해독제": "https://i.ibb.co/NAT0124/generated.png",
+    "술탄의 보석 홀": "https://i.ibb.co/NAT0125/generated.png",
+    "도시 국가 방호 방패": "https://i.ibb.co/NAT0126/generated.png",
+    "머라이언의 물대포": "https://i.ibb.co/NAT0127/generated.png",
+    "사막 낙타 상단 부적": "https://i.ibb.co/NAT0128/generated.png",
+    "오일 왕의 황금 갑옷": "https://i.ibb.co/NAT0129/generated.png",
+    "초고층 도시 에너지 소총": "https://i.ibb.co/NAT0130/generated.png",
+    "사막 신기루 망토": "https://i.ibb.co/NAT0131/generated.png",
+    "방벽 수호자의 방패": "https://i.ibb.co/NAT0132/generated.png",
+    "솔로몬의 반지": "https://i.ibb.co/NAT0133/generated.png",
+    "페르시안 마법 양탄자 장화": "https://i.ibb.co/NAT0134/generated.png",
+    "불의 사원 대사제의 지팡이": "https://i.ibb.co/NAT0135/generated.png",
+    "피자 장인의 불꽃 화덕 장갑": "https://i.ibb.co/NAT0136/generated.png",
+    "콜로세움의 챔피언 검": "https://i.ibb.co/NAT0137/generated.png",
+    "플라멩코 무희의 부채": "https://i.ibb.co/NAT0138/generated.png",
+    "대항해 황금 갑주": "https://i.ibb.co/NAT0139/generated.png",
+    "파두 가수의 기타": "https://i.ibb.co/NAT0140/generated.png",
+    "범선 선장의 해도 반지": "https://i.ibb.co/NAT0141/generated.png",
+    "운하 수문 방패": "https://i.ibb.co/NAT0142/generated.png",
+    "튤립 마녀의 지팡이": "https://i.ibb.co/NAT0143/generated.png",
+    "초콜릿 마력 간식": "https://i.ibb.co/NAT0144/generated.png",
+    "유럽 연합 외교관의 홀": "https://i.ibb.co/NAT0145/generated.png",
+    "오로라 사냥꾼의 투창": "https://i.ibb.co/NAT0146/generated.png",
+    "바이킹 왕의 용선 방패": "https://i.ibb.co/NAT0147/generated.png",
+    "피오르드 어부의 작살": "https://i.ibb.co/NAT0148/generated.png",
+    "오딘의 갈까마귀 투구": "https://i.ibb.co/NAT0149/generated.png",
+    "인어 공주의 은빛 목걸이": "https://i.ibb.co/NAT0150/generated.png",
+    "바이킹 해적단 도끼": "https://i.ibb.co/NAT0151/generated.png",
+    "사우나 돌 투척구": "https://i.ibb.co/NAT0152/generated.png",
+    "무민 숲 요정의 외투": "https://i.ibb.co/NAT0153/generated.png",
+    "날개 기병 투구": "https://i.ibb.co/NAT0154/generated.png",
+    "코페르니쿠스의 천구": "https://i.ibb.co/NAT0155/generated.png",
+    "흑토 대지 곡괭이": "https://i.ibb.co/NAT0156/generated.png",
+    "코사크 전사의 장검": "https://i.ibb.co/NAT0157/generated.png",
+    "알프스 등산 장화": "https://i.ibb.co/NAT0158/generated.png",
+    "금융 대금고의 열쇠 부적": "https://i.ibb.co/NAT0159/generated.png",
+    "모차르트의 악보 마도서": "https://i.ibb.co/NAT0160/generated.png",
+    "합스부르크 황실 예복": "https://i.ibb.co/NAT0161/generated.png",
+    "아테네 지혜의 올빼미 부적": "https://i.ibb.co/NAT0162/generated.png",
+    "헤라클레스의 사자 가죽 갑옷": "https://i.ibb.co/NAT0163/generated.png",
+    "켈트 룬 하프": "https://i.ibb.co/NAT0164/generated.png",
+    "금가락지 요정 왕의 검": "https://i.ibb.co/NAT0165/generated.png",
+    "타탄 전사의 도끼": "https://i.ibb.co/NAT0166/generated.png",
+    "네스호 괴수의 눈물": "https://i.ibb.co/NAT0167/generated.png",
+    "마자르 기병의 투구": "https://i.ibb.co/NAT0168/generated.png",
+    "다뉴브 인어의 활": "https://i.ibb.co/NAT0169/generated.png",
+    "보헤미안 유리 구슬": "https://i.ibb.co/NAT0170/generated.png",
+    "프라하의 골렘 심장": "https://i.ibb.co/NAT0171/generated.png",
+    "트란실바니아 늑대 사냥 활": "https://i.ibb.co/NAT0172/generated.png",
+    "흡혈귀 군주의 반지": "https://i.ibb.co/NAT0173/generated.png",
+    "카파도키아 도자 투구": "https://i.ibb.co/NAT0174/generated.png",
+    "술탄의 황금 곡도": "https://i.ibb.co/NAT0175/generated.png",
+    "얼음 호수 하키 스틱": "https://i.ibb.co/NAT0176/generated.png",
+    "오로라 사냥꾼의 모피 갑옷": "https://i.ibb.co/NAT0177/generated.png",
+    "마야 달력 부적": "https://i.ibb.co/NAT0178/generated.png",
+    "깃털 뱀신의 창": "https://i.ibb.co/NAT0179/generated.png",
+    "삼바 무희의 깃털 부채": "https://i.ibb.co/NAT0180/generated.png",
+    "아마존 정글 왕의 창": "https://i.ibb.co/NAT0181/generated.png",
+    "탱고 마스터의 지팡이": "https://i.ibb.co/NAT0182/generated.png",
+    "팜파스 초원 기마 갑옷": "https://i.ibb.co/NAT0183/generated.png",
+    "캥거루 권투 글러브": "https://i.ibb.co/NAT0184/generated.png",
+    "드림타임 정령 지팡이": "https://i.ibb.co/NAT0185/generated.png",
+    "하카 전사의 문신 가면": "https://i.ibb.co/NAT0186/generated.png",
+    "호빗 마을의 푸른 외투": "https://i.ibb.co/NAT0187/generated.png",
+    "사파리 기마 화살통": "https://i.ibb.co/NAT0188/generated.png",
+    "금광 왕의 황금 곡괭이": "https://i.ibb.co/NAT0189/generated.png",
+    "전통 북 전령의 북채": "https://i.ibb.co/NAT0190/generated.png",
+    "황금 해안 왕의 가면": "https://i.ibb.co/NAT0191/generated.png",
+    "마라 강 도하 부츠": "https://i.ibb.co/NAT0192/generated.png",
+    "킬리만자로 정상의 눈 반지": "https://i.ibb.co/NAT0193/generated.png",
+    "마라케시 향신료 폭탄": "https://i.ibb.co/NAT0194/generated.png",
+    "사하라 낙타 대상의 황금 터번": "https://i.ibb.co/NAT0195/generated.png",
+    // 국가별 특산품 (생성 그림)
     "시타르 지팡이": "https://i.ibb.co/NAT0001/generated.png",
     "마하라자의 터번": "https://i.ibb.co/NAT0002/generated.png",
     "무에타이 정권 글러브": "https://i.ibb.co/NAT0003/generated.png",
@@ -1036,6 +1132,213 @@ const NATION_SPECIFIC_ITEMS_EXTRA: Record<string, Item[]> = {
     ],
 };
 
+// [NATION EXTRA 2] 국가별 특산품 추가분
+const NATION_SPECIFIC_ITEMS_EXTRA2: Record<string, Item[]> = {
+    "대한민국": [
+        createShopItem("도깨비 방망이", "Weapon", ItemRarity.UNIQUE, 6200000, "두드리면 원하는 것이 나온다는 전래의 방망이.", { str: 95, wis: 30 }, ["물리 공격력 +22%", "치명타율 +10%"], 1, "Blunt"),
+    ],
+    "미국": [
+        createShopItem("할리우드 스턴트 재킷", "Body", ItemRarity.RARE, 420000, "어떤 충격도 흘려내는 특수 재킷.", { def: 28, agi: 18 }, ["물리 방어력 +12%", "회피율 +6%"], 5),
+    ],
+    "영국": [
+        createShopItem("셜록의 추리 파이프", "Accessory", ItemRarity.RARE, 380000, "사건의 실마리를 꿰뚫어 보게 하는 파이프.", { int: 22, wis: 22 }, ["치명타율 +6%", "MP +6%"], 5),
+    ],
+    "일본": [
+        createShopItem("사무라이 대태도", "Weapon", ItemRarity.UNIQUE, 6800000, "쇼군 직속 무사가 쓰던 대태도.", { str: 98, agi: 45 }, ["물리 공격력 +24%", "치명타율 +15%"], 1, "Sword"),
+    ],
+    "중국": [
+        createShopItem("태극 수련 장갑", "Hand", ItemRarity.RARE, 400000, "기를 모아 흘려보내는 수련용 장갑.", { str: 18, def: 22 }, ["물리 방어력 +10%", "STR +6%"], 5),
+    ],
+    "프랑스": [
+        createShopItem("혁명가의 삼색 깃발 창", "Weapon", ItemRarity.UNIQUE, 6000000, "자유를 외치는 병사들이 들던 깃발 창.", { str: 88, wis: 40 }, ["광휘계 속성 부여", "물리 공격력 +20%"], 1, "Spear", "광휘계"),
+    ],
+    "독일": [
+        createShopItem("증기 기관 건틀릿", "Hand", ItemRarity.RARE, 440000, "증기압으로 주먹에 힘을 싣는 건틀릿.", { str: 24, def: 20 }, ["물리 공격력 +10%"], 5),
+    ],
+    "러시아": [
+        createShopItem("시베리아 늑대 모피 망토", "Body", ItemRarity.UNIQUE, 5600000, "혹한을 이겨낸 늑대 모피로 만든 망토.", { def: 88, hp: 600 }, ["빙결계 속성 저항 +40%", "물리 방어력 +22%"], 1, undefined, "빙결계"),
+    ],
+    "이집트": [
+        createShopItem("오시리스의 저울 반지", "Accessory", ItemRarity.UNIQUE, 5800000, "영혼의 무게를 재는 저울 모양 반지.", { wis: 85, int: 50 }, ["최대 MP +25%", "상태이상 저항 +20%"], 1),
+    ],
+    "임페리얼 제국": [
+        createShopItem("황제 직속 전령의 장화", "Feet", ItemRarity.RARE, 480000, "어디든 빠르게 도달하는 전령의 장화.", { agi: 30, def: 16 }, ["AGI +10%", "회피율 +8%"], 5),
+    ],
+    "네크로디움 제국": [
+        createShopItem("망령 등불", "Accessory", ItemRarity.RARE, 450000, "영혼을 모아 길을 밝히는 등불.", { int: 28, wis: 20 }, ["암흑계 속성 피해 +12%"], 5, undefined, "암흑계"),
+    ],
+    "미르탈 숲연합": [
+        createShopItem("달빛 샘물 포션", "Consumable", ItemRarity.RARE, 320000, "엘프의 샘물을 담은 정화의 포션.", undefined, ["HP 60% 회복", "MP 60% 회복"], 8),
+    ],
+    "레오니스 투기국": [
+        createShopItem("검투 승리자의 월계관", "Head", ItemRarity.RARE, 430000, "무패 투사가 받는 월계관.", { str: 20, def: 18 }, ["물리 공격력 +8%", "HP +6%"], 5),
+    ],
+    "인도": [
+        createShopItem("향신료 용기 폭탄", "Weapon", ItemRarity.RARE, 360000, "매운 향신료를 터뜨리는 투척 용기.", { agi: 24, int: 8 }, ["상태이상 부여(중독)", "물리 명중률 +6%"], 8, "Thrown"),
+        createShopItem("코끼리 신 가네샤의 조각상", "Accessory", ItemRarity.UNIQUE, 6200000, "장애물을 걷어내는 코끼리 신의 부적상.", { wis: 85, hp: 800 }, ["HP +18%", "최대 MP +18%"], 1),
+    ],
+    "태국": [
+        createShopItem("코끼리 몰이꾼의 갈고리", "Weapon", ItemRarity.RARE, 380000, "큰 짐승도 다루는 긴 갈고리.", { str: 26, def: 8 }, ["물리 공격력 +8%"], 8, "Spear"),
+        createShopItem("황금 사원 수호 사자 갑옷", "Body", ItemRarity.UNIQUE, 5900000, "사원을 지키는 황금 사자를 본뜬 갑옷.", { def: 105, wis: 40 }, ["물리 방어력 +30%", "상태이상 저항 +15%"], 1),
+    ],
+    "베트남": [
+        createShopItem("아오자이 은신 의복", "Body", ItemRarity.RARE, 350000, "가볍고 기척을 지워주는 전통 의복.", { def: 16, agi: 28 }, ["회피율 +10%", "AGI +6%"], 8),
+        createShopItem("호치민 루트 유격 활", "Weapon", ItemRarity.UNIQUE, 5600000, "밀림의 길을 누비던 유격대의 활.", { agi: 105, str: 25 }, ["치명타율 +20%", "물리 명중률 +15%"], 1, "Bow"),
+    ],
+    "필리핀": [
+        createShopItem("열도 해적 단도", "Weapon", ItemRarity.RARE, 340000, "섬들을 누비는 해적의 곡도.", { str: 24, agi: 18 }, ["치명타율 +6%"], 8, "Sword"),
+        createShopItem("화산섬 수호 검", "Weapon", ItemRarity.UNIQUE, 5800000, "불의 산이 내린 수호의 검.", { str: 95, int: 35 }, ["화염계 속성 부여", "화염계 속성 피해 +20%"], 1, "Sword", "화염계"),
+    ],
+    "인도네시아": [
+        createShopItem("바틱 마력 두건", "Head", ItemRarity.RARE, 330000, "문양이 마력을 모으는 바틱 두건.", { int: 20, wis: 16 }, ["최대 MP +6%"], 8),
+        createShopItem("코모도 용 가죽 갑옷", "Body", ItemRarity.UNIQUE, 5700000, "용 같은 도마뱀 가죽으로 만든 갑옷.", { def: 98, agi: 20 }, ["물리 방어력 +28%", "상태이상 저항 +15%"], 1),
+    ],
+    "말레이시아": [
+        createShopItem("정글 약초 해독제", "Consumable", ItemRarity.RARE, 300000, "우림 약초로 만든 강력 해독제.", undefined, ["모든 상태이상 해제", "HP 30% 회복"], 8),
+        createShopItem("술탄의 보석 홀", "Weapon", ItemRarity.UNIQUE, 6100000, "권위가 마력으로 뿜어지는 보석 홀.", { int: 100, wis: 55 }, ["마법 공격력 +24%", "최대 MP +15%"], 1, "Staff"),
+    ],
+    "싱가포르": [
+        createShopItem("도시 국가 방호 방패", "SubWeapon", ItemRarity.RARE, 420000, "마력 코팅된 현대식 방패.", { def: 30, wis: 10 }, ["물리 방어력 +14%", "마법 방어력 +10%"], 8, "Shield"),
+        createShopItem("머라이언의 물대포", "Weapon", ItemRarity.UNIQUE, 6400000, "사자머리 물고기상이 쏘는 고압 물대포.", { str: 90, int: 60 }, ["빙결계 속성 부여", "마법 공격력 +18%"], 1, "Heavy", "빙결계"),
+    ],
+    "사우디아라비아": [
+        createShopItem("사막 낙타 상단 부적", "Accessory", ItemRarity.RARE, 400000, "긴 여정을 지켜주는 상단의 부적.", { hp: 300, agi: 15 }, ["HP +8%", "AGI +6%"], 8),
+        createShopItem("오일 왕의 황금 갑옷", "Body", ItemRarity.UNIQUE, 7000000, "검은 황금으로 만든 왕의 갑옷.", { def: 110, hp: 700 }, ["물리 방어력 +30%", "HP +15%"], 1),
+    ],
+    "UAE": [
+        createShopItem("초고층 도시 에너지 소총", "Weapon", ItemRarity.RARE, 470000, "도시 전력으로 충전되는 소총.", { agi: 32, int: 14 }, ["전격계 속성 피해 +10%", "치명타율 +8%"], 5, "Energy", "전격계"),
+        createShopItem("사막 신기루 망토", "Body", ItemRarity.UNIQUE, 6000000, "신기루로 몸을 감추는 망토.", { def: 70, agi: 60 }, ["회피율 +25%", "AGI +15%"], 1),
+    ],
+    "이스라엘": [
+        createShopItem("방벽 수호자의 방패", "SubWeapon", ItemRarity.RARE, 430000, "성벽을 수호하던 방패.", { def: 32 }, ["물리 방어력 +15%", "상태이상 저항 +8%"], 8, "Shield"),
+        createShopItem("솔로몬의 반지", "Accessory", ItemRarity.UNIQUE, 7200000, "정령을 부린다는 지혜의 반지.", { wis: 95, int: 70 }, ["최대 MP +25%", "마법 공격력 +18%"], 1),
+    ],
+    "이란": [
+        createShopItem("페르시안 마법 양탄자 장화", "Feet", ItemRarity.RARE, 390000, "가볍게 도약하게 돕는 장화.", { agi: 28, def: 12 }, ["AGI +8%", "회피율 +8%"], 8),
+        createShopItem("불의 사원 대사제의 지팡이", "Weapon", ItemRarity.UNIQUE, 6300000, "성화를 다루는 대사제의 지팡이.", { int: 98, wis: 50 }, ["화염계 속성 피해 +30%", "마법 공격력 +20%"], 1, "Staff", "화염계"),
+    ],
+    "이탈리아": [
+        createShopItem("피자 장인의 불꽃 화덕 장갑", "Hand", ItemRarity.RARE, 350000, "화염을 두려워하지 않는 장갑.", { def: 20, str: 12 }, ["화염계 속성 저항 +20%"], 8, undefined, "화염계"),
+        createShopItem("콜로세움의 챔피언 검", "Weapon", ItemRarity.UNIQUE, 6500000, "전설의 검투사가 쥐던 검.", { str: 100, def: 20 }, ["물리 공격력 +24%", "치명타 피해량 +20%"], 1, "Sword"),
+    ],
+    "스페인": [
+        createShopItem("플라멩코 무희의 부채", "Weapon", ItemRarity.RARE, 360000, "불꽃처럼 휘날리는 철제 부채.", { agi: 30, str: 10 }, ["화염계 속성 피해 +10%", "치명타율 +8%"], 8, "Knuckle", "화염계"),
+        createShopItem("대항해 황금 갑주", "Body", ItemRarity.UNIQUE, 6800000, "황금 시대 정복자의 갑주.", { def: 100, str: 35 }, ["물리 방어력 +28%", "STR +10%"], 1),
+    ],
+    "포르투갈": [
+        createShopItem("파두 가수의 기타", "Weapon", ItemRarity.RARE, 380000, "음색에 마력이 실린 기타 지팡이.", { int: 26, wis: 18 }, ["마법 공격력 +10%"], 8, "Staff"),
+        createShopItem("범선 선장의 해도 반지", "Accessory", ItemRarity.UNIQUE, 5700000, "바다의 길을 알려주는 해도 반지.", { agi: 55, wis: 60 }, ["AGI +15%", "회피율 +10%"], 1),
+    ],
+    "네덜란드": [
+        createShopItem("운하 수문 방패", "SubWeapon", ItemRarity.RARE, 400000, "물길을 막듯 견고한 방패.", { def: 30, hp: 100 }, ["물리 방어력 +14%"], 8, "Shield"),
+        createShopItem("튤립 마녀의 지팡이", "Weapon", ItemRarity.UNIQUE, 5900000, "꽃잎마다 마력이 서린 지팡이.", { int: 96, wis: 60 }, ["마법 공격력 +22%", "최대 MP +12%"], 1, "Staff"),
+    ],
+    "벨기에": [
+        createShopItem("초콜릿 마력 간식", "Consumable", ItemRarity.RARE, 280000, "마력을 가득 채워주는 달콤한 간식.", undefined, ["MP 80% 회복"], 8),
+        createShopItem("유럽 연합 외교관의 홀", "Accessory", ItemRarity.UNIQUE, 5600000, "분쟁도 중재하는 외교관의 홀.", { wis: 80, int: 55 }, ["최대 MP +20%", "상태이상 저항 +15%"], 1),
+    ],
+    "스웨덴": [
+        createShopItem("오로라 사냥꾼의 투창", "Weapon", ItemRarity.RARE, 390000, "밤하늘 아래 던지는 단창.", { str: 27, agi: 16 }, ["빙결계 속성 피해 +10%"], 8, "Spear", "빙결계"),
+        createShopItem("바이킹 왕의 용선 방패", "SubWeapon", ItemRarity.UNIQUE, 6100000, "용선 모양으로 장식된 방패.", { def: 105, hp: 500 }, ["물리 방어력 +30%", "빙결계 속성 저항 +20%"], 1, "Shield"),
+    ],
+    "노르웨이": [
+        createShopItem("피오르드 어부의 작살", "Weapon", ItemRarity.RARE, 360000, "깊은 바다를 꿰뚫는 작살.", { str: 26, agi: 14 }, ["치명타율 +6%"], 8, "Spear"),
+        createShopItem("오딘의 갈까마귀 투구", "Head", ItemRarity.UNIQUE, 6200000, "두 마리 갈까마귀가 지혜를 속삭이는 투구.", { def: 60, wis: 75, int: 40 }, ["최대 MP +20%", "INT +12%"], 1),
+    ],
+    "덴마크": [
+        createShopItem("인어 공주의 은빛 목걸이", "Accessory", ItemRarity.RARE, 420000, "바닷속 은빛이 맺힌 목걸이.", { wis: 24, agi: 14 }, ["MP +8%", "회피율 +6%"], 8),
+        createShopItem("바이킹 해적단 도끼", "Weapon", ItemRarity.UNIQUE, 5800000, "북해를 약탈하던 전투 도끼.", { str: 96, hp: 200 }, ["물리 공격력 +22%", "치명타 피해량 +20%"], 1, "Axe"),
+    ],
+    "핀란드": [
+        createShopItem("사우나 돌 투척구", "Weapon", ItemRarity.RARE, 330000, "뜨겁게 달군 돌을 던진다.", { agi: 22, str: 10 }, ["화염계 속성 피해 +8%"], 8, "Thrown", "화염계"),
+        createShopItem("무민 숲 요정의 외투", "Body", ItemRarity.UNIQUE, 5700000, "숲의 요정이 지어준 포근한 외투.", { def: 80, wis: 55, hp: 500 }, ["모든 속성 저항 +15%", "HP +12%"], 1),
+    ],
+    "폴란드": [
+        createShopItem("날개 기병 투구", "Head", ItemRarity.RARE, 410000, "깃털 날개가 달린 기병 투구.", { def: 26, agi: 12 }, ["물리 방어력 +10%", "AGI +5%"], 8),
+        createShopItem("코페르니쿠스의 천구", "Weapon", ItemRarity.UNIQUE, 6400000, "별의 운행을 담은 마도 구슬.", { int: 100, wis: 60 }, ["마법 공격력 +24%", "INT +15%"], 1, "Grimoire"),
+    ],
+    "우크라이나": [
+        createShopItem("흑토 대지 곡괭이", "Weapon", ItemRarity.RARE, 350000, "비옥한 흑토에서 단련된 곡괭이 도끼.", { str: 26, def: 8 }, ["물리 공격력 +8%"], 8, "Axe"),
+        createShopItem("코사크 전사의 장검", "Weapon", ItemRarity.UNIQUE, 5900000, "자유를 사랑한 전사의 장검.", { str: 96, agi: 35 }, ["물리 공격력 +22%", "치명타율 +12%"], 1, "Sword"),
+    ],
+    "스위스": [
+        createShopItem("알프스 등산 장화", "Feet", ItemRarity.RARE, 400000, "험한 산도 거뜬히 오르는 장화.", { def: 18, agi: 22 }, ["AGI +8%", "HP +5%"], 8),
+        createShopItem("금융 대금고의 열쇠 부적", "Accessory", ItemRarity.UNIQUE, 7000000, "모든 문을 여는 황금 열쇠 부적.", { wis: 80, agi: 50, int: 40 }, ["AGI +14%", "최대 MP +20%"], 1),
+    ],
+    "오스트리아": [
+        createShopItem("모차르트의 악보 마도서", "Weapon", ItemRarity.RARE, 430000, "선율이 마법이 되는 악보.", { int: 28, wis: 20 }, ["마법 공격력 +10%", "MP +6%"], 8, "Grimoire"),
+        createShopItem("합스부르크 황실 예복", "Body", ItemRarity.UNIQUE, 6600000, "황실의 위엄을 두른 예복.", { def: 75, int: 60, wis: 60 }, ["마법 방어력 +28%", "최대 MP +18%"], 1),
+    ],
+    "그리스": [
+        createShopItem("아테네 지혜의 올빼미 부적", "Accessory", ItemRarity.RARE, 410000, "밤에도 눈이 밝아지는 부적.", { wis: 26, int: 18 }, ["최대 MP +8%", "INT +6%"], 8),
+        createShopItem("헤라클레스의 사자 가죽 갑옷", "Body", ItemRarity.UNIQUE, 7000000, "괴수의 가죽으로 만든 불굴의 갑옷.", { def: 108, str: 45 }, ["물리 방어력 +30%", "STR +12%"], 1),
+    ],
+    "아일랜드": [
+        createShopItem("켈트 룬 하프", "Weapon", ItemRarity.RARE, 370000, "룬이 새겨진 마법 하프.", { int: 26, wis: 16 }, ["마법 공격력 +10%"], 8, "Staff"),
+        createShopItem("금가락지 요정 왕의 검", "Weapon", ItemRarity.UNIQUE, 6000000, "요정 왕이 하사한 황금 검.", { str: 90, agi: 50 }, ["AGI +15%", "물리 공격력 +20%"], 1, "Sword"),
+    ],
+    "스코틀랜드": [
+        createShopItem("타탄 전사의 도끼", "Weapon", ItemRarity.RARE, 390000, "전통 문양이 새겨진 도끼.", { str: 27 }, ["STR +8%", "치명타 피해량 +10%"], 8, "Axe"),
+        createShopItem("네스호 괴수의 눈물", "Accessory", ItemRarity.UNIQUE, 5900000, "괴수의 눈물이 결정화된 보석.", { wis: 78, int: 55, hp: 400 }, ["모든 속성 저항 +15%", "최대 MP +18%"], 1),
+    ],
+    "헝가리": [
+        createShopItem("마자르 기병의 투구", "Head", ItemRarity.RARE, 400000, "초원의 기병이 쓰던 투구.", { def: 24, agi: 14 }, ["물리 방어력 +10%", "AGI +6%"], 8),
+        createShopItem("다뉴브 인어의 활", "Weapon", ItemRarity.UNIQUE, 5700000, "강물처럼 유연하게 휘는 활.", { agi: 102, wis: 35 }, ["치명타율 +18%", "질풍계 속성 부여"], 1, "Bow", "질풍계"),
+    ],
+    "체코": [
+        createShopItem("보헤미안 유리 구슬", "SubWeapon", ItemRarity.RARE, 420000, "맑은 유리에 마력이 깃든 구슬.", { int: 24 }, ["마법 공격력 +9%", "MP +6%"], 8, "Orb"),
+        createShopItem("프라하의 골렘 심장", "Accessory", ItemRarity.UNIQUE, 6200000, "골렘을 움직이는 마력의 심장.", { hp: 900, def: 50, str: 30 }, ["HP +18%", "물리 방어력 +12%"], 1),
+    ],
+    "루마니아": [
+        createShopItem("트란실바니아 늑대 사냥 활", "Weapon", ItemRarity.RARE, 410000, "밤의 사냥꾼이 쓰던 활.", { agi: 28, str: 10 }, ["치명타율 +8%"], 8, "Bow"),
+        createShopItem("흡혈귀 군주의 반지", "Accessory", ItemRarity.UNIQUE, 6800000, "피로 맺은 계약이 깃든 반지.", { int: 65, str: 45 }, ["HP 흡수 +6%", "암흑계 속성 피해 +20%"], 1, undefined, "암흑계"),
+    ],
+    "터키": [
+        createShopItem("카파도키아 도자 투구", "Head", ItemRarity.RARE, 380000, "장인이 구운 단단한 투구.", { def: 24, wis: 10 }, ["물리 방어력 +10%"], 8),
+        createShopItem("술탄의 황금 곡도", "Weapon", ItemRarity.UNIQUE, 6700000, "황금 칼날의 곡도.", { str: 98, agi: 40 }, ["치명타율 +14%", "물리 공격력 +22%"], 1, "Sword"),
+    ],
+    "캐나다": [
+        createShopItem("얼음 호수 하키 스틱", "Weapon", ItemRarity.RARE, 370000, "단단하게 얼린 스틱형 둔기.", { str: 26, agi: 10 }, ["빙결계 속성 피해 +10%"], 8, "Blunt", "빙결계"),
+        createShopItem("오로라 사냥꾼의 모피 갑옷", "Body", ItemRarity.UNIQUE, 5800000, "북극권 사냥꾼의 모피 갑옷.", { def: 92, hp: 500 }, ["빙결계 속성 저항 +35%", "물리 방어력 +25%"], 1, undefined, "빙결계"),
+    ],
+    "멕시코": [
+        createShopItem("마야 달력 부적", "Accessory", ItemRarity.RARE, 420000, "시간의 흐름을 읽는 부적.", { wis: 24, agi: 14 }, ["AGI +6%", "MP +6%"], 8),
+        createShopItem("깃털 뱀신의 창", "Weapon", ItemRarity.UNIQUE, 6300000, "깃털 뱀신의 가호가 담긴 창.", { str: 96, agi: 50 }, ["질풍계 속성 부여", "AGI +14%"], 1, "Spear", "질풍계"),
+    ],
+    "브라질": [
+        createShopItem("삼바 무희의 깃털 부채", "Weapon", ItemRarity.RARE, 350000, "리듬을 타며 베는 깃털 부채.", { agi: 28, str: 8 }, ["회피율 +8%", "AGI +6%"], 8, "Knuckle"),
+        createShopItem("아마존 정글 왕의 창", "Weapon", ItemRarity.UNIQUE, 5900000, "정글의 왕이 쥔 독 창.", { str: 92, agi: 40 }, ["상태이상 부여(중독)", "물리 공격력 +20%"], 1, "Spear"),
+    ],
+    "아르헨티나": [
+        createShopItem("탱고 마스터의 지팡이", "Weapon", ItemRarity.RARE, 360000, "리듬에 맞춰 휘두르는 지팡이.", { agi: 24, int: 14 }, ["AGI +8%", "치명타율 +6%"], 8, "Staff"),
+        createShopItem("팜파스 초원 기마 갑옷", "Body", ItemRarity.UNIQUE, 5700000, "초원의 질주를 돕는 가벼운 갑옷.", { def: 82, agi: 50 }, ["AGI +15%", "물리 방어력 +22%"], 1),
+    ],
+    "호주": [
+        createShopItem("캥거루 권투 글러브", "Weapon", ItemRarity.RARE, 380000, "점프력을 실어주는 글러브.", { str: 26, agi: 18 }, ["물리 공격력 +8%", "AGI +6%"], 8, "Knuckle"),
+        createShopItem("드림타임 정령 지팡이", "Weapon", ItemRarity.UNIQUE, 6000000, "꿈의 시대 정령이 깃든 지팡이.", { int: 95, wis: 60 }, ["마법 공격력 +22%", "MP +10%"], 1, "Staff"),
+    ],
+    "뉴질랜드": [
+        createShopItem("하카 전사의 문신 가면", "Head", ItemRarity.RARE, 400000, "기합이 서린 전사의 가면.", { def: 22, str: 16 }, ["STR +8%", "물리 방어력 +8%"], 8),
+        createShopItem("호빗 마을의 푸른 외투", "Body", ItemRarity.UNIQUE, 5600000, "푸른 숲의 가호가 깃든 외투.", { def: 72, wis: 60, agi: 30 }, ["모든 속성 저항 +15%", "최대 MP +15%"], 1),
+    ],
+    "남아공": [
+        createShopItem("사파리 기마 화살통", "Accessory", ItemRarity.RARE, 380000, "화살을 빠르게 뽑게 돕는 화살통.", { agi: 24, str: 10 }, ["치명타율 +6%", "AGI +6%"], 8),
+        createShopItem("금광 왕의 황금 곡괭이", "Weapon", ItemRarity.UNIQUE, 6500000, "황금빛으로 빛나는 거대한 곡괭이.", { str: 100, def: 20 }, ["물리 공격력 +24%", "치명타 피해량 +18%"], 1, "Axe"),
+    ],
+    "나이지리아": [
+        createShopItem("전통 북 전령의 북채", "Weapon", ItemRarity.RARE, 330000, "리듬으로 사기를 북돋는 북채.", { str: 22, wis: 12 }, ["STR +6%", "MP +5%"], 8, "Blunt"),
+        createShopItem("황금 해안 왕의 가면", "Head", ItemRarity.UNIQUE, 6000000, "조상의 혼이 깃든 황금 가면.", { def: 55, wis: 70, int: 40 }, ["최대 MP +20%", "상태이상 저항 +15%"], 1),
+    ],
+    "케냐": [
+        createShopItem("마라 강 도하 부츠", "Feet", ItemRarity.RARE, 380000, "급류를 건너는 질긴 부츠.", { agi: 24, def: 14 }, ["AGI +8%", "회피율 +6%"], 8),
+        createShopItem("킬리만자로 정상의 눈 반지", "Accessory", ItemRarity.UNIQUE, 6100000, "만년설이 맺힌 신비한 반지.", { wis: 70, int: 50, def: 30 }, ["빙결계 속성 저항 +30%", "최대 MP +18%"], 1, undefined, "빙결계"),
+    ],
+    "모로코": [
+        createShopItem("마라케시 향신료 폭탄", "Weapon", ItemRarity.RARE, 340000, "향신료 가루를 터뜨리는 투척 무기.", { agi: 24 }, ["상태이상 부여(중독)", "물리 명중률 +6%"], 8, "Thrown"),
+        createShopItem("사하라 낙타 대상의 황금 터번", "Head", ItemRarity.UNIQUE, 5800000, "사막 상인의 부를 상징하는 터번.", { def: 50, wis: 70, agi: 30 }, ["최대 MP +18%", "AGI +10%"], 1),
+    ],
+};
+
 // Nation Specific Items Registry
 const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
 
@@ -1119,7 +1422,13 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
     ]
 
 };
-export const NATION_SPECIFIC_ITEMS: Record<string, Item[]> = { ...NATION_SPECIFIC_ITEMS_BASE, ...NATION_SPECIFIC_ITEMS_EXTRA };
+export const NATION_SPECIFIC_ITEMS: Record<string, Item[]> = (() => {
+    const merged: Record<string, Item[]> = {};
+    [NATION_SPECIFIC_ITEMS_BASE, NATION_SPECIFIC_ITEMS_EXTRA, NATION_SPECIFIC_ITEMS_EXTRA2].forEach(src => {
+        Object.entries(src).forEach(([nation, list]) => { merged[nation] = [...(merged[nation] || []), ...list]; });
+    });
+    return merged;
+})();
 
 // Consolidated Shop Inventory with Explicit Categories & Cumulative Tiers
 export const SHOP_INVENTORY: Record<CityTier, { general: Item[], weapon: Item[], armor: Item[] }> = {
