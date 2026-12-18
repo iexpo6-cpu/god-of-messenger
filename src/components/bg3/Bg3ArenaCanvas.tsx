@@ -1470,9 +1470,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
             }
 
+            // 무기 종류와 기술 거리가 맞지 않아도(근접 무기로 원거리 기술 등) 맨주먹이 아니라 든 무기 동작으로 나간다 (효과·탄은 기술 것 그대로)
+            const poseWeapon = weaponKind || (fxKind && targets[0] && !targeting.isSupport && !isWeaponFxOff() ? fxKind : null);
+            if (!weaponKind && poseWeapon) {
+                const grade = weaponGradeOf(caster.sourceEntity);
+                const art = (caster.sourceEntity as any)?.customWeaponArt?.[poseWeapon];
+                loadWeaponFx(poseWeapon, grade, art);
+                const aimAngle = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
+                swingMapRef.current[caster.id] = { kind: poseWeapon, grade, art, start: performance.now(), angle: aimAngle };
+                setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(aimAngle) } : u)));
+            }
+
             // 공격 동작 (보조 기술은 빼고)
             if (targets[0] && !targeting.isSupport) {
-                const armed = weaponKind && !isWeaponFxOff() ? { style: heldMotionOf(weaponKind), ms: ARMED_ATTACK_MS, weapon: weaponKind } : {};
+                const armed = poseWeapon && !isWeaponFxOff() ? { style: heldMotionOf(poseWeapon), ms: ARMED_ATTACK_MS, weapon: poseWeapon } : {};
                 attackRef.current[caster.id] = { start: performance.now(), angle: Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x), ranged: !!targeting.isRanged, ...armed };
             }
 
