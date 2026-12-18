@@ -392,7 +392,7 @@ export const processMilitaryDailyEvents = (currentRef: Character, nextDate: stri
         if (Math.random() < 0.015) {
             const supplies: Item[] = [
                 { name: "군용 고농축 포션", type: "Consumable", rarity: ItemRarity.MAGIC, description: "군단에서 보급되는 강력한 회복약입니다.", enhancement: 0, secondaryOptions: ["HP 500 회복"], imageUrl:"https://i.ibb.co/0jFJvPjb/Gemini-Generated-Image-ommkoiommkoiommk.png" },
-                { name: "정비용 숫돌", type: "Etc", rarity: ItemRarity.NORMAL, description: "무기의 날을 세우는 데 쓰이는 고급 숫돌입니다.", enhancement: 0 , imageUrl:"https://i.ibb.co/pvMqj7ts/Gemini-Generated-Image-s570wos570wos570.png"}
+                { name: "정비용 숫돌", type: "Etc", rarity: ItemRarity.NORMAL, description: "무기의 날을 세우는 데 쓰이는 고급 숫돌입니다.", enhancement: 0 , imageUrl:"https://i.ibb.co/GEM0022/generated.png"}
             ];
             const selected = supplies[Math.floor(Math.random() * supplies.length)];
             if (currentRef.inventory.length < 100) {

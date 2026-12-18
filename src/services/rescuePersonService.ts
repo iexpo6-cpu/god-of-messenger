@@ -62,7 +62,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             description: 'HP와 MP를 100% 완전 회복시키는 기적의 비약입니다. 연금술사가 감사의 눈물과 함께 건넸습니다.',
             secondaryOptions: ['HP 100% 회복', 'MP 100% 회복'],
             price: 100000,
-            imageUrl: 'https://i.ibb.co/cSZMwD69/5.png'
+            imageUrl: 'https://i.ibb.co/GEM0018/generated.png'
         }),
         rewardGoldMin: 9000,
         rewardGoldMax: 15000
@@ -114,7 +114,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             description: 'HP 3500을 즉시 회복하는 최고급 회복 포션입니다. 노련한 용병의 비상 생명줄이었습니다.',
             secondaryOptions: ['HP 3500 회복'],
             price: 15000,
-            imageUrl: 'https://i.ibb.co/FLhVqT71/3.png'
+            imageUrl: 'https://i.ibb.co/GEM0009/generated.png'
         }),
         rewardGoldMin: 7000,
         rewardGoldMax: 12000
@@ -164,7 +164,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             description: '1회 전투 동안 모든 속성 저항을 대폭 증가시키는 영약입니다. 연구원이 직접 연구한 성과물입니다.',
             secondaryOptions: ['모든 속성 저항 +25%'],
             price: 80000,
-            imageUrl: 'https://i.ibb.co/cSZMwD69/5.png'
+            imageUrl: 'https://i.ibb.co/GEM0016/generated.png'
         }),
         rewardGoldMin: 8000,
         rewardGoldMax: 15000
@@ -190,7 +190,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             stats: { hp: 300 },
             secondaryOptions: ['피로도 25 회복'],
             price: 80000,
-            imageUrl: 'https://i.ibb.co/NcDZkPV/Gemini-Generated-Image-rq3p8qrq3p8qrq3p.png'
+            imageUrl: 'https://i.ibb.co/GEM0002/generated.png'
         }),
         rewardGoldMin: 7000,
         rewardGoldMax: 12000
@@ -216,7 +216,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             stats: { hp: 500, mp: 500 },
             secondaryOptions: ['피로도 50 회복'],
             price: 1200000,
-            imageUrl: 'https://i.ibb.co/1J7XGLRp/Gemini-Generated-Image-29rrw029rrw029rr.png'
+            imageUrl: 'https://i.ibb.co/GEM0033/generated.png'
         }),
         rewardGoldMin: 6000,
         rewardGoldMax: 10000
@@ -266,7 +266,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             description: '일시적으로 신체 공격력을 끌어올리는 귀한 활력 물약입니다.',
             secondaryOptions: ['STR +5%'],
             price: 15000,
-            imageUrl: 'https://i.ibb.co/FThpY9q/Gemini-Generated-Image-8o5ck98o5ck98o5c.png'
+            imageUrl: 'https://i.ibb.co/GEM0038/generated.png'
         }),
         rewardGoldMin: 7000,
         rewardGoldMax: 12000
@@ -317,7 +317,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             description: '1회 전투 동안 마법 방어력을 크게 증가시키는 고위 방어 주문서입니다.',
             secondaryOptions: ['마법 방어력 +25%'],
             price: 30000,
-            imageUrl: 'https://i.ibb.co/35tcVwdj/3.png'
+            imageUrl: 'https://i.ibb.co/GEM0043/generated.png'
         }),
         rewardGoldMin: 9000,
         rewardGoldMax: 16000
@@ -343,7 +343,7 @@ const RESCUE_ARCHETYPES: RescueArchetype[] = [
             stats: { def: 15, wis: 15 },
             secondaryOptions: ['모든 속성 저항 +5%'],
             price: 120000,
-            imageUrl: 'https://i.ibb.co/HZQsTzH/Gemini-Generated-Image-j5bijcj5bijcj5bi.png'
+            imageUrl: 'https://i.ibb.co/GEM0050/generated.png'
         }),
         rewardGoldMin: 7000,
         rewardGoldMax: 12000

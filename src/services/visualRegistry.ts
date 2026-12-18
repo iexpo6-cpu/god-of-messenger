@@ -398,8 +398,8 @@ registerVisualBatch({
         "어둠 서린 가죽 튜닉": "https://i.ibb.co/pr6MWmK2/target-08-shadow-leather_tunic.jpg",
         "[레어] 그림자 보행자 경갑": "https://i.ibb.co/8LNt6rRV/target-09-shadow-walker_greaves.jpg",
         "그림자 보행자 경갑": "https://i.ibb.co/8LNt6rRV/target-09-shadow-walker_greaves.jpg",
-        "프로토타입 레일건": "https://i.ibb.co/mx11nPw/target-10-prototype-railgun.jpg",
-        "프로토타입 레일걸": "https://i.ibb.co/mx11nPw/target-10-prototype-railgun.jpg",
+        "프로토타입 레일건": "https://i.ibb.co/GEM0088/generated.png",
+        "프로토타입 레일걸": "https://i.ibb.co/GEM0089/generated.png",
         "저격용 레일건 (프로토타입)": "https://i.ibb.co/mx11nPw/target-10-prototype-railgun.jpg"
     }
 });

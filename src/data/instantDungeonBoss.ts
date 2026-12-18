@@ -18,7 +18,7 @@ export const INSTANT_DUNGEON_COMMON_LOOT: any[] = [
     { name: "심연의 정수", item: "심연의 정수", type: "Etc", minLvl: 1, rarity: ItemRarity.RARE, description: "심연의 힘이 응축된 결정체입니다.", price: 500, imageUrl: "https://i.ibb.co/t9869kP/Gemini-Generated-Image-8pe71g8pe71g8pe7.png" },
     { name: "고대 금화", item: "고대 금화", type: "Etc", minLvl: 1, rarity: ItemRarity.MAGIC, description: "오래된 왕국의 금화입니다.", price: 300, imageUrl: "https://i.ibb.co/N6hyqXH8/Gemini-Generated-Image-mwobi2mwobi2mwob.png" },
     { name: "용의 비늘", item: "용의 비늘", type: "Etc", minLvl: 1, rarity: ItemRarity.EPIC, description: "드래곤의 단단한 비늘입니다.", price: 1500, imageUrl: "https://i.ibb.co/wNxmNqxB/Gemini-Generated-Image-6m1bdj6m1bdj6m1b.png" },
-    { name: "마력 깃든 수정", item: "마력 깃든 수정", type: "Etc", minLvl: 1, rarity: ItemRarity.MAGIC, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" },
+    { name: "마력 깃든 수정", item: "마력 깃든 수정", type: "Etc", minLvl: 1, rarity: ItemRarity.MAGIC, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" },
     { name: "저주받은 뼈", item: "저주받은 뼈", type: "Etc", minLvl: 1, rarity: ItemRarity.NORMAL, description: "불길한 기운이 감도는 뼈조각입니다.", price: 50, imageUrl: "https://i.ibb.co/LDSkhcRt/Gemini-Generated-Image-tmtetgtmtetgtmte.png" }
 ];
 

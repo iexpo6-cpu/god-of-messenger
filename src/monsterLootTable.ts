@@ -45,16 +45,16 @@ export const COMMON_LOOT_TABLES: Record<string, any[]> = {
     'generic': [
         { name: "작은 뼛조각", type: 'Etc', chance: 0.01, minLvl: 1, rarity: ItemRarity.NORMAL,imageUrl:"https://i.ibb.co/bM0MTqn6/Gemini-Generated-Image-k1mtjuk1mtjuk1mt.png" },
         { name: "최하급 HP 포션", type: 'Consumable', chance: 0.01, minLvl: 1, rarity: ItemRarity.NORMAL, secondaryOptions:["HP 50 회복"],imageUrl: "https://i.ibb.co/7dckmsMV/1.png" },
-        { name: "하급 HP 포션", type: 'Consumable', chance: 0.005, minLvl: 30, rarity: ItemRarity.NORMAL, secondaryOptions:["HP 200 회복"],imageUrl: "https://i.ibb.co/7dckmsMV/1.png" },
+        { name: "하급 HP 포션", type: 'Consumable', chance: 0.005, minLvl: 30, rarity: ItemRarity.NORMAL, secondaryOptions:["HP 200 회복"],imageUrl: "https://i.ibb.co/GEM0005/generated.png" },
         { name: "중급 HP 포션", type: 'Consumable', chance: 0.002, minLvl: 100, rarity: ItemRarity.MAGIC, secondaryOptions:["HP 800 회복"],imageUrl: "https://i.ibb.co/p6x1061S/2.png" },
         { name: "상급 HP 포션", type: 'Consumable', chance: 0.001, minLvl: 200, rarity: ItemRarity.RARE, secondaryOptions:["HP 2000 회복"],imageUrl: "https://i.ibb.co/FLhVqT71/3.png" },
         { name: "최상급 HP 포션", type: 'Consumable', chance: 0.0005, minLvl: 300, rarity: ItemRarity.EPIC, secondaryOptions:["HP 50% 회복"],imageUrl: "https://i.ibb.co/d0RXmrDH/4.png" },
         { name: "최하급 MP 포션", type: 'Consumable', chance: 0.01, minLvl: 1, rarity: ItemRarity.NORMAL, secondaryOptions:["MP 30 회복"],imageUrl: "https://i.ibb.co/C5hhmbWb/1.png" },
-        { name: "하급 MP 포션", type: 'Consumable', chance: 0.005, minLvl: 30, rarity: ItemRarity.NORMAL, secondaryOptions:["MP 100 회복"],imageUrl: "https://i.ibb.co/C5hhmbWb/1.png" },
+        { name: "하급 MP 포션", type: 'Consumable', chance: 0.005, minLvl: 30, rarity: ItemRarity.NORMAL, secondaryOptions:["MP 100 회복"],imageUrl: "https://i.ibb.co/GEM0011/generated.png" },
         { name: "중급 MP 포션", type: 'Consumable', chance: 0.002, minLvl: 100, rarity: ItemRarity.MAGIC, secondaryOptions:["MP 400 회복"],imageUrl: "https://i.ibb.co/7tbS30zM/2.png" },
         { name: "상급 MP 포션", type: 'Consumable', chance: 0.001, minLvl: 200, rarity: ItemRarity.RARE, secondaryOptions:["MP 1000 회복"],imageUrl: "https://i.ibb.co/chRFk45B/3.png" },
-        { name: "최상급 MP 포션", type: 'Consumable', chance: 0.0005, minLvl: 300, rarity: ItemRarity.EPIC, secondaryOptions:["MP 50% 회복"],imageUrl: "https://i.ibb.co/wrjpC0sv/4.png" },
-        { name: "엘릭서", type: 'Consumable', chance: 0.0001, minLvl: 500, rarity: ItemRarity.UNIQUE, secondaryOptions:["HP 100% 회복", "MP 100% 회복"],imageUrl: "https://i.ibb.co/cSZMwD69/5.png" }, 
+        { name: "최상급 MP 포션", type: 'Consumable', chance: 0.0005, minLvl: 300, rarity: ItemRarity.EPIC, secondaryOptions:["MP 50% 회복"],imageUrl: "https://i.ibb.co/GEM0013/generated.png" },
+        { name: "엘릭서", type: 'Consumable', chance: 0.0001, minLvl: 500, rarity: ItemRarity.UNIQUE, secondaryOptions:["HP 100% 회복", "MP 100% 회복"],imageUrl: "https://i.ibb.co/GEM0018/generated.png" }, 
         { name: "가죽 조각", type: 'Etc', chance: 0.01, minLvl: 1, rarity: ItemRarity.NORMAL,imageUrl: "https://i.ibb.co/CpVkKTB9/Gemini-Generated-Image-ozfn11ozfn11ozfn.png"},
         { name: "작은 돌", type: 'Etc', chance: 0.01, minLvl: 10, rarity: ItemRarity.NORMAL,imageUrl:"https://i.ibb.co/mF5Lcp0j/Gemini-Generated-Image-loawr9loawr9loaw.png" }
         ,{ name: "은은한 마나 결정", type: 'Etc', chance: 0.015, minLvl: 10, rarity: ItemRarity.MAGIC, imageUrl: "https://i.ibb.co/PGQfVtPX/image.png", description: "마나가 희미하게 남아있는 결정체입니다." }

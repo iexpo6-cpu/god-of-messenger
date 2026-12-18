@@ -52,7 +52,7 @@ const TREASURE_BOX_LOOT: Record<ItemRarity, BoxLootEntry[]> = {
             stats: { def: 70, wis: 70, mp: 500, maxMp: 500 },
             secondaryOptions: ['모든 능력치 +38%', 'MP +30%', '드롭률 +25%'],
             description: '흑요석 드래곤의 심장 파편으로 조각한 수호의 목걸이입니다.',
-            imageUrl: 'https://i.ibb.co/1GCj1Rx4/Gemini-Generated-Image-zexal1zexal1zexa.png',
+            imageUrl: 'https://i.ibb.co/GEM0027/generated.png',
             price: 4000000
         }
     ],
@@ -84,7 +84,7 @@ const TREASURE_BOX_LOOT: Record<ItemRarity, BoxLootEntry[]> = {
             stats: { int: 50, wis: 50, mp: 300, maxMp: 300 },
             secondaryOptions: ['INT +15%', 'WIS +15%', '골드 획득량 +20%'],
             description: '황천의 마력이 잔잔히 고동치는 보석 반지입니다.',
-            imageUrl: 'https://i.ibb.co/1GCj1Rx4/Gemini-Generated-Image-zexal1zexal1zexa.png',
+            imageUrl: 'https://i.ibb.co/GEM0026/generated.png',
             price: 2000000
         }
     ],
@@ -148,7 +148,7 @@ const TREASURE_BOX_LOOT: Record<ItemRarity, BoxLootEntry[]> = {
             stats: { def: 22, wis: 22, hp: 150, maxHp: 150 },
             secondaryOptions: ['WIS +15', 'DEF +10'],
             description: '악령의 해를 막아주는 부적입니다.',
-            imageUrl: 'https://i.ibb.co/1GCj1Rx4/Gemini-Generated-Image-zexal1zexal1zexa.png',
+            imageUrl: 'https://i.ibb.co/GEM0025/generated.png',
             price: 150000
         }
     ],

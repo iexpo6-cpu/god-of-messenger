@@ -2215,7 +2215,7 @@ export const SEASONAL_BOSSES: Record<string, BossData> = {
             description: "타락천사의 두건",
             stats: { def: 2000, wis: 1000, int: 2000 },
             secondaryOptions: ["마법 공격력 +200%", "모든 능력치 +300%", "물리 방어력 +100%", "최대 HP +50%"],
-            imageUrl:"https://i.ibb.co/KpkXKHSb/Kakao-Talk-20251229-171209541-28.png",
+            imageUrl:"https://i.ibb.co/GEM0019/generated.png",
             enhancement: 0
         }, {
             name: "천벌의 강림화",

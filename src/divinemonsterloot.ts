@@ -170,7 +170,7 @@ const DIVINE_COMMON_LOOT: DivineLootEntry[] = [
                  droppedBy:["월광의 사자 최원한의 분신"],
                 description: "달빛을 머금어 차갑게 빛나는 쌍검의 모조품.",
                 stats: { str: 200, agi: 220, ctrl: 200 },
-                imageUrl:"https://i.ibb.co/spJKQNk8/Gemini-Generated-Image-ncsubncsubncsubn.png",
+                imageUrl:"https://i.ibb.co/GEM0003/generated.png",
                 options: ["물리 공격력 +80%", "치명타율 +20%", "AGI +20%","최종 능력치 +50%","물리 명중률 +25%"],
             },
               {

@@ -84,7 +84,7 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             desc: "제국 정예 장교들이 사용하는 어둠의 검.", 
             stats: { str: 100, int: 50 }, 
             secondaryOptions: ["마법 공격력 +10%", "물리 공격력 +15%", "암흑계 속성 부여"],
-            imageUrl: "https://i.ibb.co/LXTw2Bmk/Kakao-Talk-20260105-221438797-01.png" 
+            imageUrl: "https://i.ibb.co/GEM0023/generated.png" 
         },
         { 
             name: "네크로디움 건", 
@@ -109,7 +109,7 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             desc: "마인의 심장이라 불리는 고밀도 마력석.", 
             stats: { int: 200, ctrl: 100 }, 
             secondaryOptions: ["마법 공격력 +40%", "암흑계 속성 부여", "CTRL +50%"], 
-            imageUrl: "https://i.ibb.co/1BzsCst/Kakao-Talk-20260105-221438797-04.png" 
+            imageUrl: "https://i.ibb.co/GEM0024/generated.png" 
         }
     ];
 

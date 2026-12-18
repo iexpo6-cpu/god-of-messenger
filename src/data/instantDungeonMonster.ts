@@ -19,7 +19,7 @@ export const INSTANT_DUNGEON_MONSTER_TEMPLATES: Partial<Enemy>[] = [
         shinryokuType: "화염계",
         visualUrl: "https://i.ibb.co/TxJjWm7J/Kakao-Talk-20260304-214445425-02.png",
         dropTable: [
-            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" }
+            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" }
         ],
         statusEffects: []
     },
@@ -50,7 +50,7 @@ export const INSTANT_DUNGEON_MONSTER_TEMPLATES: Partial<Enemy>[] = [
         shinryokuType: "강철계",
         visualUrl: "https://i.ibb.co/1fm1RJDV/Gemini-Generated-Image-ogwgm0ogwgm0ogwg.png",
         dropTable: [
-            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" }
+            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" }
         ],
         statusEffects: []
     },
@@ -60,7 +60,7 @@ export const INSTANT_DUNGEON_MONSTER_TEMPLATES: Partial<Enemy>[] = [
         shinryokuType: "빙결계",
         visualUrl: "https://i.ibb.co/Nn2gPMgW/Gemini-Generated-Image-wrxrs2wrxrs2wrxr.png",
         dropTable: [
-            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" }
+            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" }
         ],
         statusEffects: []
     },
@@ -70,7 +70,7 @@ export const INSTANT_DUNGEON_MONSTER_TEMPLATES: Partial<Enemy>[] = [
         shinryokuType: "전격계",
         visualUrl: "https://i.ibb.co/yc4P8j6B/Gemini-Generated-Image-9lr67s9lr67s9lr6.png",
         dropTable: [
-            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" }
+            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" }
         ],
         statusEffects: []
     },
@@ -120,7 +120,7 @@ export const INSTANT_DUNGEON_MONSTER_TEMPLATES: Partial<Enemy>[] = [
         shinryokuType: "월광계",
         visualUrl: "https://i.ibb.co/NgPN7XL8/Gemini-Generated-Image-25yuml25yuml25yu.png",
         dropTable: [
-            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/VYkq0s4k/Gemini-Generated-Image-ooeaz2ooeaz2ooea.png" }
+            { name: "마력 깃든 수정", type: "Etc", rarity: ItemRarity.MAGIC, minLvl: 1, description: "마력이 희미하게 느껴지는 수정입니다.", price: 200, imageUrl: "https://i.ibb.co/GEM0020/generated.png" }
         ],
         statusEffects: []
     },

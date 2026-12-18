@@ -138,7 +138,7 @@ export function getNightMarketStock(
                 type: 'Consumable',
                 rarity: ItemRarity.RARE,
                 description: '어둠의 심연수가 정제된 극약입니다. 가방(인벤토리)에서 복용 시 피로도를 100 회복(감소)하고 체력과 마력을 100% 완전 회복합니다.',
-                imageUrl: 'https://i.ibb.co/8DyqwH5x/Kakao-Talk-20260105-221438797-02.png',
+                imageUrl: 'https://i.ibb.co/GEM0021/generated.png',
                 stock: 1
             }
         },
