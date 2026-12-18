@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
-import { drawFieldMonsterSheet } from '../services/monsterSheets';
+import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { Character, Enemy, JobType, TemplePersonnel } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -1062,18 +1062,20 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         if (nx < camX - 90 || nx > camX + canvas.width + 90 || ny < camY - 90 || ny > camY + canvas.height + 90) return;
 
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
-                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
+                        // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
+                        const guardSize = Math.min(260, 150 * monsterScale({ name: n.name, level: 100 }));
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150, !!n.faceLeft)) {
                             // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
                             ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
                             ctx.beginPath();
-                            ctx.ellipse(nx, ny + 22, 34, 10, 0, 0, Math.PI * 2);
+                            ctx.ellipse(nx, ny + 22, guardSize * 0.3, 11, 0, 0, Math.PI * 2);
                             ctx.fill();
                         } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
                             ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
                             ctx.beginPath();
-                            ctx.ellipse(nx, ny + 22, 34, 12, 0, 0, Math.PI * 2);
+                            ctx.ellipse(nx, ny + 22, 52, 14, 0, 0, Math.PI * 2);
                             ctx.fill();
-                            drawScaledImg(ctx, mImg, `guardian_${n.monsterVisualUrl}`, nx - 44, ny - 54, 88, 88);
+                            drawScaledImg(ctx, mImg, `guardian_${n.monsterVisualUrl}`, nx - 72, ny - 120, 144, 144);
                         } else {
                             const spr = getCachedRpgSpriteImage(n.spriteUrl);
                             const drawSize = n.isGuardian ? 64 : 48;
@@ -1107,12 +1109,13 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             ctx.font = 'bold 11px sans-serif';
                             const btw = ctx.measureText(bubble).width + 18;
                             ctx.fillStyle = n.bubbleTone === 'hostile' ? 'rgba(127, 29, 29, 0.94)' : n.bubbleTone === 'neutral' ? 'rgba(15, 23, 42, 0.92)' : 'rgba(30, 27, 75, 0.94)';
-                            ctx.fillRect(nx - btw / 2, ny - 54, btw, 22);
+                            const bubbleTop = n.monsterVisualUrl ? ny - Math.max(54, guardSize - 2) : ny - 54;
+                            ctx.fillRect(nx - btw / 2, bubbleTop, btw, 22);
                             ctx.strokeStyle = n.bubbleTone === 'hostile' ? '#ef4444' : n.bubbleTone === 'neutral' ? '#64748b' : '#fbbf24';
                             ctx.lineWidth = 1.4;
-                            ctx.strokeRect(nx - btw / 2, ny - 54, btw, 22);
+                            ctx.strokeRect(nx - btw / 2, bubbleTop, btw, 22);
                             ctx.fillStyle = n.bubbleTone === 'hostile' ? '#fee2e2' : '#fef3c7';
-                            ctx.fillText(bubble, nx, ny - 39);
+                            ctx.fillText(bubble, nx, bubbleTop + 15);
                         }
                     });
 
