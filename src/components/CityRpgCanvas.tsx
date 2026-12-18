@@ -1307,7 +1307,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         const baseLvMatch = typeof pt.spriteKind === 'string' ? pt.spriteKind.match(/^base_lv(\d)$/) : null;
                         const extraScale =
                             pt.id === 'shingye_temple'
-                                ? 1.32
+                                ? (pt.buildingW >= 10 ? 1.32 : 1.1)
                                 : baseLvMatch
                                 ? 1 + (Math.max(1, Math.min(5, Number(baseLvMatch[1]))) - 1) * 0.08
                                 : 1;

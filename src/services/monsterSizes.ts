@@ -20,6 +20,9 @@ export const monsterBaseSize = (name?: string): number | undefined => {
     if (!name) return undefined;
     const exact = table.get(name);
     if (exact !== undefined) return exact;
+    // '산토끼 (우두머리)' · '[정예] 화룡' 처럼 꼬리표가 붙은 이름은 꼬리표를 떼고 본래 이름의 체급을 쓴다
+    const bare = name.replace(/\s*\((?:우두머리|정예|변종|보스)\)\s*$/, '').replace(/^\[[^\]]+\]\s*/, '');
+    if (bare !== name) return monsterBaseSize(bare);
     for (let i = name.indexOf(' '); i >= 0; i = name.indexOf(' ', i + 1)) {
         const size = table.get(name.slice(i + 1));
         if (size !== undefined) return size;

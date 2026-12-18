@@ -442,7 +442,8 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
     if (isShingye) {
         // === 신계 전용 시설만 배치 (상업지구·학교·용병길드·군사구역·심연의 탑 없음!) ===
         // 1. 북쪽 중앙: 신의 사자 신전 (기존 성전 일러스트 유지 + 웅장하게 크기 확대!)
-        const templeW = Math.min(cols - sideW * 2 - 6, northW + 2);
+        // 수도가 아닌 곳은 지도가 좁아 신전을 키우면 문 앞이 막히므로 기본 크기로 둔다
+        const templeW = Math.min(cols - sideW * 2 - 6, northW + (isCapital ? 2 : 0));
         const templeH = northH + 1;
         const templeX = cx - Math.floor(templeW / 2);
         placeBuilding({
@@ -786,6 +787,29 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             validLamps.push(l);
         }
     });
+
+    // 가로등·분수가 길을 막아 문에 못 닿는 곳이 없게: 성문 앞에서 갈 수 없는 문이 있으면 가로등을 하나씩 치운다
+    const doorReachable = (): boolean => {
+        const seen = new Set<string>();
+        const q: Array<[number, number]> = [[cx, rows - 2]];
+        seen.add(`${cx},${rows - 2}`);
+        for (let qi = 0; qi < q.length; qi++) {
+            const [x, y] = q[qi];
+            for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const nx = x + ox, ny = y + oy;
+                if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(`${nx},${ny}`) || solid[ny][nx]) continue;
+                seen.add(`${nx},${ny}`);
+                q.push([nx, ny]);
+            }
+        }
+        return portals.every(p => p.id === 'gate' || seen.has(`${p.doorX},${p.doorY}`) || solid[p.doorY][p.doorX]);
+    };
+    for (const l of [...validLamps]) {
+        if (doorReachable()) break;
+        tiles[l.y][l.x] = 'plaza';
+        solid[l.y][l.x] = false;
+        validLamps.splice(validLamps.indexOf(l), 1);
+    }
 
     // 나무 (외곽 및 여백 자연 배치)
     const treeCandidates: Array<[number, number]> = [
