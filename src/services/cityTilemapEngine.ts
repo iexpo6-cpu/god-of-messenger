@@ -149,6 +149,8 @@ export interface CityTilemapData {
     illustratedUrl?: string;
     /** 통짜 일러스트 맵의 픽셀 단위 막힘 영역 (있으면 칸 단위 solid 대신 이것으로 이동을 막는다) */
     blockRects?: Array<{ x: number; y: number; w: number; h: number }>;
+    /** 있으면 이 영역들 밖은 모두 막힘 (길 위주로 걷는 그림 맵) */
+    walkRects?: Array<{ x: number; y: number; w: number; h: number }>;
 }
 
 const CULTURE_PALETTES: Record<BaseCultureKey, CityTilePalette> = {

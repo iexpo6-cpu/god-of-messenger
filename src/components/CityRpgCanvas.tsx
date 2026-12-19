@@ -39,7 +39,7 @@ import {
     TerrainTilePart
 } from '../services/cityAssetManifest';
 import { getGroundTileTextures } from '../services/cityGroundTextureEngine';
-import { applyIllustratedCityMap, findIllustratedCityMap, isPointBlocked } from '../services/illustratedCityMaps';
+import { applyIllustratedCityMap, findIllustratedCityMap, isMapPointBlocked } from '../services/illustratedCityMaps';
 import {
     ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, CornerDownLeft,
     Map as MapIcon, MessageSquare, Sparkles, ChevronUp, ChevronDown
@@ -218,9 +218,9 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
     // 통짜 일러스트 맵이 정해진 도시면 그 그림 위에 같은 시설·NPC를 올린다 (illustratedCityMaps.ts)
     const mapData = useMemo(() => {
-        const def = findIllustratedCityMap(nation, city, tier);
+        const def = findIllustratedCityMap(baseMapData.cultureKey, tier);
         return def ? applyIllustratedCityMap(baseMapData, def) : baseMapData;
-    }, [baseMapData, nation, city, tier]);
+    }, [baseMapData, tier]);
     const illustrated = Boolean(mapData.illustratedUrl);
 
     const playerSprite = useMemo(
@@ -839,8 +839,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 const ty = Math.floor(cy / CITY_TILE_SIZE);
                 if (tx < 0 || ty < 0 || tx >= mapData.cols || ty >= mapData.rows) return true;
                 // 통짜 그림 맵은 칸이 아니라 픽셀 단위 사각형으로 막는다
-                if (mapData.blockRects) {
-                    if (isPointBlocked(mapData.blockRects, cx, cy)) return true;
+                if (mapData.blockRects || mapData.walkRects) {
+                    if (isMapPointBlocked(mapData, cx, cy)) return true;
                 } else if (mapData.solid[ty][tx]) return true;
             }
             return false;

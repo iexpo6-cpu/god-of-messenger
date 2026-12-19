@@ -2,16 +2,16 @@
  * 통짜 일러스트 도시 맵.
  *
  * 기존 도시 캔버스(CityRpgCanvas)는 건물·길을 타일로 조립해 그린다. 이 모듈은 그 대신
- * "배경 그림 한 장 + 막힌 사각형 + 문 위치"만 정해 주면 같은 캔버스가 그대로 동작하게 한다.
+ * "배경 그림 한 장 + 막힌/걸을 수 있는 영역 + 문 위치"만 정해 주면 같은 캔버스가 그대로 동작하게 한다.
  * (시설 입구·NPC·성문·약속·우연한 만남 등 도시 캔버스의 역할은 그대로 유지)
  *
- * 새 도시 맵을 추가하는 방법:
- *   1. 그림을 src/public/maps/ 에 넣는다 (가로·세로를 40의 배수로 맞춘 webp)
- *   2. ILLUSTRATED_CITY_MAPS 에 정의를 하나 추가한다 (blocks는 그림 픽셀 기준 사각형)
- *   3. match(...)에 어느 나라·도시에서 쓸지 적는다
+ * 구조: 문화권(korea, japan …) × 등급(capital / city / town) 마다 그림이 한 장씩 있고,
+ * 같은 등급의 그림은 같은 배치도(Layout)로 그렸기 때문에 막힘·문 위치를 등급별로 공유한다.
+ * 그림 파일: public/maps/city/<문화권>_<등급>.webp
  */
 import { CityPortalNode, CityTilemapData, CITY_TILE_SIZE } from './cityTilemapEngine';
 import type { CityTier } from '../types';
+import { CityCultureKey, getParentCultureKey } from './cityAssetManifest';
 
 export interface PixelRect {
     x: number;
@@ -25,32 +25,40 @@ interface TileSpot {
     ty: number;
 }
 
-export interface IllustratedCityMapDef {
-    id: string;
-    /** public/ 기준 경로 (예: maps/plaza_iso.webp). 그림 크기는 cols*40 × rows*40 */
-    image: string;
+export type IllustratedTierKey = 'capital' | 'city' | 'town';
+
+export interface IllustratedLayout {
     cols: number;
     rows: number;
-    /** 걸을 수 없는 영역 (그림 픽셀 좌표) */
+    /** 좌표(blocks·walkable)를 잰 기준 그림 크기. 실제 그림은 cols*40 × rows*40 으로 늘려 그린다 */
+    srcW: number;
+    srcH: number;
+    /** 걸을 수 없는 영역 (기준 그림 픽셀 좌표) */
     blocks: PixelRect[];
+    /** 있으면 "이 영역들 밖은 모두 막힘" (길 위주로 걷는 맵). blocks 는 그 안에서 다시 막는 곳 */
+    walkable?: PixelRect[];
     /** 시설 입구 후보 (중요한 순서대로). 이 칸 1.6칸 이내에서 상호작용 */
     doors: TileSpot[];
     /** 월드맵으로 나가는 성문 */
     gate: TileSpot;
     spawn: TileSpot;
     npcSpots: TileSpot[];
-    /** 이 맵을 쓸 도시 */
-    match: (nation: string, city: string, tier: CityTier) => boolean;
+}
+
+export interface IllustratedCityMapDef extends IllustratedLayout {
+    id: string;
+    /** public/ 기준 경로 */
+    image: string;
 }
 
 const B = (x: number, y: number, w: number, h: number): PixelRect => ({ x, y, w, h });
 
-/** 사선 시점 분수 광장 (시험용). 시험 중에는 ?illus=plaza_iso 로 어느 도시에서나 켠다. */
-const PLAZA_ISO: IllustratedCityMapDef = {
-    id: 'plaza_iso',
-    image: 'maps/plaza_iso.webp',
+/** 대도시: 사선 시점 분수 광장 (1360×760 기준) */
+const CITY_LAYOUT: IllustratedLayout = {
     cols: 34,
     rows: 19,
+    srcW: 1360,
+    srcH: 760,
     blocks: [
         B(85, 0, 70, 55), B(155, 0, 135, 100), B(290, 0, 65, 160), B(355, 0, 245, 205), B(515, 205, 70, 40), B(312, 300, 22, 28),
         B(0, 115, 235, 265), B(0, 380, 145, 95), B(0, 475, 185, 165), B(180, 145, 105, 140), B(210, 280, 65, 70), B(125, 395, 105, 95),
@@ -71,23 +79,88 @@ const PLAZA_ISO: IllustratedCityMapDef = {
     npcSpots: [
         { tx: 8, ty: 9 }, { tx: 10, ty: 13 }, { tx: 14, ty: 14 }, { tx: 18, ty: 14 }, { tx: 22, ty: 13 }, { tx: 24, ty: 9 },
         { tx: 16, ty: 5 }, { tx: 20, ty: 6 }, { tx: 12, ty: 6 }, { tx: 7, ty: 12 }, { tx: 26, ty: 12 }, { tx: 15, ty: 15 }
+    ]
+};
+
+/** 수도: 왕궁 + 중앙 광장 + 대로 + 성벽 성문 (1344×756 기준 좌표) */
+const CAPITAL_LAYOUT: IllustratedLayout = {
+    cols: 40,
+    rows: 22,
+    srcW: 1344,
+    srcH: 756,
+    blocks: [
+        B(320, 0, 715, 210), B(0, 120, 200, 130), B(0, 40, 110, 135), B(120, 0, 255, 100), B(215, 165, 85, 80),
+        B(118, 195, 315, 150), B(0, 235, 95, 120), B(20, 485, 125, 125), B(160, 350, 255, 185), B(370, 455, 205, 185), B(610, 305, 140, 100),
+        B(915, 160, 155, 180), B(1125, 235, 140, 115), B(1050, 150, 175, 120), B(1280, 235, 64, 100), B(1000, 0, 140, 70), B(1250, 50, 94, 95),
+        B(935, 350, 290, 170), B(1235, 380, 109, 115), B(1200, 485, 125, 105), B(780, 455, 185, 185), B(1000, 585, 155, 95), B(210, 585, 165, 105),
+        B(0, 660, 600, 96), B(720, 660, 624, 96), B(0, 570, 50, 120), B(1290, 570, 54, 130), B(0, 375, 65, 110)
     ],
-    match: () => {
-        if (typeof window === 'undefined') return false;
-        try {
-            const q = new URLSearchParams(window.location.search).get('illus');
-            if (q) window.localStorage.setItem('illusCityMap', q);
-            return window.localStorage.getItem('illusCityMap') === 'plaza_iso';
-        } catch {
-            return false;
-        }
+    doors: [
+        { tx: 20, ty: 5 },
+        { tx: 6, ty: 9 }, { tx: 12, ty: 9 }, { tx: 28, ty: 9 }, { tx: 34, ty: 9 }, { tx: 29, ty: 14 }, { tx: 33, ty: 14 },
+        { tx: 2, ty: 17 }, { tx: 7, ty: 15 }, { tx: 12, ty: 18 }, { tx: 25, ty: 18 }, { tx: 37, ty: 17 }, { tx: 6, ty: 2 }, { tx: 9, ty: 1 },
+        { tx: 17, ty: 12 }, { tx: 23, ty: 12 }, { tx: 20, ty: 13 }, { tx: 15, ty: 8 }, { tx: 25, ty: 8 }, { tx: 4, ty: 12 }, { tx: 36, ty: 12 }
+    ],
+    gate: { tx: 20, ty: 20 },
+    spawn: { tx: 20, ty: 15 },
+    npcSpots: [
+        { tx: 8, ty: 11 }, { tx: 11, ty: 11 }, { tx: 29, ty: 11 }, { tx: 32, ty: 11 }, { tx: 16, ty: 8 }, { tx: 24, ty: 8 },
+        { tx: 20, ty: 17 }, { tx: 18, ty: 12 }, { tx: 22, ty: 12 }, { tx: 14, ty: 13 }, { tx: 26, ty: 13 }, { tx: 20, ty: 19 }
+    ]
+};
+
+/** 소도시: 중앙 큰 나무·우물 광장 + 집 8채 (900×506 기준 좌표) */
+const TOWN_LAYOUT: IllustratedLayout = {
+    cols: 28,
+    rows: 16,
+    srcW: 900,
+    srcH: 506,
+    blocks: [
+        B(225, 5, 160, 140), B(520, 5, 150, 140), B(700, 0, 110, 50), B(110, 0, 105, 45), B(45, 85, 165, 150), B(695, 110, 170, 155),
+        B(90, 280, 175, 175), B(640, 280, 180, 160), B(390, 130, 130, 110)
+    ],
+    doors: [
+        { tx: 9, ty: 4 }, { tx: 17, ty: 4 }, { tx: 24, ty: 1 }, { tx: 5, ty: 1 }, { tx: 5, ty: 6 }, { tx: 23, ty: 7 }, { tx: 4, ty: 13 }, { tx: 21, ty: 13 },
+        { tx: 11, ty: 8 }, { tx: 17, ty: 8 }, { tx: 14, ty: 5 }, { tx: 14, ty: 11 }, { tx: 7, ty: 10 }, { tx: 21, ty: 10 }
+    ],
+    gate: { tx: 14, ty: 14 },
+    spawn: { tx: 14, ty: 10 },
+    npcSpots: [
+        { tx: 12, ty: 9 }, { tx: 16, ty: 9 }, { tx: 10, ty: 5 }, { tx: 18, ty: 5 }, { tx: 8, ty: 12 }, { tx: 20, ty: 12 }, { tx: 14, ty: 12 }, { tx: 12, ty: 7 }
+    ]
+};
+
+const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITAL_LAYOUT, city: CITY_LAYOUT, town: TOWN_LAYOUT };
+
+/** 그림이 만들어진 문화권 (public/maps/city/<문화권>_<등급>.webp 가 3장 모두 있는 것만) */
+export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'magye', 'middle_east', 'north_africa', 'north_america', 'northern_europe', 'oceania', 'shingye', 'south_africa', 'south_america', 'south_asia', 'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa']);
+
+/** 시험용: ?illus=plaza_iso (어느 도시에서나 사선 광장 맵), ?illus=off (해제) */
+const readIllusFlag = (): string => {
+    if (typeof window === 'undefined') return '';
+    try {
+        const q = new URLSearchParams(window.location.search).get('illus');
+        if (q) window.localStorage.setItem('illusCityMap', q);
+        return window.localStorage.getItem('illusCityMap') || '';
+    } catch {
+        return '';
     }
 };
 
-export const ILLUSTRATED_CITY_MAPS: IllustratedCityMapDef[] = [PLAZA_ISO];
+const tierKeyOf = (tier: CityTier): IllustratedTierKey => (tier === 'Capital' ? 'capital' : tier === 'City' ? 'city' : 'town');
 
-export const findIllustratedCityMap = (nation: string, city: string, tier: CityTier): IllustratedCityMapDef | undefined =>
-    ILLUSTRATED_CITY_MAPS.find(m => m.match(nation, city, tier));
+/** 이 문화권·등급에 쓸 그림 맵 정의 (없으면 undefined → 기존 타일 맵) */
+export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTier): IllustratedCityMapDef | undefined => {
+    const flag = readIllusFlag();
+    if (flag === 'off') return undefined;
+    const key = tierKeyOf(tier);
+    if (flag === 'plaza_iso') return { ...CITY_LAYOUT, id: 'plaza_iso', image: 'maps/plaza_iso.webp' };
+    const culture = getParentCultureKey(cultureKey) === 'shingye' || getParentCultureKey(cultureKey) === 'magye'
+        ? getParentCultureKey(cultureKey)
+        : cultureKey;
+    if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
+    return { ...LAYOUTS[key], id: `${culture}_${key}`, image: `maps/city/${culture}_${key}.webp` };
+};
 
 export const getIllustratedMapUrl = (def: IllustratedCityMapDef): string => {
     const base = (import.meta as any).env?.BASE_URL || './';
@@ -95,11 +168,19 @@ export const getIllustratedMapUrl = (def: IllustratedCityMapDef): string => {
     return new URL(`${normalized}${def.image}`, window.location.href).toString();
 };
 
-/** 점(그림 픽셀)이 막힌 사각형 안에 있는가 */
-export const isPointBlocked = (rects: PixelRect[], px: number, py: number): boolean => {
+const inAny = (rects: PixelRect[], px: number, py: number): boolean => {
     for (const r of rects) if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return true;
     return false;
 };
+
+/** 게임 좌표(px)의 점이 막혀 있는가. walkable 이 있으면 그 밖은 모두 막힘 */
+export const isMapPointBlocked = (m: Pick<CityTilemapData, 'blockRects' | 'walkRects'>, px: number, py: number): boolean => {
+    if (m.walkRects && m.walkRects.length > 0 && !inAny(m.walkRects, px, py)) return true;
+    return Boolean(m.blockRects && inAny(m.blockRects, px, py));
+};
+
+const scaleRects = (rects: PixelRect[], sx: number, sy: number): PixelRect[] =>
+    rects.map(r => ({ x: r.x * sx, y: r.y * sy, w: r.w * sx, h: r.h * sy }));
 
 /**
  * 기존 도시 타일맵 데이터(시설 목록·NPC·스폰 정보 포함)를 그림 맵 위에 올린다.
@@ -108,14 +189,19 @@ export const isPointBlocked = (rects: PixelRect[], px: number, py: number): bool
 export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedCityMapDef): CityTilemapData => {
     const { cols, rows } = def;
     const T = CITY_TILE_SIZE;
+    const sx = (cols * T) / def.srcW;
+    const sy = (rows * T) / def.srcH;
+    const blockRects = scaleRects(def.blocks, sx, sy);
+    const walkRects = def.walkable ? scaleRects(def.walkable, sx, sy) : undefined;
+    const blockedAt = (px: number, py: number) => isMapPointBlocked({ blockRects, walkRects }, px, py);
 
     // 길찾기·NPC 이동용 칸 단위 막힘: 한 칸을 4x4로 표본 추출해 절반 이상 막혔으면 막힘
     const solid: boolean[][] = Array.from({ length: rows }, (_, y) =>
         Array.from({ length: cols }, (_, x) => {
             let hit = 0;
-            for (let sy = 0; sy < 4; sy++)
-                for (let sx = 0; sx < 4; sx++) {
-                    if (isPointBlocked(def.blocks, x * T + (sx + 0.5) * (T / 4), y * T + (sy + 0.5) * (T / 4))) hit++;
+            for (let qy = 0; qy < 4; qy++)
+                for (let qx = 0; qx < 4; qx++) {
+                    if (blockedAt(x * T + (qx + 0.5) * (T / 4), y * T + (qy + 0.5) * (T / 4))) hit++;
                 }
             return hit >= 8;
         })
@@ -134,12 +220,26 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         return spot;
     };
 
+    // 문 앞에 설 수 있는지: 문 칸 중심에서 1.5칸 이내에 걸을 수 있는 칸이 하나라도 있어야 한다.
+    // 건물 막힘 안쪽에 묻힌 문은 가장 가까운 걸을 수 있는 칸으로 옮긴다 (들어갈 수 없는 시설이 생기지 않게)
+    const reachable = (d: TileSpot): boolean => {
+        for (let dy = -2; dy <= 2; dy++)
+            for (let dx = -2; dx <= 2; dx++) {
+                const x = d.tx + dx;
+                const y = d.ty + dy;
+                if (Math.hypot(dx, dy) <= 1.5 && x >= 1 && y >= 1 && x < cols - 1 && y < rows - 1 && !solid[y][x]) return true;
+            }
+        return false;
+    };
+    const resolveDoor = (d: TileSpot): TileSpot => (reachable(d) ? d : nearestWalkable(d));
+
     let doorIdx = 0;
     const portals: CityPortalNode[] = base.portals.map(p => {
         if (p.actionType === 'world_map') {
-            return { ...p, doorX: def.gate.tx, doorY: def.gate.ty, buildingX: def.gate.tx - 1, buildingY: def.gate.ty - 1, buildingW: 3, buildingH: 2 };
+            const g = resolveDoor(def.gate);
+            return { ...p, doorX: g.tx, doorY: g.ty, buildingX: g.tx - 1, buildingY: g.ty - 1, buildingW: 3, buildingH: 2 };
         }
-        const d = def.doors[Math.min(doorIdx, def.doors.length - 1)];
+        const d = resolveDoor(def.doors[Math.min(doorIdx, def.doors.length - 1)]);
         // 문 후보가 모자라면 마지막 문 옆으로 한 칸씩 비켜 놓는다
         const over = Math.max(0, doorIdx - (def.doors.length - 1));
         doorIdx++;
@@ -173,6 +273,7 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         fountainCenter: { x: -10, y: -10 },
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
-        blockRects: def.blocks
+        blockRects,
+        walkRects
     };
 };
