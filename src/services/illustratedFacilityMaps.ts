@@ -26,8 +26,8 @@ export interface IllustratedFacilityDef {
 /** 단계별 방 칸 수 (Lv2 / Lv4 / Lv5 의 기존 크기를 그대로 쓴다) */
 const TIER_DIMS: Record<FacilitySizeClass, ReadonlyArray<{ cols: number; rows: number }>> = {
     small: [{ cols: 16, rows: 12 }, { cols: 20, rows: 14 }, { cols: 22, rows: 15 }],
-    medium: [{ cols: 20, rows: 15 }, { cols: 24, rows: 19 }, { cols: 26, rows: 21 }],
-    large: [{ cols: 24, rows: 18 }, { cols: 28, rows: 22 }, { cols: 30, rows: 24 }]
+    medium: [{ cols: 20, rows: 15 }, { cols: 24, rows: 16 }, { cols: 27, rows: 18 }],
+    large: [{ cols: 24, rows: 18 }, { cols: 30, rows: 20 }, { cols: 33, rows: 22 }]
 };
 
 /** 시설 레벨 → 그림 단계(0~2) */
@@ -37,9 +37,34 @@ export const facilityIllusTier = (level: number): number => (level >= 5 ? 2 : le
  * 그림이 만들어진 시설과 단계 (public/maps/facility/<시설>_t<1~3>.webp).
  * 값은 [1단계, 2단계, 3단계] 중 그림이 있는 단계.
  */
+const ALL: readonly number[] = [0, 1, 2];
 const FACILITY_ILLUS: Readonly<Record<string, { size: FacilitySizeClass; tiers: readonly number[] }>> = {
-    workshop: { size: 'small', tiers: [0, 1, 2] }
+    // small
+    workshop: { size: 'small', tiers: ALL },
+    storage: { size: 'small', tiers: ALL },
+    cooking: { size: 'small', tiers: ALL },
+    alchemy: { size: 'small', tiers: ALL },
+    custom_lab: { size: 'small', tiers: ALL },
+    skill_vfx_lab: { size: 'small', tiers: ALL },
+    // medium
+    dispatch: { size: 'medium', tiers: ALL },
+    trade_exchange: { size: 'medium', tiers: ALL },
+    lab: { size: 'medium', tiers: ALL },
+    training_stat: { size: 'medium', tiers: ALL },
+    training_mastery: { size: 'medium', tiers: ALL },
+    combat_training: { size: 'medium', tiers: ALL },
+    training_style: { size: 'medium', tiers: ALL },
+    potential_breakthrough: { size: 'medium', tiers: ALL },
+    child_academy: { size: 'medium', tiers: ALL },
+    defense: { size: 'medium', tiers: ALL },
+    explorer_observatory: { size: 'medium', tiers: ALL },
+    // large
+    hq: { size: 'large', tiers: ALL },
+    tactical_training: { size: 'large', tiers: ALL },
+    transcendence_sanctuary: { size: 'large', tiers: ALL },
+    shinryoku_sanctuary: { size: 'large', tiers: ALL }
 };
+
 
 /** 3/4 컷어웨이 방 그림의 공통 바닥 영역 (맨 아래 가운데 문 쪽은 열려 있다) */
 const CUTAWAY_FLOOR: readonly NormPoint[] = [
