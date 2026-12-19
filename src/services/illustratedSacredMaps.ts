@@ -39,6 +39,10 @@ export interface IllustratedSacred extends IllustratedAreaBase {
     spawn: [number, number];
     /** 가운데 분수대 (칸, 가운데·반지름) */
     fountain: [number, number, number];
+    /** 캐릭터가 뒤로 지나갈 때 그림을 다시 덮어 가리는 큰 물체 (칸) */
+    occluders: AreaRect[];
+    /** 둥근 나무(타원으로 덮음) */
+    treeOccluders: AreaRect[];
 }
 
 /** 신전 건물 id → 자리 번호 (마계 영지는 같은 순서로 대응) */
@@ -138,6 +142,10 @@ const BLOCKS: AreaRect[] = [
     R(54.4, 62.3, 55.5, 63), R(73.9, 62.3, 74.6, 62.7), R(40.9, 62.7, 41.6, 63), R(73.1, 62.7, 74.6, 63),
     R(73.5, 63, 74.6, 63.8), R(40.5, 65.7, 41.2, 66.1), R(40.1, 66.1, 41.2, 66.8), R(54.8, 66.1, 55.5, 66.8)
 ];
+/** 캐릭터가 뒤로 지나갈 때 그림이 위를 다시 덮는 큰 물체 (건물·석상·기둥·나무) */
+const OCCLUDERS: AreaRect[] = [R(37.5, 60.4, 44.1, 71.3), R(51.8, 60.4, 58.1, 71.3), R(30, 1.5, 67.2, 20.4), R(31.5, 20.4, 66, 24.2), R(33.6, 24.2, 44.1, 28.1), R(52.2, 24.2, 63.8, 28.1), R(42.9, 40.5, 53.1, 46.8), R(12.6, 18.1, 24, 29.9), R(24.3, 23.9, 27.9, 29.1), R(17.2, 28.7, 20.7, 31.7), R(69.9, 19, 85.7, 31.4), R(66.8, 23.6, 68.7, 29.7), R(74.1, 26.6, 75.8, 32.9), R(8.1, 33.7, 24.2, 50.4), R(72, 32.3, 89.2, 50.6), R(16.5, 51, 34.2, 64.3), R(63, 51.6, 80.7, 63.1), R(36.6, 28.7, 40.2, 34.7), R(55.8, 28.7, 59.4, 34.7), R(29.1, 34.7, 32, 41.1), R(64.1, 34.7, 66.9, 41.1)];
+/** 둥근 나무: 사각형이 아니라 타원 모양으로만 다시 덮는다 */
+const TREE_OCCLUDERS: AreaRect[] = [R(31.2, 44.1, 33.5, 48.3), R(62.8, 44.1, 65.1, 48.3), R(42.5, 50.7, 44.2, 54.4), R(52.3, 50.7, 54.2, 54.4)];
 const SPAWN: [number, number] = [48, 64.9];
 const FOUNTAIN: [number, number, number] = [48, 43.6, 5.1];
 
@@ -158,7 +166,9 @@ const build = (kind: SacredKind, key: string): IllustratedSacred => {
         walkExtra: WALK_EXTRA,
         buildings,
         spawn: SPAWN,
-        fountain: FOUNTAIN
+        fountain: FOUNTAIN,
+        occluders: OCCLUDERS,
+        treeOccluders: TREE_OCCLUDERS
     };
 };
 
@@ -222,3 +232,43 @@ export const snapSacredFree = (def: IllustratedSacred, tileSize: number, x: numb
 /** 예전 140x110 좌표의 NPC를 새 맵 좌표로 옮긴다. 막힌 자리면 가까운 빈 자리로 민다. */
 export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: number, oldTy: number): [number, number] =>
     snapSacredFree(def, tileSize, oldTx * SACRED_SX, oldTy * SACRED_SY);
+/**
+ * 캐릭터를 다 그린 뒤 호출: 발이 물체의 밑단보다 위(뒤)에 있고 몸이 물체 그림과 겹치면 그 부분만 그림으로 다시 덮는다.
+ * feet = 캐릭터 발 위치(px), 첫 번째가 플레이어. 플레이어가 가려졌는지 돌려준다.
+ * 그림 가로·세로 비율이 맵과 조금 달라도 어긋나지 않게 가로·세로 배율을 따로 쓴다.
+ */
+export const drawSacredOcclusion = (
+    ctx: CanvasRenderingContext2D,
+    img: HTMLImageElement,
+    def: IllustratedSacred,
+    tileSize: number,
+    feet: { x: number; y: number }[],
+    bodyH = 64
+): boolean => {
+    const kx = img.naturalWidth / (def.cols * tileSize);
+    const ky = img.naturalHeight / (def.rows * tileSize);
+    let playerHidden = false;
+    const run = (list: AreaRect[], round: boolean) => {
+        for (const r of list) {
+            const x0 = Math.floor(r.x0 * tileSize) - 1;
+            const x1 = Math.ceil(r.x1 * tileSize) + 1;
+            const y0 = Math.floor(r.y0 * tileSize) - 1;
+            const y1 = Math.ceil(r.y1 * tileSize) + 1;
+            const hits = feet.map(f => f.y < y1 && f.y + 8 > y0 && f.x + 24 > x0 && f.x - 24 < x1 && f.y - bodyH < y1);
+            if (!hits.some(Boolean)) continue;
+            if (hits[0]) playerHidden = true;
+            ctx.save();
+            if (round) {
+                ctx.beginPath();
+                ctx.ellipse((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, 0, 0, Math.PI * 2);
+                ctx.clip();
+            }
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(img, x0 * kx, y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky, x0, y0, x1 - x0, y1 - y0);
+            ctx.restore();
+        }
+    };
+    run(def.occluders, false);
+    run(def.treeOccluders, true);
+    return playerHidden;
+};

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
-import { findIllustratedSacred, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
+import { findIllustratedSacred, drawSacredOcclusion, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
@@ -1206,6 +1206,20 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
                     ctx.fillStyle = '#fde047';
                     ctx.fillText(character.name, p.x, p.y + 35);
+
+                    // 5-1. 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
+                    if (illus && illusImgNow) {
+                        const feetList = [{ x: p.x, y: p.y + 18 }];
+                        npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
+                        const hiddenNow = drawSacredOcclusion(ctx, illusImgNow, illus, TILE, feetList);
+                        // 가려진 플레이어는 어디 있는지 알 수 있게 흐릿한 윤곽으로 다시 그린다 (도시 맵과 같은 방식)
+                        if (hiddenNow && pspr && pspr.complete && pspr.naturalWidth > 0) {
+                            ctx.save();
+                            ctx.globalAlpha = 0.45;
+                            ctx.drawImage(pspr, Math.max(0, Math.min(2, p.walkFrame)) * (pspr.naturalWidth / 3), (DIRECTION_ROW_MAP[p.dir] ?? 0) * (pspr.naturalHeight / 4), pspr.naturalWidth / 3, pspr.naturalHeight / 4, p.x - 24, p.y - 28, 48, 48);
+                            ctx.restore();
+                        }
+                    }
 
                     // 6. 상승하는 금빛 성광 파티클
                     particles.forEach(pt => {
