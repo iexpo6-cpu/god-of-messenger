@@ -3082,7 +3082,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         const kx = occImg.naturalWidth / (cols * ts);
                         const ky = occImg.naturalHeight / (rows * ts);
                         for (const o of illusDef.occluders) {
-                            if (p.y >= o.baseY) continue;
+                            if (p.y >= o.baseY || (o.fromY !== undefined && p.y < o.fromY)) continue;
                             // 캐릭터 몸(발 위 약 1.2칸)이 이 영역과 겹칠 때만 덮는다
                             if (p.x < o.x - 24 || p.x > o.x + o.w + 24 || p.y < o.y || p.y - 50 > o.y + o.h) continue;
                             ctx.save();
