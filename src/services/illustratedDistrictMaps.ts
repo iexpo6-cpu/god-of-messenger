@@ -92,7 +92,7 @@ const RES_ROOM_BLOCKS: DistrictIllusRect[] = [
 const INN_TABLES: DistrictIllusRect[] = [B(122, 195, 100, 78), B(120, 288, 110, 85), B(522, 195, 92, 90), B(522, 290, 98, 90)];
 
 /** 뒷골목: 골목 칸만 걸을 수 있다 (큰 골목, 왼쪽 막다른 샛길, 오른쪽 샛길) */
-const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 120, 200, 120)];
+const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 195, 200, 55)];
 
 /** 문화권 → 거주 지구 거리 그림 묶음 (그림 수를 줄이려고 비슷한 문화권을 한 장으로 쓴다) */
 export const RESIDENTIAL_STREET_GROUP: Readonly<Record<string, string>> = {

@@ -667,7 +667,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         stationary: true
                     }),
                     makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 3.8, 7.0, 'male'),
-                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 11.9, 3.5, 'female', { stationary: true })
+                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 12.4, 5.3, 'female', { stationary: true })
                 ];
                 // 골목 칸(큰 골목·좌우 샛길) 안에만 세운다
                 const contactSlots = [
@@ -1180,7 +1180,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
         } else if (activeBuildingId === 'back_alley' && nightMarketOpen) {
             const nx = 14.5 * CITY_TILE_SIZE;
-            const ny = 4.2 * CITY_TILE_SIZE;
+            const ny = (illusDef ? 5.0 : 4.2) * CITY_TILE_SIZE;
             if (Math.hypot(nx - p.x, ny - p.y) <= CITY_TILE_SIZE * 1.8) {
                 return { kind: 'night_market' as const };
             }
@@ -1295,7 +1295,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
             if (activeBuildingId === 'back_alley' && nightMarketOpen) {
                 const nx = 14.5 * CITY_TILE_SIZE;
-                const ny = 4.2 * CITY_TILE_SIZE;
+                const ny = (illusDef ? 5.0 : 4.2) * CITY_TILE_SIZE;
                 if (Math.hypot(wx - nx, wy - ny) <= 44) {
                     setSelectedNpc(null);
                     setIsBlackMarketOpen(true);
