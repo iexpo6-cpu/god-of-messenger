@@ -262,9 +262,10 @@ const ROOM_DEFS: Record<string, Omit<IllustratedSchoolDef, 'image' | 'cols' | 'r
 };
 
 /** 이 문화권 묶음에서 그림 학교가 준비된 묶음 */
-const SCHOOL_ILLUS_GROUPS: ReadonlySet<string> = new Set(['europe']);
-
-const CAMPUS_IMAGE_FALLBACK = 'campus_elementary';
+const SCHOOL_ILLUS_GROUPS: ReadonlySet<string> = new Set([
+    'europe', 'east_asia', 'south_asia', 'arid', 'africa', 'southern_europe',
+    'northern_europe', 'americas', 'sylvanar', 'feraldia', 'abyssalon'
+]);
 
 export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusScene): IllustratedSchoolDef | undefined => {
     if (readIllusFlag() === 'off') return undefined;
@@ -273,8 +274,8 @@ export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusS
     if (!group || !SCHOOL_ILLUS_GROUPS.has(group)) return undefined;
     if (scene === 'plaza') return { image: `maps/school/${group}_plaza.webp`, ...PLAZA };
     if (scene.startsWith('campus_')) {
-        // 학부별 그림이 아직 없으면 초급 그림을 쓴다 (배치가 같아 걷기엔 문제 없음)
-        return { image: `maps/school/${group}_${CAMPUS_IMAGE_FALLBACK}.webp`, ...CAMPUS };
+        // 초급·중급·고급은 배치가 같고 그림 분위기만 다르다
+        return { image: `maps/school/${group}_${scene}.webp`, ...CAMPUS };
     }
     const room = ROOM_DEFS[scene];
     if (!room) return undefined;
