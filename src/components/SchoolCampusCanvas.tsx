@@ -3075,6 +3075,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 // 나무 윗부분·가로등 머리 등은 캐릭터 위에
                 if (tiledBg) drawTiledLayers(ctx, tiledBg, true);
                 // 그림 맵: 지붕·나무 윗부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
+                let playerOccluded = false;
                 if (illusDef?.occluders && illusUrl) {
                     const occImg = getCachedCityAssetImage(illusUrl);
                     if (occImg && occImg.complete && occImg.naturalWidth > 0) {
@@ -3096,13 +3097,17 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             }
                             ctx.drawImage(occImg, o.x * kx, o.y * ky, o.w * kx, o.h * ky, o.x, o.y, o.w, o.h);
                             ctx.restore();
+                            playerOccluded = true;
                         }
                     }
                 }
-                ctx.font = 'bold 10px sans-serif';
-                ctx.fillStyle = '#fde047';
-                ctx.textAlign = 'center';
-                ctx.fillText(character.name, p.x, p.y + 14);
+                // 지붕·나무 뒤로 들어갔을 땐 이름표도 함께 숨겨서, 이름만 벽 위에 떠 있지 않게 한다
+                if (!playerOccluded) {
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.fillStyle = '#fde047';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(character.name, p.x, p.y + 14);
+                }
 
                 // 10월 학교 축제 기간 야외 캔버스 꽃가루 연출
                 const curMonthNum = parseInt((character.currentDate || '1026-03-02').split('-')[1] || '3', 10);
