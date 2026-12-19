@@ -201,7 +201,7 @@ export const SACRED_CITY_KEYS: ReadonlySet<string> = new Set<string>(['magye', '
 export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'magye', 'middle_east', 'north_africa', 'north_america', 'northern_europe', 'oceania', 'shingye', 'south_africa', 'south_america', 'south_asia', 'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa']);
 
 /** 시험용: ?illus=plaza_iso (어느 도시에서나 사선 광장 맵), ?illus=off (해제) */
-const readIllusFlag = (): string => {
+export const readIllusFlag = (): string => {
     if (typeof window === 'undefined') return '';
     try {
         const q = new URLSearchParams(window.location.search).get('illus');
@@ -228,7 +228,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
     return { ...LAYOUTS[key], id: `${culture}_${key}`, image: `maps/city/${culture}_${key}.webp`, occluderMask: `maps/city/occ_${key}.png` };
 };
 
-const getPublicUrl = (path: string): string => {
+export const getPublicUrl = (path: string): string => {
     const base = (import.meta as any).env?.BASE_URL || './';
     const normalized = base.endsWith('/') ? base : `${base}/`;
     return new URL(`${normalized}${path}`, window.location.href).toString();

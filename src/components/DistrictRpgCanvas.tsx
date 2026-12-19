@@ -60,6 +60,12 @@ import {
     drawIndoorExit,
     getStreetDecor
 } from './district/districtStreetDecor';
+import {
+    findIllustratedDistrictMap,
+    getIllustratedDistrictUrl,
+    isDistrictPointBlocked,
+    type DistrictIllusSpot
+} from '../services/illustratedDistrictMaps';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
 export type VisualDistrictKind = 'Commercial' | 'Residential' | 'RoyalCourt';
@@ -241,6 +247,17 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const nightMarketOpen = useMemo(() => isNightMarketActive(character.currentTime), [character.currentTime]);
 
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
+    // 상점 지구는 문화권별 통짜 그림이 있으면 그 그림으로 그린다 (거리와 상점 4곳 내부)
+    const illusDef = useMemo(() => {
+        if (district !== 'Commercial') return undefined;
+        const spot: DistrictIllusSpot | null =
+            !activeBuildingId
+                ? 'street'
+                : activeBuildingId === 'general_shop' || activeBuildingId === 'weapon_shop' || activeBuildingId === 'armor_shop' || activeBuildingId === 'auction_house'
+                    ? activeBuildingId
+                    : null;
+        return spot ? findIllustratedDistrictMap(cultureKey, spot) : undefined;
+    }, [district, cultureKey, activeBuildingId]);
     const playerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation).url,
         [character, region, nation]
@@ -356,7 +373,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         };
     }, [character, city]);
 
-    const buildings = useMemo<DistrictBuildingNode[]>(() => {
+    const baseBuildings = useMemo<DistrictBuildingNode[]>(() => {
         if (district === 'Commercial') {
             return [
                 {
@@ -486,6 +503,17 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
         ];
     }, [district, nation]);
+
+    // 그림 거리에서는 상점 입구가 그림 속 문 위치에 있다
+    const buildings = useMemo<DistrictBuildingNode[]>(() => {
+        const shops = illusDef?.shops;
+        if (!shops) return baseBuildings;
+        return baseBuildings.map(b => {
+            const s = shops[b.id];
+            if (!s) return b;
+            return { ...b, tileX: s.cx / CITY_TILE_SIZE - b.tileW / 2, tileY: s.frontY / CITY_TILE_SIZE - b.tileH };
+        });
+    }, [baseBuildings, illusDef]);
 
     const makeNpc = useCallback(
         (
@@ -744,11 +772,16 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const encounterName = encounterNpc?.name || '';
 
     const currentNpcs = useMemo<DistrictNpcNode[]>(() => {
-        if (activeBuildingId) return interiorNpcs;
+        if (activeBuildingId) {
+            // 그림 가게 안에서는 주인이 카운터 안쪽(그림 속 카운터 위치)에 선다
+            const hostY = illusDef?.hostY;
+            if (!hostY) return interiorNpcs;
+            return interiorNpcs.map(n => (n.stationary && n.serviceBuildingId ? { ...n, py: hostY, homePy: hostY } : n));
+        }
         if (!encounterId) return streetNpcs;
         const node = makeNpc(`met_${encounterId}`, encounterName, '✨ 우연한 만남', '', 12.4, 8.8, 'male', { stationary: true });
         return [...streetNpcs, { ...node, encounter: true, spriteUrl: encounterSprite }];
-    }, [activeBuildingId, interiorNpcs, streetNpcs, encounterId, encounterName, encounterSprite, makeNpc]);
+    }, [activeBuildingId, interiorNpcs, streetNpcs, encounterId, encounterName, encounterSprite, makeNpc, illusDef]);
     const districtEvents = useMemo<CanvasVisualEvent[]>(
         () => ((character.recentCanvasEvents || []) as CanvasVisualEvent[]).filter(e => e?.domain === 'district'),
         [character.recentCanvasEvents]
@@ -1050,6 +1083,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         loadCityAssetImage(getCultureAssetUrl(cultureKey, 'tree'));
         loadCityAssetImage(getCultureAssetUrl(cultureKey, 'lamp'));
         buildings.forEach(b => loadCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`)));
+        if (illusDef) loadCityAssetImage(getIllustratedDistrictUrl(illusDef));
         [
             'interior_tavern_bar',
             'interior_tavern_table',
@@ -1095,7 +1129,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         ['district_wall_h', 'district_wall_v', 'district_wall_corner', 'district_wall_door'].forEach(k =>
             loadCityAssetImage(`./assets/visuals/district/props/${k}.png`)
         );
-    }, [playerSpriteUrl, currentNpcs, cultureKey, buildings]);
+    }, [playerSpriteUrl, currentNpcs, cultureKey, buildings, illusDef]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -1303,6 +1337,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const rows = activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId ? INTERIOR_ROWS : STREET_ROWS;
 
         const isBlocked = (px: number, py: number) => {
+            if (illusDef) return isDistrictPointBlocked(illusDef, CITY_TILE_SIZE, px, py);
             const tx = Math.floor(px / CITY_TILE_SIZE);
             const ty = Math.floor(py / CITY_TILE_SIZE);
             if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return true;
@@ -1473,7 +1508,45 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'plaza'));
                 const wallImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'wall'));
 
-                if (!activeBuildingId) {
+                if (illusDef) {
+                    // 통짜 그림: 거리·가게 안을 그림 한 장으로 그리고, 이름표와 출구 표시만 얹는다
+                    const dImg = getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef));
+                    if (dImg && dImg.complete && dImg.naturalWidth > 0) {
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.drawImage(dImg, 0, 0, mapW, mapH);
+                        ctx.imageSmoothingEnabled = false;
+                    } else {
+                        ctx.fillStyle = '#1f2937';
+                        ctx.fillRect(0, 0, mapW, mapH);
+                    }
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    if (!activeBuildingId) {
+                        const isClosed = district === 'Commercial' && !commercialOpState.isOpen;
+                        buildings.forEach(b => {
+                            const shop = illusDef.shops?.[b.id];
+                            if (!shop) return;
+                            const title = isClosed ? `🔒 ${b.label} (마감)` : `${b.icon} ${b.label}`;
+                            const tw = Math.max(82, ctx.measureText(title).width + 14);
+                            ctx.fillStyle = isClosed ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+                            ctx.fillRect(shop.cx - tw / 2, shop.labelY - 18, tw, 18);
+                            ctx.strokeStyle = isClosed ? '#ef4444' : b.accentColor;
+                            ctx.lineWidth = 1.2;
+                            ctx.strokeRect(shop.cx - tw / 2, shop.labelY - 18, tw, 18);
+                            ctx.fillStyle = isClosed ? '#fecaca' : '#fef3c7';
+                            ctx.fillText(title, shop.cx, shop.labelY - 5);
+                        });
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                        ctx.fillRect(12 * CITY_TILE_SIZE - 56, (STREET_ROWS - 1) * CITY_TILE_SIZE - 20, 112, 18);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText('🚪 도시 광장 출구', 12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE - 7);
+                    } else {
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                        ctx.fillRect(9 * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + 8, 112, 18);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText('🚪 거리로 나가기', 9 * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + 21);
+                    }
+                } else if (!activeBuildingId) {
                     // Street Tiles
                     for (let r = 0; r < STREET_ROWS; r++) {
                         for (let c = 0; c < STREET_COLS; c++) {
@@ -1903,7 +1976,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 ].sort((a, b) => a.y - b.y);
 
                 // 거리 소품(나무·가로등·벤치·화단)은 배우와 앞뒤를 맞춰 그린다
-                const decorQueue = !activeBuildingId
+                const decorQueue = !activeBuildingId && !illusDef
                     ? [...streetDecor].sort((a, b) => decorBaseY(a, CITY_TILE_SIZE) - decorBaseY(b, CITY_TILE_SIZE))
                     : [];
                 const nightForDecor = getNightAlpha(character.currentTime).isNight;
@@ -2059,6 +2132,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         character.name,
         character.currentTime,
         solidSet,
+        illusDef,
         findNearestInteractable,
         onExitToCity,
         exitBuildingToStreet

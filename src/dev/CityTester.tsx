@@ -5,6 +5,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import CityRpgCanvas from '../components/CityRpgCanvas';
+import DistrictRpgCanvas from '../components/DistrictRpgCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -28,10 +29,26 @@ const CityTester: React.FC = () => {
         } as Character;
     }, [region, nation, city]);
 
+    // ?tester=city&view=district&district=Commercial&region=유럽&nation=영국&city=런던 : 상점 지구 캔버스
+    const view = q.get('view');
+    const districtKind = (q.get('district') as 'Commercial' | 'Residential' | 'RoyalCourt') || 'Commercial';
+
     const districts: DistrictType[] = ['Commercial', 'Residential', 'Guild', 'Academic', 'Military'] as DistrictType[];
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
+            {view === 'district' ? (
+                <DistrictRpgCanvas
+                    character={character}
+                    district={districtKind}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    tier={tier}
+                    onExitToCity={() => push('도시 광장으로 나감')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : (
             <CityRpgCanvas
                 character={character}
                 region={region}
@@ -55,6 +72,7 @@ const CityTester: React.FC = () => {
                 onOpenTranscendentArena={() => push('초월 아레나')}
                 onOpenAbyssTower={() => push('무한 심연 탑')}
             />
+            )}
             <div
                 id="city-tester-log"
                 style={{ position: 'fixed', left: 8, top: 8, color: '#fde68a', font: '12px monospace', background: 'rgba(0,0,0,.6)', padding: 6, borderRadius: 6, zIndex: 9999, pointerEvents: 'none' }}
