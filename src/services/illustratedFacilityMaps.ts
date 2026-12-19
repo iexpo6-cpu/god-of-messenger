@@ -37,8 +37,14 @@ export const facilityIllusTier = (level: number): number => (level >= 5 ? 2 : le
  * 그림이 만들어진 시설과 단계 (public/maps/facility/<시설>_t<1~3>.webp).
  * 값은 [1단계, 2단계, 3단계] 중 그림이 있는 단계.
  */
+/** 농장: 앞뒤 울타리 사이 땅이 좌우로 넓다 */
+const FARM_FLOOR: readonly NormPoint[] = [[0.07, 0.3], [0.93, 0.3], [0.93, 0.93], [0.07, 0.93]];
+/** 대련장: 뒷벽이 낮고 땅이 넓다 */
+const SPARRING_FLOOR: readonly NormPoint[] = [
+    [0.14, 0.35], [0.84, 0.35], [0.98, 0.757], [1, 0.81], [1, 0.93], [0, 0.93], [0, 0.78], [0.02, 0.74]
+];
 const ALL: readonly number[] = [0, 1, 2];
-const FACILITY_ILLUS: Readonly<Record<string, { size: FacilitySizeClass; tiers: readonly number[] }>> = {
+const FACILITY_ILLUS: Readonly<Record<string, { size: FacilitySizeClass; tiers: readonly number[]; floor?: readonly NormPoint[] }>> = {
     // small
     workshop: { size: 'small', tiers: ALL },
     storage: { size: 'small', tiers: ALL },
@@ -62,7 +68,16 @@ const FACILITY_ILLUS: Readonly<Record<string, { size: FacilitySizeClass; tiers: 
     hq: { size: 'large', tiers: ALL },
     tactical_training: { size: 'large', tiers: ALL },
     transcendence_sanctuary: { size: 'large', tiers: ALL },
-    shinryoku_sanctuary: { size: 'large', tiers: ALL }
+    shinryoku_sanctuary: { size: 'large', tiers: ALL },
+    // 야외 (담장 마당)
+    farm: { size: 'large', tiers: ALL, floor: FARM_FLOOR },
+    mine: { size: 'large', tiers: ALL },
+    monster_farm: { size: 'large', tiers: ALL },
+    monster_arena: { size: 'large', tiers: ALL },
+    sparring_arena: { size: 'large', tiers: ALL, floor: SPARRING_FLOOR },
+    training_exp: { size: 'medium', tiers: ALL },
+    // 숙소 단지 마당
+    housing: { size: 'medium', tiers: ALL }
 };
 
 
@@ -84,9 +99,26 @@ export const findIllustratedFacility = (facilityType: string, level: number): Il
         image: `maps/facility/${facilityType}_t${tier + 1}.webp`,
         cols: dims.cols,
         rows: dims.rows,
-        floor: CUTAWAY_FLOOR,
-        blocks: CUTAWAY_BLOCKS
+        floor: entry.floor ?? CUTAWAY_FLOOR,
+        blocks: entry.floor ? [] : CUTAWAY_BLOCKS
     };
+};
+
+/** 숙소 개별 주택 내부: 집 종류가 곧 단계 (기존 방 크기 유지) */
+const HOUSE_ILLUS: Readonly<Record<string, { image: string; cols: number; rows: number }>> = {
+    my_home: { image: 'house_normal', cols: 14, rows: 11 },
+    house_1f: { image: 'house_normal', cols: 14, rows: 11 },
+    house_2f: { image: 'house_2f', cols: 17, rows: 13 },
+    villa: { image: 'house_villa', cols: 20, rows: 15 },
+    apartment: { image: 'house_apartment', cols: 24, rows: 18 },
+    luxury_house: { image: 'house_luxury', cols: 28, rows: 21 }
+};
+
+export const findIllustratedHouseInterior = (houseType: string): IllustratedFacilityDef | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    const h = HOUSE_ILLUS[houseType];
+    if (!h) return undefined;
+    return { image: `maps/facility/${h.image}.webp`, cols: h.cols, rows: h.rows, floor: CUTAWAY_FLOOR, blocks: CUTAWAY_BLOCKS };
 };
 
 export const getIllustratedFacilityUrl = (def: IllustratedFacilityDef): string => getPublicUrl(def.image);

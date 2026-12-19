@@ -804,6 +804,13 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
         const def = HOUSE_FURNITURE_MAP[key];
         if (!def) return '알 수 없는 가구예요.';
         if (tx < 1 || ty < 1 || tx + def.w > mapData.cols - 1 || ty + def.h > mapData.rows - 1) return '벽에 걸려서 놓을 수 없어요.';
+        if (mapData.illusWalkable) {
+            for (let yy = ty; yy < ty + def.h; yy++) {
+                for (let xx = tx; xx < tx + def.w; xx++) {
+                    if (!mapData.illusWalkable(xx, yy)) return '벽에 걸려서 놓을 수 없어요.';
+                }
+            }
+        }
         const g = mapData.exitGate;
         const pTx = Math.floor(playerRef.current.x / BASE_TILE_SIZE);
         const pTy = Math.floor(playerRef.current.y / BASE_TILE_SIZE);
@@ -1500,6 +1507,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             완료
                         </button>
                     </div>
+                    {!mapData.illusImage && (
                     <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:thin] pb-0.5">
                         <span className="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">바닥</span>
                         <button
@@ -1527,6 +1535,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             </button>
                         ))}
                     </div>
+                    )}
                     <div className="flex items-stretch gap-1 overflow-x-auto [scrollbar-width:thin] pb-0.5">
                         <button
                             type="button"

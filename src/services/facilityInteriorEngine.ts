@@ -1,5 +1,9 @@
 import { Character, Companion, CapturedMonster, FarmPlot, HouseBuilding, HouseType } from '../types';
-import { findIllustratedFacility, isFacilityIllusTileWalkable } from './illustratedFacilityMaps';
+import {
+    findIllustratedFacility,
+    findIllustratedHouseInterior,
+    isFacilityIllusTileWalkable
+} from './illustratedFacilityMaps';
 import { FARM_CROPS, MINE_ZONES } from '../constants';
 import { getHouseEffectiveCapacity } from '../utils';
 import {
@@ -720,6 +724,8 @@ export interface FacilityInteriorMapData {
     customFloorSprite?: string;
     /** 통짜 그림 방 (있으면 타일 바닥·벽 대신 이 그림을 그린다) */
     illusImage?: string;
+    /** 그림 방에서 이 칸이 걸을 수 있는 바닥인가 (가구 놓기 제한에 쓴다) */
+    illusWalkable?: (tx: number, ty: number) => boolean;
     /** 지금 보고 있는 주택 (숙소 내부일 때) */
     activeHouseId?: string;
 }
@@ -818,7 +824,10 @@ export const generateFacilityInteriorMap = (
         }
     }
     // 그림 방이 있는 시설은 그림 단계에 맞는 크기로 쓴다
-    const facilityIllus = !isHousingCourtyard && !activeHouse ? findIllustratedFacility(normalizedType, level) : undefined;
+    // 숙소: 단지 마당은 마당 그림(단계), 개별 주택은 집 종류별 그림
+    const facilityIllus = activeHouse
+        ? findIllustratedHouseInterior(activeHouse.type as string)
+        : findIllustratedFacility(normalizedType, level);
     if (facilityIllus) {
         cols = facilityIllus.cols;
         rows = facilityIllus.rows;
@@ -940,7 +949,7 @@ export const generateFacilityInteriorMap = (
         const gapY = gridDim >= 5 ? 1 : 1;
         const totalGridW = gridDim * plotW + (gridDim - 1) * gapX;
         const startX = Math.max(5, Math.floor((cols - totalGridW) / 2));
-        const startY = 3;
+        const startY = facilityIllus ? Math.ceil(rows * 0.32) : 3;
 
         for (let i = 0; i < totalPlotsCount; i++) {
             const gx = i % gridDim;
@@ -1039,8 +1048,8 @@ export const generateFacilityInteriorMap = (
         MINE_ZONES.forEach((zone, idx) => {
             const colSlot = idx % 3;
             const rowSlot = Math.floor(idx / 3);
-            const px = Math.min(cols - 4, 3 + colSlot * 6);
-            const py = Math.min(rows - 4, 3 + rowSlot * 4);
+            const px = Math.min(cols - 4, (facilityIllus ? Math.ceil(cols * 0.22) : 3) + colSlot * 5);
+            const py = Math.min(rows - 4, (facilityIllus ? Math.ceil(rows * 0.42) : 3) + rowSlot * 4);
             const unlocked = level >= zone.minLevel;
             const veinKeys = [
                 'mine_surface',
@@ -1401,6 +1410,69 @@ export const generateFacilityInteriorMap = (
         }
     }
 
+    // 그림 방: 벽 그림 위에 놓인 오브젝트를 바닥 안의 가까운 빈자리로 옮기고 막힘을 다시 계산한다
+    const illusFloorTile = (x: number, y: number): boolean =>
+        !!facilityIllus && y <= rows - 3 && isFacilityIllusTileWalkable(facilityIllus, x, y);
+    if (facilityIllus) {
+        const taken = new Set<string>();
+        const fits = (tx: number, ty: number, w: number, h: number, checkTaken: boolean): boolean => {
+            for (let yy = ty; yy < ty + h; yy++) {
+                for (let xx = tx; xx < tx + w; xx++) {
+                    if (!illusFloorTile(xx, yy)) return false;
+                    if (checkTaken && taken.has(`${xx},${yy}`)) return false;
+                }
+            }
+            return true;
+        };
+        const mark = (n: InteriorPropNode) => {
+            for (let yy = n.tileY; yy < n.tileY + n.tileH; yy++) {
+                for (let xx = n.tileX; xx < n.tileX + n.tileW; xx++) taken.add(`${xx},${yy}`);
+            }
+        };
+        const misplaced: InteriorPropNode[] = [];
+        props.forEach(n => {
+            if (fits(n.tileX, n.tileY, n.tileW, n.tileH, false)) {
+                if (n.solid || n.interactive) mark(n);
+            } else {
+                misplaced.push(n);
+            }
+        });
+        misplaced.forEach(n => {
+            const ox = n.tileX;
+            const oy = n.tileY;
+            let found = false;
+            for (let r = 0; r <= 16 && !found; r++) {
+                for (let dy = -r; dy <= r && !found; dy++) {
+                    for (let dx = -r; dx <= r && !found; dx++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                        const nx = Math.min(cols - 1, Math.max(0, ox + dx));
+                        const ny = Math.min(rows - 1, Math.max(0, oy + dy));
+                        if (fits(nx, ny, n.tileW, n.tileH, true)) {
+                            n.tileX = nx;
+                            n.tileY = ny;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            if (found) mark(n);
+        });
+        // 막힘 다시 계산: 그림 벽 + 막히는 오브젝트
+        solidSet.clear();
+        for (let yy = 0; yy < rows; yy++) {
+            for (let xx = 0; xx < cols; xx++) {
+                const inGate = yy >= exitGate.y && xx >= exitGate.x && xx < exitGate.x + exitGate.w;
+                if (!inGate && !isFacilityIllusTileWalkable(facilityIllus, xx, yy)) solidSet.add(`${xx},${yy}`);
+            }
+        }
+        props.forEach(n => {
+            if (!n.solid) return;
+            for (let yy = n.tileY; yy < n.tileY + n.tileH; yy++) {
+                for (let xx = n.tileX; xx < n.tileX + n.tileW; xx++) solidSet.add(`${xx},${yy}`);
+            }
+        });
+    }
+
     // 4. 담당 동료 / 거주민 실시간 스폰
     const allComps = [...(character.inactiveCompanions || []), ...(character.companions || [])];
     const isMonsterComp = (c: Companion) =>
@@ -1733,6 +1805,42 @@ export const generateFacilityInteriorMap = (
         });
     }
 
+    if (facilityIllus) {
+        const snap = (pxv: number, pyv: number): { px: number; py: number } => {
+            const ox = Math.floor(pxv / BASE_TILE_SIZE);
+            const oy = Math.floor(pyv / BASE_TILE_SIZE);
+            if (illusFloorTile(ox, oy) && !solidSet.has(`${ox},${oy}`)) return { px: pxv, py: pyv };
+            for (let r = 1; r <= 16; r++) {
+                for (let dy = -r; dy <= r; dy++) {
+                    for (let dx = -r; dx <= r; dx++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                        const nx = ox + dx;
+                        const ny = oy + dy;
+                        if (illusFloorTile(nx, ny) && !solidSet.has(`${nx},${ny}`)) {
+                            return { px: (nx + 0.5) * BASE_TILE_SIZE, py: (ny + 0.5) * BASE_TILE_SIZE };
+                        }
+                    }
+                }
+            }
+            return { px: pxv, py: pyv };
+        };
+        residents.forEach(rs => {
+            const s = snap(rs.px, rs.py);
+            rs.px = s.px;
+            rs.py = s.py;
+            rs.homePx = s.px;
+            rs.homePy = s.py;
+        });
+        monsters.forEach(mo => {
+            mo.minPx = Math.ceil(cols * 0.26) * BASE_TILE_SIZE;
+            mo.maxPx = (cols - Math.ceil(cols * 0.26)) * BASE_TILE_SIZE;
+            mo.minPy = Math.ceil(rows * 0.42) * BASE_TILE_SIZE;
+            mo.maxPy = (rows - 3) * BASE_TILE_SIZE;
+            mo.px = Math.min(mo.maxPx, Math.max(mo.minPx, mo.px));
+            mo.py = Math.min(mo.maxPy, Math.max(mo.minPy, mo.py));
+        });
+    }
+
     return {
         facilityNode,
         blueprint,
@@ -1748,6 +1856,7 @@ export const generateFacilityInteriorMap = (
         spawnPos: { x: cx, y: rows - 3 },
         exitGate,
         illusImage: facilityIllus ? facilityIllus.image : undefined,
+        illusWalkable: facilityIllus ? (tx: number, ty: number) => isFacilityIllusTileWalkable(facilityIllus, tx, ty) : undefined,
         customFloorSprite: activeHouse?.interiorLayout?.floor ? HOUSE_FLOOR_MAP[activeHouse.interiorLayout.floor]?.sprite : undefined,
         activeHouseId: activeHouse?.id
     };
