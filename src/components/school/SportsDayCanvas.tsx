@@ -14,7 +14,7 @@ import {
     SpriteDirection
 } from '../../services/rpgSpriteManifest';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { drawChar, drawLabel, walkFrame } from './schoolEventDraw';
+import { drawChar, drawLabel, drawSchoolEventBg, getSchoolEventAsset, walkFrame } from './schoolEventDraw';
 
 export type SportsDayScores = { relay: number; gourd: number; spar: number };
 type EventKey = keyof SportsDayScores;
@@ -79,76 +79,86 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** 공통 운동장: 관중석, 만국기, 청·백 천막, 잔디 줄무늬 */
 const drawSchoolField = (ctx: CanvasRenderingContext2D, t: number, team: Team) => {
-    // 잔디
-    ctx.fillStyle = '#3f8f3a';
-    ctx.fillRect(0, 0, W, H);
-    for (let x = 0; x < W; x += 80) {
-        ctx.fillStyle = 'rgba(255,255,255,0.045)';
-        ctx.fillRect(x, 96, 40, H - 96);
-    }
-    // 관중석 (계단 + 응원하는 아이들)
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(0, 0, W, 70);
-    for (let r = 0; r < 3; r++) {
-        ctx.fillStyle = r % 2 === 0 ? '#64748b' : '#566173';
-        ctx.fillRect(0, 8 + r * 20, W, 18);
-    }
-    const kidColors = ['#f87171', '#fbbf24', '#60a5fa', '#f1f5f9', '#a78bfa', '#34d399'];
-    for (let i = 0; i < 70; i++) {
-        const kx = 10 + ((i * 137) % (W - 20));
-        const row = i % 3;
-        const jump = Math.max(0, Math.sin(t * 6 + i * 1.7)) * 3;
-        ctx.fillStyle = kidColors[i % kidColors.length];
-        ctx.beginPath();
-        ctx.arc(kx, 20 + row * 20 - jump, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde2c4';
-        ctx.beginPath();
-        ctx.arc(kx, 14 + row * 20 - jump, 3.4, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, 68, W, 6);
-    // 만국기 줄
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 8) {
-        const y = 80 + Math.sin((x / W) * Math.PI * 4) * 6;
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    const flags = ['#ef4444', '#38bdf8', '#facc15', '#f8fafc', '#22c55e', '#a855f7'];
-    for (let i = 0, x = 12; x < W; x += 24, i++) {
-        const y = 80 + Math.sin((x / W) * Math.PI * 4) * 6;
-        const sway = Math.sin(t * 3 + i) * 1.5;
-        ctx.fillStyle = flags[i % flags.length];
-        ctx.beginPath();
-        ctx.moveTo(x - 6, y);
-        ctx.lineTo(x + 6, y);
-        ctx.lineTo(x + sway, y + 12);
-        ctx.closePath();
-        ctx.fill();
-    }
-    // 천막 (청군 왼쪽, 백군 오른쪽)
-    const tent = (x: number, tm: Team) => {
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        ctx.fillRect(x + 4, 128, 150, 8);
-        ctx.fillStyle = tm === '청군' ? '#0284c7' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.moveTo(x, 104);
-        ctx.lineTo(x + 150, 104);
-        ctx.lineTo(x + 158, 120);
-        ctx.lineTo(x - 8, 120);
-        ctx.closePath();
-        ctx.fill();
-        for (let i = 0; i < 6; i++) {
-            ctx.fillStyle = tm === '청군' ? (i % 2 ? '#0ea5e9' : '#0369a1') : (i % 2 ? '#f8fafc' : '#cbd5e1');
-            ctx.fillRect(x - 8 + i * 27.6, 120, 13.8, 6);
+    const hasBg = drawSchoolEventBg(ctx, 'school_sports_day.jpg', W, H);
+    if (!hasBg) {
+        // 잔디
+        ctx.fillStyle = '#3f8f3a';
+        ctx.fillRect(0, 0, W, H);
+        for (let x = 0; x < W; x += 80) {
+            ctx.fillStyle = 'rgba(255,255,255,0.045)';
+            ctx.fillRect(x, 96, 40, H - 96);
         }
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(x, 120, 3, 14);
-        ctx.fillRect(x + 147, 120, 3, 14);
+        // 관중석 (계단 + 응원하는 아이들)
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, 0, W, 70);
+        for (let r = 0; r < 3; r++) {
+            ctx.fillStyle = r % 2 === 0 ? '#64748b' : '#566173';
+            ctx.fillRect(0, 8 + r * 20, W, 18);
+        }
+        const kidColors = ['#f87171', '#fbbf24', '#60a5fa', '#f1f5f9', '#a78bfa', '#34d399'];
+        for (let i = 0; i < 70; i++) {
+            const kx = 10 + ((i * 137) % (W - 20));
+            const row = i % 3;
+            const jump = Math.max(0, Math.sin(t * 6 + i * 1.7)) * 3;
+            ctx.fillStyle = kidColors[i % kidColors.length];
+            ctx.beginPath();
+            ctx.arc(kx, 20 + row * 20 - jump, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde2c4';
+            ctx.beginPath();
+            ctx.arc(kx, 14 + row * 20 - jump, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, 68, W, 6);
+        // 만국기 줄
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 8) {
+            const y = 80 + Math.sin((x / W) * Math.PI * 4) * 6;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        const flags = ['#ef4444', '#38bdf8', '#facc15', '#f8fafc', '#22c55e', '#a855f7'];
+        for (let i = 0, x = 12; x < W; x += 24, i++) {
+            const y = 80 + Math.sin((x / W) * Math.PI * 4) * 6;
+            const sway = Math.sin(t * 3 + i) * 1.5;
+            ctx.fillStyle = flags[i % flags.length];
+            ctx.beginPath();
+            ctx.moveTo(x - 6, y);
+            ctx.lineTo(x + 6, y);
+            ctx.lineTo(x + sway, y + 12);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+    // 천막 배지 (청군 왼쪽, 백군 오른쪽)
+    const tent = (x: number, tm: Team) => {
+        const tentImg = getSchoolEventAsset(tm === '청군' ? 'sports_tent_blue.png' : 'sports_tent_white.png');
+        if (tentImg) {
+            const dh = 94;
+            const dw = dh * (tentImg.naturalWidth / tentImg.naturalHeight);
+            ctx.drawImage(tentImg, x + 75 - dw / 2, 138 - dh, dw, dh);
+        } else {
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(x + 4, 128, 150, 8);
+            ctx.fillStyle = tm === '청군' ? '#0284c7' : '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(x, 104);
+            ctx.lineTo(x + 150, 104);
+            ctx.lineTo(x + 158, 120);
+            ctx.lineTo(x - 8, 120);
+            ctx.closePath();
+            ctx.fill();
+            for (let i = 0; i < 6; i++) {
+                ctx.fillStyle = tm === '청군' ? (i % 2 ? '#0ea5e9' : '#0369a1') : (i % 2 ? '#f8fafc' : '#cbd5e1');
+                ctx.fillRect(x - 8 + i * 27.6, 120, 13.8, 6);
+            }
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x, 120, 3, 14);
+            ctx.fillRect(x + 147, 120, 3, 14);
+        }
         drawLabel(ctx, tm === '청군' ? '🔵 청군 본부' : '⚪ 백군 본부', x + 75, 117, tm === '청군' ? 'rgba(3,105,161,0.9)' : 'rgba(71,85,105,0.9)');
         if (tm === team) drawLabel(ctx, '우리 팀', x + 75, 99, 'rgba(180,83,9,0.95)');
     };
@@ -771,8 +781,13 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
         drawLabel(ctx, character.name || '나', s.px, feetOur - 52, 'rgba(180,83,9,0.95)');
         // 바통
         const bx = s.passed ? s.runner2X + 9 : s.px + 9;
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(bx - 2, feetOur - 22, 4, 11);
+        const batonImg = getSchoolEventAsset('sports_baton.png');
+        if (batonImg) {
+            ctx.drawImage(batonImg, bx - 9, feetOur - 26, 18, 18);
+        } else {
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(bx - 2, feetOur - 22, 4, 11);
+        }
         // 구역 안일 때 크게 안내
         if (!s.passed && s.px >= R_ZONE[0] - 40 && s.px <= R_ZONE[1]) {
             const inZone = s.px >= R_ZONE[0];
@@ -804,52 +819,67 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
         ctx.ellipse(pole.x, pole.y + 20, G_CIRCLE, G_CIRCLE * 0.62, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        // 장대
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        ctx.beginPath(); ctx.ellipse(pole.x, pole.y + 4, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(pole.x - 3, pole.y - 80, 6, 84);
+        const gourdFile =
+            burstAt === null
+                ? (color === '청군' ? 'sports_gourd_blue.png' : 'sports_gourd_white.png')
+                : (color === '청군' ? 'sports_gourd_blue_burst.png' : 'sports_gourd_white_burst.png');
+        const gourdImg = getSchoolEventAsset(gourdFile);
         const gx = pole.x + sx;
         const gy = pole.y - 96;
-        if (burstAt === null) {
-            // 박 (종이 공)
-            ctx.fillStyle = TEAM_COLOR[color];
-            ctx.beginPath(); ctx.arc(gx, gy, 22, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = TEAM_DARK[color];
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(gx, gy - 22); ctx.lineTo(gx, gy + 22); ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(gx, gy, 10, 22, 0, 0, Math.PI * 2); ctx.stroke();
-            // 금
-            if (hp < 70) {
-                ctx.strokeStyle = '#1f2937';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.moveTo(gx - 14, gy - 6); ctx.lineTo(gx - 4, gy + 2); ctx.lineTo(gx - 10, gy + 10); ctx.stroke();
+        if (gourdImg) {
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath(); ctx.ellipse(pole.x, pole.y + 4, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+            const dh = 138;
+            const dw = dh * (gourdImg.naturalWidth / gourdImg.naturalHeight);
+            ctx.drawImage(gourdImg, gx - dw * 0.42, pole.y + 8 - dh, dw, dh);
+            if (burstAt === null) {
+                ctx.fillStyle = 'rgba(15,23,42,0.85)';
+                ctx.fillRect(pole.x - 30, gy - 44, 60, 8);
+                ctx.fillStyle = color === team ? '#facc15' : '#f87171';
+                ctx.fillRect(pole.x - 29, gy - 43, 58 * (hp / 100), 6);
             }
-            if (hp < 40) {
-                ctx.beginPath(); ctx.moveTo(gx + 12, gy - 12); ctx.lineTo(gx + 4, gy - 2); ctx.lineTo(gx + 14, gy + 6); ctx.stroke();
-            }
-            // 체력 막대
-            ctx.fillStyle = 'rgba(15,23,42,0.85)';
-            ctx.fillRect(pole.x - 30, gy - 40, 60, 8);
-            ctx.fillStyle = color === team ? '#facc15' : '#f87171';
-            ctx.fillRect(pole.x - 29, gy - 39, 58 * (hp / 100), 6);
         } else {
-            // 터진 박: 두 쪽으로 갈라지고 축하 현수막
-            const open = Math.min(1, (t - burstAt) * 3);
-            ctx.fillStyle = TEAM_COLOR[color];
-            ctx.beginPath(); ctx.arc(gx - 6 * open, gy, 22, Math.PI / 2, Math.PI * 1.5); ctx.fill();
-            ctx.beginPath(); ctx.arc(gx + 6 * open, gy, 22, -Math.PI / 2, Math.PI / 2); ctx.fill();
-            const bannerH = 54 * open;
-            ctx.fillStyle = '#fff7ed';
-            ctx.fillRect(gx - 14, gy + 4, 28, bannerH);
-            ctx.strokeStyle = '#ef4444';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(gx - 14, gy + 4, 28, bannerH);
-            if (open >= 1) {
-                ctx.fillStyle = '#dc2626';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.textAlign = 'center';
-                ['축', '승', '리'].forEach((c, i) => ctx.fillText(c, gx, gy + 20 + i * 15));
+            // 장대 (폴백)
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(pole.x, pole.y + 4, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(pole.x - 3, pole.y - 80, 6, 84);
+            if (burstAt === null) {
+                ctx.fillStyle = TEAM_COLOR[color];
+                ctx.beginPath(); ctx.arc(gx, gy, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = TEAM_DARK[color];
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(gx, gy - 22); ctx.lineTo(gx, gy + 22); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(gx, gy, 10, 22, 0, 0, Math.PI * 2); ctx.stroke();
+                if (hp < 70) {
+                    ctx.strokeStyle = '#1f2937';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(gx - 14, gy - 6); ctx.lineTo(gx - 4, gy + 2); ctx.lineTo(gx - 10, gy + 10); ctx.stroke();
+                }
+                if (hp < 40) {
+                    ctx.beginPath(); ctx.moveTo(gx + 12, gy - 12); ctx.lineTo(gx + 4, gy - 2); ctx.lineTo(gx + 14, gy + 6); ctx.stroke();
+                }
+                ctx.fillStyle = 'rgba(15,23,42,0.85)';
+                ctx.fillRect(pole.x - 30, gy - 40, 60, 8);
+                ctx.fillStyle = color === team ? '#facc15' : '#f87171';
+                ctx.fillRect(pole.x - 29, gy - 39, 58 * (hp / 100), 6);
+            } else {
+                const open = Math.min(1, (t - burstAt) * 3);
+                ctx.fillStyle = TEAM_COLOR[color];
+                ctx.beginPath(); ctx.arc(gx - 6 * open, gy, 22, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+                ctx.beginPath(); ctx.arc(gx + 6 * open, gy, 22, -Math.PI / 2, Math.PI / 2); ctx.fill();
+                const bannerH = 54 * open;
+                ctx.fillStyle = '#fff7ed';
+                ctx.fillRect(gx - 14, gy + 4, 28, bannerH);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(gx - 14, gy + 4, 28, bannerH);
+                if (open >= 1) {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ['축', '승', '리'].forEach((c, i) => ctx.fillText(c, gx, gy + 20 + i * 15));
+                }
             }
         }
         drawLabel(ctx, color === team ? `우리 박 (${color})` : `${color} 박`, pole.x, pole.y + 26, color === team ? 'rgba(161,98,7,0.92)' : 'rgba(15,23,42,0.8)');
@@ -867,11 +897,16 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
         drawGourdPole(ctx, ourPole, s.ourHp, team, s.ourShake, s.ourBurstAt, s.t);
         drawGourdPole(ctx, oppPole, s.oppHp, oppTeam, s.oppShake, s.oppBurstAt, s.t);
         // 바닥의 콩주머니
+        const bagImg = getSchoolEventAsset('sports_beanbag.png');
         for (const b of s.bags) {
-            ctx.fillStyle = '#b91c1c';
-            ctx.beginPath(); ctx.ellipse(b.x, b.y, 6, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fca5a5';
-            ctx.fillRect(b.x - 1, b.y - 4, 2, 2);
+            if (bagImg) {
+                ctx.drawImage(bagImg, b.x - 9, b.y - 8, 18, 16);
+            } else {
+                ctx.fillStyle = '#b91c1c';
+                ctx.beginPath(); ctx.ellipse(b.x, b.y, 6, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fca5a5';
+                ctx.fillRect(b.x - 1, b.y - 4, 2, 2);
+            }
         }
         // 사람 (y 순서)
         const p = s.player;
@@ -897,8 +932,12 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
             const k = f.t / f.dur;
             const x = f.x0 + (f.x1 - f.x0) * k;
             const y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * 70;
-            ctx.fillStyle = '#b91c1c';
-            ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+            if (bagImg) {
+                ctx.drawImage(bagImg, x - 8, y - 7, 16, 14);
+            } else {
+                ctx.fillStyle = '#b91c1c';
+                ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+            }
         }
         // 남은 시간
         drawTimer(ctx, s.timeLeft, 25);

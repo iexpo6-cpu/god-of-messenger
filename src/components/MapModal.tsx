@@ -1068,6 +1068,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
       companionId?: string;
       affectionDelta?: number;
       baseResourcesDelta?: { herbs?: number; manaStone?: number; iron?: number; stone?: number };
+      minutesDelta?: number;
+      activityName?: string;
       logMessage?: string;
   }) => {
       if (!onUpdateCharacter) return;
@@ -1108,7 +1110,13 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           const maxMp = nextChar.stats.maxMp || 100;
           nextChar.stats.mp = Math.max(0, Math.min(maxMp, Math.round(nextChar.stats.mp + (maxMp * delta.mpPctDelta) / 100)));
       }
-      const finalChar = delta.expDelta ? checkAndApplyLevelUp(nextChar, { skipInactive: true }).updatedChar : nextChar;
+      const leveledChar = delta.expDelta ? checkAndApplyLevelUp(nextChar, { skipInactive: true }).updatedChar : nextChar;
+      const finalChar = delta.minutesDelta && delta.minutesDelta > 0
+          ? advanceGameTime(leveledChar, delta.minutesDelta, {
+              activityName: delta.activityName || '도보 탐험 휴식',
+              isRest: true,
+          }).updatedCharacter
+          : leveledChar;
       onUpdateCharacter(finalChar, delta.logMessage);
   };
 

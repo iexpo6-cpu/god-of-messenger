@@ -368,9 +368,21 @@ const HUNT_TILE_GROUND_GROUP: Readonly<Record<string, string>> = {
     hunt_tile_abyss: 'abyssalon'
 };
 
+const SHINGYE_YIN_CULTURES: ReadonlySet<string> = new Set([
+    'shingye_moon',
+    'shingye_ocean',
+    'shingye_ice',
+    'shingye_abyss',
+    'shingye_void',
+]);
+
 export const findHuntFieldGroundUrl = (tileKey: string, cultureKey: string): string | undefined => {
     if (readIllusFlag() === 'off') return undefined;
-    if (tileKey === 'hunt_tile_divine') return undefined;
+    if (tileKey === 'hunt_tile_divine' || cultureKey === 'shingye' || cultureKey.startsWith('shingye_')) {
+        if (cultureKey === 'shingye') return getPublicUrl('assets/visuals/bg3_arenas/bg3_arena_divine.jpg');
+        if (SHINGYE_YIN_CULTURES.has(cultureKey)) return getPublicUrl('maps/area/ov_shingye_yin.webp');
+        return getPublicUrl('maps/area/ov_shingye_yang.webp');
+    }
     const fixed = HUNT_TILE_GROUND_GROUP[tileKey];
     if (fixed) return OVERLAND_GROUND_GROUPS.has(fixed) ? getPublicUrl(`maps/area/ov_${fixed}.webp`) : undefined;
     return findOverlandGroundUrl(cultureKey) ?? (OVERLAND_GROUND_GROUPS.has('europe') ? getPublicUrl('maps/area/ov_europe.webp') : undefined);

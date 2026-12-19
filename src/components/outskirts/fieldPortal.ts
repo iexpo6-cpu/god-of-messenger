@@ -1,9 +1,31 @@
 /**
- * 사냥터 포탈 그림: 돌 제단 위에 서 있는 소용돌이 문.
- * - 바닥: 원근 타원 돌 제단 + 둘레 룬석 (차례로 빛남)
- * - 문: 세로 타원 안에서 나선이 돌고, 테두리가 빛남. 양옆에 작은 돌기둥
- * - 위로 떠오르는 빛 알갱이, 바닥에 번지는 빛
+ * 사냥터 포탈 그림: 신규 석조 아치 + 룬 제단 스프라이트에 티어별 색상을 입혀 렌더링.
+ * 이미지 로딩 전에는 도형 기반 폴백 포탈을 표시합니다.
  */
+import {
+    getCachedCityAssetImage,
+    getInteriorPropSpriteUrl,
+    loadCityAssetImage,
+} from '../../services/cityAssetManifest';
+
+const PORTAL_BASE_FILE = 'hunting_portal_base';
+const PORTAL_GLOW_FILE = 'hunting_portal_glow';
+
+let portalAssetsRequested = false;
+const ensurePortalAssets = (): [HTMLImageElement | null, HTMLImageElement | null] => {
+    const baseUrl = getInteriorPropSpriteUrl(PORTAL_BASE_FILE);
+    const glowUrl = getInteriorPropSpriteUrl(PORTAL_GLOW_FILE);
+    if (!portalAssetsRequested) {
+        portalAssetsRequested = true;
+        loadCityAssetImage(baseUrl);
+        loadCityAssetImage(glowUrl);
+    }
+    const baseImg = getCachedCityAssetImage(baseUrl);
+    const glowImg = getCachedCityAssetImage(glowUrl);
+    const baseReady = baseImg && baseImg.complete && baseImg.naturalWidth > 0 ? baseImg : null;
+    const glowReady = glowImg && glowImg.complete && glowImg.naturalWidth > 0 ? glowImg : null;
+    return [baseReady, glowReady];
+};
 
 const hexToRgb = (hex: string): [number, number, number] => {
     const h = hex.replace('#', '');
@@ -13,16 +35,77 @@ const hexToRgb = (hex: string): [number, number, number] => {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
+const tintedPortalCache = new Map<string, HTMLCanvasElement>();
+
+const getTintedPortalCanvas = (
+    baseImg: HTMLImageElement,
+    glowImg: HTMLImageElement,
+    colorHex: string
+): HTMLCanvasElement | null => {
+    const key = colorHex.toLowerCase();
+    const cached = tintedPortalCache.get(key);
+    if (cached) return cached;
+
+    const w = baseImg.naturalWidth;
+    const h = baseImg.naturalHeight;
+    if (!w || !h) return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const cctx = canvas.getContext('2d');
+    if (!cctx) return null;
+
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = w;
+    glowCanvas.height = h;
+    const gctx = glowCanvas.getContext('2d');
+    if (!gctx) return null;
+
+    cctx.drawImage(baseImg, 0, 0, w, h);
+    gctx.drawImage(glowImg, 0, 0, w, h);
+
+    const baseData = cctx.getImageData(0, 0, w, h);
+    const glowData = gctx.getImageData(0, 0, w, h);
+    const bd = baseData.data;
+    const gd = glowData.data;
+    const [tr, tg, tb] = hexToRgb(colorHex);
+    const cr = tr * 0.45 + 255 * 0.55;
+    const cg = tg * 0.45 + 255 * 0.55;
+    const cb = tb * 0.45 + 255 * 0.55;
+
+    for (let i = 0; i < bd.length; i += 4) {
+        const ga = gd[i + 3];
+        if (ga === 0) continue;
+        const gs = ga / 255;
+        const core = gs > 0.72 ? (gs - 0.72) / 0.28 : 0;
+        const coreMix = core * 0.75;
+        const gr = tr * (1 - coreMix) + cr * coreMix;
+        const gg = tg * (1 - coreMix) + cg * coreMix;
+        const gb = tb * (1 - coreMix) + cb * coreMix;
+
+        const keepBase = 1 - gs * 0.88;
+        const addGlow = gs * 0.95;
+        bd[i] = Math.min(255, bd[i] * keepBase + gr * addGlow);
+        bd[i + 1] = Math.min(255, bd[i + 1] * keepBase + gg * addGlow);
+        bd[i + 2] = Math.min(255, bd[i + 2] * keepBase + gb * addGlow);
+    }
+
+    cctx.putImageData(baseData, 0, 0);
+    tintedPortalCache.set(key, canvas);
+    return canvas;
+};
+
 const rgba = (rgb: [number, number, number], a: number) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 const mix = (rgb: [number, number, number], t: number): [number, number, number] =>
     [Math.round(rgb[0] + (255 - rgb[0]) * t), Math.round(rgb[1] + (255 - rgb[1]) * t), Math.round(rgb[2] + (255 - rgb[2]) * t)];
 
 export interface FieldPortalOptions {
-    /** 1 = 기본 크기 (문 높이 약 46px) */
+    /** 1 = 기본 크기 */
     scale?: number;
     /** 포탈마다 움직임이 다르게 보이도록 */
     seed?: number;
-    /** 양옆 돌기둥 */
+    /** 양옆 돌기둥 (폴백 전용) */
     pillars?: boolean;
 }
 
@@ -41,6 +124,50 @@ export const drawFieldPortal = (
     const light = mix(rgb, 0.55);
     const t = now * 0.001 + seed * 1.7;
     const pulse = 0.75 + 0.25 * Math.sin(t * 2.4);
+
+    const [baseImg, glowImg] = ensurePortalAssets();
+    if (baseImg && glowImg) {
+        const sprite = getTintedPortalCanvas(baseImg, glowImg, colorHex);
+        if (sprite) {
+            const dh = 78 * s;
+            const dw = dh * (sprite.width / sprite.height);
+            const dx = cx - dw / 2;
+            const dy = cy + 26 * s - dh;
+            const baseY = cy + 12 * s;
+
+            ctx.save();
+            // 바닥에 번지는 티어 색상 빛
+            ctx.globalCompositeOperation = 'lighter';
+            const floor = ctx.createRadialGradient(cx, baseY, 2, cx, baseY, 38 * s);
+            floor.addColorStop(0, rgba(rgb, 0.32 * pulse));
+            floor.addColorStop(1, rgba(rgb, 0));
+            ctx.fillStyle = floor;
+            ctx.beginPath();
+            ctx.ellipse(cx, baseY, 38 * s, 16 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+
+            // 틴팅된 포탈 스프라이트
+            ctx.drawImage(sprite, dx, dy, dw, dh);
+
+            // 위로 떠오르는 빛 알갱이
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 6; i++) {
+                const period = 2.2 + (i % 3) * 0.5;
+                const ph = ((t + i * 0.73) % period) / period;
+                const ox = Math.sin(i * 2.3 + seed) * 14 * s + Math.sin(t * 1.5 + i) * 2 * s;
+                const x = cx + ox;
+                const y = baseY - ph * 50 * s;
+                const a = Math.sin(ph * Math.PI) * 0.85;
+                ctx.fillStyle = rgba(light, a);
+                ctx.beginPath();
+                ctx.arc(x, y, (1.1 + (i % 2) * 0.5) * s, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+            return;
+        }
+    }
 
     const baseY = cy + 12 * s;   // 제단 중심
     const gateY = cy - 10 * s;   // 문 중심

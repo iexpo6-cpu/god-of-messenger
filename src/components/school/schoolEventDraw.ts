@@ -116,3 +116,41 @@ export const stepEffects = (ctx: CanvasRenderingContext2D, ps: Particle[], pp: P
     }
     ctx.globalAlpha = 1;
 };
+
+const schoolBgCache = new Map<string, HTMLImageElement | 'loading' | 'error'>();
+
+/** 학교 이벤트 에셋 이미지를 로드·캐싱해 반환한다. 준비 전이면 null */
+export const getSchoolEventAsset = (fileName: string): HTMLImageElement | null => {
+    const base = (import.meta as any).env?.BASE_URL || './';
+    const url = `${base.endsWith('/') ? base : `${base}/`}assets/visuals/school_events/${fileName}`;
+    let entry = schoolBgCache.get(url);
+    if (!entry) {
+        schoolBgCache.set(url, 'loading');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => schoolBgCache.set(url, img);
+        img.onerror = () => schoolBgCache.set(url, 'error');
+        img.src = url;
+        return null;
+    }
+    if (entry === 'loading' || entry === 'error' || !entry.complete || entry.naturalWidth === 0) {
+        return null;
+    }
+    return entry;
+};
+
+/** 학교 이벤트 2.5D 배경 일러스트를 로드하고 cover 스케일로 그린다. 준비 전이면 false 반환 */
+export const drawSchoolEventBg = (
+    ctx: CanvasRenderingContext2D,
+    fileName: string,
+    w: number,
+    h: number
+): boolean => {
+    const img = getSchoolEventAsset(fileName);
+    if (!img) return false;
+    const cover = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * cover;
+    const dh = img.naturalHeight * cover;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    return true;
+};

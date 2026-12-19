@@ -8,7 +8,7 @@ import { Character, ClubType, SimpleStudent } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
 import { LEAGUE_STAGES, LeagueStage, RivalSchoolTeam } from '../../services/middleSchoolEventService';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { drawChar, drawLabel, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
+import { drawChar, drawLabel, drawSchoolEventBg, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
 
 export interface LeagueRunResult {
     reached: LeagueStage;
@@ -372,19 +372,22 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
     };
 
     const drawArena = (ctx: CanvasRenderingContext2D, t: number) => {
-        // 체육관 벽 + 관중
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, 0, W, 130);
-        for (let i = 0; i < 60; i++) {
-            const x = 12 + ((i * 97) % (W - 24));
-            const row = i % 3;
-            const jump = Math.max(0, Math.sin(t * 5 + i)) * 3;
-            ctx.fillStyle = i % 2 ? '#38bdf8' : '#f87171';
-            ctx.beginPath(); ctx.arc(x, 40 + row * 26 - jump, 7, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fde2c4';
-            ctx.beginPath(); ctx.arc(x, 32 + row * 26 - jump, 4, 0, Math.PI * 2); ctx.fill();
+        const hasBg = drawSchoolEventBg(ctx, 'school_club_league.jpg', W, H);
+        if (!hasBg) {
+            // 체육관 벽 + 관중
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, 0, W, 130);
+            for (let i = 0; i < 60; i++) {
+                const x = 12 + ((i * 97) % (W - 24));
+                const row = i % 3;
+                const jump = Math.max(0, Math.sin(t * 5 + i)) * 3;
+                ctx.fillStyle = i % 2 ? '#38bdf8' : '#f87171';
+                ctx.beginPath(); ctx.arc(x, 40 + row * 26 - jump, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde2c4';
+                ctx.beginPath(); ctx.arc(x, 32 + row * 26 - jump, 4, 0, Math.PI * 2); ctx.fill();
+            }
         }
         // 양 학교 현수막
         const banner = (x: number, text: string, c: string) => {
@@ -397,7 +400,8 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
         };
         banner(240, `🏫 ${ourSchool}`, '#1d4ed8');
         banner(720, `🏫 ${team?.schoolName || ''}`, '#b91c1c');
-        // 코트 바닥
+        if (hasBg) return;
+        // 코트 바닥 (폴백 전용)
         ctx.fillStyle = '#b45309';
         ctx.fillRect(ARENA.x0, ARENA.y0, ARENA.x1 - ARENA.x0, ARENA.y1 - ARENA.y0);
         ctx.fillStyle = 'rgba(0,0,0,0.06)';

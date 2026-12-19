@@ -11,7 +11,7 @@ import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../../services/fi
 import { drawFieldMonsterSheet, monsterScale } from '../../services/monsterSheets';
 import type { FieldPracticeOutcome } from '../../services/middleSchoolEventService';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { drawChar, drawLabel, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
+import { drawChar, drawLabel, drawSchoolEventBg, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
 
 interface Props {
     character: Character;
@@ -279,53 +279,61 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
         }
     };
 
-    const drawField = (ctx: CanvasRenderingContext2D, t: number) => {
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, '#4d7c0f');
-        g.addColorStop(1, '#3f6212');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-        // 흙길
-        ctx.strokeStyle = '#a16207';
-        ctx.lineWidth = 34;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(START.x - 120, START.y + 30);
-        ctx.bezierCurveTo(380, 520, 460, 260, FLAG.x, FLAG.y + 20);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(253,230,138,0.25)';
-        ctx.lineWidth = 20;
-        ctx.stroke();
-        for (const f of FLOWERS) { ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, 3, 3); }
-        for (const r of ROCKS) {
-            ctx.fillStyle = '#78716c';
-            ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r * 1.3, r.r, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#a8a29e';
-            ctx.beginPath(); ctx.ellipse(r.x - 2, r.y - 2, r.r * 0.7, r.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    const drawField = (ctx: CanvasRenderingContext2D, t: number): boolean => {
+        const hasBg = drawSchoolEventBg(ctx, 'school_field_practice.jpg', W, H);
+        if (!hasBg) {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#4d7c0f');
+            g.addColorStop(1, '#3f6212');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            // 흙길
+            ctx.strokeStyle = '#a16207';
+            ctx.lineWidth = 34;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(START.x - 120, START.y + 30);
+            ctx.bezierCurveTo(380, 520, 460, 260, FLAG.x, FLAG.y + 20);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(253,230,138,0.25)';
+            ctx.lineWidth = 20;
+            ctx.stroke();
+            for (const f of FLOWERS) { ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, 3, 3); }
+            for (const r of ROCKS) {
+                ctx.fillStyle = '#78716c';
+                ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r * 1.3, r.r, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#a8a29e';
+                ctx.beginPath(); ctx.ellipse(r.x - 2, r.y - 2, r.r * 0.7, r.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+            }
         }
         // 정찰 지점 (언덕 + 깃발)
-        ctx.fillStyle = '#65a30d';
-        ctx.beginPath(); ctx.ellipse(FLAG.x, FLAG.y + 10, 70, 26, 0, 0, Math.PI * 2); ctx.fill();
+        if (!hasBg) {
+            ctx.fillStyle = '#65a30d';
+            ctx.beginPath(); ctx.ellipse(FLAG.x, FLAG.y + 10, 70, 26, 0, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.fillStyle = '#5b3a1a';
         ctx.fillRect(FLAG.x - 2, FLAG.y - 60, 4, 68);
         const sim = simRef.current;
         const wave = Math.sin(t * 5) * 4;
-        ctx.fillStyle = sim?.scouted ? '#10b981' : 'rgba(255,255,255,0.35)';
+        ctx.fillStyle = sim?.scouted ? '#10b981' : 'rgba(255,255,255,0.45)';
         ctx.beginPath(); ctx.moveTo(FLAG.x + 2, FLAG.y - 60); ctx.lineTo(FLAG.x + 40, FLAG.y - 50 + wave); ctx.lineTo(FLAG.x + 2, FLAG.y - 38); ctx.closePath(); ctx.fill();
         if (!sim?.scouted) {
-            ctx.strokeStyle = `rgba(253,224,71,${0.5 + 0.4 * Math.sin(t * 5)})`;
+            ctx.strokeStyle = `rgba(253,224,71,${0.55 + 0.4 * Math.sin(t * 5)})`;
             ctx.lineWidth = 2;
             ctx.setLineDash([6, 5]);
             ctx.beginPath(); ctx.ellipse(FLAG.x, FLAG.y + 8, 50, 18, 0, 0, Math.PI * 2); ctx.stroke();
             ctx.setLineDash([]);
         }
         drawLabel(ctx, '정찰 지점', FLAG.x, FLAG.y + 44, 'rgba(6,78,59,0.9)');
-        // 실습 출발 천막
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath(); ctx.moveTo(40, 560); ctx.lineTo(90, 500); ctx.lineTo(140, 560); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#1e3a8a';
-        ctx.fillRect(84, 530, 12, 30);
+        // 실습 출발 천막 (폴백 전용) + 본부 라벨
+        if (!hasBg) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.moveTo(40, 560); ctx.lineTo(90, 500); ctx.lineTo(140, 560); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(84, 530, 12, 30);
+        }
         drawLabel(ctx, '실습 본부', 90, 584, 'rgba(30,58,138,0.9)');
+        return hasBg;
     };
 
     const drawTrees = (ctx: CanvasRenderingContext2D) => {
@@ -342,7 +350,7 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
     };
 
     const draw = (ctx: CanvasRenderingContext2D, s: Sim, t: number) => {
-        drawField(ctx, t);
+        const hasBg = drawField(ctx, t);
         // 약초
         for (const h of s.herbs) {
             if (h.got) continue;
@@ -402,7 +410,7 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
             }
         });
         list.sort((a, b) => a.y - b.y).forEach(o => o.f());
-        drawTrees(ctx);
+        if (!hasBg) drawTrees(ctx);
         // 교사 말풍선
         if (tc.sayT > 0) {
             ctx.font = 'bold 12px sans-serif';

@@ -73,6 +73,8 @@ interface OverlandExploreCanvasProps {
         companionId?: string;
         affectionDelta?: number;
         baseResourcesDelta?: { herbs?: number; manaStone?: number; iron?: number; stone?: number };
+        minutesDelta?: number;
+        activityName?: string;
         logMessage?: string;
     }) => void;
     onTriggerBattle: (enemies: Enemy[], logMsg: string) => void;
@@ -386,6 +388,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_spirit_herb'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_ore'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_crystal'));
+        loadCityAssetImage(getInteriorPropSpriteUrl('overland_city_gate'));
+        loadCityAssetImage(getInteriorPropSpriteUrl('overland_station_portal'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_camp'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_wagon'));
         loadCityAssetImage(getInteriorPropSpriteUrl('overland_obj_bounty_board'));
@@ -899,13 +903,15 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     onApplyExploreDelta({
                         hpPctDelta: 40,
                         mpPctDelta: 40,
+                        minutesDelta: 240,
+                        activityName: '모닥불 야영 휴식',
                         companionId: comp?.id,
                         affectionDelta: comp ? 2 : undefined,
                         logMessage: comp
-                            ? `[도보 야영] 모닥불 휴식 중 ${comp.name}와(과) 대화를 나누어 HP/MP +40%, ${comp.name} 친밀도 +2!`
-                            : '[도보 탐험] 여로의 모닥불에서 휴식을 취해 체력과 마력을 회복했습니다.'
+                            ? `[도보 야영] 모닥불 휴식 중 ${comp.name}와(과) 대화를 나누어 HP/MP +40%, ${comp.name} 친밀도 +2! (4시간 경과)`
+                            : '[도보 탐험] 여로의 모닥불에서 휴식을 취해 체력과 마력을 회복했습니다. (4시간 경과)'
                     });
-                    showToast(comp ? `🔥 야영 휴식 (HP/MP +40% · ${comp.name} 친밀도 +2)` : '🔥 야영지에서 체력/마력 +40% 회복!');
+                    showToast(comp ? `🔥 야영 휴식 (HP/MP +40% · ${comp.name} 친밀도 +2 · 4시간 경과)` : '🔥 야영지에서 체력/마력 +40% 회복! (4시간 경과)');
                 } else if (!gn.collected) {
                     gn.collected = true;
                     if (!character.base) {
@@ -1322,20 +1328,40 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     const cx = (cp.tx + 0.5) * ts;
                     const cy = (cp.ty + 0.5) * ts;
                     const color = cp.isCurrent ? '#38bdf8' : cp.isBorder ? '#c084fc' : '#fbbf24';
-                    ctx.fillStyle = `${color}33`;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 2.2;
-                    ctx.stroke();
-                    ctx.font = '20px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(cp.isBorder ? '🚩' : '🏰', cx, cy + 7);
+                    const portalImg = getCachedCityAssetImage(
+                        getInteriorPropSpriteUrl(cp.isBorder ? 'overland_station_portal' : 'overland_city_gate')
+                    );
+                    if (portalImg?.complete && portalImg.naturalWidth > 0) {
+                        const dw = 68;
+                        const dh = dw * (portalImg.naturalHeight / portalImg.naturalWidth);
+                        ctx.fillStyle = `${color}2b`;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy + 16, 26, 10, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 1.6;
+                        ctx.stroke();
+                        ctx.drawImage(portalImg, Math.round(cx - dw / 2), Math.round(cy + 18 - dh), dw, dh);
+                    } else {
+                        ctx.fillStyle = `${color}33`;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 2.2;
+                        ctx.stroke();
+                        ctx.font = '20px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(cp.isBorder ? '🚩' : '🏰', cx, cy + 7);
+                    }
 
                     const label = cp.isBorder ? `${cp.nation}·${cp.city}` : cp.city;
+                    const subLabel = cp.isCurrent ? '현재 위치' : cp.durationText;
                     ctx.font = 'bold 10px sans-serif';
-                    const tw = Math.max(58, ctx.measureText(label).width + 12);
+                    const labelW = ctx.measureText(label).width;
+                    ctx.font = '9px sans-serif';
+                    const subW = ctx.measureText(subLabel).width;
+                    const tw = Math.max(58, Math.max(labelW, subW) + 14);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                     ctx.beginPath();
                     ctx.roundRect(cx - tw / 2, cy - 42, tw, 22, 5);
@@ -1343,11 +1369,13 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     ctx.strokeStyle = color;
                     ctx.lineWidth = 1;
                     ctx.stroke();
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 10px sans-serif';
                     ctx.fillStyle = '#f8fafc';
                     ctx.fillText(label, cx, cy - 31);
                     ctx.fillStyle = '#fde047';
                     ctx.font = '9px sans-serif';
-                    ctx.fillText(cp.isCurrent ? '현재 위치' : cp.durationText, cx, cy - 22);
+                    ctx.fillText(subLabel, cx, cy - 22);
                 });
 
                 // 야외 시설 (현재 도시의 던전·야외 사냥터)

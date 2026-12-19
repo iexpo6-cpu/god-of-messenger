@@ -11,6 +11,11 @@ import RaceHubCanvas from '../components/RaceHubCanvas';
 import OutskirtsRpgCanvas from '../components/OutskirtsRpgCanvas';
 import RegionalAdminCanvas from '../components/RegionalAdminCanvas';
 import OverlandExploreCanvas from '../components/map/OverlandExploreCanvas';
+import SportsDayCanvas from '../components/school/SportsDayCanvas';
+import FestivalStageCanvas from '../components/school/FestivalStageCanvas';
+import ClubLeagueCanvas from '../components/school/ClubLeagueCanvas';
+import FieldPracticeCanvas from '../components/school/FieldPracticeCanvas';
+import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -42,7 +47,42 @@ const CityTester: React.FC = () => {
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-            {view === 'racehub' ? (
+            {view === 'sportsday' ? (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+                    <SportsDayCanvas
+                        character={character}
+                        team="청군"
+                        partners={[]}
+                        opponents={[]}
+                        onFinish={() => push('운동회 종료')}
+                    />
+                </div>
+            ) : view === 'festival' ? (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+                    <FestivalStageCanvas
+                        character={character}
+                        kind={(q.get('kind') as 'music' | 'play' | 'magic') || 'play'}
+                        partner={null}
+                        onFinish={() => push('학예회 종료')}
+                    />
+                </div>
+            ) : view === 'clubleague' ? (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+                    <ClubLeagueCanvas
+                        character={character}
+                        partners={[]}
+                        bracket={buildLeagueBracket(character)}
+                        onFinish={() => push('동아리 대항전 종료')}
+                    />
+                </div>
+            ) : view === 'fieldpractice' ? (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+                    <FieldPracticeCanvas
+                        character={character}
+                        onFinish={() => push('교외 현장 실습 종료')}
+                    />
+                </div>
+            ) : view === 'racehub' ? (
                 // ?tester=city&view=racehub&kind=elf|beast|demon
                 <RaceHubCanvas
                     character={character}

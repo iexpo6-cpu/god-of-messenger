@@ -11,7 +11,7 @@ import { Character, SimpleStudent } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
 import type { FestivalKind } from '../../services/elementaryEventService';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { drawChar, drawLabel, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
+import { drawChar, drawLabel, drawSchoolEventBg, Particle, Popup, spawnBurst, stepEffects, walkFrame } from './schoolEventDraw';
 
 interface Props {
     character: Character;
@@ -497,52 +497,55 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
 
     // ── 그리기: 강당 무대
     const drawStage = (ctx: CanvasRenderingContext2D, t: number, hype: number, spotTargets: Array<{ x: number; y: number; c?: string }>) => {
-        ctx.fillStyle = '#140b16';
-        ctx.fillRect(0, 0, W, H);
-        // 무대 뒷벽 + 현수막
-        const wall = ctx.createLinearGradient(0, 40, 0, FLOOR_TOP);
-        wall.addColorStop(0, '#1e1030');
-        wall.addColorStop(1, '#2d1b3d');
-        ctx.fillStyle = wall;
-        ctx.fillRect(110, 40, W - 220, FLOOR_TOP - 40);
-        for (let i = 0; i < 26; i++) {
-            const sx = 130 + ((i * 97) % (W - 260));
-            const sy = 60 + ((i * 53) % 200);
-            ctx.fillStyle = `rgba(253,230,138,${0.25 + 0.25 * Math.sin(t * 2 + i)})`;
-            ctx.fillRect(sx, sy, 2, 2);
+        const hasBg = drawSchoolEventBg(ctx, 'school_festival_stage.jpg', W, H);
+        if (!hasBg) {
+            ctx.fillStyle = '#140b16';
+            ctx.fillRect(0, 0, W, H);
+            // 무대 뒷벽 + 현수막
+            const wall = ctx.createLinearGradient(0, 40, 0, FLOOR_TOP);
+            wall.addColorStop(0, '#1e1030');
+            wall.addColorStop(1, '#2d1b3d');
+            ctx.fillStyle = wall;
+            ctx.fillRect(110, 40, W - 220, FLOOR_TOP - 40);
+            for (let i = 0; i < 26; i++) {
+                const sx = 130 + ((i * 97) % (W - 260));
+                const sy = 60 + ((i * 53) % 200);
+                ctx.fillStyle = `rgba(253,230,138,${0.25 + 0.25 * Math.sin(t * 2 + i)})`;
+                ctx.fillRect(sx, sy, 2, 2);
+            }
+            // 원목 마루 (원근)
+            ctx.fillStyle = '#8a5a2b';
+            ctx.beginPath();
+            ctx.moveTo(110, FLOOR_TOP); ctx.lineTo(W - 110, FLOOR_TOP); ctx.lineTo(W - 40, FLOOR_BOTTOM); ctx.lineTo(40, FLOOR_BOTTOM); ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(60,30,10,0.45)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 8; i++) {
+                const y = FLOOR_TOP + ((FLOOR_BOTTOM - FLOOR_TOP) * i) / 8;
+                const inset = 110 - (70 * i) / 8;
+                ctx.beginPath(); ctx.moveTo(inset, y); ctx.lineTo(W - inset, y); ctx.stroke();
+            }
+            // 무대 앞턱 + 풋라이트
+            ctx.fillStyle = '#3b2413';
+            ctx.fillRect(30, FLOOR_BOTTOM, W - 60, 16);
+            for (let i = 0; i < 12; i++) {
+                const fx = 70 + i * ((W - 140) / 11);
+                const g = ctx.createRadialGradient(fx, FLOOR_BOTTOM + 4, 1, fx, FLOOR_BOTTOM - 10, 34);
+                g.addColorStop(0, 'rgba(254,240,138,0.55)');
+                g.addColorStop(1, 'rgba(254,240,138,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.ellipse(fx, FLOOR_BOTTOM - 6, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(fx - 4, FLOOR_BOTTOM + 3, 8, 4);
+            }
         }
-        ctx.fillStyle = '#7c2d12';
+        ctx.fillStyle = 'rgba(124, 45, 18, 0.92)';
         ctx.beginPath(); ctx.roundRect(W / 2 - 170, 58, 340, 34, 6); ctx.fill();
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#fef3c7';
         ctx.font = 'bold 17px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`🍂 초급학교 ${character.schoolData?.grade || 1}학년 가을 학예회 🍂`, W / 2, 81);
-        // 원목 마루 (원근)
-        ctx.fillStyle = '#8a5a2b';
-        ctx.beginPath();
-        ctx.moveTo(110, FLOOR_TOP); ctx.lineTo(W - 110, FLOOR_TOP); ctx.lineTo(W - 40, FLOOR_BOTTOM); ctx.lineTo(40, FLOOR_BOTTOM); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(60,30,10,0.45)';
-        ctx.lineWidth = 1;
-        for (let i = 1; i < 8; i++) {
-            const y = FLOOR_TOP + ((FLOOR_BOTTOM - FLOOR_TOP) * i) / 8;
-            const inset = 110 - (70 * i) / 8;
-            ctx.beginPath(); ctx.moveTo(inset, y); ctx.lineTo(W - inset, y); ctx.stroke();
-        }
-        // 무대 앞턱 + 풋라이트
-        ctx.fillStyle = '#3b2413';
-        ctx.fillRect(30, FLOOR_BOTTOM, W - 60, 16);
-        for (let i = 0; i < 12; i++) {
-            const fx = 70 + i * ((W - 140) / 11);
-            const g = ctx.createRadialGradient(fx, FLOOR_BOTTOM + 4, 1, fx, FLOOR_BOTTOM - 10, 34);
-            g.addColorStop(0, 'rgba(254,240,138,0.55)');
-            g.addColorStop(1, 'rgba(254,240,138,0)');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.ellipse(fx, FLOOR_BOTTOM - 6, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a';
-            ctx.fillRect(fx - 4, FLOOR_BOTTOM + 3, 8, 4);
-        }
         // 스포트라이트 원뿔
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -559,7 +562,8 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
             ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
         });
         ctx.restore();
-        // 커튼 (좌우 + 위 장식)
+        if (hasBg) return;
+        // 커튼 (좌우 + 위 장식 - 폴백 전용)
         const curtain = (x0: number, w: number, left: boolean) => {
             const folds = 6;
             for (let i = 0; i < folds; i++) {

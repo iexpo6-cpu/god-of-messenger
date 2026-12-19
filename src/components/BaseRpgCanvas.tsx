@@ -32,6 +32,11 @@ import {
     TerrainTilePart
 } from '../services/cityAssetManifest';
 import {
+    findIllustratedBaseMap,
+    getIllustratedBaseFallbackUrl,
+    getIllustratedBaseUrl,
+} from '../services/illustratedBaseMaps';
+import {
     getCachedRpgSpriteImage,
     loadRpgSpriteImage,
     resolveEntityRpgSprite,
@@ -627,6 +632,10 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         preloadRpg(playerSpriteUrl);
         for (const r of mapData.residents) preloadRpg(r.spriteUrl);
 
+        const baseIllusDef = findIllustratedBaseMap(mapData.cultureKey);
+        preloadCity(getIllustratedBaseUrl(baseIllusDef));
+        const baseIllusFb = getIllustratedBaseFallbackUrl(baseIllusDef);
+        if (baseIllusFb) preloadCity(baseIllusFb);
         (['ground', 'road', 'plaza', 'royal_road', 'wall', 'water'] as TerrainTilePart[]).forEach(p => {
             preloadCity(getTerrainTileUrl(mapData.cultureKey, p));
         });
@@ -1895,6 +1904,31 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 ctx.translate(-camX, -camY);
                 ctx.scale(zoom, zoom);
 
+                const baseIllusDef = findIllustratedBaseMap(m.cultureKey);
+                const primaryIllusImg = getCachedCityAssetImage(getIllustratedBaseUrl(baseIllusDef));
+                const fbIllusUrl = getIllustratedBaseFallbackUrl(baseIllusDef);
+                const fbIllusImg = fbIllusUrl ? getCachedCityAssetImage(fbIllusUrl) : null;
+                const baseIllusImg =
+                    primaryIllusImg && primaryIllusImg.complete && primaryIllusImg.naturalWidth > 0
+                        ? primaryIllusImg
+                        : fbIllusImg && fbIllusImg.complete && fbIllusImg.naturalWidth > 0
+                            ? fbIllusImg
+                            : null;
+                const hasBaseIllus = Boolean(baseIllusImg);
+                if (hasBaseIllus && baseIllusImg) {
+                    const mapW = m.cols * BASE_TILE_SIZE;
+                    const mapH = m.rows * BASE_TILE_SIZE;
+                    // 일러스트의 중앙 평지(~68% x 58%)가 기지 전체(mapW x mapH)를 덮고,
+                    // 성벽과 망루는 기지 외곽(시설 뒤쪽)에 자리잡도록 넉넉히 확대 배치한다.
+                    const cover = Math.max(
+                        mapW / (baseIllusImg.naturalWidth * 0.68),
+                        mapH / (baseIllusImg.naturalHeight * 0.58)
+                    );
+                    const dw = baseIllusImg.naturalWidth * cover;
+                    const dh = baseIllusImg.naturalHeight * cover;
+                    ctx.drawImage(baseIllusImg, (mapW - dw) / 2, (mapH - dh) / 2, dw, dh);
+                }
+
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(m.cultureKey, 'ground'));
                 const roadImg = getCachedCityAssetImage(getTerrainTileUrl(m.cultureKey, 'road'));
                 const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(m.cultureKey, 'plaza'));
@@ -1908,6 +1942,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 const endR = Math.min(m.rows - 1, Math.ceil((camY + curViewport.h) / BASE_TILE_SIZE) + 1);
 
                 const loadedTerrainCount =
+                    (hasBaseIllus ? 100 : 0) +
                     (groundImg && groundImg.complete && groundImg.naturalWidth > 0 ? 1 : 0) +
                     (roadImg && roadImg.complete && roadImg.naturalWidth > 0 ? 1 : 0) +
                     (plazaImg && plazaImg.complete && plazaImg.naturalWidth > 0 ? 1 : 0) +
@@ -1976,20 +2011,24 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                             r === m.exitGate.y && c >= m.exitGate.x && c < m.exitGate.x + m.exitGate.w;
 
                                         if (isPerimeterWall) {
-                                            if (hasWall && wallImg) {
-                                                octx.drawImage(wallImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
-                                            } else {
-                                                octx.fillStyle = '#334155';
-                                                octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                            if (!hasBaseIllus) {
+                                                if (hasWall && wallImg) {
+                                                    octx.drawImage(wallImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                                } else {
+                                                    octx.fillStyle = '#334155';
+                                                    octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                                }
                                             }
                                             continue;
                                         }
 
-                                        if (hasGround && groundImg) {
-                                            octx.drawImage(groundImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
-                                        } else {
-                                            octx.fillStyle = (r + c) % 2 === 0 ? '#2f5e2c' : '#356831';
-                                            octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                        if (!hasBaseIllus) {
+                                            if (hasGround && groundImg) {
+                                                octx.drawImage(groundImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                            } else {
+                                                octx.fillStyle = (r + c) % 2 === 0 ? '#2f5e2c' : '#356831';
+                                                octx.fillRect(x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);
+                                            }
                                         }
 
                                         const floorId = m.floorOverrides[`${c},${r}`];

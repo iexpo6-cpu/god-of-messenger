@@ -635,7 +635,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const crowdExciteUntilRef = useRef(0);
     const [, setConsumedFortTick] = useState(0);
 
-    const bgImageUrl = useMemo(() => {
+    const fallbackBgUrl = useMemo(() => {
         const info = getCityBackgroundImage({
             region: region || character.currentLocation?.region,
             nation: nation || character.currentLocation?.nation,
@@ -643,6 +643,40 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         });
         return info?.url || info?.fallbackUrl || '';
     }, [region, nation, city, character.currentLocation]);
+
+    const bgImageUrl = useMemo(() => {
+        const base = (import.meta as any).env?.BASE_URL || './';
+        const prefix = `${base.endsWith('/') ? base : `${base}/`}assets/visuals/bg3_arenas/`;
+        if (arena.arenaTheme === 'tournament') return `${prefix}bg3_arena_tournament.jpg`;
+        if (arena.arenaTheme === 'training_ground') return `${prefix}bg3_arena_training.jpg`;
+
+        const reg = region || character.currentLocation?.region || '';
+        const nat = nation || character.currentLocation?.nation || '';
+        const textHint = `${title || ''} ${subtitle || ''} ${reg} ${nat}`;
+        if (reg === '신계' || arena.cultureKey.startsWith('shingye') || nat.includes('신계')) {
+            return `${prefix}bg3_arena_divine.jpg`;
+        }
+        if (
+            reg === '마계' ||
+            arena.cultureKey === 'magye' ||
+            nat.includes('마계') ||
+            /심연|마계|균열|재앙|신화/.test(textHint)
+        ) {
+            return `${prefix}bg3_arena_abyss.jpg`;
+        }
+        if (
+            reg === '동아시아' ||
+            arena.cultureKey === 'korea' ||
+            arena.cultureKey === 'japan' ||
+            arena.cultureKey === 'china' ||
+            arena.cultureKey === 'asia' ||
+            arena.cultureKey === 'southeast_asia' ||
+            /한국|일본|중국|동양|동아시아|서울|도쿄|베이징|한양|경주/.test(textHint)
+        ) {
+            return `${prefix}bg3_arena_east_asia.jpg`;
+        }
+        return `${prefix}bg3_arena_forest.jpg`;
+    }, [arena.arenaTheme, arena.cultureKey, region, nation, character.currentLocation, title, subtitle]);
 
     const [units, setUnits] = useState<Bg3Unit[]>(() => {
         const allies = buildBg3AllyUnits(
@@ -765,7 +799,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [reactionPrompt, setReactionPrompt] = useState<ReactionPrompt | null>(null);
     // 모바일(< 768px)은 화면이 작아 인물이 작게 보이므로 처음부터 조금 더 확대해서 시작한다
     const mobileZoom = typeof window !== 'undefined' && window.innerWidth < 768 ? (arenaTheme === 'tournament' ? 1.15 : 1.3) : 1;
-    const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.55 : arenaTheme === 'tournament' ? 1 : 1.25) * mobileZoom).toFixed(2));
+    const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.65 : arenaTheme === 'tournament' ? 1.15 : 1.38) * mobileZoom).toFixed(2));
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
     const overviewModeRef = useRef(false);
     overviewModeRef.current = overviewMode;
@@ -1023,6 +1057,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     bgImgRef.current = img;
                     setAssetTick(t => t + 1);
                 }
+            };
+            img.onerror = () => {
+                if (!alive || !fallbackBgUrl || fallbackBgUrl === bgImageUrl) return;
+                const fb = new Image();
+                fb.crossOrigin = 'anonymous';
+                fb.onload = () => {
+                    if (alive) {
+                        bgImgRef.current = fb;
+                        setAssetTick(t => t + 1);
+                    }
+                };
+                fb.src = fallbackBgUrl;
             };
             img.src = bgImageUrl;
         }
@@ -3666,7 +3712,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
             let hasTournamentArt = false;
             if (isTournamentArena) {
-                hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH, tournamentArtKey);
+                if (!bgImgRef.current) {
+                    hasTournamentArt = drawTournamentTopBackdrop(ctx, arenaW, arenaH, tournamentArtKey);
+                }
                 // 큰 타격(화면 흔들림)이 나오면 관중이 잠깐 일제히 환호한다
                 if (now < shakeRef.current.until) crowdExciteUntilRef.current = now + 1400;
                 const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));
@@ -3678,7 +3726,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
             }
 
-            // Arena organic ground plate (seamless grass texture, NO gridlines!)
+            // Arena organic ground plate (2.5D battleground illustration scaled to cover arenaW x arenaH)
             ctx.save();
             ctx.beginPath();
             ctx.roundRect(0, 0, arenaW, arenaH, 24);
@@ -3689,13 +3737,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const paintVignette = (target: CanvasRenderingContext2D) => {
                     const vig = target.createRadialGradient(arenaW / 2, arenaH / 2, arenaH * 0.36, arenaW / 2, arenaH / 2, arenaW * 0.65);
                     vig.addColorStop(0, 'rgba(0,0,0,0)');
-                    vig.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
+                    vig.addColorStop(1, 'rgba(2, 6, 23, 0.45)');
                     target.fillStyle = vig;
                     target.fillRect(0, 0, arenaW, arenaH);
                 };
                 let vignetted = false;
 
-                if (hasTournamentArt) {
+                if (bgImgRef.current) {
+                    const img = bgImgRef.current;
+                    const arenaCoverScale = Math.max(arenaW / img.width, arenaH / img.height) * 1.06;
+                    const dw = img.width * arenaCoverScale;
+                    const dh = img.height * arenaCoverScale;
+                    ctx.drawImage(img, (arenaW - dw) / 2, (arenaH - dh) / 2, dw, dh);
+                    paintVignette(ctx);
+                    vignetted = true;
+                } else if (hasTournamentArt) {
                     // 경기장 그림에 바닥이 이미 들어 있다
                 } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
                     drawThemedArenaGround(ctx, arenaW, arenaH, arena.arenaTheme, now);
