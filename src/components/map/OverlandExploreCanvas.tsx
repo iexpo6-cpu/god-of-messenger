@@ -3,6 +3,7 @@ import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
+import { coverZoom, followCamera } from '../../utils/canvasFit';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../../utils/canvasPartyFollowers';
 import { isNationAtWarWith, getNationRelation } from '../../services/cityAccessService';
 import { requestOpenWarFront } from '../../utils/warFrontEvents';
@@ -667,7 +668,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     })());
     const keysRef = useRef<Set<string>>(new Set());
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const cameraRef = useRef({ x: 0, y: 0 });
+    const cameraRef = useRef({ x: 0, y: 0, zoom: 1 });
     const graceRef = useRef<number>(Date.now() + (postBattleGraceRef.current ? 5000 : 1200));
 
     useEffect(() => {
@@ -1220,17 +1221,20 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
 
             const mapW = COLS * CITY_TILE_SIZE;
             const mapH = ROWS * CITY_TILE_SIZE;
-            cameraRef.current.x = Math.round(Math.max(0, Math.min(Math.max(0, mapW - viewport.w), p.x - viewport.w / 2)));
-            cameraRef.current.y = Math.round(Math.max(0, Math.min(Math.max(0, mapH - viewport.h), p.y - viewport.h / 2)));
+            // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
+            const fz = coverZoom(viewport.w, viewport.h, mapW, mapH);
+            const cam = followCamera(p.x, p.y, viewport.w, viewport.h, mapW, mapH, fz);
+            cameraRef.current.x = cam.x;
+            cameraRef.current.y = cam.y;
+            cameraRef.current.zoom = fz;
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewport.w, viewport.h);
                 ctx.save();
-                const offX = mapW < viewport.w ? Math.floor((viewport.w - mapW) / 2) : -cameraRef.current.x;
-                const offY = mapH < viewport.h ? Math.floor((viewport.h - mapH) / 2) : -cameraRef.current.y;
-                ctx.translate(offX, offY);
+                ctx.scale(fz, fz);
+                ctx.translate(-cam.x, -cam.y);
 
                 const customGround = getCachedCityAssetImage(getInteriorPropSpriteUrl(huntStyle.tileKey));
                 const customTrail = getCachedCityAssetImage(getInteriorPropSpriteUrl('hunt_tile_trail'));
@@ -1872,12 +1876,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     onClick={e => {
                         if (!isCanvasTouchMoveEnabled()) return;
                         const rect = e.currentTarget.getBoundingClientRect();
-                        const mapW = COLS * CITY_TILE_SIZE;
-                        const mapH = ROWS * CITY_TILE_SIZE;
-                        const offX = mapW < viewport.w ? Math.floor((viewport.w - mapW) / 2) : -cameraRef.current.x;
-                        const offY = mapH < viewport.h ? Math.floor((viewport.h - mapH) / 2) : -cameraRef.current.y;
-                        playerRef.current.targetX = e.clientX - rect.left - offX;
-                        playerRef.current.targetY = e.clientY - rect.top - offY;
+                        const fz = cameraRef.current.zoom || 1;
+                        playerRef.current.targetX = (e.clientX - rect.left) / fz + cameraRef.current.x;
+                        playerRef.current.targetY = (e.clientY - rect.top) / fz + cameraRef.current.y;
                     }}
                 />
 

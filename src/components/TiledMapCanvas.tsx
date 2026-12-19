@@ -128,6 +128,8 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    // 화면 꽉 채우기까지 반영한 실제 배율 (클릭 좌표 변환에도 같은 값을 쓴다)
+    const fitZoomRef = useRef(1);
     const cameraRef = useRef({ x: 0, y: 0, snap: true });
 
     // ---------------------------------------------------------------- 화면 크기
@@ -412,7 +414,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
         const p = playerRef.current;
@@ -617,7 +619,8 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             }
 
             // ---- 카메라 (부드럽게 따라감)
-            const zoom = zoomRef.current;
+            const zoom = Math.max(zoomRef.current, viewportSize.w / mapW, viewportSize.h / mapH);
+            fitZoomRef.current = zoom;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             const targetCamX = scaledW < viewportSize.w

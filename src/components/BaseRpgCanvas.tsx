@@ -687,6 +687,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    // 화면 꽉 채우기까지 반영한 실제 배율 (클릭 좌표 변환에도 같은 값을 쓴다)
+    const fitZoomRef = useRef(1);
     const cameraRef = useRef({
         x: Math.max(0, mapData.spawnPos.x * BASE_TILE_SIZE - 480),
         y: Math.max(0, mapData.spawnPos.y * BASE_TILE_SIZE - 300)
@@ -1391,7 +1393,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return null;
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
         return { wx, wy, tx: Math.floor(wx / BASE_TILE_SIZE), ty: Math.floor(wy / BASE_TILE_SIZE) };
@@ -1738,7 +1740,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             // 2. Camera follow (smooth lerp just like CityRpgCanvas)
             const mapW = m.cols * BASE_TILE_SIZE;
             const mapH = m.rows * BASE_TILE_SIZE;
-            const zoom = zoomRef.current;
+            const zoom = Math.max(zoomRef.current, curViewport.w / mapW, curViewport.h / mapH);
+            fitZoomRef.current = zoom;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             const desiredCamX = scaledW <= curViewport.w

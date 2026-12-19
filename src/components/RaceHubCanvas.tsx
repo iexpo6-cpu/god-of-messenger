@@ -30,6 +30,7 @@ import ElfCityModal, { ElfCityTab } from './ElfCityModal';
 import BeastCityModal, { BeastCityTab } from './BeastCityModal';
 import DemonCityModal, { DemonCityTab } from './DemonCityModal';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
+import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedRaceHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 
 export type RaceHubKind = 'elf' | 'beast' | 'demon';
@@ -454,11 +455,17 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         setNearbyNpc(nearN);
                     }
 
-                    const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
-                    const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
+                    // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
+                    const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+                    const camX = cam.x;
+                    const camY = cam.y;
+                    const visW = cam.visW;
+                    const visH = cam.visH;
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
+                    ctx.scale(fz, fz);
                     ctx.translate(-camX, -camY);
 
                     const groundImg = getCachedCityAssetImage(getTerrainTileUrl(theme.cultureKey, 'ground'));
@@ -477,9 +484,9 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     }
 
                     const startTx = Math.max(0, Math.floor(camX / TILE) - 1);
-                    const endTx = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / TILE) + 1);
+                    const endTx = Math.min(COLS - 1, Math.ceil((camX + visW) / TILE) + 1);
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
-                    const endTy = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
+                    const endTy = Math.min(ROWS - 1, Math.ceil((camY + visH) / TILE) + 1);
 
                     for (let ty = startTy; ty <= endTy && !illusUrl; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
@@ -608,7 +615,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         ctx.fill();
                     });
 
-                    drawCanvasNightOverlay(ctx, camX, camY, canvas.width, canvas.height, character.currentTime, {
+                    drawCanvasNightOverlay(ctx, camX, camY, visW, visH, character.currentTime, {
                         playerLight: { x: p.x, y: p.y - 6, radius: 100 }
                     });
                     ctx.restore();
@@ -626,10 +633,10 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
         const p = playerRef.current;
-        const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
-        const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
-        const wx = e.clientX - rect.left + camX;
-        const wy = e.clientY - rect.top + camY;
+        const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+        const wx = (e.clientX - rect.left) / fz + cam.x;
+        const wy = (e.clientY - rect.top) / fz + cam.y;
 
         for (const b of theme.buildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {

@@ -593,6 +593,8 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    // 화면 꽉 채우기까지 반영한 실제 배율 (클릭 좌표 변환에도 같은 값을 쓴다)
+    const fitZoomRef = useRef(1);
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
 
@@ -852,7 +854,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return null;
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
         return { x: Math.floor(wx / BASE_TILE_SIZE), y: Math.floor(wy / BASE_TILE_SIZE) };
@@ -867,7 +869,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             return;
         }
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
 
@@ -1115,7 +1117,8 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
             const mapW = mapData.cols * BASE_TILE_SIZE;
             const mapH = mapData.rows * BASE_TILE_SIZE;
-            const zoom = zoomRef.current;
+            const zoom = Math.max(zoomRef.current, viewportSize.w / mapW, viewportSize.h / mapH);
+            fitZoomRef.current = zoom;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             const camX =

@@ -5,6 +5,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { coverZoom, followCamera } from '../utils/canvasFit';
 import { BASE_TILE_SIZE } from '../services/baseTilemapEngine';
 import {
     getCachedCityAssetImage,
@@ -383,14 +384,18 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
 
                     const worldW = COLS * TILE;
                     const worldH = ROWS * TILE;
-                    const camX = Math.max(0, Math.min(worldW - cw, p.x - cw / 2));
-                    const camY = Math.max(0, Math.min(worldH - ch, p.y - ch / 2));
+                    // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
+                    const fz = coverZoom(cw, ch, worldW, worldH);
+                    const cam = followCamera(p.x, p.y, cw, ch, worldW, worldH, fz);
+                    const camX = cam.x;
+                    const camY = cam.y;
 
                     ctx.fillStyle = theme.bgGradient;
                     ctx.fillRect(0, 0, cw, ch);
 
                     ctx.save();
-                    ctx.translate(-Math.round(camX), -Math.round(camY));
+                    ctx.scale(fz, fz);
+                    ctx.translate(-camX, -camY);
 
                     const floorCulture = mode === 'abyss_tower' ? 'northern_europe' : mode === 'transcendent_arena' ? 'europe' : cultureKey;
                     const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(floorCulture as any, 'plaza'));
@@ -614,7 +619,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                         }
                     }
 
-                    drawCanvasNightOverlay(ctx, camX, camY, canvas.width, canvas.height, character.currentTime, {
+                    drawCanvasNightOverlay(ctx, camX, camY, cam.visW, cam.visH, character.currentTime, {
                         playerLight: { x: playerPosRef.current.x, y: playerPosRef.current.y - 6, radius: 95 }
                     });
                     ctx.restore();
@@ -638,11 +643,11 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
         const p = playerPosRef.current;
         const worldW = COLS * TILE;
         const worldH = ROWS * TILE;
-        const camX = Math.max(0, Math.min(worldW - viewport.w, p.x - viewport.w / 2));
-        const camY = Math.max(0, Math.min(worldH - viewport.h, p.y - viewport.h / 2));
+        const fz = coverZoom(viewport.w, viewport.h, worldW, worldH);
+        const cam = followCamera(p.x, p.y, viewport.w, viewport.h, worldW, worldH, fz);
 
-        const wx = clickX + camX;
-        const wy = clickY + camY;
+        const wx = clickX / fz + cam.x;
+        const wy = clickY / fz + cam.y;
 
         // Check if clicked on an NPC directly
         for (const n of npcsRef.current) {

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
+import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedAdminHall, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -74,6 +75,22 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const cols = isCapital ? 22 : 18;
     const rows = isCapital ? 15 : 13;
+    // 화면 꽉 채우기: 캔버스를 보이는 영역 크기에 맞추고, 방이 작으면 키워서 보여 준다
+    const boxRef = useRef<HTMLDivElement | null>(null);
+    const [viewport, setViewport] = useState({ w: 880, h: 600 });
+    const camRef = useRef({ x: 0, y: 0, zoom: 1 });
+    useEffect(() => {
+        const el = boxRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(entries => {
+            for (const entry of entries) {
+                const { width, height } = entry.contentRect;
+                if (width > 80 && height > 80) setViewport({ w: Math.floor(width), h: Math.floor(height) });
+            }
+        });
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
     // 그림 맵(수도·지역 2장). 없으면 기존 타일 맵
     const illus = useMemo(() => findIllustratedAdminHall(isCapital), [isCapital]);
     const illusUrl = useMemo(() => (illus ? getIllustratedAreaUrl(illus) : null), [illus]);
@@ -456,8 +473,15 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             const ctx = canvas?.getContext('2d');
             if (ctx && canvas) {
                 const ts = CITY_TILE_SIZE;
+                // 화면 꽉 채우기: 방이 화면보다 작으면 키우고 플레이어를 따라간다
+                const fz = coverZoom(canvas.width, canvas.height, cols * ts, rows * ts);
+                const cam = followCamera(p.x, p.y, canvas.width, canvas.height, cols * ts, rows * ts, fz);
+                camRef.current = { x: cam.x, y: cam.y, zoom: fz };
                 ctx.fillStyle = '#020617';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.save();
+                ctx.scale(fz, fz);
+                ctx.translate(-cam.x, -cam.y);
 
                 const floorImg = getCachedCityAssetImage(
                     getInteriorPropSpriteUrl(isCapital ? 'royal_tile_marble' : 'interior_tile_cobble')
@@ -620,10 +644,11 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
                 drawQueue.sort((a, b) => a.y - b.y);
                 drawQueue.forEach(item => item.draw());
-                drawCanvasNightOverlay(ctx, 0, 0, canvas.width, canvas.height, character.currentTime, {
+                drawCanvasNightOverlay(ctx, cam.x, cam.y, cam.visW, cam.visH, character.currentTime, {
                     isIndoor: true,
                     playerLight: { x: playerRef.current.x, y: playerRef.current.y - 6, radius: 95 }
                 });
+                ctx.restore();
             }
 
             rafId = requestAnimationFrame(loop);
@@ -637,8 +662,9 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const wx = ((e.clientX - rect.left) / rect.width) * canvas.width;
-        const wy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        const cz = camRef.current;
+        const wx = ((e.clientX - rect.left) / rect.width) * canvas.width / cz.zoom + cz.x;
+        const wy = ((e.clientY - rect.top) / rect.height) * canvas.height / cz.zoom + cz.y;
         const clickedNpc = adminNpcs.find(n => {
             const nx = (n.tx + 0.5) * CITY_TILE_SIZE;
             const ny = (n.ty + 0.5) * CITY_TILE_SIZE;
@@ -695,14 +721,14 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 </button>
             </div>
 
-            <div className="relative flex-1 flex items-center justify-center p-2 overflow-hidden">
+            <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
                 <CanvasCharacterHud character={character} className="absolute top-3 left-3 z-20" />
                 <canvas
                     ref={canvasRef}
-                    width={cols * CITY_TILE_SIZE}
-                    height={rows * CITY_TILE_SIZE}
+                    width={viewport.w}
+                    height={viewport.h}
                     onClick={handleCanvasClick}
-                    className="max-w-full max-h-full rounded-2xl border border-amber-200/15 shadow-2xl cursor-pointer object-contain"
+                    className="block w-full h-full cursor-pointer"
                 />
 
                 {nearbyNpc && !selectedNpc && (

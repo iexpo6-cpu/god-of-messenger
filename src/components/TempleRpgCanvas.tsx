@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { coverZoom, followCamera } from '../utils/canvasFit';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
@@ -950,11 +951,17 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         setNearbyNpc(nearN);
                     }
 
-                    const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
-                    const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
+                    // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
+                    const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+                    const camX = cam.x;
+                    const camY = cam.y;
+                    const visW = cam.visW;
+                    const visH = cam.visH;
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
+                    ctx.scale(fz, fz);
                     ctx.translate(-camX, -camY);
 
                     // 1. 기존 신계 지형 타일 텍스처로 고속 렌더링
@@ -966,9 +973,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     const waterImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'water'));
 
                     const startTx = Math.max(0, Math.floor(camX / TILE) - 1);
-                    const endTx = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / TILE) + 1);
+                    const endTx = Math.min(COLS - 1, Math.ceil((camX + visW) / TILE) + 1);
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
-                    const endTy = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
+                    const endTy = Math.min(ROWS - 1, Math.ceil((camY + visH) / TILE) + 1);
 
                     for (let ty = startTy; ty <= endTy; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
@@ -1012,7 +1019,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     TEMPLE_DECOS.forEach(d => {
                         const dx = d.tx * TILE;
                         const dy = d.ty * TILE;
-                        if (dx < camX - 180 || dx > camX + canvas.width + 180 || dy < camY - 180 || dy > camY + canvas.height + 180) return;
+                        if (dx < camX - 180 || dx > camX + visW + 180 || dy < camY - 180 || dy > camY + visH + 180) return;
                         const url = resolveDecorationSpriteUrl(cultureKey, d.pack, d.part);
                         const img = getCachedCityAssetImage(url);
                         const sc = d.scale || 1.2;
@@ -1029,7 +1036,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const by = b.ty * TILE;
                         const bw = b.w * TILE;
                         const bh = b.h * TILE;
-                        if (bx + bw < camX - 120 || bx > camX + canvas.width + 120 || by + bh < camY - 120 || by > camY + canvas.height + 120) return;
+                        if (bx + bw < camX - 120 || bx > camX + visW + 120 || by + bh < camY - 120 || by > camY + visH + 120) return;
 
                         // 대리석 기단
                         ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
@@ -1064,7 +1071,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     npcRuntimeRef.current.forEach(n => {
                         const nx = n.tx * TILE + TILE / 2;
                         const ny = n.ty * TILE + TILE / 2;
-                        if (nx < camX - 90 || nx > camX + canvas.width + 90 || ny < camY - 90 || ny > camY + canvas.height + 90) return;
+                        if (nx < camX - 90 || nx > camX + visW + 90 || ny < camY - 90 || ny > camY + visH + 90) return;
 
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
                         // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
@@ -1154,7 +1161,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     particles.forEach(pt => {
                         pt.y -= pt.speed * dt;
                         if (pt.y < 0) pt.y = ROWS * TILE;
-                        if (pt.x >= camX && pt.x <= camX + canvas.width && pt.y >= camY && pt.y <= camY + canvas.height) {
+                        if (pt.x >= camX && pt.x <= camX + visW && pt.y >= camY && pt.y <= camY + visH) {
                             ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
                             ctx.beginPath();
                             ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
@@ -1162,7 +1169,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         }
                     });
 
-                    drawCanvasNightOverlay(ctx, camX, camY, canvas.width, canvas.height, character.currentTime, {
+                    drawCanvasNightOverlay(ctx, camX, camY, visW, visH, character.currentTime, {
                         playerLight: { x: p.x, y: p.y - 6, radius: 105 }
                     });
                     ctx.restore();
@@ -1218,10 +1225,10 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
         const p = playerRef.current;
-        const camX = Math.round(Math.max(0, Math.min(COLS * TILE - canvas.width, p.x - canvas.width / 2)));
-        const camY = Math.round(Math.max(0, Math.min(ROWS * TILE - canvas.height, p.y - canvas.height / 2)));
-        const wx = e.clientX - rect.left + camX;
-        const wy = e.clientY - rect.top + camY;
+        const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+        const wx = (e.clientX - rect.left) / fz + cam.x;
+        const wy = (e.clientY - rect.top) / fz + cam.y;
 
         for (const b of activeBuildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
