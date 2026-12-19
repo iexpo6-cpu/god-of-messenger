@@ -249,6 +249,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
     // 상점 지구는 문화권별 통짜 그림이 있으면 그 그림으로 그린다 (거리와 상점 4곳 내부)
     const illusDef = useMemo(() => {
+        if (district === 'RoyalCourt') {
+            return activeBuildingId === 'royal_court' ? findIllustratedDistrictMap(cultureKey, 'royal_court', 'RoyalCourt') : undefined;
+        }
         if (district !== 'Commercial' && district !== 'Residential') return undefined;
         const commercialRooms = ['general_shop', 'weapon_shop', 'armor_shop', 'auction_house'];
         const residentialRooms = ['inn', 'back_alley', 'prophet_savas', 'memorial'];
@@ -772,6 +775,17 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const currentNpcs = useMemo<DistrictNpcNode[]>(() => {
         if (activeBuildingId) {
             // 그림 가게 안에서는 주인이 카운터 안쪽(그림 속 카운터 위치)에 선다
+            const spots = illusDef?.npcSpots;
+            if (spots) {
+                // 그림 속 기둥·옥좌를 피해 NPC 자리를 그림에 맞춘다
+                return interiorNpcs.map(n => {
+                    const s = spots[n.id];
+                    if (!s) return n;
+                    const px = (s.tx + 0.5) * CITY_TILE_SIZE;
+                    const py = (s.ty + 0.5) * CITY_TILE_SIZE;
+                    return { ...n, px, py, homePx: px, homePy: py };
+                });
+            }
             const hostY = illusDef?.hostY;
             if (!hostY) return interiorNpcs;
             return interiorNpcs.map(n => (n.stationary && n.serviceBuildingId ? { ...n, py: hostY, homePy: hostY } : n));
@@ -1543,9 +1557,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         ctx.fillText('🚪 도시 광장 출구', 12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE - 7);
                     } else {
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                        ctx.fillRect(9 * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + 8, 112, 18);
+                        const exitTx = illusDef.exitLabelTx ?? 9;
+                        const exitText = activeBuildingId === 'royal_court' ? '🚪 왕궁 밖으로' : '🚪 거리로 나가기';
+                        const exitDy = activeBuildingId === 'royal_court' ? -28 : 8;
+                        ctx.fillRect(exitTx * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + exitDy, 112, 18);
                         ctx.fillStyle = '#fde047';
-                        ctx.fillText('🚪 거리로 나가기', 9 * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + 21);
+                        ctx.fillText(exitText, exitTx * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + exitDy + 13);
                         const tsz = CITY_TILE_SIZE;
                         if (activeBuildingId === 'memorial') {
                             // 비워 둔 대리석 바닥에 묘비를 얹는다 (상호작용 위치는 그대로)

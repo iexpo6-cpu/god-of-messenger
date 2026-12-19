@@ -17,9 +17,10 @@ export type DistrictIllusSpot =
     | 'inn'
     | 'back_alley'
     | 'prophet_savas'
-    | 'memorial';
+    | 'memorial'
+    | 'royal_court';
 
-export type DistrictIllusKind = 'Commercial' | 'Residential';
+export type DistrictIllusKind = 'Commercial' | 'Residential' | 'RoyalCourt';
 
 export interface DistrictIllusRect {
     x: number;
@@ -46,6 +47,10 @@ export interface IllustratedDistrictDef {
     shops?: Record<string, DistrictShopFront>;
     /** 있으면 이 영역 안만 걸을 수 있다 (뒷골목) */
     walkable?: DistrictIllusRect[];
+    /** 방 안 NPC 자리(칸 단위): NPC id → 칸 좌표. 그림의 가구·기둥을 피해 자리를 다시 잡는다 */
+    npcSpots?: Record<string, { tx: number; ty: number }>;
+    /** 출구 이름표를 놓을 가운데 x(칸) */
+    exitLabelTx?: number;
 }
 
 const B = (x: number, y: number, w: number, h: number): DistrictIllusRect => ({ x, y, w, h });
@@ -94,6 +99,30 @@ const INN_TABLES: DistrictIllusRect[] = [B(122, 195, 100, 78), B(120, 288, 110, 
 /** 뒷골목: 골목 칸만 걸을 수 있다 (큰 골목, 왼쪽 막다른 샛길, 오른쪽 샛길) */
 const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 195, 200, 55)];
 
+/** 왕궁 알현실(22×16칸): 옥좌 단상·기둥 6개·벽가 소품·열린 문짝을 막고, 가운데 카펫 길과 문은 연다 */
+const ROYAL_BLOCKS: DistrictIllusRect[] = [
+    // 뒷벽 전체와 옥좌 단상(계단까지)
+    B(0, 0, 880, 200), B(335, 200, 210, 88),
+    // 양쪽 벽가(아치 안쪽 통로 벽)와 맨 가장자리
+    B(0, 200, 150, 170), B(730, 200, 150, 170), B(0, 370, 20, 270), B(860, 370, 20, 270),
+    // 벽가 화분·촛대
+    B(20, 370, 75, 135), B(115, 310, 50, 95), B(728, 310, 45, 80), B(780, 370, 80, 140),
+    // 기둥 밑동 (가까운 것부터 먼 것까지 좌우 3개씩)과 맨 가장자리 기둥
+    B(160, 470, 80, 60), B(228, 355, 60, 50), B(278, 285, 45, 35),
+    B(643, 470, 80, 60), B(595, 355, 60, 50), B(560, 285, 45, 35),
+    B(0, 560, 75, 80), B(810, 560, 70, 80),
+    // 열린 문짝 두 개 (가운데 문 틈은 연다)
+    B(320, 510, 55, 130), B(505, 510, 55, 130)
+];
+
+const ROYAL_NPC_SPOTS: Record<string, { tx: number; ty: number }> = {
+    in_rc_king: { tx: 10.5, ty: 6.1 },
+    in_rc_guard1: { tx: 8.6, ty: 8.4 },
+    in_rc_chancellor: { tx: 12.4, ty: 8.4 },
+    in_rc_guard_l: { tx: 8.5, ty: 11.4 },
+    in_rc_guard_r: { tx: 12.6, ty: 11.4 }
+};
+
 /** 문화권 → 거주 지구 거리 그림 묶음 (그림 수를 줄이려고 비슷한 문화권을 한 장으로 쓴다) */
 export const RESIDENTIAL_STREET_GROUP: Readonly<Record<string, string>> = {
     korea: 'east_asia', japan: 'east_asia', china: 'east_asia',
@@ -113,6 +142,12 @@ export const DISTRICT_ILLUS_CULTURES: ReadonlySet<string> = new Set<string>([
     'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa'
 ]);
 
+/** 왕궁 알현실 그림이 만들어진 묶음 (public/maps/district/royal_<묶음>.webp) */
+export const ROYAL_ILLUS_GROUPS: ReadonlySet<string> = new Set<string>([
+    'abyssalon', 'africa', 'americas', 'arid', 'east_asia', 'europe', 'feraldia', 'northern_europe', 'south_asia',
+    'southern_europe', 'sylvanar'
+]);
+
 const RES_ROOM_IMAGE: Record<string, string> = {
     inn: 'maps/district/res_inn.webp',
     back_alley: 'maps/district/res_back_alley.webp',
@@ -127,6 +162,15 @@ export const findIllustratedDistrictMap = (
     kind: DistrictIllusKind = 'Commercial'
 ): IllustratedDistrictDef | undefined => {
     if (readIllusFlag() === 'off') return undefined;
+    if (kind === 'RoyalCourt') {
+        // 왕궁 알현실은 문화권 묶음(거주 지구 거리와 같은 11묶음)마다 한 장. 그림이 만들어진 묶음만 쓴다
+        const group = RESIDENTIAL_STREET_GROUP[cultureKey];
+        if (!group || !ROYAL_ILLUS_GROUPS.has(group) || spot !== 'royal_court') return undefined;
+        return {
+            image: `maps/district/royal_${group}.webp`, cols: 22, rows: 16, blocks: ROYAL_BLOCKS,
+            npcSpots: ROYAL_NPC_SPOTS, exitLabelTx: 11
+        };
+    }
     if (!DISTRICT_ILLUS_CULTURES.has(cultureKey)) return undefined;
     if (kind === 'Residential') {
         if (spot === 'street') {
