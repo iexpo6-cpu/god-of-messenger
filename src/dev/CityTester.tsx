@@ -1,0 +1,68 @@
+/**
+ * 도시 테스터 (개발 서버 전용): http://localhost:3010/?tester=city&region=신계&nation=신계&city=태양의 사자의 성전&tier=Town
+ * 저장 데이터 없이 임시 캐릭터로 원하는 지역·도시의 도시 캔버스(CityRpgCanvas)를 바로 연다.
+ * 그림 맵 점검용이며, 시설 입장·전투·이동은 로그로만 남고 아무것도 저장하지 않는다.
+ */
+import React, { useMemo, useState } from 'react';
+import CityRpgCanvas from '../components/CityRpgCanvas';
+import { INITIAL_CHARACTER } from '../constants';
+import type { Character, CityTier, DistrictType } from '../types';
+
+const CityTester: React.FC = () => {
+    const q = new URLSearchParams(window.location.search);
+    const region = q.get('region') || '신계';
+    const nation = q.get('nation') || '신계';
+    const city = q.get('city') || '신의 거처';
+    const tier = (q.get('tier') as CityTier) || 'Town';
+    const [log, setLog] = useState<string[]>([]);
+    const push = (m: string) => setLog(prev => [m, ...prev].slice(0, 6));
+
+    const character = useMemo<Character>(() => {
+        const base = INITIAL_CHARACTER as Character;
+        return {
+            ...base,
+            id: 'city_tester',
+            name: '테스터',
+            level: 60,
+            currentLocation: { region, nation, city } as any,
+        } as Character;
+    }, [region, nation, city]);
+
+    const districts: DistrictType[] = ['Commercial', 'Residential', 'Guild', 'Academic', 'Military'] as DistrictType[];
+
+    return (
+        <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
+            <CityRpgCanvas
+                character={character}
+                region={region}
+                nation={nation}
+                city={city}
+                tier={tier}
+                activeDistricts={districts}
+                hasBaseInCurrentLocation={false}
+                isElfNation={false}
+                isBeastNation={false}
+                isDemonNation={false}
+                canOpenTranscendentArena={city === '신의 거처'}
+                canOpenAbyssTower={city === '임페리얼'}
+                timePeriod="morning"
+                timeLabel="아침"
+                currentTime="09:00"
+                isMythicBoss={false}
+                onEnterCity={(d, h) => push(`시설 입장: ${String(d)}${h ? ' (사냥터)' : ''}`)}
+                onOpenDungeon={() => push('던전 열기')}
+                onOpenMap={() => push('월드맵 열기 (성문)')}
+                onOpenTranscendentArena={() => push('초월 아레나')}
+                onOpenAbyssTower={() => push('무한 심연 탑')}
+            />
+            <div
+                id="city-tester-log"
+                style={{ position: 'fixed', left: 8, top: 8, color: '#fde68a', font: '12px monospace', background: 'rgba(0,0,0,.6)', padding: 6, borderRadius: 6, zIndex: 9999, pointerEvents: 'none' }}
+            >
+                {city} / {tier} {log.map((l, i) => (<div key={i}>{l}</div>))}
+            </div>
+        </div>
+    );
+};
+
+export default CityTester;

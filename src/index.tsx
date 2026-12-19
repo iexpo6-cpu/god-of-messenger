@@ -44,6 +44,10 @@ if (devTester === 'school') {
   import('./dev/SchoolTester').then(({ default: SchoolTester }) => {
     root.render(<SchoolTester />);
   });
+} else if (devTester === 'city') {
+  import('./dev/CityTester').then(({ default: CityTester }) => {
+    root.render(<CityTester />);
+  });
 } else if (devTester === 'bg3') {
   import('./dev/Bg3Tester').then(({ default: Bg3Tester }) => {
     root.render(<Bg3Tester />);

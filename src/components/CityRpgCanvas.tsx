@@ -1705,10 +1705,29 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     });
                 });
 
+                // 통짜 그림 맵: 지붕·나무 윗부분을 캐릭터 위에 다시 덮어 그려, 건물 뒤로 걸으면 가려지게 한다
+                // (밑동 y 가 기준: 그보다 위(뒤)에 선 캐릭터는 가려지고, 아래(앞)에 선 캐릭터는 그 위에 그려진다)
+                const occluderImg = illustrated && mapData.occluderRects?.length
+                    ? getCachedCityAssetImage(mapData.illustratedUrl as string)
+                    : null;
+                const occluderReady = Boolean(occluderImg && occluderImg.complete && occluderImg.naturalWidth > 0);
+                if (occluderReady && occluderImg) {
+                    const k = occluderImg.naturalWidth / (mapData.cols * ts);
+                    mapData.occluderRects!.forEach(r => {
+                        ySortItems.push({
+                            y: r.y + r.h,
+                            draw: () => {
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.drawImage(occluderImg, r.x * k, r.y * k, r.w * k, r.h * k, r.x, r.y, r.w, r.h);
+                                ctx.imageSmoothingEnabled = false;
+                            }
+                        });
+                    });
+                }
+
                 // 플레이어 추가
-                ySortItems.push({
-                    y: p.y + 10,
-                    draw: () => {
+                const playerDraw = () => {
+                    {
                         renderSprite(ctx, playerSpriteUrl, p.x, p.y + 12, p.dir, p.walkFrame, playerRegionKey, playerGenderKey);
                         // 플레이어 이름표 (황금 테두리)
                         const pLabel = `${character.name}`;
@@ -1725,11 +1744,26 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         ctx.fillStyle = '#fde68a';
                         ctx.fillText(pLabel, p.x, p.y - 34);
                     }
-                });
+                };
+                ySortItems.push({ y: p.y + 10, draw: playerDraw });
 
                 // Y-Sort 실행
                 ySortItems.sort((a, b) => a.y - b.y);
                 ySortItems.forEach(item => item.draw());
+
+                // 건물·나무 뒤에 가려진 플레이어는 어디 있는지 알 수 있게 흐릿한 윤곽으로 다시 그린다
+                if (occluderReady && mapData.occluderRects) {
+                    const feetY = p.y + 10;
+                    const hidden = mapData.occluderRects.some(r =>
+                        feetY < r.y + r.h && p.x >= r.x - 8 && p.x <= r.x + r.w + 8 && p.y + 12 >= r.y - 4
+                    );
+                    if (hidden) {
+                        ctx.save();
+                        ctx.globalAlpha = 0.45;
+                        playerDraw();
+                        ctx.restore();
+                    }
+                }
 
                 // 발자국 먼지 파티클
                 particlesRef.current.forEach(pt => {

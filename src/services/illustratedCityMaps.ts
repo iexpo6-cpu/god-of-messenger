@@ -35,6 +35,8 @@ export interface IllustratedLayout {
     srcH: number;
     /** 걸을 수 없는 영역 (기준 그림 픽셀 좌표) */
     blocks: PixelRect[];
+    /** 캐릭터가 뒤로 지나갈 때 가려지는 나무 윗부분 (아래 변이 기준선). 건물 지붕은 blocks 에서 자동 계산 */
+    canopies?: PixelRect[];
     /** 있으면 "이 영역들 밖은 모두 막힘" (길 위주로 걷는 맵). blocks 는 그 안에서 다시 막는 곳 */
     walkable?: PixelRect[];
     /** 시설 입구 후보 (중요한 순서대로). 이 칸 1.6칸 이내에서 상호작용 */
@@ -150,7 +152,11 @@ const SACRED_LAYOUT: IllustratedLayout = {
     rows: 19,
     srcW: 1344,
     srcH: 756,
-    walkable: [B(60, 120, 1230, 540), B(560, 600, 225, 156)],
+    walkable: [B(120, 120, 1110, 540), B(560, 600, 225, 156)],
+    canopies: [
+        B(340, 155, 75, 70), B(975, 105, 65, 65), B(240, 405, 80, 70), B(1025, 400, 80, 75),
+        B(125, 490, 65, 65), B(1160, 485, 70, 65), B(95, 400, 40, 85), B(1215, 400, 40, 85)
+    ],
     blocks: [
         B(410, 0, 215, 200), B(722, 0, 230, 200), B(625, 0, 95, 150), B(0, 0, 340, 175), B(1040, 80, 180, 115),
         B(600, 310, 150, 130), B(45, 250, 75, 110), B(1230, 250, 75, 110), B(45, 480, 80, 125), B(1235, 480, 80, 125),
@@ -233,6 +239,13 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     const sx = (cols * T) / def.srcW;
     const sy = (rows * T) / def.srcH;
     const blockRects = scaleRects(def.blocks.map(r => footprint(r, def.srcH)), sx, sy);
+    // 지붕(막힘에서 뺀 윗부분)과 나무 윗부분: 캐릭터를 가리도록 그림을 다시 덮어 그릴 영역
+    const roofs: PixelRect[] = [];
+    for (const r of def.blocks) {
+        const fp = footprint(r, def.srcH);
+        if (fp.y > r.y) roofs.push({ x: r.x, y: r.y, w: r.w, h: fp.y - r.y });
+    }
+    const occluderRects = scaleRects([...roofs, ...(def.canopies || [])], sx, sy);
     const walkRects = def.walkable ? scaleRects(def.walkable, sx, sy) : undefined;
     const blockedAt = (px: number, py: number) => isMapPointBlocked({ blockRects, walkRects }, px, py);
 
@@ -315,6 +328,7 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
         blockRects,
+        occluderRects,
         walkRects
     };
 };
