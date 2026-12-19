@@ -670,7 +670,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
         let bestB: MagyeBuilding | null = null;
-        let bestBD = TILE * 3.0;
+        let bestBD = TILE * 5.0;
         for (const b of buildings) {
             const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
             if (d < bestBD) {
@@ -809,7 +809,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     }
 
                     let nearB: MagyeBuilding | null = null;
-                    let nearBD = TILE * 3.0;
+                    let nearBD = TILE * 5.0;
                     for (const b of buildings) {
                         const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                         if (d < nearBD) {
@@ -1130,7 +1130,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         for (const b of buildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
-                if (d < TILE * 4.5) {
+                if (d < TILE * 6.5) {
                     if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
                     else triggerAction(b.action);
                     return;

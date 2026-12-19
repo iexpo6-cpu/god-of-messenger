@@ -813,7 +813,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
         let bestB: TempleBuilding | null = null;
-        let bestBD = TILE * 3.0;
+        let bestBD = TILE * 5.0;
         for (const b of activeBuildings) {
             const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
             if (d < bestBD) {
@@ -952,7 +952,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     let nearB: TempleBuilding | null = null;
-                    let nearBD = TILE * 3.0;
+                    let nearBD = TILE * 5.0;
                     for (const b of activeBuildings) {
                         const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                         if (d < nearBD) {
@@ -1302,7 +1302,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         for (const b of activeBuildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
-                if (d < TILE * 4.5) {
+                if (d < TILE * 6.5) {
                     if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
                     else triggerAction(b.action);
                     return;
