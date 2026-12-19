@@ -10,6 +10,7 @@ import { WORLD_GEOGRAPHY } from '../constants';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
 import { buildLpcSpriteUrl, composeLpcFromParsed, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
+import { harmonizeMonsterStrip } from './monsterHarmonize';
 import { buildRecolorUrl, parseRecolorUrl, recolorImageToDataUrl, rememberRecoloredDataUrl } from './spriteRecolorService';
 
 export type RpgSpriteRegionKey =
@@ -694,6 +695,8 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
             strip.onerror = fail;
             strip.onload = () => {
                 const cell = strip.height;
+                // 몬스터 외형을 입은 주인공·동료도 외곽선을 둘러 도트 인물과 어울리게 한다
+                const styled = harmonizeMonsterStrip(strip);
                 const canvas = document.createElement('canvas');
                 canvas.width = cell * 3;
                 canvas.height = cell * 4;
@@ -704,7 +707,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
                         g.save();
                         g.translate(col * cell + cell / 2, row * cell);
                         if (row === DIRECTION_ROW_MAP.left) g.scale(-1, 1);
-                        g.drawImage(strip, frame * cell, 0, cell, cell, -cell / 2, 0, cell, cell);
+                        g.drawImage(styled, frame * cell, 0, cell, cell, -cell / 2, 0, cell, cell);
                         g.restore();
                     });
                 }
