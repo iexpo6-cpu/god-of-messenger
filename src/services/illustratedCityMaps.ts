@@ -49,6 +49,8 @@ export interface IllustratedLayout {
 
 export interface IllustratedCityMapDef extends IllustratedLayout {
     id: string;
+    /** public/ 기준 가림 마스크 경로 (지붕·나무 모양만 캐릭터 위에 덮는다) */
+    occluderMask?: string;
     /** public/ 기준 경로 */
     image: string;
 }
@@ -217,20 +219,22 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
     const flag = readIllusFlag();
     if (flag === 'off') return undefined;
     const key = tierKeyOf(tier);
-    if (SACRED_CITY_KEYS.has(cultureKey)) return { ...SACRED_LAYOUT, id: `sacred_${cultureKey}`, image: `maps/city/sacred/${cultureKey}.webp` };
-    if (flag === 'plaza_iso') return { ...CITY_LAYOUT, id: 'plaza_iso', image: 'maps/plaza_iso.webp' };
+    if (SACRED_CITY_KEYS.has(cultureKey)) return { ...SACRED_LAYOUT, id: `sacred_${cultureKey}`, image: `maps/city/sacred/${cultureKey}.webp`, occluderMask: 'maps/city/occ_sacred.png' };
+    if (flag === 'plaza_iso') return { ...CITY_LAYOUT, id: 'plaza_iso', image: 'maps/plaza_iso.webp', occluderMask: 'maps/city/occ_city.png' };
     const culture = getParentCultureKey(cultureKey) === 'shingye' || getParentCultureKey(cultureKey) === 'magye'
         ? getParentCultureKey(cultureKey)
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
-    return { ...LAYOUTS[key], id: `${culture}_${key}`, image: `maps/city/${culture}_${key}.webp` };
+    return { ...LAYOUTS[key], id: `${culture}_${key}`, image: `maps/city/${culture}_${key}.webp`, occluderMask: `maps/city/occ_${key}.png` };
 };
 
-export const getIllustratedMapUrl = (def: IllustratedCityMapDef): string => {
+const getPublicUrl = (path: string): string => {
     const base = (import.meta as any).env?.BASE_URL || './';
     const normalized = base.endsWith('/') ? base : `${base}/`;
-    return new URL(`${normalized}${def.image}`, window.location.href).toString();
+    return new URL(`${normalized}${path}`, window.location.href).toString();
 };
+
+export const getIllustratedMapUrl = (def: IllustratedCityMapDef): string => getPublicUrl(def.image);
 
 const inAny = (rects: PixelRect[], px: number, py: number): boolean => {
     for (const r of rects) if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return true;
@@ -344,6 +348,7 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         fountainCenter: { x: -10, y: -10 },
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
+        occluderMaskUrl: def.occluderMask ? getPublicUrl(def.occluderMask) : undefined,
         blockRects,
         occluderRects,
         walkRects

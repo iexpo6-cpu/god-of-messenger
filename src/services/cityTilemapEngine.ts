@@ -151,6 +151,8 @@ export interface CityTilemapData {
     blockRects?: Array<{ x: number; y: number; w: number; h: number }>;
     /** 그림 위에 캐릭터보다 앞서 다시 덮어 그릴 영역 (지붕·나무 윗부분). 아래 변이 기준선(y-sort) */
     occluderRects?: Array<{ x: number; y: number; w: number; h: number }>;
+    /** 가림 영역 안에서 지붕·나무 모양만 남기는 흑백 마스크 그림 (없으면 사각형 그대로) */
+    occluderMaskUrl?: string;
     /** 있으면 이 영역들 밖은 모두 막힘 (길 위주로 걷는 그림 맵) */
     walkRects?: Array<{ x: number; y: number; w: number; h: number }>;
 }

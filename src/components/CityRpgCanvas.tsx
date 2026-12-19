@@ -269,7 +269,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     return getBuildingSpriteUrl(mapData.cultureKey, pt.spriteKind);
                 }),
             ...mapData.props.map(pr => getPropAssetUrl(pr.pack, pr.part)),
-            ...(mapData.illustratedUrl ? [mapData.illustratedUrl] : [])
+            ...(mapData.illustratedUrl ? [mapData.illustratedUrl] : []),
+            ...(mapData.occluderMaskUrl ? [mapData.occluderMaskUrl] : [])
         ]);
 
         let mounted = true;
@@ -374,6 +375,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     }, [character.socialAppointments, character.currentDate, nation, city, currentTime]);
     const cameraRef = useRef({ x: 0, y: 0, zoom: 1.5 });
     const particlesRef = useRef<DustParticle[]>([]);
+    // 지붕·나무 모양만 남긴 가림 그림 (그림 맵 + 마스크가 바뀔 때만 다시 만든다)
+    const occluderLayerRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
     const dialogueOpenRef = useRef(false);
 
     useEffect(() => {
@@ -1713,12 +1716,36 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 const occluderReady = Boolean(occluderImg && occluderImg.complete && occluderImg.naturalWidth > 0);
                 if (occluderReady && occluderImg) {
                     const k = occluderImg.naturalWidth / (mapData.cols * ts);
+                    // 마스크 그림이 있으면 지붕·나무 모양만 남긴 그림을 쓰고, 없으면 사각형 조각 그대로 쓴다
+                    let occluderSrc: CanvasImageSource = occluderImg;
+                    if (mapData.occluderMaskUrl) {
+                        const maskImg = getCachedCityAssetImage(mapData.occluderMaskUrl);
+                        if (maskImg && maskImg.complete && maskImg.naturalWidth > 0) {
+                            const cacheKey = `${mapData.illustratedUrl}|${mapData.occluderMaskUrl}`;
+                            let layer = occluderLayerRef.current;
+                            if (!layer || layer.key !== cacheKey) {
+                                const cv = document.createElement('canvas');
+                                cv.width = occluderImg.naturalWidth;
+                                cv.height = occluderImg.naturalHeight;
+                                const lc = cv.getContext('2d');
+                                if (lc) {
+                                    lc.drawImage(occluderImg, 0, 0);
+                                    lc.globalCompositeOperation = 'destination-in';
+                                    lc.imageSmoothingEnabled = true;
+                                    lc.drawImage(maskImg, 0, 0, cv.width, cv.height);
+                                }
+                                layer = { key: cacheKey, canvas: cv };
+                                occluderLayerRef.current = layer;
+                            }
+                            occluderSrc = layer.canvas;
+                        }
+                    }
                     mapData.occluderRects!.forEach(r => {
                         ySortItems.push({
                             y: r.y + r.h,
                             draw: () => {
                                 ctx.imageSmoothingEnabled = true;
-                                ctx.drawImage(occluderImg, r.x * k, r.y * k, r.w * k, r.h * k, r.x, r.y, r.w, r.h);
+                                ctx.drawImage(occluderSrc, r.x * k, r.y * k, r.w * k, r.h * k, r.x, r.y, r.w, r.h);
                                 ctx.imageSmoothingEnabled = false;
                             }
                         });
