@@ -780,6 +780,10 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const illusUrl = illusDef ? getIllustratedSchoolUrl(illusDef) : null;
     /** 이 문화권의 교정 그림이 있으면 교정은 30x20으로 통일된다 */
     const hasIllusCampus = useMemo(() => !!findIllustratedSchoolMap(cultureKey, 'campus_elementary'), [cultureKey]);
+    /** 그림 광장의 성문 윗면(발 y). 여기에 닿으면 바로 도시로 나간다 (지붕 밑을 지나는 모양이 어색해서) */
+    const PLAZA_GATE_EXIT_Y = 16.4;
+    /** 그림 광장에서 시작할 때 성문 바로 위(북쪽) 자리 */
+    const PLAZA_ILLUS_SPAWN_Y = 15.0;
     /** 그림 맵이면 지도가 화면보다 작을 때 화면을 꽉 채우는 최소 배율 (게임 루프가 매 프레임 갱신) */
     const fitMinRef = useRef(0);
     useEffect(() => {
@@ -1695,7 +1699,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             const rows = hasIllusCampus ? 20 : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
             return { x: Math.floor(cols / 2), y: rows - (hasIllusCampus ? 1.9 : 2.5) };
         }
-        return { x: Math.floor(PLAZA_COLS / 2), y: PLAZA_ROWS - 2.5 };
+        return { x: Math.floor(PLAZA_COLS / 2), y: hasIllusCampus ? PLAZA_ILLUS_SPAWN_Y : PLAZA_ROWS - 2.5 };
     })();
     const playerRef = useRef({
         x: initialSpawn.x * CITY_TILE_SIZE,
@@ -2258,7 +2262,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             // 벽·건물 안에 갇혔으면(전투 뒤 복귀 등으로 다른 장소 좌표가 남은 경우) 이 장소의 입구 자리로 옮긴다
             if (isBlockedByBuilding(p.x, p.y)) {
                 p.x = (illusDef?.exitX ?? Math.floor(cols / 2)) * ts;
-                p.y = (rows - (activeRoom ? 2.2 : illusDef && activeSchoolTier ? 1.9 : 2.5)) * ts;
+                p.y = illusDef && !activeRoom && !activeSchoolTier
+                    ? PLAZA_ILLUS_SPAWN_Y * ts
+                    : (rows - (activeRoom ? 2.2 : illusDef && activeSchoolTier ? 1.9 : 2.5)) * ts;
                 p.targetX = null;
                 p.targetY = null;
                 exitCooldownRef.current = Date.now() + 700;
@@ -2351,7 +2357,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 p.y = Math.max(ts * 1.2, Math.min((rows - 0.8) * ts, p.y));
 
                 const exitCx = (illusDef?.exitX ?? Math.floor(cols / 2)) * ts;
-                if (Date.now() > exitCooldownRef.current && p.y >= (rows - 1.25) * ts && Math.abs(p.x - exitCx) <= ts * 1.8) {
+                const exitMinY = illusDef && !activeRoom && !activeSchoolTier ? PLAZA_GATE_EXIT_Y * ts : (rows - 1.25) * ts;
+                if (Date.now() > exitCooldownRef.current && p.y >= exitMinY && Math.abs(p.x - exitCx) <= ts * 1.8) {
                     if (activeRoom) exitRoomToCampus();
                     else if (activeSchoolTier) exitCampusToPlaza();
                     else onExitToCity();
