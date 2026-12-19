@@ -17,6 +17,8 @@ import ClubLeagueCanvas from '../components/school/ClubLeagueCanvas';
 import FieldPracticeCanvas from '../components/school/FieldPracticeCanvas';
 import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
+import TempleRpgCanvas from '../components/TempleRpgCanvas';
+import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -155,6 +157,28 @@ const CityTester: React.FC = () => {
                     city={city}
                     onExitToCity={() => push('도시 광장으로 나감')}
                     onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'temple' ? (
+                // ?tester=city&view=temple&region=신계&nation=신계&city=태양의 사자의 성전 : 신계 신전 캔버스
+                <TempleRpgCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onExitToCity={() => push('신전 밖으로 나감')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                    onAction={(a: string) => push(`행동: ${a}`)}
+                />
+            ) : view === 'domain' ? (
+                // ?tester=city&view=domain&region=마계&nation=마계&city=블러드문 : 마계 영지 캔버스
+                <MagyeDominionCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onExitToCity={() => push('영지 밖으로 나감')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                    onAction={(a: string) => push(`행동: ${a}`)}
                 />
             ) : view === 'district' ? (
                 <DistrictRpgCanvas

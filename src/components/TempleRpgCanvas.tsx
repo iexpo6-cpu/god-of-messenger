@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
+import { findIllustratedSacred, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
@@ -47,8 +48,8 @@ import {
     X
 } from 'lucide-react';
 
-const COLS = 140;
-const ROWS = 110;
+const LEGACY_COLS = 140;
+const LEGACY_ROWS = 110;
 const TILE = BASE_TILE_SIZE; // 48px -> 6720 x 5280 px
 
 const MESSENGER_JOBS = new Set<JobType>([
@@ -372,7 +373,26 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         [character.companions, character.inactiveCompanions]
     );
     const isEllaSanctum = city === '신의 거처';
-    const activeBuildings = isEllaSanctum ? ELLA_SANCTUM_BUILDINGS : TEMPLE_BUILDINGS;
+    // 그림 맵(신계 도시별 신전 일러스트): 없으면 예전 타일 맵 그대로
+    const illus = useMemo(() => (isEllaSanctum ? undefined : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
+    const COLS = illus ? illus.cols : LEGACY_COLS;
+    const ROWS = illus ? illus.rows : LEGACY_ROWS;
+    const illusImgRef = useRef<HTMLImageElement | null>(null);
+    useEffect(() => {
+        illusImgRef.current = null;
+        if (!illus) return;
+        const img = new Image();
+        img.onload = () => { illusImgRef.current = img; };
+        img.src = getIllustratedSacredUrl(illus);
+    }, [illus]);
+    const activeBuildings = useMemo(() => {
+        if (isEllaSanctum) return ELLA_SANCTUM_BUILDINGS;
+        if (!illus) return TEMPLE_BUILDINGS;
+        return TEMPLE_BUILDINGS.map(b => {
+            const sp = illus.buildings[b.id];
+            return sp ? { ...b, tx: sp.tx, ty: sp.ty, w: sp.w, h: sp.h, doorTx: sp.doorTx, doorTy: sp.doorTy } : b;
+        });
+    }, [isEllaSanctum, illus]);
     const requiredMessengerJob = TEMPLE_MESSENGER_MAP[city || ''];
     const activeMessenger = useMemo(() => {
         if (!requiredMessengerJob) return null;
@@ -465,6 +485,21 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         }
 
         const targetLabel = praisedTarget || `${requiredMessengerJob || '이 성전'}님`;
+        const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
+            const sp = illus?.buildings[bid];
+            return sp ? [sp.doorTx + dx, sp.doorTy + dy] : null;
+        };
+        // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
+        const npcSpot: Record<string, [number, number] | null> = illus ? {
+            temple_guardian_avatar: doorNear('guardian_sanctum', 2.5, 0.6),
+            temple_reception_steward: doorNear('reception_hall', 2.8, 0.8),
+            temple_foreign_envoy: doorNear('foreign_pavilion', -2.8, 0.8)
+        } : {};
+        const placeNpc = (id: string, tx: number, ty: number): [number, number] => {
+            if (!illus) return [tx, ty];
+            const own = npcSpot[id];
+            return own ? snapSacredFree(illus, TILE, own[0], own[1]) : placeSacredNpc(illus, TILE, tx, ty);
+        };
         const addUnit = (
             id: string,
             name: string,
@@ -492,14 +527,15 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     : bubbleTone === 'neutral'
                         ? `이곳은 ${requiredMessengerJob || '절대 신 엘라'}의 성역입니다. 해당 직책을 지닌 분만 관리할 수 있습니다.`
                         : dialogue;
+            const [ptx, pty] = placeNpc(id, tx, ty);
             list.push({
                 id,
                 name,
                 role,
-                tx,
-                ty,
-                homeTx: tx,
-                homeTy: ty,
+                tx: ptx,
+                ty: pty,
+                homeTx: ptx,
+                homeTy: pty,
                 dir: 'down',
                 gender,
                 spriteUrl: spr.url,
@@ -564,8 +600,10 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
         // 성전 접견실 명단 갱신 방문객 NPC 실제 배치
         visitors.slice(0, 8).forEach((v, idx) => {
-            const vtx = 30 + (idx % 4) * 2.2;
-            const vty = 77.5 + Math.floor(idx / 4) * 2.2;
+            let vtx = 30 + (idx % 4) * 2.2;
+            let vty = 77.5 + Math.floor(idx / 4) * 2.2;
+            const rd = doorNear('reception_hall', -1.5 + (idx % 4) * 2.2, 2.4 + Math.floor(idx / 4) * 2.2);
+            if (rd) npcSpot[`visitor_${v.id}`] = rd;
             addUnit(
                 `visitor_${v.id}`,
                 v.name,
@@ -643,7 +681,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         });
 
         return list;
-    }, [nation, city, cultureKey, isEllaSanctum, character.isGodDefeated, requiredMessengerJob, praisedTarget, bubbleTone, guardianBoss.name, guardianBoss.visualUrl, character.base?.guardianData, visitors, personnel.knightIds, personnel.butlerIds, personnel.maidIds, allComps]);
+    }, [nation, city, cultureKey, isEllaSanctum, character.isGodDefeated, requiredMessengerJob, praisedTarget, bubbleTone, guardianBoss.name, guardianBoss.visualUrl, character.base?.guardianData, visitors, personnel.knightIds, personnel.butlerIds, personnel.maidIds, allComps, illus]);
 
     const npcRuntimeRef = useRef<TempleNpc[]>([]);
     useEffect(() => {
@@ -660,8 +698,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     }, [npcs]);
 
     const playerRef = useRef({
-        x: 70 * TILE + TILE / 2,
-        y: 98 * TILE + TILE / 2,
+        x: (illus ? illus.spawn[0] : 70) * TILE + TILE / 2,
+        y: (illus ? illus.spawn[1] : 98) * TILE + TILE / 2,
         dir: 'up' as SpriteDirection,
         walkFrame: 1,
         animTimer: 0,
@@ -833,6 +871,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     };
 
     const isBlocked = (wx: number, wy: number) => {
+        if (illus) return isSacredPointBlocked(illus, TILE, wx, wy);
         const tx = Math.floor(wx / TILE);
         const ty = Math.floor(wy / TILE);
         if (tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3) return true;
@@ -964,6 +1003,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     ctx.scale(fz, fz);
                     ctx.translate(-camX, -camY);
 
+                    // 0. 그림 맵: 통짜 일러스트 한 장 (불러오는 동안은 어두운 바탕)
+                    const illusImgNow = illus ? illusImgRef.current : null;
+                    if (illus) {
+                        ctx.fillStyle = '#070b16';
+                        ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+                        if (illusImgNow) ctx.drawImage(illusImgNow, 0, 0, COLS * TILE, ROWS * TILE);
+                    }
+
                     // 1. 기존 신계 지형 타일 텍스처로 고속 렌더링
                     const groundImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
                     const roadImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
@@ -977,7 +1024,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
                     const endTy = Math.min(ROWS - 1, Math.ceil((camY + visH) / TILE) + 1);
 
-                    for (let ty = startTy; ty <= endTy; ty++) {
+                    for (let ty = startTy; !illus && ty <= endTy; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
                             const x = tx * TILE;
                             const y = ty * TILE;
@@ -1016,7 +1063,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     // 2. 조경/성물 오브젝트 렌더링
-                    TEMPLE_DECOS.forEach(d => {
+                    (illus ? [] as TempleDeco[] : TEMPLE_DECOS).forEach(d => {
                         const dx = d.tx * TILE;
                         const dy = d.ty * TILE;
                         if (dx < camX - 180 || dx > camX + visW + 180 || dy < camY - 180 || dy > camY + visH + 180) return;
@@ -1038,6 +1085,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const bh = b.h * TILE;
                         if (bx + bw < camX - 120 || bx > camX + visW + 120 || by + bh < camY - 120 || by > camY + visH + 120) return;
 
+                        if (!illus) {
                         // 대리석 기단
                         ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
                         ctx.fillRect(bx + 8, by + bh - 14, bw - 16, 20);
@@ -1053,18 +1101,21 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             ctx.lineWidth = 3;
                             ctx.strokeRect(bx, by, bw, bh);
                         }
+                        }
 
                         ctx.font = 'bold 13px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 22;
+                        // 그림 맵은 지붕 위쪽이 이미 하늘이라 이름표를 건물 사각형 안쪽 윗부분에 둔다
+                        const labY = illus ? by + bh * 0.62 : by - 36;
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                        ctx.fillRect(bx + bw / 2 - tw / 2, by - 36, tw, 24);
+                        ctx.fillRect(bx + bw / 2 - tw / 2, labY, tw, 24);
                         ctx.strokeStyle = b.accent;
                         ctx.lineWidth = 1.6;
-                        ctx.strokeRect(bx + bw / 2 - tw / 2, by - 36, tw, 24);
+                        ctx.strokeRect(bx + bw / 2 - tw / 2, labY, tw, 24);
                         ctx.fillStyle = '#fef3c7';
                         ctx.textAlign = 'center';
-                        ctx.fillText(label, bx + bw / 2, by - 19);
+                        ctx.fillText(label, bx + bw / 2, labY + 17);
                     });
 
                     // 4. NPC 및 경외 말풍선 (CityRpgCanvas 방식의 정확한 naturalWidth 체크)
@@ -1179,7 +1230,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     if (mm) {
                         const mctx = mm.getContext('2d');
                         if (mctx) {
-                            if (!minimapBgCacheRef.current) {
+                            if (!minimapBgCacheRef.current && (!illus || illusImgRef.current)) {
                                 const bg = document.createElement('canvas');
                                 bg.width = mm.width;
                                 bg.height = mm.height;
@@ -1189,20 +1240,24 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                                     const sy = mm.height / ROWS;
                                     bctx.fillStyle = '#0f172a';
                                     bctx.fillRect(0, 0, mm.width, mm.height);
-                                    bctx.fillStyle = '#14532d';
-                                    bctx.fillRect(3 * sx, 4 * sy, (COLS - 6) * sx, (ROWS - 7) * sy);
-                                    bctx.fillStyle = '#fde68a';
-                                    bctx.fillRect(68 * sx, 34 * sy, 5 * sx, 70 * sy);
-                                    bctx.fillRect(32 * sx, 36 * sy, 76 * sx, 5 * sy);
-                                    bctx.fillRect(34 * sx, 72 * sy, 72 * sx, 5 * sy);
-                                    activeBuildings.forEach(b => {
-                                        bctx.fillStyle = b.accent;
-                                        bctx.fillRect(b.tx * sx, b.ty * sy, b.w * sx, b.h * sy);
-                                    });
+                                    if (illus && illusImgRef.current) {
+                                        bctx.drawImage(illusImgRef.current, 0, 0, mm.width, mm.height);
+                                    } else {
+                                        bctx.fillStyle = '#14532d';
+                                        bctx.fillRect(3 * sx, 4 * sy, (COLS - 6) * sx, (ROWS - 7) * sy);
+                                        bctx.fillStyle = '#fde68a';
+                                        bctx.fillRect(68 * sx, 34 * sy, 5 * sx, 70 * sy);
+                                        bctx.fillRect(32 * sx, 36 * sy, 76 * sx, 5 * sy);
+                                        bctx.fillRect(34 * sx, 72 * sy, 72 * sx, 5 * sy);
+                                        activeBuildings.forEach(b => {
+                                            bctx.fillStyle = b.accent;
+                                            bctx.fillRect(b.tx * sx, b.ty * sy, b.w * sx, b.h * sy);
+                                        });
+                                    }
                                 }
                                 minimapBgCacheRef.current = bg;
                             }
-                            mctx.drawImage(minimapBgCacheRef.current, 0, 0);
+                            if (minimapBgCacheRef.current) mctx.drawImage(minimapBgCacheRef.current, 0, 0);
                             const sx = mm.width / COLS;
                             const sy = mm.height / ROWS;
                             mctx.fillStyle = '#ffffff';
@@ -1217,7 +1272,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [playerSprite.url, honorificTitle, cultureKey, activeBuildings]);
+    }, [playerSprite.url, honorificTitle, cultureKey, activeBuildings, illus]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (modalOpenRef.current) return;
@@ -1310,7 +1365,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             {/* 우상단 미니맵 */}
             <div className="absolute top-3 right-3 z-20 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-amber-300 mb-1 flex items-center justify-between">
-                    <span>성역 미니맵 (140×110)</span>
+                    <span>성역 미니맵 ({COLS}×{ROWS})</span>
                     <Compass size={11} />
                 </div>
                 <canvas ref={minimapRef} width={168} height={132} className="rounded border border-white/10 block" />

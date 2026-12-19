@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
+import { findIllustratedSacred, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet } from '../services/monsterSheets';
 import { getMonsterInfo } from '../monsterfield';
@@ -46,8 +47,8 @@ import {
     X
 } from 'lucide-react';
 
-const COLS = 140;
-const ROWS = 110;
+const LEGACY_COLS = 140;
+const LEGACY_ROWS = 110;
 const TILE = BASE_TILE_SIZE; // 48px -> 6720 x 5280 px
 
 type MagyeActionKind =
@@ -309,6 +310,26 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         [region, nation, city]
     );
 
+    // 그림 맵(마계 도시별 영지 일러스트): 없으면 예전 타일 맵 그대로
+    const illus = useMemo(() => findIllustratedSacred('domain', cultureKey), [cultureKey]);
+    const COLS = illus ? illus.cols : LEGACY_COLS;
+    const ROWS = illus ? illus.rows : LEGACY_ROWS;
+    const illusImgRef = useRef<HTMLImageElement | null>(null);
+    useEffect(() => {
+        illusImgRef.current = null;
+        if (!illus) return;
+        const img = new Image();
+        img.onload = () => { illusImgRef.current = img; };
+        img.src = getIllustratedSacredUrl(illus);
+    }, [illus]);
+    const buildings = useMemo(() => {
+        if (!illus) return MAGYE_BUILDINGS;
+        return MAGYE_BUILDINGS.map(b => {
+            const sp = illus.buildings[b.id];
+            return sp ? { ...b, tx: sp.tx, ty: sp.ty, w: sp.w, h: sp.h, doorTx: sp.doorTx, doorTy: sp.doorTy } : b;
+        });
+    }, [illus]);
+
     const dominion: DominionData = character.magyeDominions?.[city] || {
         fear: 0,
         corruption: 0,
@@ -362,6 +383,22 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     const npcs = useMemo<MagyeNpc[]>(() => {
         const list: MagyeNpc[] = [];
         const targetLabel = praisedTarget || `${requiredDominionJob || '마신황'}님`;
+        const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
+            const sp = illus?.buildings[bid];
+            return sp ? [sp.doorTx + dx, sp.doorTy + dy] : null;
+        };
+        // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
+        const npcSpot: Record<string, [number, number] | null> = illus ? {
+            magye_war_marshal: doorNear('war_command', -2.8, 0.8),
+            magye_beast_tamer: doorNear('abyss_beast_pen', 2.5, 0.6),
+            magye_guardian_beast: doorNear('abyss_beast_pen', 5.2, 1.6),
+            magye_extractor: doorNear('extraction_tower', 2.8, 0.8)
+        } : {};
+        const placeNpc = (id: string, tx: number, ty: number): [number, number] => {
+            if (!illus) return [tx, ty];
+            const own = npcSpot[id];
+            return own ? snapSacredFree(illus, TILE, own[0], own[1]) : placeSacredNpc(illus, TILE, tx, ty);
+        };
         const addUnit = (
             id: string,
             name: string,
@@ -387,14 +424,15 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     : bubbleTone === 'neutral'
                         ? `이곳은 ${requiredDominionJob || '마신황'}의 영지입니다. 해당 직책을 지닌 분만 통치할 수 있습니다.`
                         : dialogue;
+            const [ptx, pty] = placeNpc(id, tx, ty);
             list.push({
                 id,
                 name,
                 role,
-                tx,
-                ty,
-                homeTx: tx,
-                homeTy: ty,
+                tx: ptx,
+                ty: pty,
+                homeTx: ptx,
+                homeTy: pty,
                 dir: 'down',
                 gender,
                 spriteUrl: spr.url,
@@ -533,7 +571,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         });
 
         return list;
-    }, [nation, city, requiredDominionJob, praisedTarget, bubbleTone, dominion.fear, dominion.corruption, dominion.personnel, dominion.guardian, allComps]);
+    }, [nation, city, requiredDominionJob, praisedTarget, bubbleTone, dominion.fear, dominion.corruption, dominion.personnel, dominion.guardian, allComps, illus]);
 
     const npcRuntimeRef = useRef<MagyeNpc[]>([]);
     useEffect(() => {
@@ -541,8 +579,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     }, [npcs]);
 
     const playerRef = useRef({
-        x: 70 * TILE + TILE / 2,
-        y: 98 * TILE + TILE / 2,
+        x: (illus ? illus.spawn[0] : 70) * TILE + TILE / 2,
+        y: (illus ? illus.spawn[1] : 98) * TILE + TILE / 2,
         dir: 'up' as SpriteDirection,
         walkFrame: 1,
         animTimer: 0,
@@ -631,7 +669,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         const p = playerRef.current;
         let bestB: MagyeBuilding | null = null;
         let bestBD = TILE * 3.0;
-        for (const b of MAGYE_BUILDINGS) {
+        for (const b of buildings) {
             const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
             if (d < bestBD) {
                 bestBD = d;
@@ -687,11 +725,12 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     };
 
     const isBlocked = (wx: number, wy: number) => {
+        if (illus) return isSacredPointBlocked(illus, TILE, wx, wy);
         const tx = Math.floor(wx / TILE);
         const ty = Math.floor(wy / TILE);
         if (tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3) return true;
         if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
-        for (const b of MAGYE_BUILDINGS) {
+        for (const b of buildings) {
             if (tx >= b.tx && tx < b.tx + b.w && ty >= b.ty && ty < b.ty + b.h) return true;
         }
         return false;
@@ -769,7 +808,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                     let nearB: MagyeBuilding | null = null;
                     let nearBD = TILE * 3.0;
-                    for (const b of MAGYE_BUILDINGS) {
+                    for (const b of buildings) {
                         const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                         if (d < nearBD) {
                             nearBD = d;
@@ -816,6 +855,13 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     ctx.scale(fz, fz);
                     ctx.translate(-camX, -camY);
 
+                    // 0. 그림 맵: 통짜 일러스트 한 장 (불러오는 동안은 어두운 바탕)
+                    if (illus) {
+                        ctx.fillStyle = '#09090b';
+                        ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+                        if (illusImgRef.current) ctx.drawImage(illusImgRef.current, 0, 0, COLS * TILE, ROWS * TILE);
+                    }
+
                     const groundImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
                     const roadImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
                     const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'plaza'));
@@ -828,7 +874,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
                     const endTy = Math.min(ROWS - 1, Math.ceil((camY + visH) / TILE) + 1);
 
-                    for (let ty = startTy; ty <= endTy; ty++) {
+                    for (let ty = startTy; !illus && ty <= endTy; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
                             const x = tx * TILE;
                             const y = ty * TILE;
@@ -866,7 +912,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         }
                     }
 
-                    MAGYE_DECOS.forEach(d => {
+                    (illus ? [] as typeof MAGYE_DECOS : MAGYE_DECOS).forEach(d => {
                         const dx = d.tx * TILE;
                         const dy = d.ty * TILE;
                         if (dx < camX - 180 || dx > camX + visW + 180 || dy < camY - 180 || dy > camY + visH + 180) return;
@@ -880,13 +926,14 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         }
                     });
 
-                    MAGYE_BUILDINGS.forEach(b => {
+                    buildings.forEach(b => {
                         const bx = b.tx * TILE;
                         const by = b.ty * TILE;
                         const bw = b.w * TILE;
                         const bh = b.h * TILE;
                         if (bx + bw < camX - 120 || bx > camX + visW + 120 || by + bh < camY - 120 || by > camY + visH + 120) return;
 
+                        if (!illus) {
                         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
                         ctx.fillRect(bx + 8, by + bh - 14, bw - 16, 20);
 
@@ -901,18 +948,21 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             ctx.lineWidth = 3;
                             ctx.strokeRect(bx, by, bw, bh);
                         }
+                        }
 
                         ctx.font = 'bold 13px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 22;
+                        // 그림 맵은 지붕 위쪽이 이미 하늘이라 이름표를 건물 사각형 안쪽에 둔다
+                        const labY = illus ? by + bh * 0.62 : by - 36;
                         ctx.fillStyle = 'rgba(9, 9, 11, 0.92)';
-                        ctx.fillRect(bx + bw / 2 - tw / 2, by - 36, tw, 24);
+                        ctx.fillRect(bx + bw / 2 - tw / 2, labY, tw, 24);
                         ctx.strokeStyle = b.accent;
                         ctx.lineWidth = 1.6;
-                        ctx.strokeRect(bx + bw / 2 - tw / 2, by - 36, tw, 24);
+                        ctx.strokeRect(bx + bw / 2 - tw / 2, labY, tw, 24);
                         ctx.fillStyle = '#fecaca';
                         ctx.textAlign = 'center';
-                        ctx.fillText(label, bx + bw / 2, by - 19);
+                        ctx.fillText(label, bx + bw / 2, labY + 17);
                     });
 
                     npcRuntimeRef.current.forEach(n => {
@@ -1005,7 +1055,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     if (mm) {
                         const mctx = mm.getContext('2d');
                         if (mctx) {
-                            if (!minimapBgCacheRef.current) {
+                            if (!minimapBgCacheRef.current && (!illus || illusImgRef.current)) {
                                 const bg = document.createElement('canvas');
                                 bg.width = mm.width;
                                 bg.height = mm.height;
@@ -1015,20 +1065,24 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                                     const sy = mm.height / ROWS;
                                     bctx.fillStyle = '#09090b';
                                     bctx.fillRect(0, 0, mm.width, mm.height);
-                                    bctx.fillStyle = '#1f1218';
-                                    bctx.fillRect(3 * sx, 4 * sy, (COLS - 6) * sx, (ROWS - 7) * sy);
-                                    bctx.fillStyle = '#52525b';
-                                    bctx.fillRect(68 * sx, 34 * sy, 5 * sx, 70 * sy);
-                                    bctx.fillRect(32 * sx, 36 * sy, 76 * sx, 5 * sy);
-                                    bctx.fillRect(34 * sx, 72 * sy, 72 * sx, 5 * sy);
-                                    MAGYE_BUILDINGS.forEach(b => {
-                                        bctx.fillStyle = b.accent;
-                                        bctx.fillRect(b.tx * sx, b.ty * sy, b.w * sx, b.h * sy);
-                                    });
+                                    if (illus && illusImgRef.current) {
+                                        bctx.drawImage(illusImgRef.current, 0, 0, mm.width, mm.height);
+                                    } else {
+                                        bctx.fillStyle = '#1f1218';
+                                        bctx.fillRect(3 * sx, 4 * sy, (COLS - 6) * sx, (ROWS - 7) * sy);
+                                        bctx.fillStyle = '#52525b';
+                                        bctx.fillRect(68 * sx, 34 * sy, 5 * sx, 70 * sy);
+                                        bctx.fillRect(32 * sx, 36 * sy, 76 * sx, 5 * sy);
+                                        bctx.fillRect(34 * sx, 72 * sy, 72 * sx, 5 * sy);
+                                        buildings.forEach(b => {
+                                            bctx.fillStyle = b.accent;
+                                            bctx.fillRect(b.tx * sx, b.ty * sy, b.w * sx, b.h * sy);
+                                        });
+                                    }
                                 }
                                 minimapBgCacheRef.current = bg;
                             }
-                            mctx.drawImage(minimapBgCacheRef.current, 0, 0);
+                            if (minimapBgCacheRef.current) mctx.drawImage(minimapBgCacheRef.current, 0, 0);
                             const sx = mm.width / COLS;
                             const sy = mm.height / ROWS;
                             mctx.fillStyle = '#ffffff';
@@ -1043,7 +1097,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [playerSprite.url, honorificTitle, cultureKey]);
+    }, [playerSprite.url, honorificTitle, cultureKey, illus, buildings]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (modalOpenRef.current) return;
@@ -1056,7 +1110,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         const wx = (e.clientX - rect.left) / fz + cam.x;
         const wy = (e.clientY - rect.top) / fz + cam.y;
 
-        for (const b of MAGYE_BUILDINGS) {
+        for (const b of buildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                 if (d < TILE * 4.5) {
@@ -1116,7 +1170,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                 </div>
                 {/* 좌측 빠른 워프 바 (상태창·헤더 아래에 이어 붙여 겹치지 않게) */}
                 <div className="flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto pointer-events-auto w-fit pr-1">
-                    {MAGYE_BUILDINGS.map(b => (
+                    {buildings.map(b => (
                         <button
                             key={b.id}
                             onClick={() => warpToZone(b)}
@@ -1132,7 +1186,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             {/* 우상단 미니맵 */}
             <div className="absolute top-3 right-3 z-20 bg-zinc-950/90 border border-red-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-red-300 mb-1 flex items-center justify-between">
-                    <span>마계 지배지 미니맵 (140×110)</span>
+                    <span>마계 지배지 미니맵 ({COLS}×{ROWS})</span>
                     <Compass size={11} />
                 </div>
                 <canvas ref={minimapRef} width={168} height={132} className="rounded border border-zinc-800 block" />
