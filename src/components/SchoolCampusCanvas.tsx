@@ -1691,9 +1691,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (savedCampusState?.room) return { x: Math.floor(ROOM_COLS / 2), y: ROOM_ROWS - 2.2 };
         const tier = savedCampusState?.tier as SchoolTier | undefined;
         if (tier) {
-            const cols = tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
-            const rows = tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
-            return { x: Math.floor(cols / 2), y: rows - 2.5 };
+            const cols = hasIllusCampus ? 30 : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
+            const rows = hasIllusCampus ? 20 : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
+            return { x: Math.floor(cols / 2), y: rows - (hasIllusCampus ? 1.9 : 2.5) };
         }
         return { x: Math.floor(PLAZA_COLS / 2), y: PLAZA_ROWS - 2.5 };
     })();
@@ -1918,7 +1918,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             const nextCols = hasIllusCampus ? 30 : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
             const nextRows = hasIllusCampus ? 20 : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
             playerRef.current.x = Math.floor(nextCols / 2) * CITY_TILE_SIZE;
-            playerRef.current.y = (nextRows - 2.5) * CITY_TILE_SIZE;
+            // 그림 교정은 동아리동 문이 출구 바로 위라, 문 앞이 아니라 출구 안쪽 가까이에서 시작한다
+            playerRef.current.y = (nextRows - (hasIllusCampus ? 1.9 : 2.5)) * CITY_TILE_SIZE;
             playerRef.current.dir = 'up';
             playerRef.current.targetX = null;
             playerRef.current.targetY = null;
@@ -2257,7 +2258,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             // 벽·건물 안에 갇혔으면(전투 뒤 복귀 등으로 다른 장소 좌표가 남은 경우) 이 장소의 입구 자리로 옮긴다
             if (isBlockedByBuilding(p.x, p.y)) {
                 p.x = (illusDef?.exitX ?? Math.floor(cols / 2)) * ts;
-                p.y = (rows - (activeRoom ? 2.2 : 2.5)) * ts;
+                p.y = (rows - (activeRoom ? 2.2 : illusDef && activeSchoolTier ? 1.9 : 2.5)) * ts;
                 p.targetX = null;
                 p.targetY = null;
                 exitCooldownRef.current = Date.now() + 700;
