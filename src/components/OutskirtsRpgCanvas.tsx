@@ -34,6 +34,7 @@ import {
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { drawStreetGate } from './district/districtStreetDecor';
+import { findIllustratedOutskirtsHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 import { drawFieldPortal } from './outskirts/fieldPortal';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
@@ -260,9 +261,18 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         [region, nation, activeZone?.zone.id]
     );
 
+    // 허브는 그림 맵(일반·신계·마계 3장). 사냥 필드는 지금처럼 타일로 그린다
+    const hubIllus = useMemo(() => {
+        const tk = getRegionalHuntStyle(region, nation).tileKey;
+        return findIllustratedOutskirtsHub(tk === 'hunt_tile_magye' ? 'magye' : tk === 'hunt_tile_divine' ? 'divine' : 'general');
+    }, [region, nation]);
+    const hubIllusUrl = useMemo(() => (hubIllus ? getIllustratedAreaUrl(hubIllus) : null), [hubIllus]);
+
     const zones = useMemo<PlacedHuntZone[]>(() => {
         const bands = getHuntBandsForLocation(nation, region, city);
-        const slots: Array<{ tx: number; ty: number }> = [
+        const slots: Array<{ tx: number; ty: number }> = hubIllus
+            ? hubIllus.zoneSlots.map(([x, y]) => ({ tx: x - 0.5, ty: y - 0.5 }))
+            : [
             { tx: 4, ty: 3 },
             { tx: 9, ty: 3 },
             { tx: 14, ty: 3 },
@@ -280,7 +290,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             ty: slots[idx].ty,
             color: DIFFICULTY_COLORS[idx % DIFFICULTY_COLORS.length]
         }));
-    }, [nation, region, city]);
+    }, [nation, region, city, hubIllus]);
 
     const [showExploreEventDrawer, setShowExploreEventDrawer] = useState(false);
 
@@ -330,6 +340,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const spiritKey = tk === 'rift' ? 'hunt_prop_rift_stone' : 'hunt_prop_spirit_tree';
         const rockKey = rk === 'pillar' ? 'hunt_prop_ruin_pillar' : 'hunt_prop_rock';
         if (!activeZone) {
+            if (hubIllus) return [];
             return [
                 { key: spiritKey, tx: 11, ty: 1.0, w: 2, h: 2, kind: tk },
                 { key: treeKey, tx: 1.1, ty: 1.1, w: 2, h: 2, kind: tk },
@@ -366,7 +377,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             );
         }
         return list;
-    }, [activeZone, huntStyle, fieldDims]);
+    }, [activeZone, huntStyle, fieldDims, hubIllus]);
 
     const monsterPool = useMemo(() => {
         if (!activeZone) return [];
@@ -490,6 +501,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteUrl);
+        if (hubIllusUrl) loadCityAssetImage(hubIllusUrl);
         (['ground', 'road', 'plaza', 'wall'] as TerrainTilePart[]).forEach(p => {
             loadCityAssetImage(getTerrainTileUrl(cultureKey, p));
         });
@@ -511,7 +523,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             'hunt_prop_ruin_pillar',
             'hunt_prop_rift_stone'
         ].forEach(k => loadCityAssetImage(getInteriorPropSpriteUrl(k)));
-    }, [playerSpriteUrl, cultureKey]);
+    }, [playerSpriteUrl, cultureKey, hubIllusUrl]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -530,7 +542,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     const playerRef = useRef({
         x: (initialPlayerTile?.tx ?? 11.5) * CITY_TILE_SIZE,
-        y: (initialPlayerTile?.ty ?? 13.5) * CITY_TILE_SIZE,
+        y: (initialPlayerTile?.ty ?? (hubIllus ? 11.6 : 13.5)) * CITY_TILE_SIZE,
         dir: 'up' as SpriteDirection,
         moving: false,
         walkFrame: 1,
@@ -571,7 +583,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         setSelectedZone(null);
         setActiveZone(null);
         playerRef.current.x = 11.5 * CITY_TILE_SIZE;
-        playerRef.current.y = 13.5 * CITY_TILE_SIZE;
+        playerRef.current.y = (hubIllus ? 11.6 : 13.5) * CITY_TILE_SIZE;
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
@@ -582,7 +594,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 JSON.stringify({ charId: character.id, city, zoneId: null })
             );
         } catch {}
-    }, [character.id, city]);
+    }, [character.id, city, hubIllus]);
 
     useEffect(() => {
         try {
@@ -702,7 +714,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        // 그림 허브는 화면을 꽉 채우도록 기본 배율을 더 키운다 (그리기와 같은 값)
+        const clickFit = hubIllus && !activeZone ? Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)) : 1;
+        const zoom = zoomRef.current * clickFit;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
 
@@ -723,7 +737,10 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     return;
                 }
             }
-            if (wx >= 10 * CITY_TILE_SIZE && wx <= 14 * CITY_TILE_SIZE && wy >= (rows - 1) * CITY_TILE_SIZE - 12) {
+            const clickExit = hubIllus
+                ? wx >= hubIllus.exit.x0 * CITY_TILE_SIZE && wx <= hubIllus.exit.x1 * CITY_TILE_SIZE && wy >= (hubIllus.exit.y - 0.6) * CITY_TILE_SIZE
+                : wx >= 10 * CITY_TILE_SIZE && wx <= 14 * CITY_TILE_SIZE && wy >= (rows - 1) * CITY_TILE_SIZE - 12;
+            if (clickExit) {
                 onExitToCity();
                 return;
             }
@@ -767,6 +784,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         let labelTick = 0;
 
         const isBlocked = (px: number, py: number) => {
+            if (hubIllus && !activeZone) return isAreaPointBlocked(hubIllus, CITY_TILE_SIZE, px, py);
             const tx = Math.floor(px / CITY_TILE_SIZE);
             const ty = Math.floor(py / CITY_TILE_SIZE);
             if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return true;
@@ -841,7 +859,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             const pty = Math.floor(p.y / CITY_TILE_SIZE);
             const exitMin = activeZone ? Math.floor(cols / 2) - 2 : 10;
             const exitMax = activeZone ? Math.floor(cols / 2) + 1 : 13;
-            if (Date.now() > exitCooldownRef.current && pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax) {
+            // 그림 허브: 성문 윗면(출구 높이)에 닿으면 바로 나간다
+            const atExit = hubIllus && !activeZone
+                ? p.y >= hubIllus.exit.y * CITY_TILE_SIZE && p.x >= hubIllus.exit.x0 * CITY_TILE_SIZE && p.x <= hubIllus.exit.x1 * CITY_TILE_SIZE
+                : pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax;
+            if (Date.now() > exitCooldownRef.current && atExit) {
                 if (activeZone) exitFieldToHub();
                 else onExitToCity();
                 return;
@@ -955,7 +977,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            const zoom = zoomRef.current;
+            const illusFit = hubIllus && !activeZone ? Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH) : 1;
+            const zoom = zoomRef.current * illusFit;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             cameraRef.current.x = scaledW < viewportSize.w
@@ -979,7 +1002,16 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 const customHuntGround = getCachedCityAssetImage(getInteriorPropSpriteUrl(huntStyle.tileKey));
                 const customHuntTrail = getCachedCityAssetImage(getInteriorPropSpriteUrl('hunt_tile_trail'));
 
-                for (let r = 0; r < rows; r++) {
+                // 그림 허브: 통짜 그림 한 장이 바닥·울타리·성문·소품을 모두 대신한다
+                const drawIllusHub = Boolean(hubIllus && hubIllusUrl && !activeZone);
+                if (drawIllusHub && hubIllusUrl) {
+                    ctx.fillStyle = '#0b1020';
+                    ctx.fillRect(0, 0, mapW, mapH);
+                    const hubImg = getCachedCityAssetImage(hubIllusUrl);
+                    if (hubImg && hubImg.complete && hubImg.naturalWidth > 0) ctx.drawImage(hubImg, 0, 0, mapW, mapH);
+                }
+
+                for (let r = 0; r < rows && !drawIllusHub; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * CITY_TILE_SIZE;
                         const y = r * CITY_TILE_SIZE;
@@ -1018,7 +1050,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     }
                 }
                 // 출구: 노란 칸 대신 돌 문턱 + 등 달린 문기둥
-                {
+                if (!drawIllusHub) {
                     const gh = parseHour(character.currentTime);
                     drawStreetGate(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, null, gh >= 19 || gh < 5, now, false);
                 }
@@ -1180,10 +1212,12 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 ctx.font = 'bold 11px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                const exitCx = (activeZone ? Math.floor(cols / 2) : 12) * ts;
-                ctx.fillRect(exitCx - 66, (rows - 1) * ts - 20, 132, 18);
+                const labelAt = hubIllus && !activeZone ? hubIllus.exitLabelAt : null;
+                const exitCx = labelAt ? labelAt[0] * ts : (activeZone ? Math.floor(cols / 2) : 12) * ts;
+                const exitBottom = labelAt ? labelAt[1] * ts + 13 : (rows - 1) * ts;
+                ctx.fillRect(exitCx - 66, exitBottom - 20, 132, 18);
                 ctx.fillStyle = '#fde047';
-                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도보 탐험 필드로' : '🚪 도시로 귀환'), exitCx, (rows - 1) * ts - 7);
+                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도보 탐험 필드로' : '🚪 도시로 귀환'), exitCx, exitBottom - 7);
 
                 // Tiled 맵 입구 (허브에서만)
                 if (!activeZone) {
@@ -1317,6 +1351,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         cols,
         rows,
         solidSet,
+        hubIllus,
+        hubIllusUrl,
         viewportSize,
         playerSpriteUrl,
         character.name,

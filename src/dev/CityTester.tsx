@@ -7,6 +7,9 @@ import React, { useMemo, useState } from 'react';
 import CityRpgCanvas from '../components/CityRpgCanvas';
 import DistrictRpgCanvas from '../components/DistrictRpgCanvas';
 import FactionCompoundCanvas from '../components/FactionCompoundCanvas';
+import RaceHubCanvas from '../components/RaceHubCanvas';
+import OutskirtsRpgCanvas from '../components/OutskirtsRpgCanvas';
+import RegionalAdminCanvas from '../components/RegionalAdminCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -38,7 +41,39 @@ const CityTester: React.FC = () => {
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-            {view === 'faction' ? (
+            {view === 'racehub' ? (
+                // ?tester=city&view=racehub&kind=elf|beast|demon
+                <RaceHubCanvas
+                    character={character}
+                    kind={(q.get('kind') as 'elf' | 'beast' | 'demon') || 'elf'}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onExitToCity={() => push('도시 광장으로 나감')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'outskirts' ? (
+                // ?tester=city&view=outskirts&region=신계&nation=신계&city=...
+                <OutskirtsRpgCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onExitToCity={() => push('도시로 귀환')}
+                    onEnterField={(id, lo, hi) => push(`사냥터 입장: ${id} (Lv ${lo}~${hi})`)}
+                />
+            ) : view === 'admin' ? (
+                // ?tester=city&view=admin&capital=1
+                <RegionalAdminCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    isCapital={q.get('capital') === '1'}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                    onClose={() => push('행정청 나감')}
+                />
+            ) : view === 'faction' ? (
                 <FactionCompoundCanvas
                     character={character}
                     kind={q.get('kind') === 'Military' ? 'Military' : 'Mercenary'}

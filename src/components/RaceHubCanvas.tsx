@@ -30,6 +30,7 @@ import ElfCityModal, { ElfCityTab } from './ElfCityModal';
 import BeastCityModal, { BeastCityTab } from './BeastCityModal';
 import DemonCityModal, { DemonCityTab } from './DemonCityModal';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
+import { findIllustratedRaceHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 
 export type RaceHubKind = 'elf' | 'beast' | 'demon';
 
@@ -154,7 +155,28 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
     onExitToCity,
     onUpdateCharacter
 }) => {
-    const theme = HUB_THEMES[kind];
+    const baseTheme = HUB_THEMES[kind];
+    /** 그림 맵(문화권 없이 종족별 한 장). 없으면 기존 타일 맵 */
+    const illus = useMemo(() => findIllustratedRaceHub(kind), [kind]);
+    const illusUrl = useMemo(() => (illus ? getIllustratedAreaUrl(illus) : null), [illus]);
+    // 그림 맵이면 건물 문 앞·이름표·NPC 자리를 그림에 맞춘다
+    const theme = useMemo(() => {
+        if (!illus) return baseTheme;
+        return {
+            ...baseTheme,
+            buildings: baseTheme.buildings.map(b => {
+                const a = illus.anchors[b.id];
+                const l = illus.labelAt[b.id];
+                if (!a || !l) return b;
+                // 클릭으로 들어가는 사각형: 이름표에서 문 앞 자리까지
+                return { ...b, doorTx: a[0] - 0.5, doorTy: a[1] - 0.5, tx: l[0] - 3.5, ty: l[1] - 1, w: 7, h: Math.max(3, a[1] - l[1] + 1.5) };
+            }),
+            npcs: baseTheme.npcs.map(n => {
+                const s = illus.npcSpots[n.id];
+                return s ? { ...n, tx: s[0] - 0.5, ty: s[1] - 0.5 } : n;
+            })
+        };
+    }, [baseTheme, illus]);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const scaledImgCacheRef = useRef<Map<string, HTMLCanvasElement>>(new Map());
 
@@ -194,8 +216,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
     }, [npcs]);
 
     const playerRef = useRef({
-        x: 17 * TILE + TILE / 2,
-        y: 12 * TILE + TILE / 2,
+        x: illus ? illus.spawn[0] * TILE : 17 * TILE + TILE / 2,
+        y: illus ? illus.spawn[1] * TILE : 12 * TILE + TILE / 2,
         dir: 'up' as SpriteDirection,
         walkFrame: 1,
         animTimer: 0,
@@ -220,17 +242,21 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         npcs.forEach(n => {
             if (n.spriteUrl) loadRpgSpriteImage(n.spriteUrl);
         });
-        const assetUrls = new Set<string>([
-            ...(['ground', 'road', 'plaza', 'wall'] as TerrainTilePart[]).map(p => getTerrainTileUrl(theme.cultureKey, p)),
-            ...theme.buildings.map(b => getBuildingSpriteUrl(theme.cultureKey, b.spriteKind)),
-            resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'tree'),
-            resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'lamp'),
-            resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'fountain')
-        ]);
+        const assetUrls = new Set<string>(
+            illusUrl
+                ? [illusUrl]
+                : [
+                      ...(['ground', 'road', 'plaza', 'wall'] as TerrainTilePart[]).map(p => getTerrainTileUrl(theme.cultureKey, p)),
+                      ...theme.buildings.map(b => getBuildingSpriteUrl(theme.cultureKey, b.spriteKind)),
+                      resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'tree'),
+                      resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'lamp'),
+                      resolveDecorationSpriteUrl(theme.cultureKey, 'culture', 'fountain')
+                  ]
+        );
         assetUrls.forEach(u => {
             if (u) loadCityAssetImage(u);
         });
-    }, [playerSprite.url, npcs, theme]);
+    }, [playerSprite.url, npcs, theme, illusUrl]);
 
     const drawScaledImg = (
         ctx: CanvasRenderingContext2D,
@@ -313,6 +339,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
     const isBlocked = useCallback(
         (wx: number, wy: number) => {
+            if (illus) return isAreaPointBlocked(illus, TILE, wx, wy);
             const tx = Math.floor(wx / TILE);
             const ty = Math.floor(wy / TILE);
             if (tx < 2 || tx >= COLS - 2 || ty < 2 || ty >= ROWS - 2) return true;
@@ -321,7 +348,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             }
             return false;
         },
-        [theme.buildings]
+        [theme.buildings, illus]
     );
 
     useEffect(() => {
@@ -439,12 +466,22 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(theme.cultureKey, 'plaza'));
                     const wallImg = getCachedCityAssetImage(getTerrainTileUrl(theme.cultureKey, 'wall'));
 
+                    // 그림 맵: 통짜 그림 한 장이 바닥·건물·조경을 모두 대신한다
+                    if (illusUrl) {
+                        ctx.fillStyle = '#0b1020';
+                        ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+                        const illusImg = getCachedCityAssetImage(illusUrl);
+                        if (illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
+                            ctx.drawImage(illusImg, 0, 0, COLS * TILE, ROWS * TILE);
+                        }
+                    }
+
                     const startTx = Math.max(0, Math.floor(camX / TILE) - 1);
                     const endTx = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / TILE) + 1);
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
                     const endTy = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
 
-                    for (let ty = startTy; ty <= endTy; ty++) {
+                    for (let ty = startTy; ty <= endTy && !illusUrl; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
                             const x = tx * TILE;
                             const y = ty * TILE;
@@ -475,12 +512,12 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     const treeImg = getCachedCityAssetImage(treeUrl);
                     const lampImg = getCachedCityAssetImage(lampUrl);
                     [[3, 4], [30, 4], [3, 20], [30, 20], [12, 10], [22, 10]].forEach(([tx, ty]) => {
-                        if (treeImg && treeImg.complete && treeImg.naturalWidth > 0) {
+                        if (!illusUrl && treeImg && treeImg.complete && treeImg.naturalWidth > 0) {
                             drawScaledImg(ctx, treeImg, `t_${treeUrl}`, tx * TILE - 12, ty * TILE - 24, TILE * 1.5, TILE * 1.5);
                         }
                     });
                     [[15, 11], [19, 11], [15, 14], [19, 14]].forEach(([tx, ty]) => {
-                        if (lampImg && lampImg.complete && lampImg.naturalWidth > 0) {
+                        if (!illusUrl && lampImg && lampImg.complete && lampImg.naturalWidth > 0) {
                             drawScaledImg(ctx, lampImg, `l_${lampUrl}`, tx * TILE, ty * TILE - 10, TILE, TILE * 1.2);
                         }
                     });
@@ -490,28 +527,34 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         const by = b.ty * TILE;
                         const bw = b.w * TILE;
                         const bh = b.h * TILE;
-                        const bUrl = getBuildingSpriteUrl(theme.cultureKey, b.spriteKind);
-                        const bImg = getCachedCityAssetImage(bUrl);
-                        if (bImg && bImg.complete && bImg.naturalWidth > 0) {
-                            drawScaledImg(ctx, bImg, `hb_${bUrl}`, bx - 8, by - 16, bw + 16, bh + 18);
-                        } else {
-                            ctx.fillStyle = '#1e293b';
-                            ctx.fillRect(bx, by, bw, bh);
-                            ctx.strokeStyle = b.accent;
-                            ctx.lineWidth = 2.5;
-                            ctx.strokeRect(bx, by, bw, bh);
+                        if (!illusUrl) {
+                            const bUrl = getBuildingSpriteUrl(theme.cultureKey, b.spriteKind);
+                            const bImg = getCachedCityAssetImage(bUrl);
+                            if (bImg && bImg.complete && bImg.naturalWidth > 0) {
+                                drawScaledImg(ctx, bImg, `hb_${bUrl}`, bx - 8, by - 16, bw + 16, bh + 18);
+                            } else {
+                                ctx.fillStyle = '#1e293b';
+                                ctx.fillRect(bx, by, bw, bh);
+                                ctx.strokeStyle = b.accent;
+                                ctx.lineWidth = 2.5;
+                                ctx.strokeRect(bx, by, bw, bh);
+                            }
                         }
+                        // 이름표: 그림 맵은 그림에 맞춘 자리(건물 윗부분), 타일 맵은 건물 위
+                        const lc = illus?.labelAt[b.id];
+                        const lcx = lc ? lc[0] * TILE : bx + bw / 2;
+                        const lcy = lc ? lc[1] * TILE + 15 : by;
                         ctx.font = 'bold 12px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 18;
                         ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                        ctx.fillRect(bx + bw / 2 - tw / 2, by - 30, tw, 22);
+                        ctx.fillRect(lcx - tw / 2, lcy - 30, tw, 22);
                         ctx.strokeStyle = b.accent;
                         ctx.lineWidth = 1.5;
-                        ctx.strokeRect(bx + bw / 2 - tw / 2, by - 30, tw, 22);
+                        ctx.strokeRect(lcx - tw / 2, lcy - 30, tw, 22);
                         ctx.fillStyle = '#f8fafc';
                         ctx.textAlign = 'center';
-                        ctx.fillText(label, bx + bw / 2, by - 15);
+                        ctx.fillText(label, lcx, lcy - 15);
                     });
 
                     npcRuntimeRef.current.forEach(n => {
@@ -575,7 +618,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         };
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [theme, playerSprite, isBlocked]);
+    }, [theme, playerSprite, isBlocked, illus, illusUrl]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (modalOpenRef.current) return;

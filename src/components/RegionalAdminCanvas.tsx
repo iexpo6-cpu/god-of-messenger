@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
+import { findIllustratedAdminHall, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
@@ -73,6 +74,9 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const cols = isCapital ? 22 : 18;
     const rows = isCapital ? 15 : 13;
+    // 그림 맵(수도·지역 2장). 없으면 기존 타일 맵
+    const illus = useMemo(() => findIllustratedAdminHall(isCapital), [isCapital]);
+    const illusUrl = useMemo(() => (illus ? getIllustratedAreaUrl(illus) : null), [illus]);
 
     const [activeModalTab, setActiveModalTab] = useState<AdminTab | null>(null);
     const [selectedNpc, setSelectedNpc] = useState<AdminNpc | null>(null);
@@ -111,6 +115,28 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
     const adminProps = useMemo<AdminProp[]>(() => {
         const cx = Math.floor(cols / 2);
+        if (illus) {
+            // 그림에 가구가 이미 그려져 있다: 상호작용 가구만 그림의 자리·크기로 남기고 나머지는 뺀다
+            const base: AdminProp[] = isCapital
+                ? [
+                    { key: 'command_table', tx: 0, ty: 0, w: 1, h: 1, label: '🗺️ 수도 작전·예산 탁자', opensTab: 'overview' },
+                    { key: 'tactics_board', tx: 0, ty: 0, w: 1, h: 1, label: '🛡️ 방위·요격 보드', opensTab: 'defense' },
+                    { key: 'mil_dispatch_desk', tx: 0, ty: 0, w: 1, h: 1, label: '📋 파견 명령대', opensTab: 'dispatch' },
+                    { key: 'treasure_chest', tx: 0, ty: 0, w: 1, h: 1, label: '💰 수도 국고', opensTab: 'overview' },
+                    { key: 'bookshelf', tx: 0, ty: 0, w: 1, h: 1, label: '📊 파견 현황 서가', opensTab: 'status' }
+                ]
+                : [
+                    { key: 'mil_command_podium', tx: 0, ty: 0, w: 1, h: 1, label: '🗺️ 행정 총괄 데스크', opensTab: 'overview' },
+                    { key: 'notice_board', tx: 0, ty: 0, w: 1, h: 1, label: '🛡️ 방위·요격 공고', opensTab: 'defense' },
+                    { key: 'mil_dispatch_desk', tx: 0, ty: 0, w: 1, h: 1, label: '📋 파견 접수대', opensTab: 'dispatch' },
+                    { key: 'bookshelf', tx: 0, ty: 0, w: 1, h: 1, label: '📊 파견 기록대', opensTab: 'status' },
+                    { key: 'treasure_chest', tx: 0, ty: 0, w: 1, h: 1, label: '💰 지역 예산 금고', opensTab: 'overview' }
+                ];
+            return base.map(b => {
+                const r = illus.propRects[b.key];
+                return r ? { ...b, tx: r[0], ty: r[1], w: r[2], h: r[3] } : b;
+            });
+        }
         if (isCapital) {
             return [
                 { key: 'command_table', tx: cx - 1, ty: 2.0, w: 3, h: 2, label: '🗺️ 수도 작전·예산 탁자', opensTab: 'overview' },
@@ -142,7 +168,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             { key: 'house_potted_plant', tx: cx - 3.8, ty: 2.2, w: 1.2, h: 1.4 },
             { key: 'house_potted_plant', tx: cx + 3.6, ty: 2.2, w: 1.2, h: 1.4 }
         ];
-    }, [cols, rows, isCapital]);
+    }, [cols, rows, isCapital, illus]);
 
     const adminNpcs = useMemo<AdminNpc[]>(() => {
         const make = (
@@ -172,13 +198,17 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             };
         };
 
+        // 그림 맵이면 NPC 자리를 그림에 맞춘다 (타일 중심 좌표 → 왼쪽 위 칸 좌표)
+        const spot = (id: string, tx: number, ty: number): [number, number] => {
+            const s = illus?.npcSpots[id];
+            return s ? [s[0] - 0.5, s[1] - 0.5] : [tx, ty];
+        };
         const list: AdminNpc[] = [
             make(
                 'adm_overview',
                 isCapital ? '수도 총괄 행정관' : '지역 행정 총괄관',
                 '지역 현황 · 예산 관리',
-                Math.floor(cols / 2),
-                4.2,
+                ...spot('adm_overview', Math.floor(cols / 2), 4.2),
                 'male',
                 `${city} ${isCapital ? '수도 행정청' : '지역행정소'}의 세율, 민심, 치안 및 예산을 총괄하고 있습니다.`,
                 '#0284c7',
@@ -188,8 +218,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 'adm_defense',
                 isCapital ? '수도 방위 사령부관' : '주둔 방어군 부관',
                 '주둔군 편성 · 비상 요격 · 진지 보강',
-                4.2,
-                6.2,
+                ...spot('adm_defense', 4.2, 6.2),
                 'male',
                 `${city}의 주둔 방어군 편성과 진지 보강, 전방 비상 요격 작전을 지휘 보좌합니다.`,
                 '#dc2626',
@@ -199,8 +228,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 'adm_dispatch',
                 '지역 파견 서기관',
                 '대원 파견 명령',
-                cols - 4.8,
-                6.4,
+                ...spot('adm_dispatch', cols - 4.8, 6.4),
                 'female',
                 `치안 순찰, 세무 징수, 시설 감독 등 지역 임무에 대원들을 파견할 수 있습니다.`,
                 '#059669',
@@ -210,8 +238,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 'adm_status',
                 '파견 현황 보고관',
                 '파견 현황 · 귀환 보고',
-                cols - 4.8,
-                9.2,
+                ...spot('adm_status', cols - 4.8, 9.2),
                 'female',
                 `현재 ${city} 전역에 파견된 대원들의 작전 진행 현황과 복귀 일정을 보고드립니다.`,
                 '#7c3aed',
@@ -231,8 +258,8 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 id: `garrison_${comp.id}`,
                 name: comp.name,
                 role: `주둔 방어군 (${comp.militaryRank || '병사'})`,
-                tx: 3.5 + idx * 2.6,
-                ty: rows - 4.2,
+                tx: illus ? illus.garrisonSpot(idx)[0] - 0.5 : 3.5 + idx * 2.6,
+                ty: illus ? illus.garrisonSpot(idx)[1] - 0.5 : rows - 4.2,
                 gender: g,
                 spriteUrl: sp.url,
                 regionKey: sp.regionKey,
@@ -252,8 +279,8 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 id: `dispatch_${comp.id}`,
                 name: comp.name,
                 role: `지역 파견 중 (${dp.missionLabel || '행정 임무'})`,
-                tx: 4.5 + idx * 3.0,
-                ty: 7.8,
+                tx: illus ? illus.dispatchSpot(idx)[0] - 0.5 : 4.5 + idx * 3.0,
+                ty: illus ? illus.dispatchSpot(idx)[1] - 0.5 : 7.8,
                 gender: g,
                 spriteUrl: sp.url,
                 regionKey: sp.regionKey,
@@ -264,9 +291,10 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
         });
 
         return list;
-    }, [cols, rows, isCapital, city, region, nation, character.militaryData, character.companions, character.inactiveCompanions]);
+    }, [cols, rows, isCapital, illus, city, region, nation, character.militaryData, character.companions, character.inactiveCompanions]);
 
     useEffect(() => {
+        if (illusUrl) loadCityAssetImage(illusUrl).then(() => setAssetTick(t => t + 1));
         loadRpgSpriteImage(playerSprite.url).then(() => setAssetTick(t => t + 1));
         adminNpcs.forEach(n => loadRpgSpriteImage(n.spriteUrl).then(() => setAssetTick(t => t + 1)));
         const tileKeys = isCapital
@@ -274,7 +302,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             : ['interior_tile_cobble', 'interior_tile_crimson_carpet', 'interior_tile_stone_wall'];
         tileKeys.forEach(k => loadCityAssetImage(getInteriorPropSpriteUrl(k)).then(() => setAssetTick(t => t + 1)));
         adminProps.forEach(p => loadCityAssetImage(getInteriorPropSpriteUrl(p.key)).then(() => setAssetTick(t => t + 1)));
-    }, [playerSprite.url, adminNpcs, adminProps, isCapital]);
+    }, [playerSprite.url, adminNpcs, adminProps, isCapital, illusUrl]);
 
     const handleInteract = useCallback(() => {
         if (selectedNpc) {
@@ -359,8 +387,14 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     const nx = p.x + (vx / len) * spd;
                     const ny = p.y + (vy / len) * spd;
                     p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
-                    p.x = Math.max(CITY_TILE_SIZE * 1.4, Math.min((cols - 1.4) * CITY_TILE_SIZE, nx));
-                    p.y = Math.max(CITY_TILE_SIZE * 1.6, Math.min((rows - 1.2) * CITY_TILE_SIZE, ny));
+                    if (illus) {
+                        // 그림 맵: 그림 위 막힘 사각형으로 가로·세로 따로 판정
+                        if (!isAreaPointBlocked(illus, CITY_TILE_SIZE, nx, p.y)) p.x = nx;
+                        if (!isAreaPointBlocked(illus, CITY_TILE_SIZE, p.x, ny)) p.y = ny;
+                    } else {
+                        p.x = Math.max(CITY_TILE_SIZE * 1.4, Math.min((cols - 1.4) * CITY_TILE_SIZE, nx));
+                        p.y = Math.max(CITY_TILE_SIZE * 1.6, Math.min((rows - 1.2) * CITY_TILE_SIZE, ny));
+                    }
                     p.animTimer += dt * 7;
                     p.walkFrame = [0, 1, 2, 1][Math.floor(p.animTimer) % 4];
                 } else if (p.targetX !== null && p.targetY !== null) {
@@ -374,8 +408,22 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                         p.targetY = null;
                         p.walkFrame = 1;
                     } else {
-                        p.x += (dx / d) * spd;
-                        p.y += (dy / d) * spd;
+                        const cnx = p.x + (dx / d) * spd;
+                        const cny = p.y + (dy / d) * spd;
+                        if (illus) {
+                            const mx = !isAreaPointBlocked(illus, CITY_TILE_SIZE, cnx, p.y);
+                            const my = !isAreaPointBlocked(illus, CITY_TILE_SIZE, p.x, cny);
+                            if (mx) p.x = cnx;
+                            if (my) p.y = cny;
+                            if (!mx && !my) {
+                                // 막혀서 더 못 가면 목표를 접는다
+                                p.targetX = null;
+                                p.targetY = null;
+                            }
+                        } else {
+                            p.x = cnx;
+                            p.y = cny;
+                        }
                         p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
                         p.animTimer += dt * 7;
                         p.walkFrame = [0, 1, 2, 1][Math.floor(p.animTimer) % 4];
@@ -384,7 +432,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     p.walkFrame = 1;
                 }
 
-                const exitX = Math.floor(cols / 2) * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+                const exitX = illus ? illus.exitX * CITY_TILE_SIZE : Math.floor(cols / 2) * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
                 if (p.y >= (rows - 1.35) * CITY_TILE_SIZE && Math.abs(p.x - exitX) <= CITY_TILE_SIZE * 1.2) {
                     onClose();
                     return;
@@ -421,7 +469,13 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     getInteriorPropSpriteUrl(isCapital ? 'royal_tile_wall' : 'interior_tile_stone_wall')
                 );
 
-                for (let r = 0; r < rows; r++) {
+                // 그림 맵: 통짜 그림 한 장이 바닥·벽·가구를 모두 대신한다
+                if (illusUrl) {
+                    const hallImg = getCachedCityAssetImage(illusUrl);
+                    if (hallImg && hallImg.complete && hallImg.naturalWidth > 0) ctx.drawImage(hallImg, 0, 0, cols * ts, rows * ts);
+                }
+
+                for (let r = 0; r < rows && !illusUrl; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * ts;
                         const y = r * ts;
@@ -457,7 +511,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 ctx.font = 'bold 11px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#fde047';
-                ctx.fillText('🚪 도시로 나가기', Math.floor(cols / 2) * ts + ts / 2, (rows - 1) * ts - 8);
+                ctx.fillText('🚪 도시로 나가기', illus ? illus.exitX * ts : Math.floor(cols / 2) * ts + ts / 2, (rows - 1) * ts - 8);
 
                 // Draw Y-sorted Props, NPCs, Player
                 const drawQueue: Array<{ y: number; draw: () => void }> = [];
@@ -470,16 +524,18 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     drawQueue.push({
                         y: py + ph - 6,
                         draw: () => {
-                            const pImg = getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
-                            ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                            ctx.beginPath();
-                            ctx.ellipse(px + pw / 2, py + ph - 4, pw * 0.36, 7, 0, 0, Math.PI * 2);
-                            ctx.fill();
-                            if (pImg && pImg.complete && pImg.naturalWidth > 0) {
-                                ctx.drawImage(pImg, px, py, pw, ph);
-                            } else {
-                                ctx.fillStyle = '#334155';
-                                ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+                            if (!illusUrl) {
+                                const pImg = getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
+                                ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                                ctx.beginPath();
+                                ctx.ellipse(px + pw / 2, py + ph - 4, pw * 0.36, 7, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+                                    ctx.drawImage(pImg, px, py, pw, ph);
+                                } else {
+                                    ctx.fillStyle = '#334155';
+                                    ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+                                }
                             }
                             if (pr.label) {
                                 ctx.font = 'bold 9.5px sans-serif';
@@ -565,7 +621,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [cols, rows, isCapital, adminProps, adminNpcs, playerSprite, activeModalTab, selectedNpc, onClose]);
+    }, [cols, rows, isCapital, illus, illusUrl, adminProps, adminNpcs, playerSprite, activeModalTab, selectedNpc, onClose]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
