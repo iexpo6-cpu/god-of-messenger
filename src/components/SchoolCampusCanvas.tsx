@@ -3074,6 +3074,31 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 }
                 // 나무 윗부분·가로등 머리 등은 캐릭터 위에
                 if (tiledBg) drawTiledLayers(ctx, tiledBg, true);
+                // 그림 맵: 지붕·나무 윗부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
+                if (illusDef?.occluders && illusUrl) {
+                    const occImg = getCachedCityAssetImage(illusUrl);
+                    if (occImg && occImg.complete && occImg.naturalWidth > 0) {
+                        const kx = occImg.naturalWidth / (cols * ts);
+                        const ky = occImg.naturalHeight / (rows * ts);
+                        for (const o of illusDef.occluders) {
+                            if (p.y >= o.baseY) continue;
+                            // 캐릭터 몸(발 위 약 1.2칸)이 이 영역과 겹칠 때만 덮는다
+                            if (p.x < o.x - 24 || p.x > o.x + o.w + 24 || p.y < o.y || p.y - 50 > o.y + o.h) continue;
+                            ctx.save();
+                            if (o.shape === 'ellipse') {
+                                ctx.beginPath();
+                                ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
+                                ctx.clip();
+                            } else {
+                                ctx.beginPath();
+                                ctx.rect(o.x, o.y, o.w, o.h);
+                                ctx.clip();
+                            }
+                            ctx.drawImage(occImg, o.x * kx, o.y * ky, o.w * kx, o.h * ky, o.x, o.y, o.w, o.h);
+                            ctx.restore();
+                        }
+                    }
+                }
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';
                 ctx.textAlign = 'center';

@@ -55,6 +55,18 @@ export interface IllustratedSchoolDef {
     propCenters?: ([number, number] | null)[];
     /** 출입구 가운데 (타일 x). 없으면 가운데 */
     exitX?: number;
+    /** 캐릭터 위로 다시 덮을 그림 부분(지붕·나무 윗부분). 캐릭터 발이 baseY(px)보다 위(뒤쪽)에 있을 때만 덮는다 */
+    occluders?: SchoolIllusOccluder[];
+}
+
+export interface SchoolIllusOccluder {
+    shape: 'rect' | 'ellipse';
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    /** 이 높이(px)보다 발이 위에 있으면(건물 뒤쪽) 가린다 */
+    baseY: number;
 }
 
 /** 타일 좌표 사각형 → px 사각형 */
@@ -63,6 +75,16 @@ const T = (x0: number, y0: number, x1: number, y1: number): SchoolIllusRect => (
     y: Math.round(y0 * 40),
     w: Math.round((x1 - x0) * 40),
     h: Math.round((y1 - y0) * 40)
+});
+
+/** 타일 좌표 가림 영역 → px */
+const OCC = (shape: 'rect' | 'ellipse', x0: number, y0: number, x1: number, y1: number, baseY: number): SchoolIllusOccluder => ({
+    shape,
+    x: Math.round(x0 * 40),
+    y: Math.round(y0 * 40),
+    w: Math.round((x1 - x0) * 40),
+    h: Math.round((y1 - y0) * 40),
+    baseY: Math.round(baseY * 40)
 });
 
 /** 모든 내부 공통: 아래쪽 벽(출입구 7.2~10.8 빼고) */
@@ -82,6 +104,12 @@ const PLAZA: Omit<IllustratedSchoolDef, 'image'> = {
         T(12.0, 15.9, 13.0, 17.2), T(15.3, 15.9, 16.0, 17.2), T(12.0, 17.2, 13.0, 19.0), T(15.3, 17.2, 16.2, 19.0),
         T(9.9, 17.2, 11.9, 19.0), T(8.0, 18.0, 9.9, 19.6), T(5.6, 19.0, 8.0, 20), T(0, 18.6, 5.6, 20), T(0, 17.5, 3.0, 20),
         T(16.6, 17.0, 18.4, 19.0), T(18.4, 17.9, 22.0, 19.6), T(22.0, 18.8, 28, 20)
+    ],
+    occluders: [
+        // 성문 지붕: 문 아래를 지날 때 윗몸이 지붕 뒤로 가려진다
+        OCC('rect', 12.0, 15.2, 16.0, 17.2, 19.2),
+        // 나무 윗부분: 나무 뒤쪽을 지날 때 가려진다 (밑동 y 14.9)
+        OCC('ellipse', 5.4, 11.6, 8.6, 14.4, 14.9), OCC('ellipse', 19.4, 11.6, 22.6, 14.4, 14.9)
     ],
     doorAnchors: { Elementary: [6.8, 10.0], Middle: [14.0, 8.9], High: [21.2, 10.6] },
     labelAt: { Elementary: [5.4, 3.7], Middle: [14.0, 1.5], High: [23.3, 1.5] },
