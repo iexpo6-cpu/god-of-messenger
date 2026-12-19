@@ -1,4 +1,5 @@
 import { Character, Companion, CapturedMonster, FarmPlot, HouseBuilding, HouseType } from '../types';
+import { findIllustratedFacility, isFacilityIllusTileWalkable } from './illustratedFacilityMaps';
 import { FARM_CROPS, MINE_ZONES } from '../constants';
 import { getHouseEffectiveCapacity } from '../utils';
 import {
@@ -717,6 +718,8 @@ export interface FacilityInteriorMapData {
     exitGate: { x: number; y: number; w: number; h: number };
     /** 직접 꾸민 숙소 바닥 그림 (interior_props 이름) */
     customFloorSprite?: string;
+    /** 통짜 그림 방 (있으면 타일 바닥·벽 대신 이 그림을 그린다) */
+    illusImage?: string;
     /** 지금 보고 있는 주택 (숙소 내부일 때) */
     activeHouseId?: string;
 }
@@ -814,6 +817,12 @@ export const generateFacilityInteriorMap = (
             blueprint = { ...baseBlueprint, title: activeHouse.name || baseBlueprint.title };
         }
     }
+    // 그림 방이 있는 시설은 그림 단계에 맞는 크기로 쓴다
+    const facilityIllus = !isHousingCourtyard && !activeHouse ? findIllustratedFacility(normalizedType, level) : undefined;
+    if (facilityIllus) {
+        cols = facilityIllus.cols;
+        rows = facilityIllus.rows;
+    }
     const cx = Math.floor(cols / 2);
     const cy = Math.floor(rows / 2);
 
@@ -830,6 +839,16 @@ export const generateFacilityInteriorMap = (
     for (let y = 0; y < rows; y++) {
         solidSet.add(`0,${y}`);
         solidSet.add(`${cols - 1},${y}`);
+    }
+    if (facilityIllus) {
+        // 그림 방: 그림 속 바닥 밖(벽·모서리)은 막고, 바닥 안은 연다. 출입구 칸은 그대로 지나갈 수 있다
+        solidSet.clear();
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+                const inGate = y >= exitGate.y && x >= exitGate.x && x < exitGate.x + exitGate.w;
+                if (!inGate && !isFacilityIllusTileWalkable(facilityIllus, x, y)) solidSet.add(`${x},${y}`);
+            }
+        }
     }
 
     const props: InteriorPropNode[] = [];
@@ -1728,6 +1747,7 @@ export const generateFacilityInteriorMap = (
         monsters,
         spawnPos: { x: cx, y: rows - 3 },
         exitGate,
+        illusImage: facilityIllus ? facilityIllus.image : undefined,
         customFloorSprite: activeHouse?.interiorLayout?.floor ? HOUSE_FLOOR_MAP[activeHouse.interiorLayout.floor]?.sprite : undefined,
         activeHouseId: activeHouse?.id
     };

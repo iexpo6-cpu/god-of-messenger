@@ -1,0 +1,88 @@
+/**
+ * 기지 시설 내부를 통짜 일러스트(2.5D)로 그리는 정의.
+ *
+ * - 방의 "껍데기"(벽·바닥·출입문)만 그림이고, 조작대·가구·NPC·밭·몬스터 같은 내용물은 코드가 그림 위에 얹는다.
+ * - 시설 단계(레벨)는 3단계: Lv1~2 → 1단계, Lv3~4 → 2단계, Lv5 → 3단계. 단계마다 방이 더 넓고 화려한 그림이다.
+ * - 걸을 수 있는 바닥은 그림 안 바닥 영역을 0~1 비율의 다각형으로 적어 두고, 칸 중심이 그 밖이면 막는다.
+ * - 그림이 없는 시설·단계는 undefined 를 돌려주고 기존 타일 방식으로 그린다.
+ */
+import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
+
+export type FacilitySizeClass = 'small' | 'medium' | 'large';
+
+/** 0~1 비율 좌표의 다각형 꼭짓점 */
+export type NormPoint = readonly [number, number];
+
+export interface IllustratedFacilityDef {
+    image: string;
+    cols: number;
+    rows: number;
+    /** 걸을 수 있는 바닥 (그림 기준 0~1 비율 다각형) */
+    floor: readonly NormPoint[];
+    /** 바닥 안이지만 막을 사각형들 (그림 속 기둥 밑동 등): [x0, y0, x1, y1] 비율 */
+    blocks: readonly (readonly [number, number, number, number])[];
+}
+
+/** 단계별 방 칸 수 (Lv2 / Lv4 / Lv5 의 기존 크기를 그대로 쓴다) */
+const TIER_DIMS: Record<FacilitySizeClass, ReadonlyArray<{ cols: number; rows: number }>> = {
+    small: [{ cols: 16, rows: 12 }, { cols: 20, rows: 14 }, { cols: 22, rows: 15 }],
+    medium: [{ cols: 20, rows: 15 }, { cols: 24, rows: 19 }, { cols: 26, rows: 21 }],
+    large: [{ cols: 24, rows: 18 }, { cols: 28, rows: 22 }, { cols: 30, rows: 24 }]
+};
+
+/** 시설 레벨 → 그림 단계(0~2) */
+export const facilityIllusTier = (level: number): number => (level >= 5 ? 2 : level >= 3 ? 1 : 0);
+
+/**
+ * 그림이 만들어진 시설과 단계 (public/maps/facility/<시설>_t<1~3>.webp).
+ * 값은 [1단계, 2단계, 3단계] 중 그림이 있는 단계.
+ */
+const FACILITY_ILLUS: Readonly<Record<string, { size: FacilitySizeClass; tiers: readonly number[] }>> = {
+    workshop: { size: 'small', tiers: [0, 1, 2] }
+};
+
+/** 3/4 컷어웨이 방 그림의 공통 바닥 영역 (맨 아래 가운데 문 쪽은 열려 있다) */
+const CUTAWAY_FLOOR: readonly NormPoint[] = [
+    [0.224, 0.375], [0.786, 0.375], [0.98, 0.757], [1, 0.81], [1, 0.93], [0, 0.93], [0, 0.78], [0.027, 0.726]
+];
+/** 맨 아래 양쪽 모서리 기둥 */
+const CUTAWAY_BLOCKS: IllustratedFacilityDef['blocks'] = [[0, 0.78, 0.075, 1], [0.925, 0.78, 1, 1]];
+
+export const findIllustratedFacility = (facilityType: string, level: number): IllustratedFacilityDef | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    const entry = FACILITY_ILLUS[facilityType];
+    if (!entry) return undefined;
+    const tier = facilityIllusTier(level);
+    if (!entry.tiers.includes(tier)) return undefined;
+    const dims = TIER_DIMS[entry.size][tier];
+    return {
+        image: `maps/facility/${facilityType}_t${tier + 1}.webp`,
+        cols: dims.cols,
+        rows: dims.rows,
+        floor: CUTAWAY_FLOOR,
+        blocks: CUTAWAY_BLOCKS
+    };
+};
+
+export const getIllustratedFacilityUrl = (def: IllustratedFacilityDef): string => getPublicUrl(def.image);
+
+const insidePolygon = (nx: number, ny: number, poly: readonly NormPoint[]): boolean => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i];
+        const [xj, yj] = poly[j];
+        if (yi > ny !== yj > ny && nx < ((xj - xi) * (ny - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+};
+
+/** 이 칸(중심)이 그림 안에서 걸을 수 있는 바닥인가 */
+export const isFacilityIllusTileWalkable = (def: IllustratedFacilityDef, col: number, row: number): boolean => {
+    const nx = (col + 0.5) / def.cols;
+    const ny = (row + 0.5) / def.rows;
+    if (!insidePolygon(nx, ny, def.floor)) return false;
+    for (const [x0, y0, x1, y1] of def.blocks) {
+        if (nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1) return false;
+    }
+    return true;
+};

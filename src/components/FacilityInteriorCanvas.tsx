@@ -7,6 +7,7 @@ import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
+import { getPublicUrl } from '../services/illustratedCityMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawGlow, drawSlash, getStageArt } from '../utils/stageCanvasKit';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
@@ -543,6 +544,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
     // Preload character, resident, monster, terrain, and optional interior prop PNGs
     useEffect(() => {
+        if (mapData.illusImage) loadCityAssetImage(getPublicUrl(mapData.illusImage));
         const spriteUrls = new Set<string>([playerSpriteUrl, ...mapData.residents.map(r => r.spriteUrl)]);
         spriteUrls.forEach(url => {
             loadRpgSpriteImage(url);
@@ -1153,7 +1155,15 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
 
                 const cx = Math.floor(mapData.cols / 2);
 
-                for (let r = 0; r < mapData.rows; r++) {
+                const illusPic = mapData.illusImage ? getCachedCityAssetImage(getPublicUrl(mapData.illusImage)) : null;
+                const illusReady = !!(illusPic && illusPic.complete && illusPic.naturalWidth > 0);
+                if (illusReady && illusPic) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.drawImage(illusPic, 0, 0, mapW, mapH);
+                    ctx.imageSmoothingEnabled = false;
+                }
+
+                for (let r = 0; r < mapData.rows && !illusReady; r++) {
                     for (let c = 0; c < mapData.cols; c++) {
                         const x = c * BASE_TILE_SIZE;
                         const y = r * BASE_TILE_SIZE;
@@ -1235,6 +1245,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 }
 
                 if (
+                    !illusReady &&
                     !mapData.customFloorSprite &&
                     (mapData.floorTile === 'royal_marble' || mapData.accentFloorTile === 'royal_marble') &&
                     plazaImg?.complete &&

@@ -16,6 +16,7 @@ import FestivalStageCanvas from '../components/school/FestivalStageCanvas';
 import ClubLeagueCanvas from '../components/school/ClubLeagueCanvas';
 import FieldPracticeCanvas from '../components/school/FieldPracticeCanvas';
 import { buildLeagueBracket } from '../services/middleSchoolEventService';
+import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -113,6 +114,26 @@ const CityTester: React.FC = () => {
                     onApplyExploreDelta={() => push('탐험 보상(저장 안 함)')}
                     onTriggerBattle={() => push('전투 시작')}
                     onExitToAtlas={() => push('세계지도로')}
+                />
+            ) : view === 'facility' ? (
+                // ?tester=city&view=facility&type=workshop&level=1 (기지 시설 내부)
+                <FacilityInteriorCanvas
+                    character={character}
+                    facility={{
+                        id: `fac_${q.get('type') || 'workshop'}`,
+                        instanceId: `fac_${q.get('type') || 'workshop'}_1`,
+                        facilityType: q.get('type') || 'workshop',
+                        label: q.get('type') || 'workshop',
+                        subLabel: '',
+                        level: Number(q.get('level') || '1'),
+                        tileX: 0, tileY: 0, tileW: 2, tileH: 2, doorX: 0, doorY: 0,
+                        underConstruction: false,
+                        iconText: '🛠️',
+                        accentColor: '#eab308',
+                        assignedNames: []
+                    } as any}
+                    onExitToBase={() => push('시설 나감')}
+                    onOpenBaseModal={(s?: string) => push(`시설 창 열기: ${s || ''}`)}
                 />
             ) : view === 'admin' ? (
                 // ?tester=city&view=admin&capital=1
