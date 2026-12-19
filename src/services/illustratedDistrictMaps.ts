@@ -8,7 +8,18 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 
-export type DistrictIllusSpot = 'street' | 'general_shop' | 'weapon_shop' | 'armor_shop' | 'auction_house';
+export type DistrictIllusSpot =
+    | 'street'
+    | 'general_shop'
+    | 'weapon_shop'
+    | 'armor_shop'
+    | 'auction_house'
+    | 'inn'
+    | 'back_alley'
+    | 'prophet_savas'
+    | 'memorial';
+
+export type DistrictIllusKind = 'Commercial' | 'Residential';
 
 export interface DistrictIllusRect {
     x: number;
@@ -33,6 +44,8 @@ export interface IllustratedDistrictDef {
     hostY?: number;
     /** 거리: 상점별 입구 */
     shops?: Record<string, DistrictShopFront>;
+    /** 있으면 이 영역 안만 걸을 수 있다 (뒷골목) */
+    walkable?: DistrictIllusRect[];
 }
 
 const B = (x: number, y: number, w: number, h: number): DistrictIllusRect => ({ x, y, w, h });
@@ -49,6 +62,14 @@ const STREET_BLOCKS: DistrictIllusRect[] = [
     B(200, 375, 50, 40), B(265, 370, 75, 50), B(640, 370, 75, 50), B(752, 380, 40, 22)
 ];
 
+/** 거주 지구 거리: 시설 4채가 같은 줄에 선다 (여관·뒷골목 입구·예언가의 집·추모원) */
+const RES_SHOPS: Record<string, DistrictShopFront> = {
+    inn: { cx: 137, frontY: 280, labelY: 235 },
+    back_alley: { cx: 395, frontY: 270, labelY: 235 },
+    prophet_savas: { cx: 593, frontY: 280, labelY: 235 },
+    memorial: { cx: 847, frontY: 280, labelY: 235 }
+};
+
 const STREET_SHOPS: Record<string, DistrictShopFront> = {
     general_shop: { cx: 137, frontY: 275, labelY: 232 },
     weapon_shop: { cx: 362, frontY: 275, labelY: 232 },
@@ -63,6 +84,28 @@ const ROOM_BLOCKS: DistrictIllusRect[] = [
     B(0, 388, 280, 92), B(440, 388, 280, 92)
 ];
 
+/** 거주 지구 방 (여관·예언가·추모원)은 상점과 같은 구도: 카운터가 조금 더 깊다 */
+const RES_ROOM_BLOCKS: DistrictIllusRect[] = [
+    B(0, 0, 720, 120), B(0, 120, 100, 270), B(620, 120, 100, 270), B(215, 120, 290, 145),
+    B(0, 388, 280, 92), B(440, 388, 280, 92)
+];
+const INN_TABLES: DistrictIllusRect[] = [B(122, 195, 100, 78), B(120, 288, 110, 85), B(522, 195, 92, 90), B(522, 290, 98, 90)];
+
+/** 뒷골목: 골목 칸만 걸을 수 있다 (큰 골목, 왼쪽 막다른 샛길, 오른쪽 샛길) */
+const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 120, 200, 120)];
+
+/** 문화권 → 거주 지구 거리 그림 묶음 (그림 수를 줄이려고 비슷한 문화권을 한 장으로 쓴다) */
+export const RESIDENTIAL_STREET_GROUP: Readonly<Record<string, string>> = {
+    korea: 'east_asia', japan: 'east_asia', china: 'east_asia',
+    south_asia: 'south_asia', southeast_asia: 'south_asia',
+    central_asia: 'arid', middle_east: 'arid', north_africa: 'arid',
+    west_africa: 'africa', south_africa: 'africa',
+    europe: 'europe', eastern_europe: 'europe',
+    southern_europe: 'southern_europe', northern_europe: 'northern_europe',
+    north_america: 'americas', south_america: 'americas', oceania: 'americas',
+    sylvanar: 'sylvanar', feraldia: 'feraldia', abyssalon: 'abyssalon'
+};
+
 /** 그림이 만들어진 문화권 (public/maps/district/<문화권>_<spot>.webp 5장이 모두 있는 것만) */
 export const DISTRICT_ILLUS_CULTURES: ReadonlySet<string> = new Set<string>([
     'abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'middle_east',
@@ -70,10 +113,33 @@ export const DISTRICT_ILLUS_CULTURES: ReadonlySet<string> = new Set<string>([
     'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa'
 ]);
 
+const RES_ROOM_IMAGE: Record<string, string> = {
+    inn: 'maps/district/res_inn.webp',
+    back_alley: 'maps/district/res_back_alley.webp',
+    prophet_savas: 'maps/district/res_prophet_savas.webp',
+    memorial: 'maps/district/res_memorial.webp'
+};
+
 /** 이 문화권·장소에 쓸 그림 정의 (없으면 undefined → 기존 타일 맵) */
-export const findIllustratedDistrictMap = (cultureKey: string, spot: DistrictIllusSpot): IllustratedDistrictDef | undefined => {
+export const findIllustratedDistrictMap = (
+    cultureKey: string,
+    spot: DistrictIllusSpot,
+    kind: DistrictIllusKind = 'Commercial'
+): IllustratedDistrictDef | undefined => {
     if (readIllusFlag() === 'off') return undefined;
     if (!DISTRICT_ILLUS_CULTURES.has(cultureKey)) return undefined;
+    if (kind === 'Residential') {
+        if (spot === 'street') {
+            const group = RESIDENTIAL_STREET_GROUP[cultureKey];
+            if (!group) return undefined;
+            return { image: `maps/district/res_${group}_street.webp`, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: RES_SHOPS };
+        }
+        const image = RES_ROOM_IMAGE[spot];
+        if (!image) return undefined;
+        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE };
+        if (spot === 'inn') return { image, cols: 18, rows: 12, blocks: [...RES_ROOM_BLOCKS, ...INN_TABLES], hostY: 232 };
+        return { image, cols: 18, rows: 12, blocks: RES_ROOM_BLOCKS, hostY: 232 };
+    }
     if (spot === 'street') {
         return { image: `maps/district/${cultureKey}_street.webp`, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: STREET_SHOPS };
     }
@@ -84,6 +150,16 @@ export const getIllustratedDistrictUrl = (def: IllustratedDistrictDef): string =
 
 export const isDistrictPointBlocked = (def: IllustratedDistrictDef, tileSize: number, px: number, py: number): boolean => {
     if (px < 0 || py < 0 || px >= def.cols * tileSize || py >= def.rows * tileSize) return true;
+    if (def.walkable) {
+        let inside = false;
+        for (const r of def.walkable) {
+            if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) {
+                inside = true;
+                break;
+            }
+        }
+        if (!inside) return true;
+    }
     for (const r of def.blocks) {
         if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return true;
     }

@@ -249,14 +249,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
     // 상점 지구는 문화권별 통짜 그림이 있으면 그 그림으로 그린다 (거리와 상점 4곳 내부)
     const illusDef = useMemo(() => {
-        if (district !== 'Commercial') return undefined;
-        const spot: DistrictIllusSpot | null =
-            !activeBuildingId
-                ? 'street'
-                : activeBuildingId === 'general_shop' || activeBuildingId === 'weapon_shop' || activeBuildingId === 'armor_shop' || activeBuildingId === 'auction_house'
-                    ? activeBuildingId
-                    : null;
-        return spot ? findIllustratedDistrictMap(cultureKey, spot) : undefined;
+        if (district !== 'Commercial' && district !== 'Residential') return undefined;
+        const commercialRooms = ['general_shop', 'weapon_shop', 'armor_shop', 'auction_house'];
+        const residentialRooms = ['inn', 'back_alley', 'prophet_savas', 'memorial'];
+        const rooms = district === 'Commercial' ? commercialRooms : residentialRooms;
+        const spot: DistrictIllusSpot | null = !activeBuildingId ? 'street' : rooms.includes(activeBuildingId) ? (activeBuildingId as DistrictIllusSpot) : null;
+        return spot ? findIllustratedDistrictMap(cultureKey, spot, district) : undefined;
     }, [district, cultureKey, activeBuildingId]);
     const playerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation).url,
@@ -1548,6 +1546,37 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         ctx.fillRect(9 * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + 8, 112, 18);
                         ctx.fillStyle = '#fde047';
                         ctx.fillText('🚪 거리로 나가기', 9 * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + 21);
+                        const tsz = CITY_TILE_SIZE;
+                        if (activeBuildingId === 'memorial') {
+                            // 비워 둔 대리석 바닥에 묘비를 얹는다 (상호작용 위치는 그대로)
+                            const graveImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_gravestone'));
+                            memorialGraves.forEach(g => {
+                                const gx = g.tx * tsz;
+                                const gy = g.ty * tsz;
+                                if (graveImg && graveImg.complete && graveImg.naturalWidth > 0) {
+                                    ctx.imageSmoothingEnabled = true;
+                                    const sc = Math.min((1.3 * tsz) / graveImg.naturalWidth, (1.45 * tsz) / graveImg.naturalHeight);
+                                    ctx.drawImage(graveImg, gx - 0.15 * tsz, gy - 0.35 * tsz + 1.45 * tsz - graveImg.naturalHeight * sc, graveImg.naturalWidth * sc, graveImg.naturalHeight * sc);
+                                    ctx.imageSmoothingEnabled = false;
+                                } else {
+                                    ctx.fillStyle = '#94a3b8';
+                                    ctx.fillRect(gx + 6, gy - 4, tsz - 12, tsz + 4);
+                                }
+                                ctx.font = 'bold 9px sans-serif';
+                                const label = g.isKnown ? `🪦 ${g.name}` : '영령비';
+                                const lw = Math.max(40, ctx.measureText(label).width + 8);
+                                ctx.fillStyle = g.isKnown ? 'rgba(15, 23, 42, 0.92)' : 'rgba(30, 41, 59, 0.78)';
+                                ctx.fillRect(gx + tsz / 2 - lw / 2, gy + tsz - 2, lw, 12);
+                                ctx.fillStyle = g.isKnown ? '#7dd3fc' : '#cbd5e1';
+                                ctx.fillText(label, gx + tsz / 2, gy + tsz + 7);
+                            });
+                        } else if (activeBuildingId === 'inn') {
+                            ctx.font = 'bold 9px sans-serif';
+                            ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
+                            ctx.fillRect(14.1 * tsz - 46, 9.8 * tsz, 92, 13);
+                            ctx.fillStyle = '#fde68a';
+                            ctx.fillText('🍻 동료와 한잔 (빈자리)', 14.1 * tsz, 9.8 * tsz + 10);
+                        }
                     }
                 } else if (!activeBuildingId) {
                     // Street Tiles
