@@ -145,6 +145,10 @@ export interface CityTilemapData {
     spawnPos: { x: number; y: number };
     lamps: Array<{ x: number; y: number }>;
     fountainCenter: { x: number; y: number };
+    /** 통짜 일러스트 맵이면 그림 주소 (illustratedCityMaps.ts). 있으면 타일·건물·소품 대신 이 그림을 그린다 */
+    illustratedUrl?: string;
+    /** 통짜 일러스트 맵의 픽셀 단위 막힘 영역 (있으면 칸 단위 solid 대신 이것으로 이동을 막는다) */
+    blockRects?: Array<{ x: number; y: number; w: number; h: number }>;
 }
 
 const CULTURE_PALETTES: Record<BaseCultureKey, CityTilePalette> = {

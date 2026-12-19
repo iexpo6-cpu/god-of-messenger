@@ -39,6 +39,7 @@ import {
     TerrainTilePart
 } from '../services/cityAssetManifest';
 import { getGroundTileTextures } from '../services/cityGroundTextureEngine';
+import { applyIllustratedCityMap, findIllustratedCityMap, isPointBlocked } from '../services/illustratedCityMaps';
 import {
     ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, CornerDownLeft,
     Map as MapIcon, MessageSquare, Sparkles, ChevronUp, ChevronDown
@@ -175,7 +176,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     const [, setSpriteTick] = useState(0);
 
     // 1. 현재 도시 타일맵 생성
-    const mapData = useMemo(
+    const baseMapData = useMemo(
         () =>
             buildCityTilemap({
                 region,
@@ -214,6 +215,13 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             character.age
         ]
     );
+
+    // 통짜 일러스트 맵이 정해진 도시면 그 그림 위에 같은 시설·NPC를 올린다 (illustratedCityMaps.ts)
+    const mapData = useMemo(() => {
+        const def = findIllustratedCityMap(nation, city, tier);
+        return def ? applyIllustratedCityMap(baseMapData, def) : baseMapData;
+    }, [baseMapData, nation, city, tier]);
+    const illustrated = Boolean(mapData.illustratedUrl);
 
     const playerSprite = useMemo(
         () => resolveEntityRpgSprite(character, region, nation),
@@ -260,7 +268,8 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     }
                     return getBuildingSpriteUrl(mapData.cultureKey, pt.spriteKind);
                 }),
-            ...mapData.props.map(pr => getPropAssetUrl(pr.pack, pr.part))
+            ...mapData.props.map(pr => getPropAssetUrl(pr.pack, pr.part)),
+            ...(mapData.illustratedUrl ? [mapData.illustratedUrl] : [])
         ]);
 
         let mounted = true;
@@ -829,7 +838,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 const tx = Math.floor(cx / CITY_TILE_SIZE);
                 const ty = Math.floor(cy / CITY_TILE_SIZE);
                 if (tx < 0 || ty < 0 || tx >= mapData.cols || ty >= mapData.rows) return true;
-                if (mapData.solid[ty][tx]) return true;
+                // 통짜 그림 맵은 칸이 아니라 픽셀 단위 사각형으로 막는다
+                if (mapData.blockRects) {
+                    if (isPointBlocked(mapData.blockRects, cx, cy)) return true;
+                } else if (mapData.solid[ty][tx]) return true;
             }
             return false;
         };
@@ -1119,7 +1131,16 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 const isImgReady = (img: HTMLImageElement | null): img is HTMLImageElement =>
                     Boolean(img && img.complete && img.naturalWidth > 0);
 
-                for (let y = 0; y < mapData.rows; y++) {
+                // 통짜 일러스트 맵: 타일 대신 그림 한 장을 깐다 (아래 타일 반복문은 0번 돈다)
+                if (illustrated) {
+                    const illusImg = getCachedCityAssetImage(mapData.illustratedUrl as string);
+                    if (isImgReady(illusImg)) {
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.drawImage(illusImg, 0, 0, mapData.cols * ts, mapData.rows * ts);
+                        ctx.imageSmoothingEnabled = false;
+                    }
+                }
+                for (let y = 0; y < (illustrated ? 0 : mapData.rows); y++) {
                     for (let x = 0; x < mapData.cols; x++) {
                         const t = mapData.tiles[y][x];
                         const px = x * ts;
@@ -1254,7 +1275,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
                 // 고품질 중앙 분수대 PNG가 있으면 중앙 광장에 통합 렌더링
                 const customFountainImg = getCachedCityAssetImage(getCultureAssetUrl(mapData.cultureKey, 'fountain'));
-                if (customFountainImg && customFountainImg.complete && customFountainImg.naturalWidth > 0) {
+                if (!illustrated && customFountainImg && customFountainImg.complete && customFountainImg.naturalWidth > 0) {
                     const fx = mapData.fountainCenter.x * ts;
                     const fy = mapData.fountainCenter.y * ts + ts / 2;
                     ctx.imageSmoothingEnabled = false;
@@ -1274,6 +1295,31 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 // Layer 2: 건물 본체 + 지붕 + 간판 + 문/포탈
                 const isNightLike = timePeriod === 'night' || timePeriod === 'dawn' || timePeriod === 'sunset';
                 mapData.portals.forEach(pt => {
+                    if (illustrated) {
+                        // 통짜 그림 맵: 건물은 그림에 이미 있으므로 문 앞 표시와 이름표만 얹는다
+                        const isGate = pt.actionType === 'world_map';
+                        const ix = pt.doorX * ts + ts / 2;
+                        const iy = pt.doorY * ts + ts / 2;
+                        const pulse = 0.5 + Math.sin(now * 0.005) * 0.2;
+                        ctx.fillStyle = isGate ? `rgba(59, 130, 246, ${0.2 + pulse * 0.2})` : `rgba(251, 191, 36, ${0.18 + pulse * 0.2})`;
+                        ctx.beginPath();
+                        ctx.ellipse(ix, iy + 6, 16, 8, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textAlign = 'center';
+                        const label = isGate ? '▼ 성문 / 월드맵' : `${pt.iconText} ${pt.label}`;
+                        const lw = ctx.measureText(label).width + 14;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                        ctx.beginPath();
+                        ctx.roundRect(ix - lw / 2, iy - 36, lw, 20, 6);
+                        ctx.fill();
+                        ctx.strokeStyle = isGate ? '#93c5fd' : pt.accentColor;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.fillText(label, ix, iy - 22);
+                        return;
+                    }
                     if (pt.actionType === 'world_map') {
                         // 남쪽 성문 아치 표시
                         const gx = pt.doorX * ts;
