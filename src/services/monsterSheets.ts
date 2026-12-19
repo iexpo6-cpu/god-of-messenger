@@ -10,6 +10,62 @@ import { getStageArt } from '../utils/stageCanvasKit';
 const SHEETS = new Set(MONSTER_SHEET_IDS);
 export const MONSTER_SHEET_FRAMES = 12;
 
+/**
+ * 몬스터 그림을 도트 NPC와 어울리게 다듬은 사본: 칸마다 어두운 외곽선을 두르고 조금 밝게 한다.
+ * 사실적인 몬스터와 굵은 선의 SD 인물이 한 화면에 설 때 생기는 이질감을 줄인다. 그림마다 한 번만 만든다.
+ */
+const harmonized = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+const harmonize = (img: HTMLImageElement): HTMLImageElement | HTMLCanvasElement => {
+    const hit = harmonized.get(img);
+    if (hit) return hit;
+    try {
+        const w = img.width;
+        const h = img.height;
+        const fw = w / MONSTER_SHEET_FRAMES;
+        const make = () => {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            return c;
+        };
+        const sil = make();
+        const sctx = sil.getContext('2d')!;
+        sctx.drawImage(img, 0, 0);
+        sctx.globalCompositeOperation = 'source-in';
+        sctx.fillStyle = '#0a0e1a';
+        sctx.fillRect(0, 0, w, h);
+        const out = make();
+        const octx = out.getContext('2d')!;
+        const r = Math.max(2, Math.round(h / 56));
+        for (let f = 0; f < MONSTER_SHEET_FRAMES; f++) {
+            octx.save();
+            octx.beginPath();
+            octx.rect(f * fw, 0, fw, h);
+            octx.clip();
+            for (const k of [r, r / 2]) {
+                for (let a = 0; a < 8; a++) {
+                    octx.drawImage(sil, Math.cos((a * Math.PI) / 4) * k, Math.sin((a * Math.PI) / 4) * k);
+                }
+            }
+            octx.restore();
+        }
+        // 어두운 몬스터 그림을 도트 인물 쪽 밝기에 가깝게 (filter를 못 쓰는 브라우저는 외곽선만)
+        if ('filter' in octx) octx.filter = 'brightness(1.1) saturate(1.08) contrast(1.04)';
+        octx.drawImage(img, 0, 0);
+        octx.filter = 'none';
+        harmonized.set(img, out);
+        return out;
+    } catch {
+        return img;
+    }
+};
+
+/** 다듬은 몬스터 동작 띠. 아직 못 받았으면 null */
+export const getMonsterArt = (path: string): HTMLImageElement | HTMLCanvasElement | null => {
+    const img = getStageArt(path);
+    return img ? harmonize(img) : null;
+};
+
 /** i.ibb.co/<id>/파일 → <id> */
 export const monsterSheetUrl = (imageUrl?: string): string | undefined => {
     const id = imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
@@ -63,7 +119,7 @@ export const drawFieldMonsterSheet = (
     hurt = false
 ): boolean => {
     const url = monsterSheetUrl(imageUrl);
-    const art = url ? getStageArt(url) : null;
+    const art = url ? getMonsterArt(url) : null;
     if (!art) return false;
     const now = performance.now();
     const last = trail.get(mon);

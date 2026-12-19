@@ -963,7 +963,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     } else {
                         p.x += (dx / dist) * speed;
                         p.y += (dy / dist) * speed;
-                        p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+                        p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
                     }
                     p.moving = true;
                 } else {

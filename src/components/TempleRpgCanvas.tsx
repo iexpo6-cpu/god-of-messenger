@@ -902,7 +902,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const ny = p.y + dy * speed * dt;
                         if (!isBlocked(nx, p.y)) p.x = nx;
                         if (!isBlocked(p.x, ny)) p.y = ny;
-                        p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+                        p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
                         p.animTimer += dt;
                         if (p.animTimer > 0.14) {
                             p.animTimer = 0;

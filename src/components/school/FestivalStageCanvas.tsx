@@ -411,7 +411,7 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
             s.timer -= dt;
             const { vx, vy } = moveInput();
             p.moving = vx !== 0 || vy !== 0;
-            if (p.moving) p.dir = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : vy < 0 ? 'up' : 'down';
+            if (p.moving) p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : vy < 0 ? 'up' : 'down';
             p.x = clamp(p.x + vx * 150 * dt, 180, 780);
             p.y = clamp(p.y + vy * 150 * dt, FLOOR_TOP + 40, FLOOR_BOTTOM - 8);
             const reached = Math.hypot(p.x - sc.mark.x, (p.y - sc.mark.y) * 1.6) < 32;

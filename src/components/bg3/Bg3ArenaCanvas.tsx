@@ -75,7 +75,7 @@ import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
-import { monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
+import { getMonsterArt, monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
@@ -4406,7 +4406,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
                 // 아군도 몬스터 외형을 입었으면 같은 띠로 그린다
                 const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
-                const monArt = monUrl ? getStageArt(monUrl) : null;
+                const monArt = monUrl ? getMonsterArt(monUrl) : null;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
                 const faceLeft = !!foe && foe.x < u.x;

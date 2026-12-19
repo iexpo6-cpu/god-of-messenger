@@ -357,7 +357,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
         const p = playerRef.current;
         const dx = x - p.x;
         const dy = y - p.y;
-        p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+        p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
         const npc = npcsRef.current.find(n => Math.abs(n.x - x) < 1 && Math.abs(n.y - y) < 1);
         if (npc) npc.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'up' : 'down';
     };
@@ -556,7 +556,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                     p.targetX = null;
                     p.targetY = null;
                 }
-                p.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
+                p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
                 p.moving = true;
                 p.animTimer += dt;
                 if (p.animTimer >= 0.14) {

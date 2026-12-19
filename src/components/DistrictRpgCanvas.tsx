@@ -1361,7 +1361,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 const ny = p.y + (vy / len) * step;
                 if (!isBlocked(nx, p.y)) p.x = nx;
                 if (!isBlocked(p.x, ny)) p.y = ny;
-                p.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
+                p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
                 p.moving = true;
                 p.animTimer += dt;
                 if (p.animTimer >= 0.14) {

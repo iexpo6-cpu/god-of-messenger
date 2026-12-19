@@ -7,7 +7,7 @@ import FxArtEditor from './FxArtEditor';
 import { drawElementFx, elementFxKindOf, makeElementFx } from './bg3/bg3HitFx';
 import { ARMED_ATTACK_MS, SLASH_PIN_MS, attachMeleeFx, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff , type WeaponFx } from '../services/weaponFxService';
 import { poseFrameOf, applyUnitMotion } from '../services/unitMotion';
-import { monsterLookSheetUrl, monsterFrameOf, MONSTER_SHEET_FRAMES } from '../services/monsterSheets';
+import { getMonsterArt, monsterLookSheetUrl, monsterFrameOf, MONSTER_SHEET_FRAMES } from '../services/monsterSheets';
 import { drawAttackFx } from '../services/monsterFx';
 import { handOf } from '../services/handAnchor';
 import { getLpcActionPose } from '../services/lpcCompositeService';
@@ -146,7 +146,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             const mt = now % 1400;
             const mRanged = weapon ? isRangedWeaponFx(weapon) : false;
             const attack = { start: now - mt, angle: 0, ranged: mRanged };
-            const monArt = getStageArt(monUrl);
+            const monArt = getMonsterArt(monUrl);
             const size = 62 * 1.3;
             ctx.save();
             ctx.translate(0, 590);

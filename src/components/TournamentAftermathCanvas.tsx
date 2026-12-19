@@ -66,7 +66,7 @@ const CONFETTI = ['#e5484d', '#f5b83d', '#3f8fd6', '#46a758', '#f2f0e9', '#c75bb
 const FONT = '"Pretendard", "Noto Sans KR", sans-serif';
 
 const dirOf = (dx: number, dy: number): SpriteDirection =>
-    Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+    Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
 
 const KEY_VECTOR: Record<string, [number, number]> = {
     ArrowUp: [0, -1], KeyW: [0, -1],

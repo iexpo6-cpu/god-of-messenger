@@ -1707,7 +1707,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     p.targetY = null;
                 }
 
-                if (Math.abs(vx) > Math.abs(vy)) p.dir = vx > 0 ? 'right' : 'left';
+                if (Math.abs(vx) >= Math.abs(vy)) p.dir = vx > 0 ? 'right' : 'left';
                 else p.dir = vy > 0 ? 'down' : 'up';
 
                 p.moving = true;

@@ -1001,7 +1001,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     p.targetX = null;
                     p.targetY = null;
                 }
-                p.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
+                p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
                 p.moving = true;
                 p.animTimer += dt;
                 if (p.animTimer >= 0.14) {
