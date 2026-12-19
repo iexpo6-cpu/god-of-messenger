@@ -330,6 +330,8 @@ const buildTempleDecorations = (): TempleDeco[] => {
 };
 
 const TEMPLE_DECOS = buildTempleDecorations();
+const EMPTY_TEMPLE_PERSONNEL: TemplePersonnel = { knightIds: [], butlerIds: [], maidIds: [] };
+const EMPTY_TEMPLE_VISITORS: NonNullable<NonNullable<Character['base']>['templeVisitors']>[string] = [];
 
 const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     character,
@@ -428,13 +430,10 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     partyFollowersRef.current = partyFollowers;
     const partyTrailRef = useRef(new PartyTrail());
 
-    const personnel: TemplePersonnel = character.base?.templePersonnel?.[templeKey] || {
-        knightIds: [],
-        butlerIds: [],
-        maidIds: []
-    };
+    // 데이터가 없을 때도 같은 객체를 쓴다 (매 렌더마다 새로 만들면 NPC 목록이 다시 만들어져 NPC가 처음 자리로 순간이동한다)
+    const personnel: TemplePersonnel = character.base?.templePersonnel?.[templeKey] || EMPTY_TEMPLE_PERSONNEL;
 
-    const visitors = character.base?.templeVisitors?.[templeKey] || [];
+    const visitors = character.base?.templeVisitors?.[templeKey] || EMPTY_TEMPLE_VISITORS;
 
     const npcs = useMemo<TempleNpc[]>(() => {
         const list: TempleNpc[] = [];

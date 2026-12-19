@@ -276,6 +276,12 @@ const buildMagyeDecorations = (): MagyeDeco[] => {
 };
 
 const MAGYE_DECOS = buildMagyeDecorations();
+const EMPTY_DOMINION: DominionData = {
+    fear: 0,
+    corruption: 0,
+    facilityLevels: { harvester: 1, breeder: 1, torture: 1 },
+    personnel: { overseerIds: [], executionerIds: [] }
+};
 
 const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     character,
@@ -330,12 +336,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         });
     }, [illus]);
 
-    const dominion: DominionData = character.magyeDominions?.[city] || {
-        fear: 0,
-        corruption: 0,
-        facilityLevels: { harvester: 1, breeder: 1, torture: 1 },
-        personnel: { overseerIds: [], executionerIds: [] }
-    };
+    // 데이터가 없을 때도 같은 객체를 쓴다 (매 렌더마다 새로 만들면 NPC 목록이 다시 만들어져 NPC가 처음 자리로 순간이동한다)
+    const dominion: DominionData = character.magyeDominions?.[city] || EMPTY_DOMINION;
 
     const allComps = useMemo(
         () => [...character.companions, ...(character.inactiveCompanions || [])],
