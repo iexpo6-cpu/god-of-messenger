@@ -44,8 +44,49 @@ const makeTester = (tier: Tier, grade: number, time: string): Character => {
     } as Character;
 };
 
+/** 주소 인자로 특정 장면을 바로 연다: ?tester=school&region=유럽&nation=프랑스&city=파리&scene=in_dorm_hall&tier=Middle */
+const URL_Q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const SCENE_PARAM = URL_Q.get('scene');
+const URL_LOC = URL_Q.get('nation')
+    ? { region: URL_Q.get('region') || '유럽', nation: URL_Q.get('nation') as string, city: URL_Q.get('city') || '파리' }
+    : null;
+const URL_TIER = (URL_Q.get('tier') as Tier | null) || null;
+
+const sceneToState = (scene: string | null, tier: Tier) => {
+    const base = { charId: 'school_tester', tier: null as Tier | null, room: null as string | null, dormRoom: null as any, clubRoom: null as string | null, classRoomSubject: null as string | null };
+    if (!scene || scene === 'plaza') return base;
+    base.tier = tier;
+    if (scene === 'campus') return base;
+    const clubs: Record<string, string> = { melee: '근접 무기부', ranged: '원거리 무기부', magic: '마법 공학부', council: '학생회', disc: '선도부' };
+    switch (scene) {
+        case 'in_office': return { ...base, room: 'Office' };
+        case 'in_training': return { ...base, room: 'Training' };
+        case 'in_library': return { ...base, room: 'Library' };
+        case 'in_classroom_hall': return { ...base, room: 'Classroom' };
+        case 'in_classroom_martial': return { ...base, room: 'Classroom', classRoomSubject: 'Combat' };
+        case 'in_classroom_arcane': return { ...base, room: 'Classroom', classRoomSubject: 'Magic' };
+        case 'in_classroom_divine': return { ...base, room: 'Classroom', classRoomSubject: 'Divine' };
+        case 'in_dorm_hall': return { ...base, room: 'Dormitory' };
+        case 'in_dorm_room_m': return { ...base, room: 'Dormitory', dormRoom: { gender: '남성', grade: 1, label: '남자 기숙사 1학년' } };
+        case 'in_dorm_room_f': return { ...base, room: 'Dormitory', dormRoom: { gender: '여성', grade: 1, label: '여자 기숙사 1학년' } };
+        case 'in_club_hall': return { ...base, room: 'Club' };
+        default:
+            if (scene.startsWith('in_club_')) return { ...base, room: 'Club', clubRoom: clubs[scene.replace('in_club_', '')] || null };
+            return base;
+    }
+};
+
 const SchoolTester: React.FC = () => {
-    const [tier, setTier] = useState<Tier>('Elementary');
+    // 처음 한 번만, 주소의 장면 인자를 저장 상태로 써서 캔버스가 그 장면으로 열리게 한다
+    useState(() => {
+        if (SCENE_PARAM) {
+            try {
+                sessionStorage.setItem('shinryoku_school_campus_state', JSON.stringify(sceneToState(SCENE_PARAM, URL_TIER || 'Elementary')));
+            } catch {}
+        }
+        return 0;
+    });
+    const [tier, setTier] = useState<Tier>(URL_TIER || 'Elementary');
     const [grade, setGrade] = useState(1);
     const [start, setStart] = useState<'plaza' | 'campus'>('plaza');
     const [time, setTime] = useState('10:00');
@@ -53,7 +94,7 @@ const SchoolTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => makeTester('Elementary', 1, '10:00'));
     const [log, setLog] = useState<string[]>([]);
 
-    const loc = character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
+    const loc = URL_LOC || character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
 
     /** 설정을 바꾸면 테스트 학생을 새로 만들고 시작 위치로 다시 연다 */
     const reload = (next: { tier?: Tier; grade?: number; start?: 'plaza' | 'campus'; time?: string }) => {
