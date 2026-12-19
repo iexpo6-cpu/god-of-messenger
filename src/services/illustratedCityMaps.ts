@@ -161,8 +161,8 @@ const SACRED_LAYOUT: IllustratedLayout = {
     srcW: 1344,
     srcH: 756,
     // 안뜰 전체를 걸을 수 있고, 눈으로 봐서 못 지나가는 곳(건물·성벽·탑·물길·분수·난간·성문 탑)만 막는다.
-    // 성문 통로는 문 바로 앞까지만 열어 성문 지붕 위로는 올라가지 못하게 한다.
-    walkable: [B(120, 120, 1110, 490), B(625, 600, 95, 24)],
+    // 성문 통로는 성문 문짝 앞까지 열어 걸어서 문으로 다가가 나갈 수 있게 하고, 양옆 탑 위로는 못 올라간다.
+    walkable: [B(120, 120, 1110, 490), B(625, 600, 95, 100)],
     canopies: [
         B(340, 155, 75, 70), B(975, 105, 65, 65), B(240, 405, 80, 70), B(1025, 400, 80, 75),
         B(125, 490, 65, 65), B(1160, 485, 70, 65), B(95, 400, 40, 85), B(1215, 400, 40, 85)
@@ -187,9 +187,10 @@ const SACRED_LAYOUT: IllustratedLayout = {
     ],
     gate: { tx: 17, ty: 16 },
     spawn: { tx: 17, ty: 14 },
+    // 문·난간·화단·가로등 위에 서지 않게, 눈으로 봐서 비어 있는 포장 바닥에만 둔다
     npcSpots: [
-        { tx: 8, ty: 8 }, { tx: 10, ty: 12 }, { tx: 14, ty: 13 }, { tx: 20, ty: 13 }, { tx: 24, ty: 12 }, { tx: 26, ty: 8 },
-        { tx: 14, ty: 7 }, { tx: 20, ty: 7 }, { tx: 12, ty: 10 }, { tx: 22, ty: 10 }, { tx: 17, ty: 14 }, { tx: 17, ty: 9 }
+        { tx: 7, ty: 10 }, { tx: 10, ty: 10 }, { tx: 14, ty: 12 }, { tx: 20, ty: 11 }, { tx: 24, ty: 10 }, { tx: 26, ty: 10 },
+        { tx: 12, ty: 9 }, { tx: 21, ty: 9 }, { tx: 17, ty: 13 }, { tx: 16, ty: 12 }, { tx: 17, ty: 11 }, { tx: 14, ty: 9 }
     ]
 };
 const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITAL_LAYOUT, city: CITY_LAYOUT, town: TOWN_LAYOUT };

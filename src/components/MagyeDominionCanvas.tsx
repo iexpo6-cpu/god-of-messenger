@@ -1029,11 +1029,11 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     }
                     ctx.font = 'bold 12px sans-serif';
                     ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(honorificTitle).width + 14;
+                    const ptw = ctx.measureText(character.name).width + 14;
                     ctx.fillStyle = 'rgba(9, 9, 11, 0.9)';
                     ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
                     ctx.fillStyle = '#fca5a5';
-                    ctx.fillText(honorificTitle, p.x, p.y + 35);
+                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     embers.forEach(pt => {
                         pt.y -= pt.speed * dt;
