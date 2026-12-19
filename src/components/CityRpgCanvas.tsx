@@ -598,12 +598,14 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
         // 1. 포탈/건물 문 (현재 타일 또는 1칸 이내)
         let closestPortal: CityPortalNode | null = null;
-        let minPortalDist = 1.6;
+        let minPortalDist = Infinity;
         for (const portal of mapData.portals) {
             const dx = portal.doorX - tileX;
             const dy = portal.doorY - tileY;
             const d = Math.hypot(dx, dy);
-            if (d <= minPortalDist) {
+            // 그림 맵의 성문은 지붕 밑동이 막혀 있어 문 칸 가까이 설 수 없으므로 입장 범위를 넓힌다
+            const range = mapData.illustratedUrl && portal.actionType === 'world_map' ? 3.2 : 1.6;
+            if (d <= range && d < minPortalDist) {
                 minPortalDist = d;
                 closestPortal = portal;
             }
