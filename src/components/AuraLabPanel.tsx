@@ -6,7 +6,9 @@ import { FxArt, drawCustomHitFx } from '../services/customFx';
 import FxArtEditor from './FxArtEditor';
 import { drawElementFx, elementFxKindOf, makeElementFx } from './bg3/bg3HitFx';
 import { ARMED_ATTACK_MS, SLASH_PIN_MS, attachMeleeFx, drawHandWeapon, drawHeldWeapon, drawWeaponFx, heldMotionOf, isRangedWeaponFx, weaponFxKind, weaponGradeOf, isWeaponFxOff , type WeaponFx } from '../services/weaponFxService';
-import { poseFrameOf } from '../services/unitMotion';
+import { poseFrameOf, applyUnitMotion } from '../services/unitMotion';
+import { monsterLookSheetUrl, monsterFrameOf, MONSTER_SHEET_FRAMES } from '../services/monsterSheets';
+import { drawAttackFx } from '../services/monsterFx';
 import { handOf } from '../services/handAnchor';
 import { getLpcActionPose } from '../services/lpcCompositeService';
 import { getStageArt } from '../utils/stageCanvasKit';
@@ -138,6 +140,38 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             return;
         }
 
+        // 몬스터 외형: 전투와 같이 몬스터 동작 띠와 몬스터의 공격 효과(기 모으기·먼지·폭발)를 보여 주고, 무기 효과도 얹는다
+        const monUrl = monsterLookSheetUrl(sprite);
+        if (monUrl) {
+            const mt = now % 1400;
+            const mRanged = weapon ? isRangedWeaponFx(weapon) : false;
+            const attack = { start: now - mt, angle: 0, ranged: mRanged };
+            const monArt = getStageArt(monUrl);
+            const size = 62 * 1.3;
+            ctx.save();
+            ctx.translate(0, 590);
+            ctx.scale(230 / 62, 230 / 62);
+            if (monArt) {
+                const mv = monsterFrameOf(now, attack, undefined, undefined, false);
+                const fw = monArt.width / MONSTER_SHEET_FRAMES;
+                ctx.save();
+                applyUnitMotion(ctx, 0, 0, now, attack, undefined, 1.3, 0.7);
+                if (mv?.flip) ctx.scale(-1, 1);
+                ctx.drawImage(monArt, (mv?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, -size * 0.97, size, size);
+                ctx.restore();
+            }
+            drawAttackFx(ctx, 0, 4, size, now, attack);
+            if (weapon) {
+                const wfx: WeaponFx = {
+                    kind: weapon, start: now - mt + (mRanged ? 160 : 170), flight: mRanged ? 210 : 0, from: { x: 0, y: -14 }, fromTip: false,
+                    to: { x: mRanged ? 130 : 56, y: mRanged ? -14 : -12 }, art: fxDraft || savedWeaponFx,
+                    color: draft?.part === 'fx' ? draft.color : target.weaponFxColor
+                };
+                drawWeaponFx(ctx, wfx, now);
+            }
+            ctx.restore();
+            return;
+        }
         if (!weapon) {
             drawStagePerson(ctx, sprite, 0, 590, 'down', false, now, { size: 230 });
             return;

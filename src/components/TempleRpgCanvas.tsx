@@ -1144,11 +1144,11 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
                     ctx.font = 'bold 12px sans-serif';
                     ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(honorificTitle).width + 14;
+                    const ptw = ctx.measureText(character.name).width + 14;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                     ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
                     ctx.fillStyle = '#fde047';
-                    ctx.fillText(honorificTitle, p.x, p.y + 35);
+                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     // 6. 상승하는 금빛 성광 파티클
                     particles.forEach(pt => {

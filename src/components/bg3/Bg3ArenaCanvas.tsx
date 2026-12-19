@@ -1810,7 +1810,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             const lastFrom = legs.length > 1 ? legs[legs.length - 2] : { x: cur.x, y: cur.y };
             const dir = calcDir(tx - lastFrom.x, ty - lastFrom.y);
-            const totalDur = opts?.ms ?? (fastMode ? Math.min(320, Math.max(140, d * 0.7)) : Math.min(720, Math.max(220, d * 1.35)));
+            const totalDur = opts?.ms ?? (fastMode ? Math.min(760, Math.max(160, d * 1.1)) : Math.min(1700, Math.max(320, d * 2.4)));
             let sx = cur.x;
             let sy = cur.y;
             let lastWalk: WalkAnim | null = null;
@@ -4231,7 +4231,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // Walking interpolation
                 const wa = walkAnimRef.current;
                 if (wa && wa.unitId === u.id) {
-                    const t = Math.min(1, (now - wa.startTime) / wa.duration);
+                    const t = Math.max(0, Math.min(1, (now - wa.startTime) / wa.duration));
                     ux = wa.sx + (wa.tx - wa.sx) * t;
                     uy = wa.sy + (wa.ty - wa.sy) * t;
                     if (wa.isJump) jumpArcY = Math.sin(t * Math.PI) * 68;
