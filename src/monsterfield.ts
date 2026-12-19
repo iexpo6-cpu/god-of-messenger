@@ -108,6 +108,26 @@ INSTANT_DUNGEON_MONSTER_TEMPLATES.forEach(m => {
     }
 });
 
+const BASE_ASSET_URL = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+
+const WAR_MONSTER_IMAGE_MAP: Record<string, string> = {
+    '스켈레톤': `${BASE_ASSET_URL}assets/visuals/war_monsters/skeleton.png`,
+    '와이버': `${BASE_ASSET_URL}assets/visuals/war_monsters/wyvern.png`,
+    '곰': `${BASE_ASSET_URL}assets/visuals/war_monsters/bear.png`,
+    '호랑이': `${BASE_ASSET_URL}assets/visuals/war_monsters/tiger.png`,
+    '라이언': `${BASE_ASSET_URL}assets/visuals/war_monsters/lion.png`,
+    '상어': `${BASE_ASSET_URL}assets/visuals/war_monsters/shark.png`,
+    '페가수스': `${BASE_ASSET_URL}assets/visuals/war_monsters/pegasus.png`,
+    '코카트리스': `${BASE_ASSET_URL}assets/visuals/war_monsters/cockatrice.png`,
+    '만티코어': `${BASE_ASSET_URL}assets/visuals/war_monsters/manticore.png`,
+    '케르베로스': `${BASE_ASSET_URL}assets/visuals/war_monsters/cerberus.png`,
+    '데몬': `${BASE_ASSET_URL}assets/visuals/war_monsters/demon.png`,
+    '엔젤': `${BASE_ASSET_URL}assets/visuals/war_monsters/angel.png`,
+    '늑대인간': `${BASE_ASSET_URL}assets/visuals/war_monsters/werewolf.png`,
+    '와이트': `${BASE_ASSET_URL}assets/visuals/war_monsters/wight.png`,
+    '데스나이트': `${BASE_ASSET_URL}assets/visuals/war_monsters/death_knight.png`,
+};
+
 export const ALL_MONSTER_IMAGE_MAP: Record<string, string> = {
     ...ASIA_MONSTER_IMAGE_MAP,
     ...EUROPE_MONSTER_IMAGE_MAP,
@@ -119,6 +139,7 @@ export const ALL_MONSTER_IMAGE_MAP: Record<string, string> = {
     ...DEMON_MONSTER_IMAGE_MAP,
     ...BEAST_MONSTER_IMAGE_MAP,
     ...INSTANT_DUNGEON_IMAGE_MAP,
+    ...WAR_MONSTER_IMAGE_MAP,
 };
 
 const resolveMonsterVisualUrl = (rawName: string): string => {

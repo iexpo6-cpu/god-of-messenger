@@ -98,6 +98,23 @@ export const resolveDungeonAssetUrl = (key: DungeonAssetKey): string => {
     return `${normalizedBase}assets/props/dungeon/${key}.png`;
 };
 
+const dungeonFloorIllusCache = new Map<string, HTMLImageElement | null>();
+const dungeonFloorIllusLoading = new Set<string>();
+
+const getDungeonFloorIllus = (themeName: 'stone' | 'volcanic' | 'mythic' | 'celestial'): HTMLImageElement | null => {
+    if (dungeonFloorIllusCache.has(themeName)) return dungeonFloorIllusCache.get(themeName) || null;
+    if (!dungeonFloorIllusLoading.has(themeName)) {
+        dungeonFloorIllusLoading.add(themeName);
+        const base = ((import.meta as any).env?.BASE_URL as string | undefined) || './';
+        const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+        const img = new Image();
+        img.onload = () => dungeonFloorIllusCache.set(themeName, img);
+        img.onerror = () => dungeonFloorIllusCache.set(themeName, null);
+        img.src = `${normalizedBase}assets/visuals/dungeon_floors/dungeon_floor_${themeName}.jpg`;
+    }
+    return null;
+};
+
 const getDungeonImage = (key: DungeonAssetKey): HTMLImageElement | null => {
     if (dungeonImageCache.has(key)) return dungeonImageCache.get(key) || null;
     if (!dungeonImageLoading.has(key)) {
@@ -192,7 +209,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [zoom, setZoom] = useState<number>(0.92);
+    const [zoom, setZoom] = useState<number>(1.12);
     const [viewportSize, setViewportSize] = useState({ width: 720, height: 500 });
     const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null);
 
@@ -517,12 +534,12 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
             ctx.translate(-(cam.x + TILE_PX / 2), -(cam.y + TILE_PX / 2));
 
             const isFinalFloor = gs.currentFloor === gs.maxFloors - 1;
-            const floorKey: DungeonAssetKey = isSeasonalBoss
-                ? (isFinalFloor || gs.currentFloor % 2 === 1 ? 'tile_floor_celestial' : 'tile_floor_mythic')
-                : (isFinalFloor || gs.currentFloor >= 1 ? 'tile_floor_volcanic' : 'tile_floor_stone');
-            const wallKey: DungeonAssetKey = isSeasonalBoss
-                ? (isFinalFloor || gs.currentFloor % 2 === 1 ? 'tile_wall_celestial' : 'tile_wall_mythic')
-                : (isFinalFloor || gs.currentFloor >= 1 ? 'tile_wall_volcanic' : 'tile_wall_stone');
+            const floorThemeName: 'stone' | 'volcanic' | 'mythic' | 'celestial' = isSeasonalBoss
+                ? (isFinalFloor || gs.currentFloor % 2 === 1 ? 'celestial' : 'mythic')
+                : (isFinalFloor || gs.currentFloor >= 1 ? 'volcanic' : 'stone');
+            const floorKey: DungeonAssetKey = `tile_floor_${floorThemeName}` as DungeonAssetKey;
+            const wallKey: DungeonAssetKey = `tile_wall_${floorThemeName}` as DungeonAssetKey;
+            const bigFloorImg = getDungeonFloorIllus(floorThemeName);
             const floorImg = getDungeonImage(floorKey);
             const wallImg = getDungeonImage(wallKey);
             const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
@@ -638,23 +655,38 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
                         continue;
                     }
 
-                    // Walkable Floor Tile
-                    if (floorImg) {
+                    // Walkable Floor Tile (2.5D 대형 일러스트 바닥 우선, 미로딩 시 기존 타일 폴백)
+                    if (bigFloorImg && bigFloorImg.complete && bigFloorImg.naturalWidth > 0) {
+                        const sw = bigFloorImg.naturalWidth / gs.width;
+                        const sh = bigFloorImg.naturalHeight / gs.height;
+                        ctx.drawImage(
+                            bigFloorImg,
+                            x * sw,
+                            y * sh,
+                            sw,
+                            sh,
+                            px,
+                            py,
+                            TILE_PX,
+                            TILE_PX
+                        );
+                    } else if (floorImg) {
                         ctx.drawImage(floorImg, px, py, TILE_PX, TILE_PX);
                         // 체커보드 미세 명암 차이로 타일 격자감 부여
                         if ((x + y) % 2 === 1) {
                             ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
                             ctx.fillRect(px, py, TILE_PX, TILE_PX);
                         }
+                        ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(px + 0.5, py + 0.5, TILE_PX - 1, TILE_PX - 1);
                     } else {
                         ctx.fillStyle = (x + y) % 2 === 0 ? theme.floorA : theme.floorB;
                         ctx.fillRect(px, py, TILE_PX, TILE_PX);
+                        ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(px + 0.5, py + 0.5, TILE_PX - 1, TILE_PX - 1);
                     }
-
-                    // 타일 이음새 베벨
-                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(px + 0.5, py + 0.5, TILE_PX - 1, TILE_PX - 1);
 
                     // 2.5D 바닥 Ambient Occlusion (벽과 맞닿는 바닥 가장자리에 깊은 그림자 드리우기)
                     const wallN = y > 0 && gs.tiles[y - 1][x].type === 'wall';

@@ -723,7 +723,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         });
     });
     const unitsRef = useRef<Bg3Unit[]>(units);
-    unitsRef.current = units;
+    useEffect(() => {
+        unitsRef.current = units;
+    }, [units]);
+    const commitUnits = useCallback((updater: Bg3Unit[] | ((prev: Bg3Unit[]) => Bg3Unit[])) => {
+        const next = typeof updater === 'function' ? updater(unitsRef.current) : updater;
+        unitsRef.current = next;
+        setUnits(next);
+        return next;
+    }, []);
 
     const [surfaces, setSurfaces] = useState<Bg3SurfacePool[]>(() => arena.initialSurfaces);
     const surfacesRef = useRef<Bg3SurfacePool[]>(surfaces);
@@ -1906,7 +1914,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 arena.obstacles.splice(steppedFortIdx, 1);
                 setConsumedFortTick(t => t + 1);
             }
-            setUnits(prev =>
+            commitUnits(prev =>
                 prev.map(u => {
                     if (u.id !== unitId) return u;
                     const nextHp = steppedFort ? Math.min(u.maxHp, u.hp + fortHealAmt) : u.hp;
@@ -2239,102 +2247,106 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // [돌진(Dash) / 텔레포트(Teleport) 이동 연계 공격!]
+            const liveCasterInit = unitsRef.current.find(u => u.id === caster.id) || caster;
             const skillMoveMode = skill?.zoneConfig?.movementMode;
-            let casterAfterMoveX = caster.x;
-            let casterAfterMoveY = caster.y;
+            let casterAfterMoveX = liveCasterInit.x;
+            let casterAfterMoveY = liveCasterInit.y;
             if ((skillMoveMode === 'dash' || skillMoveMode === 'teleport') && !isPureDebuffSkill) {
-                const angToAim = Math.atan2(aimY - caster.y, aimX - caster.x);
-                const standoffPx = targets.length === 1 ? (targets[0].radius || 22) + (caster.radius || 20) + 6 : 24;
-                const distToAim = distPx(caster.x, caster.y, aimX, aimY);
+                const angToAim = Math.atan2(aimY - liveCasterInit.y, aimX - liveCasterInit.x);
+                const standoffPx = targets.length === 1 ? (targets[0].radius || 22) + (liveCasterInit.radius || 20) + 6 : 24;
+                const distToAim = distPx(liveCasterInit.x, liveCasterInit.y, aimX, aimY);
                 const moveDist = Math.max(0, distToAim - standoffPx);
-                const landX = Math.max(48, Math.min(arenaW - 48, caster.x + Math.cos(angToAim) * moveDist));
-                const landY = Math.max(48, Math.min(arenaH - 48, caster.y + Math.sin(angToAim) * moveDist));
+                const landX = Math.max(48, Math.min(arenaW - 48, liveCasterInit.x + Math.cos(angToAim) * moveDist));
+                const landY = Math.max(48, Math.min(arenaH - 48, liveCasterInit.y + Math.sin(angToAim) * moveDist));
 
                 if (skillMoveMode === 'dash') {
-                    spawnParticles(caster.x, caster.y, '#38bdf8', 16, 3.4);
-                    addFloatText(caster.x, caster.y - 32, '💨 돌진!', '#38bdf8', 1.15);
+                    spawnParticles(liveCasterInit.x, liveCasterInit.y, '#38bdf8', 16, 3.4);
+                    addFloatText(liveCasterInit.x, liveCasterInit.y - 32, '💨 돌진!', '#38bdf8', 1.15);
                     // 돌진도 장애물을 뚫지 않고 돌아서 간다
-                    const dashPlan = planBg3Move(caster, landX, landY, 999, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                    const dashPlan = planBg3Move(liveCasterInit, landX, landY, 999, arena.obstacles, unitsRef.current, arenaW, arenaH);
                     if (dashPlan) {
-                        await animateMove(caster.id, dashPlan.end.x, dashPlan.end.y, false, dashPlan.path.points);
+                        await animateMove(liveCasterInit.id, dashPlan.end.x, dashPlan.end.y, false, dashPlan.path.points);
                         casterAfterMoveX = dashPlan.end.x;
                         casterAfterMoveY = dashPlan.end.y;
                     } else {
-                        await animateMove(caster.id, landX, landY, false);
+                        await animateMove(liveCasterInit.id, landX, landY, false);
                         casterAfterMoveX = landX;
                         casterAfterMoveY = landY;
                     }
                     spawnParticles(casterAfterMoveX, casterAfterMoveY, '#38bdf8', 18, 3.8);
-                    pushCombatLog(`💨 ${caster.name}이(가) [${skill?.name}] 돌진 이동 공격!`, 'info', roundNum);
+                    pushCombatLog(`💨 ${liveCasterInit.name}이(가) [${skill?.name}] 돌진 이동 공격!`, 'info', roundNum);
                 } else {
                     // 텔레포트: 장애물·기회공격 무시하고 즉시 순간이동!
-                    spawnParticles(caster.x, caster.y, '#c084fc', 24, 4.0);
-                    addFloatText(caster.x, caster.y - 32, '⚡ 순간이동!', '#c084fc', 1.15);
+                    spawnParticles(liveCasterInit.x, liveCasterInit.y, '#c084fc', 24, 4.0);
+                    addFloatText(liveCasterInit.x, liveCasterInit.y - 32, '⚡ 순간이동!', '#c084fc', 1.15);
                     // 한 칸에 바로 옮기지 않고 아주 빠르게 미끄러져 가서(이동력은 쓰지 않음) 갑자기 사라졌다 나타나는 어색함을 줄인다
-                    await animateMove(caster.id, landX, landY, false, undefined, { ms: fastMode ? 110 : 180, free: true });
-                    setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: faceDir } : u)));
+                    await animateMove(liveCasterInit.id, landX, landY, false, undefined, { ms: fastMode ? 110 : 180, free: true });
+                    commitUnits(prev => prev.map(u => (u.id === liveCasterInit.id ? { ...u, dir: faceDir } : u)));
                     cameraTargetRef.current = { x: landX, y: landY };
                     spawnParticles(landX, landY, '#fde047', 26, 4.2);
                     addFloatText(landX, landY - 36, '⚡ 텔레포트 타격!', '#fde047', 1.2);
-                    pushCombatLog(`⚡ ${caster.name}이(가) [${skill?.name}] 텔레포트 순간이동 공격!`, 'info', roundNum);
+                    pushCombatLog(`⚡ ${liveCasterInit.name}이(가) [${skill?.name}] 텔레포트 순간이동 공격!`, 'info', roundNum);
                     casterAfterMoveX = landX;
                     casterAfterMoveY = landY;
                 }
             }
 
-            await emitDualLayerVfx({ ...caster, x: casterAfterMoveX, y: casterAfterMoveY }, targets, aimX, aimY, skill, targeting);
-
-            const effectiveMpCost = Math.max(0, Math.round(mpCost * (1 - qteRes.mpPaybackPct)));
-            let updatedUnits = unitsRef.current.map(u => {
-                if (u.id === caster.id) {
-                    const nextMp = Math.max(0, u.mp - effectiveMpCost);
-                    if (u.sourceEntity && (u.sourceEntity as any).stats) {
-                        (u.sourceEntity as any).stats.mp = nextMp;
-                    }
-                    return {
-                        ...u,
-                        x: casterAfterMoveX,
-                        y: casterAfterMoveY,
-                        dir: faceDir,
-                        mp: nextMp,
-                        hasAction: false,
-                        // 일반 공격·스킬 사용 후에는 잔여 이동 거리를 0으로 고정 (공격 후 추가 이동 불가)
-                        remainingMeters: 0
-                    };
-                }
-                if (bondCompId && u.sourceCompanionId === bondCompId) {
-                    const nextCompMp = Math.max(0, u.mp - mpCost);
-                    if (u.sourceEntity && (u.sourceEntity as any).stats) {
-                        (u.sourceEntity as any).stats.mp = nextCompMp;
-                    }
-                    return { ...u, mp: nextCompMp };
-                }
-                return u;
-            });
+            let updatedUnits = unitsRef.current;
             let totalDmg = 0;
             let kills = 0;
             let comboBanner = '';
             const comboSurfaceOps: Bg3SurfaceOp[] = [];
             let anyCritByAlly = false;
 
-            for (const target of targets) {
-                const curTargetObj = updatedUnits.find(u => u.id === target.id) || target;
-                const curCasterObj = updatedUnits.find(u => u.id === caster.id) || caster;
+            try {
+                await emitDualLayerVfx({ ...liveCasterInit, x: casterAfterMoveX, y: casterAfterMoveY }, targets, aimX, aimY, skill, targeting);
 
-                // 순수 디버프 스킬: CTRL 저항 판정 + 정규 디버프/상태이상 SSOT 적용
-                if (isPureDebuffSkill && skill) {
-                    const debRes = applyBg3SkillDebuffs(curCasterObj, curTargetObj, skill);
-                    debRes.logs.forEach(l => pushCombatLog(l, debRes.resisted ? 'info' : 'warn', roundNum));
-                    if (debRes.resisted) {
-                        addFloatText(target.x, target.y - 26, '🛡️ 저항!', '#94a3b8', 1.05);
-                    } else if (debRes.applied) {
-                        addFloatText(target.x, target.y - 26, `💀 ${skill.name}`, '#f43f5e', 1.1);
+                const effectiveMpCost = Math.max(0, Math.round(mpCost * (1 - qteRes.mpPaybackPct)));
+                updatedUnits = unitsRef.current.map(u => {
+                    if (u.id === caster.id) {
+                        const nextMp = Math.max(0, u.mp - effectiveMpCost);
+                        if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                            (u.sourceEntity as any).stats.mp = nextMp;
+                        }
+                        return {
+                            ...u,
+                            x: casterAfterMoveX,
+                            y: casterAfterMoveY,
+                            dir: faceDir,
+                            mp: nextMp,
+                            hasAction: false,
+                            // 일반 공격·스킬 사용 후에는 잔여 이동 거리를 0으로 고정 (공격 후 추가 이동 불가)
+                            remainingMeters: 0
+                        };
                     }
-                    updatedUnits = updatedUnits.map(u => (u.id === target.id ? debRes.unit : u));
-                    continue;
-                }
+                    if (bondCompId && u.sourceCompanionId === bondCompId) {
+                        const nextCompMp = Math.max(0, u.mp - mpCost);
+                        if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                            (u.sourceEntity as any).stats.mp = nextCompMp;
+                        }
+                        return { ...u, mp: nextCompMp };
+                    }
+                    return u;
+                });
 
-                const res = calculateBg3Damage(curCasterObj, curTargetObj, skill, arena.obstacles, surfacesRef.current, character);
+                for (const target of targets) {
+                    const curTargetObj = updatedUnits.find(u => u.id === target.id) || target;
+                    const curCasterObj = updatedUnits.find(u => u.id === caster.id) || liveCasterInit;
+
+                    // 순수 디버프 스킬: CTRL 저항 판정 + 정규 디버프/상태이상 SSOT 적용
+                    if (isPureDebuffSkill && skill) {
+                        const debRes = applyBg3SkillDebuffs(curCasterObj, curTargetObj, skill);
+                        debRes.logs.forEach(l => pushCombatLog(l, debRes.resisted ? 'info' : 'warn', roundNum));
+                        if (debRes.resisted) {
+                            addFloatText(target.x, target.y - 26, '🛡️ 저항!', '#94a3b8', 1.05);
+                        } else if (debRes.applied) {
+                            addFloatText(target.x, target.y - 26, `💀 ${skill.name}`, '#f43f5e', 1.1);
+                        }
+                        updatedUnits = updatedUnits.map(u => (u.id === target.id ? debRes.unit : u));
+                        continue;
+                    }
+
+                    const res = calculateBg3Damage(curCasterObj, curTargetObj, skill, arena.obstacles, surfacesRef.current, character);
                 // 최종강화 [집중 융합]: 광역 스킬로 적 1명만 적중 시 배율 적용 ({ multiplier, logTag } 객체 안전 분해!)
                 const focusRes = skill ? getFocusFusionDamageMultiplier(skill, targets.length) : { multiplier: 1, logTag: '' };
                 const focusMult = typeof focusRes === 'number' ? focusRes : (focusRes?.multiplier || 1);
@@ -2626,17 +2638,28 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setSurfaces(finalSurfaces);
             }
 
-            setUnits(updatedUnits);
+            commitUnits(updatedUnits);
             const atkMsg = `${caster.name}의 [${skill?.name || caster.weaponLabel || '기본 공격'}]! 총 ${formatCompactKorean(totalDmg)} 피해${
                 kills > 0 ? ` (💀 ${kills}명 처치!)` : ''
             }${comboBanner ? ` · ${comboBanner}` : ''}`;
             setBannerMsg(atkMsg);
             pushCombatLog(atkMsg, 'dmg', roundNum);
-            setActionMode('move');
-            setSelectedSkill(null);
-            if (!fromAi) setBusySafe(false);
+            } catch (combatErr) {
+                console.error('[Bg3ArenaCanvas] executeCombatAction error:', combatErr);
+                commitUnits(prev =>
+                    prev.map(u =>
+                        u.id === caster.id
+                            ? { ...u, x: casterAfterMoveX, y: casterAfterMoveY, hasAction: false, remainingMeters: 0 }
+                            : u
+                    )
+                );
+            } finally {
+                setActionMode('move');
+                setSelectedSkill(null);
+                if (!fromAi) setBusySafe(false);
+            }
 
-            checkBattleOutcome(updatedUnits, roundNum);
+            checkBattleOutcome(unitsRef.current, roundNum);
         },
         [
             battleEnded,
@@ -2648,7 +2671,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             askReactionParry,
             addFloatText,
             spawnKillBurst,
-            checkBattleOutcome
+            checkBattleOutcome,
+            commitUnits
         ]
     );
 

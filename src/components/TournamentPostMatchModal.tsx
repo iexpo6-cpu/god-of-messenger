@@ -53,27 +53,79 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
 
   const handleTalk = (): { quote: string; result?: string } => {
     setTalked(true);
-    if (knownLines) return { quote: knownLines.closing };
-    if (data.tournamentType === 'transcendent') {
-      const lines = data.outcome === 'defeat' ? TRANSCENDENT_QUOTES.winner : TRANSCENDENT_QUOTES.beaten;
-      return { quote: lines[Math.floor(Math.random() * lines.length)] };
-    }
-    // 호감도 랜덤 결정: 50% 확률로 상승 (+5 ~ +15), 50% 확률로 하락 (-5 ~ -15)
-    const isPositive = Math.random() >= 0.5;
-    const delta = isPositive
+
+    // 60% 대화가 잘 통함(상승+인연등록), 20% 어색함(변동 없음), 20% 말실수/갈등(호감도 하락)
+    const roll = Math.random();
+    const isSuccess = roll < 0.6;
+    const isHostile = roll >= 0.8;
+    const delta = isSuccess
       ? Math.floor(Math.random() * 11) + 5
-      : -(Math.floor(Math.random() * 11) + 5);
+      : isHostile
+        ? -(Math.floor(Math.random() * 8) + 5)
+        : 0;
+
+    if (knownLines) {
+      if (isSuccess || isHostile) {
+        const knownDelta = isSuccess
+          ? Math.floor(Math.random() * 4) + 3
+          : -(Math.floor(Math.random() * 4) + 3);
+        const newChar: Character = JSON.parse(JSON.stringify(character));
+        if (!newChar.socialNetwork) newChar.socialNetwork = [];
+        const idx = newChar.socialNetwork.findIndex(
+          s => s.name === cleanName || (data.opponent.id && s.id === data.opponent.id)
+        );
+        if (idx !== -1) {
+          const target = newChar.socialNetwork[idx];
+          target.affection = Math.max(-100, Math.min(100, (target.affection || 0) + knownDelta));
+          newChar.socialNetwork[idx] = target;
+          setAffectionDelta(knownDelta);
+          setUpdatedCharacter(newChar);
+          return {
+            quote: knownLines.closing,
+            result: isSuccess
+              ? `대화가 잘 통했다! 호감도 +${knownDelta}`
+              : `분위기가 험악해졌다! 호감도 ${knownDelta}`
+          };
+        }
+      }
+      return { quote: knownLines.closing };
+    }
 
     const lost = data.outcome === 'defeat';
-    const pool = data.tournamentType === 'arena'
-      ? (lost ? ARENA_QUOTES.winner : ARENA_QUOTES.beaten)
-      : lost ? WINNER_QUOTES : { positive: TALK_POSITIVE_QUOTES, negative: TALK_NEGATIVE_QUOTES };
-    const quotes = isPositive ? pool.positive : pool.negative;
-    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    let quote: string;
+    if (data.tournamentType === 'transcendent') {
+      const lines = lost ? TRANSCENDENT_QUOTES.winner : TRANSCENDENT_QUOTES.beaten;
+      quote = lines[Math.floor(Math.random() * lines.length)];
+    } else {
+      const pool = data.tournamentType === 'arena'
+        ? (lost ? ARENA_QUOTES.winner : ARENA_QUOTES.beaten)
+        : lost ? WINNER_QUOTES : { positive: TALK_POSITIVE_QUOTES, negative: TALK_NEGATIVE_QUOTES };
+      const quotes = isSuccess ? pool.positive : pool.negative;
+      quote = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    if (!isSuccess) {
+      setAffectionDelta(delta);
+      if (isHostile) {
+        const newChar: Character = JSON.parse(JSON.stringify(character));
+        if (!newChar.socialNetwork) newChar.socialNetwork = [];
+        const existingIdx = newChar.socialNetwork.findIndex(
+          s => s.name === cleanName || (data.opponent.id && s.id === data.opponent.id)
+        );
+        if (existingIdx !== -1) {
+          const target = newChar.socialNetwork[existingIdx];
+          target.affection = Math.max(-100, Math.min(100, (target.affection || 0) + delta));
+          newChar.socialNetwork[existingIdx] = target;
+          setUpdatedCharacter(newChar);
+        }
+        return { quote, result: `대화가 어긋나 분위기가 냉랭해졌다 (호감도 ${delta})` };
+      }
+      return { quote, result: '대화가 어색하게 끝났다 (인연 등록 안 됨)' };
+    }
 
     setAffectionDelta(delta);
 
-    // 인연 등록 처리 (socialNetwork에 isPastConnection: true)
+    // 대화가 잘 통했을 때만 인연 등록 처리 (socialNetwork에 isPastConnection: true)
     const newChar: Character = JSON.parse(JSON.stringify(character));
     if (!newChar.socialNetwork) newChar.socialNetwork = [];
 
@@ -96,9 +148,9 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
         race: opponentRace,
         nation: opponentNation,
         level: data.opponent.level || 10,
-        personality: isPositive ? '호의적' : '경쟁적',
+        personality: '호의적',
         appearance: opponentVisual,
-        visualUrl:opponentVisual,
+        visualUrl: opponentVisual,
         stats: data.opponent.stats || {
           str: 20, def: 20, int: 20, agi: 20, wis: 20, ctrl: 20, hp: 200, maxHp: 200, mp: 100, maxMp: 100
         },
@@ -111,13 +163,13 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
         chatHistory: [
           { role: 'model', text: quote }
         ],
-        memories: [`${data.tournamentName} ${data.roundLabel}에서 대결 후 대화를 나눔.`]
+        memories: [`${data.tournamentName} ${data.roundLabel}에서 대결 후 대화를 나누어 인연을 맺음.`]
       };
       newChar.socialNetwork.push(newPastConnection);
     }
 
     setUpdatedCharacter(newChar);
-    return { quote, result: `호감도 ${delta > 0 ? '+' : ''}${delta} · 인연 목록에 등록` };
+    return { quote, result: `대화가 잘 통했다! 호감도 +${delta} · 인연 목록에 등록` };
   };
 
   const handleLeave = () => {

@@ -248,7 +248,7 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
 
         const calculateMonsterGold = (e: Enemy) => {
             const lvl = e.level || 1;
-            const baseGold = lvl * 100;
+            const baseGold = Math.max(5, Math.floor(lvl * 10));
             const levelGapMultiplier = getLevelGapMultiplier(e);
             let finalGold = Math.max(1, Math.floor(baseGold * levelGapMultiplier));
 

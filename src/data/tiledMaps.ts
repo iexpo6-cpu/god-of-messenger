@@ -36,10 +36,7 @@ export interface TiledMapEntrance {
     cities?: string[];
 }
 
-export const TILED_MAP_ENTRANCES: TiledMapEntrance[] = [
-    { host: 'outskirts_hub', tx: 13.5, ty: 11.5, mapId: 'sample_village', spawn: 'from_outskirts', label: '바람결 마을 (샘플)' },
-    { host: 'outskirts_hub', tx: 10.5, ty: 11.5, mapId: 'plaza_iso', spawn: 'from_outskirts', label: '사선 광장 (시험)' }
-];
+export const TILED_MAP_ENTRANCES: TiledMapEntrance[] = [];
 
 export const getTiledEntrancesFor = (host: TiledEntranceHost, city?: string): TiledMapEntrance[] =>
     TILED_MAP_ENTRANCES.filter(e => e.host === host && (!e.cities?.length || (city ? e.cities.includes(city) : false)));

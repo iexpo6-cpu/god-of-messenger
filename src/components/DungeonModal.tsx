@@ -71,20 +71,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
     const [gimmickToast, setGimmickToast] = useState<string | null>(null);
     // 결계에 막히는 장면은 층마다 한 번만 보여 준다
     const sealSceneFloorsRef = useRef<Set<number>>(new Set());
-    const [viewMode, setViewMode] = useState<'rpg' | 'classic'>(() => {
-        try {
-            const saved = localStorage.getItem('shinryoku_dungeon_view_mode');
-            return saved === 'classic' ? 'classic' : 'rpg';
-        } catch {
-            return 'rpg';
-        }
-    });
-    const toggleViewMode = (mode: 'rpg' | 'classic') => {
-        setViewMode(mode);
-        try {
-            localStorage.setItem('shinryoku_dungeon_view_mode', mode);
-        } catch {}
-    };
+    const [hudCollapsed, setHudCollapsed] = useState(false);
 
     const nation = character.currentLocation?.nation || character.nation;
     const currentCity = character.currentLocation?.city || "Unknown";
@@ -953,8 +940,8 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
     const isAlreadyClearedToday = character.clearedDungeonsByCity && character.clearedDungeonsByCity[city] === character.currentDate;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-4 bg-black/90 backdrop-blur-md">
-            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-6xl rounded-xl sm:rounded-2xl flex flex-col h-[96dvh] sm:h-[92vh] max-h-[98dvh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 bg-black/95 backdrop-blur-md">
+            <div className="bg-[#0c1324] w-screen h-[100dvh] max-w-none rounded-none flex flex-col overflow-hidden">
                 {/* 헤더 */}
                 <div className="px-3 py-2 sm:p-4 border-b border-white/10 flex justify-between items-center gap-2 bg-[#070b16]/70 shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -1013,203 +1000,59 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                         <p className="text-slate-300 font-bold text-sm">미궁의 지형을 탐색하여 타일 지도를 구축하고 있습니다...</p>
                     </div>
                 ) : (
-                    /* 메인 탐험 인터페이스 */
-                    <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-                        {/* 좌측: 쯔꾸르(RPG Maker) / 격자 캔버스 뷰 */}
-                        <div className="flex-1 min-h-[48dvh] lg:min-h-0 bg-[#070b16]/80 p-2 sm:p-4 flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10">
-                            {/* 미궁 상단 상태 바 */}
-                            <div className="w-full flex flex-wrap justify-between items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2.5 px-1 text-[11px] sm:text-xs font-bold text-slate-400 shrink-0">
-                                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                    <span className="flex items-center gap-1 text-amber-400">
-                                        <Flame size={13} /> 횃불 시야: {gridState.torchRadius}칸
-                                    </span>
-                                    {character.scoutedDungeons?.includes(currentCity) && (
-                                        <span className="flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-300 bg-emerald-950/60 border border-emerald-700/60 px-1.5 py-0.5 rounded-lg">
-                                            🗺️ 정찰 완료
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex items-center gap-1.5 sm:gap-2">
-                                    {gridState.totalRunesRequired > 0 && (
-                                        <span className="flex items-center gap-1 text-rose-400 bg-rose-950/40 px-2 py-0.5 rounded-lg border border-rose-900/60 text-[10px] sm:text-xs">
-                                            <Lock size={11} /> 봉인석: {gridState.activeRunesCount}/{gridState.totalRunesRequired}
-                                        </span>
-                                    )}
-                                    <div className="inline-flex bg-[#0c1324] border border-amber-200/15 rounded-lg p-0.5 text-[10px] sm:text-[11px]">
-                                        <button
-                                            onClick={() => toggleViewMode('rpg')}
-                                            className={`px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer ${viewMode === 'rpg' ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-white'}`}
-                                        >
-                                            🎮 쯔꾸르 뷰
-                                        </button>
-                                        <button
-                                            onClick={() => toggleViewMode('classic')}
-                                            className={`px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer ${viewMode === 'classic' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-white'}`}
-                                        >
-                                            🗺️ 격자 보드
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                    /* 메인 탐험 인터페이스 (전체 화면 2.5D 캔버스 + 캔버스 위 플로팅 HUD) */
+                    <div className="flex-1 relative min-h-0 overflow-hidden bg-[#070b16]">
+                        {/* 전체 화면 2.5D 캔버스 */}
+                        <div className="absolute inset-0 w-full h-full">
+                            <DungeonRpgCanvas
+                                gridState={gridState}
+                                character={character}
+                                selectedTile={selectedTile}
+                                isSeasonalBoss={isSeasonalBoss}
+                                bossName={bossInfo?.name}
+                                isPaused={Boolean(eventNotice || rescuedModalInfo)}
+                                floatingNotice={floatingNotice}
+                                onMoveToTile={handleMoveToTile}
+                                onSelectTile={(t) => setSelectedTile(t)}
+                                onTriggerFloorChange={(floor) => changeDungeonFloor(floor)}
+                                onExitDungeon={handleExitDungeon}
+                            />
+                        </div>
 
-                            {gimmickToast && (
-                                <div className="mb-1.5 px-2.5 py-1 rounded-xl bg-amber-950/70 border border-amber-700/70 text-amber-200 text-[11px] font-bold flex items-center justify-between gap-2 animate-fade-in shrink-0">
-                                    <span className="truncate">✨ {gimmickToast}</span>
-                                    <button onClick={() => setGimmickToast(null)} className="text-amber-400 hover:text-white text-[10px] shrink-0 cursor-pointer">닫기</button>
-                                </div>
+                        {/* 좌측 하단 플로팅 상태 배지 (횃불 시야 · 정찰 · 봉인석) */}
+                        <div className="pointer-events-none absolute left-2 sm:left-3 bottom-2 sm:bottom-3 z-20 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                            <span className="pointer-events-auto flex items-center gap-1 text-amber-300 bg-[#0c1324]/85 backdrop-blur-md border border-amber-500/30 px-2.5 py-1 rounded-lg shadow-lg">
+                                <Flame size={13} /> 횃불 시야: {gridState.torchRadius}칸
+                            </span>
+                            {character.scoutedDungeons?.includes(currentCity) && (
+                                <span className="pointer-events-auto flex items-center gap-1 text-emerald-300 bg-emerald-950/85 backdrop-blur-md border border-emerald-700/60 px-2 py-1 rounded-lg shadow-lg">
+                                    🗺️ 정찰 완료
+                                </span>
                             )}
-
-                            {viewMode === 'rpg' ? (
-                                <div className="flex-1 min-h-0 w-full">
-                                    <DungeonRpgCanvas
-                                        gridState={gridState}
-                                        character={character}
-                                        selectedTile={selectedTile}
-                                        isSeasonalBoss={isSeasonalBoss}
-                                        bossName={bossInfo?.name}
-                                        isPaused={Boolean(eventNotice || rescuedModalInfo)}
-                                        floatingNotice={floatingNotice}
-                                        onMoveToTile={handleMoveToTile}
-                                        onSelectTile={(t) => setSelectedTile(t)}
-                                        onTriggerFloorChange={(floor) => changeDungeonFloor(floor)}
-                                        onExitDungeon={handleExitDungeon}
-                                    />
-                                </div>
-                            ) : (
-                                <div className="flex-1 flex flex-col items-center justify-center overflow-auto min-h-0">
-                                    {/* 격자 타일 보드 */}
-                                    <div 
-                                        className="inline-grid gap-1 p-2 bg-[#0c1324]/90 rounded-2xl border border-white/10 shadow-inner max-w-full overflow-auto"
-                                        style={{
-                                            gridTemplateColumns: `repeat(${gridState.width}, minmax(0, 1fr))`
-                                        }}
-                                    >
-                                        {gridState.tiles.map((row, y) =>
-                                            row.map((tile, x) => {
-                                                const isPlayer = gridState.playerPos.x === x && gridState.playerPos.y === y;
-                                                const isAdjacent = Math.abs(x - gridState.playerPos.x) <= 1 && Math.abs(y - gridState.playerPos.y) <= 1 && !(x === gridState.playerPos.x && y === gridState.playerPos.y);
-                                                const isSelected = selectedTile?.x === x && selectedTile?.y === y;
-
-                                                // 1. 미탐색 어둠 (Fog of War)
-                                                if (!tile.isRevealed) {
-                                                    return (
-                                                        <div 
-                                                            key={`${x}-${y}`} 
-                                                            className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 bg-[#070b16]/90 rounded-md border border-[#0c1324] flex items-center justify-center opacity-70"
-                                                        >
-                                                            <div className="w-1.5 h-1.5 bg-[#16203a] rounded-full opacity-30" />
-                                                        </div>
-                                                    );
-                                                }
-
-                                                // 2. 벽 타일
-                                                if (tile.type === 'wall') {
-                                                    return (
-                                                        <div 
-                                                            key={`${x}-${y}`} 
-                                                            className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 bg-[#0c1324]/95 rounded-md border border-white/10 flex items-center justify-center text-slate-700 select-none shadow-sm overflow-hidden"
-                                                            style={{
-                                                                backgroundImage: `url(${resolveDungeonAssetUrl(isSeasonalBoss ? 'tile_wall_mythic' : 'tile_wall_stone')})`,
-                                                                backgroundSize: 'cover',
-                                                                backgroundPosition: 'center'
-                                                            }}
-                                                        />
-                                                    );
-                                                }
-
-                                                // 3. 이동 가능한 바닥 타일
-                                                return (
-                                                    <button
-                                                        key={`${x}-${y}`}
-                                                        onClick={() => handleMoveToTile(x, y)}
-                                                        style={{
-                                                            backgroundImage: `url(${resolveDungeonAssetUrl(isSeasonalBoss ? 'tile_floor_mythic' : 'tile_floor_stone')})`,
-                                                            backgroundSize: 'cover',
-                                                            backgroundPosition: 'center'
-                                                        }}
-                                                        className={`
-                                                            w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-md flex items-center justify-center transition-all relative overflow-hidden
-                                                            ${isPlayer 
-                                                                ? 'border-2 border-amber-400 shadow-lg shadow-amber-500/30 ring-2 ring-amber-400/40 z-10 scale-105' 
-                                                                : isSelected
-                                                                    ? 'border-2 border-cyan-400 z-10'
-                                                                    : isAdjacent
-                                                                        ? 'border border-sky-400/60 hover:border-amber-300 cursor-pointer'
-                                                                        : 'border border-white/10'}
-                                                        `}
-                                                    >
-                                                        {/* 플레이어 및 오브젝트 심볼 스프라이트 */}
-                                                        {isPlayer ? (
-                                                            <div
-                                                                className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
-                                                                style={{
-                                                                    backgroundImage: `url(${getSpriteCssUrl(resolveEntityRpgSprite(character, character.currentLocation?.region, nation).url)})`,
-                                                                    backgroundSize: '300% 400%',
-                                                                    backgroundPosition: '50% 0%',
-                                                                    backgroundRepeat: 'no-repeat'
-                                                                }}
-                                                                title={character.name}
-                                                            />
-                                                        ) : tile.type === 'stairs' ? (
-                                                            <img src={resolveDungeonAssetUrl('stairs_down')} alt="하층 계단" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" title="하층 계단" />
-                                                        ) : tile.type === 'stairs_up' ? (
-                                                            <img src={resolveDungeonAssetUrl('stairs_up')} alt="상층 계단" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" title="상층 계단" />
-                                                        ) : tile.type === 'entrance' ? (
-                                                            <img src={resolveDungeonAssetUrl('entrance_gate')} alt="1층 출구" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" title="1층 출구" />
-                                                        ) : tile.content === 'boss' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('boss_throne')} alt="보스 제단" className="w-7 h-7 sm:w-8 sm:h-8 object-contain animate-pulse drop-shadow" />
-                                                        ) : tile.content === 'miniboss' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('miniboss_marker')} alt="정예 수호수" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.content === 'enemy' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('enemy_marker')} alt="마물" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.content === 'chest' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('chest_closed')} alt="보물 상자" className="w-6 h-6 sm:w-7 sm:h-7 object-contain animate-bounce drop-shadow" />
-                                                        ) : tile.content === 'shrine' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('shrine_fountain')} alt="성스러운 샘" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.content === 'rune_stone' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('rune_locked')} alt="봉인석" className="w-6 h-6 sm:w-7 sm:h-7 object-contain animate-pulse drop-shadow" />
-                                                        ) : tile.propType === 'crate' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('barrel_crates')} alt="보급통" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.propType === 'bones' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('skeleton_bones')} alt="유골" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.propType === 'rescue_survivor' && !tile.isCleared ? (
-                                                            <img src={`${(import.meta as any).env?.BASE_URL || './'}assets/visuals/city_tiles/props/srpg/rescued_survivor.png`} alt="실종자" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.propType === 'crystal' && !tile.isCleared ? (
-                                                            <img src={resolveDungeonAssetUrl('crystal_cluster')} alt="마력수정" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.propType === 'pillar' ? (
-                                                            <img src={resolveDungeonAssetUrl('stone_pillar')} alt="석주" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow" />
-                                                        ) : tile.zoneType && !tile.isCleared ? (
-                                                            <img
-                                                                src={resolveDungeonAssetUrl(
-                                                                    tile.zoneType === 'fire' ? 'zone_fire_lava' :
-                                                                    tile.zoneType === 'water' ? 'zone_water_puddle' :
-                                                                    tile.zoneType === 'ice' ? 'zone_ice_frost' :
-                                                                    tile.zoneType === 'poison' ? 'zone_poison_swamp' :
-                                                                    tile.zoneType === 'holy' ? 'zone_holy_sanctuary' :
-                                                                    'zone_thunder_crack'
-                                                                )}
-                                                                alt="원소 장판"
-                                                                className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow"
-                                                            />
-                                                        ) : (
-                                                            <div className="w-1 h-1 bg-slate-400/30 rounded-full" />
-                                                        )}
-                                                    </button>
-                                                );
-                                            })
-                                        )}
-                                    </div>
-
-                                    {/* 가이드 안내 문구 */}
-                                    <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 sm:mt-3 text-center">
-                                        * 인접 타일 탭 또는 방향키로 이동 · 오브젝트·원소 장판은 밟으면 즉시 발동!
-                                    </p>
-                                </div>
+                            {gridState.totalRunesRequired > 0 && (
+                                <span className="pointer-events-auto flex items-center gap-1 text-rose-300 bg-rose-950/85 backdrop-blur-md border border-rose-700/60 px-2 py-1 rounded-lg shadow-lg">
+                                    <Lock size={11} /> 봉인석: {gridState.activeRunesCount}/{gridState.totalRunesRequired}
+                                </span>
                             )}
                         </div>
 
-                        {/* 우측(모바일 하단): 탐험 상태 & 정보 패널 (모바일에서 맵을 가리지 않도록 최대 높이 제한 & 2열 배치) */}
-                        <div className="w-full lg:w-80 shrink-0 max-h-[38dvh] lg:max-h-none p-2.5 sm:p-4 flex flex-col justify-between bg-[#0c1324] overflow-y-auto">
+                        {gimmickToast && (
+                            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-xl bg-amber-950/90 backdrop-blur-md border border-amber-600/70 text-amber-200 text-xs font-bold flex items-center gap-2 shadow-xl">
+                                <span className="truncate">✨ {gimmickToast}</span>
+                                <button onClick={() => setGimmickToast(null)} className="text-amber-400 hover:text-white text-[10px] shrink-0 cursor-pointer">닫기</button>
+                            </div>
+                        )}
+
+                        {/* 우측 플로팅 HUD 패널 (캔버스 위 오버레이, 상단 미니맵 아래 배치) */}
+                        <div className="pointer-events-none absolute right-2 sm:right-3 bottom-2 sm:bottom-3 z-20 flex flex-col items-end gap-1.5 max-h-[calc(100%-178px)] w-[calc(100%-16px)] sm:w-80">
+                            <button
+                                onClick={() => setHudCollapsed(c => !c)}
+                                className="pointer-events-auto px-2.5 py-1 rounded-lg bg-[#0c1324]/88 hover:bg-[#16203a] backdrop-blur-md border border-white/15 text-[11px] font-bold text-slate-300 shadow-lg cursor-pointer"
+                            >
+                                {hudCollapsed ? '🧭 탐험 패널 열기' : '✕ 패널 접기'}
+                            </button>
+                            {!hudCollapsed && (
+                                <div className="pointer-events-auto w-full max-h-[42dvh] sm:max-h-[calc(100vh-240px)] p-2.5 sm:p-3.5 flex flex-col justify-between bg-[#0c1324]/85 backdrop-blur-md border border-white/15 rounded-2xl shadow-2xl overflow-y-auto">
                             <div className="grid grid-cols-12 gap-2 lg:flex lg:flex-col lg:space-y-4 items-stretch">
                                 {/* 현재 위치 타일 정보 카드 */}
                                 <div className="col-span-7 lg:w-full bg-[#070b16]/70 border border-white/10 p-2.5 sm:p-4 rounded-xl flex flex-col justify-between">
@@ -1397,6 +1240,8 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                        )}
                         </div>
                     </div>
                 )}

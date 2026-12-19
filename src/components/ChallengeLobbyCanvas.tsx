@@ -78,6 +78,11 @@ const COLS = 24;
 const ROWS = 17;
 const TILE = BASE_TILE_SIZE;
 
+const getLobbyBackdropUrl = (mode: ChallengeLobbyMode): string => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    return `${base}assets/visuals/challenge_lobby/lobby_${mode}.jpg`;
+};
+
 const MODE_THEME: Record<
     ChallengeLobbyMode,
     {
@@ -185,6 +190,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
 
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteInfo.url);
+        loadCityAssetImage(getLobbyBackdropUrl(mode));
         const floorCulture = mode === 'abyss_tower' ? 'northern_europe' : mode === 'transcendent_arena' ? 'europe' : cultureKey;
         loadCityAssetImage(getTerrainTileUrl(floorCulture as any, 'plaza'));
         loadCityAssetImage(getTerrainTileUrl(floorCulture as any, 'road'));
@@ -397,96 +403,121 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     ctx.scale(fz, fz);
                     ctx.translate(-camX, -camY);
 
-                    const floorCulture = mode === 'abyss_tower' ? 'northern_europe' : mode === 'transcendent_arena' ? 'europe' : cultureKey;
-                    const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(floorCulture as any, 'plaza'));
-                    const roadImg = getCachedCityAssetImage(getTerrainTileUrl(floorCulture as any, 'road'));
-
-                    // Floor tiles
-                    for (let ty = 0; ty < ROWS; ty++) {
-                        for (let tx = 0; tx < COLS; tx++) {
-                            // 통로는 경기장 원 아래(입구 쪽)에서만 — 원 안을 가로지르지 않게
-                            const isAisle = tx >= 10 && tx <= 13 && ty >= 10 && ty <= 15;
-                            const tileImg = isAisle ? roadImg : plazaImg;
-                            if (tileImg && tileImg.complete && tileImg.naturalWidth > 0) {
-                                ctx.drawImage(tileImg, tx * TILE, ty * TILE, TILE, TILE);
-                            } else {
-                                ctx.fillStyle = isAisle ? '#1e293b' : '#0f172a';
-                                ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
-                            }
-                        }
-                    }
-
-                    // Spectator stands (left & right): 계단식 관중석
-                    const drawStand = (sx: number) => {
-                        const sy = TILE * 2;
-                        const sw = TILE * 2.8;
-                        const sh = TILE * (ROWS - 4);
-                        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-                        ctx.fillRect(sx + 3, sy + 4, sw, sh);
-                        ctx.fillStyle = '#1f2937';
-                        ctx.fillRect(sx, sy, sw, sh);
-                        ctx.fillStyle = theme.standColor;
-                        ctx.fillRect(sx, sy, sw, sh);
-                        const step = TILE * 0.55;
-                        for (let y = sy + step; y < sy + sh - 2; y += step) {
-                            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-                            ctx.fillRect(sx + 3, y - 2, sw - 6, 2);
-                            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-                            ctx.fillRect(sx + 3, y, sw - 6, 2);
-                        }
-                        ctx.strokeStyle = theme.ringColor;
-                        ctx.lineWidth = 2;
-                        ctx.strokeRect(sx, sy, sw, sh);
-                    };
-                    drawStand(TILE * 0.5);
-                    drawStand((COLS - 3.3) * TILE);
-
-                    // Central Arena Ring / Abyss Seal: 불투명 경기장 바닥 + 돌 테두리
+                    const backdropImg = getCachedCityAssetImage(getLobbyBackdropUrl(mode));
+                    const hasBackdrop = !!(backdropImg && backdropImg.complete && backdropImg.naturalWidth > 0);
+                    const mapW = COLS * TILE;
+                    const mapH = ROWS * TILE;
                     const cx = 12 * TILE + TILE / 2;
                     const cy = 6.5 * TILE;
                     const ringR = TILE * 3.2;
                     const pulse = 0.85 + Math.sin(now / 360) * 0.15;
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(cx, cy + 4, ringR + 6, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-                    ctx.fillStyle = '#1c1917';
-                    ctx.fill();
-                    const floorGrad = ctx.createRadialGradient(cx, cy, TILE * 0.4, cx, cy, ringR);
-                    floorGrad.addColorStop(0, theme.ringColor);
-                    floorGrad.addColorStop(0.55, theme.ringGlow);
-                    floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
-                    ctx.fillStyle = floorGrad;
-                    ctx.fill();
-                    ctx.lineWidth = 7;
-                    ctx.strokeStyle = '#57534e';
-                    ctx.stroke();
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = theme.ringColor;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, ringR - 5, 0, Math.PI * 2);
-                    ctx.stroke();
-                    // 테두리 위 기둥 장식 8개
-                    for (let i = 0; i < 8; i++) {
-                        const a = (Math.PI * 2 * i) / 8;
-                        const px = cx + Math.cos(a) * ringR;
-                        const py = cy + Math.sin(a) * ringR;
-                        ctx.fillStyle = '#78716c';
-                        ctx.fillRect(px - 4, py - 4, 8, 8);
-                        ctx.fillStyle = theme.ringColor;
-                        ctx.fillRect(px - 2, py - 2, 4, 4);
-                    }
 
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, TILE * 2.1 * pulse, 0, Math.PI * 2);
-                    ctx.setLineDash([8, 6]);
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeStyle = theme.ringColor;
-                    ctx.stroke();
-                    ctx.restore();
+                    if (hasBackdrop && backdropImg) {
+                        // 2.5D 일러스트 배경 (종횡비 유지 cover 크롭)
+                        const iw = backdropImg.naturalWidth;
+                        const ih = backdropImg.naturalHeight;
+                        const scale = Math.max(mapW / iw, mapH / ih);
+                        const sw = mapW / scale;
+                        const sh = mapH / scale;
+                        const sx = (iw - sw) / 2;
+                        const sy = (ih - sh) / 2;
+                        ctx.drawImage(backdropImg, sx, sy, sw, sh, 0, 0, mapW, mapH);
+
+                        // 중앙 대결 마법진 맥동 링 (은은한 오버레이)
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy + 4, TILE * 2.25 * pulse, TILE * 1.45 * pulse, 0, 0, Math.PI * 2);
+                        ctx.setLineDash([8, 6]);
+                        ctx.lineWidth = 1.6;
+                        ctx.strokeStyle = theme.ringColor;
+                        ctx.stroke();
+                        ctx.restore();
+                    } else {
+                        const floorCulture = mode === 'abyss_tower' ? 'northern_europe' : mode === 'transcendent_arena' ? 'europe' : cultureKey;
+                        const plazaImg = getCachedCityAssetImage(getTerrainTileUrl(floorCulture as any, 'plaza'));
+                        const roadImg = getCachedCityAssetImage(getTerrainTileUrl(floorCulture as any, 'road'));
+
+                        // Floor tiles (fallback)
+                        for (let ty = 0; ty < ROWS; ty++) {
+                            for (let tx = 0; tx < COLS; tx++) {
+                                const isAisle = tx >= 10 && tx <= 13 && ty >= 10 && ty <= 15;
+                                const tileImg = isAisle ? roadImg : plazaImg;
+                                if (tileImg && tileImg.complete && tileImg.naturalWidth > 0) {
+                                    ctx.drawImage(tileImg, tx * TILE, ty * TILE, TILE, TILE);
+                                } else {
+                                    ctx.fillStyle = isAisle ? '#1e293b' : '#0f172a';
+                                    ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+                                }
+                            }
+                        }
+
+                        // Spectator stands (left & right): 계단식 관중석
+                        const drawStand = (sx: number) => {
+                            const sy = TILE * 2;
+                            const sw = TILE * 2.8;
+                            const sh = TILE * (ROWS - 4);
+                            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                            ctx.fillRect(sx + 3, sy + 4, sw, sh);
+                            ctx.fillStyle = '#1f2937';
+                            ctx.fillRect(sx, sy, sw, sh);
+                            ctx.fillStyle = theme.standColor;
+                            ctx.fillRect(sx, sy, sw, sh);
+                            const step = TILE * 0.55;
+                            for (let y = sy + step; y < sy + sh - 2; y += step) {
+                                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                                ctx.fillRect(sx + 3, y - 2, sw - 6, 2);
+                                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                                ctx.fillRect(sx + 3, y, sw - 6, 2);
+                            }
+                            ctx.strokeStyle = theme.ringColor;
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(sx, sy, sw, sh);
+                        };
+                        drawStand(TILE * 0.5);
+                        drawStand((COLS - 3.3) * TILE);
+
+                        // Central Arena Ring / Abyss Seal: 불투명 경기장 바닥 + 돌 테두리
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(cx, cy + 4, ringR + 6, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                        ctx.fillStyle = '#1c1917';
+                        ctx.fill();
+                        const floorGrad = ctx.createRadialGradient(cx, cy, TILE * 0.4, cx, cy, ringR);
+                        floorGrad.addColorStop(0, theme.ringColor);
+                        floorGrad.addColorStop(0.55, theme.ringGlow);
+                        floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+                        ctx.fillStyle = floorGrad;
+                        ctx.fill();
+                        ctx.lineWidth = 7;
+                        ctx.strokeStyle = '#57534e';
+                        ctx.stroke();
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = theme.ringColor;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, ringR - 5, 0, Math.PI * 2);
+                        ctx.stroke();
+                        for (let i = 0; i < 8; i++) {
+                            const a = (Math.PI * 2 * i) / 8;
+                            const px = cx + Math.cos(a) * ringR;
+                            const py = cy + Math.sin(a) * ringR;
+                            ctx.fillStyle = '#78716c';
+                            ctx.fillRect(px - 4, py - 4, 8, 8);
+                            ctx.fillStyle = theme.ringColor;
+                            ctx.fillRect(px - 2, py - 2, 4, 4);
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, TILE * 2.1 * pulse, 0, Math.PI * 2);
+                        ctx.setLineDash([8, 6]);
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = theme.ringColor;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
 
                     // Abyss portal gate at top center for abyss_tower
                     if (mode === 'abyss_tower') {

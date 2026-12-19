@@ -15,6 +15,7 @@ import SportsDayCanvas from '../components/school/SportsDayCanvas';
 import FestivalStageCanvas from '../components/school/FestivalStageCanvas';
 import ClubLeagueCanvas from '../components/school/ClubLeagueCanvas';
 import FieldPracticeCanvas from '../components/school/FieldPracticeCanvas';
+import ChallengeLobbyCanvas from '../components/ChallengeLobbyCanvas';
 import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
@@ -50,7 +51,20 @@ const CityTester: React.FC = () => {
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-            {view === 'sportsday' ? (
+            {view === 'challengelobby' ? (
+                <ChallengeLobbyCanvas
+                    character={character}
+                    mode={(q.get('mode') as any) || 'abyss_tower'}
+                    title="무한 심연의 탑 로비"
+                    subtitle="심연의 시련을 마주할 도전자들이 모이는 전당"
+                    cheerText="도전자여, 심연의 끝을 증명하라!"
+                    npcs={[
+                        { id: 'boss_1', name: '심연의 수호자', role: '탑 관리자', tx: 12, ty: 5, dir: 'down', gender: 'male', dialogue: '준비가 되었다면 도전하라.', kind: 'boss', actionLabel: '도전 시작', onAction: () => push('도전 시작') },
+                        { id: 'challenger_1', name: '카일', role: '도전자', tx: 8, ty: 9, dir: 'right', gender: 'male', dialogue: '이번엔 100층을 넘기겠다.', kind: 'challenger' },
+                    ]}
+                    onClose={() => push('로비 닫기')}
+                />
+            ) : view === 'sportsday' ? (
                 <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
                     <SportsDayCanvas
                         character={character}

@@ -1607,7 +1607,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <MapIcon size={14} />
                         <span>지도</span>
                     </button>
-                    {mode === 'travel' && realm === 'mortal' && (
+                    {mode === 'travel' && realm === 'mortal' && (character.currentLocation?.region || '아시아') !== '신계' && (
                         <button
                             onClick={() => {
                                 // 목적지 선택 없이 현재 국가 필드를 자유롭게 걷는 도보 탐험

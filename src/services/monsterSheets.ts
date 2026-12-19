@@ -17,8 +17,18 @@ export const getMonsterArt = (path: string): HTMLImageElement | HTMLCanvasElemen
     return img ? harmonizeMonsterStrip(img, MONSTER_SHEET_FRAMES) : null;
 };
 
-/** i.ibb.co/<id>/파일 → <id> */
+const WAR_MONSTER_SLUGS = new Set([
+    'skeleton', 'wyvern', 'bear', 'tiger', 'lion', 'shark',
+    'pegasus', 'cockatrice', 'manticore', 'cerberus', 'demon',
+    'angel', 'werewolf', 'wight', 'death_knight',
+]);
+
+/** i.ibb.co/<id>/파일 → <id>, 또는 전쟁 몬스터 로컬 스프라이트 → 전용 12칸 모션 시트 */
 export const monsterSheetUrl = (imageUrl?: string): string | undefined => {
+    const warSlug = imageUrl?.match(/assets\/visuals\/war_monsters\/([a-z0-9_]+)\.png/i)?.[1];
+    if (warSlug && WAR_MONSTER_SLUGS.has(warSlug)) {
+        return `/assets/visuals/monster_motion/war_${warSlug}.webp`;
+    }
     const id = imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
     return id && SHEETS.has(id) ? `/assets/visuals/monster_motion/${id}.webp` : undefined;
 };
