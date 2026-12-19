@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import CityRpgCanvas from '../components/CityRpgCanvas';
 import DistrictRpgCanvas from '../components/DistrictRpgCanvas';
+import FactionCompoundCanvas from '../components/FactionCompoundCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -37,7 +38,17 @@ const CityTester: React.FC = () => {
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-            {view === 'district' ? (
+            {view === 'faction' ? (
+                <FactionCompoundCanvas
+                    character={character}
+                    kind={q.get('kind') === 'Military' ? 'Military' : 'Mercenary'}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onExitToCity={() => push('도시 광장으로 나감')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'district' ? (
                 <DistrictRpgCanvas
                     character={character}
                     district={districtKind}

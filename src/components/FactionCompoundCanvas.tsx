@@ -13,8 +13,10 @@ import { REGIONAL_MERCENARY_GROUPS, DEFAULT_MERCENARY_GROUPS } from '../worldgui
 import {
     getCachedCityAssetImage,
     getInteriorPropSpriteUrl,
-    loadCityAssetImage
+    loadCityAssetImage,
+    resolveCityCultureKey
 } from '../services/cityAssetManifest';
+import { findIllustratedFactionMap, getIllustratedFactionUrl, isFactionPointBlocked } from '../services/illustratedFactionMaps';
 import {
     DIRECTION_ROW_MAP,
     getCachedRpgSpriteImage,
@@ -186,6 +188,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
     const cols = subRoom ? SUB_COLS : MAIN_COLS;
     const rows = subRoom ? SUB_ROWS : MAIN_ROWS;
+    // 문화권별 통짜 그림이 있으면 바닥·벽·가구를 그림으로 그린다 (걷기 막힘 칸은 그대로)
+    const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
+    const illusDef = useMemo(() => findIllustratedFactionMap(cultureKey, kind, subRoom), [cultureKey, kind, subRoom]);
+    const illusUrl = illusDef ? getIllustratedFactionUrl(illusDef) : null;
 
     const playerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation).url,
@@ -268,7 +274,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         [nation]
     );
 
-    const staffNpcs = useMemo<CompoundNpcNode[]>(() => {
+    const staffNpcsBase = useMemo<CompoundNpcNode[]>(() => {
         const make = (
             id: string,
             name: string,
@@ -643,6 +649,13 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const encounterId = encounterNpc?.id;
     const encounterName = encounterNpc?.name || '';
     const npcs = useMemo<CompoundNpcNode[]>(() => {
+        // 그림 맵에서는 가구 위치에 맞춰 담당 NPC 자리를 옮긴다
+        const staffNpcs = illusDef
+            ? staffNpcsBase.map(n => {
+                  const pos = illusDef.npcPos[n.id];
+                  return pos ? { ...n, px: (pos[0] + 0.5) * CITY_TILE_SIZE, py: (pos[1] + 0.5) * CITY_TILE_SIZE } : n;
+              })
+            : staffNpcsBase;
         if (!encounterId) return staffNpcs;
         const spots = ENCOUNTER_SPOTS.map(([tx, ty]) => ({ px: tx * CITY_TILE_SIZE, py: ty * CITY_TILE_SIZE }));
         const spot = spots.find(s => staffNpcs.every(n => Math.hypot(n.px - s.px, n.py - s.py) > CITY_TILE_SIZE * 2.4)) || spots[0];
@@ -659,7 +672,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             ...spot
         };
         return [node, ...staffNpcs];
-    }, [staffNpcs, encounterId, encounterName, encounterSprite]);
+    }, [staffNpcsBase, illusDef, encounterId, encounterName, encounterSprite]);
 
     const propsList = useMemo<CompoundPropNode[]>(() => {
         if (subRoom === 'joined_faction' && joinedGroup) {
@@ -817,7 +830,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             'district_general_shop',
             'district_weapon_shop'
         ].forEach(k => loadCityAssetImage(getInteriorPropSpriteUrl(k)));
-    }, [playerSpriteUrl, npcs]);
+        if (illusUrl) loadCityAssetImage(illusUrl);
+    }, [playerSpriteUrl, npcs, illusUrl]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -856,7 +870,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         roamersRef.current = guildMercs.map((merc, i) => {
             const old = prev.get(merc.id);
             if (old) return { ...old, merc };
-            const [tx, ty] = ROAMER_SPOTS[i % ROAMER_SPOTS.length];
+            const spots = illusDef?.roamerSpots || ROAMER_SPOTS;
+            const [tx, ty] = spots[i % spots.length];
             const spriteUrl = resolveEntityRpgSprite(merc as any, region, nation).url;
             loadRpgSpriteImage(spriteUrl);
             return {
@@ -1087,14 +1102,15 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         if (nearRoamer) return { kind: 'roamer' as const, roamer: nearRoamer };
         for (const pr of propsList) {
             if (!pr.enterSubRoom && !pr.openWarFront) continue;
-            const px = (pr.tx + pr.w / 2) * CITY_TILE_SIZE;
-            const py = (pr.ty + pr.h) * CITY_TILE_SIZE;
+            const at = illusDef?.interactAt[pr.key];
+            const px = at ? at.x : (pr.tx + pr.w / 2) * CITY_TILE_SIZE;
+            const py = at ? at.y : (pr.ty + pr.h) * CITY_TILE_SIZE;
             if (Math.hypot(px - p.x, py - p.y) <= CITY_TILE_SIZE * 1.9) {
                 return { kind: 'portal' as const, prop: pr };
             }
         }
         return null;
-    }, [npcs, propsList, subRoom]);
+    }, [npcs, propsList, subRoom, illusDef]);
 
     const handleInteract = useCallback(() => {
         const near = findNearestInteractable();
@@ -1154,10 +1170,9 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         const rect = canvas.getBoundingClientRect();
         const mapW = cols * CITY_TILE_SIZE;
         const mapH = rows * CITY_TILE_SIZE;
-        const offsetX = mapW < viewportSize.w ? Math.floor((viewportSize.w - mapW) / 2) : -cameraRef.current.x;
-        const offsetY = mapH < viewportSize.h ? Math.floor((viewportSize.h - mapH) / 2) : -cameraRef.current.y;
-        const wx = e.clientX - rect.left - offsetX;
-        const wy = e.clientY - rect.top - offsetY;
+        const fit = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
+        const wx = (e.clientX - rect.left) / fit + cameraRef.current.x;
+        const wy = (e.clientY - rect.top) / fit + cameraRef.current.y;
 
         for (const n of npcs) {
             if (Math.hypot(wx - n.px, wy - (n.py - 14)) <= 30) {
@@ -1209,6 +1224,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         let labelTick = 0;
 
         const isBlocked = (px: number, py: number) => {
+            if (illusDef) return isFactionPointBlocked(illusDef, CITY_TILE_SIZE, px, py);
             const tx = Math.floor(px / CITY_TILE_SIZE);
             const ty = Math.floor(py / CITY_TILE_SIZE);
             if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return true;
@@ -1440,28 +1456,35 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            cameraRef.current.x = Math.round(
-                Math.max(0, Math.min(Math.max(0, mapW - viewportSize.w), p.x - viewportSize.w / 2))
-            );
-            cameraRef.current.y = Math.round(
-                Math.max(0, Math.min(Math.max(0, mapH - viewportSize.h), p.y - viewportSize.h / 2))
-            );
+            // 맵이 화면보다 작으면 화면을 꽉 채우도록 키우고 카메라가 따라간다
+            const fit = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
+            const viewW = viewportSize.w / fit;
+            const viewH = viewportSize.h / fit;
+            cameraRef.current.x = Math.max(0, Math.min(Math.max(0, mapW - viewW), p.x - viewW / 2));
+            cameraRef.current.y = Math.max(0, Math.min(Math.max(0, mapH - viewH), p.y - viewH / 2));
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();
-                const offsetX = mapW < viewportSize.w ? Math.floor((viewportSize.w - mapW) / 2) : -cameraRef.current.x;
-                const offsetY = mapH < viewportSize.h ? Math.floor((viewportSize.h - mapH) / 2) : -cameraRef.current.y;
-                ctx.translate(offsetX, offsetY);
+                ctx.scale(fit, fit);
+                ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
 
                 const floorTile = getCachedCityAssetImage(
                     getInteriorPropSpriteUrl(kind === 'Mercenary' ? 'interior_tile_wood' : 'interior_tile_slate')
                 );
                 const wallTile = getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_tile_stone_wall'));
+                const illusImg = illusUrl ? getCachedCityAssetImage(illusUrl) : null;
+                const useIllus = !!(illusImg && illusImg.complete && illusImg.naturalWidth > 0);
+                if (useIllus && illusImg) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.drawImage(illusImg, 0, 0, mapW, mapH);
+                    ctx.imageSmoothingEnabled = false;
+                }
 
                 for (let r = 0; r < rows; r++) {
+                    if (useIllus) break;
                     for (let c = 0; c < cols; c++) {
                         const x = c * CITY_TILE_SIZE;
                         const y = r * CITY_TILE_SIZE;
@@ -1484,10 +1507,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     }
                 }
                 // 출구: 노란 칸 대신 빛이 들어오는 문틀
-                drawIndoorExit(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, kind === 'Mercenary' ? '#4a3222' : '#334155');
+                if (!useIllus) drawIndoorExit(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, kind === 'Mercenary' ? '#4a3222' : '#334155');
 
                 // Carpet paths (테두리·무늬가 있는 카펫)
-                {
+                if (!useIllus) {
                     const T = CITY_TILE_SIZE;
                     const rugRects = subRoom
                         ? [{ x: 7.5 * T, y: 4 * T, w: 3 * T, h: 7 * T }]
@@ -1505,8 +1528,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     const py = pr.ty * ts;
                     const pw = pr.w * ts;
                     const ph = pr.h * ts;
-                    const img = getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
-                    if (img && img.complete && img.naturalWidth > 0) {
+                    const img = useIllus ? null : getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
+                    if (useIllus) {
+                        // 그림 속 가구 위에는 이름표만 얹는다 (입구·게시판 표시)
+                    } else if (img && img.complete && img.naturalWidth > 0) {
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'low';
                         const scale = Math.min(pw / img.naturalWidth, ph / img.naturalHeight);
@@ -1530,9 +1555,12 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         ctx.textAlign = 'center';
                         const lw = Math.max(54, ctx.measureText(pr.label).width + 10);
                         ctx.fillStyle = pr.lockedReason ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
-                        ctx.fillRect(px + pw / 2 - lw / 2, py - 14, lw, 14);
+                        const la = useIllus ? illusDef?.labelAt[pr.key] : undefined;
+                        const lcx = la ? la.x : px + pw / 2;
+                        const lby = la ? la.y : py;
+                        ctx.fillRect(lcx - lw / 2, lby - 14, lw, 14);
                         ctx.fillStyle = pr.lockedReason ? '#fecaca' : '#fde68a';
-                        ctx.fillText(pr.label, px + pw / 2, py - 3);
+                        ctx.fillText(pr.label, lcx, lby - 3);
                     }
                 });
 
@@ -1642,7 +1670,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [kind, subRoom, cols, rows, npcs, propsList, solidSet, viewportSize, playerSpriteUrl, character.name, character.currentTime, findNearestInteractable, onExitToCity, exitSubRoom]);
+    }, [kind, subRoom, cols, rows, npcs, propsList, solidSet, viewportSize, playerSpriteUrl, character.name, character.currentTime, findNearestInteractable, onExitToCity, exitSubRoom, illusDef, illusUrl]);
 
     const blockedByEnlist = Boolean(selectedNpc?.requiresEnlisted && !isEnlistedInParty);
     const blockedByMercenary = Boolean(selectedNpc && isMercenaryLocked(selectedNpc));
