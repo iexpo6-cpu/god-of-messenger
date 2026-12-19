@@ -876,10 +876,12 @@ export const generateFacilityInteriorMap = (
     };
 
     // 1. 중앙 핵심 상호작용 스테이션 (농장·광산은 좌상단, 숙소 단지 마당은 배치 생략)
-    const primaryW = 2;
-    const primaryH = 2;
-    const primaryX = normalizedType === 'farm' || normalizedType === 'mine' ? 2 : cx - 1;
-    const primaryY = normalizedType === 'farm' || normalizedType === 'mine' ? 2 : Math.max(3, cy - 2);
+    // 그림 투기장은 링을 크게 (4x4)
+    const bigRing = !!facilityIllus && normalizedType === 'monster_arena';
+    const primaryW = bigRing ? 4 : 2;
+    const primaryH = bigRing ? 4 : 2;
+    const primaryX = normalizedType === 'farm' || normalizedType === 'mine' ? 2 : bigRing ? cx - 2 : cx - 1;
+    const primaryY = normalizedType === 'farm' || normalizedType === 'mine' ? 2 : bigRing ? Math.max(3, cy - 3) : Math.max(3, cy - 2);
     if (!isHousingCourtyard) {
         let dynamicPrimarySub = blueprint.primaryStation.subLabel;
         if (normalizedType === 'cooking') {
@@ -944,7 +946,8 @@ export const generateFacilityInteriorMap = (
         const gridDim = level + 1;
         const totalPlotsCount = gridDim * gridDim;
         const plotW = 2;
-        const plotH = gridDim >= 5 ? 1 : 2;
+        // 그림 농장은 문 앞이 가려지지 않게 4칸 이상 밭은 한 줄 높이로 줄인다
+        const plotH = gridDim >= 5 || (facilityIllus && gridDim >= 4) ? 1 : 2;
         const gapX = 1;
         const gapY = gridDim >= 5 ? 1 : 1;
         const totalGridW = gridDim * plotW + (gridDim - 1) * gapX;
