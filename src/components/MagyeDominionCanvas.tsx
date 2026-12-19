@@ -1029,13 +1029,6 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     } else {
                         drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'magye', playerSprite.genderKey);
                     }
-                    ctx.font = 'bold 12px sans-serif';
-                    ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(character.name).width + 14;
-                    ctx.fillStyle = 'rgba(9, 9, 11, 0.9)';
-                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
-                    ctx.fillStyle = '#fca5a5';
-                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     // 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
                     if (illus && illusImgRef.current) {
@@ -1050,6 +1043,14 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             ctx.restore();
                         }
                     }
+
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    const ptw = ctx.measureText(character.name).width + 14;
+                    ctx.fillStyle = 'rgba(9, 9, 11, 0.9)';
+                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     embers.forEach(pt => {
                         pt.y -= pt.speed * dt;

@@ -254,7 +254,8 @@ export const drawSacredOcclusion = (
             const x1 = Math.ceil(r.x1 * tileSize) + 1;
             const y0 = Math.floor(r.y0 * tileSize) - 1;
             const y1 = Math.ceil(r.y1 * tileSize) + 1;
-            const hits = feet.map(f => f.y < y1 && f.y + 8 > y0 && f.x + 24 > x0 && f.x - 24 < x1 && f.y - bodyH < y1);
+            // 캐릭터 몸(발 위 bodyH ~ 발)이 물체 그림과 실제로 겹칠 때만: 이름표나 빈 바닥 쪽이 네모나게 지워지지 않게 한다
+            const hits = feet.map(f => f.y < y1 && f.y > y0 + 6 && f.x + 20 > x0 && f.x - 20 < x1);
             if (!hits.some(Boolean)) continue;
             if (hits[0]) playerHidden = true;
             ctx.save();

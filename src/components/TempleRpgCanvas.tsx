@@ -1199,13 +1199,6 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     } else {
                         drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'shingye', playerSprite.genderKey);
                     }
-                    ctx.font = 'bold 12px sans-serif';
-                    ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(character.name).width + 14;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
-                    ctx.fillStyle = '#fde047';
-                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     // 5-1. 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
                     if (illus && illusImgNow) {
@@ -1220,6 +1213,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             ctx.restore();
                         }
                     }
+
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    const ptw = ctx.measureText(character.name).width + 14;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(character.name, p.x, p.y + 35);
 
                     // 6. 상승하는 금빛 성광 파티클
                     particles.forEach(pt => {
