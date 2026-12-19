@@ -335,3 +335,43 @@ export const findIllustratedAdminHall = (isCapital: boolean): IllustratedAdminHa
         ? { image: 'maps/area/admin_capital.webp', ...ADMIN_CAPITAL }
         : { image: 'maps/area/admin_town.webp', ...ADMIN_TOWN };
 };
+
+/** 도보탐험 필드 바닥 그림: 문화권 묶음마다 한 장 (나무·바위·물이 없는 평평한 바닥. 가장자리 벽·바다·소품은 코드가 그린다) */
+const OVERLAND_GROUND_GROUP: Readonly<Record<string, string>> = {
+    korea: 'east_asia', japan: 'east_asia', china: 'east_asia',
+    south_asia: 'south_asia', southeast_asia: 'south_asia',
+    central_asia: 'arid', middle_east: 'arid', north_africa: 'arid',
+    west_africa: 'africa', south_africa: 'africa',
+    europe: 'europe', eastern_europe: 'europe',
+    southern_europe: 'southern_europe', northern_europe: 'northern_europe',
+    north_america: 'americas', south_america: 'americas', oceania: 'americas',
+    sylvanar: 'sylvanar', feraldia: 'feraldia', abyssalon: 'abyssalon'
+};
+/** 그림이 만들어진 묶음 (public/maps/area/ov_<묶음>.webp) */
+export const OVERLAND_GROUND_GROUPS: ReadonlySet<string> = new Set<string>([
+    'abyssalon', 'africa', 'americas', 'arid', 'east_asia', 'europe', 'feraldia', 'northern_europe', 'south_asia', 'southern_europe', 'sylvanar'
+]);
+
+export const findOverlandGroundUrl = (cultureKey: string): string | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    const group = OVERLAND_GROUND_GROUP[cultureKey];
+    if (!group || !OVERLAND_GROUND_GROUPS.has(group)) return undefined;
+    return getPublicUrl(`maps/area/ov_${group}.webp`);
+};
+
+/** 사냥터 필드 바닥 그림: 사냥터 성격(tileKey)에 맞는 묶음. 풀밭은 도시 문화권 묶음을 따르고, 성역 신계는 그림이 없어 기존 타일로 둔다 */
+const HUNT_TILE_GROUND_GROUP: Readonly<Record<string, string>> = {
+    hunt_tile_asia: 'east_asia',
+    hunt_tile_savanna: 'africa',
+    hunt_tile_elf: 'sylvanar',
+    hunt_tile_magye: 'abyssalon',
+    hunt_tile_abyss: 'abyssalon'
+};
+
+export const findHuntFieldGroundUrl = (tileKey: string, cultureKey: string): string | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    if (tileKey === 'hunt_tile_divine') return undefined;
+    const fixed = HUNT_TILE_GROUND_GROUP[tileKey];
+    if (fixed) return OVERLAND_GROUND_GROUPS.has(fixed) ? getPublicUrl(`maps/area/ov_${fixed}.webp`) : undefined;
+    return findOverlandGroundUrl(cultureKey) ?? (OVERLAND_GROUND_GROUPS.has('europe') ? getPublicUrl('maps/area/ov_europe.webp') : undefined);
+};

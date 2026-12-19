@@ -10,6 +10,7 @@ import FactionCompoundCanvas from '../components/FactionCompoundCanvas';
 import RaceHubCanvas from '../components/RaceHubCanvas';
 import OutskirtsRpgCanvas from '../components/OutskirtsRpgCanvas';
 import RegionalAdminCanvas from '../components/RegionalAdminCanvas';
+import OverlandExploreCanvas from '../components/map/OverlandExploreCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
@@ -61,6 +62,17 @@ const CityTester: React.FC = () => {
                     city={city}
                     onExitToCity={() => push('도시로 귀환')}
                     onEnterField={(id, lo, hi) => push(`사냥터 입장: ${id} (Lv ${lo}~${hi})`)}
+                />
+            ) : view === 'overland' ? (
+                // ?tester=city&view=overland&region=유럽&nation=영국&city=런던 (도보탐험 필드)
+                <OverlandExploreCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    onArriveCity={() => push('도시 도착')}
+                    onApplyExploreDelta={() => push('탐험 보상(저장 안 함)')}
+                    onTriggerBattle={() => push('전투 시작')}
+                    onExitToAtlas={() => push('세계지도로')}
                 />
             ) : view === 'admin' ? (
                 // ?tester=city&view=admin&capital=1

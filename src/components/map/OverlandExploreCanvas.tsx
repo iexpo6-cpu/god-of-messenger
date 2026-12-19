@@ -4,6 +4,7 @@ import { WORLD_GEOGRAPHY } from '../../constants';
 import { getSeasonFromDate } from '../../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
 import { coverZoom, followCamera } from '../../utils/canvasFit';
+import { findOverlandGroundUrl } from '../../services/illustratedAreaMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../../utils/canvasPartyFollowers';
 import { isNationAtWarWith, getNationRelation } from '../../services/cityAccessService';
 import { requestOpenWarFront } from '../../utils/warFrontEvents';
@@ -350,6 +351,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         [cultureKey]
     );
     const huntStyle = useMemo(() => getRegionalHuntStyle(region, nation), [region, nation]);
+    // 바닥 그림 (없으면 기존 타일 바닥)
+    const groundPicUrl = useMemo(() => findOverlandGroundUrl(cultureKey), [cultureKey]);
     const spriteInfo = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation),
         [character, region, nation]
@@ -363,6 +366,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     // Preload tiles, props, and player RPG spritesheet
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteUrl);
+        if (groundPicUrl) loadCityAssetImage(groundPicUrl);
         loadCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
         loadCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
         loadCityAssetImage(getTerrainTileUrl(cultureKey, 'wall'));
@@ -1242,6 +1246,14 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 const trailImg = customTrail?.complete && customTrail.naturalWidth > 0 ? customTrail : getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
                 const wallImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'wall'));
 
+                const groundPic = groundPicUrl ? getCachedCityAssetImage(groundPicUrl) : null;
+                const groundPicReady = !!(groundPic && groundPic.complete && groundPic.naturalWidth > 0);
+                if (groundPicReady && groundPic) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.drawImage(groundPic, 0, 0, mapW, mapH);
+                    ctx.imageSmoothingEnabled = false;
+                }
+
                 for (let r = 0; r < ROWS; r++) {
                     for (let c = 0; c < COLS; c++) {
                         const x = c * CITY_TILE_SIZE;
@@ -1274,6 +1286,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                             }
                             continue;
                         }
+                        if (groundPicReady) continue; // 바닥은 그림이 이미 그렸다
                         const isRoad = r === 10 || c === 16 || (r >= 5 && r <= 18 && (c === 6 || c === 27));
                         const tile = isRoad ? trailImg : groundImg;
                         if (tile?.complete && tile.naturalWidth > 0) {

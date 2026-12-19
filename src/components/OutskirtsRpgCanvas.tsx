@@ -34,7 +34,7 @@ import {
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { drawStreetGate } from './district/districtStreetDecor';
-import { findIllustratedOutskirtsHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
+import { findIllustratedOutskirtsHub, getIllustratedAreaUrl, isAreaPointBlocked , findHuntFieldGroundUrl } from '../services/illustratedAreaMaps';
 import { drawFieldPortal } from './outskirts/fieldPortal';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
@@ -260,6 +260,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         () => getRegionalHuntStyle(region, nation, activeZone?.zone.id),
         [region, nation, activeZone?.zone.id]
     );
+    // 사냥터 바닥 그림 (없으면 기존 타일 바닥)
+    const fieldGroundUrl = useMemo(
+        () => (activeZone ? findHuntFieldGroundUrl(huntStyle.tileKey, cultureKey) : undefined),
+        [activeZone, huntStyle.tileKey, cultureKey]
+    );
+    useEffect(() => {
+        if (fieldGroundUrl) void loadCityAssetImage(fieldGroundUrl);
+    }, [fieldGroundUrl]);
 
     // 허브는 그림 맵(일반·신계·마계 3장). 사냥 필드는 지금처럼 타일로 그린다
     const hubIllus = useMemo(() => {
@@ -1011,6 +1019,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     if (hubImg && hubImg.complete && hubImg.naturalWidth > 0) ctx.drawImage(hubImg, 0, 0, mapW, mapH);
                 }
 
+                const fieldPic = activeZone && fieldGroundUrl ? getCachedCityAssetImage(fieldGroundUrl) : null;
+                const fieldPicReady = !!(fieldPic && fieldPic.complete && fieldPic.naturalWidth > 0);
+                if (fieldPicReady && fieldPic) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.drawImage(fieldPic, 0, 0, mapW, mapH);
+                    ctx.imageSmoothingEnabled = false;
+                }
+
                 for (let r = 0; r < rows && !drawIllusHub; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * CITY_TILE_SIZE;
@@ -1025,6 +1041,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                             }
                             continue;
                         }
+                        if (fieldPicReady) continue; // 바닥은 그림이 이미 그렸다 (가장자리 벽만 타일로)
                         const isPortalPad = !activeZone && zones.some(z => Math.abs(c - z.tx) <= 1 && Math.abs(r - z.ty) <= 1 && (Math.abs(c - z.tx) + Math.abs(r - z.ty) <= 1));
                         const isHubCrossroad = !activeZone && c >= 10 && c <= 13 && r >= 10 && r <= 12;
                         const isTrail = activeZone
