@@ -1197,21 +1197,6 @@ const CityMapBoard: React.FC<Props> = ({
                         className="absolute inset-0 z-[70] bg-black pointer-events-none transition-opacity duration-300 ease-in-out"
                         style={{ opacity: isMapFading ? 1 : 0 }}
                     />
-                    {/* 개발용: Tiled 맵 바로 들어가기 (npm run dev에서만 보임) */}
-                    {Boolean((import.meta as any).env?.DEV) && !tiledSession && TILED_MAPS.length > 0 && (
-                        <div className="absolute bottom-2 right-2 z-[65] flex flex-col items-end gap-1">
-                            {TILED_MAPS.map(m => (
-                                <button
-                                    key={m.id}
-                                    type="button"
-                                    onClick={() => fadeTransition(() => setTiledSession({ mapId: m.id }))}
-                                    className="px-2 py-1 rounded-lg bg-fuchsia-900/90 hover:bg-fuchsia-800 border border-fuchsia-400/60 text-[10px] font-bold text-fuchsia-100 shadow-lg"
-                                >
-                                    🛠 Tiled: {m.name}
-                                </button>
-                            ))}
-                        </div>
-                    )}
                 </div>
             ) : (
             /* Main Interactive Tactical City Map Visualizer */
