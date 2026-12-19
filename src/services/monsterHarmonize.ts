@@ -26,7 +26,7 @@ export const harmonizeMonsterStrip = (img: HTMLImageElement, frames = 12): HTMLI
         sctx.fillRect(0, 0, w, h);
         const out = make();
         const octx = out.getContext('2d')!;
-        const r = Math.max(2, Math.round(h / 56));
+        const r = Math.max(1.5, h / 110);
         for (let f = 0; f < frames; f++) {
             octx.save();
             octx.beginPath();

@@ -763,8 +763,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [battleEnded, setBattleEnded] = useState<'victory' | 'defeat' | null>(null);
     const battleEndedRef = useRef<'victory' | 'defeat' | null>(null);
     const [reactionPrompt, setReactionPrompt] = useState<ReactionPrompt | null>(null);
-    const [zoom, setZoom] = useState<number>(isLargeWar ? 1.55 : arenaTheme === 'tournament' ? 1 : 1.25);
+    // 모바일(< 768px)은 화면이 작아 인물이 작게 보이므로 처음부터 조금 더 확대해서 시작한다
+    const mobileZoom = typeof window !== 'undefined' && window.innerWidth < 768 ? (arenaTheme === 'tournament' ? 1.15 : 1.3) : 1;
+    const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.55 : arenaTheme === 'tournament' ? 1 : 1.25) * mobileZoom).toFixed(2));
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
+    const overviewModeRef = useRef(false);
+    overviewModeRef.current = overviewMode;
     const [activeVideo, setActiveVideo] = useState<{ url: string; duration: number } | null>(null);
     const [combatKeybinds, setCombatKeybinds] = useState<string[]>(() => loadCombatKeybinds());
     const [showKeybindModal, setShowKeybindModal] = useState<boolean>(false);
@@ -3606,6 +3610,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // Smooth camera lerp toward target
             const follow = lowSpec ? 0.23 : 0.12; // 30fps에서도 같은 속도로 따라가게
+            // '추적 중'이면 걷는 유닛을 따라간다. (턴이 바뀔 때만 카메라를 옮기면 걸어서 멀리 간 유닛이 화면 밖으로 나간다)
+            const walking = walkAnimRef.current;
+            if (walking && !overviewModeRef.current) {
+                const wt = Math.max(0, Math.min(1, (now - walking.startTime) / walking.duration));
+                cameraTargetRef.current = {
+                    x: walking.sx + (walking.tx - walking.sx) * wt,
+                    y: walking.sy + (walking.ty - walking.sy) * wt
+                };
+            }
             const cam = cameraRef.current;
             const camTo = cameraTargetRef.current;
             cam.x += (camTo.x - cam.x) * follow;
@@ -5469,7 +5482,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
-                            setZoom(isLargeWar ? 1.85 : 1.5);
+                            setZoom(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
                         }}
                         className="min-h-[36px] px-2 rounded-lg bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-xs border border-amber-200/15 flex items-center justify-center"
                         title="기본 배율로 초기화"
