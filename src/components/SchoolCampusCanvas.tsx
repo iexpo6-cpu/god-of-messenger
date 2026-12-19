@@ -2015,7 +2015,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             ? illusAnchor[0] * CITY_TILE_SIZE
             : exitedBldg ? (exitedBldg.tx + exitedBldg.tw / 2) * CITY_TILE_SIZE : Math.floor(nextCols / 2) * CITY_TILE_SIZE;
         playerRef.current.y = illusAnchor
-            ? (illusAnchor[1] + 0.6) * CITY_TILE_SIZE
+            ? (illusAnchor[1] + 1.0) * CITY_TILE_SIZE
             : exitedBldg ? (exitedBldg.ty + exitedBldg.th + 1.35) * CITY_TILE_SIZE : (nextRows - 2.5) * CITY_TILE_SIZE;
         playerRef.current.dir = 'down';
         playerRef.current.targetX = null;
