@@ -11,7 +11,7 @@
  "version": "1.10",
  "tiledversion": "1.10.2",
  "nextlayerid": 3,
- "nextobjectid": 37,
+ "nextobjectid": 52,
  "properties": [
   {
    "name": "displayName",
@@ -46,15 +46,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 80,
+     "x": 85,
      "y": 0,
-     "width": 80,
-     "height": 80,
+     "width": 70,
+     "height": 55,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -64,15 +69,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 160,
+     "x": 155,
      "y": 0,
-     "width": 120,
-     "height": 120,
+     "width": 135,
+     "height": 100,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -82,15 +92,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 280,
+     "x": 290,
      "y": 0,
-     "width": 80,
+     "width": 65,
      "height": 160,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -100,15 +115,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 360,
+     "x": 355,
      "y": 0,
-     "width": 240,
-     "height": 200,
+     "width": 245,
+     "height": 205,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -118,15 +138,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 680,
-     "y": 0,
-     "width": 320,
-     "height": 200,
+     "x": 515,
+     "y": 205,
+     "width": 70,
+     "height": 40,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -136,15 +161,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 960,
-     "y": 0,
-     "width": 80,
-     "height": 160,
+     "x": 312,
+     "y": 300,
+     "width": 22,
+     "height": 28,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -154,15 +184,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1040,
-     "y": 0,
-     "width": 120,
-     "height": 120,
+     "x": 0,
+     "y": 115,
+     "width": 235,
+     "height": 265,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -172,15 +207,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1240,
-     "y": 0,
-     "width": 120,
-     "height": 200,
+     "x": 0,
+     "y": 380,
+     "width": 145,
+     "height": 95,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -190,15 +230,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1080,
-     "y": 160,
-     "width": 240,
-     "height": 240,
+     "x": 0,
+     "y": 475,
+     "width": 185,
+     "height": 165,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -208,15 +253,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1280,
-     "y": 200,
-     "width": 80,
-     "height": 560,
+     "x": 180,
+     "y": 145,
+     "width": 105,
+     "height": 140,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -226,15 +276,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1200,
-     "y": 400,
-     "width": 80,
-     "height": 240,
+     "x": 210,
+     "y": 280,
+     "width": 65,
+     "height": 70,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -244,15 +299,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1120,
-     "y": 400,
-     "width": 80,
-     "height": 120,
+     "x": 125,
+     "y": 395,
+     "width": 105,
+     "height": 95,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -262,15 +322,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1080,
-     "y": 520,
-     "width": 120,
-     "height": 80,
+     "x": 185,
+     "y": 505,
+     "width": 100,
+     "height": 105,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -280,15 +345,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1240,
-     "y": 600,
-     "width": 120,
-     "height": 160,
+     "x": 310,
+     "y": 540,
+     "width": 22,
+     "height": 20,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -299,14 +369,19 @@
      "name": "",
      "type": "block",
      "x": 0,
-     "y": 120,
-     "width": 280,
-     "height": 280,
+     "y": 640,
+     "width": 95,
+     "height": 60,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -317,14 +392,19 @@
      "name": "",
      "type": "block",
      "x": 320,
-     "y": 240,
-     "width": 40,
-     "height": 80,
+     "y": 720,
+     "width": 120,
+     "height": 40,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -334,15 +414,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 0,
-     "y": 360,
-     "width": 200,
-     "height": 240,
+     "x": 380,
+     "y": 680,
+     "width": 70,
+     "height": 80,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -352,15 +437,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 120,
-     "y": 400,
-     "width": 120,
-     "height": 120,
+     "x": 435,
+     "y": 635,
+     "width": 260,
+     "height": 125,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -370,15 +460,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 200,
-     "y": 520,
-     "width": 80,
-     "height": 80,
+     "x": 705,
+     "y": 695,
+     "width": 305,
+     "height": 65,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -388,15 +483,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 0,
-     "y": 480,
-     "width": 80,
-     "height": 200,
+     "x": 765,
+     "y": 645,
+     "width": 140,
+     "height": 50,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -406,15 +506,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 320,
-     "y": 440,
-     "width": 40,
-     "height": 120,
+     "x": 905,
+     "y": 585,
+     "width": 65,
+     "height": 110,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -424,15 +529,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 440,
-     "y": 640,
-     "width": 120,
-     "height": 120,
+     "x": 690,
+     "y": 655,
+     "width": 75,
+     "height": 45,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -442,15 +552,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 560,
-     "y": 680,
-     "width": 160,
-     "height": 80,
+     "x": 580,
+     "y": 0,
+     "width": 75,
+     "height": 70,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -460,15 +575,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 720,
-     "y": 600,
-     "width": 280,
-     "height": 160,
+     "x": 682,
+     "y": 0,
+     "width": 310,
+     "height": 200,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -478,15 +598,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 560,
-     "y": 360,
-     "width": 240,
-     "height": 160,
+     "x": 980,
+     "y": 0,
+     "width": 80,
+     "height": 155,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -496,15 +621,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 640,
-     "y": 280,
-     "width": 80,
-     "height": 120,
+     "x": 1030,
+     "y": 0,
+     "width": 150,
+     "height": 85,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -514,15 +644,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 480,
-     "y": 400,
-     "width": 40,
-     "height": 80,
+     "x": 1255,
+     "y": 5,
+     "width": 105,
+     "height": 180,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -532,15 +667,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 840,
-     "y": 400,
-     "width": 40,
-     "height": 80,
+     "x": 1095,
+     "y": 175,
+     "width": 205,
+     "height": 215,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -550,15 +690,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 520,
-     "y": 200,
-     "width": 80,
-     "height": 40,
+     "x": 1135,
+     "y": 150,
+     "width": 60,
+     "height": 30,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -568,15 +713,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 760,
-     "y": 200,
-     "width": 80,
-     "height": 40,
+     "x": 1065,
+     "y": 280,
+     "width": 70,
+     "height": 85,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -586,15 +736,20 @@
     {
      "name": "",
      "type": "block",
-     "x": 1000,
-     "y": 200,
-     "width": 40,
-     "height": 120,
+     "x": 1030,
+     "y": 300,
+     "width": 20,
+     "height": 28,
      "rotation": 0,
      "visible": true,
      "properties": [
       {
        "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
        "type": "bool",
        "value": true
       }
@@ -604,10 +759,10 @@
     {
      "name": "",
      "type": "block",
-     "x": 1000,
-     "y": 440,
-     "width": 40,
-     "height": 120,
+     "x": 777,
+     "y": 205,
+     "width": 63,
+     "height": 40,
      "rotation": 0,
      "visible": true,
      "properties": [
@@ -615,9 +770,359 @@
        "name": "blocks",
        "type": "bool",
        "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
       }
      ],
      "id": 32
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1115,
+     "y": 395,
+     "width": 85,
+     "height": 105,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 33
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1080,
+     "y": 500,
+     "width": 115,
+     "height": 115,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 34
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1190,
+     "y": 385,
+     "width": 95,
+     "height": 250,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 35
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1225,
+     "y": 380,
+     "width": 135,
+     "height": 170,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 36
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1285,
+     "y": 495,
+     "width": 75,
+     "height": 180,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 37
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1265,
+     "y": 620,
+     "width": 95,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 38
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1032,
+     "y": 550,
+     "width": 20,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 39
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 580,
+     "y": 370,
+     "width": 220,
+     "height": 125,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 40
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 625,
+     "y": 295,
+     "width": 95,
+     "height": 80,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 41
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 627,
+     "y": 320,
+     "width": 28,
+     "height": 25,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 42
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 702,
+     "y": 320,
+     "width": 28,
+     "height": 25,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 43
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 490,
+     "y": 402,
+     "width": 25,
+     "height": 53,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 44
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 845,
+     "y": 402,
+     "width": 25,
+     "height": 53,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 45
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 642,
+     "y": 505,
+     "width": 73,
+     "height": 27,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 46
+    },
+    {
+     "name": "",
+     "type": "block",
+     "x": 1295,
+     "y": 90,
+     "width": 65,
+     "height": 295,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "precise",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "id": 47
     },
     {
      "name": "from_outskirts",
@@ -636,7 +1141,7 @@
        "value": "right"
       }
      ],
-     "id": 33
+     "id": 48
     },
     {
      "name": "to_outskirts",
@@ -659,7 +1164,7 @@
        "value": "외곽으로"
       }
      ],
-     "id": 34
+     "id": 49
     },
     {
      "name": "분수대 소녀",
@@ -688,13 +1193,13 @@
        "value": "이 광장은 통짜 일러스트로 그린 시험 맵이에요.|분수 뒤쪽은 막혀 있고, 돌바닥만 걸을 수 있어요."
       }
      ],
-     "id": 35
+     "id": 50
     },
     {
      "name": "경비병",
      "type": "npc",
-     "x": 1000,
-     "y": 560,
+     "x": 960,
+     "y": 570,
      "point": true,
      "width": 0,
      "height": 0,
@@ -722,7 +1227,7 @@
        "value": "외곽으로 돌아가려면 남서쪽 길로 나가면 됩니다."
       }
      ],
-     "id": 36
+     "id": 51
     }
    ]
   }

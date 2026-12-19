@@ -454,6 +454,9 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             const ty = Math.floor(py / T);
             if (tx < 0 || ty < 0 || tx >= rt.cols || ty >= rt.rows) return true;
             if (rt.solid[ty * rt.cols + tx]) return true;
+            for (const b of rt.blockRects) {
+                if (px >= b.x && px < b.x + b.w && py >= b.y && py < b.y + b.h) return true;
+            }
             for (const n of npcsRef.current) {
                 if (Math.abs(n.x - px) < T * 0.45 && Math.abs(n.y - py) < T * 0.4) return true;
             }

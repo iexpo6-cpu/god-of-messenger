@@ -142,6 +142,8 @@ export interface TiledMapRuntime {
     displayName: string;
     layers: TiledTileLayer[];
     imageLayers: TiledImageLayer[];
+    /** 픽셀 단위로 막는 사각형 (precise=true 오브젝트) */
+    blockRects: { x: number; y: number; w: number; h: number }[];
     solid: Uint8Array; // cols*rows, 1 = 막힘
     objects: TiledMapObject[];
     resolveTile: (gid: number) => TiledTileRef | null;
@@ -310,6 +312,7 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
     const solid = new Uint8Array(total);
     const layers: TiledTileLayer[] = [];
     const imageLayers: TiledImageLayer[] = [];
+    const blockRects: { x: number; y: number; w: number; h: number }[] = [];
     const objects: TiledMapObject[] = [];
     const scale = TILED_DRAW_TILE / raw.tilewidth;
 
@@ -377,7 +380,10 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
                     props
                 });
                 // 오브젝트 속성 blocks=true 면 그 사각형을 막힌 칸으로 만든다
-                if (isTruthy(props.blocks) && o.width && o.height) {
+                // precise=true 면 칸 단위가 아니라 픽셀 단위로 막는다 (통짜 그림 맵의 건물·나무 윤곽용)
+                if (isTruthy(props.blocks) && isTruthy(props.precise) && o.width && o.height) {
+                    blockRects.push({ x: o.x * scale, y: o.y * scale, w: o.width * scale, h: o.height * scale });
+                } else if (isTruthy(props.blocks) && o.width && o.height) {
                     const x0 = Math.floor(o.x / raw.tilewidth);
                     const y0 = Math.floor(o.y / raw.tileheight);
                     const x1 = Math.ceil((o.x + o.width) / raw.tilewidth) - 1;
@@ -399,6 +405,7 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
         displayName: String(props.displayName || id),
         layers,
         imageLayers,
+        blockRects,
         solid,
         objects,
         resolveTile
