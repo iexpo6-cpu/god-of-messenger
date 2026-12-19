@@ -74,6 +74,10 @@ interface RawLayer {
     properties?: RawProperty[];
     objects?: RawObject[];
     layers?: RawLayer[];
+    /** imagelayer 전용: 통짜 배경 그림 (맵 파일 기준 상대 경로) */
+    image?: string;
+    offsetx?: number;
+    offsety?: number;
 }
 
 interface RawMap {
@@ -104,6 +108,16 @@ export interface TiledTileLayer {
     above: boolean;
 }
 
+/** 통짜 배경 그림 레이어 (2.5D 일러스트 맵용). 좌표는 40px 칸 기준 픽셀. */
+export interface TiledImageLayer {
+    name: string;
+    image: HTMLImageElement;
+    x: number;
+    y: number;
+    opacity: number;
+    above: boolean;
+}
+
 export type TiledProps = Record<string, TiledPropertyValue>;
 
 /** 게임 좌표(40px 칸 기준 픽셀)로 변환된 오브젝트 */
@@ -127,6 +141,7 @@ export interface TiledMapRuntime {
     props: TiledProps;
     displayName: string;
     layers: TiledTileLayer[];
+    imageLayers: TiledImageLayer[];
     solid: Uint8Array; // cols*rows, 1 = 막힘
     objects: TiledMapObject[];
     resolveTile: (gid: number) => TiledTileRef | null;
@@ -294,13 +309,42 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
     const total = cols * rows;
     const solid = new Uint8Array(total);
     const layers: TiledTileLayer[] = [];
+    const imageLayers: TiledImageLayer[] = [];
     const objects: TiledMapObject[] = [];
     const scale = TILED_DRAW_TILE / raw.tilewidth;
 
-    flattenLayers(raw.layers).forEach(layer => {
+    const flat = flattenLayers(raw.layers);
+    // 통짜 그림 레이어는 먼저 모두 내려받는다 (그림이 없어도 맵은 열리도록 실패는 건너뜀)
+    const imageLoads = await Promise.all(
+        flat
+            .filter(l => l.type === 'imagelayer' && l.image && l.visible !== false)
+            .map(async l => {
+                try {
+                    return { layer: l, img: await loadImage(resolveUrl(l.image as string, mapUrl)) };
+                } catch {
+                    return null;
+                }
+            })
+    );
+    const imageByLayer = new Map<RawLayer, HTMLImageElement>();
+    imageLoads.forEach(r => r && imageByLayer.set(r.layer, r.img));
+
+    flat.forEach(layer => {
         const lp = toProps(layer.properties);
         const lname = layer.name.trim().toLowerCase();
-        if (layer.type === 'tilelayer') {
+        if (layer.type === 'imagelayer') {
+            const img = imageByLayer.get(layer);
+            if (img) {
+                imageLayers.push({
+                    name: layer.name,
+                    image: img,
+                    x: (layer.offsetx || 0) * scale,
+                    y: (layer.offsety || 0) * scale,
+                    opacity: layer.opacity ?? 1,
+                    above: lname === 'above' || lname.startsWith('above') || isTruthy(lp.above)
+                });
+            }
+        } else if (layer.type === 'tilelayer') {
             const data = decodeLayerData(layer, total);
             const isCollisionLayer = lname === 'collision' || isTruthy(lp.collision);
             for (let i = 0; i < total; i++) {
@@ -354,6 +398,7 @@ const buildRuntime = async (id: string, mapUrl: string): Promise<TiledMapRuntime
         props,
         displayName: String(props.displayName || id),
         layers,
+        imageLayers,
         solid,
         objects,
         resolveTile
@@ -380,6 +425,12 @@ export const drawTiledLayers = (
     const rs = Math.max(0, r0);
     const ce = Math.min(rt.cols - 1, c1);
     const re = Math.min(rt.rows - 1, r1);
+    // 통짜 배경 그림: 원본 크기 × (40 / 원본 칸 크기)로 그린다
+    for (const il of rt.imageLayers) {
+        if (il.above !== above) continue;
+        ctx.globalAlpha = il.opacity;
+        ctx.drawImage(il.image, il.x, il.y, il.image.naturalWidth * scale, il.image.naturalHeight * scale);
+    }
     for (const layer of rt.layers) {
         if (layer.above !== above) continue;
         ctx.globalAlpha = layer.opacity;

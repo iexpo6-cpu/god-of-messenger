@@ -15,7 +15,8 @@ export interface TiledMapEntry {
 
 export const TILED_MAPS: TiledMapEntry[] = [
     { id: 'sample_village', file: 'sample_village.tmj', name: '바람결 마을 (샘플)' },
-    { id: 'sample_shrine', file: 'sample_shrine.tmj', name: '바람의 신전 (샘플)' }
+    { id: 'sample_shrine', file: 'sample_shrine.tmj', name: '바람의 신전 (샘플)' },
+    { id: 'plaza_iso', file: 'plaza_iso.tmj', name: '사선 광장 (시험)' }
 ];
 
 export const getTiledMapEntry = (id: string): TiledMapEntry | undefined => TILED_MAPS.find(m => m.id === id);
@@ -36,7 +37,8 @@ export interface TiledMapEntrance {
 }
 
 export const TILED_MAP_ENTRANCES: TiledMapEntrance[] = [
-    { host: 'outskirts_hub', tx: 13.5, ty: 11.5, mapId: 'sample_village', spawn: 'from_outskirts', label: '바람결 마을 (샘플)' }
+    { host: 'outskirts_hub', tx: 13.5, ty: 11.5, mapId: 'sample_village', spawn: 'from_outskirts', label: '바람결 마을 (샘플)' },
+    { host: 'outskirts_hub', tx: 10.5, ty: 11.5, mapId: 'plaza_iso', spawn: 'from_outskirts', label: '사선 광장 (시험)' }
 ];
 
 export const getTiledEntrancesFor = (host: TiledEntranceHost, city?: string): TiledMapEntrance[] =>
