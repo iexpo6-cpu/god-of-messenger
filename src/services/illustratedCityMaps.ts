@@ -53,6 +53,16 @@ export interface IllustratedCityMapDef extends IllustratedLayout {
 
 const B = (x: number, y: number, w: number, h: number): PixelRect => ({ x, y, w, h });
 
+/**
+ * 건물 막힘은 아랫부분(밑동)만 남기고, 윗부분(지붕)은 걸어 들어가 겹칠 수 있게 한다.
+ * 사선 시점 그림이라 지붕 쪽은 건물 뒤쪽 공간이다. 작은 것(나무·가로등)과 맵 아래 가장자리 성벽은 그대로 둔다.
+ */
+const footprint = (r: PixelRect, srcH: number): PixelRect => {
+    if (r.h < 70 || r.y + r.h >= srcH - 4) return r;
+    const keep = Math.round(r.h * 0.45);
+    return { ...r, y: r.y + r.h - keep, h: keep };
+};
+
 /** 대도시: 사선 시점 분수 광장 (1360×760 기준) */
 const CITY_LAYOUT: IllustratedLayout = {
     cols: 34,
@@ -130,9 +140,39 @@ const TOWN_LAYOUT: IllustratedLayout = {
     ]
 };
 
+/**
+ * 신계·마계 도시: 학교·상점이 없고 시설이 신전(궁궐)·던전·사냥터 문·표지판·(수도 전용 시설)뿐이다.
+ * 포털 순서가 engine 의 placeBuilding 순서와 같다: 신전/궁궐 → 던전 → 사냥터 → 표지판 → 아레나/심연탑.
+ * 걸을 수 있는 범위를 안뜰로 한정한다 (1344×756 기준).
+ */
+const SACRED_LAYOUT: IllustratedLayout = {
+    cols: 34,
+    rows: 19,
+    srcW: 1344,
+    srcH: 756,
+    walkable: [B(60, 120, 1230, 540), B(560, 600, 225, 156)],
+    blocks: [
+        B(410, 0, 215, 200), B(722, 0, 230, 200), B(625, 0, 95, 150), B(0, 0, 340, 175), B(1040, 80, 180, 115),
+        B(600, 310, 150, 130), B(45, 250, 75, 110), B(1230, 250, 75, 110), B(45, 480, 80, 125), B(1235, 480, 80, 125),
+        B(50, 520, 270, 140), B(1020, 520, 270, 140), B(90, 640, 480, 116), B(775, 640, 490, 116)
+    ],
+    doors: [
+        { tx: 17, ty: 4 }, { tx: 5, ty: 5 }, { tx: 28, ty: 5 }, { tx: 30, ty: 6 }, { tx: 9, ty: 9 },
+        { tx: 10, ty: 10 }, { tx: 24, ty: 10 }, { tx: 17, ty: 12 }
+    ],
+    gate: { tx: 17, ty: 17 },
+    spawn: { tx: 17, ty: 15 },
+    npcSpots: [
+        { tx: 8, ty: 8 }, { tx: 10, ty: 12 }, { tx: 14, ty: 13 }, { tx: 20, ty: 13 }, { tx: 24, ty: 12 }, { tx: 26, ty: 8 },
+        { tx: 14, ty: 7 }, { tx: 20, ty: 7 }, { tx: 12, ty: 10 }, { tx: 22, ty: 10 }, { tx: 17, ty: 14 }, { tx: 17, ty: 9 }
+    ]
+};
 const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITAL_LAYOUT, city: CITY_LAYOUT, town: TOWN_LAYOUT };
 
 /** 그림이 만들어진 문화권 (public/maps/city/<문화권>_<등급>.webp 가 3장 모두 있는 것만) */
+/** 신계·마계 도시별 그림 (public/maps/city/sacred/<문화권키>.webp). 이 키들은 등급과 상관없이 신성/마계 배치도를 쓴다 */
+export const SACRED_CITY_KEYS: ReadonlySet<string> = new Set<string>(['magye', 'magye_bloodmoon', 'magye_carnage', 'magye_chronopol', 'magye_delirium', 'magye_endrasil', 'magye_infernos', 'magye_necropolis', 'magye_noctia', 'magye_nulbarion', 'magye_seraphiel', 'magye_venomgarden', 'shingye', 'shingye_abyss', 'shingye_earth', 'shingye_flame', 'shingye_flora', 'shingye_ice', 'shingye_light', 'shingye_moon', 'shingye_ocean', 'shingye_steel', 'shingye_sun', 'shingye_thunder', 'shingye_void', 'shingye_wind']);
+
 export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'magye', 'middle_east', 'north_africa', 'north_america', 'northern_europe', 'oceania', 'shingye', 'south_africa', 'south_america', 'south_asia', 'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa']);
 
 /** 시험용: ?illus=plaza_iso (어느 도시에서나 사선 광장 맵), ?illus=off (해제) */
@@ -154,6 +194,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
     const flag = readIllusFlag();
     if (flag === 'off') return undefined;
     const key = tierKeyOf(tier);
+    if (SACRED_CITY_KEYS.has(cultureKey)) return { ...SACRED_LAYOUT, id: `sacred_${cultureKey}`, image: `maps/city/sacred/${cultureKey}.webp` };
     if (flag === 'plaza_iso') return { ...CITY_LAYOUT, id: 'plaza_iso', image: 'maps/plaza_iso.webp' };
     const culture = getParentCultureKey(cultureKey) === 'shingye' || getParentCultureKey(cultureKey) === 'magye'
         ? getParentCultureKey(cultureKey)
@@ -191,7 +232,7 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     const T = CITY_TILE_SIZE;
     const sx = (cols * T) / def.srcW;
     const sy = (rows * T) / def.srcH;
-    const blockRects = scaleRects(def.blocks, sx, sy);
+    const blockRects = scaleRects(def.blocks.map(r => footprint(r, def.srcH)), sx, sy);
     const walkRects = def.walkable ? scaleRects(def.walkable, sx, sy) : undefined;
     const blockedAt = (px: number, py: number) => isMapPointBlocked({ blockRects, walkRects }, px, py);
 
