@@ -605,6 +605,16 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                         } else {
                             drawFallbackChibiSprite(ctx, p.x, p.y + 8, 44, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey);
                         }
+                        // 플레이어 이름표 (NPC 이름표와 같은 모양, 색만 다르게)
+                        ctx.font = 'bold 10px sans-serif';
+                        const pnw = Math.max(48, ctx.measureText(character.name).width + 12);
+                        ctx.fillStyle = 'rgba(180, 83, 9, 0.94)';
+                        ctx.beginPath();
+                        ctx.roundRect(p.x - pnw / 2, p.y - 54, pnw, 16, 4);
+                        ctx.fill();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(character.name, p.x, p.y - 42);
                     }
                 });
 
