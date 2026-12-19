@@ -956,6 +956,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
     const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    // 화면을 꽉 채우도록 맵을 키우는 배율 (맵이 화면보다 작으면 검은 여백이 생기지 않게 한다)
+    const fitZoomRef = useRef(1);
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
 
@@ -1243,7 +1245,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const zoom = zoomRef.current;
+        const zoom = zoomRef.current * fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
 
@@ -1485,7 +1487,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            const zoom = zoomRef.current;
+            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
+            const zoom = zoomRef.current * fitZoomRef.current;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             cameraRef.current.x = scaledW < viewportSize.w
