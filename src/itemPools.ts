@@ -44,9 +44,9 @@ export const OPTION_TEMPLATES = {
 export const RARITY_VALUE_RANGE: Record<ItemRarity, { min: number, max: number }> = {
     [ItemRarity.NORMAL]: { min: 1, max: 5 },
     [ItemRarity.MAGIC]: { min: 5, max: 10 },
-    [ItemRarity.RARE]: { min: 5, max: 15 },
+    [ItemRarity.RARE]: { min: 8, max: 15 },
     [ItemRarity.EPIC]: { min: 10, max: 20 },
     [ItemRarity.UNIQUE]: { min: 15, max: 25 },
-    [ItemRarity.LEGENDARY]: { min: 20, max: 45 },
+    [ItemRarity.LEGENDARY]: { min: 25, max: 50 },
     [ItemRarity.MYTHTIC]: { min: 50, max: 100 },
 };

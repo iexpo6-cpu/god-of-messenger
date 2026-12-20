@@ -42,6 +42,19 @@ const VEHICLE_ICONS: Record<TravelOption['type'], string> = {
     portal: '🌀'
 };
 
+const travelBgCache: Record<string, HTMLImageElement> = {};
+const getTravelBgImage = (type: string): HTMLImageElement | null => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    const url = `${base}assets/visuals/travel/travel_${type}.jpg`;
+    if (!travelBgCache[url]) {
+        const img = new Image();
+        img.src = url;
+        travelBgCache[url] = img;
+    }
+    const cached = travelBgCache[url];
+    return cached && cached.complete && cached.naturalWidth > 0 ? cached : null;
+};
+
 export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
     origin,
     destination,
@@ -110,48 +123,58 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
                 const w = canvas.width;
                 const h = canvas.height;
 
-                // Sky/Atmosphere gradient by transport
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                if (option.type === 'ship') {
-                    grad.addColorStop(0, '#0f172a');
-                    grad.addColorStop(0.55, '#1e3a8a');
-                    grad.addColorStop(1, '#0284c7');
-                } else if (option.type === 'airship') {
-                    grad.addColorStop(0, '#1e1b4b');
-                    grad.addColorStop(0.6, '#312e81');
-                    grad.addColorStop(1, '#4f46e5');
-                } else if (option.type === 'portal') {
-                    grad.addColorStop(0, '#2e1065');
-                    grad.addColorStop(0.5, '#4c1d95');
-                    grad.addColorStop(1, '#0f172a');
-                } else {
-                    grad.addColorStop(0, '#0f172a');
-                    grad.addColorStop(0.6, '#1e293b');
-                    grad.addColorStop(1, '#14532d');
-                }
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                // Parallax stars / clouds / waves
+                const bgImg = getTravelBgImage(option.type);
                 const t = now * 0.001;
-                ctx.fillStyle = 'rgba(255,255,255,0.22)';
-                for (let i = 0; i < 18; i++) {
-                    const sx = ((i * 73 - t * 45) % w + w) % w;
-                    const sy = 18 + (i * 29) % Math.floor(h * 0.55);
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Ground / Sea / Cloud horizon
                 const roadY = Math.floor(h * 0.68);
-                ctx.fillStyle =
-                    option.type === 'ship'
-                        ? 'rgba(14, 165, 233, 0.35)'
-                        : option.type === 'airship'
-                            ? 'rgba(199, 210, 254, 0.22)'
-                            : 'rgba(120, 113, 108, 0.45)';
-                ctx.fillRect(0, roadY - 6, w, 12);
+                if (bgImg) {
+                    ctx.drawImage(bgImg, 0, 0, w, h);
+                    const dim = ctx.createLinearGradient(0, 0, 0, h);
+                    dim.addColorStop(0, 'rgba(7, 11, 22, 0.28)');
+                    dim.addColorStop(1, 'rgba(7, 11, 22, 0.55)');
+                    ctx.fillStyle = dim;
+                    ctx.fillRect(0, 0, w, h);
+                } else {
+                    // Sky/Atmosphere gradient by transport (fallback)
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    if (option.type === 'ship') {
+                        grad.addColorStop(0, '#0f172a');
+                        grad.addColorStop(0.55, '#1e3a8a');
+                        grad.addColorStop(1, '#0284c7');
+                    } else if (option.type === 'airship') {
+                        grad.addColorStop(0, '#1e1b4b');
+                        grad.addColorStop(0.6, '#312e81');
+                        grad.addColorStop(1, '#4f46e5');
+                    } else if (option.type === 'portal') {
+                        grad.addColorStop(0, '#2e1065');
+                        grad.addColorStop(0.5, '#4c1d95');
+                        grad.addColorStop(1, '#0f172a');
+                    } else {
+                        grad.addColorStop(0, '#0f172a');
+                        grad.addColorStop(0.6, '#1e293b');
+                        grad.addColorStop(1, '#14532d');
+                    }
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Parallax stars / clouds / waves
+                    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                    for (let i = 0; i < 18; i++) {
+                        const sx = ((i * 73 - t * 45) % w + w) % w;
+                        const sy = 18 + (i * 29) % Math.floor(h * 0.55);
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Ground / Sea / Cloud horizon
+                    ctx.fillStyle =
+                        option.type === 'ship'
+                            ? 'rgba(14, 165, 233, 0.35)'
+                            : option.type === 'airship'
+                                ? 'rgba(199, 210, 254, 0.22)'
+                                : 'rgba(120, 113, 108, 0.45)';
+                    ctx.fillRect(0, roadY - 6, w, 12);
+                }
 
                 // Route line between origin & destination
                 const startX = 68;

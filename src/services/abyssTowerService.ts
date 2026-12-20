@@ -127,6 +127,7 @@ export const generateAbyssTowerEnemies = (floor: number, isBossEncounter: boolea
         return [
             {
                 ...baseEnemy,
+                isBoss: true,
                 name: `[심연 ${floor}F 보스] ${bossName}`,
                 level: bossLv,
                 hp: maxHp,

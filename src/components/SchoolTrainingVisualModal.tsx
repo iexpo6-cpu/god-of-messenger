@@ -124,8 +124,31 @@ const drawNameTag = (ctx: CanvasRenderingContext2D, x: number, y: number, label:
     ctx.restore();
 };
 
-const drawTrainingGroundBackground = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-    // 1. 하늘 및 연무장 담장
+const trainingBgCache: Record<string, HTMLImageElement> = {};
+const getTrainingBgImage = (category: 'sword' | 'body' | 'magic'): HTMLImageElement | null => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    const url = `${base}assets/visuals/school_events/school_training_${category}.jpg`;
+    if (!trainingBgCache[url]) {
+        const img = new Image();
+        img.src = url;
+        trainingBgCache[url] = img;
+    }
+    const cached = trainingBgCache[url];
+    return cached && cached.complete && cached.naturalWidth > 0 ? cached : null;
+};
+
+const drawTrainingGroundBackground = (ctx: CanvasRenderingContext2D, w: number, h: number, category: 'sword' | 'body' | 'magic') => {
+    const bgImg = getTrainingBgImage(category);
+    if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, w, h);
+        const shade = ctx.createLinearGradient(0, h * 0.55, 0, h);
+        shade.addColorStop(0, 'rgba(0,0,0,0)');
+        shade.addColorStop(1, 'rgba(15,23,42,0.45)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, h * 0.55, w, h * 0.45);
+        return;
+    }
+    // 1. 하늘 및 연무장 담장 (폴백)
     const skyGrad = ctx.createLinearGradient(0, 0, 0, 96);
     skyGrad.addColorStop(0, '#1e293b');
     skyGrad.addColorStop(1, '#334155');
@@ -401,7 +424,7 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
             ctx.clearRect(0, 0, W, H);
 
             // 1. 배경
-            drawTrainingGroundBackground(ctx, W, H);
+            drawTrainingGroundBackground(ctx, W, H, category);
 
             // 훈련 사이클 (1.35초 주기)
             const cycleDur = 1.35;

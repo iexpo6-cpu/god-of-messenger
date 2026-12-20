@@ -140,10 +140,20 @@ const OUTSKIRTS_DEFS: Record<OutskirtsHubKind, Omit<IllustratedOutskirtsHub, 'im
     magye: OUT_MAGYE
 };
 
-export const findIllustratedOutskirtsHub = (kind: OutskirtsHubKind): IllustratedOutskirtsHub | undefined => {
+const OUTSKIRTS_CULTURE_GROUPS: ReadonlySet<string> = new Set([
+    'east_asia', 'south_asia', 'arid', 'africa', 'southern_europe', 'northern_europe', 'americas', 'sylvanar', 'feraldia'
+]);
+
+export const findIllustratedOutskirtsHub = (kind: OutskirtsHubKind, cultureKey?: string): IllustratedOutskirtsHub | undefined => {
     if (readIllusFlag() === 'off') return undefined;
     const def = OUTSKIRTS_DEFS[kind];
     if (!def) return undefined;
+    if (kind === 'general' && cultureKey) {
+        const group = OVERLAND_GROUND_GROUP[cultureKey];
+        if (group && OUTSKIRTS_CULTURE_GROUPS.has(group)) {
+            return { image: `maps/area/outskirts_${group}.webp`, ...def };
+        }
+    }
     return { image: `maps/area/outskirts_${kind}.webp`, ...def };
 };
 

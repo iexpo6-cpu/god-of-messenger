@@ -272,10 +272,13 @@ export const generateLoot = (enemy: Enemy, nation?: string, character?: Characte
     const lowerName = (enemy.name || "").toLowerCase();
     const enemyId = enemy.id; // ✅ Enemy에 고유 ID가 있다고 가정
     
+    const hasDetailedLoot = Boolean(enemy.detailedLoot && (Array.isArray(enemy.detailedLoot) ? enemy.detailedLoot.length > 0 : true));
     if (nation && WORLD_LOOT_TABLES[nation]) {
         const regionalTable = WORLD_LOOT_TABLES[nation];
         regionalTable.forEach((entry: any) => {
             if (isBossJunkGear(entry)) return;
+            // 보스 고유 detailedLoot가 이미 1차 롤링된 경우 BOSS_EXCLUSIVE_LOOT 중복 롤링 스킵
+            if (hasDetailedLoot && isBossEnemy && entry.droppedBy && entry.droppedBy.length > 0) return;
             const finalChance = entry.chance * dropMultiplier;
             if ((enemy.level || 1) >= entry.minLvl && Math.random() < finalChance) {
                 // ✅ 기존 이름 기반 로직 유지 + ID 존재 시 우선 체크

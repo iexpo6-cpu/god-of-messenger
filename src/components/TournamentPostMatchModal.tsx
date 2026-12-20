@@ -34,6 +34,7 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
   onUpdateCharacter
 }) => {
   const [affectionDelta, setAffectionDelta] = useState<number>(0);
+  const [bondRegistered, setBondRegistered] = useState<boolean>(false);
   const [updatedCharacter, setUpdatedCharacter] = useState<Character | null>(null);
 
   const rawName = data.opponent.name || '상대 선수';
@@ -168,13 +169,15 @@ export const TournamentPostMatchModal: React.FC<Props> = ({
       newChar.socialNetwork.push(newPastConnection);
     }
 
+    setBondRegistered(true);
     setUpdatedCharacter(newChar);
     return { quote, result: `대화가 잘 통했다! 호감도 +${delta} · 인연 목록에 등록` };
   };
 
   const handleLeave = () => {
     if (updatedCharacter) {
-      onUpdateCharacter(updatedCharacter, `[인연] '${cleanName}'와(과) 대화를 나누었습니다. (호감도 ${affectionDelta > 0 ? `+${affectionDelta}` : affectionDelta}, 인연등록)`);
+      const tag = bondRegistered ? ', 인연등록' : '';
+      onUpdateCharacter(updatedCharacter, `[인연] '${cleanName}'와(과) 대화를 나누었습니다. (호감도 ${affectionDelta > 0 ? `+${affectionDelta}` : affectionDelta}${tag})`);
     } else {
       onUpdateCharacter(character, talked
         ? `[토너먼트] 경기를 마치고 '${cleanName}'와(과) 이야기를 나눈 뒤 경기장을 떠났습니다.`

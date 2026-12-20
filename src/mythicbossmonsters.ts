@@ -1793,7 +1793,7 @@ export const SEASONAL_BOSSES: Record<string, BossData> = {
                 rarity: ItemRarity.MYTHTIC,
                 description: "홍길동이 지니고 있는 부적.",
                 stats: { str: 3000, int: 3000, agi: 3000, wis: 3000, ctrl: 3000 },
-                secondaryOptions: ["최종 능력치 +600%", "상태이상 면역","물리 공격력 +500%","마법 공격력 +500%","물리 명중률 +500%","마법 명중률 +500%","모든 속성 저항 +200%"],
+                secondaryOptions: ["최종 능력치 +600%", "상태이상 저항 +100%","물리 공격력 +500%","마법 공격력 +500%","물리 명중률 +500%","마법 명중률 +500%","모든 속성 저항 +200%"],
                 imageUrl:"https://i.ibb.co/LX0mc2m4/Kakao-Talk-20251226-100309793-01.png",
                 enhancement: 0
             },

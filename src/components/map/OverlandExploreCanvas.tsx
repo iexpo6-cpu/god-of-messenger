@@ -1666,10 +1666,16 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         ctx.textAlign = 'center';
                         ctx.fillText('👾', m.px, m.py + 6 + bob);
                     }
+                    const mLabel = `${m.name} (Lv.${m.levelRange[0]}~${m.levelRange[1]})`;
                     ctx.font = 'bold 9px sans-serif';
+                    const mtw = ctx.measureText(mLabel).width + 10;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+                    ctx.beginPath();
+                    ctx.roundRect(m.px - mtw / 2, m.py + 12, mtw, 14, 4);
+                    ctx.fill();
                     ctx.fillStyle = '#fca5a5';
                     ctx.textAlign = 'center';
-                    ctx.fillText(`${m.name} (Lv.${m.levelRange[0]}~${m.levelRange[1]})`, m.px, m.py + 22);
+                    ctx.fillText(mLabel, m.px, m.py + 22);
                     if (m.isAlerted) {
                         drawMonsterAlertMark(ctx, m.px, m.py - 30 + bob, now);
                     }

@@ -23,14 +23,37 @@ const WAR_MONSTER_SLUGS = new Set([
     'angel', 'werewolf', 'wight', 'death_knight',
 ]);
 
-/** i.ibb.co/<id>/파일 → <id>, 또는 전쟁 몬스터 로컬 스프라이트 → 전용 12칸 모션 시트 */
+const DEFAULT_MONSTER_SIMILAR_SHEET_ID: Record<string, string> = {
+    def_goblin_scout: 'XrrgL65Q',
+    def_goblin_warrior: 'XrrgL65Q',
+    def_giant_golem: 'CZWpWvX',
+    def_disaster_core: 'Ww0vY8J',
+    def_void_demon: 'LzMfSTKf',
+    def_fallen_angel: 'G4QBrmsg',
+    def_abyss_eye: 'b5rRqD9G',
+    def_mythic_being: 'GQGKC0cq',
+    def_ancient_god: 'GQGKC0cq',
+};
+
+const sheetAssetUrl = (file: string): string => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    return `${base}assets/visuals/monster_motion/${file}`;
+};
+
+/** i.ibb.co/<id>/파일 → <id>, 또는 전쟁·기본 몬스터 로컬 스프라이트 → 12칸 모션 시트 */
 export const monsterSheetUrl = (imageUrl?: string): string | undefined => {
     const warSlug = imageUrl?.match(/assets\/visuals\/war_monsters\/([a-z0-9_]+)\.png/i)?.[1];
-    if (warSlug && WAR_MONSTER_SLUGS.has(warSlug)) {
-        return `/assets/visuals/monster_motion/war_${warSlug}.webp`;
+    if (warSlug) {
+        if (WAR_MONSTER_SLUGS.has(warSlug)) {
+            return sheetAssetUrl(`war_${warSlug}.webp`);
+        }
+        const mappedId = DEFAULT_MONSTER_SIMILAR_SHEET_ID[warSlug];
+        if (mappedId && SHEETS.has(mappedId)) {
+            return sheetAssetUrl(`${mappedId}.webp`);
+        }
     }
     const id = imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
-    return id && SHEETS.has(id) ? `/assets/visuals/monster_motion/${id}.webp` : undefined;
+    return id && SHEETS.has(id) ? sheetAssetUrl(`${id}.webp`) : undefined;
 };
 
 // 체급표에 없는 몬스터는 이름에서 몸집을 읽는다. 작은 것과 큰 것이 함께 붙으면 곱한다 (예: 거대 쥐)
@@ -59,7 +82,7 @@ export const monsterScale = (mon: object): number => {
 /** 캐릭터·동료가 입는 몬스터 외형. 스프라이트 주소 대신 'monster-look:<그림 id>' 를 저장한다 */
 export const MONSTER_LOOK = 'monster-look:';
 export const monsterLookSheetUrl = (spriteUrl?: string): string | undefined =>
-    spriteUrl?.startsWith(MONSTER_LOOK) ? `/assets/visuals/monster_motion/${spriteUrl.slice(MONSTER_LOOK.length)}.webp` : undefined;
+    spriteUrl?.startsWith(MONSTER_LOOK) ? sheetAssetUrl(`${spriteUrl.slice(MONSTER_LOOK.length)}.webp`) : undefined;
 
 /** 지도 위 몬스터마다 마지막 위치와 움직인 시각 */
 const trail = new WeakMap<object, { x: number; y: number; at: number }>();

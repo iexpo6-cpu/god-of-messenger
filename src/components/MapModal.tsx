@@ -15,6 +15,7 @@ import {
     TravelTransportType
 } from '../services/travelCalculationService';
 import WorldAtlasCanvas, { AtlasNode } from './map/WorldAtlasCanvas';
+import { resolveAtlasBackdrop, normalizeAtlasNodesForView } from '../services/atlasMapManifest';
 import OverlandExploreCanvas, { OverlandTransportKind } from './map/OverlandExploreCanvas';
 import { advanceGameTime, formatDuration } from '../services/gameTimeService';
 import TravelJourneyOverlay from './map/TravelJourneyOverlay';
@@ -471,6 +472,16 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
   const [realm, setRealm] = useState<RealmType>('mortal');
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [selectedNation, setSelectedNation] = useState<string | null>(null);
+
+  const atlasBackdrop = useMemo(
+    () => resolveAtlasBackdrop({ realm, viewLevel, selectedRegion, selectedNation }),
+    [realm, viewLevel, selectedRegion, selectedNation]
+  );
+
+  useEffect(() => {
+    setAtlasZoom(1.04);
+    setAtlasPan({ x: 0, y: 0 });
+  }, [atlasBackdrop.url, viewLevel]);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<{region: string, nation: string, city: string}[]>([]);
@@ -1854,19 +1865,26 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         </div>
                     </div>
                     <WorldAtlasCanvas
-                        nodes={nodes.map<AtlasNode>(n => ({
-                            ...n,
-                            isCurrent:
-                                (n.type === 'continent' && n.name === originLocation.region) ||
-                                (n.type === 'nation' && n.name === originLocation.nation) ||
-                                (n.type === 'city' && n.name === originLocation.city),
-                            isSelected:
-                                (n.type === 'continent' && n.name === selectedRegion) ||
-                                (n.type === 'nation' && n.name === selectedNation) ||
-                                (n.type === 'city' && n.name === selectedCity),
-                            isFavorite: n.type === 'city' ? isFavorite(n.name, selectedNation || undefined) : false,
-                            isIsland: ISLAND_NATIONS.includes(n.name)
-                        }))}
+                        nodes={normalizeAtlasNodesForView(
+                            nodes.map<AtlasNode>(n => ({
+                                ...n,
+                                isCurrent:
+                                    (n.type === 'continent' && n.name === originLocation.region) ||
+                                    (n.type === 'nation' && n.name === originLocation.nation) ||
+                                    (n.type === 'city' && n.name === originLocation.city),
+                                isSelected:
+                                    (n.type === 'continent' && n.name === selectedRegion) ||
+                                    (n.type === 'nation' && n.name === selectedNation) ||
+                                    (n.type === 'city' && n.name === selectedCity),
+                                isFavorite: n.type === 'city' ? isFavorite(n.name, selectedNation || undefined) : false,
+                                isIsland: ISLAND_NATIONS.includes(n.name)
+                            })),
+                            atlasBackdrop.isDedicatedFocusMap,
+                            viewLevel,
+                            realm,
+                            selectedRegion,
+                            selectedNation
+                        )}
                         realm={realm}
                         viewLevel={viewLevel}
                         zoom={atlasZoom}
@@ -1876,6 +1894,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         onSelectNode={(node) => handleNodeClick(node.name, node.type)}
                         currentNodeName={viewLevel === 'world' ? originLocation.region : viewLevel === 'continent' ? originLocation.nation : originLocation.city}
                         selectedNodeName={viewLevel === 'world' ? (selectedRegion || undefined) : viewLevel === 'continent' ? (selectedNation || undefined) : (selectedCity || undefined)}
+                        backdropUrl={atlasBackdrop.url}
+                        isDedicatedFocusMap={atlasBackdrop.isDedicatedFocusMap}
                     />
                 </div>
             )

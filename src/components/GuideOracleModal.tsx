@@ -359,7 +359,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
             </button>
           ) : (
             <button onClick={close} className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
-              신탁을 받든다
+              신탁을 받는다
             </button>
           )}
         </div>

@@ -234,7 +234,7 @@ export const calculateFinalStats = (character: Character | Companion | Enemy, op
         Object.values(character.equipment).forEach((item: Item | undefined) => {
             if (item && item.secondaryOptions) {
                 item.secondaryOptions.forEach(opt => {
-                    const cleanOpt = opt.replace(/[\[\]\(\)]/g, ' ').toUpperCase();
+                    const cleanOpt = opt.replace(/[\[\]\(\)]/g, ' ').replace(/([+-])\s+(\d)/g, '$1$2').toUpperCase();
                     const allStatMatch = cleanOpt.match(/(?:최종|전체|모든|ALL|FINAL|TOTAL)\s*(?:능력치|스탯|STATS?|ATTRIBUTES?)(?:\s*[:+ ]\s*|\s+)?([+-]?\d+(?:\.\d+)?)%/i);
                     if (allStatMatch) {
                         allStatMultiplier += parseFloat(allStatMatch[1]);
@@ -847,11 +847,14 @@ export const calculateDerivedStats = (
                         else if (clean.includes("마법방어력") || clean.includes("MAGICDEFENSE")) {
                             if (isPercent) modMDef += (floatVal / 100); else flatMDef += floatVal;
                         }
-                        else if (clean.includes("치명타율") || clean.includes("CRITICALCHANCE")) {
+                        else if (clean.includes("치명타율") || clean.includes("치명타확률") || clean.includes("CRITICALCHANCE")) {
                             modCrit += floatVal; // e.g. +5% -> 5% 추가
                         }
                         else if (clean.includes("상태이상저항") || clean.includes("STATUSRESIST")) {
                             modResist += floatVal;
+                        }
+                        else if (clean.includes("상태이상면역")) {
+                            modResist += 100;
                         }
 
                         // [NEW] 모든 속성 통합 파싱 로직 추가
@@ -866,6 +869,8 @@ export const calculateDerivedStats = (
                         else if (upper.includes("물리 회피율") || upper.includes("PHYSICAL EVASION") || clean.includes("물리회피율") || clean.includes("PHYSICALEVASION")) bonusEva += floatVal;
                         else if (upper.includes("마법 명중률") || upper.includes("MAGIC ACCURACY") || clean.includes("마법명중률") || clean.includes("MAGICACCURACY")) bonusMAcc += floatVal;
                         else if (upper.includes("마법 회피율") || upper.includes("MAGIC EVASION") || clean.includes("마법회피율") || clean.includes("MAGICEVASION")) bonusMEva += floatVal;
+                        else if (clean.includes("명중률") || upper.includes("ACCURACY")) { bonusAcc += floatVal; bonusMAcc += floatVal; }
+                        else if (clean.includes("회피율") || upper.includes("EVASION")) { bonusEva += floatVal; bonusMEva += floatVal; }
                         else if (upper.includes("치명타 피해 감소") || upper.includes("CRITICAL DAMAGE REDUCTION")) bonusCritDmgResist += floatVal;
                         else if (upper.includes("치명타 저항") || upper.includes("CRITICAL RESIST") || upper.includes("CRIT RESIST") || clean.includes("치명타저항")) bonusCritResist += floatVal;
                         else if (upper.includes("치명타 피해") || upper.includes("CRITICAL DAMAGE")) bonusCritDmg += floatVal;

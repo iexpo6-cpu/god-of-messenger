@@ -96,6 +96,19 @@ const ARROW_COLORS: Record<StrategicArrow['kind'], string> = {
 
 const MORTAL_MAP_URL = 'https://upload.wikimedia.org/wikipedia/commons/e/ec/World_map_blank_without_borders.svg';
 
+const strategicBgCache: Record<string, HTMLImageElement> = {};
+const getStrategicBgImage = (realm: string): HTMLImageElement | null => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    const url = `${base}assets/visuals/maps_bg/map_strategic_${realm}.jpg`;
+    if (!strategicBgCache[url]) {
+        const img = new Image();
+        img.src = url;
+        strategicBgCache[url] = img;
+    }
+    const cached = strategicBgCache[url];
+    return cached && cached.complete && cached.naturalWidth > 0 ? cached : null;
+};
+
 export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
     nodes,
     arrows = [],
@@ -220,6 +233,14 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
                 }
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, w, h);
+
+                const stratBg = getStrategicBgImage(realm);
+                if (stratBg) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.68;
+                    ctx.drawImage(stratBg, 0, 0, w, h);
+                    ctx.restore();
+                }
 
                 // Tactical Grid
                 ctx.strokeStyle = realm === 'magye' ? 'rgba(239, 68, 68, 0.08)' : realm === 'divine' ? 'rgba(251, 191, 36, 0.08)' : 'rgba(56, 189, 248, 0.07)';

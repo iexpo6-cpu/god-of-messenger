@@ -803,12 +803,12 @@ export const CHARACTER_PRESETS = {
         { id: 'magye_f8', url: 'https://i.ibb.co/m5tf9d7b/df4.png', label: '마인 여성' },
     ],
     '신계': [
-        { id: 'divine_m1', url: 'https://picsum.photos/seed/divine_m1/400/600', label: '천상의 기사' },
-        { id: 'divine_f1', url: 'https://picsum.photos/seed/divine_f1/400/600', label: '천상의 사제' },
-        { id: 'divine_m2', url: 'https://picsum.photos/seed/divine_m2/400/600', label: '천상의 심판관' },
-        { id: 'divine_f2', url: 'https://picsum.photos/seed/divine_f2/400/600', label: '천상의 발키리' },
-        { id: 'divine_m3', url: 'https://picsum.photos/seed/divine_m3/400/600', label: '천상의 수호자' },
-        { id: 'divine_f3', url: 'https://picsum.photos/seed/divine_f3/400/600', label: '천상의 예언자' },
+        { id: 'divine_m1', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_m1.jpg`, label: '천상의 기사' },
+        { id: 'divine_f1', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_f1.jpg`, label: '천상의 사제' },
+        { id: 'divine_m2', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_m2.jpg`, label: '천상의 심판관' },
+        { id: 'divine_f2', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_f2.jpg`, label: '천상의 발키리' },
+        { id: 'divine_m3', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_m3.jpg`, label: '천상의 수호자' },
+        { id: 'divine_f3', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/divine_f3.jpg`, label: '천상의 예언자' },
     ],
     '엘프': [
         { id: 'elf_m1', url: 'https://i.ibb.co/SSbQD18/5.png', label: '엘프 남성' },

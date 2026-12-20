@@ -93,8 +93,8 @@ const TREASURE_BOX_LOOT: Record<ItemRarity, BoxLootEntry[]> = {
             name: '[유니크] 고대 지하도시 장검',
             type: 'Weapon',
             rarity: ItemRarity.UNIQUE,
-            stats: { str: 50, def: 30 },
-            secondaryOptions: ['STR +20%', 'STR +20%', '무기숙련도 +15%'],
+            stats: { str: 85, def: 45 },
+            secondaryOptions: ['STR +20%', '물리 공격력 +20%', '무기숙련도 +15%'],
             description: '지하 유적지에서 발굴된 고대 병사의 장검입니다.',
             imageUrl: 'https://i.ibb.co/ZpTVjmQZ/Gemini-Generated-Image-7k1m5e7k1m5e7k1m.png',
             price: 2500000

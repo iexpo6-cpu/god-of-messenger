@@ -659,10 +659,35 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (
             reg === '마계' ||
             arena.cultureKey === 'magye' ||
+            arena.cultureKey === 'abyssalon' ||
             nat.includes('마계') ||
             /심연|마계|균열|재앙|신화/.test(textHint)
         ) {
             return `${prefix}bg3_arena_abyss.jpg`;
+        }
+        if (arena.cultureKey === 'sylvanar') return `${prefix}bg3_arena_sylvanar.jpg`;
+        if (arena.cultureKey === 'feraldia') return `${prefix}bg3_arena_feraldia.jpg`;
+        if (arena.cultureKey === 'south_asia' || arena.cultureKey === 'southeast_asia') {
+            return `${prefix}bg3_arena_south_asia.jpg`;
+        }
+        if (
+            arena.cultureKey === 'central_asia' ||
+            arena.cultureKey === 'middle_east' ||
+            arena.cultureKey === 'north_africa'
+        ) {
+            return `${prefix}bg3_arena_arid.jpg`;
+        }
+        if (arena.cultureKey === 'west_africa' || arena.cultureKey === 'south_africa') {
+            return `${prefix}bg3_arena_africa.jpg`;
+        }
+        if (arena.cultureKey === 'southern_europe') return `${prefix}bg3_arena_southern_europe.jpg`;
+        if (arena.cultureKey === 'northern_europe') return `${prefix}bg3_arena_northern_europe.jpg`;
+        if (
+            arena.cultureKey === 'north_america' ||
+            arena.cultureKey === 'south_america' ||
+            arena.cultureKey === 'oceania'
+        ) {
+            return `${prefix}bg3_arena_americas.jpg`;
         }
         if (
             reg === '동아시아' ||
@@ -670,7 +695,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             arena.cultureKey === 'japan' ||
             arena.cultureKey === 'china' ||
             arena.cultureKey === 'asia' ||
-            arena.cultureKey === 'southeast_asia' ||
             /한국|일본|중국|동양|동아시아|서울|도쿄|베이징|한양|경주/.test(textHint)
         ) {
             return `${prefix}bg3_arena_east_asia.jpg`;
@@ -3837,10 +3861,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.drawImage(portalImg, arenaW * 0.5 - pw / 2, escTop + 26, pw, ph);
                     ctx.globalAlpha = 1;
                 }
-                ctx.font = 'bold 14px sans-serif';
+                const fleeText = '🏃 도망 구역 (이 영역 안으로 이동하면 하단 [도망] 버튼 활성화)';
+                ctx.font = 'bold 12px sans-serif';
+                const ftw = ctx.measureText(fleeText).width + 20;
+                const fty = escTop + 98;
+                ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(arenaW * 0.5 - ftw / 2, fty - 14, ftw, 20, 6);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#a7f3d0';
-                ctx.fillText('🏃 도망 구역 (이 영역 안으로 이동하면 하단 [도망] 버튼 활성화)', arenaW * 0.5, escTop + 22);
+                ctx.fillText(fleeText, arenaW * 0.5, fty);
                 ctx.restore();
             }
 
@@ -5875,7 +5909,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         const elementLabel = activeUnit.element || src?.shinryokuType || '무속성';
                                         return (
                                             <div className="flex flex-wrap items-center gap-1 mt-0.5">
-                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/50 text-indigo-200">
+                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/50 text-indigo-200 whitespace-nowrap">
                                                     🔓 해방: {currentTier}{potentialTier && potentialTier !== currentTier ? ` (한계 ${potentialTier})` : ''}
                                                 </span>
                                                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-400/40 text-amber-200">

@@ -269,11 +269,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         if (fieldGroundUrl) void loadCityAssetImage(fieldGroundUrl);
     }, [fieldGroundUrl]);
 
-    // 허브는 그림 맵(일반·신계·마계 3장). 사냥 필드는 지금처럼 타일로 그린다
+    // 허브는 문화권/영역별 그림 맵(일반·신계·마계 + 문화권). 사냥 필드는 문화권 바닥 그림/타일
     const hubIllus = useMemo(() => {
         const tk = getRegionalHuntStyle(region, nation).tileKey;
-        return findIllustratedOutskirtsHub(tk === 'hunt_tile_magye' ? 'magye' : tk === 'hunt_tile_divine' ? 'divine' : 'general');
-    }, [region, nation]);
+        return findIllustratedOutskirtsHub(
+            tk === 'hunt_tile_magye' ? 'magye' : tk === 'hunt_tile_divine' ? 'divine' : 'general',
+            cultureKey
+        );
+    }, [region, nation, cultureKey]);
     const hubIllusUrl = useMemo(() => (hubIllus ? getIllustratedAreaUrl(hubIllus) : null), [hubIllus]);
 
     const zones = useMemo<PlacedHuntZone[]>(() => {

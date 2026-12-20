@@ -86,7 +86,14 @@ const resolveAcademyBuildingFolder = (cultureKey: string): string => {
     return 'europe';
 };
 
-const getAcademyAssetUrl = (relPath: string): string => `./assets/visuals/academy/${relPath}`;
+const getAcademyAssetUrl = (relPath: string): string => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    return `${base}assets/visuals/academy/${relPath}`;
+};
+const getEscapePortalAssetUrl = (): string => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    return `${base}assets/visuals/escape_portal.png`;
+};
 
 interface DivineBookDef {
     id: string;
@@ -1664,7 +1671,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         loadCityAssetImage(getBuildingSpriteUrl(cultureKey, 'school_middle'));
         loadCityAssetImage(getBuildingSpriteUrl(cultureKey, 'school_high'));
         // Preload newly extracted d1~d13 academy tiles, buildings, and props
-        loadCityAssetImage('./assets/visuals/escape_portal.png');
+        loadCityAssetImage(getEscapePortalAssetUrl());
         ['tile_ground', 'tile_road', 'tile_floor', 'tile_carpet', 'tile_wall', 'tile_door', 'prop_tree', 'prop_lamp'].forEach(
             part => loadCityAssetImage(getAcademyAssetUrl(`${academyTileCulture}/${part}.png`))
         );
@@ -2843,6 +2850,21 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         ctx.lineWidth = 2;
                         ctx.stroke();
 
+                        if (illusDef) {
+                            ctx.font = 'bold 10px sans-serif';
+                            const dtw = Math.max(66, ctx.measureText(b.label).width + 14);
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                            ctx.beginPath();
+                            ctx.roundRect(doorX - dtw / 2, doorY + 20, dtw, 19, 5);
+                            ctx.fill();
+                            ctx.strokeStyle = b.accentColor;
+                            ctx.lineWidth = 1.2;
+                            ctx.stroke();
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(b.label, doorX, doorY + 33);
+                        }
+
                         const isEnrolled = enrolledTier === b.tier;
                         const canEnter = canEnterTier(b.tier).allowed;
                         const badge = isEnrolled ? ' [재학 중]' : canEnter ? ' [파견 교관]' : ' [출입 제한]';
@@ -2916,7 +2938,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
                         const doorX = bx + bw / 2;
                         const doorY = by + bh + 0.4 * ts;
-                        const portalImg = getCachedCityAssetImage('./assets/visuals/escape_portal.png');
+                        const portalImg = getCachedCityAssetImage(getEscapePortalAssetUrl());
                         if (portalImg && portalImg.complete && portalImg.naturalWidth > 0) {
                             const pw = ts * 0.95;
                             const ph = ts * 0.72;

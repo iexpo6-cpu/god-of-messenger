@@ -126,6 +126,15 @@ const WAR_MONSTER_IMAGE_MAP: Record<string, string> = {
     '늑대인간': `${BASE_ASSET_URL}assets/visuals/war_monsters/werewolf.png`,
     '와이트': `${BASE_ASSET_URL}assets/visuals/war_monsters/wight.png`,
     '데스나이트': `${BASE_ASSET_URL}assets/visuals/war_monsters/death_knight.png`,
+    '고블린 정찰병': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_goblin_scout.png`,
+    '고블린 전사': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_goblin_warrior.png`,
+    '거대 골렘': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_giant_golem.png`,
+    '재앙의 핵': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_disaster_core.png`,
+    '공허의 악마': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_void_demon.png`,
+    '타락한 천사': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_fallen_angel.png`,
+    '심연의 눈': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_abyss_eye.png`,
+    '신화 속 존재': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_mythic_being.png`,
+    '고대의 신': `${BASE_ASSET_URL}assets/visuals/war_monsters/def_ancient_god.png`,
 };
 
 export const ALL_MONSTER_IMAGE_MAP: Record<string, string> = {

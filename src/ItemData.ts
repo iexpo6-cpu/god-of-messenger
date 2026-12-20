@@ -558,8 +558,16 @@ export const ITEM_IMAGE_MAP: Record<string, string> = {
     "세계수의 가지 지팡이": "https://i.ibb.co/B5KGxZ8K/4.png",
     "요정왕의 서클릿": "https://i.ibb.co/S74cNBfG/3.png",
     "야수왕의 가죽 벨트": "https://i.ibb.co/HTmmrrxG/5.png",
-    "투기장 챔피언 너클": "https://i.ibb.co/k2TF5s7r/6.png"
-
+    "투기장 챔피언 너클": "https://i.ibb.co/k2TF5s7r/6.png",
+    "연미복 (무투복)": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_martial_suit.png`,
+    "세계수의 이슬": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_world_tree_dew.png`,
+    "엘프의 은총": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_elf_grace.png`,
+    "투사의 훈장": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_champion_medal.png`,
+    "야수의 심장": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_beast_heart.png`,
+    "암시장 유통 마정석 묶음": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_bm_crystal_bundle.png`,
+    "농축 마석 보따리": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_bm_stone_pouch.png`,
+    "희귀 신력꽃 포장 상자": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_bm_flower_box.png`,
+    "희귀 심연 광석 묶음": `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/items/item_bm_ore_bundle.png`
 };
 
 export const getFallbackImage = (type: string, weaponType?: string) => {
@@ -612,7 +620,7 @@ const createShopItem = (name: string, type: Item['type'], rarity: ItemRarity, co
 const TIER_1_GENERAL = [
     createShopItem("최하급 HP 포션", "Consumable", ItemRarity.NORMAL, 300, "HP 50 회복", undefined, ["HP 50 회복"], 999),
     createShopItem("최하급 MP 포션", "Consumable", ItemRarity.NORMAL, 300, "MP 30 회복", undefined, ["MP 30 회복"], 999),
-    createShopItem("피로회복제", "Consumable", ItemRarity.NORMAL, 80000, "복용 시 피로도를 30 회복(감소)시키는 활력 물약", undefined, ["피로도 10 감소"], 999),
+    createShopItem("피로회복제", "Consumable", ItemRarity.NORMAL, 80000, "복용 시 피로도를 30 회복(감소)시키는 활력 물약", undefined, ["피로도 30 감소"], 999),
     createShopItem("보급형 붕대", "Consumable", ItemRarity.NORMAL, 200, "출혈 상태이상 제거", undefined, ["상태이상 해제(출혈)"], 999),
     createShopItem("마른 빵", "Consumable", ItemRarity.NORMAL, 50, "HP 10 회복", undefined, ["HP 10 회복"], 999),
     createShopItem("최하급 포획 그물", "Consumable", ItemRarity.NORMAL, 5000, "레벨 30까지의 몬스터를 포획 가능하다.(몬스터 사육소 있어야 가능)", undefined, ["몬스터 포획(30)"], 999),
@@ -647,7 +655,7 @@ const TIER_1_ARMOR = [
 const TIER_2_GENERAL = [
     createShopItem("하급 HP 포션", "Consumable", ItemRarity.NORMAL, 1000, "HP 200 회복", undefined, ["HP 200 회복"], 200),
     createShopItem("하급 MP 포션", "Consumable", ItemRarity.NORMAL, 1200, "MP 100 회복", undefined, ["MP 100 회복"], 200),
-    createShopItem("강력한 피로회복제", "Consumable", ItemRarity.MAGIC, 250000, "복용 시 피로도를 50 회복(감소)시키는 농축 활력 영약", undefined, ["피로도 20 감소"], 200),
+    createShopItem("강력한 피로회복제", "Consumable", ItemRarity.MAGIC, 250000, "복용 시 피로도를 50 회복(감소)시키는 농축 활력 영약", undefined, ["피로도 50 감소"], 200),
     createShopItem("해독제", "Consumable", ItemRarity.NORMAL, 1500, "중독 상태이상 제거", undefined, ["상태이상 해제(중독)"], 100),
     createShopItem("여행용 육포", "Consumable", ItemRarity.NORMAL, 500, "HP 50 회복", undefined, ["HP 50 회복"], 200),
 ];
@@ -730,7 +738,7 @@ const TIER_4_WEAPONS = [
         createShopItem("현자의 돌 (파편)", "SubWeapon", ItemRarity.RARE, 700000, "무한한 마력을 가진 돌조각", { int: 40, wis: 40 }, ["MP +10%"], 5, 'Orb'),
     createShopItem("암살자의 단도", "SubWeapon", ItemRarity.RARE, 500000, "치명적인 독이 발린 보조무기", { agi: 30 }, ["치명타율 +30%"], 10, 'SubSword'),
     createShopItem("금단의 마도서", "Weapon", ItemRarity.RARE, 700000, "강력한 흑마법이 적힌 책", { int: 80, hp: -100 }, ["마법 공격력 +20%","모든 속성 피해 +20%"], 5, 'Grimoire'),
-    createShopItem("저격용 레일건 (프로토타입)", "Weapon", ItemRarity.RARE, 1000000, "마법 공학의 정수", { agi: 80, int: 30 }, ["AGI +10%", "STR +10%"], 3, 'Energy'),
+    createShopItem("저격용 레일건 (프로토타입)", "Weapon", ItemRarity.RARE, 1000000, "마법 공학의 정수", { agi: 55, int: 20 }, ["AGI +10%", "STR +10%"], 3, 'Energy'),
 ];
 
 const TIER_4_ARMOR = [
@@ -739,12 +747,12 @@ const TIER_4_ARMOR = [
     createShopItem("윙 부츠", "Feet", ItemRarity.RARE, 450000, "바람의 정령이 깃든 신발", { agi: 30 }, ["회피율 +10%", "AGI +5%"], 10),
     createShopItem("오우거 건틀릿", "Hand", ItemRarity.RARE, 350000, "오우거의 힘을 주는 장갑", { str: 20, def: 20 }, ["물리 공격력 +5%"], 10),
     createShopItem("타워 실드", "SubWeapon", ItemRarity.RARE, 600000, "거대한 방패", { def: 80, agi: -10 }, ["물리방어력 +10%"], 10, 'Shield'),
-   createShopItem("아크메이지 로브", "Body", ItemRarity.RARE, 750000, "대마법사의 로브", { def: 20, int: 40, wis: 60 }, ["마법 공격력 +20%", "최대 MP +1000", "모든 속성 저항 +5%"], 10),
+   createShopItem("아크메이지 로브", "Body", ItemRarity.RARE, 750000, "대마법사의 로브", { def: 20, int: 30, wis: 35 }, ["마법 공격력 +20%", "최대 MP +1000", "모든 속성 저항 +5%"], 10),
 ];
 
 const TIER_5_GENERAL = [
-    createShopItem("최상급 HP 포션", "Consumable", ItemRarity.EPIC, 60000, "HP 50% 회복", undefined, ["HP 50% 회복"], 20),
-    createShopItem("최상급 MP 포션", "Consumable", ItemRarity.EPIC, 60000, "MP 50% 회복", undefined, ["MP 50% 회복"], 20),
+    createShopItem("최상급 HP 포션", "Consumable", ItemRarity.EPIC, 40000, "HP 65% 회복", undefined, ["HP 65% 회복"], 20),
+    createShopItem("최상급 MP 포션", "Consumable", ItemRarity.EPIC, 40000, "MP 65% 회복", undefined, ["MP 65% 회복"], 20),
     createShopItem("엘릭서", "Consumable", ItemRarity.UNIQUE, 100000, "HP/MP 100% 회복", undefined, ["HP 100% 회복", "MP 100% 회복"], 5),
 ];
 
@@ -813,7 +821,7 @@ const EXTENDED_TIER_3_GENERAL = [
     createShopItem("광명의 펜던트", "Accessory", ItemRarity.RARE, 150000, "정신력을 드높이는 빛의 목걸이", { wis: 25 }, ["MP +10%"], 50),
     createShopItem("특급 HP 포션", "Consumable", ItemRarity.RARE, 15000, "HP 3500 회복", undefined, ["HP 3500 회복"], 50),
     createShopItem("특급 MP 포션", "Consumable", ItemRarity.RARE, 15000, "MP 1800 회복", undefined, ["MP 1800 회복"], 50),
-    createShopItem("특급 피로회복제", "Consumable", ItemRarity.RARE, 1000000, "복용 시 피로도를 80 회복(감소)시키는 최고급 활력 비약", undefined, ["피로도 50 감소"], 50),
+    createShopItem("특급 피로회복제", "Consumable", ItemRarity.RARE, 1000000, "복용 시 피로도를 80 회복(감소)시키는 최고급 활력 비약", undefined, ["피로도 80 감소"], 50),
     createShopItem("궁극의 피로회복제", "Consumable", ItemRarity.UNIQUE, 2000000, "복용 시 피로도를 100 완전 회복(0으로 감소)시키는 전설의 영약", undefined, ["피로도 100 감소"], 20),
     createShopItem("공격력 강화 주문서", "Consumable", ItemRarity.RARE, 20000, "1회 전투 동안 공격력을 끌어올립니다", undefined, ["물리 공격력 +15%", "마법 공격력 +15%"], 30),
     createShopItem("방어력 강화 주문서", "Consumable", ItemRarity.RARE, 20000, "1회 전투 동안 방어력을 끌어올립니다", undefined, ["물리 방어력 +15%", "마법 방어력 +15%"], 30),
@@ -1350,7 +1358,7 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
         createShopItem("삼국시대 장수의 구각갑", "Body", ItemRarity.UNIQUE, 6500000, "고대 장수가 착용했던 견고한 갑옷", { def: 90, hp: 500 }, ["물리 방어력 +25%"], 1),
     ],
     "미국": [
-        createShopItem("피스메이커", "Weapon", ItemRarity.RARE, 2000000, "서부 개척 시대를 상징하는 리볼버.", { agi: 50, ctrl: 10 }, ["AGI +25%", "치명타율 +10%"], 5, 'Firearm'),
+        createShopItem("피스메이커", "Weapon", ItemRarity.RARE, 900000, "서부 개척 시대를 상징하는 리볼버.", { agi: 50, ctrl: 10 }, ["AGI +25%", "치명타율 +10%"], 5, 'Firearm'),
         createShopItem("프로토타입 레일건", "Weapon", ItemRarity.LEGENDARY, 100000000, "미군의 비밀 병기.", { str: 150, int: 50 }, ["STR +50%", "전격계 속성 부여"], 1, 'Energy'),
         createShopItem("보안관 뱃지", "Accessory", ItemRarity.UNIQUE, 3000000, "정의의 상징.", { wis: 80, ctrl: 20 }, ["상태이상 저항 +20%", "물리 명중률 +10%"], 3),
         createShopItem("특수부대 전투 조끼", "Body", ItemRarity.RARE, 1200000, "방탄 섬유로 제작된 전술 조끼", { def: 40, agi: 15 }, ["물리 방어력 +15%"], 3),
@@ -1358,7 +1366,7 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
     ],
     "영국": [
         createShopItem("엑스칼리버 (모조품)", "Weapon", ItemRarity.UNIQUE, 6000000, "바위에 꽂혀있던 검의 정교한 복제품.", { str: 105, def: 10 }, ["모든 능력치 +25%"], 1, 'Sword'),
-        createShopItem("롱보우", "Weapon", ItemRarity.MAGIC, 500000, "영국의 전통적인 장궁.", { str: 15, agi: 10 }, ["AGI +10%"], 20, 'Bow'),
+        createShopItem("롱보우", "Weapon", ItemRarity.MAGIC, 45000, "영국의 전통적인 장궁.", { str: 15, agi: 10 }, ["AGI +10%"], 20, 'Bow'),
         createShopItem("왕실 근위대의 장검", "Weapon", ItemRarity.RARE, 850000, "버킹엄 궁전 근위대의 격식 장검", { str: 40, def: 15 }, ["STR +10%"], 3, 'Sword'),
         createShopItem("원탁의 기사 세이버", "Weapon", ItemRarity.UNIQUE, 7000000, "원탁의 성기사가 다루던 성스러운 검", { str: 95, wis: 35 }, ["광휘계 속성 부여", "물리 공격력 +20%"], 1, 'Sword'),
     ],
@@ -1377,21 +1385,21 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
     ],
     "프랑스": [
         createShopItem("듀란달 (파편)", "Weapon", ItemRarity.UNIQUE, 5500000, "성기사 롤랑의 검 조각으로 만든 단검.", { str: 80, int: 50 }, ["STR +20%", "광휘계 속성 부여"], 1, 'Sword'),
-        createShopItem("레이피어", "Weapon", ItemRarity.MAGIC, 400000, "귀족들이 사용하는 찌르기용 검.", { agi: 20 }, ["치명타 확률 +15%"], 20, 'Sword'),
+        createShopItem("레이피어", "Weapon", ItemRarity.MAGIC, 38000, "귀족들이 사용하는 찌르기용 검.", { agi: 20 }, ["치명타 확률 +15%"], 20, 'Sword'),
         createShopItem("왕실 펜싱검", "Weapon", ItemRarity.RARE, 750000, "베르사유 왕실의 고품격 펜싱검", { agi: 35 }, ["치명타율 +15%"], 3, 'Sword'),
         createShopItem("태양왕의 비단 의복", "Body", ItemRarity.UNIQUE, 5500000, "루이 14세의 품격이 서린 화려한 로브", { def: 40, int: 60, wis: 40 }, ["INT +20%"], 1),
     ],
     "독일": [
         createShopItem("츠바 이핸더", "Weapon", ItemRarity.RARE, 1200000, "거대한 양손 검.", { str: 40 }, ["STR +25%"], 5, 'Sword'),
-        createShopItem("정밀 공학 라이플", "Weapon", ItemRarity.UNIQUE, 6000000, "장인의 손길이 닿은 저격총.", { agi: 50, ctrl: 30 }, ["치명타율 +30%"], 1, 'Firearm'),
+        createShopItem("정밀 공학 라이플", "Weapon", ItemRarity.UNIQUE, 6000000, "장인의 손길이 닿은 저격총.", { agi: 80, ctrl: 45 }, ["치명타율 +30%"], 1, 'Firearm'),
         createShopItem("라인하르트의 전신 갑옷", "Body", ItemRarity.EPIC, 4800000, "철혈 기사단 장군의 전신 강철 갑옷", { def: 110 }, ["물리 방어력 +35%"], 2),
         createShopItem("철혈 정밀 대포", "Weapon", ItemRarity.UNIQUE, 8000000, "라인 강 공학의 결정체 중포", { str: 100 }, ["물리 공격력 +30%"], 1, 'Heavy'),
     ],
     "러시아": [
         createShopItem("전투용 아이스 도끼", "Weapon", ItemRarity.RARE, 900000, "혹한을 견디는 강인한 도끼.", { str: 35, hp: 50 }, ["빙결계 속성 부여"], 10, 'Axe'),
-        createShopItem("겨울 코트", "Body", ItemRarity.MAGIC, 300000, "두꺼운 털로 만든 코트.", { def: 15 }, ["빙결계 속성 저항 +20%"], 50),
+        createShopItem("겨울 코트", "Body", ItemRarity.MAGIC, 55000, "두꺼운 털로 만든 코트.", { def: 15 }, ["빙결계 속성 저항 +20%"], 50),
         createShopItem("혹한의 체인메일", "Body", ItemRarity.RARE, 650000, "동상을 방지하는 특수 사슬 갑옷", { def: 40, hp: 200 }, ["빙결계 속성 저항 +30%"], 3),
-        createShopItem("시베리아 모피 모자", "Head", ItemRarity.MAGIC, 180000, "극한의 추위를 막는 담비 모피 모자", { def: 10, hp: 100 }, ["HP +100"], 5),
+        createShopItem("시베리아 모피 모자", "Head", ItemRarity.MAGIC, 35000, "극한의 추위를 막는 담비 모피 모자", { def: 10, hp: 100 }, ["HP +100"], 5),
     ],
     "이집트": [
         createShopItem("코페쉬", "Weapon", ItemRarity.RARE, 1100000, "낫과 같은 형태의 고대 도검.", { str: 25, agi: 15 }, ["STR +10%","AGI +10%"], 5, 'Sword'),
@@ -1400,7 +1408,7 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
         createShopItem("스핑크스의 부적", "Accessory", ItemRarity.RARE, 800000, "고대 수호신 스핑크스의 가호", { def: 20, wis: 20 }, ["모든 속성 저항 +10%"], 3),
     ],
     "임페리얼 제국": [
-        createShopItem("마왕의 검", "Weapon", ItemRarity.LEGENDARY, 1100000000, "마왕이 사용하던 검.", { str: 250, ctrl: 150 }, ["물리 공격력 +150%", "암흑계 속성 부여", "마법 공격력 +100%"], 1, 'Sword', '암흑계'),
+        createShopItem("마왕의 검", "Weapon", ItemRarity.LEGENDARY, 110000000, "마왕이 사용하던 검.", { str: 250, ctrl: 150 }, ["물리 공격력 +150%", "암흑계 속성 부여", "마법 공격력 +100%"], 1, 'Sword', '암흑계'),
         createShopItem("제국 근위대 제복", "Body", ItemRarity.EPIC, 5000000, "임페리얼 황실 근위 대장의 정복", { def: 75, str: 25 }, ["물리 공격력 +10%", "물리 방어력 +15%"], 2),
         createShopItem("마황의 왕관", "Head", ItemRarity.UNIQUE, 12000000, "마계를 통치하던 자의 황금 족두리", { int: 80, wis: 50 }, ["마법 공격력 +25%"], 1),
     ],
@@ -1410,7 +1418,7 @@ const NATION_SPECIFIC_ITEMS_BASE: Record<string, Item[]> = {
     ],
     "미르탈 숲연합": [
         createShopItem("세계수의 이슬", "Consumable", ItemRarity.UNIQUE, 150000, "모든 상처를 치유하고 마력을 회복시킵니다.", undefined, ["HP 100% 회복", "MP 100% 회복"], 3, undefined, undefined, { faction: '엘프', value: 50 }),
-        createShopItem("엘프의 은총", "Accessory", ItemRarity.RARE, 300000, "숲의 가호가 깃든 목걸이.", { wis: 50, agi: 20 }, ["마법 저항 +20%"], 1, undefined, undefined, { faction: '엘프', value: 30 }, { faction: '엘프', multiplier: 0.8 }),
+        createShopItem("엘프의 은총", "Accessory", ItemRarity.RARE, 300000, "숲의 가호가 깃든 목걸이.", { wis: 50, agi: 20 }, ["마법 방어력 +20%"], 1, undefined, undefined, { faction: '엘프', value: 30 }, { faction: '엘프', multiplier: 0.8 }),
         createShopItem("세계수의 가지 지팡이", "Weapon", ItemRarity.EPIC, 4000000, "태초 세계수의 가지로 다듬은 지팡이", { int: 75, wis: 45 }, ["마법 공격력 +20%"], 2, 'Staff'),
         createShopItem("요정왕의 서클릿", "Head", ItemRarity.UNIQUE, 7500000, "요정왕의 은총이 내린 하이엘프 머리띠", { int: 50, wis: 50 }, ["최대 MP +20%"], 1),
     ],
@@ -1453,9 +1461,9 @@ export const SHOP_INVENTORY: Record<CityTier, { general: Item[], weapon: Item[],
             ...TIER_1_WEAPONS, ...TIER_2_WEAPONS, ...TIER_3_WEAPONS, ...TIER_4_WEAPONS, ...EXTENDED_TIER_1_WEAPONS, ...EXTENDED_TIER_2_WEAPONS, ...EXTENDED_TIER_3_WEAPONS, ...EXTENDED_TIER_4_WEAPONS,
             ...SUPP_TIER_1_WEAPONS, ...SUPP_TIER_3_WEAPONS, ...SUPP_TIER_4_WEAPONS,
             // Capital Exclusives (Tier 5+)
-            createShopItem("마왕의 검 (레플리카)", "Weapon", ItemRarity.LEGENDARY, 10000000, "마왕이 사용하던 검의 모조품", { str: 200, ctrl: 50 }, ["물리 공격력 +100%", "암흑계 속성 부여", "암흑계 속성 피해 +20%"], 1, 'Sword', '암흑계'),
-            createShopItem("천국의 활", "Weapon", ItemRarity.LEGENDARY, 9500000, "천사가 사용하던 활", { agi: 150, wis: 50 }, ["광휘계 속성 부여", "물리 명중률 +100%"], 1, 'Bow', '광휘계'),
-            createShopItem("타이탄의 건틀릿", "Weapon", ItemRarity.EPIC, 3500000, "거인의 힘이 깃든 건틀릿", { str: 120, def: 50 }, ["AGI +15%", "DEF +10%"], 2, 'Knuckle'),
+            createShopItem("마왕의 검 (레플리카)", "Weapon", ItemRarity.LEGENDARY, 22000000, "마왕이 사용하던 검의 모조품", { str: 200, ctrl: 50 }, ["물리 공격력 +100%", "암흑계 속성 부여", "암흑계 속성 피해 +20%"], 1, 'Sword', '암흑계'),
+            createShopItem("천국의 활", "Weapon", ItemRarity.LEGENDARY, 20000000, "천사가 사용하던 활", { agi: 150, wis: 50 }, ["광휘계 속성 부여", "물리 명중률 +100%"], 1, 'Bow', '광휘계'),
+            createShopItem("타이탄의 건틀릿", "Weapon", ItemRarity.EPIC, 3500000, "거인의 힘이 깃든 건틀릿", { str: 85, def: 40 }, ["AGI +15%", "DEF +10%"], 2, 'Knuckle'),
         ],
         armor: [
             ...TIER_1_ARMOR, ...TIER_2_ARMOR, ...TIER_3_ARMOR, ...TIER_4_ARMOR, ...EXTENDED_TIER_1_ARMOR, ...EXTENDED_TIER_2_ARMOR, ...EXTENDED_TIER_3_ARMOR, ...EXTENDED_TIER_4_ARMOR,
@@ -1463,7 +1471,7 @@ export const SHOP_INVENTORY: Record<CityTier, { general: Item[], weapon: Item[],
             // Capital Exclusives (Tier 5+)
             createShopItem("아다만티움 갑옷", "Body", ItemRarity.EPIC, 5000000, "절대 부서지지 않는 갑옷", { def: 150 }, ["물리 방어력 +50%","마법 방어력 +20%"], 1),
             createShopItem("천사의 날개 신발", "Feet", ItemRarity.EPIC, 4500000, "하늘을 걷는 듯한 신발", { agi: 80 }, ["물리 회피율 +30%", "마법 회피율 +30%", "질풍계 속성 부여"], 1, undefined, '질풍계'),
-            createShopItem("절대 반지의 파편", "Accessory", ItemRarity.LEGENDARY, 20000000, "절대적인 힘의 일부", { str: 50, int: 50, def: 50 }, ["모든 스탯 +20%", "물리공격력 +20%"], 1),
+            createShopItem("절대 반지의 파편", "Accessory", ItemRarity.LEGENDARY, 20000000, "절대적인 힘의 일부", { str: 65, int: 65, def: 65 }, ["모든 스탯 +20%", "물리공격력 +20%"], 1),
             createShopItem("이지스의 방패", "SubWeapon", ItemRarity.UNIQUE, 10000000, "신의 가호가 깃든 방패", { def: 100, wis: 50 }, ["상태이상 저항 +30%","물리 방어력 +20%","마법 방어력 +20%"], 2, 'Shield'),
         ]
     }

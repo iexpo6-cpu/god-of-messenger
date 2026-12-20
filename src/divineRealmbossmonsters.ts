@@ -243,7 +243,7 @@ export const DIVINE_REALM_BOSSES: Record<string, Record<string, BossData>> = {
                 rarity: ItemRarity.MYTHTIC,
                 description: "블랙 다크 케르베로스의 이빨로 만든 그림자 차원을 다루는 신비한 보조검.",
                 stats: { str: 2000, int: 5000, ctrl: 2000, wis: 5000 },
-                secondaryOptions: ["마법 공격력 +200%", "MP +200%", "흡혈 피해 +10%", "물리 공격력 +200%"],
+                secondaryOptions: ["마법 공격력 +200%", "MP +200%", "HP 흡수 +10%", "물리 공격력 +200%"],
                 enhancement: 0,
                 imageUrl:"https://i.ibb.co/Kpp1JD34/Gemini-Generated-Image-bfh5btbfh5btbfh5.png"
             },

@@ -1,5 +1,6 @@
 /** 동작 띠가 있는 몬스터 그림 id 목록 (자동 생성) */
 export const MONSTER_SHEET_IDS: string[] = [
+    'v0t3WwB',
     '0RBVWb9D',
     '0RTKHFnP',
     '0RV12N2v',

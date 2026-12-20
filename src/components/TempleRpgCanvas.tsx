@@ -382,11 +382,12 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const illusImgRef = useRef<HTMLImageElement | null>(null);
     useEffect(() => {
         illusImgRef.current = null;
-        if (!illus) return;
+        if (!illus && !isEllaSanctum) return;
         const img = new Image();
         img.onload = () => { illusImgRef.current = img; };
-        img.src = getIllustratedSacredUrl(illus);
-    }, [illus]);
+        const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+        img.src = illus ? getIllustratedSacredUrl(illus) : `${base}maps/sacred/temple_ella_sanctum.webp`;
+    }, [illus, isEllaSanctum]);
     const activeBuildings = useMemo(() => {
         if (isEllaSanctum) return ELLA_SANCTUM_BUILDINGS;
         if (!illus) return TEMPLE_BUILDINGS;
@@ -1003,8 +1004,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     ctx.translate(-camX, -camY);
 
                     // 0. 그림 맵: 통짜 일러스트 한 장 (불러오는 동안은 어두운 바탕)
-                    const illusImgNow = illus ? illusImgRef.current : null;
-                    if (illus) {
+                    const illusImgNow = (illus || isEllaSanctum) ? illusImgRef.current : null;
+                    if (illus || isEllaSanctum) {
                         ctx.fillStyle = '#070b16';
                         ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
                         if (illusImgNow) ctx.drawImage(illusImgNow, 0, 0, COLS * TILE, ROWS * TILE);
@@ -1023,7 +1024,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     const startTy = Math.max(0, Math.floor(camY / TILE) - 1);
                     const endTy = Math.min(ROWS - 1, Math.ceil((camY + visH) / TILE) + 1);
 
-                    for (let ty = startTy; !illus && ty <= endTy; ty++) {
+                    for (let ty = startTy; !illus && !illusImgNow && ty <= endTy; ty++) {
                         for (let tx = startTx; tx <= endTx; tx++) {
                             const x = tx * TILE;
                             const y = ty * TILE;

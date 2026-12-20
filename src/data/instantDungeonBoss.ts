@@ -5,8 +5,8 @@ import { processBossDetailedLoot } from '../services/bossLootBoostService';
 // 등급별 기본 드랍 확률 설정 (현실적인 확률로 조정)
 const getChanceByRarity = (rarity: ItemRarity): number => {
     switch (rarity) {
-        case ItemRarity.MYTHTIC: return 0.01;   // 5%
-        case ItemRarity.LEGENDARY: return 0.02; // 1%
+        case ItemRarity.MYTHTIC: return 0.01;   // 1%
+        case ItemRarity.LEGENDARY: return 0.02; // 2%
         case ItemRarity.UNIQUE: return 0.03;    // 3%
         case ItemRarity.EPIC: return 0.05;      // 5%
         case ItemRarity.RARE: return 0.1;       // 10%
@@ -237,7 +237,8 @@ export const generateInstantDungeonBoss = (level?: number): { boss: Enemy, loot:
         skills: [],
         shinryokuType: template.shinryokuType!,
         dropTable: template.dropTable || [],
-        detailedLoot: template.dropTable || [],
+        // dungeon.loot에서 보스 고유 드랍을 일원화 정산하므로 전투 중 detailedLoot 이중 롤링은 비움
+        detailedLoot: [],
         statusEffects: [],
         visualUrl: template.visualUrl || "https://i.ibb.co/4ZvJyct1/Gemini-Generated-Image-7qyusf7qyusf7qyu.png"
     };
@@ -248,8 +249,8 @@ export const generateInstantDungeonBoss = (level?: number): { boss: Enemy, loot:
     // 1. 보스 고유 드랍 (던전 보스 클리어 특전 드랍율 상향 적용 및 보스부스트 롤링 적용)
     if (boss.dropTable && boss.dropTable.length > 0) {
         boss.dropTable.forEach(item => {
-            const chance = Math.max(0.35, getChanceByRarity(item.rarity) * 10);
-            if (Math.random() < chance || boss.dropTable!.length === 1) {
+            const chance = Math.max(0.2, getChanceByRarity(item.rarity) * 6);
+            if (Math.random() < chance) {
                 const rawItem = { ...item, name: item.name || (item as any).item };
                 try {
                     const processed = processBossDetailedLoot(rawItem);

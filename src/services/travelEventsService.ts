@@ -101,7 +101,7 @@ export function rollTravelEvent(
 ): TravelEncounterEvent {
     const roll = Math.random() * 100;
     const lvl = Math.max(1, character.level);
-    const expReward = Math.max(40, Math.round(lvl * 18));
+    const expReward = Math.max(3, Math.round(lvl * 0.6));
     const goldCost = Math.min(Math.max(150, lvl * 25), Math.max(150, Math.floor(character.money * 0.08)));
 
     // 0-A. 동행 동료 대화·친밀도 이벤트 (동료가 있을 때 22% 확률)
@@ -182,7 +182,7 @@ export function rollTravelEvent(
     // 0-C. 조난자 구조 이벤트 (하루 1회 제한, 16% 확률)
     const todayDate = character.currentDate || '2026-01-01';
     if (character.lastTravelRescueDate !== todayDate && Math.random() < 0.16) {
-        const rescueGold = Math.max(400, Math.round(lvl * 55));
+        const rescueGold = Math.max(15, Math.round(lvl * 2));
         return {
             id: `rescue_${Date.now()}`,
             kind: 'rescue',
@@ -215,7 +215,7 @@ export function rollTravelEvent(
 
     // 0-D. 현상수배범 포착 이벤트 (14% 확률)
     if (Math.random() < 0.14) {
-        const bountyGold = Math.max(600, Math.round(lvl * 80));
+        const bountyGold = Math.max(25, Math.round(lvl * 3));
         return {
             id: `bounty_${Date.now()}`,
             kind: 'bounty',
@@ -328,7 +328,7 @@ export function rollTravelEvent(
 
     // 3. 랜드마크 / 유적 / 표류물 발견
     if (roll < ambushChancePct + 64) {
-        const treasureGold = Math.max(300, Math.round(lvl * 45));
+        const treasureGold = Math.max(15, Math.round(lvl * 1.5));
         return {
             id: `landmark_${Date.now()}`,
             kind: 'landmark',

@@ -73,7 +73,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
             </p>
             <p className="text-slate-300 leading-relaxed text-[11px]">
               {isStudent
-                ? `현재 나이 ${character.age}세로 학교에 적을 두고 있습니다. 일과의 기본 중심은 학교 활동이며, 방과 후에는 마을 탐험이나 모험을 병행할 수 있습니다.`
+                ? `현재 나이 ${String(character.age).replace(/세$/, '')}세로 학교에 적을 두고 있습니다. 일과의 기본 중심은 학교 활동이며, 방과 후에는 마을 탐험이나 모험을 병행할 수 있습니다.`
                 : `성인 모험가로서 어느 곳에 얽매이지 않고 자유롭게 의뢰를 수행하거나 던전 탐험, 세력 확장을 도모할 수 있습니다.`}
             </p>
           </div>
@@ -89,7 +89,7 @@ export const TutorialGuideModal: React.FC<Props> = ({
                 <li className="flex items-start gap-2">
                   <span className="text-amber-400 font-bold shrink-0">1.</span>
                   <div>
-                    <strong className="text-white">학교 방문 및 출석:</strong> 화면 하단의 <strong className="text-amber-300">[도시]</strong> 메뉴를 누른 후 <strong className="text-indigo-300">[학교]</strong>로 들어가 등교할 수 있습니다.
+                    <strong className="text-white">학교 방문 및 출석:</strong> 화면 하단 <strong className="text-amber-300">[빠른 이동]</strong>의 <strong className="text-indigo-300">[학교]</strong>를 누르거나 건물 앞으로 이동해 등교할 수 있습니다.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">

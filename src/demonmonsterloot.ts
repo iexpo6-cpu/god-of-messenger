@@ -37,7 +37,7 @@ export const DEMON_MONSTER_LOOT: Record<string, DemonLootEntry[]> = {
 
         // 중급 장비 및 장신구
         { item: "네크로디움 흑철 방패", type: 'SubWeapon', weaponType: 'Shield', droppedBy: ["네크로디움 초병"], chance: 0.05, minLvl: 30, rarity: ItemRarity.MAGIC, stats: { def: 25 }, options: ["물리 방어력 +5%", "암흑계 저항 +10%"], description: "제국의 철광석으로 만든 보급형 방패입니다.",imageUrl:"https://i.ibb.co/VpDksp6j/Gemini-Generated-Image-t1owa8t1owa8t1ow.png" },
-        { item: "심연의 추적자 장화", type: 'Feet', droppedBy: ["그림자 추적자", "그림자 밀수꾼"], chance: 0.04, minLvl: 60, rarity: ItemRarity.RARE, stats: { agi: 35, def: 10 }, options: ["회피율 +5%", "이동 속도 증가"], description: "어둠 속에서 소리 없이 움직이게 돕는 장화입니다.",imageUrl:"https://i.ibb.co/MrwvB0z/Gemini-Generated-Image-5h4m995h4m995h4m.png" },
+        { item: "심연의 추적자 장화", type: 'Feet', droppedBy: ["그림자 추적자", "그림자 밀수꾼"], chance: 0.04, minLvl: 60, rarity: ItemRarity.RARE, stats: { agi: 35, def: 10 }, options: ["회피율 +5%", "AGI +10%"], description: "어둠 속에서 소리 없이 움직이게 돕는 장화입니다.",imageUrl:"https://i.ibb.co/MrwvB0z/Gemini-Generated-Image-5h4m995h4m995h4m.png" },
         { item: "망자의 한 서린 목걸이", type: 'Accessory', droppedBy: ["고대 마인의 원혼"], chance: 0.03, minLvl: 80, rarity: ItemRarity.RARE, stats: { wis: 40, ctrl: 20 }, options: ["상태이상 저항 +15%", "마법 방어력 +10%"], description: "죽은 자들의 속삭임이 들리는 듯한 목걸이입니다.",imageUrl:"https://i.ibb.co/v6BWZYz9/Gemini-Generated-Image-oftct9oftct9oftc.png" },
 
         // 상급 및 레전더리 장비

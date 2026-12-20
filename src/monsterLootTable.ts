@@ -25,7 +25,7 @@ import { SEASONAL_BOSSES, SEASONAL_BOSS_CONFIG } from './mythicbossmonsters';
 
 const getFallbackImage = (type: string) => {
     if (!type) return "https://i.ibb.co/6RsrXBZW/image.png";
-    if (type.includes('Weapon')) return "https://i.ibb.co/Kz56VGDS/image.png";
+    if (type.includes('Weapon')) return "https://i.ibb.co/qGb8FPt/7.png";
     if (type.includes('Body') || type.includes('Armor') || type.includes('Head') || type.includes('Feet') || type.includes('Hand')) return "https://i.ibb.co/P9TfV9W1/armor.png";
     if (type.includes('Consumable')) return "https://i.ibb.co/CpZ5dPkw/image.png";
     return "https://i.ibb.co/6RsrXBZW/image.png";
@@ -252,16 +252,7 @@ for (const nation in WORLD_LOOT_TABLES) {
         WORLD_LOOT_TABLES[nation] = [...WORLD_LOOT_TABLES[nation], ...genericLoot];
     }
 }
-
-// 2. 기타 특수 공통 테이블 병합 (기존 로직 유지 및 보강)
-for (const key in COMMON_LOOT_TABLES) {
-    if (key === 'generic') continue; // 위에서 처리함
-    if (WORLD_LOOT_TABLES[key]) {
-        WORLD_LOOT_TABLES[key] = [...WORLD_LOOT_TABLES[key], ...COMMON_LOOT_TABLES[key]];
-    } else {
-        WORLD_LOOT_TABLES[key] = COMMON_LOOT_TABLES[key];
-    }
-}
+// (특수 키 beast/undead/slime/boss는 위 243행 ...COMMON_LOOT_TABLES에서 이미 병합됨)
 
 // 인스턴트 던전 전리품 테이블에 보스 드랍 아이템 추가
 if (WORLD_LOOT_TABLES['instant_dungeon']) {

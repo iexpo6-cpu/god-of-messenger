@@ -246,22 +246,30 @@ export function processBossDetailedLoot(
         }
     };
 
+    const normalizeOptionCategory = (optStr: string): string => {
+        const key = optStr.split('+')[0].trim();
+        if (key === '치명타 피해' || key === '치명타 피해량') return '__CRIT_DMG__';
+        return key;
+    };
+
+    const isAllStatOption = (optStr: string): boolean => {
+        const key = optStr.split('+')[0].trim();
+        return key === '모든 스탯' || key === '최종 스탯' || key === '전체 능력치' || key === '최종 능력치';
+    };
+
     let attempts = 0;
     while (upgradedOptions.length < targetOptionCount && attempts < 200) {
         attempts++;
         const rawOpt = pickWeightedExtraOption();
-        const scaledOpt = rawOpt.replace(/([+-]?\s*)(\d+(?:\.\d+)?)(%?)/g, (match, prefixSign, numStr, unit) => {
-            const num = parseFloat(numStr);
-            if (isNaN(num)) return match;
-            const scaled = Math.round(num * ratio * 10) / 10;
-            const formatted = Number.isInteger(scaled) ? String(scaled) : scaled.toFixed(1);
-            const prefix = prefixSign || '';
-            return `${prefix}${formatted}${unit}`;
-        });
-        const optKey = rawOpt.split('+')[0].trim();
-        const alreadyHas = upgradedOptions.some(o => o.includes(optKey));
-        if (!alreadyHas && !upgradedOptions.includes(scaledOpt)) {
-            upgradedOptions.push(scaledOpt);
+        if (isAllStatOption(rawOpt)) {
+            // 모든/최종 스탯 옵션은 운이 좋으면 중복 부여 허용
+            upgradedOptions.push(rawOpt);
+            continue;
+        }
+        const optCategory = normalizeOptionCategory(rawOpt);
+        const alreadyHas = upgradedOptions.some(o => normalizeOptionCategory(o) === optCategory);
+        if (!alreadyHas && !upgradedOptions.includes(rawOpt)) {
+            upgradedOptions.push(rawOpt);
         }
     }
 

@@ -31,6 +31,8 @@ interface WorldAtlasCanvasProps {
     onSelectNode: (node: AtlasNode) => void;
     currentNodeName?: string;
     selectedNodeName?: string;
+    backdropUrl?: string;
+    isDedicatedFocusMap?: boolean;
 }
 
 const BIOME_LANDMASS_COLORS: Record<string, string> = {
@@ -47,8 +49,24 @@ const BIOME_LANDMASS_COLORS: Record<string, string> = {
     '아비살론': '#3b0764'
 };
 
+const getLocalAtlasUrl = (realm: 'mortal' | 'divine'): string => {
+    const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+    return `${base}assets/visuals/maps_bg/map_atlas_${realm}.jpg`;
+};
 const MORTAL_MAP_URL = "https://upload.wikimedia.org/wikipedia/commons/e/ec/World_map_blank_without_borders.svg";
-const DIVINE_MAP_URL = "https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=2400&q=85";
+const DIVINE_MAP_URL = getLocalAtlasUrl('divine');
+
+const atlasBgCache: Record<string, HTMLImageElement> = {};
+const getAtlasBaseImage = (realm: 'mortal' | 'divine'): HTMLImageElement | null => {
+    const url = getLocalAtlasUrl(realm);
+    if (!atlasBgCache[url]) {
+        const img = new Image();
+        img.src = url;
+        atlasBgCache[url] = img;
+    }
+    const cached = atlasBgCache[url];
+    return cached && cached.complete && cached.naturalWidth > 0 ? cached : null;
+};
 
 export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
     nodes,
@@ -60,14 +78,38 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
     onZoomChange,
     onSelectNode,
     currentNodeName,
-    selectedNodeName
+    selectedNodeName,
+    backdropUrl,
+    isDedicatedFocusMap = false
 }) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [size, setSize] = useState({ w: 960, h: 560 });
     const [hoveredName, setHoveredName] = useState<string | null>(null);
+    const [transitionKey, setTransitionKey] = useState(0);
+    const [transitionMode, setTransitionMode] = useState<'in' | 'out' | 'none'>('none');
+    const [transitionOrigin, setTransitionOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+    const prevViewRef = useRef<{ level: string; url?: string }>({ level: viewLevel, url: backdropUrl });
+    const pendingOriginRef = useRef<{ x: number; y: number } | null>(null);
     const mortalBgRef = useRef<HTMLImageElement | null>(null);
     const divineBgRef = useRef<HTMLImageElement | null>(null);
+
+    useEffect(() => {
+        const order: Record<string, number> = { world: 0, continent: 1, nation: 2 };
+        const prev = prevViewRef.current;
+        if (prev.level !== viewLevel || prev.url !== backdropUrl) {
+            const goingIn = (order[viewLevel] ?? 0) >= (order[prev.level] ?? 0);
+            setTransitionMode(goingIn ? 'in' : 'out');
+            if (pendingOriginRef.current) {
+                setTransitionOrigin(pendingOriginRef.current);
+                pendingOriginRef.current = null;
+            } else {
+                setTransitionOrigin({ x: 50, y: 50 });
+            }
+            setTransitionKey(k => k + 1);
+            prevViewRef.current = { level: viewLevel, url: backdropUrl };
+        }
+    }, [viewLevel, backdropUrl]);
 
     useEffect(() => {
         const mImg = new Image();
@@ -176,20 +218,24 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, w, h);
 
-                // 1-1. Draw existing World Map / Divine Map background aligned to 0..100 coordinate space
-                const mapBgImg = realm === 'divine' ? divineBgRef.current : mortalBgRef.current;
-                if (mapBgImg && mapBgImg.complete && mapBgImg.naturalWidth > 0) {
+                const customBg = (() => {
+                    if (!backdropUrl) return null;
+                    if (!atlasBgCache[backdropUrl]) {
+                        const img = new Image();
+                        img.src = backdropUrl;
+                        atlasBgCache[backdropUrl] = img;
+                    }
+                    const c = atlasBgCache[backdropUrl];
+                    return c && c.complete && c.naturalWidth > 0 ? c : null;
+                })();
+                const localAtlasImg = customBg || getAtlasBaseImage(realm);
+                if (localAtlasImg) {
                     const topLeft = toScreen(0, 0);
                     const botRight = toScreen(100, 100);
                     ctx.save();
-                    if (realm === 'divine') {
-                        ctx.globalAlpha = 0.72;
-                    } else {
-                        ctx.globalAlpha = 0.28;
-                        ctx.filter = 'invert(1) sepia(0.35) hue-rotate(155deg) saturate(1.4)';
-                    }
+                    ctx.globalAlpha = 0.96;
                     ctx.drawImage(
-                        mapBgImg,
+                        localAtlasImg,
                         topLeft.x,
                         topLeft.y,
                         botRight.x - topLeft.x,
@@ -215,20 +261,22 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                     ctx.stroke();
                 }
 
-                // 2. Decorative Landmass Silhouettes behind nodes
-                nodes.forEach((n, idx) => {
-                    const p = toScreen(n.x, n.y);
-                    const baseColor = BIOME_LANDMASS_COLORS[n.name] || (realm === 'divine' ? '#312e81' : '#1e3a2f');
-                    const radius = (viewLevel === 'world' ? 48 : viewLevel === 'continent' ? 32 : 24) * Math.min(2.2, Math.max(0.8, zoom * 0.7));
-                    const grad = ctx.createRadialGradient(p.x, p.y, radius * 0.15, p.x, p.y, radius * 1.45);
-                    grad.addColorStop(0, `${baseColor}cc`);
-                    grad.addColorStop(0.65, `${baseColor}55`);
-                    grad.addColorStop(1, 'rgba(0,0,0,0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.ellipse(p.x, p.y, radius * 1.4, radius * (0.95 + (idx % 3) * 0.12), (idx % 4) * 0.3, 0, Math.PI * 2);
-                    ctx.fill();
-                });
+                // 2. Decorative Landmass Silhouettes only if backdrop illustration isn't loaded yet
+                if (!localAtlasImg && !isDedicatedFocusMap) {
+                    nodes.forEach((n, idx) => {
+                        const p = toScreen(n.x, n.y);
+                        const baseColor = BIOME_LANDMASS_COLORS[n.name] || (realm === 'divine' ? '#312e81' : '#1e3a2f');
+                        const radius = (viewLevel === 'world' ? 48 : viewLevel === 'continent' ? 32 : 24) * Math.min(2.2, Math.max(0.8, zoom * 0.7));
+                        const grad = ctx.createRadialGradient(p.x, p.y, radius * 0.15, p.x, p.y, radius * 1.45);
+                        grad.addColorStop(0, `${baseColor}cc`);
+                        grad.addColorStop(0.65, `${baseColor}55`);
+                        grad.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.ellipse(p.x, p.y, radius * 1.4, radius * (0.95 + (idx % 3) * 0.12), (idx % 4) * 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
 
                 // 3. Connecting Routes (Nearest neighbor network)
                 ctx.lineWidth = 1.4;
@@ -419,8 +467,20 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                     dragRef.current.active = false;
                     if (!wasMoved) {
                         const hit = findNodeAt(e.clientX, e.clientY);
-                        if (hit) onSelectNode(hit);
+                        if (hit) {
+                            pendingOriginRef.current = { x: hit.x, y: hit.y };
+                            onSelectNode(hit);
+                        }
                     }
+                }}
+                style={{
+                    transformOrigin: `${transitionOrigin.x}% ${transitionOrigin.y}%`,
+                    animation:
+                        transitionMode === 'in'
+                            ? `${transitionKey % 2 === 0 ? 'atlas-zoom-in-a' : 'atlas-zoom-in-b'} 0.36s cubic-bezier(0.22, 1, 0.36, 1) both`
+                            : transitionMode === 'out'
+                                ? `${transitionKey % 2 === 0 ? 'atlas-zoom-out-a' : 'atlas-zoom-out-b'} 0.32s cubic-bezier(0.22, 1, 0.36, 1) both`
+                                : undefined
                 }}
                 onMouseLeave={() => {
                     dragRef.current.active = false;
@@ -432,6 +492,24 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                     onZoomChange(Number(next.toFixed(2)));
                 }}
             />
+            <style>{`
+                @keyframes atlas-zoom-in-a {
+                    0% { opacity: 0.25; transform: scale(0.84); }
+                    100% { opacity: 1; transform: scale(1); }
+                }
+                @keyframes atlas-zoom-in-b {
+                    0% { opacity: 0.25; transform: scale(0.84); }
+                    100% { opacity: 1; transform: scale(1); }
+                }
+                @keyframes atlas-zoom-out-a {
+                    0% { opacity: 0.35; transform: scale(1.14); }
+                    100% { opacity: 1; transform: scale(1); }
+                }
+                @keyframes atlas-zoom-out-b {
+                    0% { opacity: 0.35; transform: scale(1.14); }
+                    100% { opacity: 1; transform: scale(1); }
+                }
+            `}</style>
             <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#070b16]/80 border border-white/10 text-[10px] text-slate-400 pointer-events-none">
                 드래그: 지도 이동 · 휠: 줌 ({Math.round(zoom * 100)}%) · 노드 클릭: 선택/진입
             </div>

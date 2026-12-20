@@ -333,7 +333,7 @@ export const applyConsumableEffect = (char: Character | Companion, item: Item, t
         logMessages.push(`피로도 -${fatigueReduction} 감소`);
     }
 
-    if (itemName.includes('엘릭서') && !itemName.includes('파워')) { hpGain = Math.floor(finalMaxHp * 0.5); mpGain = Math.floor(finalMaxMp * 0.5); } 
+    if (itemName.includes('엘릭서') && !itemName.includes('파워') && hpGain === 0 && mpGain === 0) { hpGain = Math.floor(finalMaxHp * 0.5); mpGain = Math.floor(finalMaxMp * 0.5); } 
     if (itemName.includes('파워 엘릭서')) { hpGain = finalMaxHp; mpGain = finalMaxMp; } 
     if (itemName.includes('신의 약')) { hpGain = finalMaxHp; mpGain = finalMaxMp; removeStatus.push('ALL'); }
     if (itemName.includes('만병통치약')) { removeStatus.push('ALL'); }

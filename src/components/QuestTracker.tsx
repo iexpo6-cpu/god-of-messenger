@@ -122,7 +122,7 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
     const guideActInfo = guide ? GUIDE_ACTS[guide.act - 1] : undefined;
     const nextActInfo = guide ? GUIDE_ACTS[guide.act] : undefined;
 
-    if (trackedQuests.length === 0 && !showGuide) return null;
+    if (isCombat || (trackedQuests.length === 0 && !showGuide)) return null;
 
     const getQuestIcon = (type: string, category: string) => {
         if (category === 'Military') {
