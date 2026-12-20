@@ -282,6 +282,288 @@
       {"key": "pt_mdwqvps3", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "동양 여자 (asia_f35)", "desc": "the character from portrait asia_f35. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_4zx8dsxp", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f34)", "desc": "the character from portrait euro_f34. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_v6wbkw14", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f35)", "desc": "the character from portrait euro_f35. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b48", "group": "추가", "characters": [
+      {"key": "pt_gzgtxxsb", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f36)", "desc": "the character from portrait euro_f36. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_hfsytrvy", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f37)", "desc": "the character from portrait euro_f37. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_m529cwvd", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f38)", "desc": "the character from portrait euro_f38. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_wpjfns9j", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f39)", "desc": "the character from portrait euro_f39. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b49", "group": "추가", "characters": [
+      {"key": "pt_rpf9q02k", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f40)", "desc": "the character from portrait euro_f40. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_xrr8p38j", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f41)", "desc": "the character from portrait euro_f41. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_r2hg9q5b", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f42)", "desc": "the character from portrait euro_f42. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_wz1cqnx3", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f43)", "desc": "the character from portrait euro_f43. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b50", "group": "추가", "characters": [
+      {"key": "pt_wvsbwkyn", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f44)", "desc": "the character from portrait euro_f44. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_chjbpkby", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f45)", "desc": "the character from portrait euro_f45. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_1t7dfrst", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f46)", "desc": "the character from portrait euro_f46. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_sdfcqsnd", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f47)", "desc": "the character from portrait euro_f47. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b51", "group": "추가", "characters": [
+      {"key": "pt_ybpnw1t0", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f48)", "desc": "the character from portrait euro_f48. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gbtd0zyc", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f49)", "desc": "the character from portrait euro_f49. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_twcrhrkw", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f50)", "desc": "the character from portrait euro_f50. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_xtppt8jv", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m39)", "desc": "the character from portrait euro_m39. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b52", "group": "추가", "characters": [
+      {"key": "pt_whz1q7wk", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m40)", "desc": "the character from portrait euro_m40. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_sdz6yz1p", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m41)", "desc": "the character from portrait euro_m41. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_hrmfgpkd", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m42)", "desc": "the character from portrait euro_m42. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_c3nqz0km", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m43)", "desc": "the character from portrait euro_m43. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b53", "group": "추가", "characters": [
+      {"key": "pt_5gbcqyrj", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m44)", "desc": "the character from portrait euro_m44. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qf5zkcj5", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m45)", "desc": "the character from portrait euro_m45. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_0pg4kxvs", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m46)", "desc": "the character from portrait euro_m46. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_tmccrd4x", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m47)", "desc": "the character from portrait euro_m47. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b54", "group": "추가", "characters": [
+      {"key": "pt_s43vj2yw", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m48)", "desc": "the character from portrait euro_m48. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_fvgmhvx", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m49)", "desc": "the character from portrait euro_m49. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_cpkdv1h8", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m50)", "desc": "the character from portrait euro_m50. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gbzwfbx", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m51)", "desc": "the character from portrait euro_m51. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b55", "group": "추가", "characters": [
+      {"key": "pt_sw1jsqtm", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m52)", "desc": "the character from portrait euro_m52. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_tp6xjpcw", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m53)", "desc": "the character from portrait euro_m53. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_q7scqqns", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m54)", "desc": "the character from portrait euro_m54. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_x179x4y", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m55)", "desc": "the character from portrait euro_m55. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b56", "group": "추가", "characters": [
+      {"key": "pt_qmlm0bnt", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m56)", "desc": "the character from portrait euro_m56. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_q7twqdxh", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m57)", "desc": "the character from portrait euro_m57. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ccr32mf", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m58)", "desc": "the character from portrait euro_m58. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_djmknc3p", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m59)", "desc": "the character from portrait euro_m59. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b57", "group": "추가", "characters": [
+      {"key": "pt_rgk9t1py", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m1)", "desc": "the character from portrait afri_m1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_csv8xcqw", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f1)", "desc": "the character from portrait afri_f1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_35zm6pdr", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m2)", "desc": "the character from portrait afri_m2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ynyk3n1d", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f2)", "desc": "the character from portrait afri_f2. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b58", "group": "추가", "characters": [
+      {"key": "pt_ndvckv5g", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m3)", "desc": "the character from portrait afri_m3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_67tf4d1f", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f3)", "desc": "the character from portrait afri_f3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_jjqn2m4t", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m4)", "desc": "the character from portrait afri_m4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_tq8bcbr8", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m5)", "desc": "the character from portrait afri_m5. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b59", "group": "추가", "characters": [
+      {"key": "pt_5xphzpdh", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m6)", "desc": "the character from portrait afri_m6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_rggr5zpm", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m7)", "desc": "the character from portrait afri_m7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_cshcwy8k", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m8)", "desc": "the character from portrait afri_m8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ycmbvsqd", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m9)", "desc": "the character from portrait afri_m9. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b60", "group": "추가", "characters": [
+      {"key": "pt_fdkfm6sb", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m10)", "desc": "the character from portrait afri_m10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gbqpj01", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m11)", "desc": "the character from portrait afri_m11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gfwpjy4j", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m12)", "desc": "the character from portrait afri_m12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_4w2wbngl", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m13)", "desc": "the character from portrait afri_m13. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b61", "group": "추가", "characters": [
+      {"key": "pt_35yccr7q", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f14)", "desc": "the character from portrait afri_f14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_pbqj8r52", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f15)", "desc": "the character from portrait afri_f15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_zhnv8ffn", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f16)", "desc": "the character from portrait afri_f16. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_9hbdwrmx", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f17)", "desc": "the character from portrait afri_f17. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b62", "group": "추가", "characters": [
+      {"key": "pt_pjwfndbf", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f18)", "desc": "the character from portrait afri_f18. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_chfy9vrp", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f19)", "desc": "the character from portrait afri_f19. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_zpx0jwkw", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f20)", "desc": "the character from portrait afri_f20. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_wpcnr59q", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f21)", "desc": "the character from portrait afri_f21. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b63", "group": "추가", "characters": [
+      {"key": "pt_tm1k2t4z", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f22)", "desc": "the character from portrait afri_f22. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_djk7wnry", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m23)", "desc": "the character from portrait afri_m23. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_yc5vrcsy", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m24)", "desc": "the character from portrait afri_m24. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_s7rbbfty", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m25)", "desc": "the character from portrait afri_m25. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b64", "group": "추가", "characters": [
+      {"key": "pt_nsf3v2vh", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m26)", "desc": "the character from portrait afri_m26. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_tdvcghz7", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m27)", "desc": "the character from portrait afri_m27. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_my4twbcf", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m28)", "desc": "the character from portrait afri_m28. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_99746ktk", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m29)", "desc": "the character from portrait afri_m29. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b65", "group": "추가", "characters": [
+      {"key": "pt_zwpmxt97", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m30)", "desc": "the character from portrait afri_m30. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_8n6sf47x", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m31)", "desc": "the character from portrait afri_m31. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_jjjqhskh", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m32)", "desc": "the character from portrait afri_m32. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_6rtt6q53", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "아프리카 남자 (afri_m33)", "desc": "the character from portrait afri_m33. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b66", "group": "추가", "characters": [
+      {"key": "pt_w42gbsrf", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f23)", "desc": "the character from portrait afri_f23. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_dwtctjbl", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f24)", "desc": "the character from portrait afri_f24. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_j9dfjhxd", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f25)", "desc": "the character from portrait afri_f25. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_djw6shyd", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f26)", "desc": "the character from portrait afri_f26. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b67", "group": "추가", "characters": [
+      {"key": "pt_zhgtrwcb", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f27)", "desc": "the character from portrait afri_f27. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_pzjfrp3q", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f28)", "desc": "the character from portrait afri_f28. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_r4ddfqbb", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f29)", "desc": "the character from portrait afri_f29. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_2y5v0wcp", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f30)", "desc": "the character from portrait afri_f30. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b68", "group": "추가", "characters": [
+      {"key": "pt_wn3vppzx", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f31)", "desc": "the character from portrait afri_f31. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_wnvz45tk", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f32)", "desc": "the character from portrait afri_f32. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_dhmkd2dr", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "아프리카 여자 (afri_f33)", "desc": "the character from portrait afri_f33. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_hnqjqwq", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f2)", "desc": "the character from portrait euro_f2. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b69", "group": "추가", "characters": [
+      {"key": "pt_6c3rcjsc", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f3)", "desc": "the character from portrait euro_f3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_pvjttfxy", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m5)", "desc": "the character from portrait euro_m5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_60fkdgfz", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m7)", "desc": "the character from portrait euro_m7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_srnyk21", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m8)", "desc": "the character from portrait euro_m8. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b70", "group": "추가", "characters": [
+      {"key": "pt_jrps0mr8", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m9)", "desc": "the character from portrait euro_m9. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_lhz678nh", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m10)", "desc": "the character from portrait euro_m10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_hjpfs6yg", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m12)", "desc": "the character from portrait euro_m12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_twjjf5gq", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m13)", "desc": "the character from portrait euro_m13. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b71", "group": "추가", "characters": [
+      {"key": "pt_1g5d29nz", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m14)", "desc": "the character from portrait euro_m14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qjxf8f0d", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m15)", "desc": "the character from portrait euro_m15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ytjwqpwj", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m16)", "desc": "the character from portrait euro_m16. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_0ryfttyk", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m17)", "desc": "the character from portrait euro_m17. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b72", "group": "추가", "characters": [
+      {"key": "pt_35k7j7xp", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m18)", "desc": "the character from portrait euro_m18. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_j0m5vhb", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m19)", "desc": "the character from portrait euro_m19. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_lxdhrbkh", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m20)", "desc": "the character from portrait euro_m20. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_zw7nrfwt", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m21)", "desc": "the character from portrait euro_m21. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b73", "group": "추가", "characters": [
+      {"key": "pt_ldgph0qw", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m22)", "desc": "the character from portrait euro_m22. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_fgd72x5s", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m23)", "desc": "the character from portrait euro_m23. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_whvz4tfk", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m24)", "desc": "the character from portrait euro_m24. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_cspk3wxt", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m25)", "desc": "the character from portrait euro_m25. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b74", "group": "추가", "characters": [
+      {"key": "pt_wr2fs4yv", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m26)", "desc": "the character from portrait euro_m26. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_5wvzhqv7", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m27)", "desc": "the character from portrait euro_m27. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_jhb64f8", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m28)", "desc": "the character from portrait euro_m28. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_9jdq13g", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m29)", "desc": "the character from portrait euro_m29. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b75", "group": "추가", "characters": [
+      {"key": "pt_f4pyqqx5", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m30)", "desc": "the character from portrait euro_m30. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_m5vzkrf4", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m31)", "desc": "the character from portrait euro_m31. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_hftnwxmx", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m32)", "desc": "the character from portrait euro_m32. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_6rgrr5vs", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "유럽 남자 (euro_m33)", "desc": "the character from portrait euro_m33. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b76", "group": "추가", "characters": [
+      {"key": "pt_0r4b94gf", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f4)", "desc": "the character from portrait euro_f4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_q7pp0rhn", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f5)", "desc": "the character from portrait euro_f5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_mdnzmfgh", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f6)", "desc": "the character from portrait euro_f6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_g4hygtrk", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f7)", "desc": "the character from portrait euro_f7. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b77", "group": "추가", "characters": [
+      {"key": "pt_k6933j0j", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f8)", "desc": "the character from portrait euro_f8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_b5y9lmzr", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f9)", "desc": "the character from portrait euro_f9. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ycs7jmsy", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f10)", "desc": "the character from portrait euro_f10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_35s5czmr", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f11)", "desc": "the character from portrait euro_f11. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b78", "group": "추가", "characters": [
+      {"key": "pt_w4s73t3z", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f12)", "desc": "the character from portrait euro_f12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_k6yqjjgb", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f13)", "desc": "the character from portrait euro_f13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_z1cqxym0", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f14)", "desc": "the character from portrait euro_f14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_4nl0xqhj", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f15)", "desc": "the character from portrait euro_f15. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b79", "group": "추가", "characters": [
+      {"key": "pt_vf5xf0x", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f16)", "desc": "the character from portrait euro_f16. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gm8zrm5d", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f17)", "desc": "the character from portrait euro_f17. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qyf2sz08", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f18)", "desc": "the character from portrait euro_f18. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qm8nmsmv", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f19)", "desc": "the character from portrait euro_f19. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b80", "group": "추가", "characters": [
+      {"key": "pt_j9xtv5qw", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f20)", "desc": "the character from portrait euro_f20. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_2lxm3sn", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f21)", "desc": "the character from portrait euro_f21. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_rrj0f6k6", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f22)", "desc": "the character from portrait euro_f22. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_kzq8xpmh", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f23)", "desc": "the character from portrait euro_f23. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b81", "group": "추가", "characters": [
+      {"key": "pt_v6lm2tbc", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f24)", "desc": "the character from portrait euro_f24. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_b5f4dsw5", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f25)", "desc": "the character from portrait euro_f25. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_n8kmz8k0", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f26)", "desc": "the character from portrait euro_f26. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_z1tmpnmw", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f27)", "desc": "the character from portrait euro_f27. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b82", "group": "추가", "characters": [
+      {"key": "pt_ngz2hgn", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f28)", "desc": "the character from portrait euro_f28. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qmvxrjlj", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f29)", "desc": "the character from portrait euro_f29. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ybdzrywx", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f30)", "desc": "the character from portrait euro_f30. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_lb1dtg2", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f31)", "desc": "the character from portrait euro_f31. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b83", "group": "추가", "characters": [
+      {"key": "pt_my34bdmf", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f32)", "desc": "the character from portrait euro_f32. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_vxt6f4cj", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f33)", "desc": "the character from portrait euro_f33. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_kvrcl4w1", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f51)", "desc": "the character from portrait euro_f51. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gm7f1mhd", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m1)", "desc": "the character from portrait magye_m1. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b84", "group": "추가", "characters": [
+      {"key": "pt_v4rdn4dj", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m2)", "desc": "the character from portrait magye_m2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_nq1rfjhk", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f2)", "desc": "the character from portrait magye_f2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_sdvn37kf", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m3)", "desc": "the character from portrait magye_m3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_fvmqfhvz", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f3)", "desc": "the character from portrait magye_f3. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b85", "group": "추가", "characters": [
+      {"key": "pt_fgdty40y", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m4)", "desc": "the character from portrait magye_m4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_6rt5gflz", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f4)", "desc": "the character from portrait magye_f4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_htgsz6jy", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m5)", "desc": "the character from portrait magye_m5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ksrpdsyd", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f5)", "desc": "the character from portrait magye_f5. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b86", "group": "추가", "characters": [
+      {"key": "pt_bjjhm7yz", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m6)", "desc": "the character from portrait magye_m6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_vwv5vzqy", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f6)", "desc": "the character from portrait magye_f6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_pbxbt6zy", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m7)", "desc": "the character from portrait magye_m7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gv8wbr2z", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f7)", "desc": "the character from portrait magye_f7. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b87", "group": "추가", "characters": [
+      {"key": "pt_hsvhzcy", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마인 남성 (magye_m8)", "desc": "the character from portrait magye_m8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_m5tf9d7b", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f8)", "desc": "the character from portrait magye_f8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_ssbqd18", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m1)", "desc": "the character from portrait elf_m1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_mfqnnh5n", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f1)", "desc": "the character from portrait elf_f1. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b88", "group": "추가", "characters": [
+      {"key": "pt_brcpgzcy", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m2)", "desc": "the character from portrait elf_m2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_xzbzx21d", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f2)", "desc": "the character from portrait elf_f2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_nd5rktmt", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m3)", "desc": "the character from portrait elf_m3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_xkyybd7z", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f3)", "desc": "the character from portrait elf_f3. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b89", "group": "추가", "characters": [
+      {"key": "pt_8grjwhcn", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m4)", "desc": "the character from portrait elf_m4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_k6h8vbqt", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f4)", "desc": "the character from portrait elf_f4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_rrv96jxw", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m5)", "desc": "the character from portrait elf_m5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_flkzcpth", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f5)", "desc": "the character from portrait elf_f5. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b90", "group": "추가", "characters": [
+      {"key": "pt_xf8ssbrg", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m6)", "desc": "the character from portrait elf_m6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_tbl55bbg", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f6)", "desc": "the character from portrait elf_f6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_l3p0dyk", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m7)", "desc": "the character from portrait elf_m7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_nn7txzfq", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f7)", "desc": "the character from portrait elf_f7. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b91", "group": "추가", "characters": [
+      {"key": "pt_2ywzdqhq", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남성 (elf_m8)", "desc": "the character from portrait elf_m8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_v0xwn9my", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여성 (elf_f8)", "desc": "the character from portrait elf_f8. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_vczyf9ff", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 수컷 (beast_m1)", "desc": "the character from portrait beast_m1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_pvvnyhf5", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 수컷 (beast_m2)", "desc": "the character from portrait beast_m2. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b92", "group": "추가", "characters": [
+      {"key": "pt_jv7wjhfx", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 암컷 (beast_f2)", "desc": "the character from portrait beast_f2. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_yfpkkxbp", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 수컷 (beast_m3)", "desc": "the character from portrait beast_m3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_1txdvj2h", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 암컷 (beast_f3)", "desc": "the character from portrait beast_f3. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qv7pdjjp", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 수컷 (beast_m4)", "desc": "the character from portrait beast_m4. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b93", "group": "추가", "characters": [
+      {"key": "pt_d493f6yx", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 암컷 (beast_f4)", "desc": "the character from portrait beast_f4. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_nsvj6bb5", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m5)", "desc": "the character from portrait beast_m5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_s7njqt4j", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f5)", "desc": "the character from portrait beast_f5. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_gqxwx1d3", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m6)", "desc": "the character from portrait beast_m6. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b94", "group": "추가", "characters": [
+      {"key": "pt_nq7gh30f", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f6)", "desc": "the character from portrait beast_f6. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_qfv9rtt1", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m7)", "desc": "the character from portrait beast_m7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_b5cscjpz", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f7)", "desc": "the character from portrait beast_f7. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_0y8xnd36", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m8)", "desc": "the character from portrait beast_m8. Adult unless stated, empty hands, no weapon."}
     ]}
   ]
 }
