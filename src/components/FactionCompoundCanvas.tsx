@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import { Character, Companion, JobType, MilitaryRank } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
@@ -1780,7 +1781,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                                 ) : selectedNpc.spriteUrl ? (
                                     <div
                                         className="w-12 h-12 rounded-xl border border-indigo-400/60 bg-[#0c1324] shrink-0"
-                                        style={{ backgroundImage: `url(${selectedNpc.spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
+                                        style={{ backgroundImage: `url(${getSpriteCssUrl(selectedNpc.spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                                     />
                                 ) : null;
                             })()}

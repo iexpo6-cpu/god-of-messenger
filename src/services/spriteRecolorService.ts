@@ -282,6 +282,8 @@ export const rememberRecoloredDataUrl = (url: string, dataUrl: string) => {
  * 색 교체·LPC 합성 결과가 이미 만들어져 있으면 그 Data URL, 아니면 # 앞의 원본 주소.
  */
 export const getSpriteCssUrl = (url: string): string => {
-    if (!url || url.startsWith('data:') || url.indexOf('#') < 0) return url;
-    return recoloredDataUrlCache.get(url) || url.slice(0, url.indexOf('#'));
+    if (!url || url.startsWith('data:')) return url;
+    const made = recoloredDataUrlCache.get(url);
+    if (made) return made;
+    return url.indexOf('#') < 0 ? url : url.slice(0, url.indexOf('#'));
 };
