@@ -184,4 +184,8 @@ export const MOTION_SHEETS: string[] = [
     'arctic_female_fantasy',
     'middle_east_male_fantasy',
     'himalaya_female_fantasy',
+    'pt_6r7mkh30',
+    'pt_933nn2rw',
+    'pt_vvhhfh72',
+    'pt_jvq5m4lx',
 ];
