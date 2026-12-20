@@ -29,6 +29,8 @@ import {
 import ElfCityModal, { ElfCityTab } from './ElfCityModal';
 import BeastCityModal, { BeastCityTab } from './BeastCityModal';
 import DemonCityModal, { DemonCityTab } from './DemonCityModal';
+import SlaveMarketCanvas from './SlaveMarketCanvas';
+import { DEMON_SLAVE_REQUIRED_REPUTATION } from '../services/demonSlaveMarket';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedRaceHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
@@ -179,6 +181,8 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         };
     }, [baseTheme, illus]);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    // 노예 시장은 신용이 되면 걸어 들어가는 감옥, 모자라면 기존 창의 안내를 보여 준다
+    const canEnterPrison = (character.demonReputation || 0) >= DEMON_SLAVE_REQUIRED_REPUTATION;
     const scaledImgCacheRef = useRef<Map<string, HTMLCanvasElement>>(new Map());
 
     const [activeTab, setActiveTab] = useState<string | null>(null);
@@ -733,7 +737,10 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             {activeTab && kind === 'beast' && (
                 <BeastCityModal character={character} initialTab={activeTab as BeastCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
-            {activeTab && kind === 'demon' && (
+            {activeTab === 'slaves' && kind === 'demon' && canEnterPrison && (
+                <SlaveMarketCanvas character={character} onUpdateCharacter={onUpdateCharacter} onClose={() => setActiveTab(null)} />
+            )}
+            {activeTab && kind === 'demon' && !(activeTab === 'slaves' && canEnterPrison) && (
                 <DemonCityModal character={character} initialTab={activeTab as DemonCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
         </div>

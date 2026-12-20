@@ -48,6 +48,10 @@ if (devTester === 'school') {
   import('./dev/CityTester').then(({ default: CityTester }) => {
     root.render(<CityTester />);
   });
+} else if (devTester === 'slaves') {
+import('./dev/SlaveMarketTester').then(({ default: SlaveMarketTester }) => {
+root.render(<SlaveMarketTester />);
+});
 } else if (devTester === 'bg3') {
   import('./dev/Bg3Tester').then(({ default: Bg3Tester }) => {
     root.render(<Bg3Tester />);

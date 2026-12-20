@@ -9,6 +9,7 @@ import ActionResultModal, { ResultData } from './ActionResultModal';
 import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
+import { buyDemonSlave, generateDemonSlaveList } from '../services/demonSlaveMarket';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
 
 export type DemonCityTab = 'audience' | 'recruits' | 'shop' | 'slaves';
@@ -354,83 +355,7 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         }
 
         setIsLoading(true);
-        const newSlaves: Companion[] = [];
-        const races = ["인간", "인간", "수인", "엘프", "마인"];
-        const genders = ["남성", "여성"];
-        
-        for (let i = 0; i < 4; i++) {
-            const level = Math.floor(Math.random() * 29) + 1;
-            const race = races[Math.floor(Math.random() * races.length)];
-            const gender = genders[Math.floor(Math.random() * genders.length)];
-            
-            let nation = "없음";
-            if (race === "인간") {
-                nation = NATION_NAMES[Math.floor(Math.random() * NATION_NAMES.length)];
-            } else if (race === "엘프") {
-                nation = "미르탈 숲연합";
-            } else if (race === "마인") {
-                nation = "네크로디움 제국";
-            } else if (race === "수인") {
-                nation = "레오니스 투기국";
-            }
-            
-            const name = generateName(nation, gender === '남성' ? 'male' : 'female'); 
-            const price = level * 5000 + 20000;
-            
-            let raceKey = '기타';
-            if (race === '엘프') raceKey = '엘프';
-            else if (race === '마인') raceKey = '마계';
-            else if (race === '수인') raceKey = '수인';
-            else if (race === '인간') raceKey = '오세아니아';
-
-            const racePresets = CHARACTER_PRESETS[raceKey as keyof typeof CHARACTER_PRESETS] || CHARACTER_PRESETS['기타'];
-            const genderPresets = racePresets.filter(p => p.label.includes(gender));
-            const randomPreset = genderPresets.length > 0 
-                ? genderPresets[Math.floor(Math.random() * genderPresets.length)] 
-                : racePresets[Math.floor(Math.random() * racePresets.length)];
-
-            const rawStats = generateCompanionStats(level);
-            const balancedStats = {
-                hp: Math.max(50, Math.floor(rawStats.hp * 0.8)),
-                maxHp: Math.max(50, Math.floor((rawStats.maxHp || rawStats.hp) * 0.8)),
-                mp: Math.max(20, Math.floor(rawStats.mp * 0.8)),
-                maxMp: Math.max(20, Math.floor((rawStats.maxMp || rawStats.mp) * 0.8)),
-                str: Math.max(1, Math.floor(rawStats.str * 0.8)),
-                int: Math.max(1, Math.floor(rawStats.int * 0.8)),
-                wis: Math.max(1, Math.floor((rawStats.wis || 1) * 0.8)),
-                def: Math.max(1, Math.floor(rawStats.def * 0.8)),
-                agi: Math.max(1, Math.floor(rawStats.agi * 0.8)),
-                ctrl: Math.max(1, Math.floor((rawStats.ctrl || 1) * 0.8))
-            };
-
-            const slaveObj: Companion = {
-                id: `slave_market_${Math.random().toString(36).substring(7)}`,
-                name,
-                age: `${15 + Math.floor(Math.random() * 15)}세`,
-                gender,
-                race,
-                nation,
-                appearance: `${race} 종족의 노예입니다. 쇠사슬에 묶여 있습니다.`,
-                personality: "위축됨",
-                classType: "노예",
-                job: JobType.SLAVE, 
-                level,
-                currentExp: 0,
-                maxExp: level * 100,
-                statPoints: 0,
-                classTier: ClassTier.NONE,
-                stats: balancedStats,
-                skills: [],
-                equipment: {},
-                inventory: [],
-                affection: 0,
-                loyalty: 10,
-                purchasePrice: price,
-                visualUrl: randomPreset?.url
-            } as any;
-
-            newSlaves.push(slaveObj);
-        }
+        const newSlaves = generateDemonSlaveList();
         setSlaves(newSlaves);
 
         const newChar = { ...character };
@@ -480,39 +405,15 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
     };
 
     const handleBuySlave = (slave: Companion) => {
-        const price = (slave as any).purchasePrice || 20000;
-        if (character.money < price) {
-            alert("골드가 부족합니다.");
+        const res = buyDemonSlave({ ...character, availableDemonSlaves: character.availableDemonSlaves || slaves }, slave);
+        if (res.ok === false) {
+            alert(res.reason);
             return;
         }
+        const price = res.price;
+        setSlaves(res.character.availableDemonSlaves || []);
+        onUpdateCharacter(res.character, `[노예 구매] ${price.toLocaleString()}G를 지불하고 ${slave.name}을(를) 소유하게 되었습니다.`);
 
-        const partyFull = character.companions.length >= MAX_PARTY_SIZE;
-        const housingLevel = character.base?.facilityLevels?.['housing'] || 1;
-        const baseCapacity = housingLevel * 20 + 20;
-        const baseFull = (character.inactiveCompanions?.length || 0) >= baseCapacity;
-
-        if (partyFull && baseFull) {
-            alert("파티와 기지가 모두 가득 찼습니다.");
-            return;
-        }
-
-        const newChar = { ...character };
-        newChar.money -= price;
-        newChar.infamy = (newChar.infamy || 0) + 5;
-        
-        const preppedSlave = assignRandomCombatStyle(slave, true, true);
-        if (!partyFull) {
-            newChar.companions.push(preppedSlave);
-        } else {
-            if (!newChar.inactiveCompanions) newChar.inactiveCompanions = [];
-            newChar.inactiveCompanions.push(preppedSlave);
-        }
-
-        const updatedSlaves = (newChar.availableDemonSlaves || slaves).filter(s => s.id !== slave.id);
-        newChar.availableDemonSlaves = updatedSlaves;
-        setSlaves(updatedSlaves);
-        onUpdateCharacter(newChar, `[노예 구매] ${price.toLocaleString()}G를 지불하고 ${slave.name}을(를) 소유하게 되었습니다.`);
-        
         setResultData({
             type: 'success',
             title: '계약 완료',
