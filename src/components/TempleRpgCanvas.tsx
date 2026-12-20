@@ -487,7 +487,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         const targetLabel = praisedTarget || `${requiredMessengerJob || '이 성전'}님`;
         const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
             const sp = illus?.buildings[bid];
-            return sp ? [sp.doorTx + dx * 0.4, sp.doorTy + dy * 0.4] : null;
+            return sp ? [sp.doorTx + dx * 0.7, sp.doorTy + dy * 0.7] : null;
         };
         // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
         const npcSpot: Record<string, [number, number] | null> = illus ? {
@@ -1127,7 +1127,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
                         // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
                         // 작아진 그림 맵에서는 수호수 몸집도 같이 줄인다
-                        const growth = (n.growthScale || 1) * (illus ? 0.55 : 1);
+                        const growth = (n.growthScale || 1) * (illus ? 0.75 : 1);
                         const guardSize = Math.min(520, 150 * growth * monsterScale({ name: n.name, level: 100 }));
                         if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150 * growth, !!n.faceLeft)) {
                             // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
