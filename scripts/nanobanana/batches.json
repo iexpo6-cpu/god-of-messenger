@@ -96,6 +96,24 @@
       {"key": "npc_streetkid_male", "regionKey": "north_america", "gender": "male", "tag": "NPC", "label": "거리의 소년 (남)", "desc": "a street kid with messy brown hair, a newsboy cap, a patched brown jacket and short trousers"},
       {"key": "npc_scholar_male", "regionKey": "asia", "gender": "male", "tag": "NPC", "label": "늙은 학자 (남)", "desc": "an old scholar with a long white beard, a black gat-style hat and a white scholar robe holding a book"},
       {"key": "npc_fortune_female", "regionKey": "africa", "gender": "female", "tag": "NPC", "label": "점술가 (여)", "desc": "a fortune teller with dark skin, gold hoop earrings, a purple headscarf and a starry dark-blue shawl"}
+    ]},
+    {"id": "b17", "group": "C. 문화권 확장", "characters": [
+      {"key": "korea_male_1", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "한국 선비 검객 (남)", "desc": "a Korean scholar-warrior with a black gat hat, a deep blue durumagi overcoat with a white collar and a red waist cord. Adult, empty hands, no weapon."},
+      {"key": "korea_female_1", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "한국 한복 무녀 (여)", "desc": "a Korean woman with black braided hair with a red daenggi ribbon, a pink jeogori jacket and a full teal chima skirt. Adult, empty hands, no weapon."},
+      {"key": "japan_male_1", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "일본 낭인 (남)", "desc": "a Japanese ronin with a high black topknot, a dark indigo kimono, grey hakama trousers and straw sandals. Adult, empty hands, no weapon."},
+      {"key": "japan_female_1", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "일본 신사 무녀 (여)", "desc": "a Japanese shrine maiden with long black hair tied low with a white ribbon, a white kosode top and red hakama. Adult, empty hands, no weapon."}
+    ]},
+    {"id": "b18", "group": "C. 문화권 확장", "characters": [
+      {"key": "south_asia_male_1", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "남아시아 왕궁 근위 (남)", "desc": "a South Asian palace guard with a saffron turban, brown skin, a neat black beard, a maroon long sherwani coat with gold trim and cream trousers. Adult, empty hands, no weapon."},
+      {"key": "south_asia_female_1", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "남아시아 연꽃 무희 (여)", "desc": "a South Asian dancer with a long black braid, brown skin, gold earrings, a modest magenta and gold sari with a green blouse. Adult, empty hands, no weapon."},
+      {"key": "central_asia_male_1", "regionKey": "asia", "gender": "male", "tag": "인간계", "label": "중앙아시아 초원 기수 (남)", "desc": "a Central Asian steppe rider with a fur-trimmed pointed hat, a brown deel robe with a blue sash and leather boots. Adult, empty hands, no weapon."},
+      {"key": "central_asia_female_1", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "중앙아시아 매사냥꾼 (여)", "desc": "a Central Asian falconer woman with two black braids, a red embroidered robe, a fur-trimmed cap and leather boots. Adult, empty hands, no weapon."}
+    ]},
+    {"id": "b19", "group": "C. 문화권 확장", "characters": [
+      {"key": "arctic_male_1", "regionKey": "north_america", "gender": "male", "tag": "인간계", "label": "북극 설원 사냥꾼 (남)", "desc": "an Arctic hunter in a tan fur-hooded parka with the hood up, fur mittens and thick fur boots. Adult, empty hands, no weapon."},
+      {"key": "arctic_female_1", "regionKey": "north_america", "gender": "female", "tag": "인간계", "label": "북극 오로라 길잡이 (여)", "desc": "an Arctic guide woman with black hair, a white and light blue fur-trimmed parka and fur boots. Adult, empty hands, no weapon."},
+      {"key": "middle_east_male_1", "regionKey": "africa", "gender": "male", "tag": "인간계", "label": "중동 사막 대상 호위 (남)", "desc": "a Middle Eastern caravan guard with a white keffiyeh headcloth with a black band, a short black beard, a sand-colored robe with a dark blue vest and a leather belt. Adult, empty hands, no weapon."},
+      {"key": "himalaya_female_1", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "히말라야 산악 안내인 (여)", "desc": "a Himalayan mountain guide woman with rosy cheeks, black braided hair, a warm dark red wool robe with a striped apron and fur boots. Adult, empty hands, no weapon."}
     ]}
   ]
 }
