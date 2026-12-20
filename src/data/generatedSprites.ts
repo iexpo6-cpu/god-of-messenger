@@ -85,4 +85,8 @@ export const GENERATED_SPRITE_CATALOG: RpgSpriteCatalogItem[] = [
     { key: 'arctic_female_fantasy', regionKey: 'north_america', gender: 'female', label: '오로라 빙결술사 (여)', tag: '인간계' },
     { key: 'middle_east_male_fantasy', regionKey: 'africa', gender: 'male', label: '사막 진 마검사 (남)', tag: '인간계' },
     { key: 'himalaya_female_fantasy', regionKey: 'asia', gender: 'female', label: '설산 용혼 수도사 (여)', tag: '인간계' },
+    { key: 'pt_6r7mkh30', regionKey: 'feraldia', gender: 'male', label: '동양 남자1 (asia_m1)', tag: '초상화' },
+    { key: 'pt_933nn2rw', regionKey: 'feraldia', gender: 'female', label: '유럽 여자 (euro_f1)', tag: '초상화' },
+    { key: 'pt_vvhhfh72', regionKey: 'abyssalon', gender: 'female', label: '마인 여성 (magye_f1)', tag: '초상화' },
+    { key: 'pt_jvq5m4lx', regionKey: 'feraldia', gender: 'female', label: '수인 암컷 (beast_f1)', tag: '초상화' },
 ];

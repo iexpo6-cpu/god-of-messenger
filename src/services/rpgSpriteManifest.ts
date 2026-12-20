@@ -8,6 +8,7 @@
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
 import { WORLD_GEOGRAPHY } from '../constants';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
+import { PORTRAIT_SPRITES } from '../data/portraitSprites';
 import { buildLpcSpriteUrl, composeLpcFromParsed, parseLpcSpriteUrl } from './lpcCompositeService';
 import { applyEquipmentToLpcAppearance } from './lpcEquipmentService';
 import { harmonizeMonsterStrip } from './monsterHarmonize';
@@ -352,6 +353,8 @@ export const pickRandomRpgSpriteKey = (gender?: string, pool: 'human' | 'all' = 
 type RpgSpriteEntity = {
     rpgSpriteKey?: string;
     customSpriteUrl?: string;
+    /** 초상화 주소. 그 초상화로 만든 스프라이트가 있으면 그것을 쓴다 */
+    visualUrl?: string;
     spriteRecolor?: SpriteRecolorConfig;
     lpcAppearance?: LpcAppearance;
     equipment?: Record<string, any>;
@@ -452,6 +455,19 @@ const resolveBaseEntityRpgSprite = (
                 genderKey: found.gender
             };
         }
+    }
+
+    // 초상화(appearance.ts) 외모로 만든 전용 스프라이트
+    const portraitCode = entity.visualUrl?.match(/i\.ibb\.co\/([A-Za-z0-9]+)\//)?.[1];
+    const portraitKey = portraitCode ? PORTRAIT_SPRITES[portraitCode] : undefined;
+    const portraitSprite = portraitKey ? RPG_SPRITE_CATALOG.find(item => item.key === portraitKey) : undefined;
+    if (portraitSprite) {
+        return {
+            key: portraitSprite.key,
+            url: getRpgSpriteUrlByKey(portraitSprite.key),
+            regionKey: portraitSprite.regionKey,
+            genderKey: portraitSprite.gender
+        };
     }
 
     const raceStr = (entity.race || '').toLowerCase();

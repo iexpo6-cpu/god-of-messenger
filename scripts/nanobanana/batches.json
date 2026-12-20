@@ -132,6 +132,12 @@
       {"key": "arctic_female_fantasy", "regionKey": "north_america", "gender": "female", "tag": "인간계", "label": "오로라 빙결술사 (여)", "desc": "High-fantasy RPG hero design with vivid colors and glowing magical accents, Arctic inspired: long pale-blue hair, a white fur-trimmed mage coat with an aurora green-and-violet gradient cape and ice crystal hair ornaments. Adult unless stated, empty hands, no weapon."},
       {"key": "middle_east_male_fantasy", "regionKey": "africa", "gender": "male", "tag": "인간계", "label": "사막 진 마검사 (남)", "desc": "High-fantasy RPG hero design with vivid colors and glowing magical accents, Arabian Nights inspired: tan skin, dark hair, an indigo and gold turban with a glowing gem, a fitted blue battle coat with golden armor pieces and a wisp of blue djinn smoke. Adult unless stated, empty hands, no weapon."},
       {"key": "himalaya_female_fantasy", "regionKey": "asia", "gender": "female", "tag": "인간계", "label": "설산 용혼 수도사 (여)", "desc": "High-fantasy RPG hero design with vivid colors and glowing magical accents, Himalayan inspired: black hair in a high bun with jade pins, a crimson and saffron martial monk outfit with jade prayer beads and a glowing jade dragon emblem. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b23", "group": "추가", "characters": [
+      {"key": "pt_6r7mkh30", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "동양 남자1 (asia_m1)", "desc": "the character from portrait asia_m1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_933nn2rw", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "유럽 여자 (euro_f1)", "desc": "the character from portrait euro_f1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_vvhhfh72", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마인 여성 (magye_f1)", "desc": "the character from portrait magye_f1. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_jvq5m4lx", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 암컷 (beast_f1)", "desc": "the character from portrait beast_f1. Adult unless stated, empty hands, no weapon."}
     ]}
   ]
 }
