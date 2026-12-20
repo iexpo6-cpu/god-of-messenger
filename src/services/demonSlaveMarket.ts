@@ -34,7 +34,7 @@ export const generateDemonSlaveList = (count: number = DEMON_SLAVE_STOCK): Compa
         return {
             id: `slave_market_${i}_${Math.random().toString(36).substring(2, 9)}`,
             name: generateName(nation, gender === '남성' ? 'male' : 'female'),
-            age: `${19 + Math.floor(Math.random() * 15)}세`,
+            age: `${15 + Math.floor(Math.random() * 15)}세`,
             gender,
             race,
             nation,
