@@ -564,6 +564,9 @@
       {"key": "pt_qfv9rtt1", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m7)", "desc": "the character from portrait beast_m7. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_b5cscjpz", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f7)", "desc": "the character from portrait beast_f7. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_0y8xnd36", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남성 (beast_m8)", "desc": "the character from portrait beast_m8. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b95", "group": "추가", "characters": [
+      {"key": "pt_ddwpwdlc", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f8)", "desc": "the character from portrait beast_f8"}
     ]}
   ]
 }

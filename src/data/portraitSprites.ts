@@ -288,4 +288,5 @@ export const PORTRAIT_SPRITES: Record<string, string> = {
     'zWpmXT97': 'pt_zwpmxt97',
     'zhVPZLHy': 'pt_zhvpzlhy',
     'zhnv8fFn': 'pt_zhnv8ffn',
+    'DDWpwDLc': 'pt_ddwpwdlc',
 };

@@ -373,4 +373,5 @@ export const GENERATED_SPRITE_CATALOG: RpgSpriteCatalogItem[] = [
     { key: 'pt_qfv9rtt1', regionKey: 'feraldia', gender: 'male', label: '수인 남성 (beast_m7)', tag: '초상화' },
     { key: 'pt_b5cscjpz', regionKey: 'feraldia', gender: 'female', label: '수인 여성 (beast_f7)', tag: '초상화' },
     { key: 'pt_0y8xnd36', regionKey: 'feraldia', gender: 'male', label: '수인 남성 (beast_m8)', tag: '초상화' },
+    { key: 'pt_ddwpwdlc', regionKey: 'feraldia', gender: 'female', label: '수인 여성 (beast_f8)', tag: '초상화' },
 ];
