@@ -487,7 +487,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         const targetLabel = praisedTarget || `${requiredMessengerJob || '이 성전'}님`;
         const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
             const sp = illus?.buildings[bid];
-            return sp ? [sp.doorTx + dx, sp.doorTy + dy] : null;
+            return sp ? [sp.doorTx + dx * 0.4, sp.doorTy + dy * 0.4] : null;
         };
         // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
         const npcSpot: Record<string, [number, number] | null> = illus ? {
@@ -814,7 +814,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
         let bestB: TempleBuilding | null = null;
-        let bestBD = TILE * 5.0;
+        let bestBD = TILE * 3.0;
         for (const b of activeBuildings) {
             const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
             if (d < bestBD) {
@@ -953,7 +953,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     let nearB: TempleBuilding | null = null;
-                    let nearBD = TILE * 5.0;
+                    let nearBD = TILE * 3.0;
                     for (const b of activeBuildings) {
                         const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                         if (d < nearBD) {
@@ -1126,7 +1126,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
                         const mImg = n.monsterVisualUrl ? getCachedCityAssetImage(n.monsterVisualUrl) : null;
                         // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
-                        const growth = n.growthScale || 1;
+                        // 작아진 그림 맵에서는 수호수 몸집도 같이 줄인다
+                        const growth = (n.growthScale || 1) * (illus ? 0.55 : 1);
                         const guardSize = Math.min(520, 150 * growth * monsterScale({ name: n.name, level: 100 }));
                         if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150 * growth, !!n.faceLeft)) {
                             // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
@@ -1303,7 +1304,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         for (const b of activeBuildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
-                if (d < TILE * 6.5) {
+                if (d < TILE * 4.5) {
                     if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
                     else triggerAction(b.action);
                     return;

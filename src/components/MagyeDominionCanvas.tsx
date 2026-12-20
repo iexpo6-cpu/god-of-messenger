@@ -387,7 +387,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         const targetLabel = praisedTarget || `${requiredDominionJob || '마신황'}님`;
         const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
             const sp = illus?.buildings[bid];
-            return sp ? [sp.doorTx + dx, sp.doorTy + dy] : null;
+            return sp ? [sp.doorTx + dx * 0.4, sp.doorTy + dy * 0.4] : null;
         };
         // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
         const npcSpot: Record<string, [number, number] | null> = illus ? {
@@ -670,7 +670,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
         let bestB: MagyeBuilding | null = null;
-        let bestBD = TILE * 5.0;
+        let bestBD = TILE * 3.0;
         for (const b of buildings) {
             const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
             if (d < bestBD) {
@@ -809,7 +809,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     }
 
                     let nearB: MagyeBuilding | null = null;
-                    let nearBD = TILE * 5.0;
+                    let nearBD = TILE * 3.0;
                     for (const b of buildings) {
                         const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                         if (d < nearBD) {
@@ -974,7 +974,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                         const spr = getCachedRpgSpriteImage(n.spriteUrl);
                         const drawSize = n.isBeast ? 62 : 48;
-                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, illus ? 60 : 90, !!n.faceLeft)) {
                             // 수호 마수는 제 몬스터 동작 그림으로
                         } else if (spr && spr.complete && spr.naturalWidth > 0) {
                             ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -1130,7 +1130,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         for (const b of buildings) {
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
-                if (d < TILE * 6.5) {
+                if (d < TILE * 4.5) {
                     if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
                     else triggerAction(b.action);
                     return;
