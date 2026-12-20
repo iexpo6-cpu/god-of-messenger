@@ -387,7 +387,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         const targetLabel = praisedTarget || `${requiredDominionJob || '마신황'}님`;
         const doorNear = (bid: string, dx: number, dy: number): [number, number] | null => {
             const sp = illus?.buildings[bid];
-            return sp ? [sp.doorTx + dx * 0.7, sp.doorTy + dy * 0.7] : null;
+            return sp ? [sp.doorTx + dx, sp.doorTy + dy] : null;
         };
         // 새 맵 좌표로 직접 정한 자리 (없으면 예전 좌표를 비율로 옮김)
         const npcSpot: Record<string, [number, number] | null> = illus ? {
@@ -974,7 +974,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                         const spr = getCachedRpgSpriteImage(n.spriteUrl);
                         const drawSize = n.isBeast ? 62 : 48;
-                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, illus ? 75 : 90, !!n.faceLeft)) {
+                        if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
                             // 수호 마수는 제 몬스터 동작 그림으로
                         } else if (spr && spr.complete && spr.naturalWidth > 0) {
                             ctx.fillStyle = 'rgba(0,0,0,0.35)';
