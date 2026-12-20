@@ -72,7 +72,6 @@ import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
-import { npcLookOf } from '../../services/npcLooks';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
@@ -4533,7 +4532,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const poseArt = pose ? getStageArt(pose.url) : null;
                 // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
                 // 아군도 몬스터 외형을 입었으면 같은 띠로 그린다
-                const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : monsterLookSheetUrl(enemySheetUrl);
+                const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
                 const monArt = monUrl ? getMonsterArt(monUrl) : null;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
@@ -4664,8 +4663,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (monMove ? monMove.flip : faceLeft) ctx.scale(-1, 1);
                         ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + 14 - size * 0.97, size, size);
                         ctx.restore();
-                        // 몬스터 그림은 제 무기를 들고 있다. 2.5D NPC는 빈손이라 장착 무기를 얹는다
-                        if (!npcLookOf(u.team === 'ally' ? u.spriteUrl : enemySheetUrl)) delete swingMapRef.current[u.id];
+                        delete swingMapRef.current[u.id]; // 몬스터 그림은 제 무기를 들고 있다
                     } else if (sheet && pose && poseArt) {
                         drawPose(sz);
                     } else if (sheet) {

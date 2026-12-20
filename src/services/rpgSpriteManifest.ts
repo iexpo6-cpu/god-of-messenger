@@ -5,7 +5,6 @@
  *   Col 0: 왼발, Col 1: 정지, Col 2: 오른발
  */
 
-import { npcLookOf } from './npcLooks';
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
 import { WORLD_GEOGRAPHY } from '../constants';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
@@ -689,10 +688,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
     }
 
     // 몬스터 외형(`monster-look:<id>`): 오른쪽을 보는 동작 띠로 4방향 걷기 시트(3×4)를 만든다
-    const lookId = url.startsWith('monster-look:')
-        ? url.slice('monster-look:'.length)
-        : npcLookOf(url);
-    if (lookId) {
+    if (url.startsWith('monster-look:')) {
         const mp = new Promise<HTMLImageElement | null>((resolve) => {
             const fail = () => { markSpriteError(url); loadingPromises.delete(url); resolve(null); };
             const strip = new Image();
@@ -722,7 +718,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
                 img.onerror = fail;
                 img.src = dataUrl;
             };
-            strip.src = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/monster_motion/${lookId}.webp`;
+            strip.src = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/monster_motion/${url.slice('monster-look:'.length)}.webp`;
         });
         loadingPromises.set(url, mp);
         return mp;

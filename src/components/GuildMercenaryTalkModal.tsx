@@ -3,7 +3,6 @@ import { Beer, ChevronRight, Coins, Handshake, Heart, MessageCircle, X } from 'l
 import { Character, Companion } from '../types';
 import { COMBAT_STYLE_CONFIG } from '../constants';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
-import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import {
     CHAT_AFFECTION,
@@ -108,7 +107,7 @@ const GuildMercenaryTalkModal: React.FC<Props> = ({ character, merc: initialMerc
                     {/* 초상화를 못 불러오면 맵에서 보던 도트 모습이 보인다 */}
                     <div
                         className="w-16 h-16 rounded-xl bg-[#070b16] border border-indigo-500/40 overflow-hidden shrink-0"
-                        style={{ backgroundImage: `url(${getSpriteCssUrl(spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
+                        style={{ backgroundImage: `url(${spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                     >
                         {merc.visualUrl && !portraitFailed && (
                             <img src={merc.visualUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={() => setPortraitFailed(true)} />

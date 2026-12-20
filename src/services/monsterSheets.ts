@@ -4,7 +4,6 @@
  */
 import { ATTACK_MS, HURT_MS, type AttackMotion } from './unitMotion';
 import { MONSTER_SHEET_IDS } from './monsterSheetList';
-import { npcLookOf } from './npcLooks';
 import { monsterBaseSize } from './monsterSizes';
 import { getStageArt } from '../utils/stageCanvasKit';
 import { harmonizeMonsterStrip } from './monsterHarmonize';
@@ -82,10 +81,8 @@ export const monsterScale = (mon: object): number => {
 };
 /** 캐릭터·동료가 입는 몬스터 외형. 스프라이트 주소 대신 'monster-look:<그림 id>' 를 저장한다 */
 export const MONSTER_LOOK = 'monster-look:';
-export const monsterLookSheetUrl = (spriteUrl?: string): string | undefined => {
-    const id = spriteUrl?.startsWith(MONSTER_LOOK) ? spriteUrl.slice(MONSTER_LOOK.length) : npcLookOf(spriteUrl);
-    return id ? sheetAssetUrl(`${id}.webp`) : undefined;
-};
+export const monsterLookSheetUrl = (spriteUrl?: string): string | undefined =>
+    spriteUrl?.startsWith(MONSTER_LOOK) ? sheetAssetUrl(`${spriteUrl.slice(MONSTER_LOOK.length)}.webp`) : undefined;
 
 /** 지도 위 몬스터마다 마지막 위치와 움직인 시각 */
 const trail = new WeakMap<object, { x: number; y: number; at: number }>();

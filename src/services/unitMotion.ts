@@ -3,7 +3,6 @@
  * 발밑을 축으로 기울이고 늘였다 줄인다.
  */
 import { MOTION_SHEETS } from './motionSheets';
-import { npcLookOf } from './npcLooks';
 import { MOTION_KIND_SHEETS } from './motionKindSheets';
 import type { CustomPose, PoseKind } from './poseImport';
 import type { HeldMotion, WeaponFxKind } from './weaponFxService';
@@ -109,8 +108,6 @@ export const poseFrameOf = (
     hurt?: { start: number; angle: number },
     custom?: CustomPose
 ): PoseFrame | null => {
-    // 2.5D NPC는 도트 동작 그림 대신 자기 동작 띠를 쓴다
-    if (npcLookOf(spriteUrl)) return null;
     // 색을 바꿨거나 파츠를 조합한 그림(#)은 기본 동작 그림과 달라 쓰지 않는다
     const name = spriteUrl && !spriteUrl.startsWith('data:') && !spriteUrl.includes('#') ? spriteUrl.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
     const base = name && POSE_SHEETS.has(name) ? `/assets/visuals/motion_${name}.webp` : undefined;

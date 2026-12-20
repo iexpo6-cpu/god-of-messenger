@@ -5,7 +5,6 @@ import { COMBAT_STYLE_CONFIG } from '../constants';
 import { getCompanionCP } from '../services/companionGrowthService';
 import { assignRecruit, getAssignBlockReason, MAX_SQUAD, sendBackRecruits } from '../services/militaryRecruitService';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
-import { getSpriteCssUrl } from '../services/spriteRecolorService';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 
 interface Props {
@@ -80,7 +79,7 @@ const MilitaryRecruitModal: React.FC<Props> = ({ character, recruit, onClose, on
                     {/* 초상화를 못 불러오면 맵에서 보던 도트 모습이 보인다 */}
                     <div
                         className="w-16 h-16 rounded-xl bg-[#070b16] border border-sky-500/40 overflow-hidden shrink-0"
-                        style={{ backgroundImage: `url(${getSpriteCssUrl(spriteUrl)})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
+                        style={{ backgroundImage: `url(${spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                     >
                         {recruit.visualUrl && !portraitFailed && (
                             <img src={recruit.visualUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={() => setPortraitFailed(true)} />
