@@ -15,8 +15,21 @@ const makeEnemies = (count: number, level: number): Enemy[] =>
 
 const makeCharacter = (): Character => {
     const base = INITIAL_CHARACTER as Character;
-    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00' } as Character;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0) } as Character;
 };
+
+// ?tester=bg3&look=npc_soldier_asia,npc_civil_smith → 첫 번째는 주인공, 나머지는 동료 외형
+// &weapons=Spear,Sword → 같은 순서로 장착할 무기 종류
+const query = new URLSearchParams(window.location.search);
+const look = (query.get('look') || '').split(',').filter(Boolean);
+const weapons = (query.get('weapons') || '').split(',').filter(Boolean);
+function armed(base: any, i: number) {
+    return weapons[i] ? { ...base.equipment, weapon: { id: `tester_weapon_${i}`, name: weapons[i], weaponType: weapons[i] } } : base.equipment;
+}
+const allies = look.slice(1).map((key, i) => ({
+    ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: key, companions: [],
+    equipment: armed(INITIAL_CHARACTER, i + 1)
+}));
 
 const Bg3Tester: React.FC = () => {
     const [enemyCount, setEnemyCount] = useState(3);
@@ -64,7 +77,7 @@ const Bg3Tester: React.FC = () => {
                 <Bg3ArenaCanvas
                     key={seq}
                     character={character}
-                    companions={[]}
+                    companions={allies}
                     enemies={enemies}
                     title="테스트 전투"
                     subtitle="BG3 이펙트 확인용"

@@ -5,6 +5,7 @@
  *   Col 0: 왼발, Col 1: 정지, Col 2: 오른발
  */
 
+import { npcLookOf } from './npcLooks';
 import type { LpcAppearance, SpriteRecolorConfig } from '../types';
 import { WORLD_GEOGRAPHY } from '../constants';
 import { GENERATED_SPRITE_CATALOG } from '../data/generatedSprites';
@@ -647,16 +648,6 @@ const clearSpriteErrorIfRetryDue = (url: string): boolean => {
     return true;
 };
 
-// 2.5D 동작 띠를 만들어 둔 NPC: 도트 시트 주소 그대로 두고 그릴 때만 띠로 바꾼다
-const NPC_LOOKS: Record<string, string> = {
-    npc_soldier_asia: 'NPC0001',
-    npc_soldier_europe: 'NPC0002',
-    npc_soldier_magye: 'NPC0003',
-    npc_soldier_modern: 'NPC0004',
-    npc_civil_merchant: 'NPC0005',
-    npc_civil_smith: 'NPC0006'
-};
-
 export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null> => {
     if (spriteImageCache.get(url) === 'error') clearSpriteErrorIfRetryDue(url);
     const cached = spriteImageCache.get(url);
@@ -700,7 +691,7 @@ export const loadRpgSpriteImage = (url: string): Promise<HTMLImageElement | null
     // 몬스터 외형(`monster-look:<id>`): 오른쪽을 보는 동작 띠로 4방향 걷기 시트(3×4)를 만든다
     const lookId = url.startsWith('monster-look:')
         ? url.slice('monster-look:'.length)
-        : NPC_LOOKS[url.match(/assets\/visuals\/sprites\/(\w+)\.png$/)?.[1] ?? ''];
+        : npcLookOf(url);
     if (lookId) {
         const mp = new Promise<HTMLImageElement | null>((resolve) => {
             const fail = () => { markSpriteError(url); loadingPromises.delete(url); resolve(null); };
