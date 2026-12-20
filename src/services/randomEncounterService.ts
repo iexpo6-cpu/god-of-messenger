@@ -1,5 +1,5 @@
 import { Character, Companion, Location, GameLocation, JobType, ClassTier } from '../types';
-import { getPersonLocation } from '../utils';
+import { generateDefaultVisualUrl, getPersonLocation } from '../utils';
 import { SHINRYOKU_TYPES_LIST } from '../constants';
 
 // 날짜, 도시, 인물 ID를 이용해 0~1 사이의 일관된 일일 난수 생성
@@ -162,6 +162,8 @@ export function generateIntroducedFriend(introducer: Companion, currentLocation:
         race: introducer.race || '인간',
         nation: currentLocation.nation || '대한민국',
         appearance: `${introducer.name}님의 소개로 만난 정다운 인상`,
+        // 초상화를 정해 두면 맵·전투 스프라이트가 같은 모습으로 나온다
+        visualUrl: generateDefaultVisualUrl(name, currentLocation.nation || '대한민국', introducer.race || '인간', gender),
         personality: '친근함',
         job,
         classType: '전사',

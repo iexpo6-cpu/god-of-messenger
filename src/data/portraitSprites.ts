@@ -289,4 +289,10 @@ export const PORTRAIT_SPRITES: Record<string, string> = {
     'zhVPZLHy': 'pt_zhvpzlhy',
     'zhnv8fFn': 'pt_zhnv8ffn',
     'DDWpwDLc': 'pt_ddwpwdlc',
+    'divine_m1': 'pt_divine_m1',
+    'divine_f1': 'pt_divine_f1',
+    'divine_m2': 'pt_divine_m2',
+    'divine_f2': 'pt_divine_f2',
+    'divine_m3': 'pt_divine_m3',
+    'divine_f3': 'pt_divine_f3',
 };

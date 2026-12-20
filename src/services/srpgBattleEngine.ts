@@ -435,7 +435,7 @@ export const buildEnemySrpgUnits = (
         const initiative = agi + wis;
         const mob = inferUnitMobility(enemy.name || '', isBoss);
         const sprite = resolveEntityRpgSprite(
-            { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
+            { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female', visualUrl: enemy.visualUrl },
             region,
             nation
         );

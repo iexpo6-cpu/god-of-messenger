@@ -415,6 +415,7 @@ export const resolveNpcRpgSprite = (
     const hasExplicitLook =
         (entity.customSpriteUrl && entity.customSpriteUrl.trim().length > 0) ||
         Boolean(entity.rpgSpriteKey) ||
+        Boolean(findPortraitSprite(entity.visualUrl)) ||
         Boolean(entity.lpcAppearance?.parts?.length) ||
         Boolean(entity.spriteRecolor?.rules?.length);
     const seed = `${entity.id || ''}|${entity.name || ''}|${entity.role || ''}`;
@@ -426,6 +427,14 @@ export const resolveNpcRpgSprite = (
     const found = RPG_SPRITE_CATALOG.find(item => item.key === key);
     if (!found) return base;
     return { key: found.key, url: getRpgSpriteUrlByKey(found.key), regionKey: found.regionKey, genderKey: found.gender };
+};
+
+const findPortraitSprite = (visualUrl?: string) => {
+    // 외부 주소는 이미지 코드, 게임 안 파일인 천족 초상화는 파일 이름이 연결 키
+    const match = visualUrl?.match(/i\.ibb\.co\/([A-Za-z0-9]+)\/|portraits\/(divine_[mf]\d)\.jpg/);
+    const code = match?.[1] || match?.[2];
+    const key = code ? PORTRAIT_SPRITES[code] : undefined;
+    return key ? RPG_SPRITE_CATALOG.find(item => item.key === key) : undefined;
 };
 
 const resolveBaseEntityRpgSprite = (
@@ -458,9 +467,7 @@ const resolveBaseEntityRpgSprite = (
     }
 
     // 초상화(appearance.ts) 외모로 만든 전용 스프라이트
-    const portraitCode = entity.visualUrl?.match(/i\.ibb\.co\/([A-Za-z0-9]+)\//)?.[1];
-    const portraitKey = portraitCode ? PORTRAIT_SPRITES[portraitCode] : undefined;
-    const portraitSprite = portraitKey ? RPG_SPRITE_CATALOG.find(item => item.key === portraitKey) : undefined;
+    const portraitSprite = findPortraitSprite(entity.visualUrl);
     if (portraitSprite) {
         return {
             key: portraitSprite.key,

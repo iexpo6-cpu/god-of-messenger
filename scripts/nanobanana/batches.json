@@ -567,6 +567,16 @@
     ]},
     {"id": "b95", "group": "추가", "characters": [
       {"key": "pt_ddwpwdlc", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f8)", "desc": "the character from portrait beast_f8"}
+    ]},
+    {"id": "b96", "group": "추가", "characters": [
+      {"key": "pt_divine_m1", "regionKey": "shingye", "gender": "male", "tag": "초상화", "label": "천상의 기사 (divine_m1)", "desc": "the character from portrait divine_m1"},
+      {"key": "pt_divine_m2", "regionKey": "shingye", "gender": "male", "tag": "초상화", "label": "천상의 심판관 (divine_m2)", "desc": "the character from portrait divine_m2"},
+      {"key": "pt_divine_m3", "regionKey": "shingye", "gender": "male", "tag": "초상화", "label": "천상의 수호자 (divine_m3)", "desc": "the character from portrait divine_m3"},
+      {"key": "pt_divine_f1", "regionKey": "shingye", "gender": "female", "tag": "초상화", "label": "천상의 사제 (divine_f1)", "desc": "the character from portrait divine_f1"}
+    ]},
+    {"id": "b97", "group": "추가", "characters": [
+      {"key": "pt_divine_f2", "regionKey": "shingye", "gender": "female", "tag": "초상화", "label": "천상의 발키리 (divine_f2)", "desc": "the character from portrait divine_f2"},
+      {"key": "pt_divine_f3", "regionKey": "shingye", "gender": "female", "tag": "초상화", "label": "천상의 예언자 (divine_f3)", "desc": "the character from portrait divine_f3"}
     ]}
   ]
 }

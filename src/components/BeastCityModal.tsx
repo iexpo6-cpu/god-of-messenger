@@ -217,7 +217,8 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             const thematicClass = currentTierClass;
 
             const beastPresets = CHARACTER_PRESETS['수인'] || [];
-            const genderPresets = beastPresets.filter(p => p.label.includes(gender));
+            // 수인 초상화 이름표는 '수컷/암컷'이라 id로 성별을 고른다
+            const genderPresets = beastPresets.filter(p => p.id.includes(gender === '남성' ? '_m' : '_f'));
             const randomPreset = genderPresets.length > 0 
                 ? genderPresets[Math.floor(Math.random() * genderPresets.length)] 
                 : beastPresets[Math.floor(Math.random() * beastPresets.length)];

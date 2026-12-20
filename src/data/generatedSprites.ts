@@ -374,4 +374,10 @@ export const GENERATED_SPRITE_CATALOG: RpgSpriteCatalogItem[] = [
     { key: 'pt_b5cscjpz', regionKey: 'feraldia', gender: 'female', label: '수인 여성 (beast_f7)', tag: '초상화' },
     { key: 'pt_0y8xnd36', regionKey: 'feraldia', gender: 'male', label: '수인 남성 (beast_m8)', tag: '초상화' },
     { key: 'pt_ddwpwdlc', regionKey: 'feraldia', gender: 'female', label: '수인 여성 (beast_f8)', tag: '초상화' },
+    { key: 'pt_divine_m1', regionKey: 'shingye', gender: 'male', label: '천상의 기사 (divine_m1)', tag: '초상화' },
+    { key: 'pt_divine_m2', regionKey: 'shingye', gender: 'male', label: '천상의 심판관 (divine_m2)', tag: '초상화' },
+    { key: 'pt_divine_m3', regionKey: 'shingye', gender: 'male', label: '천상의 수호자 (divine_m3)', tag: '초상화' },
+    { key: 'pt_divine_f1', regionKey: 'shingye', gender: 'female', label: '천상의 사제 (divine_f1)', tag: '초상화' },
+    { key: 'pt_divine_f2', regionKey: 'shingye', gender: 'female', label: '천상의 발키리 (divine_f2)', tag: '초상화' },
+    { key: 'pt_divine_f3', regionKey: 'shingye', gender: 'female', label: '천상의 예언자 (divine_f3)', tag: '초상화' },
 ];

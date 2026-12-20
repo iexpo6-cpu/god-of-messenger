@@ -660,7 +660,7 @@ export const buildBg3EnemyUnits = (
         const sprite = humanRole
             ? resolveNpcRpgSprite({ id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: enemyGender, role: humanRole }, region, nation)
             : resolveEntityRpgSprite(
-                npcLook || { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female' },
+                npcLook || { id: enemy.id || `enemy_${idx}`, name: enemy.name, gender: idx % 2 === 0 ? 'male' : 'female', visualUrl: enemy.visualUrl },
                 region,
                 nation
             );
