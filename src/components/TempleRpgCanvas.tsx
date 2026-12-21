@@ -54,10 +54,36 @@ const LEGACY_ROWS = 110;
 // 신의 거처(절대 신 엘라의 신전) 안쪽 맵: 일반 신전(60x48칸)보다 조금만 더 크게 (예전 140x110칸 좌표를 이 비율로 줄여 쓴다)
 const ELLA_COLS = 72;
 const ELLA_ROWS = 58;
-const ELLA_SX = ELLA_COLS / LEGACY_COLS;
-const ELLA_SY = ELLA_ROWS / LEGACY_ROWS;
-const ellaX = (v: number): number => Math.round(v * ELLA_SX * 2) / 2;
-const ellaY = (v: number): number => Math.round(v * ELLA_SY * 2) / 2;
+// 그림(1280x1024) 위에서 직접 잰 걸을 수 있는 바닥. 이 밖(기둥·난간·물·나무·돔·성벽)은 막힌다
+const ELLA_IMG_W = 1280;
+const ELLA_IMG_H = 1024;
+const ELLA_SPAWN: [number, number] = [34, 42];
+const ELLA_STAIRS: Array<[number, number]> = [[598, 455], [650, 372], [715, 332], [795, 335], [800, 430], [750, 480], [680, 500], [620, 492]];
+const ellaInPoly = (x: number, y: number, poly: Array<[number, number]>): boolean => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i];
+        const [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+};
+const ellaPointBlocked = (sx: number, sy: number): boolean => {
+    // 막힘 먼저: 돔 본체와 아랫단 난간, 중앙 광장 가장자리의 촛불 받침
+    if (sx >= 826 && sx <= 1040 && sy < 392) return true;
+    for (const [cx, cy, r] of [[267, 603, 28], [943, 603, 28], [627, 787, 28]] as const) {
+        if (Math.hypot(sx - cx, sy - cy) < r) return true;
+    }
+    // 중앙 원형 광장
+    const ex = (sx - 607) / 335;
+    const ey = (sy - 627) / 175;
+    if (ex * ex + ey * ey <= 1) return false;
+    // 돔이 있는 윗단 바닥 (왼쪽 탑 기둥 아래부터 오른쪽 나무 앞까지)
+    if (sx >= 615 && sx <= 1075 && sy >= 315 && sy <= 436) return false;
+    // 광장에서 윗단으로 오르는 왼쪽 큰 계단 (대각선 띠)
+    if (ellaInPoly(sx, sy, ELLA_STAIRS)) return false;
+    return true;
+};
 const TILE = BASE_TILE_SIZE; // 48px -> 6720 x 5280 px
 
 const MESSENGER_JOBS = new Set<JobType>([
@@ -170,12 +196,13 @@ const ELLA_SANCTUM_BUILDINGS: TempleBuilding[] = [
         id: 'ella_awakening_altar',
         name: '절대 신 각성의 제단',
         subtitle: '절대 신 엘라의 성소 · 신의 사자 각성',
-        tx: 33,
-        ty: 14,
-        w: 6,
-        h: 4,
-        doorTx: 36,
-        doorTy: 19,
+        // 그림 속 돔(별자리 천체의)이 곧 각성의 제단: 돔 본체 칸을 건물 사각형으로 삼고 문은 아랫단 앞에 둔다
+        tx: 47,
+        ty: 11,
+        w: 11,
+        h: 10,
+        doorTx: 52,
+        doorTy: 22,
         accent: '#fde047',
         iconLabel: '✨',
         spriteKind: 'landmark',
@@ -461,18 +488,18 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         if (isEllaSanctum) {
             if (character.isGodDefeated) return [];
             const ellaPraiseList: Array<[string, string, string, number, number, RpgSpriteGenderKey]> = [
-                ['ella_priest_1', '엘라 대사제 아우렐리온', '절대 신전 수석 사제', 70, 39, 'male'],
-                ['ella_priest_2', '엘라의 성녀 세레스티아', '영원의 성녀', 65, 42, 'female'],
-                ['ella_priest_3', '성광의 대천사 가브리엘', '엘라 근위 천사', 75, 42, 'male'],
-                ['ella_guard_1', '절대 신전 수호기사', '신전 근위 기사', 66, 95, 'male'],
-                ['ella_guard_2', '절대 신전 수호기사', '신전 근위 기사', 74, 95, 'male'],
-                ['ella_guard_3', '성역 수호천사', '신전 수호 천사', 66, 52, 'female'],
-                ['ella_guard_4', '성역 수호천사', '신전 수호 천사', 74, 52, 'female'],
-                ['ella_pilgrim_1', '찬양의 성녀', '엘라 찬양 성녀', 58, 56, 'female'],
-                ['ella_pilgrim_2', '빛의 사제', '엘라 신전 사제', 82, 56, 'male'],
-                ['ella_pilgrim_3', '신계의 순례자', '신계 순례자', 62, 72, 'male'],
-                ['ella_pilgrim_4', '신계의 순례자', '신계 순례자', 78, 72, 'female'],
-                ['ella_pilgrim_5', '찬양대원', '성가 찬양대원', 70, 82, 'female']
+                ['ella_priest_1', '엘라 대사제 아우렐리온', '절대 신전 수석 사제', 52, 23.5, 'male'],
+                ['ella_priest_2', '엘라의 성녀 세레스티아', '영원의 성녀', 48.5, 23.5, 'female'],
+                ['ella_priest_3', '성광의 대천사 가브리엘', '엘라 근위 천사', 57, 23.5, 'male'],
+                ['ella_guard_1', '절대 신전 수호기사', '신전 근위 기사', 25, 43, 'male'],
+                ['ella_guard_2', '절대 신전 수호기사', '신전 근위 기사', 44, 43, 'male'],
+                ['ella_guard_3', '성역 수호천사', '신전 수호 천사', 23.5, 29.5, 'female'],
+                ['ella_guard_4', '성역 수호천사', '신전 수호 천사', 45, 29.5, 'female'],
+                ['ella_pilgrim_1', '찬양의 성녀', '엘라 찬양 성녀', 18.5, 36, 'female'],
+                ['ella_pilgrim_2', '빛의 사제', '엘라 신전 사제', 49.5, 36, 'male'],
+                ['ella_pilgrim_3', '신계의 순례자', '신계 순례자', 22.5, 40.5, 'male'],
+                ['ella_pilgrim_4', '신계의 순례자', '신계 순례자', 46.5, 39.5, 'female'],
+                ['ella_pilgrim_5', '찬양대원', '성가 찬양대원', 34, 39, 'female']
             ];
             ellaPraiseList.forEach(([id, name, role, tx, ty, g], idx) => {
                 const spr = resolveNpcRpgSprite({ id, name, role, gender: g }, '신계', nation);
@@ -481,8 +508,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     '태초의 창조주 엘라님의 영원한 빛을 찬양합니다!',
                     '이 성스러운 땅은 오직 절대 신 엘라님의 성역입니다.'
                 ];
-                const etx = ellaX(tx);
-                const ety = ellaY(ty);
+                const etx = tx;
+                const ety = ty;
                 list.push({
                     id,
                     name,
@@ -717,8 +744,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     }, [npcs]);
 
     const playerRef = useRef({
-        x: (illus ? illus.spawn[0] : isEllaSanctum ? ellaX(70) : 70) * TILE + TILE / 2,
-        y: (illus ? illus.spawn[1] : isEllaSanctum ? ellaY(98) : 98) * TILE + TILE / 2,
+        x: (illus ? illus.spawn[0] : isEllaSanctum ? ELLA_SPAWN[0] : 70) * TILE + TILE / 2,
+        y: (illus ? illus.spawn[1] : isEllaSanctum ? ELLA_SPAWN[1] : 98) * TILE + TILE / 2,
         dir: 'up' as SpriteDirection,
         walkFrame: 1,
         animTimer: 0,
@@ -895,8 +922,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         const ty = Math.floor(wy / TILE);
         if (tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3) return true;
         if (isEllaSanctum) {
-            if (Math.hypot(tx - ellaX(70), ty - ellaY(60)) < 1.2) return true;
-        } else if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
+            return ellaPointBlocked((wx / (COLS * TILE)) * ELLA_IMG_W, (wy / (ROWS * TILE)) * ELLA_IMG_H);
+        }
+        if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
         for (const b of activeBuildings) {
             if (tx >= b.tx && tx < b.tx + b.w && ty >= b.ty && ty < b.ty + b.h) return true;
         }
@@ -1084,7 +1112,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     // 2. 조경/성물 오브젝트 렌더링
-                    (illus ? [] as TempleDeco[] : TEMPLE_DECOS).forEach(d => {
+                    (illus || isEllaSanctum ? [] as TempleDeco[] : TEMPLE_DECOS).forEach(d => {
                         const dx = d.tx * TILE;
                         const dy = d.ty * TILE;
                         if (dx < camX - 180 || dx > camX + visW + 180 || dy < camY - 180 || dy > camY + visH + 180) return;
@@ -1106,7 +1134,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const bh = b.h * TILE;
                         if (bx + bw < camX - 120 || bx > camX + visW + 120 || by + bh < camY - 120 || by > camY + visH + 120) return;
 
-                        if (!illus) {
+                        if (!illus && !isEllaSanctum) {
                         // 대리석 기단
                         ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
                         ctx.fillRect(bx + 8, by + bh - 14, bw - 16, 20);
@@ -1128,7 +1156,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 22;
                         // 그림 맵은 지붕 위쪽이 이미 하늘이라 이름표를 건물 사각형 안쪽 윗부분에 둔다
-                        const labY = illus ? by + bh * 0.62 : by - 36;
+                        const labY = illus || isEllaSanctum ? by + bh * 0.62 : by - 36;
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                         ctx.fillRect(bx + bw / 2 - tw / 2, labY, tw, 24);
                         ctx.strokeStyle = b.accent;
