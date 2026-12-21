@@ -887,6 +887,11 @@ export interface SkillFrameAnimation {
   playbackSpeed?: number; // 배속
   playMode?: 'target' | 'fullscreen' | 'screen_center'; // 재생 위치 기준
   renderMode?: 'both' | 'frame_only' | 'vfx_only'; // 이펙트 발동 방식 (동시 발동, 프레임만 발동, 기본 이펙트만 발동)
+  // ── 시전 동작과 이어 붙이는 연출 설정 (모두 없으면 예전처럼 "대상 위"에서 바로 재생) ──
+  anchor?: 'target' | 'caster' | 'travel' | 'beam'; // 놓는 위치: 대상 위 / 시전자 위 / 시전자→대상 날아감 / 시전자에서 대상 방향으로 뻗음
+  hitFrame?: number; // 이펙트를 시작할 시전 동작 칸 (1부터, 없으면 자동)
+  hitOffsetMs?: number; // 타격 순간 미세조정 (ms, -300~300)
+  facingDeg?: number; // 이펙트 그림이 처음 향한 방향 (도, 0=오른쪽 · 90=아래 · 180=왼쪽 · 270=위)
 }
 
 export interface ActiveSummon {

@@ -65,6 +65,7 @@ import {
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations, planFrameEffectTiming } from '../CombatVFX';
+import { planHitDelayMs } from '../../services/skillPerformance';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
@@ -1460,8 +1461,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 컷인이 있으면 컷인이 끝나갈 때 프레임 이펙트가 시작되도록 시간을 짠다
                 let cutinMs: number | undefined;
                 let frameDelayMs: number | undefined;
+                let hitDelayMs = 0;
                 if (frameAnimation && frameAnimation.frames && frameAnimation.frames.length > 0) {
-                    const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, vfxDuration);
+                    // 시전 동작이 있으면 정해 둔 타격 칸이 재생되는 순간에 이펙트를 시작한다
+                    const isAllyCaster = caster.team === 'ally' && !caster.isSummon;
+                    const ownPoseFrames = isAllyCaster && (skill as any)?.castPose ? Math.max(1, (skill as any)?.castPoseFrames || 4) : 0;
+                    const weaponPose = isAllyCaster && !!weaponFxKind(caster.sourceEntity) && !!targets[0] && !targeting.isSupport && !isWeaponFxOff();
+                    const poseFrames = ownPoseFrames || (weaponPose ? 4 : 0);
+                    hitDelayMs = targets[0] ? planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS) : 0;
+                    const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, vfxDuration, hitDelayMs);
                     vfxDuration = plan.duration;
                     cutinMs = plan.cutinMs;
                     frameDelayMs = plan.frameDelayMs;
@@ -1520,6 +1528,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     cutinMs,
                     frameDelayMs,
                     targetScreenPos,
+                    // 시전자 손·가슴 높이 (시전자 위 / 날아감 / 뻗음 방식에서 쓴다)
+                    casterScreenPos: {
+                        x: Math.max(24, Math.min(viewportSize.w - 24, offsetX + caster.x * scale)),
+                        y: Math.max(24, Math.min(viewportSize.h - 24, offsetY + (caster.y - 18) * scale))
+                    },
                     vfxPixelSize
                 });
             }

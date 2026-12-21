@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useLayoutEffect, useCallback, useR
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClassTier, SkillFrameAnimation } from '../types';
 import { isLowSpec } from '../services/perfMode';
+import { anchorOf, computeFxPlacement, type FxPlacement } from '../services/skillPerformance';
 import { Flame, Star, Zap, Snowflake, Droplets, Wind, Mountain, Eclipse, Hammer, Sun, Moon, Leaf, Sword, Activity, Sparkles, Crown, Shield, Heart, Lock, Skull } from 'lucide-react';
 
 export interface CombatVFXData {
@@ -27,6 +28,8 @@ export interface CombatVFXData {
     cutinMs?: number;
     /** 프레임 이펙트를 시작하기까지 기다리는 시간(ms). 컷인이 끝나갈 때 타격이 보이도록 쓴다 */
     frameDelayMs?: number;
+    /** 시전자의 화면 좌표(px, 손·가슴 높이). 프레임 이펙트를 시전자 기준으로 놓을 때 쓴다 */
+    casterScreenPos?: { x: number; y: number };
 }
 
 // ============================================================================
@@ -1735,6 +1738,21 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
         }
     }, [vfx.id, vfx.targetName, vfx.attackerName, isAoe, tier, findCombatTargetElement]);
 
+    // 프레임 이펙트 놓을 자리: 대상 위 / 시전자 위 / 날아감 / 뻗음 (연구소 미리보기와 같은 계산을 쓴다)
+    const fxAnimNow = vfx.frameAnimation;
+    const fxBoxSize = vfx.vfxPixelSize || (isAoe ? 420 : 300);
+    const fxPlacement = useMemo(() => {
+        if (!fxAnimNow || !targetPos || fxAnimNow.playMode === 'fullscreen' || fxAnimNow.playMode === 'screen_center') return null;
+        return computeFxPlacement({
+            anchor: anchorOf(fxAnimNow),
+            caster: vfx.casterScreenPos,
+            target: targetPos,
+            boxSize: fxBoxSize,
+            facingDeg: fxAnimNow.facingDeg,
+            travelMs: getFrameAnimDurationMs(fxAnimNow)
+        });
+    }, [fxAnimNow, targetPos, vfx.casterScreenPos, fxBoxSize]);
+
     const isFinalOrLast = tier === ClassTier.FINAL || tier === 'BOND' || tier === ClassTier.LAST;
 
     return (
@@ -1751,39 +1769,15 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
 
             {/* 2. 플레이어 커스텀 프레임 애니메이션 (8x8 등 초고속 60FPS 보간 렌더러) */}
             {vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0 && vfx.frameAnimation.renderMode !== 'vfx_only' && framePhase !== 'wait' && (
-                <div
+                <FrameEffectLayer
                     key={vfx.id}
-                    className="pointer-events-none"
-                    style={{
-                        zIndex: 45,
-                        opacity: framePhase === 'done' ? 0 : 1,
-                        transition: 'opacity 160ms ease-out',
-                        position: 'absolute',
-                        left: (vfx.frameAnimation.playMode === 'screen_center')
-                            ? '50%'
-                            : (targetPos ? `${targetPos.x}px` : '50%'),
-                        top: (vfx.frameAnimation.playMode === 'screen_center')
-                            ? '50%'
-                            : (targetPos ? `${targetPos.y}px` : '50%'),
-                        transform: 'translate(-50%, -50%)',
-                        width: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : vfx.vfxPixelSize ? `${vfx.vfxPixelSize}px` : (isAoe ? '420px' : '300px'),
-                        height: vfx.frameAnimation.playMode === 'fullscreen' ? '100%' : vfx.vfxPixelSize ? `${vfx.vfxPixelSize}px` : (isAoe ? '420px' : '300px'),
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}
-                >
-                    <SkillFrameAnimationRenderer
-                        anim={vfx.frameAnimation}
-                        isPlaying={true}
-                        zoom={vfx.frameAnimation.playMode === 'fullscreen' ? 1 : getFrameFitZoom(vfx.frameAnimation, vfx.vfxPixelSize || (isAoe ? 420 : 300))}
-                        loop={vfx.frameAnimation.loopCount === 0 || (vfx.frameAnimation.loopCount || 1) > 1}
-                        playbackSpeed={vfx.frameAnimation.playbackSpeed || 1}
-                        relativeOffsets={vfx.frameAnimation.playMode !== 'fullscreen'}
-                        onComplete={() => setFramePhase('done')}
-                        className="w-full h-full"
-                    />
-                </div>
+                    anim={vfx.frameAnimation}
+                    placement={fxPlacement}
+                    fallback={targetPos}
+                    boxSize={fxBoxSize}
+                    done={framePhase === 'done'}
+                    onComplete={() => setFramePhase('done')}
+                />
             )}
 
             {/* 3. 상단 스킬명 타이포그래피 배너 */}
@@ -2187,10 +2181,12 @@ const CUTIN_FRAME_START_RATIO = 0.8;
 export const planFrameEffectTiming = (
     anim: SkillFrameAnimation,
     hasCutin: boolean,
-    baseDuration: number
+    baseDuration: number,
+    /** 시전 동작의 타격 칸에 맞추기 위해 기다릴 시간(ms). 컷인 대기와 겹치면 더 긴 쪽을 따른다 */
+    hitDelayMs: number = 0
 ): { duration: number; cutinMs?: number; frameDelayMs: number } => {
     const animMs = getFrameAnimDurationMs(anim);
-    const frameDelayMs = hasCutin ? Math.round(CUTIN_BASE_MS * CUTIN_FRAME_START_RATIO) : 0;
+    const frameDelayMs = Math.max(hasCutin ? Math.round(CUTIN_BASE_MS * CUTIN_FRAME_START_RATIO) : 0, Math.max(0, Math.round(hitDelayMs)));
     return {
         duration: Math.max(baseDuration, frameDelayMs + animMs + 180),
         cutinMs: hasCutin ? CUTIN_BASE_MS : undefined,
@@ -2219,6 +2215,60 @@ const getFrameFitZoom = (anim: SkillFrameAnimation, box: number): number => {
         return Math.max(max, Math.abs(f.x || 0) * offsetScale + w, Math.abs(f.y || 0) * offsetScale + h);
     }, 0);
     return extent > box / 2 ? box / 2 / extent : 1;
+};
+
+/**
+ * 프레임 이펙트 한 겹을 놓는 상자. BG3 전투 오버레이와 스킬 커스텀 연구소의 통합 미리보기가 함께 쓴다.
+ * placement 가 없으면 예전처럼 fallback(대상 위치) 중앙, 있으면 시전자 위·날아감·뻗음 자리에 놓는다.
+ */
+export const FrameEffectLayer: React.FC<{
+    anim: SkillFrameAnimation;
+    placement: FxPlacement | null;
+    fallback?: { x: number; y: number } | null;
+    boxSize: number;
+    done?: boolean;
+    onComplete?: () => void;
+}> = ({ anim, placement, fallback, boxSize, done, onComplete }) => {
+    const [travelGo, setTravelGo] = useState(false);
+    useEffect(() => {
+        setTravelGo(false);
+        const raf = requestAnimationFrame(() => requestAnimationFrame(() => setTravelGo(true)));
+        return () => cancelAnimationFrame(raf);
+    }, []);
+    const full = anim.playMode === 'fullscreen';
+    const center = anim.playMode === 'screen_center';
+    const size = placement ? placement.size : boxSize;
+    const pos = placement ? (placement.from && !travelGo ? placement.from : { x: placement.x, y: placement.y }) : fallback || null;
+    return (
+        <div
+            className="pointer-events-none"
+            style={{
+                zIndex: 45,
+                opacity: done ? 0 : 1,
+                transition: placement?.from ? `left ${placement.travelMs}ms linear, top ${placement.travelMs}ms linear, opacity 160ms ease-out` : 'opacity 160ms ease-out',
+                position: 'absolute',
+                left: center ? '50%' : pos ? `${pos.x}px` : '50%',
+                top: center ? '50%' : pos ? `${pos.y}px` : '50%',
+                transform: placement && placement.rotateDeg ? `translate(-50%, -50%) rotate(${placement.rotateDeg}deg)` : 'translate(-50%, -50%)',
+                width: full ? '100%' : `${size}px`,
+                height: full ? '100%' : `${size}px`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+            }}
+        >
+            <SkillFrameAnimationRenderer
+                anim={anim}
+                isPlaying={true}
+                zoom={full ? 1 : getFrameFitZoom(anim, size)}
+                loop={anim.loopCount === 0 || (anim.loopCount || 1) > 1}
+                playbackSpeed={anim.playbackSpeed || 1}
+                relativeOffsets={!full}
+                onComplete={onComplete}
+                className="w-full h-full"
+            />
+        </div>
+    );
 };
 
 export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererProps> = ({
