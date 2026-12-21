@@ -774,6 +774,7 @@ export interface Skill {
   statusEffects?: ActiveStatus[]; // [NEW] 상태이상 효과 목록
   shinryokuType?: string; // [NEW] 스킬 속성 (신력 계통)
   frameAnimation?: SkillFrameAnimation; // [NEW] 플레이어 커스텀 프레임별 이펙트 애니메이션
+  castPoseFrames?: number; // 시전 동작 띠의 칸 수 (기본 4)
   castPose?: string; // 개조실에서 올린 시전 동작 띠(가로 4칸 Data URL). 없으면 든 무기의 기본 공격 동작
   finalSkillSlot?: number; // [NEW] 파이널 클래스 생성 슬롯 번호 (1-based, 1~5는 1000레벨 슬롯, 6~10은 2000레벨 슬롯)
   finalEnhanceData?: FinalSkillEnhanceData; // [NEW] 파이널 클래스 슬롯 소모 스킬 강화 데이터

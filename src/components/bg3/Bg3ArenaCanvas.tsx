@@ -1575,7 +1575,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             if (targets[0] && (!targeting.isSupport || castPose)) {
                 const armed = poseWeapon && !isWeaponFxOff() ? { style: heldMotionOf(poseWeapon), ms: ARMED_ATTACK_MS, weapon: poseWeapon } : {};
                 const aim = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
-                attackRef.current[caster.id] = { start: performance.now(), angle: aim, ranged: !!targeting.isRanged, ...armed, ...(castPose ? { castPose, ms: ARMED_ATTACK_MS } : {}) };
+                attackRef.current[caster.id] = { start: performance.now(), angle: aim, ranged: !!targeting.isRanged, ...armed, ...(castPose ? { castPose, castFrames: (skill as any)?.castPoseFrames || 4, ms: ARMED_ATTACK_MS } : {}) };
                 if (castPose) setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(aim) } : u)));
             }
 

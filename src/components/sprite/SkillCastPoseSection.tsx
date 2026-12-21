@@ -17,13 +17,15 @@ interface Props {
     entity?: any;
     /** 올려 둔 시전 동작 띠 */
     castPose?: string;
+    castFrames?: number;
     disabled?: boolean;
-    onChange: (castPose: string | undefined) => void;
+    onChange: (castPose: string | undefined, frames?: number) => void;
 }
 
-const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, entity, castPose, disabled, onChange }) => {
+const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, entity, castPose, castFrames, disabled, onChange }) => {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [cols, setCols] = useState(castFrames || 4);
     const [copied, setCopied] = useState('');
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -41,7 +43,7 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
                 const base = { start: 200, angle: 0, ranged: false, ...(weapon ? { style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS, weapon } : {}) };
                 [
                     poseFrameOf(spriteUrl, t, base, undefined, shown),
-                    castPose ? poseFrameOf(spriteUrl, t, { ...base, castPose, ms: ARMED_ATTACK_MS }, undefined, shown) : null
+                    castPose ? poseFrameOf(spriteUrl, t, { ...base, castPose, castFrames: castFrames || 4, ms: ARMED_ATTACK_MS }, undefined, shown) : null
                 ].forEach((p, i) => {
                     const art = p && getStageArt(p.url);
                     const x = 80 + i * 160;
@@ -62,7 +64,7 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [spriteUrl, castPose, entity]);
+    }, [spriteUrl, castPose, castFrames, entity]);
 
     const upload = async (file?: File) => {
         if (!file) return;
@@ -71,8 +73,8 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
         try {
             const walk = await loadRpgSpriteImage(spriteUrl);
             if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
-            const [strip] = await convertPoseSheet(await readFileAsDataUrl(file), 1, walk);
-            onChange(strip);
+            const [strip] = await convertPoseSheet(await readFileAsDataUrl(file), 1, walk, cols);
+            onChange(strip, cols);
         } catch (err: any) {
             setError(err?.message || '시전 동작 그림을 바꾸지 못했습니다.');
         } finally {
@@ -124,7 +126,7 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
         <div className="bg-[#070b16]/75 border border-fuchsia-500/30 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="text-sm font-black text-fuchsia-300">🎭 [{skillName}] 시전 동작</span>
-                <span className="text-[11px] text-slate-400">올리지 않으면 이 인물의 일반 무기 공격 동작 그대로 씁니다.</span>
+                <span className="text-xs text-slate-400">올리지 않으면 이 인물의 일반 무기 공격 동작 그대로 씁니다.</span>
             </div>
 
             <div className="flex justify-center">
@@ -138,8 +140,19 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                    칸 수
+                    <input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={cols}
+                        onChange={e => setCols(Math.max(1, Math.min(12, Math.round(Number(e.target.value)) || 1)))}
+                        className="w-14 px-2 py-1 rounded-md bg-[#0c1324] border border-white/15 text-white text-xs"
+                    />
+                </label>
                 <label className={`px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5 ${busy || disabled ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <Upload size={12} /> 시전 동작 올리기 (가로 4칸)
+                    <Upload size={12} /> 시전 동작 올리기 (가로 {cols}칸)
                     <input
                         type="file"
                         accept="image/png,image/webp,image/jpeg"
@@ -160,8 +173,8 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
             </div>
             {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
             {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-                올린 동작은 칸마다 1) 준비 2) 당김 3) 시전 4) 마무리 순서이고, 오른쪽을 보는 그림이어야 합니다. 배경은 한 가지 색으로 두세요.
+            <p className="text-xs text-slate-500 leading-relaxed">
+                칸 수는 1~12칸 아무 개수나 됩니다. 올린 그림의 칸 수와 위 숫자를 같게 맞추고, 왼쪽부터 오른쪽으로 순서대로 재생됩니다. 오른쪽을 보는 그림이어야 하고 배경은 한 가지 색으로 두세요.
                 외형(스프라이트)을 바꾸면 동작이 어울리지 않을 수 있으니 다시 올려 주세요.
             </p>
 
@@ -186,7 +199,7 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
                                 {copied === p.id ? <Check size={12} /> : <Copy size={12} />} {copied === p.id ? '복사됨' : '복사'}
                             </button>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
+                        <p className="text-xs leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
                     </div>
                 ))}
             </div>
