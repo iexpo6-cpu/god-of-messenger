@@ -248,7 +248,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
 
         const calculateMonsterGold = (e: Enemy) => {
             const lvl = e.level || 1;
-            const baseGold = Math.max(5, Math.floor(lvl * 10));
+            // 몬스터 골드 보상은 기존(레벨×10)의 1/10 (레벨×1)
+            const baseGold = Math.max(1, Math.floor(lvl * 1));
             const levelGapMultiplier = getLevelGapMultiplier(e);
             let finalGold = Math.max(1, Math.floor(baseGold * levelGapMultiplier));
 

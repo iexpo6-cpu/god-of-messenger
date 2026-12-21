@@ -21,6 +21,8 @@ import {
     CUSTOM_VFX_PRESETS as COMBAT_VFX_PRESETS
 } from './CombatVFX';
 import { SkillFrameAnimationEditor, optimizeFrameImage } from './SkillFrameAnimationEditor';
+import SkillCastPoseSection from './sprite/SkillCastPoseSection';
+import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { generateDefaultVisualUrl, optimizeImage } from '../utils';
 import { exportAllSkillEffectsToFile, importSkillEffectsFromText, collectAllSkillEffects, AllSkillEffectsProjectFile } from '../services/skillEffectProjectService';
 import { GoogleDriveAuthPanel } from './GoogleDriveAuthPanel';
@@ -195,7 +197,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
     const isFrameVfxUnlocked = facilityLevel >= 3;
     const isVideoUnlocked = facilityLevel >= 5;
 
-    const [activeTab, setActiveTab] = useState<'vfx' | 'icon' | 'cutin' | 'frame_vfx' | 'video'>('vfx');
+    const [activeTab, setActiveTab] = useState<'vfx' | 'icon' | 'cutin' | 'frame_vfx' | 'video' | 'cast_pose'>('vfx');
 
     // Filter & Selection State
     const [targetId, setTargetId] = useState<string>('player');
@@ -999,6 +1001,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
         } as any), '이펙트 영상 등록', manaCost);
     };
 
+    const handleSaveCastPose = (castPose: string | undefined) => {
+        updateTargetSkill(skill => ({
+            ...skill,
+            castPose
+        }), castPose ? '시전 동작 저장' : '시전 동작 초기화');
+    };
+
     const handleSaveFrameAnimation = (anim: SkillFrameAnimation) => {
         updateTargetSkill(skill => ({
             ...skill,
@@ -1762,6 +1771,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <span className={`text-[10px] px-1.5 py-0.2 rounded ${isFrameVfxUnlocked ? 'bg-[#16203a] text-indigo-300 border border-indigo-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
                             Lv.3 {isFrameVfxUnlocked ? '해금' : '필요'}
                         </span>
+                    </button>
+
+                    {/* Tab 5: 스킬 시전 동작 (캐릭터 스프라이트 동작) */}
+                    <button
+                        onClick={() => setActiveTab('cast_pose')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
+                            activeTab === 'cast_pose'
+                                ? 'bg-fuchsia-600 text-white shadow-lg shadow-fuchsia-900/30 ring-1 ring-fuchsia-400'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+                        }`}
+                    >
+                        <Sword size={15} className="text-fuchsia-400" />
+                        <span>시전 동작</span>
                     </button>
 
                     {/* Tab 4: Effect Video (Lv.5) */}
@@ -3008,6 +3030,58 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         onBeforeReduceBackupToDrive={ensureGoogleDriveBackupBeforeReduce}
                                         onBatchReduceAllEffects={handleBatchReduceAllSaveFileSize}
                                         isBatchReducing={isBatchReducing}
+                                    />
+                                ) : (
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
+                                        스킬을 선택하세요.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ================================================================ */}
+                    {/* TAB 5: CAST POSE (스킬 시전 시 캐릭터 동작) */}
+                    {/* ================================================================ */}
+                    {activeTab === 'cast_pose' && (
+                        <div className="flex flex-col h-full space-y-2.5">
+                            <div className="flex items-center gap-2 p-2 bg-[#070b16]/80 rounded-xl border border-white/10 shrink-0 overflow-x-auto custom-scrollbar">
+                                <span className="text-[11px] font-bold text-slate-400 shrink-0 flex items-center gap-1.5 pl-1">
+                                    <Sword size={13} className="text-fuchsia-400" />
+                                    <span>동작을 바꿀 스킬:</span>
+                                </span>
+                                <div className="flex items-center gap-1.5 flex-nowrap">
+                                    {targetSkills.map((skill, idx) => {
+                                        const isSelected = (currentSelectedSkill?.name === skill.name);
+                                        const hasPose = !!(skill as any).castPose;
+                                        return (
+                                            <button
+                                                key={idx}
+                                                onClick={() => selectSkillForCustomization(skill)}
+                                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
+                                                    isSelected
+                                                        ? 'bg-fuchsia-950 border-fuchsia-400 text-fuchsia-200 ring-1 ring-fuchsia-400/40'
+                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
+                                                }`}
+                                            >
+                                                <span>{skill.name}</span>
+                                                <span className={`text-[9px] font-mono ${hasPose ? 'text-fuchsia-300' : 'text-slate-600'}`}>{hasPose ? '등록' : '기본'}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                                {currentSelectedSkill ? (
+                                    <SkillCastPoseSection
+                                        key={currentSelectedSkill.name + targetId}
+                                        name={activeTarget.name}
+                                        skillName={currentSelectedSkill.name}
+                                        spriteUrl={resolveEntityRpgSprite(activeTarget as any, character.currentLocation?.region, character.currentLocation?.nation).url}
+                                        entity={activeTarget}
+                                        castPose={(currentSelectedSkill as any).castPose}
+                                        disabled={!isAllowedToCustomize}
+                                        onChange={handleSaveCastPose}
                                     />
                                 ) : (
                                     <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
