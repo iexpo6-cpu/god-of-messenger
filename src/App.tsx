@@ -2380,7 +2380,7 @@ useEffect(() => {
       cost: number,
       days: number,
       totalMinutes?: number,
-      options?: { skipLoadingAndMonsterAmbush?: boolean; alreadyInAmbushBattle?: boolean }
+      options?: { skipLoadingAndMonsterAmbush?: boolean; alreadyInAmbushBattle?: boolean; enterCityGate?: boolean }
   ) => {
       if (mapMode === "relocate") {
           handleRelocateBase(destination, totalMinutes);
@@ -2402,7 +2402,7 @@ useEffect(() => {
 
       if (actualDays < 1 || options?.skipLoadingAndMonsterAmbush) {
           // 당일 이동 또는 캔버스 여정 완료 후 즉시 도착 처리 (호위 기습/완료/일일 리포트 포함)
-          setIsMapOpen(false);
+          if (!options?.enterCityGate) setIsMapOpen(false);
           const timeResult = advanceGameTime(character, minutesToAdvance, {
               activityName: destination.city + " 이동"
           });

@@ -730,18 +730,39 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     }, [nation, city, cultureKey, isEllaSanctum, character.isGodDefeated, requiredMessengerJob, praisedTarget, bubbleTone, guardianBoss.name, guardianBoss.visualUrl, character.base?.guardianData, visitors, personnel.knightIds, personnel.butlerIds, personnel.maidIds, allComps, illus]);
 
     const npcRuntimeRef = useRef<TempleNpc[]>([]);
+    const prevNpcTempleKeyRef = useRef<string>(templeKey);
     useEffect(() => {
-        // 순찰 궤도의 시작점에 바로 세워서 첫 프레임에 튀지 않게
-        npcRuntimeRef.current = npcs.map((n, idx) => ({
-            ...n,
-            tx: n.homeTx + Math.cos(idx * 1.7) * (n.patrolRadius * 0.45),
-            ty: n.homeTy + Math.sin(idx * 1.7 * 0.7) * (n.patrolRadius * 0.35),
-            patrolPhase: 0,
-            walkFrame: 1,
-            animT: 0,
-            engaged: false
-        }));
-    }, [npcs]);
+        const sameTemple = prevNpcTempleKeyRef.current === templeKey;
+        prevNpcTempleKeyRef.current = templeKey;
+        const prevMap = sameTemple ? new Map(npcRuntimeRef.current.map(p => [p.id, p])) : new Map<string, TempleNpc>();
+
+        npcRuntimeRef.current = npcs.map((n, idx) => {
+            const prev = prevMap.get(n.id);
+            if (prev && Math.hypot(prev.homeTx - n.homeTx, prev.homeTy - n.homeTy) < 0.5) {
+                return {
+                    ...prev,
+                    ...n,
+                    tx: prev.tx,
+                    ty: prev.ty,
+                    dir: prev.dir,
+                    patrolPhase: prev.patrolPhase,
+                    walkFrame: prev.walkFrame,
+                    animT: prev.animT,
+                    engaged: prev.engaged
+                };
+            }
+            // 순찰 궤도의 시작점에 바로 세워서 첫 프레임에 튀지 않게
+            return {
+                ...n,
+                tx: n.homeTx + Math.cos(idx * 1.7) * (n.patrolRadius * 0.45),
+                ty: n.homeTy + Math.sin(idx * 1.7 * 0.7) * (n.patrolRadius * 0.35),
+                patrolPhase: 0,
+                walkFrame: 1,
+                animT: 0,
+                engaged: false
+            };
+        });
+    }, [npcs, templeKey]);
 
     const playerRef = useRef({
         x: (illus ? illus.spawn[0] : isEllaSanctum ? ELLA_SPAWN[0] : 70) * TILE + TILE / 2,

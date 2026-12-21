@@ -292,7 +292,15 @@ export const CombatAndTrainingModalsLayer: React.FC<Props> = ({
           <DungeonModal 
             isOpen={isDungeonOpen} 
             character={character} 
-            onClose={() => setIsDungeonOpen(false)} 
+            onClose={() => {
+              setIsDungeonOpen(false);
+              try {
+                if (sessionStorage.getItem('shinryoku_return_city_gate') === '1') {
+                  sessionStorage.removeItem('shinryoku_return_city_gate');
+                  (window as any).__openGameMap?.();
+                }
+              } catch {}
+            }} 
             onBattle={(enemy) => handleBattleTrigger(enemy, 'dungeon')} 
             onUpdateCharacter={handleUpdateCharacter} 
           />

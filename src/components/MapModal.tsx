@@ -17,6 +17,7 @@ import {
 import WorldAtlasCanvas, { AtlasNode } from './map/WorldAtlasCanvas';
 import { resolveAtlasBackdrop, normalizeAtlasNodesForView } from '../services/atlasMapManifest';
 import OverlandExploreCanvas, { OverlandTransportKind } from './map/OverlandExploreCanvas';
+import CityGateOutskirtsCanvas from './map/CityGateOutskirtsCanvas';
 import { advanceGameTime, formatDuration } from '../services/gameTimeService';
 import TravelJourneyOverlay from './map/TravelJourneyOverlay';
 import { 
@@ -35,7 +36,7 @@ interface Props {
     cost: number,
     days: number,
     totalMinutes?: number,
-    options?: { skipLoadingAndMonsterAmbush?: boolean; alreadyInAmbushBattle?: boolean }
+    options?: { skipLoadingAndMonsterAmbush?: boolean; alreadyInAmbushBattle?: boolean; enterCityGate?: boolean }
   ) => void;
   onUpdateCharacter?: (newChar: Character, logMsg?: string) => void;
   onBattle?: (enemies: Enemy | Enemy[], type?: string, source?: string) => void;
@@ -433,13 +434,12 @@ const spreadCrowdedNodes = (nodes: { x: number; y: number }[], minSpan = 16, min
 const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName, onOpenDungeon, onOpenHuntingGround }) => {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
-  // 지역 이동은 지도부터 띄우지 않고 도보 탐험 필드에서 시작한다.
-  // 먼 곳은 필드의 항구·비행선 정류장·신계 포탈에서 탑승해 목적지를 고른다. (신계 안에서는 기존 지도)
+  // 지역 이동은 성문을 나가면 먼저 도시 외곽 허브(CityGateOutskirtsCanvas)에서 도보탐험·항구·비행선 공항을 선택한다.
+  // (신계 안에서는 기존 지도, 도보 탐험 재개 세션이 있으면 도보 탐험으로 바로 복귀)
   const [fieldFirst] = useState<boolean>(
     () => mode === 'travel' && !initialTargetLocationName && (character.currentLocation?.region || '아시아') !== '신계'
   );
   const [isOverlandMode, setIsOverlandMode] = useState<boolean>(() => {
-    if (fieldFirst) return true;
     try {
       const raw = sessionStorage.getItem('shinryoku_overland_resume');
       if (!raw) return false;
@@ -448,6 +448,17 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
     } catch {
       return false;
     }
+  });
+  const [isCityGateMode, setIsCityGateMode] = useState<boolean>(() => {
+    if (!fieldFirst) return false;
+    try {
+      const raw = sessionStorage.getItem('shinryoku_overland_resume');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.charId === character.id && parsed?.savedLocationKey === curLocKey) return false;
+      }
+    } catch {}
+    return true;
   });
   /** 필드의 어느 정류장에서 탑승했는지 — 지도에서 그 탈것만 고를 수 있다 */
   const [stationTransport, setStationTransport] = useState<OverlandTransportKind | null>(null);
@@ -1006,15 +1017,17 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           const land = all.find(o => o.type === 'carriage');
           if (!land) return [];
           const shipPass = isTransportPassActive(character, 'ship');
+          const shipSingleCost = Math.round(TRANSPORT_CONTRACT_PRICES.ship.monthly / 30 / 1000) * 1000;
           return [{
               ...land,
               type: 'ship',
               label: '대형 범선 / 쾌속선',
-              description: '연안 항로를 따라 항해합니다. (1달 정기계약 또는 영구 구매 필요)',
-              cost: shipPass.active ? 0 : land.baseCost,
+              description: '연안 항로를 따라 항해합니다. (1회 탑승 가능 · 정기계약/영구구매 시 무료)',
+              cost: shipPass.active ? 0 : shipSingleCost,
+              baseCost: shipSingleCost,
               passActive: shipPass.active,
               passStatusText: shipPass.statusText,
-              requiresContract: !shipPass.active,
+              requiresContract: false,
               recommended: true
           }];
       }
@@ -1049,6 +1062,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           setSelectedRegion(null);
       }
       setIsOverlandMode(false);
+      setIsCityGateMode(false);
   };
 
   const handleReturnToField = () => {
@@ -1057,7 +1071,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
       setSelectedTransport(null);
       setRealm('mortal');
       setDisplayMode('map');
-      setIsOverlandMode(true);
+      setIsOverlandMode(false);
+      setIsCityGateMode(true);
   };
 
   const activeTransportOption = useMemo<TravelOption | null>(() => {
@@ -1334,7 +1349,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
   };
 
   // 도보 탐험 중에는 지도 모달 틀(헤더·탭·검색) 없이 탐험 캔버스만 화면 전체에 단독으로 띄움
-  const isStandaloneOverland = mode === 'travel' && displayMode === 'map' && isOverlandMode;
+  const isStandaloneOverland = mode === 'travel' && displayMode === 'map' && (isOverlandMode || isCityGateMode);
 
   return createPortal(
     <div className={isStandaloneOverland
@@ -1607,9 +1622,9 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                 {/* Switch View Mode (Map vs List) */}
                 <div className="flex items-center bg-[#070b16] p-0.5 rounded-xl border border-white/10 shadow-inner">
                     <button 
-                        onClick={() => { setDisplayMode('map'); setIsOverlandMode(false); }} 
+                        onClick={() => { setDisplayMode('map'); setIsOverlandMode(false); setIsCityGateMode(false); }} 
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                            displayMode === 'map' && !isOverlandMode
+                            displayMode === 'map' && !isOverlandMode && !isCityGateMode
                                 ? 'bg-cyan-600 text-white shadow-md' 
                                 : 'text-slate-400 hover:text-slate-200'
                         }`}
@@ -1619,24 +1634,44 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <span>지도</span>
                     </button>
                     {mode === 'travel' && realm === 'mortal' && (character.currentLocation?.region || '아시아') !== '신계' && (
-                        <button
-                            onClick={() => {
-                                // 목적지 선택 없이 현재 국가 필드를 자유롭게 걷는 도보 탐험
-                                try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
-                                setOverlandTarget(null);
-                                setSelectedCity(null);
-                                setStationTransport(null);
-                                setDisplayMode('map');
-                                setIsOverlandMode(true);
-                            }}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                                isOverlandMode ? 'bg-emerald-600 text-white shadow-md' : 'text-emerald-300 hover:text-emerald-100'
-                            }`}
-                            title="목적지 없이 현재 국가 필드를 자유롭게 도보 탐험"
-                        >
-                            <Footprints size={14} />
-                            <span>도보 탐험</span>
-                        </button>
+                        <>
+                            <button
+                                onClick={() => {
+                                    setOverlandTarget(null);
+                                    setSelectedCity(null);
+                                    setStationTransport(null);
+                                    setDisplayMode('map');
+                                    setIsOverlandMode(false);
+                                    setIsCityGateMode(true);
+                                }}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                    isCityGateMode ? 'bg-amber-600 text-white shadow-md' : 'text-amber-300 hover:text-amber-100'
+                                }`}
+                                title="도시 성문 외곽 (도보 탐험·항구·비행선 공항)"
+                            >
+                                <span>🏰</span>
+                                <span>도시 외곽</span>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    // 목적지 선택 없이 현재 국가 필드를 자유롭게 걷는 도보 탐험
+                                    try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                                    setOverlandTarget(null);
+                                    setSelectedCity(null);
+                                    setStationTransport(null);
+                                    setDisplayMode('map');
+                                    setIsCityGateMode(false);
+                                    setIsOverlandMode(true);
+                                }}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                    isOverlandMode ? 'bg-emerald-600 text-white shadow-md' : 'text-emerald-300 hover:text-emerald-100'
+                                }`}
+                                title="목적지 없이 현재 국가 필드를 자유롭게 도보 탐험"
+                            >
+                                <Footprints size={14} />
+                                <span>도보 탐험</span>
+                            </button>
+                        </>
                     )}
                     <button 
                         onClick={() => setDisplayMode('list')} 
@@ -1759,13 +1794,56 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
 
         {/* MAIN CONTENT: MAP MODE VS LIST MODE */}
         {displayMode === 'map' && (
-            isOverlandMode ? (
+            isCityGateMode ? (
+                <div className="flex-1 relative overflow-hidden bg-[#070b16] flex flex-col">
+                    <CityGateOutskirtsCanvas
+                        character={character}
+                        region={originLocation.region}
+                        nation={originLocation.nation}
+                        city={originLocation.city}
+                        onBackToCity={onClose}
+                        onEnterOverland={() => {
+                            try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                            setOverlandTarget(null);
+                            setSelectedCity(null);
+                            setStationTransport(null);
+                            setIsCityGateMode(false);
+                            setIsOverlandMode(true);
+                        }}
+                        onBoardTransport={(kind, pos) => handleBoardTransport(kind, pos)}
+                        onExitToAtlas={() => {
+                            setStationTransport(null);
+                            setIsCityGateMode(false);
+                            setIsOverlandMode(false);
+                        }}
+                        onOpenDungeon={onOpenDungeon ? () => {
+                            setIsCityGateMode(false);
+                            onOpenDungeon();
+                        } : undefined}
+                        onOpenHuntingGround={onOpenHuntingGround ? () => {
+                            setIsCityGateMode(false);
+                            onOpenHuntingGround({
+                                region: originLocation.region,
+                                nation: originLocation.nation,
+                                city: originLocation.city
+                            });
+                        } : undefined}
+                    />
+                </div>
+            ) : isOverlandMode ? (
                 <div className={`flex-1 relative overflow-hidden bg-[#070b16] flex flex-col ${isStandaloneOverland ? '' : 'p-2'}`}>
                     <OverlandExploreCanvas
                         character={character}
                         region={originLocation.region}
                         nation={originLocation.nation}
                         targetDestination={overlandTarget}
+                        onReturnToCityGate={() => {
+                            try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
+                            setOverlandTarget(null);
+                            setStationTransport(null);
+                            setIsOverlandMode(false);
+                            setIsCityGateMode(true);
+                        }}
                         onStepWaypoint={(wp, _days, mins, opts) => {
                             if (!onUpdateCharacter) return;
                             if (opts?.advanceTime && mins > 0) {
@@ -1786,13 +1864,12 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setIsOverlandMode(false);
                             setOverlandTarget(null);
+                            setIsCityGateMode(true);
                             const cur = character.currentLocation;
                             if (cur && cur.nation === dest.nation && cur.city === dest.city) {
-                                // 출발한 현재 도시로 다시 들어가면 이동이 아니므로 시간 경과 없이 도시로 복귀
-                                onClose();
                                 return;
                             }
-                            onTravel(dest, 0, days, totalMinutes, { skipLoadingAndMonsterAmbush: true });
+                            onTravel(dest, 0, days, totalMinutes, { skipLoadingAndMonsterAmbush: true, enterCityGate: true });
                         }}
                         onApplyExploreDelta={(delta) => applyCharacterDelta(delta)}
                         onTriggerBattle={(enemies, logMsg) => {
