@@ -430,8 +430,8 @@ export const resolveNpcRpgSprite = (
 };
 
 const findPortraitSprite = (visualUrl?: string) => {
-    // 외부 주소는 이미지 코드, 게임 안 파일인 천족 초상화는 파일 이름이 연결 키
-    const match = visualUrl?.match(/i\.ibb\.co\/([A-Za-z0-9]+)\/|portraits\/(divine_[mf]\d)\.jpg/);
+    // 외부 주소는 이미지 코드, 게임 안 파일(천족·새로 추가한 초상화)은 파일 이름이 연결 키
+    const match = visualUrl?.match(/i\.ibb\.co\/([A-Za-z0-9]+)\/|portraits\/([a-z]+_[mf]\d+)\.jpg/);
     const code = match?.[1] || match?.[2];
     const key = code ? PORTRAIT_SPRITES[code] : undefined;
     return key ? RPG_SPRITE_CATALOG.find(item => item.key === key) : undefined;

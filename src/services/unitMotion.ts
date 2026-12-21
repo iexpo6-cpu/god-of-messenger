@@ -18,6 +18,10 @@ export interface AttackMotion {
     ms?: number;
     /** 든 무기 종류. 무기별 동작 그림이 있으면 그것을 쓴다 */
     weapon?: WeaponFxKind;
+    /** 스킬 개조실에서 올린 시전 동작 띠. 있으면 무기 동작보다 우선한다 */
+    castPose?: string;
+    /** 올린 시전 동작의 칸 수 (없으면 4) */
+    castFrames?: number;
 }
 
 /** 무기 종류에 맞는 공격 동작. 정해 둔 것이 없으면 기본 공격 그림을 쓴다 */
@@ -123,8 +127,12 @@ export const poseFrameOf = (
         const kindName = kind ? kindSheetName(name) : undefined;
         const own = kind && custom?.kinds?.[kind];
         const kindUrl = kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp` : undefined;
-        const frame = pick(own || custom?.attack || kindUrl, 0, step, Math.cos(attack!.angle) < -0.01);
-        const usedKind = kind && (own || (!custom?.attack && kindUrl)) ? kind : undefined;
+        const cast = attack!.castPose;
+        const flipCast = Math.cos(attack!.angle) < -0.01;
+        const frame = cast
+            ? (() => { const n = Math.max(1, attack!.castFrames || 4); return { url: cast, frame: Math.min(n - 1, Math.floor(a * n)), count: n, flip: flipCast }; })()
+            : pick(own || custom?.attack || kindUrl, 0, step, flipCast);
+        const usedKind = !cast && kind && (own || (!custom?.attack && kindUrl)) ? kind : undefined;
         return frame && { ...frame, step, kind: usedKind, progress: a };
     }
     return null;

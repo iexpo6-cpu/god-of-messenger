@@ -23,6 +23,10 @@ export interface CombatVFXData {
     targetScreenPos?: { x: number; y: number };
     /** BG3 무격자 전장 스킬 범위 맞춤 크기(px): 광역은 실제 스킬 범위 크기, 단일은 적 토큰 일정 크기 */
     vfxPixelSize?: number;
+    /** 컷인 일러스트가 있을 때 컷인 연출 길이(ms). 없으면 duration에서 계산한다 */
+    cutinMs?: number;
+    /** 프레임 이펙트를 시작하기까지 기다리는 시간(ms). 컷인이 끝나갈 때 타격이 보이도록 쓴다 */
+    frameDelayMs?: number;
 }
 
 // ============================================================================
@@ -1579,6 +1583,19 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
     const targetPosCacheRef = useRef<Map<string, { x: number; y: number; ts: number; el: Element }>>(new Map());
     const [targetPos, setTargetPos] = useState<{ x: number; y: number } | null>(null);
 
+    // 프레임 이펙트 단계: 컷인이 끝나갈 때까지 대기 → 재생 → 재생이 끝나면 페이드아웃(마지막 프레임이 멈춰 보이지 않게)
+    const frameDelayMs = vfx.frameDelayMs || 0;
+    const [framePhase, setFramePhase] = useState<'wait' | 'play' | 'done'>(frameDelayMs > 0 ? 'wait' : 'play');
+    useEffect(() => {
+        if (frameDelayMs <= 0) {
+            setFramePhase('play');
+            return;
+        }
+        setFramePhase('wait');
+        const timer = window.setTimeout(() => setFramePhase('play'), frameDelayMs);
+        return () => window.clearTimeout(timer);
+    }, [vfx.id, frameDelayMs]);
+
     useEffect(() => {
         const el = overlayRef.current;
         if (!el || typeof ResizeObserver === 'undefined') return;
@@ -1733,10 +1750,14 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             />
 
             {/* 2. 플레이어 커스텀 프레임 애니메이션 (8x8 등 초고속 60FPS 보간 렌더러) */}
-            {vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0 && vfx.frameAnimation.renderMode !== 'vfx_only' && (
+            {vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0 && vfx.frameAnimation.renderMode !== 'vfx_only' && framePhase !== 'wait' && (
                 <div
-                    className="pointer-events-none z-35"
+                    key={vfx.id}
+                    className="pointer-events-none"
                     style={{
+                        zIndex: 45,
+                        opacity: framePhase === 'done' ? 0 : 1,
+                        transition: 'opacity 160ms ease-out',
                         position: 'absolute',
                         left: (vfx.frameAnimation.playMode === 'screen_center')
                             ? '50%'
@@ -1758,6 +1779,8 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                         zoom={vfx.frameAnimation.playMode === 'fullscreen' ? 1 : getFrameFitZoom(vfx.frameAnimation, vfx.vfxPixelSize || (isAoe ? 420 : 300))}
                         loop={vfx.frameAnimation.loopCount === 0 || (vfx.frameAnimation.loopCount || 1) > 1}
                         playbackSpeed={vfx.frameAnimation.playbackSpeed || 1}
+                        relativeOffsets={vfx.frameAnimation.playMode !== 'fullscreen'}
+                        onComplete={() => setFramePhase('done')}
                         className="w-full h-full"
                     />
                 </div>
@@ -1834,7 +1857,9 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             {/* 5. 다이나믹 대각선 슬래시 일러스트 컷인 (라스트/파이널/인연 및 커스텀 컷신) */}
             {vfx.illustrationUrl && (() => {
                 const isFinalCutscene = vfx.tier === ClassTier.FINAL || vfx.tier === 'BOND';
-                const cutinDurationSec = vfx.duration ? Math.min(vfx.duration / 1000, 2.2) : (isFinalCutscene ? 1.8 : 1.35);
+                const cutinDurationSec = vfx.cutinMs
+                    ? Math.min(vfx.cutinMs / 1000, 2.2)
+                    : vfx.duration ? Math.min(vfx.duration / 1000, 2.2) : (isFinalCutscene ? 1.8 : 1.35);
 
                 // 영화식 컷인: 위아래 검은 띠가 닫히고, 기울어진 띠 위로 일러스트(오른쪽)와 스킬명(가운데)이 엇갈려 들어온다
                 const lineColor = isFinalCutscene ? '#fcd34d' : theme.accent;
@@ -1986,6 +2011,10 @@ export interface SkillFrameAnimationRendererProps {
     showCrosshair?: boolean;
     /** 전체 배율 (프레임 크기와 위치에 함께 곱한다) */
     zoom?: number;
+    /** true면 위치 오프셋(x, y)을 이펙트 상자 크기에 비례해 줄이고 늘린다 (전투 화면용) */
+    relativeOffsets?: boolean;
+    /** 반복 없이 마지막 프레임까지 재생을 마쳤을 때 */
+    onComplete?: () => void;
     interactiveDrag?: boolean;
     onFrameDrag?: (frameId: string, newX: number, newY: number) => void;
 }
@@ -2133,6 +2162,45 @@ export function preloadSkillFrameAnimations(source: any, maxFrames: number = 120
     }
 }
 
+/** 프레임 한 장의 실제 재생 시간(ms). 렌더러의 getEffectiveFrameDuration과 같은 규칙이다 */
+const effectiveFrameMs = (count: number, rawDur: number): number =>
+    count >= 36 && rawDur >= 50 ? 18 : count >= 16 && rawDur >= 65 ? 32 : rawDur;
+
+/** 프레임 이펙트 한 번(반복 포함, 최대 3회)의 재생 시간(ms) */
+export const getFrameAnimDurationMs = (anim: SkillFrameAnimation): number => {
+    const frames = anim.frames || [];
+    const count = frames.length;
+    const sum = frames.reduce((acc: number, f: any) => acc + Math.max(12, effectiveFrameMs(count, f.duration || 70)), 0);
+    const loops = anim.loopCount === 0 ? 1 : Math.min(3, anim.loopCount || 1);
+    const speed = Math.max(0.1, anim.playbackSpeed || 1);
+    return Math.round((sum * loops) / speed);
+};
+
+/** 컷인 연출 기본 길이(ms)와, 그중 이펙트를 시작할 지점 (컷인 띠가 걷히기 시작할 즈음) */
+const CUTIN_BASE_MS = 1650;
+const CUTIN_FRAME_START_RATIO = 0.8;
+
+/**
+ * 프레임 이펙트의 전체 타이밍. 컷인이 있으면 컷인이 끝나갈 때 이펙트를 시작해
+ * 어두운 컷인 막 아래에서 이펙트가 지나가 버리지 않게 한다.
+ */
+export const planFrameEffectTiming = (
+    anim: SkillFrameAnimation,
+    hasCutin: boolean,
+    baseDuration: number
+): { duration: number; cutinMs?: number; frameDelayMs: number } => {
+    const animMs = getFrameAnimDurationMs(anim);
+    const frameDelayMs = hasCutin ? Math.round(CUTIN_BASE_MS * CUTIN_FRAME_START_RATIO) : 0;
+    return {
+        duration: Math.max(baseDuration, frameDelayMs + animMs + 180),
+        cutinMs: hasCutin ? CUTIN_BASE_MS : undefined,
+        frameDelayMs
+    };
+};
+
+/** 게임 안 이펙트 상자에서 위치 오프셋(x, y)의 기준 크기. 이 크기일 때 에디터에서 정한 px 그대로 적용된다 */
+const FRAME_OFFSET_REF_BOX = 360;
+
 const BLEND_MODE_MAP: Record<string, GlobalCompositeOperation> = {
     normal: 'source-over',
     screen: 'screen',
@@ -2143,11 +2211,12 @@ const BLEND_MODE_MAP: Record<string, GlobalCompositeOperation> = {
 /** 크게 키운 프레임도 타격 범위(한 변 box px) 안에 전부 들어오도록 줄이는 배율. 이미 들어오면 1 */
 const getFrameFitZoom = (anim: SkillFrameAnimation, box: number): number => {
     const fit = (box * 0.86) / 220;
+    const offsetScale = box / FRAME_OFFSET_REF_BOX;
     const extent = (anim.frames || []).reduce((max: number, f: any) => {
         let w = ((f.width || 220) * fit * Math.abs(f.scale ?? 1)) / 2;
         let h = ((f.height || 220) * fit * Math.abs(f.scale ?? 1)) / 2;
         if (f.rotation) w = h = Math.hypot(w, h);
-        return Math.max(max, Math.abs(f.x || 0) + w, Math.abs(f.y || 0) + h);
+        return Math.max(max, Math.abs(f.x || 0) * offsetScale + w, Math.abs(f.y || 0) * offsetScale + h);
     }, 0);
     return extent > box / 2 ? box / 2 / extent : 1;
 };
@@ -2161,9 +2230,13 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
     loop = true,
     className = '',
     showCrosshair = false,
-    zoom = 1
+    zoom = 1,
+    relativeOffsets = false,
+    onComplete
 }) => {
     const frames = anim?.frames || [];
+    const onCompleteRef = React.useRef(onComplete);
+    onCompleteRef.current = onComplete;
     const containerRef = React.useRef<HTMLDivElement>(null);
     const canvasRef = React.useRef<HTMLCanvasElement>(null);
     const activeIdxRef = React.useRef<number>(0);
@@ -2233,8 +2306,9 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
             (img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0);
         if (!isReady || !img) return;
 
+        const offsetScale = relativeOffsets ? Math.min(cx * 2, cy * 2) / FRAME_OFFSET_REF_BOX : 1;
         ctx.save();
-        ctx.translate(cx + (frame.x || 0) * zoom, cy + (frame.y || 0) * zoom);
+        ctx.translate(cx + (frame.x || 0) * zoom * offsetScale, cy + (frame.y || 0) * zoom * offsetScale);
         if (frame.rotation) {
             ctx.rotate((frame.rotation * Math.PI) / 180);
         }
@@ -2265,7 +2339,7 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
             if (cw <= 0 || ch <= 0) return;
 
             ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'low';
+            ctx.imageSmoothingQuality = 'high';
 
             const scale = renderScaleRef.current || 1;
             ctx.save();
@@ -2296,7 +2370,7 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
 
             ctx.restore();
         },
-        [frames, showCrosshair, zoom]
+        [frames, showCrosshair, zoom, relativeOffsets]
     );
 
     // 3. 캔버스 해상도 최적화
@@ -2312,22 +2386,16 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
             const rawW = Math.max(1, Math.round(rect.width) || 280);
             const rawH = Math.max(1, Math.round(rect.height) || 280);
 
-            const MAX_CANVAS_DIM = isCoarseOrSmallScreen() ? 220 : 280;
-            let targetW = rawW;
-            let targetH = rawH;
-            let scale = 1;
-
-            if (rawW > MAX_CANVAS_DIM || rawH > MAX_CANVAS_DIM) {
-                if (rawW >= rawH) {
-                    scale = MAX_CANVAS_DIM / rawW;
-                    targetW = MAX_CANVAS_DIM;
-                    targetH = Math.max(1, Math.round(rawH * scale));
-                } else {
-                    scale = MAX_CANVAS_DIM / rawH;
-                    targetH = MAX_CANVAS_DIM;
-                    targetW = Math.max(1, Math.round(rawW * scale));
-                }
+            // 화면 배율(DPR, 최대 2배)만큼 해상도를 올려 늘려 그릴 때 흐려지지 않게 한다.
+            // 다만 이펙트마다 매 프레임 다시 그리므로 한 변은 한도 안으로 묶는다.
+            const MAX_CANVAS_DIM = isCoarseOrSmallScreen() ? 360 : 512;
+            const dpr = Math.min(2, Math.max(1, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1));
+            let scale = dpr;
+            if (Math.max(rawW, rawH) * scale > MAX_CANVAS_DIM) {
+                scale = MAX_CANVAS_DIM / Math.max(rawW, rawH);
             }
+            const targetW = Math.max(1, Math.round(rawW * scale));
+            const targetH = Math.max(1, Math.round(rawH * scale));
 
             renderScaleRef.current = scale;
             if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -2393,6 +2461,7 @@ export const SkillFrameAnimationRenderer: React.FC<SkillFrameAnimationRendererPr
 
             if (reachedEnd) {
                 animFrameReqRef.current = null;
+                if (onCompleteRef.current) onCompleteRef.current();
                 return;
             }
 
