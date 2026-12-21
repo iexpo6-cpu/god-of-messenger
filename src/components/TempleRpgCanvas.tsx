@@ -51,6 +51,13 @@ import {
 
 const LEGACY_COLS = 140;
 const LEGACY_ROWS = 110;
+// 신의 거처(절대 신 엘라의 신전) 안쪽 맵: 일반 신전(60x48칸)보다 조금만 더 크게 (예전 140x110칸 좌표를 이 비율로 줄여 쓴다)
+const ELLA_COLS = 72;
+const ELLA_ROWS = 58;
+const ELLA_SX = ELLA_COLS / LEGACY_COLS;
+const ELLA_SY = ELLA_ROWS / LEGACY_ROWS;
+const ellaX = (v: number): number => Math.round(v * ELLA_SX * 2) / 2;
+const ellaY = (v: number): number => Math.round(v * ELLA_SY * 2) / 2;
 const TILE = BASE_TILE_SIZE; // 48px -> 6720 x 5280 px
 
 const MESSENGER_JOBS = new Set<JobType>([
@@ -163,12 +170,12 @@ const ELLA_SANCTUM_BUILDINGS: TempleBuilding[] = [
         id: 'ella_awakening_altar',
         name: '절대 신 각성의 제단',
         subtitle: '절대 신 엘라의 성소 · 신의 사자 각성',
-        tx: 65,
-        ty: 27,
-        w: 10,
-        h: 7,
-        doorTx: 70,
-        doorTy: 35,
+        tx: 33,
+        ty: 14,
+        w: 6,
+        h: 4,
+        doorTx: 36,
+        doorTy: 19,
         accent: '#fde047',
         iconLabel: '✨',
         spriteKind: 'landmark',
@@ -378,8 +385,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const isEllaSanctum = city === '신의 거처';
     // 그림 맵(신계 도시별 신전 일러스트): 없으면 예전 타일 맵 그대로
     const illus = useMemo(() => (isEllaSanctum ? undefined : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
-    const COLS = illus ? illus.cols : LEGACY_COLS;
-    const ROWS = illus ? illus.rows : LEGACY_ROWS;
+    const COLS = illus ? illus.cols : isEllaSanctum ? ELLA_COLS : LEGACY_COLS;
+    const ROWS = illus ? illus.rows : isEllaSanctum ? ELLA_ROWS : LEGACY_ROWS;
     const illusUrl = useMemo(() => {
         if (!illus && !isEllaSanctum) return null;
         const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
@@ -474,19 +481,21 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     '태초의 창조주 엘라님의 영원한 빛을 찬양합니다!',
                     '이 성스러운 땅은 오직 절대 신 엘라님의 성역입니다.'
                 ];
+                const etx = ellaX(tx);
+                const ety = ellaY(ty);
                 list.push({
                     id,
                     name,
                     role,
-                    tx,
-                    ty,
-                    homeTx: tx,
-                    homeTy: ty,
+                    tx: etx,
+                    ty: ety,
+                    homeTx: etx,
+                    homeTy: ety,
                     dir: 'down',
                     gender: g,
                     spriteUrl: spr.url,
                     bubbleTone: 'praise',
-                    patrolRadius: 1.8,
+                    patrolRadius: 1,
                     reverenceLine: lines[idx % lines.length],
                     dialogue: '절대 신 엘라님의 뜻 아래 모든 차원이 조화를 이루고 있습니다. 각성의 제단에서 신의 축복을 마주하십시오.'
                 });
@@ -708,8 +717,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     }, [npcs]);
 
     const playerRef = useRef({
-        x: (illus ? illus.spawn[0] : 70) * TILE + TILE / 2,
-        y: (illus ? illus.spawn[1] : 98) * TILE + TILE / 2,
+        x: (illus ? illus.spawn[0] : isEllaSanctum ? ellaX(70) : 70) * TILE + TILE / 2,
+        y: (illus ? illus.spawn[1] : isEllaSanctum ? ellaY(98) : 98) * TILE + TILE / 2,
         dir: 'up' as SpriteDirection,
         walkFrame: 1,
         animTimer: 0,
@@ -885,7 +894,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         const tx = Math.floor(wx / TILE);
         const ty = Math.floor(wy / TILE);
         if (tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3) return true;
-        if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
+        if (isEllaSanctum) {
+            if (Math.hypot(tx - ellaX(70), ty - ellaY(60)) < 1.2) return true;
+        } else if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
         for (const b of activeBuildings) {
             if (tx >= b.tx && tx < b.tx + b.w && ty >= b.ty && ty < b.ty + b.h) return true;
         }
