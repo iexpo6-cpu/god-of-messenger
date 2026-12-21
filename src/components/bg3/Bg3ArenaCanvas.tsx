@@ -64,7 +64,7 @@ import {
 } from '../../services/shinryokuBreakService';
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../../messengerVideoData';
-import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations } from '../CombatVFX';
+import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations, planFrameEffectTiming } from '../CombatVFX';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
@@ -1457,16 +1457,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ? 600
                     : 920;
 
+                // 컷인이 있으면 컷인이 끝나갈 때 프레임 이펙트가 시작되도록 시간을 짠다
+                let cutinMs: number | undefined;
+                let frameDelayMs: number | undefined;
                 if (frameAnimation && frameAnimation.frames && frameAnimation.frames.length > 0) {
-                    const fCount = frameAnimation.frames.length;
-                    const frameSum = frameAnimation.frames.reduce((acc: number, f: any) => {
-                        const rawDur = f.duration || 70;
-                        const effDur = fCount >= 36 && rawDur >= 50 ? 18 : fCount >= 16 && rawDur >= 65 ? 32 : rawDur;
-                        return acc + effDur;
-                    }, 0);
-                    const loops = frameAnimation.loopCount === 0 ? 1 : Math.min(3, frameAnimation.loopCount || 1);
-                    const speed = frameAnimation.playbackSpeed || 1;
-                    vfxDuration = Math.max(vfxDuration, Math.round((frameSum * loops) / speed) + 180);
+                    const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, vfxDuration);
+                    vfxDuration = plan.duration;
+                    cutinMs = plan.cutinMs;
+                    frameDelayMs = plan.frameDelayMs;
                 }
 
                 // 피격 대상(또는 AoE 중심)의 정확한 캔버스 화면 좌표(px) + 스킬 범위에 정확히 비례하는 VFX 크기 계산!
@@ -1497,6 +1495,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     [ClassTier.FINAL]: 1
                 };
                 vfxPixelSize = Math.round(vfxPixelSize * (tierSizeRatio[skill?.tier as ClassTier] ?? 1));
+                // 프레임 이펙트는 이펙트를 만들 때 정한 크기·위치 값이 이 상자에 비례해 줄어든다.
+                // 단일 대상(136px × 등급 비율)처럼 너무 작은 상자에서는 이펙트가 점처럼 보이므로 최소 크기를 둔다
+                if (frameAnimation && frameAnimation.playMode !== 'fullscreen') {
+                    vfxPixelSize = Math.max(vfxPixelSize, 260);
+                }
 
                 combatVfxBus.emit({
                     id: `bg3_vfx_${Date.now()}`,
@@ -1513,6 +1516,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     vfxShape: skill?.vfxShape,
                     vfxScale: (skill as any)?.vfxScale,
                     frameAnimation,
+                    cutinMs,
+                    frameDelayMs,
                     targetScreenPos,
                     vfxPixelSize
                 });

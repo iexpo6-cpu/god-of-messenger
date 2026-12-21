@@ -32,7 +32,7 @@ import { getVisualUrlByJob, getRegisteredSkillImage } from '../services/visualMa
 import { isNinjaCloneSkill, handleNinjaCloneSpawn } from '../services/ninjaCloneService';
 import { Snowflake } from 'lucide-react';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../messengerVideoData';
-import { CombatVFXOverlay, CombatVFXData, combatVfxBus, preloadSkillFrameAnimations, clearFrameImageCache } from './CombatVFX';
+import { CombatVFXOverlay, CombatVFXData, combatVfxBus, preloadSkillFrameAnimations, clearFrameImageCache, planFrameEffectTiming } from './CombatVFX';
 import { CombatShortcutKeybindModal } from './CombatShortcutKeybindModal';
 import { loadCombatKeybinds, formatKeyDisplay, useCombatKeybindHandler } from '../services/combatKeybindService';
 import { combatTimerPool, trimCombatLogs, combatLogTracker } from '../services/combatPerformanceService';
@@ -2080,17 +2080,14 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             ? 1650 
             : ((tier === ClassTier.FINAL || tier === 'BOND') ? 1300 : (tier === ClassTier.LAST ? 1000 : 700));
 
+        let cutinMs: number | undefined;
+        let frameDelayMs: number | undefined;
         if (frameAnimation && frameAnimation.frames && frameAnimation.frames.length > 0) {
-            const fCount = frameAnimation.frames.length;
-            const frameSum = frameAnimation.frames.reduce((acc: number, f: any) => {
-                const rawDur = f.duration || 70;
-                const effDur = (fCount >= 36 && rawDur >= 50) ? 18 : (fCount >= 16 && rawDur >= 65) ? 32 : rawDur;
-                return acc + effDur;
-            }, 0);
-            const loops = frameAnimation.loopCount === 0 ? 1 : Math.min(3, frameAnimation.loopCount || 1);
-            const speed = frameAnimation.playbackSpeed || 1;
-            const animDuration = Math.round((frameSum * loops) / speed);
-            duration = Math.max(duration, animDuration + 180);
+            // 컷인이 있으면 컷인이 끝나갈 때 프레임 이펙트가 시작되도록 시간을 짠다
+            const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, duration);
+            duration = plan.duration;
+            cutinMs = plan.cutinMs;
+            frameDelayMs = plan.frameDelayMs;
         }
 
         // 빠른 배속(fast) 및 연속 턴 환경에서 하위 등급 이펙트 과다 중첩 스로틀링
@@ -2120,7 +2117,9 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             vfxColor,
             vfxShape,
             vfxScale,
-            frameAnimation
+            frameAnimation,
+            cutinMs,
+            frameDelayMs
         };
 
         // CombatInterface 전체 리렌더링을 유발하지 않고 VFX 오버레이에만 즉시 전달
