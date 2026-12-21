@@ -1661,7 +1661,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
                                         }`}
                                     >
-                                        {target.avatar && !target.avatar.startsWith('imgref:') ? (
+                                        {typeof target.avatar === 'string' && target.avatar && !target.avatar.startsWith('imgref:') ? (
                                             <img src={target.avatar} alt={target.name} className="w-5 h-5 rounded-full object-cover border border-amber-200/15 bg-[#070b16]" />
                                         ) : (
                                             <span className="w-5 h-5 rounded-full border border-amber-200/15 bg-[#070b16] inline-block" />
@@ -2451,7 +2451,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             }`}
                                         >
                                             <div className="w-8 h-8 rounded-lg bg-[#070b16] border border-amber-200/15 overflow-hidden flex items-center justify-center shrink-0">
-                                                {skill.imageUrl && !skill.imageUrl.startsWith('imgref:') ? (
+                                                {typeof skill.imageUrl === 'string' && skill.imageUrl && !skill.imageUrl.startsWith('imgref:') ? (
                                                     <img src={skill.imageUrl} alt={skill.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                 ) : (
                                                     (() => {

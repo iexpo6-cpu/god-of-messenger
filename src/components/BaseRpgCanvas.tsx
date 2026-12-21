@@ -2956,6 +2956,13 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         return () => window.removeEventListener('enter-base-facility', onEnterFromDaily);
     }, []);
 
+    // 훅은 아래의 "시설 내부 맵이면 먼저 돌려보내는 return"보다 반드시 위에 있어야 한다
+    // (뒤에 두면 시설에 들어가는 순간 훅 개수가 줄어 React 오류 #300 으로 화면이 죽는다)
+    const baseIllusDefForReady = findIllustratedBaseMap(mapData.cultureKey);
+    const isMapImageReady = useMapAssetsReady(
+        baseIllusDefForReady ? [getIllustratedBaseUrl(baseIllusDefForReady)] : []
+    );
+
     const maxSizeForLevel = BASE_MAX_MAP_SIZE_BY_LEVEL[baseLevel] || 40;
     const actualHumanResidentCount = useMemo(
         () =>
@@ -3059,11 +3066,6 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         (base?.resources?.stone || 0) >= expansionOpt.stoneCost &&
         (base?.resources?.iron || 0) >= expansionOpt.ironCost &&
         (base?.resources?.manaCrystal || 0) >= expansionOpt.manaCrystalCost;
-
-    const baseIllusDefForReady = findIllustratedBaseMap(mapData.cultureKey);
-    const isMapImageReady = useMapAssetsReady(
-        baseIllusDefForReady ? [getIllustratedBaseUrl(baseIllusDefForReady)] : []
-    );
 
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">

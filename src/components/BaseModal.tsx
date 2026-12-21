@@ -60,6 +60,7 @@ import PotentialBreakthroughModal from './PotentialBreakthroughModal';
 import TradeExchangeModal from './TradeExchangeModal';
 import CustomLabModal from './CustomLabModal';
 import SkillVfxCustomLabModal from './SkillVfxCustomLabModal';
+import RenderErrorBoundary from './RenderErrorBoundary';
 import ChildAcademyModal from './ChildAcademyModal';
 import MonsterArenaModal from './MonsterArenaModal';
 import { CombatTrainingReportModal } from './CombatTrainingReportModal';
@@ -2772,17 +2773,19 @@ const BaseModal: React.FC<Props> = ({
                     />
                 )}
                 {isSkillVfxLabOpen && (
-                    <SkillVfxCustomLabModal 
-                        isOpen={isSkillVfxLabOpen}
-                        onClose={() => setIsSkillVfxLabOpen(false)}
-                        character={character} 
-                        onUpdateCharacter={onUpdateCharacter}
-                        facilityLevel={
-                            activeInstanceId
-                                ? (character.base?.layout?.find(f => f.id === activeInstanceId)?.level || character.base?.facilityLevels?.['skill_vfx_lab'] || 1)
-                                : (character.base?.facilityLevels?.['skill_vfx_lab'] || character.base?.layout?.find(f => f.type === 'skill_vfx_lab')?.level || 1)
-                        }
-                    />
+                    <RenderErrorBoundary label="스킬 커스텀 개조실" onClose={() => setIsSkillVfxLabOpen(false)}>
+                        <SkillVfxCustomLabModal
+                            isOpen={isSkillVfxLabOpen}
+                            onClose={() => setIsSkillVfxLabOpen(false)}
+                            character={character}
+                            onUpdateCharacter={onUpdateCharacter}
+                            facilityLevel={
+                                activeInstanceId
+                                    ? (character.base?.layout?.find(f => f.id === activeInstanceId)?.level || character.base?.facilityLevels?.['skill_vfx_lab'] || 1)
+                                    : (character.base?.facilityLevels?.['skill_vfx_lab'] || character.base?.layout?.find(f => f.type === 'skill_vfx_lab')?.level || 1)
+                            }
+                        />
+                    </RenderErrorBoundary>
                 )}
                 {isMonsterFarmOpen && (
                     <MonsterFarmModal 
