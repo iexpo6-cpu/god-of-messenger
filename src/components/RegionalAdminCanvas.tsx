@@ -4,6 +4,7 @@ import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedAdminHall, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -94,6 +95,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
     // 그림 맵(수도·지역 2장). 없으면 기존 타일 맵
     const illus = useMemo(() => findIllustratedAdminHall(isCapital), [isCapital]);
     const illusUrl = useMemo(() => (illus ? getIllustratedAreaUrl(illus) : null), [illus]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
 
     const [activeModalTab, setActiveModalTab] = useState<AdminTab | null>(null);
     const [selectedNpc, setSelectedNpc] = useState<AdminNpc | null>(null);
@@ -722,6 +724,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
             </div>
 
             <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
+                <MapLoadingOverlay visible={!isMapImageReady} label="행정청 맵 불러오는 중..." />
                 <CanvasCharacterHud character={character} className="absolute top-3 left-3 z-20" />
                 <canvas
                     ref={canvasRef}

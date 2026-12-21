@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallba
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent } from '../utils/canvasEventVisualizer';
@@ -3059,8 +3060,14 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
         (base?.resources?.iron || 0) >= expansionOpt.ironCost &&
         (base?.resources?.manaCrystal || 0) >= expansionOpt.manaCrystalCost;
 
+    const baseIllusDefForReady = findIllustratedBaseMap(mapData.cultureKey);
+    const isMapImageReady = useMapAssetsReady(
+        baseIllusDefForReady ? [getIllustratedBaseUrl(baseIllusDefForReady)] : []
+    );
+
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="영지 맵 불러오는 중..." />
             {isInteriorFading && (
                 <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center pointer-events-none">
                     <span className="text-amber-200 font-black text-sm tracking-widest animate-pulse">

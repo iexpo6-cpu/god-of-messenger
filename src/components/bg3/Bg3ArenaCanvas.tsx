@@ -2019,18 +2019,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             explicitTarget?: Bg3Unit,
             fromAi = false
         ) => {
-            if ((!fromAi && isBusyRef.current) || battleEnded) return;
+            if ((!fromAi && isBusyRef.current) || battleEnded) return false;
             const targeting = getBg3SkillTargeting(caster, skill);
             const mpCost = skill?.mpCost || 0;
             if (skill && (skill as any).isBondSkill) {
                 const bondMp = checkSkillParticipantsMp(skill, character, caster.sourceEntity as any);
                 if (!bondMp.isAllowed) {
                     if (!fromAi) setBannerMsg(bondMp.reason || '인연 스킬 마력이 부족합니다!');
-                    return;
+                    return false;
                 }
             } else if (mpCost > caster.mp) {
                 if (!fromAi) setBannerMsg(`MP가 부족합니다! (필요 MP ${mpCost})`);
-                return;
+                return false;
             }
 
             // 아군 스킬 숙련도 & 무기 숙련도 누적 기록
@@ -2064,7 +2064,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setActionMode('move');
                 setSelectedSkill(null);
                 if (!fromAi) setBusySafe(false);
-                return;
+                return true;
             }
 
             // Pure Teleport / Movement Skill -> 장애물·기회공격 무시하고 지정 위치로 즉시 순간이동!
@@ -2072,11 +2072,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const dM = pxToMeters(distPx(caster.x, caster.y, targetX, targetY));
                 if (dM > targeting.rangeMeters + 0.35) {
                     if (!fromAi) setBannerMsg(`이동 사거리 초과! (최대 ${targeting.rangeMeters.toFixed(1)}m / 선택 ${dM.toFixed(1)}m)`);
-                    return;
+                    return false;
                 }
                 if (!isPointWalkable(targetX, targetY, caster.id, arena.obstacles, unitsRef.current, arenaW, arenaH)) {
                     if (!fromAi) setBannerMsg('해당 위치로 순간이동할 수 없습니다! (장애물 또는 유닛 겹침)');
-                    return;
+                    return false;
                 }
                 setBusySafe(true);
                 const faceDir: Bg3Unit['dir'] = targetX >= caster.x ? 'right' : 'left';
@@ -2101,7 +2101,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setActionMode('move');
                 setSelectedSkill(null);
                 if (!fromAi) setBusySafe(false);
-                return;
+                return true;
             }
 
             // Support skill (Heal / MP Recov / Resurrection / Mana Shield / Cleanse / Buff) — SSOT 정규 엔진 100% 연동
@@ -2176,7 +2176,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setActionMode('move');
                 setSelectedSkill(null);
                 if (!fromAi) setBusySafe(false);
-                return;
+                return true;
             }
 
             // Offensive / Debuff targeting (Single / Target Circle / Variable Cone / Rotated Square OBB)
@@ -2189,31 +2189,31 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         : enemiesAlive.find(e => distPx(e.x, e.y, targetX, targetY) <= e.radius + 26);
                 if (!picked) {
                     setBannerMsg('공격할 적을 클릭하세요.');
-                    return;
+                    return false;
                 }
                 if (pxToMeters(distPx(caster.x, caster.y, picked.x, picked.y)) > targeting.rangeMeters + 0.6) {
                     setBannerMsg(`사거리 밖입니다! (최대 ${targeting.rangeMeters.toFixed(1)}m)`);
-                    return;
+                    return false;
                 }
                 if (!hasBg3LineOfSight(caster.x, caster.y, picked.x, picked.y, arena.obstacles)) {
                     setBannerMsg('🧱 장애물에 시야가 막혀 공격할 수 없습니다! 위치를 옮겨 보세요.');
-                    return;
+                    return false;
                 }
                 targets = [picked];
             } else if (targeting.shape === 'circle') {
                 if (pxToMeters(distPx(caster.x, caster.y, targetX, targetY)) > targeting.rangeMeters + 0.8) {
                     setBannerMsg(`스킬 사거리 밖입니다! (최대 ${targeting.rangeMeters.toFixed(1)}m)`);
-                    return;
+                    return false;
                 }
                 if (!hasBg3LineOfSight(caster.x, caster.y, targetX, targetY, arena.obstacles)) {
                     setBannerMsg('🧱 장애물에 시야가 막혀 그 위치를 지정할 수 없습니다!');
-                    return;
+                    return false;
                 }
                 const rPx = metersToPx(targeting.aoeRadiusMeters);
                 targets = enemiesAlive.filter(e => distPx(e.x, e.y, targetX, targetY) <= rPx + 4);
                 if (targets.length === 0) {
                     setBannerMsg('범위 안에 적이 없습니다.');
-                    return;
+                    return false;
                 }
             } else if (targeting.shape === 'square') {
                 const wPx = metersToPx(targeting.squareWidthMeters || 5);
@@ -2221,7 +2221,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 targets = enemiesAlive.filter(e => isPointInSquareZone(caster.x, caster.y, targetX, targetY, wPx, lPx, e.x, e.y, 4));
                 if (targets.length === 0) {
                     setBannerMsg('직사각형(Square) 범위 안에 적이 없습니다.');
-                    return;
+                    return false;
                 }
             } else {
                 // Variable-angle Cone
@@ -2231,7 +2231,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 );
                 if (targets.length === 0) {
                     setBannerMsg('부채꼴(Cone) 범위 안에 적이 없습니다.');
-                    return;
+                    return false;
                 }
             }
 
@@ -2694,6 +2694,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             checkBattleOutcome(unitsRef.current, roundNum);
+            return true;
         },
         [
             battleEnded,
@@ -3441,11 +3442,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             return;
         }
 
-        // Skill or Attack mode (or direct click on enemy or destructible object in move mode!)
+        // Skill or Attack mode (or direct click on enemy in move mode!)
+        // 파괴 가능 오브젝트는 이동 모드에서 단순 왼쪽 클릭으로 터지지 않고, 공격('attack') 또는 스킬('skill') 모드에서만 파괴 가능
         const clickedDestructible = arena.obstacles.find(
             o => o.destructible && distPx(pt.x, pt.y, o.x, o.y) <= o.radius + 16
         );
-        if (actionMode === 'attack' || actionMode === 'skill' || (actionMode === 'move' && (clickedEnemy || clickedDestructible) && activeUnit.hasAction)) {
+        if (actionMode === 'attack' || actionMode === 'skill' || (actionMode === 'move' && clickedEnemy && activeUnit.hasAction)) {
             if (!activeUnit.hasAction) {
                 setBannerMsg('이번 턴 주행동을 이미 사용했습니다! 이동하거나 보조행동을 사용하세요.');
                 return;
@@ -3453,11 +3455,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const useSkill = actionMode === 'skill' ? selectedSkill : null;
             const explicitTgt = clickedDeadAlly || clickedEnemy || clickedAlly || clickedSelf;
             const objTargetingCheck = getBg3SkillTargeting(activeUnit, useSkill);
-            if (clickedDestructible && !explicitTgt) {
+            if (actionMode === 'attack' && clickedDestructible && !explicitTgt) {
                 const dObjM = pxToMeters(distPx(activeUnit.x, activeUnit.y, clickedDestructible.x, clickedDestructible.y));
-                const objTargeting = getBg3SkillTargeting(activeUnit, useSkill);
-                if (dObjM > objTargeting.rangeMeters + 0.5) {
-                    setBannerMsg(`오브젝트 사거리 밖입니다! (최대 ${objTargeting.rangeMeters.toFixed(1)}m, 현재 ${dObjM.toFixed(1)}m)`);
+                if (dObjM > objTargetingCheck.rangeMeters + 0.5) {
+                    setBannerMsg(`오브젝트 사거리 밖입니다! (최대 ${objTargetingCheck.rangeMeters.toFixed(1)}m, 현재 ${dObjM.toFixed(1)}m)`);
+                    return;
+                }
+                if (!hasBg3LineOfSight(activeUnit.x, activeUnit.y, clickedDestructible.x, clickedDestructible.y, arena.obstacles)) {
+                    setBannerMsg('🧱 장애물에 시야가 막혀 오브젝트를 공격할 수 없습니다!');
                     return;
                 }
                 detonateDestructibleObstacle(clickedDestructible, activeUnit, activeUnit.id);
@@ -3465,10 +3470,22 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setSelectedSkill(null);
                 return;
             }
-            await executeCombatAction(activeUnit, pt.x, pt.y, useSkill, explicitTgt);
-            if (objTargetingCheck.shape !== 'single') {
+            const actionExecuted = await executeCombatAction(activeUnit, pt.x, pt.y, useSkill, explicitTgt);
+            if (actionExecuted && objTargetingCheck.shape !== 'single') {
                 const blastPx = metersToPx(objTargetingCheck.aoeRadiusMeters || 3.5);
-                const hitObjs = arena.obstacles.filter(o => o.destructible && distPx(pt.x, pt.y, o.x, o.y) <= blastPx + o.radius);
+                const hitObjs = arena.obstacles.filter(o => {
+                    if (!o.destructible) return false;
+                    if (objTargetingCheck.shape === 'circle') {
+                        return distPx(pt.x, pt.y, o.x, o.y) <= blastPx + o.radius;
+                    }
+                    if (objTargetingCheck.shape === 'square') {
+                        const wPx = metersToPx(objTargetingCheck.squareWidthMeters || 5);
+                        const lPx = metersToPx(objTargetingCheck.squareLengthMeters || 10);
+                        return isPointInSquareZone(activeUnit.x, activeUnit.y, pt.x, pt.y, wPx, lPx, o.x, o.y, o.radius);
+                    }
+                    const maxPx = metersToPx(objTargetingCheck.rangeMeters);
+                    return isPointInConeZone(activeUnit.x, activeUnit.y, pt.x, pt.y, maxPx, objTargetingCheck.coneAngleDeg || 60, o.x, o.y, o.radius);
+                });
                 hitObjs.forEach(obj => detonateDestructibleObstacle(obj, activeUnit));
             }
             return;
@@ -3493,6 +3510,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
         setIsBusy(true);
         await animateMove(activeUnit.id, stop.point.x, stop.point.y, false, stop.path);
+        const movedUnit = unitsRef.current.find(u => u.id === activeUnit.id);
+        if (movedUnit && movedUnit.remainingMeters <= 0.35 && movedUnit.hasAction) {
+            setActionMode('attack');
+            setSelectedSkill(null);
+            setBannerMsg('⚔️ 이동 완료! 일반 공격 가능 범위가 표시됩니다.');
+        }
         setIsBusy(false);
     };
 
@@ -3980,21 +4003,29 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.restore();
                 }
 
-                // 사거리(닿는 거리) 원 공통 — 이동 원(시안 실선·채움)과 구별되게 행동 색 + 점선
-                const drawReachRing = (radiusM: number, color: string, label: string) => {
+                // 사거리(닿는 거리) 원 공통 — 이동 원(시안 실선·채움)과 구별되게 행동 색 + 선명한 이중 링
+                const drawReachRing = (radiusM: number, color: string, label: string, strong = false) => {
                     const rPx = metersToPx(radiusM);
                     ctx.save();
-                    ctx.fillStyle = `${color}14`;
+                    ctx.fillStyle = `${color}${strong ? '24' : '14'}`;
                     ctx.strokeStyle = color;
-                    ctx.lineWidth = 2.6;
+                    ctx.lineWidth = strong ? 3.2 : 2.6;
                     ctx.setLineDash([10, 6]);
                     ctx.lineDashOffset = -now * 0.02;
                     ctx.beginPath();
                     ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
+                    if (strong) {
+                        ctx.setLineDash([]);
+                        ctx.strokeStyle = `${color}55`;
+                        ctx.lineWidth = 6;
+                        ctx.beginPath();
+                        ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
                     ctx.restore();
-                    drawAimPill(ctx, curActive.x, curActive.y - rPx - 13, label, color, 'bold 11px sans-serif');
+                    drawAimPill(ctx, curActive.x, curActive.y - rPx - 14, label, color, 'bold 11.5px sans-serif');
                 };
 
                 // 도약 사거리
@@ -4017,15 +4048,45 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     );
                 }
 
-                // 공격·스킬 시전 사거리 (공격=주황, 지원=초록, 순간이동=보라)
-                if (currentTargeting) {
-                    const reachColor = currentTargeting.isTeleport
+                // 공격·스킬 시전 사거리 (이동 완료 후 주행동이 남아있으면 기본 공격 사거리도 자동 표시)
+                const effectiveTargeting =
+                    currentTargeting ||
+                    (actionMode === 'move' && curActive.hasAction && curActive.remainingMeters <= 0.35
+                        ? getBg3SkillTargeting(curActive, null)
+                        : null);
+                if (effectiveTargeting) {
+                    const isBasicAttack = actionMode === 'attack' || !currentTargeting;
+                    const reachColor = effectiveTargeting.isTeleport
                         ? BG3_AIM_COLORS.reposition
-                        : currentTargeting.isSupport
+                        : effectiveTargeting.isSupport
                             ? BG3_AIM_COLORS.support
                             : BG3_AIM_COLORS.attack;
-                    const skillName = actionMode === 'skill' && selectedSkill ? selectedSkill.name : '기본 공격';
-                    drawReachRing(currentTargeting.rangeMeters, reachColor, `${skillName} · 사거리 ${currentTargeting.rangeMeters.toFixed(1)}m`);
+                    const skillName =
+                        actionMode === 'skill' && selectedSkill ? selectedSkill.name : '⚔️ 기본 공격 가능 범위';
+                    drawReachRing(
+                        effectiveTargeting.rangeMeters,
+                        reachColor,
+                        `${skillName} · ${effectiveTargeting.rangeMeters.toFixed(1)}m`,
+                        isBasicAttack
+                    );
+
+                    // 일반 공격 모드일 때 사거리·시야 내 타격 가능한 적 유닛 발밑 강조 링
+                    if (isBasicAttack) {
+                        const pulse = 0.55 + 0.35 * Math.sin(now * 0.008);
+                        unitsRef.current.forEach(e => {
+                            if (e.team !== 'enemy' || e.hp <= 0) return;
+                            const distM = pxToMeters(distPx(curActive.x, curActive.y, e.x, e.y));
+                            if (distM > effectiveTargeting.rangeMeters + 0.6) return;
+                            if (!hasBg3LineOfSight(curActive.x, curActive.y, e.x, e.y, arena.obstacles)) return;
+                            ctx.save();
+                            ctx.strokeStyle = `rgba(251, 146, 60, ${pulse})`;
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(e.x, e.y, e.radius + 9, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.restore();
+                        });
+                    }
                 }
 
                 // Enemy melee threat circles (red dashed)

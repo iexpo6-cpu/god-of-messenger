@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -162,6 +163,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
     /** 그림 맵(문화권 없이 종족별 한 장). 없으면 기존 타일 맵 */
     const illus = useMemo(() => findIllustratedRaceHub(kind), [kind]);
     const illusUrl = useMemo(() => (illus ? getIllustratedAreaUrl(illus) : null), [illus]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
     // 그림 맵이면 건물 문 앞·이름표·NPC 자리를 그림에 맞춘다
     const theme = useMemo(() => {
         if (!illus) return baseTheme;
@@ -668,6 +670,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
     return (
         <div className="relative w-full h-full bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="종족 거점 맵 불러오는 중..." />
             <canvas ref={canvasRef} onClick={handleCanvasClick} className="w-full h-full block cursor-pointer" />
 
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, Companion, JobType, MilitaryRank } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { MILITARY_RANK_ORDER } from '../constants';
 import { generateName } from '../utils';
@@ -192,6 +193,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
     const illusDef = useMemo(() => findIllustratedFactionMap(cultureKey, kind, subRoom), [cultureKey, kind, subRoom]);
     const illusUrl = illusDef ? getIllustratedFactionUrl(illusDef) : null;
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
 
     const playerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation).url,
@@ -1689,6 +1691,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="거점 맵 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}

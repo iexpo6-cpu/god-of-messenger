@@ -5,6 +5,7 @@ import { drawCanvasNightOverlay, isNightTime } from '../utils/canvasNightOverlay
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { SchoolVisualEvent, parseSchooltimeLogsToVisualEvents, drawSchoolCutsceneBubble } from '../utils/schoolEventVisualizer';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
@@ -785,6 +786,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     }, [activeSchoolTier, activeRoom, activeClassRoomSubject, activeDormRoom, activeClubRoom]);
     const illusDef = useMemo(() => findIllustratedSchoolMap(cultureKey, illusScene), [cultureKey, illusScene]);
     const illusUrl = illusDef ? getIllustratedSchoolUrl(illusDef) : null;
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
     /** 이 문화권의 교정 그림이 있으면 교정은 30x20으로 통일된다 */
     const hasIllusCampus = useMemo(() => !!findIllustratedSchoolMap(cultureKey, 'campus_elementary'), [cultureKey]);
     /** 그림 광장의 성문 윗면(발 y). 여기에 닿으면 바로 도시로 나간다 (지붕 밑을 지나는 모양이 어색해서) */
@@ -3374,6 +3376,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             )}
 
             <div ref={containerRef} className="relative flex-1 w-full min-h-[360px]">
+                <MapLoadingOverlay visible={!isMapImageReady} label="학원 맵 불러오는 중..." />
                 <canvas
                     ref={canvasRef}
                     width={viewport.w}

@@ -292,48 +292,48 @@ export const resolveWeaponBasicAttackZone = (
 
     switch (weaponType) {
         case 'SubSword':
-            return { weaponLabel: '단검', shape: 'single', rangeMeters: 2.5, isRanged: false };
+            return { weaponLabel: '단검', shape: 'single', rangeMeters: 1.8, isRanged: false };
         case 'Knuckle':
-            return { weaponLabel: '너클', shape: 'single', rangeMeters: 2.5, isRanged: false };
+            return { weaponLabel: '너클', shape: 'single', rangeMeters: 1.8, isRanged: false };
         case 'Sword':
-            return { weaponLabel: '검', shape: 'single', rangeMeters: 3.4, isRanged: false };
+            return { weaponLabel: '검', shape: 'single', rangeMeters: 2.2, isRanged: false };
         case 'Blunt':
-            return { weaponLabel: '둔기', shape: 'single', rangeMeters: 3.4, isRanged: false };
+            return { weaponLabel: '둔기', shape: 'single', rangeMeters: 2.2, isRanged: false };
         case 'Shield':
-            return { weaponLabel: '방패', shape: 'single', rangeMeters: 3.2, isRanged: false };
+            return { weaponLabel: '방패', shape: 'single', rangeMeters: 2.0, isRanged: false };
         case 'Axe':
-            return { weaponLabel: '도끼 (소형 클리브)', shape: 'cone', rangeMeters: 3.6, coneAngle: 65, isRanged: false };
+            return { weaponLabel: '도끼 (소형 클리브)', shape: 'cone', rangeMeters: 2.4, coneAngle: 65, isRanged: false };
         case 'Spear':
-            return { weaponLabel: '창 (장거리 찌르기)', shape: 'single', rangeMeters: 5.2, isRanged: false };
+            return { weaponLabel: '창 (장거리 찌르기)', shape: 'single', rangeMeters: 3.0, isRanged: false };
         case 'Thrown':
-            return { weaponLabel: '투척무기', shape: 'single', rangeMeters: 8.0, isRanged: true };
+            return { weaponLabel: '투척무기', shape: 'single', rangeMeters: 5.5, isRanged: true };
         case 'Staff':
         case 'Grimoire':
         case 'Orb':
         case 'Energy':
-            return { weaponLabel: '마법 무기', shape: 'single', rangeMeters: 10.0, isRanged: true };
+            return { weaponLabel: '마법 무기', shape: 'single', rangeMeters: 7.0, isRanged: true };
         case 'Bow':
         case 'Crossbow':
-            return { weaponLabel: '활/석궁', shape: 'single', rangeMeters: 12.0, isRanged: true };
+            return { weaponLabel: '활/석궁', shape: 'single', rangeMeters: 8.5, isRanged: true };
         case 'Firearm':
-            return { weaponLabel: '총기', shape: 'single', rangeMeters: 13.0, isRanged: true };
+            return { weaponLabel: '총기', shape: 'single', rangeMeters: 9.0, isRanged: true };
         case 'Heavy':
-            return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 12.0, areaRadius: 3.2, isRanged: true };
+            return { weaponLabel: '중화기 (소형 폭발)', shape: 'target', rangeMeters: 8.5, areaRadius: 3.2, isRanged: true };
         default: {
             if (!isEnemyUnit) {
-                return { weaponLabel: '맨손 타격', shape: 'single', rangeMeters: 2.5, isRanged: false };
+                return { weaponLabel: '맨손 타격', shape: 'single', rangeMeters: 1.8, isRanged: false };
             }
             const jobStr = String((entity as any)?.job || (entity as any)?.classType || (entity as any)?.name || '').toLowerCase();
             if (/궁수|사수|아처|저격|레인저|거너|건슬링어|스나이퍼|헌터|만티코어|하피/.test(jobStr)) {
-                return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 12.0, isRanged: true };
+                return { weaponLabel: '원거리 사격', shape: 'single', rangeMeters: 8.5, isRanged: true };
             }
             if (/마법|메이지|술사|사제|신관|현자|네크로|리치|정령|엘리멘탈|페어리|세이렌|위치|워록|드루이드|소서러|주술|환술|유령|밴시|드래곤|와이번|히드라|피닉스|천사|세라핌|마왕|군주/.test(jobStr)) {
-                return { weaponLabel: '원거리 마력/브레스', shape: 'single', rangeMeters: 10.0, isRanged: true };
+                return { weaponLabel: '원거리 마력/브레스', shape: 'single', rangeMeters: 7.0, isRanged: true };
             }
             if (/창|랜서|거인|타이탄|골렘|베히모스|크라켄|오거|트롤/.test(jobStr)) {
-                return { weaponLabel: '장거리 강타', shape: 'single', rangeMeters: 5.5, isRanged: false };
+                return { weaponLabel: '장거리 강타', shape: 'single', rangeMeters: 3.2, isRanged: false };
             }
-            return { weaponLabel: '기본 타격', shape: 'single', rangeMeters: 4.5, isRanged: false };
+            return { weaponLabel: '기본 타격', shape: 'single', rangeMeters: 2.5, isRanged: false };
         }
     }
 };

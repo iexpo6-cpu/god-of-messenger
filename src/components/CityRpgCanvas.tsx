@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
 import { AppointmentEncounterModal } from './AppointmentEncounterModal';
@@ -288,6 +289,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             mounted = false;
         };
     }, [playerSpriteUrl, followers, mapData.npcs, mapData.cultureKey, mapData.portals, mapData.props, (character.base as any)?.customBuildingPack, character.base?.level]);
+
+    const isMapImageReady = useMapAssetsReady(
+        mapData.illustratedUrl ? [mapData.illustratedUrl, mapData.occluderMaskUrl] : []
+    );
 
     // 2. 런타임 게임 상태 Refs (60fps 루프용)
     const keysPressedRef = useRef<Set<string>>(new Set());
@@ -2019,6 +2024,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             ref={containerRef}
             className="relative w-full h-full flex-1 overflow-hidden bg-slate-950 select-none"
         >
+            <MapLoadingOverlay visible={!isMapImageReady} label="도시 맵 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 width={canvasSize.width}

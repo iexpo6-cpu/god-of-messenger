@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, Enemy } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
@@ -278,6 +279,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         );
     }, [region, nation, cultureKey]);
     const hubIllusUrl = useMemo(() => (hubIllus ? getIllustratedAreaUrl(hubIllus) : null), [hubIllus]);
+    const activeOutskirtsIllusUrl = activeZone ? fieldGroundUrl : hubIllusUrl;
+    const isMapImageReady = useMapAssetsReady(activeOutskirtsIllusUrl ? [activeOutskirtsIllusUrl] : []);
 
     const zones = useMemo<PlacedHuntZone[]>(() => {
         const bands = getHuntBandsForLocation(nation, region, city);
@@ -1385,6 +1388,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="사냥터 맵 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}
