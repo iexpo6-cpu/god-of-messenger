@@ -2033,7 +2033,9 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                                         }
 
                                         const floorId = m.floorOverrides[`${c},${r}`];
-                                        if (floorId && floorId !== 'default') {
+                                        // 그림 맵에서는 자동으로 깔린 기본 도로·광장은 덧그리지 않는다(사용자가 고른 바닥만 표시)
+                                        const skipAutoFloor = hasBaseIllus && m.autoFloorKeys?.has(`${c},${r}`);
+                                        if (floorId && floorId !== 'default' && !skipAutoFloor) {
                                             const fDef = FLOOR_TILE_MAP[floorId];
                                             if (floorId === 'stone_road' && hasRoad && roadImg) {
                                                 octx.drawImage(roadImg, x, y, BASE_TILE_SIZE, BASE_TILE_SIZE);

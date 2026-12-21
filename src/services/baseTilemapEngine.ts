@@ -302,6 +302,8 @@ export interface BaseTilemapData {
     buildingPackKey: string;
     /** 희소 바닥 타일 오버라이드 (key: "x,y", value: BaseFloorTileId) */
     floorOverrides: Record<string, BaseFloorTileId>;
+    /** floorOverrides 중 사용자가 고르지 않고 자동으로 깔린 기본 도로·광장 칸 (그림 맵에서는 그리지 않음) */
+    autoFloorKeys: Set<string>;
     /** 충돌 판정용 희소 Set (key: "x,y") — 200x200에서도 초경량 & O(1) */
     solidSet: Set<string>;
     /** 60Hz 충돌 판정용 고속 숫자 그리드 (cols * rows, 1 = solid, 0 = walkable) */
@@ -440,6 +442,9 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         floorOverrides[`${x},${crossRoadY}`] = 'dirt_road';
     }
 
+    // 자동으로 깔린 기본 도로·광장 칸 (그림 맵에서는 그림 위에 덧그리지 않기 위해 따로 기록)
+    const autoFloorKeys = new Set(Object.keys(floorOverrides));
+
     // 사용자 커스텀 타일 적용 (default이면 기본 잔디로 복원)
     if (base?.customTiles) {
         Object.entries(base.customTiles).forEach(([k, v]) => {
@@ -447,6 +452,7 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
                 delete floorOverrides[k];
             } else {
                 floorOverrides[k] = v as BaseFloorTileId;
+                autoFloorKeys.delete(k);
             }
         });
     }
@@ -1075,6 +1081,7 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         cultureKey,
         buildingPackKey,
         floorOverrides,
+        autoFloorKeys,
         solidSet,
         solidGrid,
         facilities,
