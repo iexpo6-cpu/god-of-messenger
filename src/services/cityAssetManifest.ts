@@ -449,6 +449,11 @@ export const loadCityAssetImage = (url: string): Promise<HTMLImageElement | null
     return p;
 };
 
+export const isCityAssetSettled = (url?: string | null): boolean => {
+    if (!url) return true;
+    return Boolean(assetCache.get(url));
+};
+
 export const getCachedCityAssetImage = (url: string): HTMLImageElement | null => {
     const cached = assetCache.get(url);
     if (cached === 'error') {

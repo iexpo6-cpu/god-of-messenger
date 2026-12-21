@@ -3,6 +3,7 @@ import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { HOUSE_FLOORS, HOUSE_FURNITURE, HOUSE_FURNITURE_MAP, layoutFromProps, newInteriorItemUid } from '../services/housingInteriorCatalog';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
@@ -1459,8 +1460,15 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
         return () => cancelAnimationFrame(rafId);
     }, [mapData, viewportSize, playerSpriteUrl, character.name, findNearestInteractable, onExitToBase]);
 
+    const illusImageUrl = useMemo(
+        () => (mapData.illusImage ? getPublicUrl(mapData.illusImage) : null),
+        [mapData.illusImage]
+    );
+    const isMapImageReady = useMapAssetsReady(illusImageUrl ? [illusImageUrl] : []);
+
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="시설 내부 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}

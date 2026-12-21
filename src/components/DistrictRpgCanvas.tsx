@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, CityTier, Item } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { useRandomEncounter } from './useRandomEncounter';
@@ -259,6 +260,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const spot: DistrictIllusSpot | null = !activeBuildingId ? 'street' : rooms.includes(activeBuildingId) ? (activeBuildingId as DistrictIllusSpot) : null;
         return spot ? findIllustratedDistrictMap(cultureKey, spot, district) : undefined;
     }, [district, cultureKey, activeBuildingId]);
+    const illusUrl = useMemo(() => (illusDef ? getIllustratedDistrictUrl(illusDef) : null), [illusDef]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
+
     const playerSpriteUrl = useMemo(
         () => resolveEntityRpgSprite(character as any, region, nation).url,
         [character, region, nation]
@@ -2189,6 +2193,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
     return (
         <div ref={containerRef} className="relative w-full h-full flex-1 min-h-0 bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="구역 맵 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 width={viewportSize.w}

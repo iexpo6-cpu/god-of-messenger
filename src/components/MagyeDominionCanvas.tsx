@@ -7,6 +7,7 @@ import { getMonsterInfo } from '../monsterfield';
 import { Character, DominionData, Enemy, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -320,14 +321,20 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     const illus = useMemo(() => findIllustratedSacred('domain', cultureKey), [cultureKey]);
     const COLS = illus ? illus.cols : LEGACY_COLS;
     const ROWS = illus ? illus.rows : LEGACY_ROWS;
+    const illusUrl = useMemo(() => (illus ? getIllustratedSacredUrl(illus) : null), [illus]);
     const illusImgRef = useRef<HTMLImageElement | null>(null);
     useEffect(() => {
         illusImgRef.current = null;
-        if (!illus) return;
-        const img = new Image();
-        img.onload = () => { illusImgRef.current = img; };
-        img.src = getIllustratedSacredUrl(illus);
-    }, [illus]);
+        if (!illusUrl) return;
+        let mounted = true;
+        loadCityAssetImage(illusUrl).then(img => {
+            if (mounted && img) illusImgRef.current = img;
+        });
+        return () => {
+            mounted = false;
+        };
+    }, [illusUrl]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
     const buildings = useMemo(() => {
         if (!illus) return MAGYE_BUILDINGS;
         return MAGYE_BUILDINGS.map(b => {
@@ -1156,6 +1163,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
     return (
         <div className="relative w-full h-full bg-zinc-950 overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="마계 영지 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 onClick={handleCanvasClick}

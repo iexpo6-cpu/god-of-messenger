@@ -7,6 +7,7 @@ import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
 import { Character, Enemy, JobType, TemplePersonnel } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
+import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -379,15 +380,24 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const illus = useMemo(() => (isEllaSanctum ? undefined : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
     const COLS = illus ? illus.cols : LEGACY_COLS;
     const ROWS = illus ? illus.rows : LEGACY_ROWS;
+    const illusUrl = useMemo(() => {
+        if (!illus && !isEllaSanctum) return null;
+        const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+        return illus ? getIllustratedSacredUrl(illus) : `${base}maps/sacred/temple_ella_sanctum.webp`;
+    }, [illus, isEllaSanctum]);
     const illusImgRef = useRef<HTMLImageElement | null>(null);
     useEffect(() => {
         illusImgRef.current = null;
-        if (!illus && !isEllaSanctum) return;
-        const img = new Image();
-        img.onload = () => { illusImgRef.current = img; };
-        const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
-        img.src = illus ? getIllustratedSacredUrl(illus) : `${base}maps/sacred/temple_ella_sanctum.webp`;
-    }, [illus, isEllaSanctum]);
+        if (!illusUrl) return;
+        let mounted = true;
+        loadCityAssetImage(illusUrl).then(img => {
+            if (mounted && img) illusImgRef.current = img;
+        });
+        return () => {
+            mounted = false;
+        };
+    }, [illusUrl]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
     const activeBuildings = useMemo(() => {
         if (isEllaSanctum) return ELLA_SANCTUM_BUILDINGS;
         if (!illus) return TEMPLE_BUILDINGS;
@@ -1329,6 +1339,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
     return (
         <div className="relative w-full h-full bg-[#070b16] overflow-hidden select-none">
+            <MapLoadingOverlay visible={!isMapImageReady} label="신계 성역 불러오는 중..." />
             <canvas
                 ref={canvasRef}
                 onClick={handleCanvasClick}
