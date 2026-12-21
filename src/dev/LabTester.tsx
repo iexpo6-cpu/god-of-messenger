@@ -5,6 +5,7 @@ import { GameStorage } from '../storage';
 import { getSaveSlotKey } from '../utils';
 import SkillVfxCustomLabModal from '../components/SkillVfxCustomLabModal';
 import BaseModal from '../components/BaseModal';
+import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 
 /**
  * 스킬 커스텀 개조실 점검용 (?tester=lab&level=5)
@@ -51,6 +52,20 @@ export default function LabTester() {
         <div className="w-screen h-screen bg-slate-900 text-white p-4">
             <button className="px-3 py-1 bg-cyan-700 rounded" onClick={() => setOpen(true)}>개조실 열기</button>
             <span className="ml-3 text-sm text-slate-300">{note}</span>
+            {open && character && q.get('view') === 'interior' && (
+                // ?view=interior : 기지 시설 내부 맵(실제 캐릭터 데이터)을 바로 열어 들어갈 때 나는 오류를 재현
+                <FacilityInteriorCanvas
+                    character={character}
+                    facility={{
+                        id: 'fac_skill_vfx_lab', instanceId: 'fac_skill_vfx_lab_1', facilityType: q.get('type') || 'skill_vfx_lab',
+                        label: '시설', subLabel: '', level: level, tileX: 0, tileY: 0, tileW: 6, tileH: 6, doorX: 0, doorY: 0,
+                        underConstruction: false, iconText: '🏛️', accentColor: '#22d3ee', assignedNames: []
+                    } as any}
+                    onExitToBase={() => setOpen(false)}
+                    onOpenBaseModal={(s?: string) => setNote(`시설 창 열기: ${s || ''}`)}
+                    onUpdateCharacter={(c: Character) => setCharacter(c)}
+                />
+            )}
             {open && character && q.get('view') === 'base' && (
                 // ?view=base : 기지 창을 연구소 시설로 바로 열어 "입장" 버튼 경로까지 확인
                 <BaseModal
@@ -61,7 +76,7 @@ export default function LabTester() {
                     onUpdateCharacter={(c: Character) => setCharacter(c)}
                 />
             )}
-            {open && character && q.get('view') !== 'base' && (
+            {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && (
                 <SkillVfxCustomLabModal
                     isOpen={open}
                     onClose={() => setOpen(false)}
