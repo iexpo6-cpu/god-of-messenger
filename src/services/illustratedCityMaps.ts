@@ -211,6 +211,17 @@ export const SACRED_CITY_KEYS: ReadonlySet<string> = new Set<string>(['magye', '
 
 export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'magye', 'middle_east', 'north_africa', 'north_america', 'northern_europe', 'oceania', 'shingye', 'south_africa', 'south_america', 'south_asia', 'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa']);
 
+/**
+ * 문화권마다 자기 그림에서 따로 만든 가림 마스크 (public/maps/city/occ/<문화권>_<등급>.png).
+ * 여기에 없으면 유럽 그림 모양의 공용 마스크(occ_<등급>.png)로 대신한다.
+ */
+export const CULTURE_OCC_MASKS: ReadonlySet<string> = new Set<string>([
+    'abyssalon_capital', 'central_asia_capital', 'china_capital', 'eastern_europe_capital', 'feraldia_capital', 'japan_capital',
+    'korea_capital', 'magye_capital', 'middle_east_capital', 'north_africa_capital', 'north_america_capital', 'northern_europe_capital',
+    'oceania_capital', 'shingye_capital', 'south_africa_capital', 'south_america_capital', 'south_asia_capital', 'southeast_asia_capital',
+    'southern_europe_capital', 'sylvanar_capital', 'west_africa_capital'
+]);
+
 /** 시험용: ?illus=plaza_iso (어느 도시에서나 사선 광장 맵), ?illus=off (해제) */
 export const readIllusFlag = (): string => {
     if (typeof window === 'undefined') return '';
@@ -236,7 +247,8 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         ? getParentCultureKey(cultureKey)
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
-    return { ...LAYOUTS[key], id: `${culture}_${key}`, image: `maps/city/${culture}_${key}.webp`, occluderMask: `maps/city/occ_${key}.png` };
+    const id = `${culture}_${key}`;
+    return { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
 export const getPublicUrl = (path: string): string => {
