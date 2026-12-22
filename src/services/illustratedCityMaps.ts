@@ -216,11 +216,17 @@ export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyss
  * 여기에 없으면 유럽 그림 모양의 공용 마스크(occ_<등급>.png)로 대신한다.
  */
 export const CULTURE_OCC_MASKS: ReadonlySet<string> = new Set<string>([
-    'abyssalon_capital', 'central_asia_capital', 'china_capital', 'eastern_europe_capital', 'feraldia_capital', 'japan_capital',
-    'korea_capital', 'magye_capital', 'middle_east_capital', 'north_africa_capital', 'north_america_capital', 'northern_europe_capital',
-    'oceania_capital', 'shingye_capital', 'south_africa_capital', 'south_america_capital', 'south_asia_capital', 'southeast_asia_capital',
-    'southern_europe_capital', 'sylvanar_capital', 'west_africa_capital'
-]);
+    'abyssalon_capital','abyssalon_city','abyssalon_town','central_asia_capital','central_asia_city','central_asia_town',
+    'china_capital','china_city','china_town','eastern_europe_capital','eastern_europe_city','eastern_europe_town',
+    'feraldia_capital','feraldia_city','feraldia_town','japan_capital','japan_city','japan_town',
+    'korea_capital','korea_city','korea_town','magye_capital','magye_city','magye_town',
+    'middle_east_capital','middle_east_city','middle_east_town','north_africa_capital','north_africa_city','north_africa_town',
+    'north_america_capital','north_america_city','north_america_town','northern_europe_capital','northern_europe_city','northern_europe_town',
+    'oceania_capital','oceania_city','oceania_town','shingye_capital','shingye_city','shingye_town',
+    'south_africa_capital','south_africa_city','south_africa_town','south_america_capital','south_america_city','south_america_town',
+    'south_asia_capital','south_asia_city','south_asia_town','southeast_asia_capital','southeast_asia_city','southeast_asia_town',
+    'southern_europe_capital','southern_europe_city','southern_europe_town','sylvanar_capital','sylvanar_city','sylvanar_town',
+    'west_africa_capital','west_africa_city','west_africa_town']);
 
 /** 시험용: ?illus=plaza_iso (어느 도시에서나 사선 광장 맵), ?illus=off (해제) */
 export const readIllusFlag = (): string => {
