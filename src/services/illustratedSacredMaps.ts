@@ -295,7 +295,7 @@ export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: 
  */
 /** 그림 + 마스크를 합친 "물체만 남긴" 그림 (마스크가 불러와지면 만들어 두고 계속 쓴다) */
 const maskedCache = new Map<string, HTMLCanvasElement | 'loading' | 'fail'>();
-const getMaskedSource = (def: IllustratedSacred, img: HTMLImageElement): CanvasImageSource => {
+const getMaskedSource = (def: { image: string; occluderMask?: string }, img: HTMLImageElement): CanvasImageSource => {
     if (!def.occluderMask) return img;
     const c = maskedCache.get(def.image);
     if (c instanceof HTMLCanvasElement) return c;
@@ -350,5 +350,109 @@ export const drawSacredOcclusion = (
         ctx.drawImage(src, x0 * kx, y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky, x0, y0, x1 - x0, y1 - y0);
         ctx.restore();
     }
+    return playerHidden;
+};
+
+/** 물체 밑단 정보(깊이 지도)로 가리는 방식을 쓰는 그림: 신의 거처처럼 난간·기둥이 서로 이어진 큰 그림용 */
+export interface SacredDepthOcc {
+    image: string;
+    occluderMask: string;
+    /** 알파=물체 여부, R·G=그 물체의 밑단 세로 위치(그림 픽셀, 16비트) */
+    depthMap: string;
+    cols: number;
+    rows: number;
+}
+
+const depthCache = new Map<string, { data: Uint8ClampedArray; w: number; h: number } | 'loading' | 'fail'>();
+const getDepthData = (def: SacredDepthOcc) => {
+    const c = depthCache.get(def.depthMap);
+    if (c && c !== 'loading' && c !== 'fail') return c;
+    if (c === undefined) {
+        depthCache.set(def.depthMap, 'loading');
+        const m = new Image();
+        m.onload = () => {
+            const cv = document.createElement('canvas');
+            cv.width = m.naturalWidth;
+            cv.height = m.naturalHeight;
+            const g = cv.getContext('2d', { willReadFrequently: true });
+            if (!g) { depthCache.set(def.depthMap, 'fail'); return; }
+            g.drawImage(m, 0, 0);
+            depthCache.set(def.depthMap, { data: g.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height });
+        };
+        m.onerror = () => depthCache.set(def.depthMap, 'fail');
+        m.src = getPublicUrl(def.depthMap);
+    }
+    return null;
+};
+
+let depthScratch: HTMLCanvasElement | null = null;
+let depthKeep: HTMLCanvasElement | null = null;
+
+/**
+ * 픽셀마다 "그 물체의 밑단이 캐릭터 발보다 아래(앞)인가"를 보고, 앞에 있는 물체 부분만 캐릭터 위에 다시 덮는다.
+ * 캐릭터를 다 그린 뒤 호출. feet = 캐릭터 발 위치(px), 첫 번째가 플레이어. 플레이어가 가려졌는지 돌려준다.
+ */
+export const drawSacredDepthOcclusion = (
+    ctx: CanvasRenderingContext2D,
+    img: HTMLImageElement,
+    def: SacredDepthOcc,
+    tileSize: number,
+    feet: { x: number; y: number }[],
+    bodyH = 64
+): boolean => {
+    const depth = getDepthData(def);
+    const src = getMaskedSource(def, img);
+    if (!depth || src === img) return false;
+    const sx = img.naturalWidth / (def.cols * tileSize);
+    const sy = img.naturalHeight / (def.rows * tileSize);
+    const bw = 48;
+    if (!depthScratch) depthScratch = document.createElement('canvas');
+    if (!depthKeep) depthKeep = document.createElement('canvas');
+    depthScratch.width = bw;
+    depthScratch.height = bodyH;
+    let playerHidden = false;
+    feet.forEach((f, idx) => {
+        const wx0 = f.x - bw / 2;
+        const wy0 = f.y - bodyH;
+        const ix0 = Math.max(0, Math.floor(wx0 * sx));
+        const iy0 = Math.max(0, Math.floor(wy0 * sy));
+        const ix1 = Math.min(depth.w, Math.ceil((wx0 + bw) * sx));
+        const iy1 = Math.min(depth.h, Math.ceil(f.y * sy));
+        const rw = ix1 - ix0;
+        const rh = iy1 - iy0;
+        if (rw <= 0 || rh <= 0) return;
+        const feetImg = f.y * sy;
+        const keep = depthKeep as HTMLCanvasElement;
+        keep.width = rw;
+        keep.height = rh;
+        const kg = keep.getContext('2d');
+        if (!kg) return;
+        const out = kg.createImageData(rw, rh);
+        let n = 0;
+        for (let yy = 0; yy < rh; yy++) {
+            for (let xx = 0; xx < rw; xx++) {
+                const p = ((iy0 + yy) * depth.w + (ix0 + xx)) * 4;
+                if (depth.data[p + 3] === 0) continue;
+                const base = (depth.data[p] << 8) | depth.data[p + 1];
+                if (base > feetImg + 2) {
+                    out.data[(yy * rw + xx) * 4 + 3] = 255;
+                    n++;
+                }
+            }
+        }
+        if (n < 6) return;
+        if (idx === 0 && n > 40) playerHidden = true;
+        kg.putImageData(out, 0, 0);
+        const sg = (depthScratch as HTMLCanvasElement).getContext('2d');
+        if (!sg) return;
+        sg.globalCompositeOperation = 'source-over';
+        sg.clearRect(0, 0, bw, bodyH);
+        sg.imageSmoothingEnabled = true;
+        // 해당 영역의 "물체만 남긴 그림"을 캐릭터 몸 크기에 맞춰 옮기고, 앞에 있는 부분만 남긴다
+        sg.drawImage(src, ix0, iy0, rw, rh, (ix0 / sx - wx0), (iy0 / sy - wy0), rw / sx, rh / sy);
+        sg.globalCompositeOperation = 'destination-in';
+        sg.drawImage(keep, 0, 0, rw, rh, (ix0 / sx - wx0), (iy0 / sy - wy0), rw / sx, rh / sy);
+        ctx.drawImage(depthScratch as HTMLCanvasElement, wx0, wy0);
+    });
     return playerHidden;
 };

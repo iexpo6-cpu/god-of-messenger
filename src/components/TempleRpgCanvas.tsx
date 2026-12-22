@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
-import { findIllustratedSacred, drawSacredOcclusion, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
+import { findIllustratedSacred, drawSacredOcclusion, drawSacredDepthOcclusion, type SacredDepthOcc, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
@@ -55,6 +55,14 @@ const LEGACY_ROWS = 110;
 const ELLA_COLS = 72;
 const ELLA_ROWS = 58;
 // 그림(1280x1024) 위에서 직접 잰 걸을 수 있는 바닥. 이 밖(기둥·난간·물·나무·돔·성벽)은 막힌다
+/** 신의 거처 그림의 가림: 물체 모양 마스크 + 물체별 밑단 높이(깊이 지도) */
+const ELLA_DEPTH_OCC: SacredDepthOcc = {
+    image: 'maps/sacred/temple_ella_sanctum.webp',
+    occluderMask: 'maps/sacred/occ/temple_ella_sanctum.png',
+    depthMap: 'maps/sacred/occ/temple_ella_sanctum_depth.png',
+    cols: ELLA_COLS,
+    rows: ELLA_ROWS
+};
 const ELLA_IMG_W = 1280;
 const ELLA_IMG_H = 1024;
 const ELLA_SPAWN: [number, number] = [34, 42];
@@ -1277,6 +1285,19 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
                         const hiddenNow = drawSacredOcclusion(ctx, illusImgNow, illus, TILE, feetList);
                         // 가려진 플레이어는 어디 있는지 알 수 있게 흐릿한 윤곽으로 다시 그린다 (도시 맵과 같은 방식)
+                        if (hiddenNow && pspr && pspr.complete && pspr.naturalWidth > 0) {
+                            ctx.save();
+                            ctx.globalAlpha = 0.45;
+                            ctx.drawImage(pspr, Math.max(0, Math.min(2, p.walkFrame)) * (pspr.naturalWidth / 3), (DIRECTION_ROW_MAP[p.dir] ?? 0) * (pspr.naturalHeight / 4), pspr.naturalWidth / 3, pspr.naturalHeight / 4, p.x - 24, p.y - 28, 48, 48);
+                            ctx.restore();
+                        }
+                    }
+
+                    // 5-2. 신의 거처: 물체마다 밑단 높이(깊이 지도)를 보고, 발보다 앞에 있는 난간·기둥·나무만 다시 덮는다
+                    if (isEllaSanctum && illusImgNow) {
+                        const feetList = [{ x: p.x, y: p.y + 18 }];
+                        npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
+                        const hiddenNow = drawSacredDepthOcclusion(ctx, illusImgNow, ELLA_DEPTH_OCC, TILE, feetList);
                         if (hiddenNow && pspr && pspr.complete && pspr.naturalWidth > 0) {
                             ctx.save();
                             ctx.globalAlpha = 0.45;

@@ -484,6 +484,24 @@ function drawProceduralInteriorProp(ctx: CanvasRenderingContext2D, prop: Interio
     }
 }
 
+/** 방 그림 + 앞쪽 마스크 = "맨 앞 구조물만 남긴 그림" (마스크가 불러와지면 한 번 만들어 두고 계속 쓴다) */
+const frontMaskedCache = new Map<string, HTMLCanvasElement>();
+const getFrontMaskedPic = (pic: HTMLImageElement, mask: HTMLImageElement | null | undefined, key: string): HTMLCanvasElement | null => {
+    const cached = frontMaskedCache.get(key);
+    if (cached) return cached;
+    if (!mask || !mask.complete || mask.naturalWidth <= 0) return null;
+    const cv = document.createElement('canvas');
+    cv.width = pic.naturalWidth;
+    cv.height = pic.naturalHeight;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    g.drawImage(pic, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mask, 0, 0, cv.width, cv.height);
+    frontMaskedCache.set(key, cv);
+    return cv;
+};
+
 const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     character,
     facility,
@@ -549,6 +567,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     // Preload character, resident, monster, terrain, and optional interior prop PNGs
     useEffect(() => {
         if (mapData.illusImage) loadCityAssetImage(getPublicUrl(mapData.illusImage));
+        if (mapData.illusMask) loadCityAssetImage(getPublicUrl(mapData.illusMask));
         const spriteUrls = new Set<string>([playerSpriteUrl, ...mapData.residents.map(r => r.spriteUrl)]);
         spriteUrls.forEach(url => {
             loadRpgSpriteImage(url);
@@ -1490,7 +1509,13 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 });
 
                 // 기지 시설 내부 모든 일러스트 맵의 하단 출구 상단 석재 아치 테두리 뒤로 캐릭터가 자연스럽게 가려지도록 처리
-                if (illusReady && illusPic && mapData.exitGate) {
+                // 그림에서 따로 만든 마스크가 있으면 그것(아치·모서리 기둥 등 맨 앞 구조물)만 다시 덮는다
+                const frontMask = illusReady && illusPic && mapData.illusMask
+                    ? getFrontMaskedPic(illusPic, getCachedCityAssetImage(getPublicUrl(mapData.illusMask)), mapData.illusMask)
+                    : null;
+                if (frontMask) {
+                    ctx.drawImage(frontMask, 0, 0, mapW, mapH);
+                } else if (illusReady && illusPic && mapData.exitGate) {
                     const gateCx = (mapData.exitGate.x + mapData.exitGate.w / 2) * BASE_TILE_SIZE;
                     const gateW = mapData.exitGate.w * BASE_TILE_SIZE;
                     const archSpringY = mapH - BASE_TILE_SIZE * 1.15;

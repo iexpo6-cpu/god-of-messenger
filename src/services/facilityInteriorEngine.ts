@@ -724,6 +724,8 @@ export interface FacilityInteriorMapData {
     customFloorSprite?: string;
     /** 통짜 그림 방 (있으면 타일 바닥·벽 대신 이 그림을 그린다) */
     illusImage?: string;
+    /** 방 맨 앞쪽(아치·모서리 기둥) 가림 마스크 그림 (없으면 예전 아치 가림) */
+    illusMask?: string;
     /** 그림 방에서 이 칸이 걸을 수 있는 바닥인가 (가구 놓기 제한에 쓴다) */
     illusWalkable?: (tx: number, ty: number) => boolean;
     /** 지금 보고 있는 주택 (숙소 내부일 때) */
@@ -1859,6 +1861,7 @@ export const generateFacilityInteriorMap = (
         spawnPos: { x: cx, y: rows - 3 },
         exitGate,
         illusImage: facilityIllus ? facilityIllus.image : undefined,
+        illusMask: facilityIllus ? facilityIllus.occluderMask : undefined,
         illusWalkable: facilityIllus ? (tx: number, ty: number) => isFacilityIllusTileWalkable(facilityIllus, tx, ty) : undefined,
         customFloorSprite: activeHouse?.interiorLayout?.floor ? HOUSE_FLOOR_MAP[activeHouse.interiorLayout.floor]?.sprite : undefined,
         activeHouseId: activeHouse?.id

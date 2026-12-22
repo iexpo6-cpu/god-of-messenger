@@ -21,6 +21,8 @@ export interface IllustratedFacilityDef {
     floor: readonly NormPoint[];
     /** 바닥 안이지만 막을 사각형들 (그림 속 기둥 밑동 등): [x0, y0, x1, y1] 비율 */
     blocks: readonly (readonly [number, number, number, number])[];
+    /** 방 맨 앞쪽(출입구 아치·모서리 기둥)만 흰색인 마스크 그림. 있으면 캐릭터 위에 이 부분만 다시 덮는다 */
+    occluderMask?: string;
 }
 
 /** 단계별 방 칸 수 (Lv2 / Lv4 / Lv5 의 기존 크기를 그대로 쓴다) */
@@ -88,6 +90,11 @@ const CUTAWAY_FLOOR: readonly NormPoint[] = [
 /** 맨 아래 양쪽 모서리 기둥 */
 const CUTAWAY_BLOCKS: IllustratedFacilityDef['blocks'] = [[0, 0.78, 0.075, 1], [0.925, 0.78, 1, 1]];
 
+/** 그림에서 따로 만든 앞쪽 가림 마스크가 있는 방 그림 이름 (public/maps/facility/occ/<이름>.png) */
+export const FACILITY_OCC_MASKS: ReadonlySet<string> = new Set<string>([]);
+const occMaskOf = (imageName: string): string | undefined =>
+    FACILITY_OCC_MASKS.has(imageName) ? `maps/facility/occ/${imageName}.png` : undefined;
+
 export const findIllustratedFacility = (facilityType: string, level: number): IllustratedFacilityDef | undefined => {
     if (readIllusFlag() === 'off') return undefined;
     const entry = FACILITY_ILLUS[facilityType];
@@ -100,7 +107,8 @@ export const findIllustratedFacility = (facilityType: string, level: number): Il
         cols: dims.cols,
         rows: dims.rows,
         floor: entry.floor ?? CUTAWAY_FLOOR,
-        blocks: entry.floor ? [] : CUTAWAY_BLOCKS
+        blocks: entry.floor ? [] : CUTAWAY_BLOCKS,
+        occluderMask: occMaskOf(`${facilityType}_t${tier + 1}`)
     };
 };
 
@@ -118,7 +126,7 @@ export const findIllustratedHouseInterior = (houseType: string): IllustratedFaci
     if (readIllusFlag() === 'off') return undefined;
     const h = HOUSE_ILLUS[houseType];
     if (!h) return undefined;
-    return { image: `maps/facility/${h.image}.webp`, cols: h.cols, rows: h.rows, floor: CUTAWAY_FLOOR, blocks: CUTAWAY_BLOCKS };
+    return { image: `maps/facility/${h.image}.webp`, cols: h.cols, rows: h.rows, floor: CUTAWAY_FLOOR, blocks: CUTAWAY_BLOCKS, occluderMask: occMaskOf(h.image) };
 };
 
 export const getIllustratedFacilityUrl = (def: IllustratedFacilityDef): string => getPublicUrl(def.image);
