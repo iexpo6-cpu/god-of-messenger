@@ -15,6 +15,7 @@ import {
     isSchoolIllusPointBlocked,
     type SchoolIllusScene
 } from '../services/illustratedSchoolMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { MAX_PARTY_SIZE, SCHOOL_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
 import { addMasteryExp, calculateFinalStats, generateClassmates, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
 import { processTimeSkip } from '../services/timeEngine';
@@ -3118,7 +3119,13 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 if (tiledBg) drawTiledLayers(ctx, tiledBg, true);
                 // 그림 맵: 지붕·나무 윗부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
                 let playerOccluded = false;
-                if (illusDef?.occluders && illusUrl) {
+                if (illusDef?.occ && illusUrl) {
+                    // 그림에서 따로 만든 마스크 + 밑단 깊이 지도: 발보다 앞에 있는 건물·나무 윗부분만 다시 덮는다
+                    const occImg2 = getCachedCityAssetImage(illusUrl);
+                    if (occImg2 && occImg2.complete && occImg2.naturalWidth > 0) {
+                        playerOccluded = drawSacredDepthOcclusion(ctx, occImg2, illusDef.occ, ts, [{ x: p.x, y: p.y + 4 }], 56, { x: 0, y: 0, w: cols * ts, h: rows * ts });
+                    }
+                } else if (illusDef?.occluders && illusUrl) {
                     const occImg = getCachedCityAssetImage(illusUrl);
                     if (occImg && occImg.complete && occImg.naturalWidth > 0) {
                         const kx = occImg.naturalWidth / (cols * ts);

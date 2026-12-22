@@ -57,7 +57,21 @@ export interface IllustratedSchoolDef {
     exitX?: number;
     /** 캐릭터 위로 다시 덮을 그림 부분(지붕·나무 윗부분). 캐릭터 발이 baseY(px)보다 위(뒤쪽)에 있을 때만 덮는다 */
     occluders?: SchoolIllusOccluder[];
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도). 있으면 위의 사각형·타원 가림 대신 쓴다 */
+    occ?: { image: string; occluderMask: string; depthMap: string };
 }
+
+/** 가림 마스크가 만들어진 학교 그림 (maps/school/occ/<그림 이름>.png 와 _depth.png) */
+export const SCHOOL_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'abyssalon_campus_elementary', 'abyssalon_campus_high', 'abyssalon_campus_middle', 'abyssalon_plaza', 'africa_campus_elementary', 'africa_campus_high', 'africa_campus_middle', 'africa_plaza', 'americas_campus_elementary', 'americas_campus_high', 'americas_campus_middle', 'americas_plaza', 'arid_campus_elementary', 'arid_campus_high', 'arid_campus_middle', 'arid_plaza', 'east_asia_campus_elementary', 'east_asia_campus_high', 'east_asia_campus_middle', 'east_asia_plaza', 'europe_campus_elementary', 'europe_campus_high', 'europe_campus_middle', 'europe_plaza', 'feraldia_campus_elementary', 'feraldia_campus_high', 'feraldia_campus_middle', 'feraldia_plaza', 'northern_europe_campus_elementary', 'northern_europe_campus_high', 'northern_europe_campus_middle', 'northern_europe_plaza', 'southern_europe_campus_elementary', 'southern_europe_campus_high', 'southern_europe_campus_middle', 'southern_europe_plaza', 'south_asia_campus_elementary', 'south_asia_campus_high', 'south_asia_campus_middle', 'south_asia_plaza', 'sylvanar_campus_elementary', 'sylvanar_campus_high', 'sylvanar_campus_middle', 'sylvanar_plaza'
+]);
+
+const schoolOcc = (image: string): IllustratedSchoolDef['occ'] => {
+    const stem = image.replace(/^maps\/school\//, '').replace(/\.webp$/, '');
+    return SCHOOL_OCC_KEYS.has(stem)
+        ? { image, occluderMask: `maps/school/occ/${stem}.png`, depthMap: `maps/school/occ/${stem}_depth.png` }
+        : undefined;
+};
 
 export interface SchoolIllusOccluder {
     shape: 'rect' | 'ellipse';
@@ -301,10 +315,14 @@ export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusS
     if (!DISTRICT_ILLUS_CULTURES.has(cultureKey)) return undefined;
     const group = RESIDENTIAL_STREET_GROUP[cultureKey];
     if (!group || !SCHOOL_ILLUS_GROUPS.has(group)) return undefined;
-    if (scene === 'plaza') return { image: `maps/school/${group}_plaza.webp`, ...PLAZA };
+    if (scene === 'plaza') {
+        const image = `maps/school/${group}_plaza.webp`;
+        return { image, ...PLAZA, occ: schoolOcc(image) };
+    }
     if (scene.startsWith('campus_')) {
         // 초급·중급·고급은 배치가 같고 그림 분위기만 다르다
-        return { image: `maps/school/${group}_${scene}.webp`, ...CAMPUS };
+        const image = `maps/school/${group}_${scene}.webp`;
+        return { image, ...CAMPUS, occ: schoolOcc(image) };
     }
     const room = ROOM_DEFS[scene];
     if (!room) return undefined;

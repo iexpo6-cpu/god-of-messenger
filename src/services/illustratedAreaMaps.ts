@@ -24,7 +24,23 @@ export interface IllustratedAreaBase {
     rows: number;
     /** 걸을 수 없는 곳 (칸) */
     blocks: AreaRect[];
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도). 마스크가 있는 그림에만 붙는다 */
+    occ?: { image: string; occluderMask: string; depthMap: string };
 }
+
+/**
+ * 가림 마스크가 만들어진 그림 ("<폴더>/<그림 이름>", 예: 'area/outskirts_europe', 'faction/mil_europe', 'school/europe_plaza').
+ * 마스크 파일은 maps/<폴더>/occ/<그림 이름>.png 와 _depth.png
+ */
+export const AREA_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'area/outskirts_africa', 'area/outskirts_americas', 'area/outskirts_arid', 'area/outskirts_divine', 'area/outskirts_east_asia', 'area/outskirts_feraldia', 'area/outskirts_general', 'area/outskirts_magye', 'area/outskirts_northern_europe', 'area/outskirts_southern_europe', 'area/outskirts_south_asia', 'area/outskirts_sylvanar', 'area/race_beast', 'area/race_demon', 'area/race_elf'
+]);
+
+export const areaOccFor = (image: string): IllustratedAreaBase['occ'] => {
+    const m = /^maps\/([^/]+)\/([^/]+)\.webp$/.exec(image);
+    if (!m || !AREA_OCC_KEYS.has(`${m[1]}/${m[2]}`)) return undefined;
+    return { image, occluderMask: `maps/${m[1]}/occ/${m[2]}.png`, depthMap: `maps/${m[1]}/occ/${m[2]}_depth.png` };
+};
 
 export const isAreaPointBlocked = (def: IllustratedAreaBase, tileSize: number, px: number, py: number): boolean => {
     if (px < 0 || py < 0 || px >= def.cols * tileSize || py >= def.rows * tileSize) return true;
@@ -152,10 +168,12 @@ export const findIllustratedOutskirtsHub = (kind: OutskirtsHubKind, cultureKey?:
     if (kind === 'general' && cultureKey) {
         const group = OVERLAND_GROUND_GROUP[cultureKey];
         if (group && OUTSKIRTS_CULTURE_GROUPS.has(group)) {
-            return { image: `maps/area/outskirts_${group}.webp`, ...def };
+            const image = `maps/area/outskirts_${group}.webp`;
+            return { image, ...def, occ: areaOccFor(image) };
         }
     }
-    return { image: `maps/area/outskirts_${kind}.webp`, ...def };
+    const image = `maps/area/outskirts_${kind}.webp`;
+    return { image, ...def, occ: areaOccFor(image) };
 };
 
 /* ────────────────────────── 도시 외곽 성문 허브 (24x16) ────────────────────────── */
@@ -368,7 +386,8 @@ export const findIllustratedRaceHub = (kind: RaceHubIllusKind): IllustratedRaceH
     if (readIllusFlag() === 'off') return undefined;
     const def = RACE_DEFS[kind];
     if (!def) return undefined;
-    return { image: `maps/area/race_${kind}.webp`, ...def };
+    const image = `maps/area/race_${kind}.webp`;
+    return { image, ...def, occ: areaOccFor(image) };
 };
 
 /* ────────────────────────── 지역 행정청 (수도 22x15 / 지역 18x13) ────────────────────────── */

@@ -35,6 +35,7 @@ import { DEMON_SLAVE_REQUIRED_REPUTATION } from '../services/demonSlaveMarket';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedRaceHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 
 export type RaceHubKind = 'elf' | 'beast' | 'demon';
 
@@ -610,6 +611,15 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48);
                     } else {
                         drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey);
+                    }
+
+                    // 건물·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
+                    if (illus?.occ && illusUrl) {
+                        const occImg = getCachedCityAssetImage(illusUrl);
+                        if (occImg && occImg.complete && occImg.naturalWidth > 0) {
+                            const occFeet = [{ x: p.x, y: p.y + 14 }, ...npcRuntimeRef.current.map(n => ({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 14 }))];
+                            drawSacredDepthOcclusion(ctx, occImg, illus.occ, TILE, occFeet, 56, { x: 0, y: 0, w: COLS * TILE, h: ROWS * TILE });
+                        }
                     }
 
                     particles.forEach(pt => {

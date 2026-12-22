@@ -36,6 +36,7 @@ import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
 import { drawStreetGate } from './district/districtStreetDecor';
 import { findIllustratedOutskirtsHub, getIllustratedAreaUrl, isAreaPointBlocked , findHuntFieldGroundUrl } from '../services/illustratedAreaMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { drawFieldPortal } from './outskirts/fieldPortal';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
@@ -1289,6 +1290,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
                 ctx.fillStyle = '#fef08a';
                 ctx.fillText(character.name, ax, ay + 24);
+
+                // 숲·성벽·성문 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
+                if (drawIllusHub && hubIllus?.occ && hubIllusUrl) {
+                    const hubOccImg = getCachedCityAssetImage(hubIllusUrl);
+                    if (hubOccImg && hubOccImg.complete && hubOccImg.naturalWidth > 0) {
+                        drawSacredDepthOcclusion(ctx, hubOccImg, hubIllus.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
+                    }
+                }
 
                 // Night Darkness Overlay
                 const h = parseHour(character.currentTime);
