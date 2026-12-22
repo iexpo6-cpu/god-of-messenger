@@ -18,8 +18,22 @@ export interface FactionIllusRect {
     h: number;
 }
 
+/** 가림 마스크가 만들어진 용병·군사 그림 (maps/faction/occ/<그림 이름>.png 와 _depth.png) */
+export const FACTION_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'merc_abyssalon', 'merc_africa', 'merc_americas', 'merc_arid', 'merc_east_asia', 'merc_europe', 'merc_feraldia', 'merc_hq', 'merc_northern_europe', 'merc_southern_europe', 'merc_south_asia', 'merc_sylvanar', 'mil_abyssalon', 'mil_africa', 'mil_americas', 'mil_arid', 'mil_cmd', 'mil_east_asia', 'mil_europe', 'mil_feraldia', 'mil_northern_europe', 'mil_southern_europe', 'mil_south_asia', 'mil_sylvanar'
+]);
+
+const factionOcc = (image: string): IllustratedFactionDef['occ'] => {
+    const stem = image.replace(/^maps\/faction\//, '').replace(/\.webp$/, '');
+    return FACTION_OCC_KEYS.has(stem)
+        ? { image, occluderMask: `maps/faction/occ/${stem}.png`, depthMap: `maps/faction/occ/${stem}_depth.png` }
+        : undefined;
+};
+
 export interface IllustratedFactionDef {
     image: string;
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도). 앞쪽 문·난간 뒤를 지날 때 쓴다 */
+    occ?: { image: string; occluderMask: string; depthMap: string };
     cols: number;
     rows: number;
     /** 걸을 수 없는 곳 (px). 벽·가구 밑부분 */
@@ -127,16 +141,21 @@ export const findIllustratedFactionMap = (
     if (readIllusFlag() === 'off') return undefined;
     if (!DISTRICT_ILLUS_CULTURES.has(cultureKey)) return undefined;
     if (room === 'joined_faction' || room === 'own_group') {
-        return { image: 'maps/faction/merc_hq.webp', cols: 18, rows: 12, ...MERC_HQ };
+        const image = 'maps/faction/merc_hq.webp';
+        return { image, cols: 18, rows: 12, ...MERC_HQ, occ: factionOcc(image) };
     }
     if (room === 'military_command') {
-        return { image: 'maps/faction/mil_cmd.webp', cols: 18, rows: 12, ...MIL_CMD };
+        const image = 'maps/faction/mil_cmd.webp';
+        return { image, cols: 18, rows: 12, ...MIL_CMD, occ: factionOcc(image) };
     }
     const group = RESIDENTIAL_STREET_GROUP[cultureKey];
     if (!group) return undefined;
-    return kind === 'Mercenary'
-        ? { image: `maps/faction/merc_${group}.webp`, cols: 24, rows: 16, ...MERC_MAIN }
-        : { image: `maps/faction/mil_${group}.webp`, cols: 24, rows: 16, ...MIL_MAIN };
+    if (kind === 'Mercenary') {
+        const image = `maps/faction/merc_${group}.webp`;
+        return { image, cols: 24, rows: 16, ...MERC_MAIN, occ: factionOcc(image) };
+    }
+    const image = `maps/faction/mil_${group}.webp`;
+    return { image, cols: 24, rows: 16, ...MIL_MAIN, occ: factionOcc(image) };
 };
 
 export const getIllustratedFactionUrl = (def: IllustratedFactionDef): string => getPublicUrl(def.image);

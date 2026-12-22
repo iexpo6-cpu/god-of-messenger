@@ -18,6 +18,7 @@ import {
     resolveCityCultureKey
 } from '../services/cityAssetManifest';
 import { findIllustratedFactionMap, getIllustratedFactionUrl, isFactionPointBlocked } from '../services/illustratedFactionMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import {
     DIRECTION_ROW_MAP,
     getCachedRpgSpriteImage,
@@ -1622,6 +1623,14 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                     ctx.fillText(label, ax, ay + 24);
                     if (act.met) drawEncounterBadge(ctx, ax, ay - 50);
                 });
+
+                // 그림 맵: 출입구 문·앞쪽 난간 뒤로 지나갈 땐 그림을 다시 덮는다
+                if (illusDef?.occ && illusUrl) {
+                    const occImgF = getCachedCityAssetImage(illusUrl);
+                    if (occImgF && occImgF.complete && occImgF.naturalWidth > 0) {
+                        drawSacredDepthOcclusion(ctx, occImgF, illusDef.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
+                    }
+                }
 
                 // 용병끼리 나누는 말, 부대원의 경례 말풍선
                 [...roamers, ...soldiers].forEach(r => {

@@ -36,8 +36,22 @@ export interface DistrictShopFront {
     labelY: number;
 }
 
+/** 가림 마스크가 만들어진 상점·주거 거리 그림 (maps/district/occ/<그림 이름>.png 와 _depth.png) */
+export const DISTRICT_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'abyssalon_street', 'central_asia_street', 'china_street', 'eastern_europe_street', 'europe_street', 'feraldia_street', 'japan_street', 'korea_street', 'middle_east_street', 'northern_europe_street', 'north_africa_street', 'north_america_street', 'oceania_street', 'res_abyssalon_street', 'res_africa_street', 'res_americas_street', 'res_arid_street', 'res_back_alley', 'res_east_asia_street', 'res_europe_street', 'res_feraldia_street', 'res_inn', 'res_memorial', 'res_northern_europe_street', 'res_prophet_savas', 'res_southern_europe_street', 'res_south_asia_street', 'res_sylvanar_street', 'southeast_asia_street', 'southern_europe_street', 'south_africa_street', 'south_america_street', 'south_asia_street', 'sylvanar_street', 'west_africa_street'
+]);
+
+const districtOcc = (image: string): IllustratedDistrictDef['occ'] => {
+    const stem = image.replace(/^maps\/district\//, '').replace(/\.webp$/, '');
+    return DISTRICT_OCC_KEYS.has(stem)
+        ? { image, occluderMask: `maps/district/occ/${stem}.png`, depthMap: `maps/district/occ/${stem}_depth.png` }
+        : undefined;
+};
+
 export interface IllustratedDistrictDef {
     image: string;
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도) */
+    occ?: { image: string; occluderMask: string; depthMap: string };
     cols: number;
     rows: number;
     blocks: DistrictIllusRect[];
@@ -176,16 +190,19 @@ export const findIllustratedDistrictMap = (
         if (spot === 'street') {
             const group = RESIDENTIAL_STREET_GROUP[cultureKey];
             if (!group) return undefined;
-            return { image: `maps/district/res_${group}_street.webp`, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: RES_SHOPS };
+            const sImage = `maps/district/res_${group}_street.webp`;
+            return { image: sImage, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: RES_SHOPS, occ: districtOcc(sImage) };
         }
         const image = RES_ROOM_IMAGE[spot];
         if (!image) return undefined;
-        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE };
-        if (spot === 'inn') return { image, cols: 18, rows: 12, blocks: [...RES_ROOM_BLOCKS, ...INN_TABLES], hostY: 232 };
-        return { image, cols: 18, rows: 12, blocks: RES_ROOM_BLOCKS, hostY: 232 };
+        const rOcc = districtOcc(image);
+        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc };
+        if (spot === 'inn') return { image, cols: 18, rows: 12, blocks: [...RES_ROOM_BLOCKS, ...INN_TABLES], hostY: 232, occ: rOcc };
+        return { image, cols: 18, rows: 12, blocks: RES_ROOM_BLOCKS, hostY: 232, occ: rOcc };
     }
     if (spot === 'street') {
-        return { image: `maps/district/${cultureKey}_street.webp`, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: STREET_SHOPS };
+        const sImage = `maps/district/${cultureKey}_street.webp`;
+        return { image: sImage, cols: 24, rows: 14, blocks: STREET_BLOCKS, shops: STREET_SHOPS, occ: districtOcc(sImage) };
     }
     return { image: `maps/district/${cultureKey}_${spot}.webp`, cols: 18, rows: 12, blocks: ROOM_BLOCKS, hostY: 190 };
 };

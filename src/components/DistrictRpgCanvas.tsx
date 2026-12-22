@@ -67,6 +67,7 @@ import {
     isDistrictPointBlocked,
     type DistrictIllusSpot
 } from '../services/illustratedDistrictMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
 export type VisualDistrictKind = 'Commercial' | 'Residential' | 'RoyalCourt';
@@ -2094,6 +2095,14 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     if (npc?.encounter) drawEncounterBadge(ctx, ax, ay - 50);
                 });
                 flushDecorUntil(Infinity);
+
+                // 그림 맵: 건물·나무·문 앞쪽 부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
+                if (illusDef?.occ) {
+                    const occImgD = getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef));
+                    if (occImgD && occImgD.complete && occImgD.naturalWidth > 0) {
+                        drawSacredDepthOcclusion(ctx, occImgD, illusDef.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
+                    }
+                }
 
                 if (activeBuildingId === 'back_alley') {
                     drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y);
