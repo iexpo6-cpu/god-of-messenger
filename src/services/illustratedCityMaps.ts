@@ -319,15 +319,26 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     );
     const tiles = solid.map(row => row.map(s => (s ? 'wall' : 'road') as CityTilemapData['tiles'][number][number]));
 
+    // 칸이 비어 있어도 몸(가로 20·세로 16)이 막힘 사각형에 걸리면 그 자리에 서면 끼므로, 몸 상자까지 확인한다.
+    // margin 을 주면 사방에 여유가 있는 자리만 통과시킨다 (좁은 틈에 NPC·시작 자리가 놓이지 않게)
+    const standable = (x: number, y: number, margin = 0): boolean => {
+        const cx = x * T + T / 2;
+        const cy = y * T + T / 2;
+        const hw = 10 + margin;
+        const hh = 8 + margin;
+        return !blockedAt(cx - hw, cy - hh) && !blockedAt(cx + hw, cy - hh) && !blockedAt(cx - hw, cy + hh) && !blockedAt(cx + hw, cy + hh);
+    };
     const nearestWalkable = (spot: TileSpot): TileSpot => {
-        if (!solid[spot.ty]?.[spot.tx]) return spot;
-        for (let r = 1; r < 6; r++)
-            for (let dy = -r; dy <= r; dy++)
-                for (let dx = -r; dx <= r; dx++) {
-                    const x = spot.tx + dx;
-                    const y = spot.ty + dy;
-                    if (x >= 1 && y >= 1 && x < cols - 1 && y < rows - 1 && !solid[y][x]) return { tx: x, ty: y };
-                }
+        for (const margin of [6, 0]) {
+            if (!solid[spot.ty]?.[spot.tx] && standable(spot.tx, spot.ty, margin)) return spot;
+            for (let r = 1; r < 8; r++)
+                for (let dy = -r; dy <= r; dy++)
+                    for (let dx = -r; dx <= r; dx++) {
+                        const x = spot.tx + dx;
+                        const y = spot.ty + dy;
+                        if (x >= 1 && y >= 1 && x < cols - 1 && y < rows - 1 && !solid[y][x] && standable(x, y, margin)) return { tx: x, ty: y };
+                    }
+        }
         return spot;
     };
 

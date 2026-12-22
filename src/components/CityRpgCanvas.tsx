@@ -407,13 +407,18 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         if (exit && exit.cityKey === `${nation}|${city}`) {
             const door = mapData.portals.find(pt => pt.id === exit.portalId) || { doorX: exit.doorX, doorY: exit.doorY };
             // 걷는 중 충돌 검사와 같은 몸 상자(가로 ±10, 세로 ±8)가 막힘에 안 걸리는 칸만 시작 자리로 쓴다
-            const canStand = (tx: number, ty: number) => {
+            const standWithMargin = (tx: number, ty: number, margin: number) => {
                 if (!mapData.blockRects && !mapData.walkRects) return true;
                 const cx = tx * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
                 const cy = ty * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
-                return ![[-10, -8], [10, -8], [-10, 8], [10, 8]].some(([dx, dy]) => isMapPointBlocked(mapData, cx + dx, cy + dy));
+                const hw = 10 + margin;
+                const hh = 8 + margin;
+                return ![[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].some(([dx, dy]) => isMapPointBlocked(mapData, cx + dx, cy + dy));
             };
-            const tile = findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY, canStand);
+            // 사방에 여유가 있는 자리를 먼저, 없으면 몸이 겨우 들어가는 자리라도 쓴다
+            const tile =
+                findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY, (x, y) => standWithMargin(x, y, 6)) ||
+                findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY, (x, y) => standWithMargin(x, y, 0));
             if (tile) {
                 sx = tile.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
                 sy = tile.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
