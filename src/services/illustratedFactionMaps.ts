@@ -38,6 +38,8 @@ export interface IllustratedFactionDef {
     rows: number;
     /** 걸을 수 없는 곳 (px). 벽·가구 밑부분 */
     blocks: FactionIllusRect[];
+    /** 출구 가로대 앞에서 나가지는 선 (px). 가로대 자체는 막아 두고, 출구 폭 안에서 이 선 아래로 닿으면 나간다 */
+    exitY?: number;
     /** NPC 번호 → 그림에 맞춘 자리 (타일) */
     npcPos: Record<string, [number, number]>;
     /** 가구 이름표를 얹을 자리 (px, 가운데·아래쪽 기준) */
@@ -50,13 +52,34 @@ export interface IllustratedFactionDef {
 
 const B = (x: number, y: number, w: number, h: number): FactionIllusRect => ({ x, y, w, h });
 
+/**
+ * 그림의 좌우 벽은 위로 갈수록 안쪽으로 비스듬히 들어와 있어서 세로 직선 막힘으로는 위쪽에서 벽 위에 설 수 있다.
+ * 벽 안쪽 경계(바닥이 시작되는 선)를 기울기대로 따라가는 40px 단위 계단 막힘을 만든다.
+ * xl0·xr0: y0에서 왼쪽·오른쪽 벽 안쪽 경계의 x, kl·kr: 아래로 1px 내려갈 때 바깥쪽으로 벌어지는 양
+ */
+const slantWalls = (yTop: number, yBot: number, y0: number, xl0: number, kl: number, xr0: number, kr: number, W: number): FactionIllusRect[] => {
+    const out: FactionIllusRect[] = [];
+    for (let y = yTop; y < yBot; y += 40) {
+        const h = Math.min(40, yBot - y);
+        // 발이 벽 밑단에 딱 붙지 않게 안쪽으로 14px 여유를 둔다
+        const xl = Math.round(Math.max(0, xl0 - kl * (y - y0))) + 14;
+        const xr = Math.round(Math.min(W, xr0 + kr * (y - y0))) - 14;
+        if (xl > 0) out.push(B(0, y, xl, h));
+        if (xr < W) out.push(B(xr, y, W - xr, h));
+    }
+    return out;
+};
+
 /** 길드 홀 (24x16칸 = 960x640px) */
 const MERC_MAIN = {
     blocks: [
-        B(0, 0, 960, 175), B(388, 175, 185, 72), B(0, 160, 75, 400), B(895, 160, 65, 400),
+        B(0, 0, 960, 175), B(388, 175, 185, 72), ...slantWalls(160, 555, 160, 149, 0.35, 827, 0.32, 960),
         B(0, 555, 400, 85), B(560, 555, 400, 85),
+        // 출구 앞 가로대: 밟고 서지 못하게 막고, 닿으면 나간다 (exitY)
+        B(400, 480, 160, 160),
         B(95, 370, 75, 28), B(770, 320, 110, 75), B(190, 430, 125, 95), B(675, 450, 85, 55)
     ],
+    exitY: 472,
     npcPos: {
         merc_reg: [11.5, 5.3] as [number, number],
         merc_black: [6.2, 4.6] as [number, number],
@@ -77,10 +100,12 @@ const MERC_MAIN = {
 /** 군사 본부 홀 (24x16칸) */
 const MIL_MAIN = {
     blocks: [
-        B(0, 0, 960, 135), B(425, 165, 135, 70), B(615, 120, 80, 50), B(0, 135, 115, 425),
-        B(115, 300, 25, 50), B(870, 135, 90, 425), B(225, 440, 100, 65), B(655, 445, 85, 45),
-        B(0, 555, 400, 85), B(560, 555, 400, 85)
+        B(0, 0, 960, 135), B(425, 165, 135, 70), B(615, 120, 80, 50), ...slantWalls(135, 555, 135, 144, 0.37, 827, 0.36, 960),
+        B(115, 300, 25, 50), B(225, 440, 100, 65), B(655, 445, 85, 45),
+        B(0, 555, 400, 85), B(560, 555, 400, 85),
+        B(400, 480, 160, 160)
     ],
+    exitY: 472,
     npcPos: {
         mil_enlist: [8.6, 11.6] as [number, number],
         mil_duty: [11.5, 5.5] as [number, number],
@@ -98,9 +123,11 @@ const MIL_MAIN = {
 const MERC_HQ = {
     blocks: [
         B(0, 0, 720, 150), B(305, 175, 110, 45), B(280, 175, 25, 35), B(415, 175, 25, 35), B(560, 150, 60, 40),
-        B(0, 150, 45, 260), B(45, 255, 100, 65), B(670, 150, 50, 260), B(585, 260, 45, 30), B(630, 290, 40, 50),
-        B(0, 400, 280, 80), B(440, 400, 280, 80)
+        ...slantWalls(150, 400, 150, 77, 0.28, 656, 0.2, 720), B(45, 255, 100, 65), B(585, 260, 45, 30), B(630, 290, 40, 50),
+        B(0, 400, 280, 80), B(440, 400, 280, 80),
+        B(280, 362, 160, 118)
     ],
+    exitY: 355,
     npcPos: {
         jf_leader: [8.5, 4.3] as [number, number],
         jf_trainer: [12.8, 6.2] as [number, number],
@@ -119,9 +146,11 @@ const MERC_HQ = {
 const MIL_CMD = {
     blocks: [
         B(0, 0, 720, 125), B(280, 125, 160, 72), B(110, 140, 45, 35), B(565, 140, 45, 35),
-        B(0, 125, 45, 290), B(55, 255, 105, 65), B(665, 125, 55, 290), B(600, 260, 55, 60),
-        B(0, 400, 280, 80), B(440, 400, 280, 80)
+        ...slantWalls(125, 400, 125, 84, 0.28, 651, 0.2, 720), B(55, 255, 105, 65), B(600, 260, 55, 60),
+        B(0, 400, 280, 80), B(440, 400, 280, 80),
+        B(280, 362, 160, 118)
     ],
+    exitY: 355,
     npcPos: {
         mc_cmd: [8.5, 4.5] as [number, number]
     },

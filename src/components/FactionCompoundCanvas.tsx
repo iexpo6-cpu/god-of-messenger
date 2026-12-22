@@ -995,7 +995,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
 
     const playerRef = useRef({
         x: 11.5 * CITY_TILE_SIZE,
-        y: 13.6 * CITY_TILE_SIZE,
+        y: 11.6 * CITY_TILE_SIZE,
         dir: 'up' as SpriteDirection,
         moving: false,
         walkFrame: 1,
@@ -1018,7 +1018,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         setSelectedNpc(null);
         savedMainPosRef.current = { x: playerRef.current.x, y: playerRef.current.y };
         playerRef.current.x = 8.5 * CITY_TILE_SIZE;
-        playerRef.current.y = 9.8 * CITY_TILE_SIZE;
+        playerRef.current.y = 8.4 * CITY_TILE_SIZE;
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
@@ -1034,7 +1034,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             playerRef.current.y = savedMainPosRef.current.y + 10;
         } else {
             playerRef.current.x = 11.5 * CITY_TILE_SIZE;
-            playerRef.current.y = 12.0 * CITY_TILE_SIZE;
+            playerRef.current.y = 11.6 * CITY_TILE_SIZE;
         }
         playerRef.current.dir = 'down';
         playerRef.current.targetX = null;
@@ -1427,7 +1427,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             const pty = Math.floor(p.y / CITY_TILE_SIZE);
             const exitMin = subRoom ? 7 : 10;
             const exitMax = subRoom ? 10 : 13;
-            if (Date.now() > exitCooldownRef.current && pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax) {
+            const atExit = illusDef?.exitY !== undefined
+                ? p.y >= illusDef.exitY && p.x >= exitMin * CITY_TILE_SIZE && p.x <= (exitMax + 1) * CITY_TILE_SIZE
+                : pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax;
+            if (Date.now() > exitCooldownRef.current && atExit) {
                 if (subRoom) exitSubRoom();
                 else onExitToCity();
                 return;
