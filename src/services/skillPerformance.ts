@@ -108,8 +108,18 @@ export const planDamageDelayMs = (
     return Math.min(4000, start + after);
 };
 
-export const anchorOf = (anim?: Pick<SkillFrameAnimation, 'anchor'> | null): FxAnchor =>
-    anim?.anchor === 'caster' || anim?.anchor === 'travel' || anim?.anchor === 'beam' ? anim.anchor : 'target';
+/** 위치 방식. 통합 프레임은 따로 정하지 않으면 시전자 자리에서 재생한다 */
+export const anchorOf = (anim?: Pick<SkillFrameAnimation, 'anchor' | 'combined'> | null): FxAnchor => {
+    if (anim?.anchor === 'caster' || anim?.anchor === 'travel' || anim?.anchor === 'beam' || anim?.anchor === 'target') {
+        // 'target'을 직접 고른 경우만 대상 위. 없으면 예전 스킬은 대상 위, 통합 프레임은 시전자 자리
+        return anim.anchor;
+    }
+    return anim?.combined ? 'caster' : 'target';
+};
+
+/** 통합 프레임이 시전자 자리에서 재생되는지 (이때만 시전자 스프라이트를 숨긴다) */
+export const isCombinedAtCaster = (anim?: Pick<SkillFrameAnimation, 'anchor' | 'combined'> | null): boolean =>
+    !!anim?.combined && anchorOf(anim) === 'caster';
 
 /** 시전 동작이 N칸일 때 자동으로 정하는 타격 칸 (1부터): 마지막 칸 직전 */
 export const autoHitFrame = (poseFrames: number): number => Math.max(1, Math.round(poseFrames) - 1);
@@ -171,7 +181,7 @@ const MAX_BOX = 920;
 export const computeFxPlacement = (p: FxPlacementInput): FxPlacement => {
     const { anchor, caster, target, boxSize } = p;
     const facing = Number(p.facingDeg) || 0;
-    if (p.combined && caster) {
+    if (p.combined && anchor === 'caster' && caster) {
         return { x: caster.x, y: caster.y, size: boxSize, rotateDeg: 0, flipX: target.x < caster.x - 4 };
     }
     // 시전자 좌표가 없거나 대상과 겹치면 대상 위로 되돌린다

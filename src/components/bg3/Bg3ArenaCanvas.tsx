@@ -65,7 +65,7 @@ import {
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../../messengerVideoData';
 import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations, planFrameEffectTiming, getFrameAnimDurationMs, planImpactDelayMs } from '../CombatVFX';
-import { isCombined, planHitDelayMs } from '../../services/skillPerformance';
+import { isCombined, isCombinedAtCaster, planHitDelayMs } from '../../services/skillPerformance';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
@@ -1483,8 +1483,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     frameDelayMsPlanned = plan.frameDelayMs;
                     // 통합 프레임: 재생하는 동안 시전자를 숨기고 대상 쪽을 보게 한다
                     if (isCombined(frameAnimation) && targets[0]) {
-                        const fromAt = now + plan.frameDelayMs;
-                        hiddenWindowRef.current[caster.id] = { from: fromAt, until: fromAt + getFrameAnimDurationMs(frameAnimation) + 60 };
+                        // 시전자 자리에서 재생할 때만 숨긴다 (대상 위·날아감·뻗음이면 시전자는 그대로 보인다)
+                        if (isCombinedAtCaster(frameAnimation)) {
+                            const fromAt = now + plan.frameDelayMs;
+                            hiddenWindowRef.current[caster.id] = { from: fromAt, until: fromAt + getFrameAnimDurationMs(frameAnimation) + 60 };
+                        }
                         const faceAngle = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
                         setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(faceAngle) } : u)));
                     }
