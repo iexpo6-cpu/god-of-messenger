@@ -7,7 +7,7 @@ import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import { useRandomEncounter } from './useRandomEncounter';
 import { drawEncounterBadge } from '../utils/canvasEncounterNpc';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -972,7 +972,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     // 화면을 꽉 채우도록 맵을 키우는 배율 (맵이 화면보다 작으면 검은 여백이 생기지 않게 한다)
     const fitZoomRef = useRef(1);
     const cameraRef = useRef({ x: 0, y: 0 });
@@ -2208,7 +2208,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 width={viewportSize.w}
                 height={viewportSize.h}
                 onClick={handleCanvasClick}
-                {...pinchHandlers}
                 style={{ touchAction: 'none' }}
                 className="block w-full h-full cursor-pointer"
             />
@@ -2322,13 +2321,6 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 dpadDirRef={dpadRef}
                 dpadVectorRef={dpadVectorRef}
                 onInteract={handleInteract}
-            />
-            <CanvasZoomControls
-                zoom={canvasZoom}
-                onZoomIn={zoomIn}
-                onZoomOut={zoomOut}
-                onReset={resetZoom}
-                className="top-14 right-2.5 sm:top-16 sm:right-3.5"
             />
 
             {/* NPC Dialogue Card */}

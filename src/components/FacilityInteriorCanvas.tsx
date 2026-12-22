@@ -6,7 +6,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { getPublicUrl } from '../services/illustratedCityMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -617,7 +617,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     // 화면 꽉 채우기까지 반영한 실제 배율 (클릭 좌표 변환에도 같은 값을 쓴다)
     const fitZoomRef = useRef(1);
     const cameraRef = useRef({ x: 0, y: 0 });
@@ -1587,7 +1587,6 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 onMouseLeave={() => {
                     decorRef.current.hover = null;
                 }}
-                {...pinchHandlers}
                 style={{ touchAction: 'none' }}
                 className={`block w-full h-full ${decorMode ? 'cursor-crosshair' : 'cursor-pointer'}`}
             />
@@ -1809,13 +1808,6 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     onInteract={handleInteract}
                 />
             )}
-            <CanvasZoomControls
-                zoom={canvasZoom}
-                onZoomIn={zoomIn}
-                onZoomOut={zoomOut}
-                onReset={resetZoom}
-                className="top-14 right-2.5 sm:top-16 sm:right-3.5"
-            />
 
             {selectedResident && (
                 <ResidentQuickCard

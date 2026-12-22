@@ -4,7 +4,7 @@ import { isCanvasCovered } from '../services/perfMode';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { AppointmentEncounterModal } from './AppointmentEncounterModal';
 import RandomEncounterModal from './RandomEncounterModal';
 import { getRandomEncounterAt } from '../services/randomEncounterService';
@@ -307,7 +307,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     const keysPressedRef = useRef<Set<string>>(new Set());
     const dpadDirRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     const playerRef = useRef({
         x: mapData.spawnPos.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
         y: mapData.spawnPos.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
@@ -2135,7 +2135,6 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 width={canvasSize.width}
                 height={canvasSize.height}
                 onClick={handleCanvasClick}
-                {...pinchHandlers}
                 style={{ touchAction: 'none' }}
                 className="relative z-10 block w-full h-full cursor-pointer"
             />
@@ -2266,14 +2265,6 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         dpadDirRef={dpadDirRef}
                         dpadVectorRef={dpadVectorRef}
                         onInteract={handleInteract}
-                    />
-                    <CanvasZoomControls
-                        zoom={zoom}
-                        onZoomIn={zoomIn}
-                        onZoomOut={zoomOut}
-                        onReset={resetZoom}
-                        // 모바일: 상단 버튼 줄 바로 아래 (QUEST 패널은 112px부터라 겹치지 않음)
-                        className="top-14 right-2.5 sm:top-[142px] sm:right-3.5"
                     />
                 </>
             )}

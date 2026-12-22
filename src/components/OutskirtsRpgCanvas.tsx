@@ -5,7 +5,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent, drawCanvasSpeechBubble, getSeasonFromDate } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { MONSTER_DETECT_RADIUS, drawMonsterAlertMark } from '../utils/monsterChaseHelper';
@@ -568,7 +568,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
     const battleGraceRef = useRef<number>(Date.now() + 1200);
@@ -1403,7 +1403,6 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 width={viewportSize.w}
                 height={viewportSize.h}
                 onClick={handleCanvasClick}
-                {...pinchHandlers}
                 style={{ touchAction: 'none' }}
                 className="block w-full h-full cursor-pointer"
             />
@@ -1517,13 +1516,6 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 dpadDirRef={dpadRef}
                 dpadVectorRef={dpadVectorRef}
                 onInteract={handleInteract}
-            />
-            <CanvasZoomControls
-                zoom={canvasZoom}
-                onZoomIn={zoomIn}
-                onZoomOut={zoomOut}
-                onReset={resetZoom}
-                className="top-14 right-2.5 sm:top-16 sm:right-3.5"
             />
 
             {/* Selected Hunt Zone Entry Card */}

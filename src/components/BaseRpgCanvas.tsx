@@ -5,7 +5,7 @@ import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { CanvasVisualEvent } from '../utils/canvasEventVisualizer';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -697,7 +697,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     // 화면 꽉 채우기까지 반영한 실제 배율 (클릭 좌표 변환에도 같은 값을 쓴다)
     const fitZoomRef = useRef(1);
     const cameraRef = useRef({
@@ -3097,7 +3097,6 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 onMouseUp={handleCanvasMouseUp}
                 onMouseLeave={handleCanvasMouseLeave}
                 onClick={handleCanvasClick}
-                {...pinchHandlers}
                 style={{ touchAction: 'none' }}
                 className="block w-full h-full cursor-pointer"
             />
@@ -3539,14 +3538,6 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                     </button>
                 </div>
             )}
-            <CanvasZoomControls
-                zoom={canvasZoom}
-                onZoomIn={zoomIn}
-                onZoomOut={zoomOut}
-                onReset={resetZoom}
-                // 모바일: 상단 버튼 줄 바로 아래(QUEST 112px 위), md: QUEST 패널 아래
-                className="top-14 right-2.5 md:top-[136px] md:right-4"
-            />
 
             {/* Resident Quick Card */}
             {selectedResident && (

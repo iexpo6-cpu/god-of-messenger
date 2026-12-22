@@ -8,7 +8,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { CanvasPlaceHint } from './CanvasPlaceHint';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
-import { CanvasZoomControls, useCanvasZoom } from '../hooks/useCanvasZoom';
+import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import {
     findIllustratedSchoolMap,
     getIllustratedSchoolUrl,
@@ -492,7 +492,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const npcOffsetsRef = useRef<Record<string, { dx: number; dy: number; vx: number; vy: number; timer: number; dir: SpriteDirection }>>({});
     const dpadRef = useRef<'up' | 'down' | 'left' | 'right' | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoom: canvasZoom, zoomRef, zoomIn, zoomOut, resetZoom, pinchHandlers } = useCanvasZoom();
+    const { zoomRef } = useCanvasZoom();
     const savedCampusState = useMemo(() => {
         try {
             if (visitor) return null;
@@ -3399,7 +3399,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     ref={canvasRef}
                     width={viewport.w}
                     height={viewport.h}
-                    {...pinchHandlers}
                     style={{ touchAction: 'none' }}
                     className="w-full h-full block cursor-pointer"
                     onClick={e => {
@@ -4657,14 +4656,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         onInteract={handleInteract}
                     />
                 )}
-                <CanvasZoomControls
-                    zoom={canvasZoom}
-                    onZoomIn={zoomIn}
-                    onZoomOut={zoomOut}
-                    onReset={resetZoom}
-                    // 제목 막대가 얇아져 맵이 위로 올라왔으므로, 오른쪽 위 QUEST 칩과 겹치지 않게 조금 내린다
-                    className="top-20 right-2.5 sm:right-3.5"
-                />
 
                 {showClubVisualModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
