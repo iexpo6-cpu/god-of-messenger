@@ -209,6 +209,9 @@ const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITA
 /** 신계·마계 도시별 그림 (public/maps/city/sacred/<문화권키>.webp). 이 키들은 등급과 상관없이 신성/마계 배치도를 쓴다 */
 export const SACRED_CITY_KEYS: ReadonlySet<string> = new Set<string>(['magye', 'magye_bloodmoon', 'magye_carnage', 'magye_chronopol', 'magye_delirium', 'magye_endrasil', 'magye_infernos', 'magye_necropolis', 'magye_noctia', 'magye_nulbarion', 'magye_seraphiel', 'magye_venomgarden', 'shingye', 'shingye_abyss', 'shingye_earth', 'shingye_flame', 'shingye_flora', 'shingye_ice', 'shingye_light', 'shingye_moon', 'shingye_ocean', 'shingye_steel', 'shingye_sun', 'shingye_thunder', 'shingye_void', 'shingye_wind']);
 
+/** 신계·마계 도시 그림에서 따로 만든 가림 마스크 (public/maps/city/occ/sacred_<키>.png). 없으면 공용 occ_sacred.png */
+export const SACRED_CITY_OCC_MASKS: ReadonlySet<string> = new Set<string>(['magye', 'magye_bloodmoon', 'magye_carnage', 'magye_chronopol', 'magye_delirium', 'magye_endrasil', 'magye_infernos', 'magye_necropolis', 'magye_noctia', 'magye_nulbarion', 'magye_seraphiel', 'magye_venomgarden', 'shingye', 'shingye_abyss', 'shingye_earth', 'shingye_flame', 'shingye_flora', 'shingye_ice', 'shingye_light', 'shingye_moon', 'shingye_ocean', 'shingye_steel', 'shingye_sun', 'shingye_thunder', 'shingye_void', 'shingye_wind']);
+
 export const ILLUSTRATED_CULTURES: ReadonlySet<string> = new Set<string>(['abyssalon', 'central_asia', 'china', 'eastern_europe', 'europe', 'feraldia', 'japan', 'korea', 'magye', 'middle_east', 'north_africa', 'north_america', 'northern_europe', 'oceania', 'shingye', 'south_africa', 'south_america', 'south_asia', 'southeast_asia', 'southern_europe', 'sylvanar', 'west_africa']);
 
 /**
@@ -247,7 +250,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
     const flag = readIllusFlag();
     if (flag === 'off') return undefined;
     const key = tierKeyOf(tier);
-    if (SACRED_CITY_KEYS.has(cultureKey)) return { ...SACRED_LAYOUT, id: `sacred_${cultureKey}`, image: `maps/city/sacred/${cultureKey}.webp`, occluderMask: 'maps/city/occ_sacred.png' };
+    if (SACRED_CITY_KEYS.has(cultureKey)) return { ...SACRED_LAYOUT, id: `sacred_${cultureKey}`, image: `maps/city/sacred/${cultureKey}.webp`, occluderMask: SACRED_CITY_OCC_MASKS.has(cultureKey) ? `maps/city/occ/sacred_${cultureKey}.png` : 'maps/city/occ_sacred.png' };
     if (flag === 'plaza_iso') return { ...CITY_LAYOUT, id: 'plaza_iso', image: 'maps/plaza_iso.webp', occluderMask: 'maps/city/occ_city.png' };
     const culture = getParentCultureKey(cultureKey) === 'shingye' || getParentCultureKey(cultureKey) === 'magye'
         ? getParentCultureKey(cultureKey)

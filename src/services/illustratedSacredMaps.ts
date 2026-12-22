@@ -41,6 +41,8 @@ export interface IllustratedSacred extends IllustratedAreaBase {
     fountain: [number, number, number];
     /** 캐릭터가 뒤로 지나갈 때 그림을 다시 덮어 가리는 물체의 실루엣 (칸 좌표 다각형) */
     occluders: [number, number][][];
+    /** 물체 실루엣 마스크 그림(흰색=서 있는 물체). 있으면 다각형 안쪽에서 마스크가 흰 곳만 다시 덮는다 */
+    occluderMask?: string;
 }
 
 /** 신전 건물 id → 자리 번호 (마계 영지는 같은 순서로 대응) */
@@ -204,6 +206,9 @@ const FOUNTAIN: [number, number, number] = [30, 27.2, 3.19];
 export const SACRED_TEMPLE_KEYS: ReadonlySet<string> = new Set<string>(['shingye', 'shingye_abyss', 'shingye_earth', 'shingye_flame', 'shingye_flora', 'shingye_ice', 'shingye_light', 'shingye_moon', 'shingye_ocean', 'shingye_steel', 'shingye_sun', 'shingye_thunder', 'shingye_void', 'shingye_wind']);
 export const SACRED_DOMAIN_KEYS: ReadonlySet<string> = new Set<string>(['magye', 'magye_bloodmoon', 'magye_carnage', 'magye_chronopol', 'magye_delirium', 'magye_endrasil', 'magye_infernos', 'magye_necropolis', 'magye_noctia', 'magye_nulbarion', 'magye_seraphiel', 'magye_venomgarden']);
 
+/** 그림에서 따로 만든 물체 마스크가 있는 신전·영역 (public/maps/sacred/occ/<temple|domain>_<키>.png) */
+export const SACRED_INTERIOR_MASKS: ReadonlySet<string> = new Set<string>(['temple_shingye', 'temple_shingye_abyss', 'temple_shingye_earth', 'temple_shingye_flame', 'temple_shingye_flora', 'temple_shingye_ice', 'temple_shingye_light', 'temple_shingye_moon', 'temple_shingye_ocean', 'temple_shingye_steel', 'temple_shingye_sun', 'temple_shingye_thunder', 'temple_shingye_void', 'temple_shingye_wind', 'domain_magye', 'domain_magye_bloodmoon', 'domain_magye_carnage', 'domain_magye_chronopol', 'domain_magye_delirium', 'domain_magye_endrasil', 'domain_magye_infernos', 'domain_magye_necropolis', 'domain_magye_noctia', 'domain_magye_nulbarion', 'domain_magye_seraphiel', 'domain_magye_venomgarden']);
+
 const build = (kind: SacredKind, key: string): IllustratedSacred => {
     const ids = kind === 'temple' ? TEMPLE_IDS : DOMAIN_IDS;
     const buildings: Record<string, SacredBuildingSpot> = {};
@@ -218,7 +223,8 @@ const build = (kind: SacredKind, key: string): IllustratedSacred => {
         buildings,
         spawn: SPAWN,
         fountain: FOUNTAIN,
-        occluders: OCCLUDERS
+        occluders: OCCLUDERS,
+        occluderMask: SACRED_INTERIOR_MASKS.has(`${kind}_${key}`) ? `maps/sacred/occ/${kind}_${key}.png` : undefined
     };
 };
 
@@ -287,6 +293,31 @@ export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: 
  * feet = 캐릭터 발 위치(px), 첫 번째가 플레이어. 플레이어가 가려졌는지 돌려준다.
  * 그림 가로·세로 비율이 맵과 조금 달라도 어긋나지 않게 가로·세로 배율을 따로 쓴다.
  */
+/** 그림 + 마스크를 합친 "물체만 남긴" 그림 (마스크가 불러와지면 만들어 두고 계속 쓴다) */
+const maskedCache = new Map<string, HTMLCanvasElement | 'loading' | 'fail'>();
+const getMaskedSource = (def: IllustratedSacred, img: HTMLImageElement): CanvasImageSource => {
+    if (!def.occluderMask) return img;
+    const c = maskedCache.get(def.image);
+    if (c instanceof HTMLCanvasElement) return c;
+    if (c === undefined) {
+        maskedCache.set(def.image, 'loading');
+        const m = new Image();
+        m.onload = () => {
+            const cv = document.createElement('canvas');
+            cv.width = img.naturalWidth;
+            cv.height = img.naturalHeight;
+            const g = cv.getContext('2d');
+            if (!g) { maskedCache.set(def.image, 'fail'); return; }
+            g.drawImage(img, 0, 0);
+            g.globalCompositeOperation = 'destination-in';
+            g.drawImage(m, 0, 0, cv.width, cv.height);
+            maskedCache.set(def.image, cv);
+        };
+        m.onerror = () => maskedCache.set(def.image, 'fail');
+        m.src = getPublicUrl(def.occluderMask);
+    }
+    return img;
+};
 export const drawSacredOcclusion = (
     ctx: CanvasRenderingContext2D,
     img: HTMLImageElement,
@@ -298,6 +329,7 @@ export const drawSacredOcclusion = (
     const kx = img.naturalWidth / (def.cols * tileSize);
     const ky = img.naturalHeight / (def.rows * tileSize);
     let playerHidden = false;
+    const src = getMaskedSource(def, img);
     for (const poly of def.occluders) {
         const xs = poly.map(p => p[0] * tileSize);
         const ys = poly.map(p => p[1] * tileSize);
@@ -315,7 +347,7 @@ export const drawSacredOcclusion = (
         ctx.closePath();
         ctx.clip();
         ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(img, x0 * kx, y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky, x0, y0, x1 - x0, y1 - y0);
+        ctx.drawImage(src, x0 * kx, y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky, x0, y0, x1 - x0, y1 - y0);
         ctx.restore();
     }
     return playerHidden;
