@@ -22,6 +22,8 @@ import {
 } from './CombatVFX';
 import { SkillFrameAnimationEditor, optimizeFrameImage } from './SkillFrameAnimationEditor';
 import SkillCastPoseSection from './sprite/SkillCastPoseSection';
+import SkillPerformanceStage from './sprite/SkillPerformanceStage';
+import { pickFxPlacement } from '../services/skillPerformance';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { generateDefaultVisualUrl, optimizeImage } from '../utils';
 import { exportAllSkillEffectsToFile, importSkillEffectsFromText, collectAllSkillEffects, AllSkillEffectsProjectFile } from '../services/skillEffectProjectService';
@@ -197,7 +199,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
     const isFrameVfxUnlocked = facilityLevel >= 3;
     const isVideoUnlocked = facilityLevel >= 5;
 
-    const [activeTab, setActiveTab] = useState<'vfx' | 'icon' | 'cutin' | 'frame_vfx' | 'video' | 'cast_pose'>('vfx');
+    const [activeTab, setActiveTab] = useState<'vfx' | 'icon' | 'cutin' | 'frame_vfx' | 'video' | 'cast_pose' | 'perform'>('vfx');
 
     // Filter & Selection State
     const [targetId, setTargetId] = useState<string>('player');
@@ -1010,10 +1012,20 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
     };
 
     const handleSaveFrameAnimation = (anim: SkillFrameAnimation) => {
+        // 프레임 편집기는 연출 배치 설정(위치 방식·타격 칸)을 모르므로, 이미 정해 둔 값은 그대로 이어 붙인다
         updateTargetSkill(skill => ({
             ...skill,
-            frameAnimation: anim
+            frameAnimation: { ...pickFxPlacement((skill as any).frameAnimation), ...anim }
         }), '프레임 애니메이션 저장');
+    };
+
+    // 연출 배치(시전 동작과 이펙트 이어 붙이기) 저장
+    const handleSaveFxPlacement = (patch: Partial<SkillFrameAnimation>) => {
+        updateTargetSkill(skill => {
+            const cur = (skill as any).frameAnimation as SkillFrameAnimation | undefined;
+            if (!cur) return skill;
+            return { ...skill, frameAnimation: { ...cur, ...patch } } as any;
+        }, '연출 배치 저장');
     };
 
     // 전체 스킬 이펙트 통합 프로젝트 파일 저장 (JSON 다운로드)
@@ -1055,7 +1067,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
         const skillName = currentSelectedSkill.name;
         const applyOverride = (s: Skill): Skill =>
-            s.name === skillName ? { ...s, frameAnimation: JSON.parse(JSON.stringify(overrideCurrentAnim)) } : s;
+            s.name === skillName ? { ...s, frameAnimation: { ...pickFxPlacement((s as any).frameAnimation), ...JSON.parse(JSON.stringify(overrideCurrentAnim)) } } : s;
 
         if (isPlayerTarget) {
             if ((currentSelectedSkill as any).isBond) {
@@ -1791,6 +1803,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <span>시전 동작</span>
                     </button>
 
+                    {/* Tab 6: 시전 동작 + 프레임 이펙트 합쳐 보기 */}
+                    <button
+                        onClick={() => setActiveTab('perform')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
+                            activeTab === 'perform'
+                                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30 ring-1 ring-cyan-400'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+                        }`}
+                    >
+                        <span>🎬</span>
+                        <span>합쳐 보기</span>
+                    </button>
+
                     {/* Tab 4: Effect Video (Lv.5) */}
                     <button
                         onClick={() => {
@@ -1823,6 +1848,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {activeTab === 'cutin' && '라스트·파이널 스킬을 쓸 때 나오는 컷신 일러스트를 등록합니다.'}
                     {activeTab === 'frame_vfx' && '이미지를 프레임으로 이어 붙여 직접 만든 이펙트를 등록합니다. 아래 추천 프롬프트로 그림을 만들 수 있습니다.'}
                     {activeTab === 'cast_pose' && '스킬을 쓸 때 캐릭터가 취하는 동작을 바꿉니다. 올리지 않으면 일반 무기 공격 동작입니다.'}
+                    {activeTab === 'perform' && '시전 동작과 프레임 이펙트를 한 화면에서 합쳐 보고, 이펙트를 놓을 위치와 터지는 순간(타격 칸)을 정합니다. 전투에서도 똑같이 나옵니다.'}
                     {activeTab === 'video' && '이펙트 영상을 등록합니다.'}
                 </div>
                 {/* Main Content Area */}
@@ -3097,6 +3123,58 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         castFrames={(currentSelectedSkill as any).castPoseFrames}
                                         disabled={!isAllowedToCustomize}
                                         onChange={handleSaveCastPose}
+                                    />
+                                ) : (
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
+                                        스킬을 선택하세요.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ================================================================ */}
+                    {/* TAB 6: PERFORM (시전 동작 + 프레임 이펙트 합쳐 보기) */}
+                    {/* ================================================================ */}
+                    {activeTab === 'perform' && (
+                        <div className="flex flex-col h-full space-y-2.5">
+                            <div className="flex items-center gap-2 p-2 bg-[#070b16]/80 rounded-xl border border-white/10 shrink-0 overflow-x-auto custom-scrollbar">
+                                <span className="text-xs font-bold text-slate-400 shrink-0 pl-1">합쳐 볼 스킬:</span>
+                                <div className="flex items-center gap-1.5 flex-nowrap">
+                                    {targetSkills.map((skill, idx) => {
+                                        const isSelected = (currentSelectedSkill?.name === skill.name);
+                                        const hasFx = !!((skill as any).frameAnimation?.enabled && (skill as any).frameAnimation?.frames?.length);
+                                        const hasPose = !!(skill as any).castPose;
+                                        return (
+                                            <button
+                                                key={idx}
+                                                onClick={() => selectSkillForCustomization(skill)}
+                                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
+                                                    isSelected
+                                                        ? 'bg-cyan-950 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/40'
+                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
+                                                }`}
+                                            >
+                                                <span>{skill.name}</span>
+                                                <span className={`text-xs font-mono ${hasPose ? 'text-fuchsia-300' : 'text-slate-600'}`}>동작{hasPose ? '●' : '○'}</span>
+                                                <span className={`text-xs font-mono ${hasFx ? 'text-cyan-300' : 'text-slate-600'}`}>이펙트{hasFx ? '●' : '○'}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                                {currentSelectedSkill ? (
+                                    <SkillPerformanceStage
+                                        key={currentSelectedSkill.name + targetId}
+                                        skillName={currentSelectedSkill.name}
+                                        spriteUrl={resolveEntityRpgSprite(activeTarget as any, character.currentLocation?.region, character.currentLocation?.nation).url}
+                                        entity={activeTarget}
+                                        castPose={(currentSelectedSkill as any).castPose}
+                                        castFrames={(currentSelectedSkill as any).castPoseFrames}
+                                        frameAnimation={(currentSelectedSkill as any).frameAnimation}
+                                        disabled={!isAllowedToCustomize}
+                                        onChangePlacement={handleSaveFxPlacement}
                                     />
                                 ) : (
                                     <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
