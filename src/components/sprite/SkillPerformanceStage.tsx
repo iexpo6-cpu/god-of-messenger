@@ -7,15 +7,21 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import type { CustomPose } from '../../services/poseImport';
 import {
+    DAMAGE_TIMING_OPTIONS,
     FX_ANCHOR_OPTIONS,
     FX_FACING_OPTIONS,
     anchorOf,
     autoHitFrame,
     computeFxPlacement,
+    autoCombinedHitFrame,
+    damageTimingOf,
+    isCombined,
     planHitDelayMs,
+    resolveCombinedHitFrame,
+    resolveDamageTiming,
     resolveHitFrame
 } from '../../services/skillPerformance';
-import { FrameEffectLayer, getFrameAnimDurationMs } from '../CombatVFX';
+import { FrameEffectLayer, getFrameAnimDurationMs, planImpactDelayMs } from '../CombatVFX';
 
 interface Props {
     skillName: string;
@@ -58,10 +64,14 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
 
     const speed = slow ? 0.5 : 1;
     const hasFx = !!(frameAnimation?.enabled && frameAnimation.frames?.length);
-    const poseFrames = castPose ? Math.max(1, castFrames || 4) : 4;
+    // 통합 프레임이면 그림 안에 시전 동작이 들어 있어, 칸 타임라인은 이펙트 프레임 기준으로 보인다
+    const combined = hasFx && isCombined(frameAnimation);
+    const fxFrameCount = frameAnimation?.frames?.length || 0;
+    const casterPoseFrames = castPose ? Math.max(1, castFrames || 4) : 4;
+    const poseFrames = combined ? Math.max(1, fxFrameCount) : casterPoseFrames;
     const anchor = anchorOf(frameAnimation);
-    const hitFrame = resolveHitFrame(frameAnimation, poseFrames);
-    const hitMs = planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS);
+    const hitFrame = combined ? resolveCombinedHitFrame(frameAnimation, fxFrameCount) : resolveHitFrame(frameAnimation, poseFrames);
+    const hitMs = combined ? 0 : planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS);
     const motionMs = ARMED_ATTACK_MS / speed;
     const hitDelay = hitMs / speed;
 
@@ -71,6 +81,9 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
         [hasFx, frameAnimation, speed]
     );
     const fxMs = playAnim ? getFrameAnimDurationMs(playAnim) : 0;
+    // 데미지가 들어가는 시점 (허수아비가 번쩍이는 때). 이펙트가 없으면 타격 칸 순간
+    const impactMs = hasFx && playAnim ? planImpactDelayMs(playAnim, hitDelay) : hitDelay;
+    const damageTiming = damageTimingOf(frameAnimation);
 
     const placement = useMemo(() => {
         if (!playAnim) return null;
@@ -80,9 +93,10 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
             target: TARGET,
             boxSize: Math.round(BOX_BY_SHAPE[shape] * STAGE_SCALE),
             facingDeg: frameAnimation?.facingDeg,
-            travelMs: fxMs
+            travelMs: fxMs,
+            combined
         });
-    }, [playAnim, anchor, shape, frameAnimation?.facingDeg, fxMs]);
+    }, [playAnim, anchor, shape, frameAnimation?.facingDeg, fxMs, combined]);
 
     const play = useCallback(() => setRunId(n => n + 1), []);
 
@@ -97,11 +111,11 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
             timers.push(window.setTimeout(() => setFxDone(true), hitDelay + fxMs + 80));
             timers.push(window.setTimeout(() => setFxOn(false), hitDelay + fxMs + 400));
         }
-        const total = Math.max(motionMs, hitDelay + fxMs) + 700;
+        const total = Math.max(motionMs, hitDelay + fxMs, impactMs + 200) + 700;
         if (loop) timers.push(window.setTimeout(() => setRunId(n => n + 1), total));
         return () => timers.forEach(t => window.clearTimeout(t));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [runId, hasFx, hitDelay, fxMs, motionMs, loop]);
+    }, [runId, hasFx, hitDelay, fxMs, motionMs, loop, impactMs]);
 
     // 시전자(동작 띠)와 허수아비를 그린다
     useEffect(() => {
@@ -120,7 +134,7 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                 ctx.ellipse(CASTER.x, CASTER.y + 52, 46, 11, 0, 0, Math.PI * 2);
                 ctx.fill();
                 // 허수아비
-                const hitAt = startRef.current + hitDelay;
+                const hitAt = startRef.current + impactMs;
                 const flash = now >= hitAt && now < hitAt + 160;
                 DUMMIES[shape].forEach(([ox, oy]) => {
                     const dx = TARGET.x + ox;
@@ -137,19 +151,22 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                     ctx.arc(dx, dy - 26, 15, 0, Math.PI * 2);
                     ctx.fill();
                 });
-                // 시전자
+                // 시전자 (통합 프레임을 재생하는 동안은 그림 안에 있으므로 그리지 않는다)
                 const shown: CustomPose = { ...getLpcActionPose(spriteUrl), ...entity?.customPose };
                 const attack = {
                     start: startRef.current,
                     angle: 0,
                     ranged: false,
                     ms: motionMs,
-                    ...(weapon ? { style: heldMotionOf(weapon), weapon } : {}),
-                    ...(castPose ? { castPose, castFrames: poseFrames } : {})
+                    ...(weapon && !combined ? { style: heldMotionOf(weapon), weapon } : {}),
+                    ...(castPose && !combined ? { castPose, castFrames: casterPoseFrames } : {})
                 };
                 const p = poseFrameOf(spriteUrl, now, attack as any, undefined, shown);
                 const art = p && getStageArt(p.url);
-                if (p && art) {
+                const combinedPlaying = combined && now >= startRef.current + hitDelay && now < startRef.current + hitDelay + fxMs + 60;
+                if (combinedPlaying) {
+                    // 통합 프레임이 시전자 자리에서 재생 중
+                } else if (p && art) {
                     const pw = art.width / p.count;
                     const dw = 230;
                     const dh = (dw * art.height) / pw;
@@ -163,14 +180,14 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                     if (walk) ctx.drawImage(walk, walk.width / 3, walk.height / 2, walk.width / 3, walk.height / 4, CASTER.x - 56, CASTER.y - 56, 112, 112);
                 }
                 // 타임라인
-                const a = t / motionMs;
+                const a = combined ? (t - hitDelay) / Math.max(1, fxMs) : t / motionMs;
                 const idx = a >= 0 && a < 1 ? Math.min(poseFrames - 1, Math.floor(a * poseFrames)) : -1;
                 if (idx !== lastFrame) {
                     lastFrame = idx;
                     setFrameNow(idx);
                 }
                 if (playheadRef.current) {
-                    const total = Math.max(motionMs, hitDelay + fxMs);
+                    const total = Math.max(motionMs, hitDelay + fxMs, impactMs + 200);
                     playheadRef.current.style.left = `${Math.max(0, Math.min(1, t / total)) * 100}%`;
                 }
             }
@@ -178,11 +195,12 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
         };
         raf = requestAnimationFrame(loopDraw);
         return () => cancelAnimationFrame(raf);
-    }, [spriteUrl, castPose, poseFrames, entity, shape, motionMs, hitDelay, fxMs]);
+    }, [spriteUrl, castPose, poseFrames, casterPoseFrames, combined, entity, shape, motionMs, hitDelay, fxMs, impactMs]);
 
-    const timelineTotal = Math.max(motionMs, hitDelay + fxMs);
+    const timelineTotal = Math.max(motionMs, hitDelay + fxMs, impactMs + 200);
     const hitPct = Math.min(100, (hitDelay / timelineTotal) * 100);
     const fxPct = Math.min(100 - hitPct, (fxMs / timelineTotal) * 100);
+    const impactPct = Math.min(99, (impactMs / timelineTotal) * 100);
 
     return (
         <div className="bg-[#070b16]/75 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
@@ -231,11 +249,13 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                 <div className="relative h-4 rounded-md bg-[#0c1324] border border-white/10 overflow-hidden">
                     <div className="absolute top-0 bottom-0 bg-fuchsia-500/30" style={{ left: 0, width: `${Math.min(100, (motionMs / timelineTotal) * 100)}%` }} />
                     {hasFx && <div className="absolute top-0 bottom-0 bg-cyan-400/50" style={{ left: `${hitPct}%`, width: `${fxPct}%` }} />}
+                    {hasFx && <div className="absolute top-0 bottom-0 w-0.5 bg-rose-400" style={{ left: `${impactPct}%` }} title="데미지 시점" />}
                     <div ref={playheadRef} className="absolute top-0 bottom-0 w-0.5 bg-white" style={{ left: 0 }} />
                 </div>
-                <div className="flex justify-between text-[11px] text-slate-500 font-bold">
+                <div className="flex justify-between text-[11px] text-slate-500 font-bold flex-wrap gap-x-3">
                     <span>보라: 시전 동작 {Math.round(motionMs)}ms</span>
                     {hasFx && <span>하늘색: 이펙트 {Math.round(hitDelay)}ms 뒤 시작 · {Math.round(fxMs)}ms</span>}
+                    {hasFx && <span className="text-rose-300">빨강: 💥 데미지 {Math.round(impactMs)}ms</span>}
                 </div>
             </div>
 
@@ -266,6 +286,23 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
             {/* 연출 배치 설정 */}
             {hasFx ? (
                 <div className="space-y-3 border-t border-white/10 pt-3">
+                    <label className={`flex items-start gap-2 rounded-lg border px-3 py-2 cursor-pointer ${combined ? 'border-emerald-300/60 bg-emerald-900/20' : 'border-white/10 bg-[#0c1324]'}`}>
+                        <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={combined}
+                            disabled={disabled}
+                            onChange={e => onChangePlacement({ combined: e.target.checked })}
+                        />
+                        <span>
+                            <span className="text-xs font-black text-slate-100 block">🧩 통합 프레임 (시전 동작 + 이펙트를 한 그림으로)</span>
+                            <span className="text-[10px] text-slate-400 leading-snug block mt-0.5">
+                                프레임 그림 한 장에 시전자 모습과 이펙트가 같이 그려져 있을 때 켭니다. 재생하는 동안 시전자는 숨고 시전자 자리에서 재생되며, 대상이 왼쪽에 있으면 그림이 좌우로 뒤집힙니다. 타격 칸은 그림 안의 프레임 번호로 정합니다.
+                            </span>
+                        </span>
+                    </label>
+
+                    {!combined && (
                     <div>
                         <span className="text-xs font-black text-slate-200 block mb-1.5">이펙트를 놓는 위치</span>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -285,23 +322,49 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                             ))}
                         </div>
                     </div>
+                    )}
+
+                    <div>
+                        <span className="text-xs font-black text-slate-200 block mb-1.5">💥 데미지가 들어가는 시점</span>
+                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                            {DAMAGE_TIMING_OPTIONS.map(o => (
+                                <button
+                                    key={o.id}
+                                    type="button"
+                                    disabled={disabled}
+                                    title={o.hint}
+                                    onClick={() => onChangePlacement({ damageTiming: o.id })}
+                                    className={`px-2 py-1.5 rounded-lg text-xs font-black border disabled:opacity-50 ${
+                                        damageTiming === o.id ? 'bg-rose-900/70 border-rose-300 text-rose-100' : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-rose-200/30'
+                                    }`}
+                                >
+                                    {o.label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-[10px] text-slate-500 mt-1 leading-snug">
+                            {DAMAGE_TIMING_OPTIONS.find(o => o.id === damageTiming)?.hint}
+                            {damageTiming === 'auto' && ` → 지금은 "${DAMAGE_TIMING_OPTIONS.find(o => o.id === resolveDamageTiming(combined ? { ...frameAnimation, anchor: 'caster' } : frameAnimation))?.label}"`}
+                            {combined && (damageTiming === 'auto' || damageTiming === 'hit' || damageTiming === 'arrive') && ' (통합 프레임은 아래 타격 프레임에서 들어갑니다)'}
+                        </p>
+                    </div>
 
                     <div className="flex items-center gap-3 flex-wrap">
                         <label className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                            타격 칸
+                            {combined ? '타격 프레임' : '타격 칸'}
                             <select
                                 value={typeof frameAnimation?.hitFrame === 'number' ? hitFrame : 0}
                                 disabled={disabled}
                                 onChange={e => onChangePlacement({ hitFrame: Number(e.target.value) || undefined })}
                                 className="px-2 py-1 rounded-md bg-[#0c1324] border border-white/15 text-white text-xs"
                             >
-                                <option value={0}>자동 ({autoHitFrame(poseFrames)}칸)</option>
+                                <option value={0}>자동 ({combined ? autoCombinedHitFrame(poseFrames) : autoHitFrame(poseFrames)}{combined ? '번' : '칸'})</option>
                                 {Array.from({ length: poseFrames }, (_, i) => (
-                                    <option key={i} value={i + 1}>{i + 1}칸 / {poseFrames}칸</option>
+                                    <option key={i} value={i + 1}>{i + 1}{combined ? '번' : '칸'} / {poseFrames}{combined ? '프레임' : '칸'}</option>
                                 ))}
                             </select>
                         </label>
-                        {(anchor === 'travel' || anchor === 'beam') && (
+                        {!combined && (anchor === 'travel' || anchor === 'beam') && (
                             <label className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
                                 이펙트 그림이 처음 향한 방향
                                 <select
@@ -341,7 +404,7 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
                         </p>
                     </details>
 
-                    {!castPose && (
+                    {!castPose && !combined && (
                         <p className="text-[11px] text-slate-500 leading-relaxed">
                             시전 동작을 올리지 않은 스킬은 든 무기의 기본 공격 동작(4칸)에 맞춰 이펙트가 시작됩니다.
                         </p>

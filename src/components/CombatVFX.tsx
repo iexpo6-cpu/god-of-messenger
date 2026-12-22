@@ -2,7 +2,15 @@ import React, { useMemo, useState, useEffect, useLayoutEffect, useCallback, useR
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClassTier, SkillFrameAnimation } from '../types';
 import { isLowSpec } from '../services/perfMode';
-import { anchorOf, computeFxPlacement, type FxPlacement } from '../services/skillPerformance';
+import {
+    anchorOf,
+    computeFxPlacement,
+    isCombined,
+    planDamageDelayMs,
+    resolveCombinedHitFrame,
+    resolveDamageTiming,
+    type FxPlacement
+} from '../services/skillPerformance';
 import { Flame, Star, Zap, Snowflake, Droplets, Wind, Mountain, Eclipse, Hammer, Sun, Moon, Leaf, Sword, Activity, Sparkles, Crown, Shield, Heart, Lock, Skull } from 'lucide-react';
 
 export interface CombatVFXData {
@@ -1749,7 +1757,8 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             target: targetPos,
             boxSize: fxBoxSize,
             facingDeg: fxAnimNow.facingDeg,
-            travelMs: getFrameAnimDurationMs(fxAnimNow)
+            travelMs: getFrameAnimDurationMs(fxAnimNow),
+            combined: isCombined(fxAnimNow)
         });
     }, [fxAnimNow, targetPos, vfx.casterScreenPos, fxBoxSize]);
 
@@ -2170,6 +2179,34 @@ export const getFrameAnimDurationMs = (anim: SkillFrameAnimation): number => {
     return Math.round((sum * loops) / speed);
 };
 
+/** 통합 프레임에서 N번째(1부터) 프레임이 시작될 때까지의 재생 시간(ms) */
+export const getFrameAnimHitMs = (anim: SkillFrameAnimation, hitFrame: number): number => {
+    const frames = anim.frames || [];
+    const count = frames.length;
+    const speed = Math.max(0.1, anim.playbackSpeed || 1);
+    const upto = Math.max(0, Math.min(count, Math.round(hitFrame) - 1));
+    const sum = frames.slice(0, upto).reduce((acc: number, f: any) => acc + Math.max(12, effectiveFrameMs(count, f.duration || 70)), 0);
+    return Math.round(sum / speed);
+};
+
+/**
+ * 시전이 시작한 뒤 데미지(와 피격 연출)가 들어갈 때까지의 시간(ms). BG3 전투와 연구소 무대가 함께 쓴다.
+ * @param startMs 이펙트가 시작하는 시점 (타격 칸 + 컷인 대기)
+ */
+export const planImpactDelayMs = (anim: SkillFrameAnimation, startMs: number): number => {
+    const fxMs = getFrameAnimDurationMs(anim);
+    if (isCombined(anim)) {
+        const t = resolveDamageTiming({ damageTiming: anim.damageTiming, anchor: 'caster' });
+        if (t === 'hit' || t === 'arrive') {
+            const hit = getFrameAnimHitMs(anim, resolveCombinedHitFrame(anim, (anim.frames || []).length));
+            const offset = Math.max(-300, Math.min(300, Number(anim.hitOffsetMs) || 0));
+            return Math.min(4000, Math.max(0, Math.round(startMs) + hit + offset));
+        }
+        return planDamageDelayMs({ damageTiming: anim.damageTiming, anchor: 'caster' }, startMs, fxMs);
+    }
+    return planDamageDelayMs(anim, startMs, fxMs);
+};
+
 /** 컷인 연출 기본 길이(ms)와, 그중 이펙트를 시작할 지점 (컷인 띠가 걷히기 시작할 즈음) */
 const CUTIN_BASE_MS = 1650;
 const CUTIN_FRAME_START_RATIO = 0.8;
@@ -2249,7 +2286,9 @@ export const FrameEffectLayer: React.FC<{
                 position: 'absolute',
                 left: center ? '50%' : pos ? `${pos.x}px` : '50%',
                 top: center ? '50%' : pos ? `${pos.y}px` : '50%',
-                transform: placement && placement.rotateDeg ? `translate(-50%, -50%) rotate(${placement.rotateDeg}deg)` : 'translate(-50%, -50%)',
+                transform: placement && (placement.rotateDeg || placement.flipX)
+                    ? `translate(-50%, -50%) rotate(${placement.rotateDeg}deg)${placement.flipX ? ' scaleX(-1)' : ''}`
+                    : 'translate(-50%, -50%)',
                 width: full ? '100%' : `${size}px`,
                 height: full ? '100%' : `${size}px`,
                 display: 'flex',

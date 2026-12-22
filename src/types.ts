@@ -892,6 +892,8 @@ export interface SkillFrameAnimation {
   hitFrame?: number; // 이펙트를 시작할 시전 동작 칸 (1부터, 없으면 자동)
   hitOffsetMs?: number; // 타격 순간 미세조정 (ms, -300~300)
   facingDeg?: number; // 이펙트 그림이 처음 향한 방향 (도, 0=오른쪽 · 90=아래 · 180=왼쪽 · 270=위)
+  damageTiming?: 'auto' | 'instant' | 'hit' | 'arrive' | 'mid' | 'end'; // 데미지가 들어가는 시점 (없으면 auto: 날아감은 도착 시, 나머지는 타격 순간)
+  combined?: boolean; // 통합 프레임: 프레임 그림에 시전자 동작과 이펙트가 함께 그려져 있다. 시전자 자리에서 재생하고 그동안 시전자는 숨긴다 (hitFrame = 그림 안의 타격 프레임)
 }
 
 export interface ActiveSummon {

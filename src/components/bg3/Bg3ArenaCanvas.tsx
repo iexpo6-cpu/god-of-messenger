@@ -64,8 +64,8 @@ import {
 } from '../../services/shinryokuBreakService';
 import { checkSkillParticipantsMp } from '../../services/BondSkillService';
 import { MESSENGER_VIDEOS, MESSENGER_VIDEO_DURATIONS, BOSS_ENTRANCE_VIDEOS, bossVideoNameOf } from '../../messengerVideoData';
-import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations, planFrameEffectTiming } from '../CombatVFX';
-import { planHitDelayMs } from '../../services/skillPerformance';
+import { CombatVFXOverlay, combatVfxBus, preloadSkillFrameAnimations, planFrameEffectTiming, getFrameAnimDurationMs, planImpactDelayMs } from '../CombatVFX';
+import { isCombined, planHitDelayMs } from '../../services/skillPerformance';
 import { drawAura, drawCustomAura, getAuraImage, resolveAura } from '../../services/auraService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
@@ -986,6 +986,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const walkAnimRef = useRef<WalkAnim | null>(null);
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
     const attackRef = useRef<Record<string, AttackMotion>>({});
+    // 통합 프레임 재생 중에는 시전자 스프라이트를 숨긴다 (프레임 그림에 시전자가 이미 그려져 있다)
+    const hiddenWindowRef = useRef<Record<string, { from: number; until: number }>>({});
     const hurtRef = useRef<Record<string, { start: number; angle: number }>>({});
     const swingMapRef = useRef<Record<string, WeaponSwing>>({});
     const weaponFxRef = useRef<WeaponFx[]>([]);
@@ -1382,6 +1384,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             targeting: Bg3SkillTargeting
         ) => {
             const now = performance.now();
+            // 프레임 이펙트가 시작하는 시점(타격 칸 + 컷인 대기). 데미지 시점 계산에 쓴다
+            let frameDelayMsPlanned: number | undefined;
+            // 통합 프레임이면 무기 동작·돌진·둥근 탄 없이 프레임 그림만 재생한다
+            const combinedFx = !!(skill?.frameAnimation?.enabled && skill.frameAnimation.frames?.length && isCombined(skill.frameAnimation) && targets[0]);
 
             // Layer A: CombatInterface.tsx와 100% 동일한 커스텀 프레임 애니메이션 + 컷신 일러스트 + 파이널 동영상 + 신력 VFX!
             if (skill || targeting.shape !== 'single' || caster.isBoss) {
@@ -1467,12 +1473,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const isAllyCaster = caster.team === 'ally' && !caster.isSummon;
                     const ownPoseFrames = isAllyCaster && (skill as any)?.castPose ? Math.max(1, (skill as any)?.castPoseFrames || 4) : 0;
                     const weaponPose = isAllyCaster && !!weaponFxKind(caster.sourceEntity) && !!targets[0] && !targeting.isSupport && !isWeaponFxOff();
-                    const poseFrames = ownPoseFrames || (weaponPose ? 4 : 0);
+                    // 통합 프레임은 그림 안에 시전 동작이 들어 있어 별도 동작을 기다리지 않는다
+                    const poseFrames = isCombined(frameAnimation) ? 0 : ownPoseFrames || (weaponPose ? 4 : 0);
                     hitDelayMs = targets[0] ? planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS) : 0;
                     const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, vfxDuration, hitDelayMs);
                     vfxDuration = plan.duration;
                     cutinMs = plan.cutinMs;
                     frameDelayMs = plan.frameDelayMs;
+                    frameDelayMsPlanned = plan.frameDelayMs;
+                    // 통합 프레임: 재생하는 동안 시전자를 숨기고 대상 쪽을 보게 한다
+                    if (isCombined(frameAnimation) && targets[0]) {
+                        const fromAt = now + plan.frameDelayMs;
+                        hiddenWindowRef.current[caster.id] = { from: fromAt, until: fromAt + getFrameAnimDurationMs(frameAnimation) + 60 };
+                        const faceAngle = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
+                        setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(faceAngle) } : u)));
+                    }
                 }
 
                 // 피격 대상(또는 AoE 중심)의 정확한 캔버스 화면 좌표(px) + 스킬 범위에 정확히 비례하는 VFX 크기 계산!
@@ -1539,7 +1554,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // Layer B: On-Field Canvas Projectiles / Lunge / Slash Arc / AoE Ring
             // 아군의 주무기 연출: 근접 무기는 근접 기술에, 원거리 무기는 원거리 기술에만
-            const fxKind = caster.team === 'ally' && !caster.isSummon ? weaponFxKind(caster.sourceEntity) : null;
+            const fxKind = caster.team === 'ally' && !caster.isSummon && !combinedFx ? weaponFxKind(caster.sourceEntity) : null;
             const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
             // 무기를 손에 든 동작이 있으면 효과를 휘두르고 쏘는 순간에 맞춰 늦춘다
             let armedRanged = false;
@@ -1583,16 +1598,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // 개조실에서 올린 시전 동작이 있으면 아군 스킬에 한해 무기 동작 대신 쓴다 (보조 기술도 포함)
-            const castPose: string | undefined = caster.team === 'ally' && !caster.isSummon ? (skill as any)?.castPose : undefined;
+            const castPose: string | undefined = caster.team === 'ally' && !caster.isSummon && !combinedFx ? (skill as any)?.castPose : undefined;
             // 공격 동작 (올린 시전 동작이 없는 보조 기술은 빼고)
-            if (targets[0] && (!targeting.isSupport || castPose)) {
+            if (targets[0] && !combinedFx && (!targeting.isSupport || castPose)) {
                 const armed = poseWeapon && !isWeaponFxOff() ? { style: heldMotionOf(poseWeapon), ms: ARMED_ATTACK_MS, weapon: poseWeapon } : {};
                 const aim = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
                 attackRef.current[caster.id] = { start: performance.now(), angle: aim, ranged: !!targeting.isRanged, ...armed, ...(castPose ? { castPose, castFrames: (skill as any)?.castPoseFrames || 4, ms: ARMED_ATTACK_MS } : {}) };
                 if (castPose) setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(aim) } : u)));
             }
 
-            if (targeting.isRanged) {
+            if (combinedFx) {
+                // 통합 프레임: 시전자 동작이 프레임 그림 안에 있으므로 돌진·탄 없이 아래에서 데미지 시점만 기다린다
+            } else if (targeting.isRanged) {
                 const destX = targets.length === 1 ? targets[0].x : centerX;
                 const destY = targets.length === 1 ? targets[0].y : centerY;
                 // 무기 효과가 날아가면 둥근 탄은 그리지 않는다
@@ -1619,6 +1636,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     until: performance.now() + 210
                 };
                 await waitMs(armedMelee ? (fastMode ? 170 : 210) : (fastMode ? 70 : 120));
+            }
+
+            // 프레임 이펙트가 있으면 정해 둔 시점(날아가 닿을 때 등)까지 기다렸다가 피격 연출과 데미지를 넣는다
+            if (skill?.frameAnimation?.enabled && frameDelayMsPlanned !== undefined && targets[0]) {
+                const wantMs = planImpactDelayMs(skill.frameAnimation, frameDelayMsPlanned);
+                const spentMs = performance.now() - now;
+                if (wantMs > spentMs) await waitMs(Math.min(4000, wantMs - spentMs));
             }
 
             // Impact slashes & AoE ring
@@ -4353,6 +4377,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 .sort((a, b) => a.y - b.y);
             const heldDraws: Array<() => void> = [];
             sortedUnits.forEach(u => {
+                // 통합 프레임 재생 중인 시전자는 그림 안에 있으므로 스프라이트를 그리지 않는다
+                const hiddenWin = hiddenWindowRef.current[u.id];
+                if (hiddenWin && now >= hiddenWin.from && now < hiddenWin.until) return;
                 // 전투불능 동료 -> 무덤(비석) 오브젝트 렌더링 (추후 assets/visuals/gravestone.png 생성 시 자동 표시)
                 if (u.hp <= 0 && u.team === 'ally' && !u.isSummon) {
                     const gx = u.x;
