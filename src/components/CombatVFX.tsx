@@ -2195,14 +2195,15 @@ export const getFrameAnimHitMs = (anim: SkillFrameAnimation, hitFrame: number): 
  */
 export const planImpactDelayMs = (anim: SkillFrameAnimation, startMs: number): number => {
     const fxMs = getFrameAnimDurationMs(anim);
+    // 통합 프레임은 "타격 프레임"이 시작되는 순간에 데미지가 들어간다 (자동·타격 순간). 날아감처럼 이동하는 위치일 때 "도착 시"는 도착을 따른다
     if (isCombined(anim)) {
-        const t = resolveDamageTiming({ damageTiming: anim.damageTiming, anchor: 'caster' });
-        if (t === 'hit' || t === 'arrive') {
+        const t = resolveDamageTiming(anim);
+        const movesToTarget = anchorOf(anim) === 'travel' || anchorOf(anim) === 'beam';
+        if (t === 'hit' || (t === 'arrive' && !movesToTarget)) {
             const hit = getFrameAnimHitMs(anim, resolveCombinedHitFrame(anim, (anim.frames || []).length));
             const offset = Math.max(-300, Math.min(300, Number(anim.hitOffsetMs) || 0));
             return Math.min(4000, Math.max(0, Math.round(startMs) + hit + offset));
         }
-        return planDamageDelayMs({ damageTiming: anim.damageTiming, anchor: 'caster' }, startMs, fxMs);
     }
     return planDamageDelayMs(anim, startMs, fxMs);
 };

@@ -236,6 +236,15 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
     // 구글 드라이브 상태 및 변수들
     const [showDrivePanel, setShowDrivePanel] = useState<boolean>(false);
+    // 넓게 보기: 위쪽 안내·대상 목록을 접고 모달을 화면 가득 키워 편집 영역을 넓힌다 (선택은 기억해 둔다)
+    const [wideMode, setWideMode] = useState<boolean>(() => {
+        try { return localStorage.getItem('skillLabWideMode') === '1'; } catch { return false; }
+    });
+    const toggleWideMode = () => setWideMode(prev => {
+        const next = !prev;
+        try { localStorage.setItem('skillLabWideMode', next ? '1' : '0'); } catch { /* 저장 불가 환경은 무시 */ }
+        return next;
+    });
     const [driveToken, setDriveToken] = useState<string | null>(() => getCachedAccessToken());
     const [isProcessingDrive, setIsProcessingDrive] = useState(false);
     const [driveAllShareLink, setDriveAllShareLink] = useState('');
@@ -1409,7 +1418,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-[#0c1324] border border-cyan-500/40 rounded-2xl w-full max-w-6xl h-[92vh] max-h-[920px] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
+            <div className={`bg-[#0c1324] border border-cyan-500/40 rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100`}>
                 
                 {/* Modal Header */}
                 <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-2.5 sm:px-6 py-2 sm:py-3 border-b border-cyan-500/30 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0">
@@ -1497,6 +1506,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     </div>
                 </div>
 
+                {!wideMode && (<>
                 {/* 구글 드라이브 미니 토글 바 */}
                 <div className="bg-[#070b16] px-3 sm:px-6 py-2 border-b border-[#0c1324] flex items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2">
@@ -1712,6 +1722,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     </div>
                 </div>
 
+                </>)}
+
                 {/* Tab Navigation with Facility Level Locks */}
                 <div className="bg-[#070b16]/95 border-b border-white/10 px-2 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 shrink-0">
                     {/* Tab 1: Skill Effect Theme (Lv.1) */}
@@ -1839,9 +1851,34 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                             Lv.5 {isVideoUnlocked ? '해금' : '필요'}
                         </span>
                     </button>
+                    <div className="ml-auto flex items-center gap-2 shrink-0">
+                        {wideMode && (
+                            <select
+                                value={targetId}
+                                onChange={e => setTargetId(e.target.value)}
+                                className="px-2 py-1.5 rounded-lg bg-[#0c1324] border border-cyan-500/40 text-xs font-bold text-cyan-100 max-w-[200px]"
+                                title="개조할 대상"
+                            >
+                                {filteredTargets.map(t => (
+                                    <option key={t.id} value={t.id}>{t.name} Lv.{t.level}{t.isCustom ? ' (커스텀)' : ''}</option>
+                                ))}
+                            </select>
+                        )}
+                        <button
+                            type="button"
+                            onClick={toggleWideMode}
+                            className={`px-3 py-2 rounded-xl text-xs font-black border flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
+                                wideMode ? 'bg-amber-900/60 border-amber-300/60 text-amber-100' : 'bg-[#0c1324] border-white/15 text-slate-300 hover:text-white hover:border-cyan-400/50'
+                            }`}
+                            title={wideMode ? '위쪽 안내와 대상 목록을 다시 펼칩니다' : '위쪽 안내와 대상 목록을 접고 편집 영역을 넓힙니다'}
+                        >
+                            <span>{wideMode ? '⬇ 기본 보기' : '⬆ 넓게 보기'}</span>
+                        </button>
+                    </div>
                 </div>
 
                 {/* 현재 탭 설명 */}
+                {!wideMode && (
                 <div className="px-3 sm:px-5 py-2 bg-[#0a1020] border-b border-white/5 text-xs sm:text-sm text-slate-300 leading-relaxed shrink-0">
                     {activeTab === 'vfx' && '스킬을 쓸 때 나오는 기본 이펙트의 모양·색·크기를 바꿉니다.'}
                     {activeTab === 'icon' && '스킬 슬롯에 표시되는 아이콘을 바꿉니다.'}
@@ -1851,6 +1888,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {activeTab === 'perform' && '시전 동작과 프레임 이펙트를 한 화면에서 합쳐 보고, 이펙트를 놓을 위치와 터지는 순간(타격 칸)을 정합니다. 전투에서도 똑같이 나옵니다.'}
                     {activeTab === 'video' && '이펙트 영상을 등록합니다.'}
                 </div>
+                )}
                 {/* Main Content Area */}
                 <div className="p-3 sm:p-5 overflow-y-auto custom-scrollbar flex-1">
                     
