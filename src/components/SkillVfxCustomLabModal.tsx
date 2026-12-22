@@ -23,6 +23,8 @@ import {
 import { SkillFrameAnimationEditor, optimizeFrameImage } from './SkillFrameAnimationEditor';
 import SkillCastPoseSection from './sprite/SkillCastPoseSection';
 import SkillPerformanceStage from './sprite/SkillPerformanceStage';
+import SkillFxPresetPicker from './sprite/SkillFxPresetPicker';
+import { buildPresetAnimation, type SkillFxPreset } from '../services/skillFxPresets';
 import { pickFxPlacement } from '../services/skillPerformance';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { generateDefaultVisualUrl, optimizeImage } from '../utils';
@@ -1026,6 +1028,11 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
             ...skill,
             frameAnimation: { ...pickFxPlacement((skill as any).frameAnimation), ...anim }
         }), '프레임 애니메이션 저장');
+    };
+
+    // 기본 연출 프리셋(신력 계통 × 클래스 성격) 적용: 프레임·위치·크기를 한 번에 넣는다
+    const handleApplyFxPreset = (preset: SkillFxPreset) => {
+        updateTargetSkill(skill => ({ ...skill, frameAnimation: buildPresetAnimation(preset) } as any), `프리셋 적용: ${preset.label}`);
     };
 
     // 연출 배치(시전 동작과 이펙트 이어 붙이기) 저장
@@ -3201,7 +3208,16 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                     })}
                                 </div>
                             </div>
-                            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-2.5">
+                                {currentSelectedSkill && (
+                                    <SkillFxPresetPicker
+                                        key={'preset' + currentSelectedSkill.name + targetId}
+                                        skillName={currentSelectedSkill.name}
+                                        disabled={!isAllowedToCustomize}
+                                        hasExisting={!!((currentSelectedSkill as any).frameAnimation?.enabled && (currentSelectedSkill as any).frameAnimation?.frames?.length)}
+                                        onApply={handleApplyFxPreset}
+                                    />
+                                )}
                                 {currentSelectedSkill ? (
                                     <SkillPerformanceStage
                                         key={currentSelectedSkill.name + targetId}
