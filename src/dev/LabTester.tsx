@@ -28,6 +28,7 @@ const makeFake = (): Character => ({
     base: { ...((INITIAL_CHARACTER as any).base || {}), resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 99, shinryoku_flower: 0 } },
     skills: [
         { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: fxAnim('fx_slash', 60, { anchor: 'travel', hitFrame: 3 }) },
+        { name: '시험 통합 베기', description: '시전 동작+이펙트를 한 그림으로 만든 통합 프레임 시험', type: 'active', manaCost: 15, level: 1, frameAnimation: fxAnim('fx_combo', 90, { combined: true, hitFrame: 5 }) },
         { name: '시험 폭발', description: '시험용 범위 공격', type: 'active', manaCost: 30, level: 1, frameAnimation: fxAnim('fx_burst', 75) },
         { name: '시험 치유', description: '시험용 회복', type: 'active', manaCost: 20, level: 1, frameAnimation: fxAnim('fx_heal', 90, { anchor: 'caster' }) },
     ],

@@ -136,8 +136,9 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         ? defeated.reduce((acc, e) => {
                                               const lv = Math.max(1, e.level || 1);
                                               const isBossMob = Boolean((e as any).isBoss) || /\[BOSS\]|\[보스\]|\[신화\]/.test(e.name || '');
-                                              const raw = (e as any).goldReward || lv * (isBossMob ? 3200 : 320) * (isSpecialRealm ? 5 : 1);
-                                              return acc + Math.max(500, Math.round(raw));
+                                              // 몬스터 골드 보상은 기존(일반 레벨×320, 보스 레벨×3200, 최소 500)의 1/10
+                                              const raw = (e as any).goldReward || lv * (isBossMob ? 320 : 32) * (isSpecialRealm ? 5 : 1);
+                                              return acc + Math.max(50, Math.round(raw));
                                           }, 0)
                                         : 0;
                                     const suddenRewardMult = Math.max(1, Number((combatState as any).suddenRewardMultiplier || 1));
