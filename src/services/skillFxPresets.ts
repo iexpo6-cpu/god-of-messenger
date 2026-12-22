@@ -5,7 +5,9 @@
  */
 import { JobType, type SkillFrameAnimation } from '../types';
 
-export type FxPresetElement = 'fire' | 'ice' | 'lightning' | 'light' | 'dark';
+export type FxPresetElement =
+    | 'fire' | 'ice' | 'lightning' | 'light' | 'dark'
+    | 'earth' | 'ocean' | 'wind' | 'steel' | 'sun' | 'moon' | 'flora' | 'weapon' | 'body';
 export type FxPresetForm = 'slash' | 'bolt' | 'burst' | 'buff';
 
 export interface FxElementInfo {
@@ -13,8 +15,8 @@ export interface FxElementInfo {
     label: string;
     /** 게임의 신력 계통 이름 (SHINRYOKU_AFFINITY 키) */
     shinryoku: string;
-    /** 어울리는 사자 클래스 */
-    job: JobType;
+    /** 어울리는 사자 클래스 (전용 사자 클래스가 없는 계통은 설명 글) */
+    job: JobType | string;
     color: string;
     /** 검은 배경 위 어두운 이펙트는 합성 모드를 normal로 해야 보인다 */
     blend: 'screen' | 'normal';
@@ -36,7 +38,16 @@ export const FX_PRESET_ELEMENTS: FxElementInfo[] = [
     { id: 'ice', label: '빙결', shinryoku: '빙결계', job: JobType.ICE_MESSENGER, color: '#7dd3fc', blend: 'screen' },
     { id: 'lightning', label: '전격', shinryoku: '전격계', job: JobType.ELECTRIC_MESSENGER, color: '#fde047', blend: 'screen' },
     { id: 'light', label: '광휘', shinryoku: '광휘계', job: JobType.RADIANT_MESSENGER, color: '#fcd34d', blend: 'screen' },
-    { id: 'dark', label: '암흑', shinryoku: '암흑계', job: JobType.DARK_MESSENGER, color: '#c084fc', blend: 'normal' }
+    { id: 'dark', label: '암흑', shinryoku: '암흑계', job: JobType.DARK_MESSENGER, color: '#c084fc', blend: 'normal' },
+    { id: 'earth', label: '대지', shinryoku: '대지계', job: JobType.EARTH_MESSENGER, color: '#c08457', blend: 'screen' },
+    { id: 'ocean', label: '해수', shinryoku: '해수계', job: JobType.SEA_MESSENGER, color: '#2dd4bf', blend: 'screen' },
+    { id: 'wind', label: '질풍', shinryoku: '질풍계', job: JobType.GALE_MESSENGER, color: '#86efac', blend: 'screen' },
+    { id: 'steel', label: '강철', shinryoku: '강철계', job: JobType.STEEL_MESSENGER, color: '#cbd5e1', blend: 'screen' },
+    { id: 'sun', label: '태양', shinryoku: '태양계', job: JobType.SOLAR_MESSENGER, color: '#f59e0b', blend: 'screen' },
+    { id: 'moon', label: '월광', shinryoku: '월광계', job: JobType.MOONLIGHT_MESSENGER, color: '#a5b4fc', blend: 'screen' },
+    { id: 'flora', label: '초화', shinryoku: '초화계', job: JobType.NATURE_MESSENGER, color: '#4ade80', blend: 'screen' },
+    { id: 'weapon', label: '무기강화', shinryoku: '무기강화계', job: '무기강화 계열 사자', color: '#94a3b8', blend: 'screen' },
+    { id: 'body', label: '신체강화', shinryoku: '신체강화계', job: '신체강화 계열 사자', color: '#f43f5e', blend: 'screen' }
 ];
 
 export const FX_PRESET_FORMS: FxFormInfo[] = [
