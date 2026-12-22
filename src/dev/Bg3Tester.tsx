@@ -8,14 +8,17 @@ import React, { useState } from 'react';
 import Bg3ArenaCanvas from '../components/bg3/Bg3ArenaCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import { generateProceduralEnemy } from '../utils/enemyGeneration';
-import type { Character, Enemy } from '../types';
+import { ClassTier, SkillType } from '../types';
+import type { Character, Enemy, Skill } from '../types';
+import { FX_PRESETS, buildPresetAnimation } from '../services/skillFxPresets';
 
 const makeEnemies = (count: number, level: number): Enemy[] =>
     Array.from({ length: count }, (_, i) => ({ ...generateProceduralEnemy(level), id: `tester_enemy_${Date.now()}_${i}` } as Enemy));
 
 const makeCharacter = (): Character => {
     const base = INITIAL_CHARACTER as Character;
-    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0) } as Character;
+    const skills = fxSkills.length > 0 ? fxSkills : base.skills;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills } as Character;
 };
 
 // ?tester=bg3&look=npc_soldier_asia,npc_civil_smith → 첫 번째는 주인공, 나머지는 동료 외형
@@ -26,6 +29,27 @@ const weapons = (query.get('weapons') || '').split(',').filter(Boolean);
 function armed(base: any, i: number) {
     return weapons[i] ? { ...base.equipment, weapon: { id: `tester_weapon_${i}`, name: weapons[i], weaponType: weapons[i] } } : base.equipment;
 }
+// &fx=earth_slash,moon_bolt,sun_burst,body_buff → 연구소 프리셋을 입힌 스킬 목록을 주인공 스킬로 쓴다 (전투에서 프리셋 재생 확인용)
+const fxSkills: Skill[] = (query.get('fx') || '').split(',').filter(Boolean).map((id, i) => {
+    const preset = FX_PRESETS.find(p => p.id === id);
+    if (!preset) return null;
+    const isBuff = preset.form === 'buff';
+    return {
+        id: `tester_fx_${i}`,
+        name: preset.label,
+        description: `프리셋 시험: ${preset.label}`,
+        tier: ClassTier.FIRST,
+        type: isBuff ? SkillType.BUFF : SkillType.MAGIC,
+        targetType: preset.form === 'burst' ? 'aoe' : undefined,
+        mpCost: 1,
+        level: 1,
+        maxLevel: 1,
+        currentMastery: 0,
+        effectFormula: isBuff ? 'MaxHP 10% 회복' : 'INT*1.0',
+        powerRatio: 100,
+        frameAnimation: buildPresetAnimation(preset)
+    } as Skill;
+}).filter((s): s is Skill => !!s);
 const allies = look.slice(1).map((key, i) => ({
     ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: key, companions: [],
     equipment: armed(INITIAL_CHARACTER, i + 1)
