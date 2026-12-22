@@ -294,7 +294,7 @@ export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: 
  * 그림 가로·세로 비율이 맵과 조금 달라도 어긋나지 않게 가로·세로 배율을 따로 쓴다.
  */
 /** 마스크·깊이 지도를 새로 만들면 올린다. 이름이 같아도 브라우저가 예전 파일을 그대로 쓰지 않게 주소 끝에 붙인다 */
-const OCC_ASSET_VERSION = '20261222c';
+const OCC_ASSET_VERSION = '20261222b';
 
 /** 그림 + 마스크를 합친 "물체만 남긴" 그림 (마스크가 불러와지면 만들어 두고 계속 쓴다) */
 const maskedCache = new Map<string, HTMLCanvasElement | 'loading' | 'fail'>();
