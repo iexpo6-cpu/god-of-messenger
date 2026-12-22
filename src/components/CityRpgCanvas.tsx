@@ -92,15 +92,24 @@ export interface CityRpgCanvasProps {
 let lastCityExit: { cityKey: string; portalId: string; doorX: number; doorY: number } | null = null;
 
 /** 입구 앞(아래쪽 우선)에서 걸을 수 있는 칸을 찾는다. 못 찾으면 null */
-const findTileInFrontOfDoor = (solid: boolean[][], doorX: number, doorY: number): { x: number; y: number } | null => {
+const findTileInFrontOfDoor = (
+    solid: boolean[][],
+    doorX: number,
+    doorY: number,
+    /** 그림 맵은 칸 막힘이 아니라 픽셀 사각형으로 막으므로, 그 칸에 실제로 서도 안 끼는지 따로 확인한다 */
+    canStand?: (x: number, y: number) => boolean
+): { x: number; y: number } | null => {
     const rows = solid.length;
     const cols = solid[0]?.length || 0;
-    const offsets = [[0, 1], [0, 2], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [2, 1], [-2, 1], [0, 3]];
+    const offsets = [
+        [0, 1], [0, 2], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [2, 1], [-2, 1], [0, 3],
+        [1, 2], [-1, 2], [2, 0], [-2, 0], [0, 4], [2, 2], [-2, 2], [3, 1], [-3, 1], [1, 3], [-1, 3], [3, 0], [-3, 0], [0, -2], [4, 1], [-4, 1]
+    ];
     for (const [ox, oy] of offsets) {
         const x = doorX + ox;
         const y = doorY + oy;
         if (x < 0 || y < 0 || y >= rows || x >= cols) continue;
-        if (!solid[y][x]) return { x, y };
+        if (!solid[y][x] && (!canStand || canStand(x, y))) return { x, y };
     }
     return null;
 };
@@ -397,7 +406,14 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         lastCityExit = null;
         if (exit && exit.cityKey === `${nation}|${city}`) {
             const door = mapData.portals.find(pt => pt.id === exit.portalId) || { doorX: exit.doorX, doorY: exit.doorY };
-            const tile = findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY);
+            // 걷는 중 충돌 검사와 같은 몸 상자(가로 ±10, 세로 ±8)가 막힘에 안 걸리는 칸만 시작 자리로 쓴다
+            const canStand = (tx: number, ty: number) => {
+                if (!mapData.blockRects && !mapData.walkRects) return true;
+                const cx = tx * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+                const cy = ty * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+                return ![[-10, -8], [10, -8], [-10, 8], [10, 8]].some(([dx, dy]) => isMapPointBlocked(mapData, cx + dx, cy + dy));
+            };
+            const tile = findTileInFrontOfDoor(mapData.solid, door.doorX, door.doorY, canStand);
             if (tile) {
                 sx = tile.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
                 sy = tile.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
