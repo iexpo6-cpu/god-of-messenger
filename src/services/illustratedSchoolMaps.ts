@@ -63,7 +63,8 @@ export interface IllustratedSchoolDef {
 
 /** 가림 마스크가 만들어진 학교 그림 (maps/school/occ/<그림 이름>.png 와 _depth.png) */
 export const SCHOOL_OCC_KEYS: ReadonlySet<string> = new Set<string>([
-    'abyssalon_campus_elementary', 'abyssalon_campus_high', 'abyssalon_campus_middle', 'abyssalon_plaza', 'africa_campus_elementary', 'africa_campus_high', 'africa_campus_middle', 'africa_plaza', 'americas_campus_elementary', 'americas_campus_high', 'americas_campus_middle', 'americas_plaza', 'arid_campus_elementary', 'arid_campus_high', 'arid_campus_middle', 'arid_plaza', 'east_asia_campus_elementary', 'east_asia_campus_high', 'east_asia_campus_middle', 'east_asia_plaza', 'europe_campus_elementary', 'europe_campus_high', 'europe_campus_middle', 'europe_plaza', 'feraldia_campus_elementary', 'feraldia_campus_high', 'feraldia_campus_middle', 'feraldia_plaza', 'northern_europe_campus_elementary', 'northern_europe_campus_high', 'northern_europe_campus_middle', 'northern_europe_plaza', 'southern_europe_campus_elementary', 'southern_europe_campus_high', 'southern_europe_campus_middle', 'southern_europe_plaza', 'south_asia_campus_elementary', 'south_asia_campus_high', 'south_asia_campus_middle', 'south_asia_plaza', 'sylvanar_campus_elementary', 'sylvanar_campus_high', 'sylvanar_campus_middle', 'sylvanar_plaza'
+    'abyssalon_campus_elementary', 'abyssalon_campus_high', 'abyssalon_campus_middle', 'abyssalon_plaza', 'africa_campus_elementary', 'africa_campus_high', 'africa_campus_middle', 'africa_plaza', 'americas_campus_elementary', 'americas_campus_high', 'americas_campus_middle', 'americas_plaza', 'arid_campus_elementary', 'arid_campus_high', 'arid_campus_middle', 'arid_plaza', 'east_asia_campus_elementary', 'east_asia_campus_high', 'east_asia_campus_middle', 'east_asia_plaza', 'europe_campus_elementary', 'europe_campus_high', 'europe_campus_middle', 'europe_plaza', 'feraldia_campus_elementary', 'feraldia_campus_high', 'feraldia_campus_middle', 'feraldia_plaza', 'northern_europe_campus_elementary', 'northern_europe_campus_high', 'northern_europe_campus_middle', 'northern_europe_plaza', 'southern_europe_campus_elementary', 'southern_europe_campus_high', 'southern_europe_campus_middle', 'southern_europe_plaza', 'south_asia_campus_elementary', 'south_asia_campus_high', 'south_asia_campus_middle', 'south_asia_plaza', 'sylvanar_campus_elementary', 'sylvanar_campus_high', 'sylvanar_campus_middle', 'sylvanar_plaza',
+    'in_classroom_arcane', 'in_classroom_divine', 'in_classroom_hall', 'in_classroom_martial', 'in_club_council', 'in_club_disc', 'in_club_hall', 'in_club_magic', 'in_club_melee', 'in_club_ranged', 'in_dorm_hall', 'in_dorm_room_f', 'in_dorm_room_m', 'in_library', 'in_office', 'in_training'
 ]);
 
 const schoolOcc = (image: string): IllustratedSchoolDef['occ'] => {
@@ -326,7 +327,8 @@ export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusS
     }
     const room = ROOM_DEFS[scene];
     if (!room) return undefined;
-    return { image: `maps/school/${scene}.webp`, cols: 18, rows: 13, ...room };
+    const roomImage = `maps/school/${scene}.webp`;
+    return { image: roomImage, cols: 18, rows: 13, ...room, occ: schoolOcc(roomImage) };
 };
 
 export const getIllustratedSchoolUrl = (def: IllustratedSchoolDef): string => getPublicUrl(def.image);
