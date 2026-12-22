@@ -7,6 +7,7 @@
  * - 그림을 못 쓰는 경우(`?illus=off`)는 undefined → 기존 타일 맵 그대로.
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
+import { CITY_GATE_FLOOR_BLOCKS } from './cityGateFloorBlocks';
 
 export interface AreaRect {
     x0: number;
@@ -171,7 +172,14 @@ export interface IllustratedCityGate extends IllustratedAreaBase {
         dungeon: [number, number];
     };
     occluders: AreaRect[];
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도). 있으면 사각형 가림 대신 쓴다 */
+    occ?: { image: string; occluderMask: string; depthMap: string };
 }
+
+/** 도시 외곽 그림 중 가림 마스크가 만들어진 묶음 (maps/city_gate/occ/gate_<묶음>.png 와 _depth.png) */
+export const CITY_GATE_OCC_GROUPS: ReadonlySet<string> = new Set<string>([
+    'abyssalon', 'africa', 'americas', 'arid', 'east_asia', 'europe', 'feraldia', 'northern_europe', 'south_asia', 'southern_europe', 'sylvanar'
+]);
 
 const CITY_GATE_GROUPS: ReadonlySet<string> = new Set([
     'east_asia', 'europe', 'southern_europe', 'northern_europe', 'arid',
@@ -239,11 +247,15 @@ export const findIllustratedCityGate = (cultureKey?: string): IllustratedCityGat
     const ov = CITY_GATE_OVERRIDES[group];
     return {
         image: `maps/city_gate/gate_${group}.webp`,
+        occ: CITY_GATE_OCC_GROUPS.has(group)
+            ? { image: `maps/city_gate/gate_${group}.webp`, occluderMask: `maps/city_gate/occ/gate_${group}.png`, depthMap: `maps/city_gate/occ/gate_${group}_depth.png` }
+            : undefined,
         cols: 24,
         rows: 16,
         spawn: ov?.spawn ?? [12.0, 5.4],
         spots: ov?.spots ?? CITY_GATE_BASE_SPOTS,
-        blocks: ov?.blocks ?? CITY_GATE_BASE_BLOCKS,
+        // 그림마다 따로 만든 "걸을 수 있는 바닥" 마스크로 계산한 막힘 (물·절벽·성벽·울타리). 없으면 공용 한 벌
+        blocks: ov?.blocks ?? CITY_GATE_FLOOR_BLOCKS[group] ?? CITY_GATE_BASE_BLOCKS,
         occluders: ov?.occluders ?? [
             R(10.8, 1.6, 14.0, 3.9), // 상단 성문 아치
             R(10.0, 13.2, 13.8, 14.8) // 하단 문 아치

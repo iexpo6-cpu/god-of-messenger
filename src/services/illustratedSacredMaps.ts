@@ -293,6 +293,9 @@ export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: 
  * feet = 캐릭터 발 위치(px), 첫 번째가 플레이어. 플레이어가 가려졌는지 돌려준다.
  * 그림 가로·세로 비율이 맵과 조금 달라도 어긋나지 않게 가로·세로 배율을 따로 쓴다.
  */
+/** 마스크·깊이 지도를 새로 만들면 올린다. 이름이 같아도 브라우저가 예전 파일을 그대로 쓰지 않게 주소 끝에 붙인다 */
+const OCC_ASSET_VERSION = '20261222b';
+
 /** 그림 + 마스크를 합친 "물체만 남긴" 그림 (마스크가 불러와지면 만들어 두고 계속 쓴다) */
 const maskedCache = new Map<string, HTMLCanvasElement | 'loading' | 'fail'>();
 const getMaskedSource = (def: { image: string; occluderMask?: string }, img: HTMLImageElement): CanvasImageSource => {
@@ -314,7 +317,7 @@ const getMaskedSource = (def: { image: string; occluderMask?: string }, img: HTM
             maskedCache.set(def.image, cv);
         };
         m.onerror = () => maskedCache.set(def.image, 'fail');
-        m.src = getPublicUrl(def.occluderMask);
+        m.src = `${getPublicUrl(def.occluderMask)}?v=${OCC_ASSET_VERSION}`;
     }
     return img;
 };
@@ -324,7 +327,8 @@ export const drawSacredOcclusion = (
     def: IllustratedSacred,
     tileSize: number,
     feet: { x: number; y: number }[],
-    bodyH = 64
+    bodyH = 64,
+    dest?: SacredDepthDest
 ): boolean => {
     const kx = img.naturalWidth / (def.cols * tileSize);
     const ky = img.naturalHeight / (def.rows * tileSize);
@@ -359,9 +363,12 @@ export interface SacredDepthOcc {
     occluderMask: string;
     /** 알파=물체 여부, R·G=그 물체의 밑단 세로 위치(그림 픽셀, 16비트) */
     depthMap: string;
-    cols: number;
-    rows: number;
+    cols?: number;
+    rows?: number;
 }
+
+/** 그림이 맵 위에 놓인 자리와 크기 (월드 px). 없으면 칸 수 x 칸 크기 전체 */
+export interface SacredDepthDest { x: number; y: number; w: number; h: number }
 
 const depthCache = new Map<string, { data: Uint8ClampedArray; w: number; h: number } | 'loading' | 'fail'>();
 const getDepthData = (def: SacredDepthOcc) => {
@@ -380,7 +387,7 @@ const getDepthData = (def: SacredDepthOcc) => {
             depthCache.set(def.depthMap, { data: g.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height });
         };
         m.onerror = () => depthCache.set(def.depthMap, 'fail');
-        m.src = getPublicUrl(def.depthMap);
+        m.src = `${getPublicUrl(def.depthMap)}?v=${OCC_ASSET_VERSION}`;
     }
     return null;
 };
@@ -398,13 +405,18 @@ export const drawSacredDepthOcclusion = (
     def: SacredDepthOcc,
     tileSize: number,
     feet: { x: number; y: number }[],
-    bodyH = 64
+    bodyH = 64,
+    dest?: SacredDepthDest
 ): boolean => {
     const depth = getDepthData(def);
     const src = getMaskedSource(def, img);
     if (!depth || src === img) return false;
-    const sx = img.naturalWidth / (def.cols * tileSize);
-    const sy = img.naturalHeight / (def.rows * tileSize);
+    const dx = dest ? dest.x : 0;
+    const dy = dest ? dest.y : 0;
+    const dw = dest ? dest.w : (def.cols ?? 1) * tileSize;
+    const dh = dest ? dest.h : (def.rows ?? 1) * tileSize;
+    const sx = img.naturalWidth / dw;
+    const sy = img.naturalHeight / dh;
     const bw = 48;
     if (!depthScratch) depthScratch = document.createElement('canvas');
     if (!depthKeep) depthKeep = document.createElement('canvas');
@@ -414,14 +426,14 @@ export const drawSacredDepthOcclusion = (
     feet.forEach((f, idx) => {
         const wx0 = f.x - bw / 2;
         const wy0 = f.y - bodyH;
-        const ix0 = Math.max(0, Math.floor(wx0 * sx));
-        const iy0 = Math.max(0, Math.floor(wy0 * sy));
-        const ix1 = Math.min(depth.w, Math.ceil((wx0 + bw) * sx));
-        const iy1 = Math.min(depth.h, Math.ceil(f.y * sy));
+        const ix0 = Math.max(0, Math.floor((wx0 - dx) * sx));
+        const iy0 = Math.max(0, Math.floor((wy0 - dy) * sy));
+        const ix1 = Math.min(depth.w, Math.ceil((wx0 + bw - dx) * sx));
+        const iy1 = Math.min(depth.h, Math.ceil((f.y - dy) * sy));
         const rw = ix1 - ix0;
         const rh = iy1 - iy0;
         if (rw <= 0 || rh <= 0) return;
-        const feetImg = f.y * sy;
+        const feetImg = (f.y - dy) * sy;
         const keep = depthKeep as HTMLCanvasElement;
         keep.width = rw;
         keep.height = rh;
@@ -449,9 +461,9 @@ export const drawSacredDepthOcclusion = (
         sg.clearRect(0, 0, bw, bodyH);
         sg.imageSmoothingEnabled = true;
         // 해당 영역의 "물체만 남긴 그림"을 캐릭터 몸 크기에 맞춰 옮기고, 앞에 있는 부분만 남긴다
-        sg.drawImage(src, ix0, iy0, rw, rh, (ix0 / sx - wx0), (iy0 / sy - wy0), rw / sx, rh / sy);
+        sg.drawImage(src, ix0, iy0, rw, rh, (dx + ix0 / sx - wx0), (dy + iy0 / sy - wy0), rw / sx, rh / sy);
         sg.globalCompositeOperation = 'destination-in';
-        sg.drawImage(keep, 0, 0, rw, rh, (ix0 / sx - wx0), (iy0 / sy - wy0), rw / sx, rh / sy);
+        sg.drawImage(keep, 0, 0, rw, rh, (dx + ix0 / sx - wx0), (dy + iy0 / sy - wy0), rw / sx, rh / sy);
         ctx.drawImage(depthScratch as HTMLCanvasElement, wx0, wy0);
     });
     return playerHidden;

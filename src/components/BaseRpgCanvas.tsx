@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -2812,6 +2813,16 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 3, 3);
                     }
                     ctx.globalAlpha = 1;
+                }
+
+                // 기지 그림의 성벽·망루·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
+                if (baseIllusImg && baseIllusDef.occ && baseIllusImg === primaryIllusImg) {
+                    const bmW = m.cols * BASE_TILE_SIZE;
+                    const bmH = m.rows * BASE_TILE_SIZE;
+                    const bCover = Math.max(bmW / (baseIllusImg.naturalWidth * 0.68), bmH / (baseIllusImg.naturalHeight * 0.58));
+                    const bdw = baseIllusImg.naturalWidth * bCover;
+                    const bdh = baseIllusImg.naturalHeight * bCover;
+                    drawSacredDepthOcclusion(ctx, baseIllusImg, baseIllusDef.occ, BASE_TILE_SIZE, [{ x: p.x, y: p.y + 4 }], 56, { x: (bmW - bdw) / 2, y: (bmH - bdh) / 2, w: bdw, h: bdh });
                 }
 
                 ctx.restore();

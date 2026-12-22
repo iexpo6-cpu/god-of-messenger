@@ -4,7 +4,14 @@ export interface IllustratedBaseMapDef {
     key: string;
     image: string;
     fallbackImage?: string;
+    /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도). 이 그림(key)에만 해당 */
+    occ?: { image: string; occluderMask: string; depthMap: string };
 }
+
+/** 가림 마스크가 만들어진 기지 그림 (assets/visuals/base_maps/occ/base_<key>.png 와 _depth.png) */
+export const BASE_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'africa', 'central_asia', 'china', 'eastern_europe', 'europe', 'japan', 'korea', 'magye', 'middle_east', 'northern_europe', 'shingye', 'shingye_abyss', 'shingye_earth', 'shingye_flame', 'shingye_flora', 'shingye_ice', 'shingye_light', 'shingye_moon', 'shingye_ocean', 'shingye_steel', 'shingye_sun', 'shingye_thunder', 'shingye_void', 'shingye_wind', 'south_asia', 'southeast_asia', 'southern_europe'
+]);
 
 const getPublicUrl = (relPath: string): string => {
     const base = ((import.meta as any).env?.BASE_URL as string | undefined) || './';
@@ -15,6 +22,9 @@ const getPublicUrl = (relPath: string): string => {
 const makeDef = (key: string, fallbackKey?: string): IllustratedBaseMapDef => ({
     key,
     image: `assets/visuals/base_maps/base_${key}.jpg`,
+    occ: BASE_OCC_KEYS.has(key)
+        ? { image: `assets/visuals/base_maps/base_${key}.jpg`, occluderMask: `assets/visuals/base_maps/occ/base_${key}.png`, depthMap: `assets/visuals/base_maps/occ/base_${key}_depth.png` }
+        : undefined,
     fallbackImage: fallbackKey ? `assets/visuals/base_maps/base_${fallbackKey}.jpg` : undefined,
 });
 

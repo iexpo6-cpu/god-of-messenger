@@ -18,6 +18,8 @@ import FieldPracticeCanvas from '../components/school/FieldPracticeCanvas';
 import ChallengeLobbyCanvas from '../components/ChallengeLobbyCanvas';
 import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
+import { CityGateOutskirtsCanvas } from '../components/map/CityGateOutskirtsCanvas';
+import BaseRpgCanvas from '../components/BaseRpgCanvas';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
 import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
 import { INITIAL_CHARACTER } from '../constants';
@@ -109,6 +111,28 @@ const CityTester: React.FC = () => {
                     city={city}
                     onExitToCity={() => push('도시 광장으로 나감')}
                     onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'base' ? (
+                // ?tester=city&view=base&region=아시아&nation=대한민국&city=서울 (기지 캔버스, 저장 안 함)
+                <BaseRpgCanvas
+                    character={character}
+                    onExitToCity={() => push('도시로 나감')}
+                    onOpenBaseModal={(sub) => push(`기지 메뉴: ${sub ?? ''}`)}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'gate' ? (
+                // ?tester=city&view=gate&region=아시아&nation=대한민국&city=서울 (도시 외곽 성문 허브)
+                <CityGateOutskirtsCanvas
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    city={city}
+                    onBackToCity={() => push('도시로 귀환')}
+                    onEnterOverland={() => push('도보 탐험 필드로')}
+                    onBoardTransport={(kind) => push(`탑승: ${kind}`)}
+                    onExitToAtlas={() => push('세계지도로')}
+                    onOpenHuntingGround={() => push('사냥터')}
+                    onOpenDungeon={() => push('던전')}
                 />
             ) : view === 'outskirts' ? (
                 // ?tester=city&view=outskirts&region=신계&nation=신계&city=...

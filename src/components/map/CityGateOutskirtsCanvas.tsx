@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../../types';
 import { isCanvasCovered } from '../../services/perfMode';
+import { drawSacredDepthOcclusion } from '../../services/illustratedSacredMaps';
 import { coverZoom, followCamera } from '../../utils/canvasFit';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../../utils/canvasPartyFollowers';
@@ -534,7 +535,10 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                     });
 
                     // 성문·하단 문 아치 겹침 처리: 아치 뒤를 지나는 캐릭터는 아치에 자연스럽게 가려지도록
-                    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occluders?.length) {
+                    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occ) {
+                        // 그림에서 따로 만든 마스크 + 밑단 깊이 지도: 발보다 앞에 있는 성문·누각·나무 윗부분만 다시 덮는다
+                        drawSacredDepthOcclusion(ctx, bgImg, gateIllus.occ, TILE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
+                    } else if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occluders?.length) {
                         const kx = bgImg.naturalWidth / mapW;
                         const ky = bgImg.naturalHeight / mapH;
                         for (const occ of gateIllus.occluders) {
