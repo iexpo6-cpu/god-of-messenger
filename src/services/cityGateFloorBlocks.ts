@@ -1,4 +1,5 @@
-/* 도시 외곽 그림의 걸을 수 있는 바닥 마스크에서 자동으로 만든 막힘 (칸 사각형). scripts: gate_floor.py */
+/* 도시 외곽 그림의 걸을 수 있는 바닥 마스크(maps/city_gate/occ/gate_<묶음>_floor)에서 칸 단위로 계산해 붙여 넣은 막힘 (칸 사각형).
+   바닥 마스크를 다시 만들면 같은 방식으로 다시 계산해서 바꿔야 한다 (생성 스크립트는 저장소에 두지 않았다). */
 import type { AreaRect } from './illustratedAreaMaps';
 
 const R = (x0: number, y0: number, x1: number, y1: number): AreaRect => ({ x0, y0, x1, y1 });

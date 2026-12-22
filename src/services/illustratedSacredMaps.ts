@@ -299,7 +299,8 @@ const OCC_ASSET_VERSION = '20261222d';
 /** 그림 + 마스크를 합친 "물체만 남긴" 그림 (마스크가 불러와지면 만들어 두고 계속 쓴다) */
 const maskedCache = new Map<string, HTMLCanvasElement | 'loading' | 'fail'>();
 const getMaskedSource = (def: { image: string; occluderMask?: string }, img: HTMLImageElement): CanvasImageSource => {
-    if (!def.occluderMask) return img;
+    // 그림이 아직 안 불러와졌으면 크기가 0이라 합친 그림이 빈 캔버스가 된다. 불러와진 뒤에 만든다
+    if (!def.occluderMask || !img.naturalWidth) return img;
     const c = maskedCache.get(def.image);
     if (c instanceof HTMLCanvasElement) return c;
     if (c === undefined) {
