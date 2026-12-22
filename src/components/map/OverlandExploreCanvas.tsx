@@ -82,6 +82,8 @@ interface OverlandExploreCanvasProps {
     onUpdateCharacter?: (newChar: Character, logMsg: string) => void;
     onEncounterBattle?: (enemy: Enemy | Enemy[], type: string, source: string) => void;
     onExitToAtlas: () => void;
+    /** 도시 외곽 광장(성문·항구·공항 허브)으로 복귀 */
+    onReturnToCityGate?: () => void;
     /** 현재 도시의 던전 입장 (야외 시설이라 도시 지도 대신 도보 탐험 필드에 배치) */
     onOpenDungeon?: () => void;
     /** 현재 도시의 야외 사냥터 입장 */
@@ -110,10 +112,8 @@ const TRANSPORT_STATIONS: Array<{ kind: OverlandTransportKind; tx: number; ty: n
 
 /** 도보 탐험 필드의 야외 시설(현재 도시 소속) — 현재 도시 포탈(16,10) 주변에 배치 */
 type OverlandFieldSiteKind = 'dungeon' | 'hunting';
-const FIELD_SITES: Array<{ kind: OverlandFieldSiteKind; tx: number; ty: number; icon: string; color: string; name: string }> = [
-    { kind: 'hunting', tx: OVERLAND_HUNTING_SITE_TILE.tx, ty: OVERLAND_HUNTING_SITE_TILE.ty, icon: '🏕️', color: '#fdba74', name: '야외 사냥터' },
-    { kind: 'dungeon', tx: 20.5, ty: 8, icon: '💀', color: '#f87171', name: '던전' }
-];
+// 야외 사냥터·던전은 도시 외곽 캔버스(CityGateOutskirtsCanvas)로 이동됨
+const FIELD_SITES: Array<{ kind: OverlandFieldSiteKind; tx: number; ty: number; icon: string; color: string; name: string }> = [];
 
 /**
  * 필드 랜드마크 스프라이트. width는 화면에 그릴 폭(px), footY는 타일 중심 기준 스프라이트 바닥선 위치.
@@ -210,6 +210,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     onUpdateCharacter,
     onEncounterBattle,
     onExitToAtlas,
+    onReturnToCityGate,
     onOpenDungeon,
     onOpenHuntingGround,
     onBoardTransport,
@@ -565,7 +566,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         }));
     }, [character.currentLocation, nation, curCity, onOpenDungeon, onOpenHuntingGround]);
 
-    const transportStations = useMemo(() => (onBoardTransport ? TRANSPORT_STATIONS : []), [onBoardTransport]);
+    // 고속 비행선·대형 범선 항구·신계 포탈은 도시 외곽 광장(CityGateOutskirtsCanvas)으로 분리됨
+    const transportStations = useMemo(() => ([] as typeof TRANSPORT_STATIONS), []);
 
     const monstersRef = useRef<OverlandMonster[]>([]);
     useEffect(() => {
@@ -1899,19 +1901,30 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                         <div className="text-[11px] text-slate-400">
                             {nextWaypoint
                                 ? `${waypointPortalPos.dirLabel} 관문(🌀 ${nextWaypoint.nation} 방면)으로 이동해 다음 국가를 거쳐가세요! · 상단(🧳)·채집(🌿🔥) [Space]`
-                                : onBoardTransport
-                                    ? 'WASD/방향키 또는 클릭 이동 · 도시(🏰)/국경(🚩)은 도보 · 먼 지역은 항구(⚓)·비행선(🎈)·신계 포탈(🌌) [Space]'
+                                : onReturnToCityGate
+                                    ? 'WASD/방향키 또는 클릭 이동 · 도시(🏰)/국경(🚩) 도보 이동 · 상단(🧳)·채집(🌿🔥) [Space] (항구·공항은 도시 외곽)'
                                     : 'WASD/방향키 또는 클릭 이동 · 도시 포탈(🏰)/국경(🚩) 입장 시 도보 시간 경과 · 상단(🧳)·채집(🌿🔥) [Space]'}
                         </div>
                     </div>
                 </div>
-                <button
-                    onClick={onExitToAtlas}
-                    className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
-                >
-                    <ArrowLeft size={14} />
-                    세계지도로
-                </button>
+                <div className="flex items-center gap-1.5">
+                    {onReturnToCityGate && (
+                        <button
+                            onClick={onReturnToCityGate}
+                            className="px-3 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/40 text-xs font-bold text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <span>🏰</span>
+                            도시 외곽으로
+                        </button>
+                    )}
+                    <button
+                        onClick={onExitToAtlas}
+                        className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <ArrowLeft size={14} />
+                        세계지도로
+                    </button>
+                </div>
             </div>
 
             <div ref={containerRef} className="relative flex-1 w-full min-h-[360px]">

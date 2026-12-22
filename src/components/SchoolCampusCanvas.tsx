@@ -456,6 +456,17 @@ const pickClubMemberLine = (seed: string, personality: string | undefined, playe
     return pool[h % pool.length].replace(/\{name\}/g, playerName || '너');
 };
 
+const STABLE_SCHOOL_NPC_NAMES = new Map<string, string>();
+const resolveStableSchoolNpcName = (nation: string, key: string, koName: string, isKorean: boolean): string => {
+    if (isKorean) return koName;
+    const cacheKey = `${nation}::${key}`;
+    const existing = STABLE_SCHOOL_NPC_NAMES.get(cacheKey);
+    if (existing) return existing;
+    const created = generateName(nation);
+    STABLE_SCHOOL_NPC_NAMES.set(cacheKey, created);
+    return created;
+};
+
 export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     character,
     region,
@@ -977,7 +988,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             return [
                 {
                     id: 'stu_night_patrol',
-                    name: isKorean ? '차예린' : generateName(nation),
+                    name: resolveStableSchoolNpcName(nation, 'stu_night_patrol', '차예린', isKorean),
                     role: '선도부 야간 순찰원',
                     tx: 13.5,
                     ty: 12.2,
@@ -1012,7 +1023,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 return {
                     id: `stu_plaza_${sp.ko}`,
                     npcLevel: sp.level,
-                    name: isKorean ? sp.ko : generateName(nation),
+                    name: resolveStableSchoolNpcName(nation, `plaza_${sp.ko}`, sp.ko, isKorean),
                     role: plazaStudentRole(sp),
                     tx: spot.tx,
                     ty: spot.ty,
@@ -1154,7 +1165,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 const role = `${tierLabel} ${g}학년${sameGrade ? ' 다른 반' : ''}${sp.title ? ` ${sp.title}` : ''}`;
                 extraActors.push({
                     id: `campus_stu_${activeSchoolTier}_${sp.ko}`,
-                    name: isKorean ? sp.ko : generateName(nation),
+                    name: resolveStableSchoolNpcName(nation, `plaza_${sp.ko}`, sp.ko, isKorean),
                     role: `${role} (${resolveCampusNpcAge({ role }, activeSchoolTier, g)}세)`,
                     tx: spot.tx,
                     ty: spot.ty,
@@ -1226,7 +1237,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const rawRoomContent = useMemo<{ props: RoomProp[]; npcs: SchoolNpcActor[] }>(() => {
         if (!activeRoom) return { props: [], npcs: [] };
         const isKorean = !nation || nation.includes('한국') || nation.includes('대한') || nation.includes('조선') || nation.includes('고려');
-        const teacherName = character.schoolData?.homeroomTeacher?.name || (isKorean ? '김서연' : generateName(nation));
+        const teacherName = character.schoolData?.homeroomTeacher?.name || resolveStableSchoolNpcName(nation, 'npc_teacher', '김서연', isKorean);
         // 시간대마다 돌아가는 학우 명단 (교정 4명·광장 2명 다음 순번부터 방에 배치)
         const classmates = rosterClassmates;
         // 학우 한 명은 한 시간대에 한 곳에만 선다: 교정 0~3, 광장 4~5, 강의실 복도 6~7, 과목 교실 8번부터 2명씩.
@@ -1234,11 +1245,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         // 밤에는 내 반 학우가 기숙사로 돌아가 있으므로 강의실엔 다른 반 학생만
         const mate = (i: number) => (!isSchoolNight && i < classmates.length ? classmates[i] : undefined);
         /** 대체 이름이 실제 학우 이름과 같으면 쓰지 않는다 */
-        const freeName = (ko: string) => (classmateNameSet.has(ko) ? generateName(nation) : ko);
+        const freeName = (ko: string) => (classmateNameSet.has(ko) ? resolveStableSchoolNpcName(nation, `free_${ko}`, ko, false) : ko);
         const c1Obj = mate(6);
         const c2Obj = mate(7);
-        const c1 = c1Obj?.name || (isKorean ? '이하은' : generateName(nation));
-        const c2 = c2Obj?.name || (isKorean ? '박준혁' : generateName(nation));
+        const c1 = c1Obj?.name || resolveStableSchoolNpcName(nation, 'room_c1', '이하은', isKorean);
+        const c2 = c2Obj?.name || resolveStableSchoolNpcName(nation, 'room_c2', '박준혁', isKorean);
         const c1Gender: RpgSpriteGenderKey = c1Obj ? (c1Obj.gender === '남성' ? 'male' : 'female') : 'female';
         const c2Gender: RpgSpriteGenderKey = c2Obj ? (c2Obj.gender === '남성' ? 'male' : 'female') : 'male';
         const playerGrade = character.schoolData?.grade || 1;
@@ -1258,7 +1269,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     ],
                     npcs: [
                         { id: 'npc_teacher', name: teacherName, role: '담임 교사', tx: 9, ty: 2.7, gender: 'female', dialogue: '학업 성적, 진로 상담, 승급 시험까지 무엇이든 편하게 이야기해보세요.', opensZone: 'Office', canBondAndSpar: true, isTeacher: true },
-                        { id: 'npc_vice', name: isKorean ? '정우성' : generateName(nation), role: '교무처 학사 행정관', tx: 5.5, ty: 6.5, gender: 'male', dialogue: '양옆의 출석부 열람대와 성적표 보관함에서 바로 서류를 확인하실 수 있습니다.' }
+                        { id: 'npc_vice', name: resolveStableSchoolNpcName(nation, 'npc_vice', '정우성', isKorean), role: '교무처 학사 행정관', tx: 5.5, ty: 6.5, gender: 'male', dialogue: '양옆의 출석부 열람대와 성적표 보관함에서 바로 서류를 확인하실 수 있습니다.' }
                     ]
                 };
             case 'Classroom': {
@@ -1267,15 +1278,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const isMartial = subj.type === 'Combat' || subj.type === 'Physical' || subj.type === 'Weapon';
                     const isArcane = subj.type === 'Magic' || subj.type === 'Strategy';
                     const subjectInstructorMap: Record<string, { name: string; gender: 'male' | 'female' }> = {
-                        Combat: { name: isKorean ? '이현석' : generateName(nation), gender: 'male' },
-                        Magic: { name: isKorean ? '박세은' : generateName(nation), gender: 'female' },
+                        Combat: { name: resolveStableSchoolNpcName(nation, 'inst_Combat', '이현석', isKorean), gender: 'male' },
+                        Magic: { name: resolveStableSchoolNpcName(nation, 'inst_Magic', '박세은', isKorean), gender: 'female' },
                         // 신력학실(Divine) 담당 — 예전 키 이름(Control)이 맞지 않아 전투학 교관이 대신 서 있었다
-                        Divine: { name: isKorean ? '조민재' : generateName(nation), gender: 'male' },
-                        Strategy: { name: isKorean ? '최다혜' : generateName(nation), gender: 'female' },
-                        Physical: { name: isKorean ? '김도윤' : generateName(nation), gender: 'male' },
-                        Weapon: { name: isKorean ? '윤정아' : generateName(nation), gender: 'female' },
+                        Divine: { name: resolveStableSchoolNpcName(nation, 'inst_Divine', '조민재', isKorean), gender: 'male' },
+                        Strategy: { name: resolveStableSchoolNpcName(nation, 'inst_Strategy', '최다혜', isKorean), gender: 'female' },
+                        Physical: { name: resolveStableSchoolNpcName(nation, 'inst_Physical', '김도윤', isKorean), gender: 'male' },
+                        Weapon: { name: resolveStableSchoolNpcName(nation, 'inst_Weapon', '윤정아', isKorean), gender: 'female' },
                     };
-                    const subjInst = subjectInstructorMap[subj.type] || { name: isKorean ? '이현석' : generateName(nation), gender: 'male' as const };
+                    const subjInst = subjectInstructorMap[subj.type] || { name: resolveStableSchoolNpcName(nation, 'inst_Combat', '이현석', isKorean), gender: 'male' as const };
                     return {
                         props: [
                             { key: 'blackboard', tx: 7.8, ty: 1.4, w: 2.6, h: 1.8 },
@@ -1322,8 +1333,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             const [fb1, fb2] = fallbacks[(turn + rotationSlot) % fallbacks.length];
                             const s1Obj = mate(8 + turn * 2);
                             const s2Obj = mate(9 + turn * 2);
-                            const s1Name = s1Obj?.name || (isKorean ? freeName(fb1) : generateName(nation));
-                            const s2Name = s2Obj?.name || (isKorean ? freeName(fb2) : generateName(nation));
+                            const s1Name = s1Obj?.name || resolveStableSchoolNpcName(nation, `subj_${subj.type}_1_${fb1}`, freeName(fb1), isKorean);
+                            const s2Name = s2Obj?.name || resolveStableSchoolNpcName(nation, `subj_${subj.type}_2_${fb2}`, freeName(fb2), isKorean);
                             const s1Gender: RpgSpriteGenderKey = s1Obj?.gender === '남성' ? 'male' : s1Obj?.gender === '여성' ? 'female' : 'male';
                             const s2Gender: RpgSpriteGenderKey = s2Obj?.gender === '남성' ? 'male' : s2Obj?.gender === '여성' ? 'female' : 'female';
                             const tierFb = activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41;
@@ -1379,7 +1390,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         }))
                     ],
                     npcs: [
-                        { id: 'npc_lect', name: isKorean ? '강혜진' : generateName(nation), role: '강의실 안내 교관', tx: 9, ty: 5.0, gender: 'female', dialogue: '각 과목 강의실 문을 통해 입장한 뒤 교탁에서 수업을 수강하세요!', opensZone: 'Classroom' },
+                        { id: 'npc_lect', name: resolveStableSchoolNpcName(nation, 'npc_lect', '강혜진', isKorean), role: '강의실 안내 교관', tx: 9, ty: 5.0, gender: 'female', dialogue: '각 과목 강의실 문을 통해 입장한 뒤 교탁에서 수업을 수강하세요!', opensZone: 'Classroom' },
                         { id: c1Obj?.id || 'npc_stu1', name: c1, role: '같은 반 학우', tx: 5.2, ty: 10.2, gender: c1Gender, dialogue: '어느 과목 강의실로 들어갈래요? 복도 문으로 들어가면 바로 수업할 수 있어요!', canBondAndSpar: true, npcLevel: c1Obj?.level || (activeSchoolTier === 'Elementary' ? 6 : activeSchoolTier === 'Middle' ? 21 : 38) },
                         { id: c2Obj?.id || 'npc_stu2', name: c2, role: '같은 반 학우', tx: 13.2, ty: 10.2, gender: c2Gender, dialogue: '강의실 복도가 깔끔하게 정리됐네. 난 전투학실부터 들어갈 거야!', canBondAndSpar: true, npcLevel: c2Obj?.level || (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) }
                     ]
@@ -1390,7 +1401,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 const readerGrade = isSenior ? Math.min(3, playerGrade + 1) : Math.max(1, playerGrade - 1);
                 const readerAge = baseAge + readerGrade - 1;
                 const relLabel = isSenior ? '선배' : '후배';
-                const readerName = isKorean ? (isSenior ? '서지민' : '모하율') : generateName(nation);
+                const readerName = resolveStableSchoolNpcName(nation, isSenior ? 'npc_reader_sr' : 'npc_reader_jr', isSenior ? '서지민' : '모하율', isKorean);
                 return {
                     props: [
                         { key: 'bookshelf', tx: 2.2, ty: 2.0, w: 2, h: 2, interactKind: 'divine_book', bookDef: ACADEMY_DIVINE_BOOKS[0], label: '📘 기초 마법 이론서 열람' },
@@ -1402,7 +1413,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         { key: 'book_abyss', tx: 13.2, ty: 6.2, w: 1.8, h: 1.8, interactKind: 'divine_book', bookDef: ACADEMY_DIVINE_BOOKS[4], label: '🔮 금서: 심연 신력론 열람' }
                     ],
                     npcs: [
-                        { id: 'npc_lib', name: isKorean ? '한수진' : generateName(nation), role: '대도서관 수석 사서', tx: 9, ty: 4.2, gender: 'female', dialogue: '마법 이론·역사서부터 신력 제어 비전까지, 원하는 서적을 직접 정독해보세요. (1회 정독 시 3일 경과)' },
+                        { id: 'npc_lib', name: resolveStableSchoolNpcName(nation, 'npc_lib', '한수진', isKorean), role: '대도서관 수석 사서', tx: 9, ty: 4.2, gender: 'female', dialogue: '마법 이론·역사서부터 신력 제어 비전까지, 원하는 서적을 직접 정독해보세요. (1회 정독 시 3일 경과)' },
                         {
                             id: 'npc_reader',
                             name: readerName,
@@ -1429,8 +1440,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         { key: 'dummy_wood', tx: 13, ty: 7, w: 1.8, h: 1.8 }
                     ],
                     npcs: [
-                        { id: 'npc_trainer', name: isKorean ? '백무진' : generateName(nation), role: '수석 무술 교관', tx: 9, ty: 5.5, gender: 'male', dialogue: '실전 수련과 대련을 시작하려면 말을 걸어라!', opensZone: 'Training' },
-                        { id: 'npc_spar', name: isKorean ? '송아린' : generateName(nation), role: '무술부 생도', tx: 5, ty: 6.5, gender: 'female', dialogue: '오늘도 기초 체력과 무기 숙련도를 100회씩 단련하는 중이에요!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) }
+                        { id: 'npc_trainer', name: resolveStableSchoolNpcName(nation, 'npc_trainer', '백무진', isKorean), role: '수석 무술 교관', tx: 9, ty: 5.5, gender: 'male', dialogue: '실전 수련과 대련을 시작하려면 말을 걸어라!', opensZone: 'Training' },
+                        { id: 'npc_spar', name: resolveStableSchoolNpcName(nation, 'npc_spar', '송아린', isKorean), role: '무술부 생도', tx: 5, ty: 6.5, gender: 'female', dialogue: '오늘도 기초 체력과 무기 숙련도를 100회씩 단련하는 중이에요!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) }
                     ]
                 };
             case 'Club': {
@@ -1439,24 +1450,24 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const clubSpec = CLUB_DESK_SPECS.find(c => c.club === activeClubRoom);
                     const clubNpcs: Record<string, SchoolNpcActor[]> = {
                         [ClubType.MELEE]: [
-                            { id: 'npc_club_melee', name: isKorean ? '강태오' : generateName(nation), role: '근접 무기부 부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '검과 창의 극의를 함께 수련하지 않을래? 대련도 언제든 환영이야!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SWORDSMAN },
-                            { id: 'npc_club_melee_2', name: isKorean ? '임지훈' : generateName(nation), role: '근접 무기부 부원', tx: 12.5, ty: 5.5, gender: 'male', dialogue: '오늘도 목검 휘두르기 500회 완료했어!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.SWORDSMAN },
+                            { id: 'npc_club_melee', name: resolveStableSchoolNpcName(nation, 'npc_club_melee', '강태오', isKorean), role: '근접 무기부 부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '검과 창의 극의를 함께 수련하지 않을래? 대련도 언제든 환영이야!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SWORDSMAN },
+                            { id: 'npc_club_melee_2', name: resolveStableSchoolNpcName(nation, 'npc_club_melee_2', '임지훈', isKorean), role: '근접 무기부 부원', tx: 12.5, ty: 5.5, gender: 'male', dialogue: '오늘도 목검 휘두르기 500회 완료했어!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.SWORDSMAN },
                         ],
                         [ClubType.RANGED]: [
-                            { id: 'npc_club_ranged', name: isKorean ? '신유나' : generateName(nation), role: '원거리 무기부 부장', tx: 4.5, ty: 4.5, gender: 'female', dialogue: '백발백중의 정밀 사격을 배우고 싶다면 바람의 흐름을 읽어!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.ARCHER },
-                            { id: 'npc_club_ranged_2', name: isKorean ? '한별' : generateName(nation), role: '원거리 무기부 부원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '새로 맞춘 활 시위 탄성이 정말 좋네요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.ARCHER },
+                            { id: 'npc_club_ranged', name: resolveStableSchoolNpcName(nation, 'npc_club_ranged', '신유나', isKorean), role: '원거리 무기부 부장', tx: 4.5, ty: 4.5, gender: 'female', dialogue: '백발백중의 정밀 사격을 배우고 싶다면 바람의 흐름을 읽어!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.ARCHER },
+                            { id: 'npc_club_ranged_2', name: resolveStableSchoolNpcName(nation, 'npc_club_ranged_2', '한별', isKorean), role: '원거리 무기부 부원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '새로 맞춘 활 시위 탄성이 정말 좋네요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.ARCHER },
                         ],
                         [ClubType.MAGIC_ENG]: [
-                            { id: 'npc_club_magic', name: isKorean ? '최민혁' : generateName(nation), role: '마법 공학부 부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '신력과 마도 공학의 결합은 무궁무진해. 한 번 겨뤄볼래?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 5, combatStyle: CombatStyle.MAGE },
-                            { id: 'npc_club_magic_2', name: isKorean ? '윤서아' : generateName(nation), role: '마법 공학부 연구원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '신력 증폭 회로 효율이 어제보다 12% 올랐어요!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.MAGE },
+                            { id: 'npc_club_magic', name: resolveStableSchoolNpcName(nation, 'npc_club_magic', '최민혁', isKorean), role: '마법 공학부 부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '신력과 마도 공학의 결합은 무궁무진해. 한 번 겨뤄볼래?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 5, combatStyle: CombatStyle.MAGE },
+                            { id: 'npc_club_magic_2', name: resolveStableSchoolNpcName(nation, 'npc_club_magic_2', '윤서아', isKorean), role: '마법 공학부 연구원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '신력 증폭 회로 효율이 어제보다 12% 올랐어요!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41), combatStyle: CombatStyle.MAGE },
                         ],
                         [ClubType.COUNCIL]: [
-                            { id: 'npc_club_council', name: isKorean ? '오서현' : generateName(nation), role: '학생회장', tx: 4.5, ty: 4.5, gender: 'female', dialogue: '학교의 질서와 축제를 함께 기획할 유능한 학우가 와서 든든해.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7 },
-                            { id: 'npc_club_council_2', name: isKorean ? '도진우' : generateName(nation), role: '학생회 부회장', tx: 12.5, ty: 5.5, gender: 'male', dialogue: '예산안 결재와 동아리 지원금 정산 중이에요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3 },
+                            { id: 'npc_club_council', name: resolveStableSchoolNpcName(nation, 'npc_club_council', '오서현', isKorean), role: '학생회장', tx: 4.5, ty: 4.5, gender: 'female', dialogue: '학교의 질서와 축제를 함께 기획할 유능한 학우가 와서 든든해.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7 },
+                            { id: 'npc_club_council_2', name: resolveStableSchoolNpcName(nation, 'npc_club_council_2', '도진우', isKorean), role: '학생회 부회장', tx: 12.5, ty: 5.5, gender: 'male', dialogue: '예산안 결재와 동아리 지원금 정산 중이에요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3 },
                         ],
                         [ClubType.DISCIPLINARY]: [
-                            { id: 'npc_club_disc', name: isKorean ? '장현우' : generateName(nation), role: '선도부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '교내 치안을 지키는 선도부다. 실력 검증 대련을 해볼 텐가?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, combatStyle: CombatStyle.SPEARMAN },
-                            { id: 'npc_club_disc_2', name: isKorean ? '차예린' : generateName(nation), role: '선도부원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '야간 순찰 준비 완료! 교칙 위반자는 용납하지 않아요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SPEARMAN },
+                            { id: 'npc_club_disc', name: resolveStableSchoolNpcName(nation, 'npc_club_disc', '장현우', isKorean), role: '선도부장', tx: 4.5, ty: 4.5, gender: 'male', dialogue: '교내 치안을 지키는 선도부다. 실력 검증 대련을 해볼 텐가?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, combatStyle: CombatStyle.SPEARMAN },
+                            { id: 'npc_club_disc_2', name: resolveStableSchoolNpcName(nation, 'npc_club_disc_2', '차예린', isKorean), role: '선도부원', tx: 12.5, ty: 5.5, gender: 'female', dialogue: '야간 순찰 준비 완료! 교칙 위반자는 용납하지 않아요.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SPEARMAN },
                         ],
                     };
                     // 내가 가입한 동아리실이면 실제 동아리 부원 명단을 방 안에 세운다 (부장·부원 고정 NPC는 그대로)
@@ -1505,11 +1516,11 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         }))
                     ],
                     npcs: [
-                        { id: 'npc_club_melee', name: isKorean ? '강태오' : generateName(nation), role: '근접 무기부', tx: 3.8, ty: 4.0, gender: 'male', dialogue: '검과 창의 극의를 함께 수련하지 않을래? 대련도 언제든 환영이야!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SWORDSMAN },
-                        { id: 'npc_club_ranged', name: isKorean ? '신유나' : generateName(nation), role: '원거리 무기부', tx: 9.5, ty: 4.0, gender: 'female', dialogue: '백발백중의 정밀 사격을 배우고 싶다면 원거리 무기부로 들어와!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.ARCHER },
-                        { id: 'npc_club_magic', name: isKorean ? '최민혁' : generateName(nation), role: '마법 공학부', tx: 15.0, ty: 4.0, gender: 'male', dialogue: '신력과 마도 공학의 결합은 무궁무진해. 한 번 겨뤄볼래?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 5, combatStyle: CombatStyle.MAGE },
-                        { id: 'npc_club_council', name: isKorean ? '오서현' : generateName(nation), role: '학생회', tx: 5.5, ty: 8.6, gender: 'female', dialogue: '학교의 질서와 축제를 함께 기획할 유능한 학우를 찾고 있어.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, opensZone: 'Club' },
-                        { id: 'npc_club_disc', name: isKorean ? '장현우' : generateName(nation), role: '선도부', tx: 14.0, ty: 8.6, gender: 'male', dialogue: '교내 치안을 지키는 선도부다. 실력 검증 대련을 해볼 텐가?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, combatStyle: CombatStyle.SPEARMAN }
+                        { id: 'npc_club_melee', name: resolveStableSchoolNpcName(nation, 'npc_club_melee', '강태오', isKorean), role: '근접 무기부', tx: 3.8, ty: 4.0, gender: 'male', dialogue: '검과 창의 극의를 함께 수련하지 않을래? 대련도 언제든 환영이야!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.SWORDSMAN },
+                        { id: 'npc_club_ranged', name: resolveStableSchoolNpcName(nation, 'npc_club_ranged', '신유나', isKorean), role: '원거리 무기부', tx: 9.5, ty: 4.0, gender: 'female', dialogue: '백발백중의 정밀 사격을 배우고 싶다면 원거리 무기부로 들어와!', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 3, combatStyle: CombatStyle.ARCHER },
+                        { id: 'npc_club_magic', name: resolveStableSchoolNpcName(nation, 'npc_club_magic', '최민혁', isKorean), role: '마법 공학부', tx: 15.0, ty: 4.0, gender: 'male', dialogue: '신력과 마도 공학의 결합은 무궁무진해. 한 번 겨뤄볼래?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 5, combatStyle: CombatStyle.MAGE },
+                        { id: 'npc_club_council', name: resolveStableSchoolNpcName(nation, 'npc_club_council', '오서현', isKorean), role: '학생회', tx: 5.5, ty: 8.6, gender: 'female', dialogue: '학교의 질서와 축제를 함께 기획할 유능한 학우를 찾고 있어.', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, opensZone: 'Club' },
+                        { id: 'npc_club_disc', name: resolveStableSchoolNpcName(nation, 'npc_club_disc', '장현우', isKorean), role: '선도부', tx: 14.0, ty: 8.6, gender: 'male', dialogue: '교내 치안을 지키는 선도부다. 실력 검증 대련을 해볼 텐가?', canBondAndSpar: true, npcLevel: (activeSchoolTier === 'Elementary' ? 8 : activeSchoolTier === 'Middle' ? 23 : 41) + 7, combatStyle: CombatStyle.SPEARMAN }
                     ]
                 };
             }
@@ -1529,7 +1540,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             }))
                         ],
                         npcs: [
-                            { id: 'npc_dorm', name: isKorean ? '박성호' : generateName(nation), role: '기숙사 사감', tx: 9, ty: 5.0, gender: 'male', dialogue: '본인 성별과 학년에 맞는 기숙사 방으로만 입장할 수 있습니다. 타 호실 무단 출입 시 퇴실 조치됩니다.', opensZone: 'Dormitory' }
+                            { id: 'npc_dorm', name: resolveStableSchoolNpcName(nation, 'npc_dorm', '박성호', isKorean), role: '기숙사 사감', tx: 9, ty: 5.0, gender: 'male', dialogue: '본인 성별과 학년에 맞는 기숙사 방으로만 입장할 수 있습니다. 타 호실 무단 출입 시 퇴실 조치됩니다.', opensZone: 'Dormitory' }
                         ]
                     };
                 }
@@ -1554,7 +1565,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     roomClassmates.push(
                         {
                             id: 'dorm_mate_default_1',
-                            name: isKorean ? (roomGenderKey === 'male' ? '석주원' : '김채린') : generateName(nation),
+                            name: resolveStableSchoolNpcName(nation, `dorm_def_1_${roomGenderKey}`, roomGenderKey === 'male' ? '석주원' : '김채린', isKorean),
                             role: `${activeDormRoom.label} 동기`,
                             tx: 3.5,
                             ty: 5.0,
@@ -1565,7 +1576,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         },
                         {
                             id: 'dorm_mate_default_2',
-                            name: isKorean ? (roomGenderKey === 'male' ? '정태윤' : '송지아') : generateName(nation),
+                            name: resolveStableSchoolNpcName(nation, `dorm_def_2_${roomGenderKey}`, roomGenderKey === 'male' ? '정태윤' : '송지아', isKorean),
                             role: `${activeDormRoom.label} 다른 반 동기`,
                             tx: 8.5,
                             ty: 5.0,
@@ -1596,7 +1607,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const res = resAt(i);
                     return {
                         id: `dorm_res_${res.ko}`,
-                        name: isKorean ? res.ko : generateName(nation),
+                        name: resolveStableSchoolNpcName(nation, `dorm_res_${res.ko}`, res.ko, isKorean),
                         role: spot.role,
                         tx: spot.tx,
                         ty: spot.ty,
@@ -1614,7 +1625,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         { key: 'student_desk', tx: 8, ty: 6.5, w: 2.0, h: 1.7 }
                     ],
                     npcs: [
-                        { id: 'npc_dorm_rest', name: isKorean ? '박성호' : generateName(nation), role: '기숙사 사감', tx: 9, ty: 3.6, gender: 'male', dialogue: `${activeDormRoom.label}에서 충분히 휴식을 취하세요.`, opensZone: 'Dormitory' },
+                        { id: 'npc_dorm_rest', name: resolveStableSchoolNpcName(nation, 'npc_dorm', '박성호', isKorean), role: '기숙사 사감', tx: 9, ty: 3.6, gender: 'male', dialogue: `${activeDormRoom.label}에서 충분히 휴식을 취하세요.`, opensZone: 'Dormitory' },
                         ...roomClassmates,
                         ...dormResidents
                     ]

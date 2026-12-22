@@ -74,6 +74,18 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
     const [eventScene, setEventScene] = useState<EventSceneScript | null>(null);
     const eventTriggeredRef = useRef(false);
     const completedRef = useRef(false);
+    const shouldRollEventRef = useRef<boolean | null>(null);
+    if (shouldRollEventRef.current === null) {
+        // 2시간(120분) 이하의 짧은 이동에는 여정 이벤트를 발생시키지 않음
+        if ((option.totalMinutes || 0) <= 120) {
+            shouldRollEventRef.current = false;
+        } else {
+            const mins = option.totalMinutes || 0;
+            const durationChance = mins <= 360 ? 0.35 : mins <= 1440 ? 0.5 : 0.65;
+            const chance = Math.min(0.85, Math.max(durationChance, (option.ambushChancePct || 0) / 100));
+            shouldRollEventRef.current = Math.random() < chance;
+        }
+    }
 
     // 캔버스 여정 애니메이션 루프
     useEffect(() => {
@@ -91,20 +103,22 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
 
                     if (!eventTriggeredRef.current && next >= 46 && prev < 46) {
                         eventTriggeredRef.current = true;
-                        const evt = rollTravelEvent(
-                            option.type,
-                            destination,
-                            character,
-                            option.ambushChancePct
-                        );
-                        // 습격: 무대에 보여 줄 적을 미리 정해 두고, 싸우면 그 적과 그대로 전투
-                        const fight = evt.kind === 'ambush' ? evt.choices.find(c => c.triggerBattle) : undefined;
-                        if (fight && !(fight.customEnemies && fight.customEnemies.length > 0)) {
-                            fight.customEnemies = generateTravelAmbushEnemies(destination, character);
+                        if (shouldRollEventRef.current) {
+                            const evt = rollTravelEvent(
+                                option.type,
+                                destination,
+                                character,
+                                option.ambushChancePct
+                            );
+                            // 습격: 무대에 보여 줄 적을 미리 정해 두고, 싸우면 그 적과 그대로 전투
+                            const fight = evt.kind === 'ambush' ? evt.choices.find(c => c.triggerBattle) : undefined;
+                            if (fight && !(fight.customEnemies && fight.customEnemies.length > 0)) {
+                                fight.customEnemies = generateTravelAmbushEnemies(destination, character);
+                            }
+                            setEventScene(buildTravelEventScene(character, evt, destination.city));
+                            setActiveEvent(evt);
+                            return 46;
                         }
-                        setEventScene(buildTravelEventScene(character, evt, destination.city));
-                        setActiveEvent(evt);
-                        return 46;
                     }
 
                     if (next >= 100 && !completedRef.current) {

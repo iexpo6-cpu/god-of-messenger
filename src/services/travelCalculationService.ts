@@ -240,70 +240,87 @@ export interface OverlandWaypoint {
 }
 
 export const OVERLAND_NATION_EDGES: Record<string, string[]> = {
-    // 아시아 (16)
-    '대한민국': ['북한', '중국', '일본'],
-    '북한': ['대한민국', '중국', '러시아', '일본'],
-    '일본': ['대한민국', '북한', '중국', '필리핀', '러시아', '네크로디움 제국'],
-    '중국': ['북한', '대한민국', '일본', '몽골', '러시아', '인도', '태국', '베트남', '필리핀'],
+    // 아시아 (육로 국경만 연결 — 섬나라·해상은 항구 선박/비행선 이용)
+    '대한민국': ['북한'],
+    '북한': ['대한민국', '중국', '러시아'],
+    '일본': [],
+    '중국': ['북한', '몽골', '러시아', '인도', '베트남'],
     '몽골': ['중국', '러시아'],
-    '인도': ['중국', '이란', '태국', 'UAE', '사우디아라비아', '말레이시아', '인도네시아', '케냐'],
-    '태국': ['중국', '인도', '베트남', '말레이시아'],
-    '베트남': ['중국', '태국', '필리핀', '말레이시아', '인도네시아'],
-    '필리핀': ['일본', '중국', '베트남', '말레이시아', '인도네시아', '호주', '네크로디움 제국'],
-    '말레이시아': ['태국', '베트남', '필리핀', '싱가포르', '인도네시아', '인도'],
-    '싱가포르': ['말레이시아', '인도네시아', '호주'],
-    '인도네시아': ['말레이시아', '싱가포르', '베트남', '필리핀', '인도', '호주', '네크로디움 제국'],
-    '사우디아라비아': ['UAE', '이란', '이스라엘', '인도', '이집트', '케냐'],
-    'UAE': ['사우디아라비아', '이란', '인도'],
-    '이스라엘': ['이집트', '사우디아라비아', '이란', '터키', '그리스'],
-    '이란': ['터키', '러시아', '인도', '사우디아라비아', 'UAE', '이스라엘'],
-    // 유럽 (24)
-    '영국': ['스코틀랜드', '아일랜드', '프랑스', '벨기에', '네덜란드', '노르웨이', '캐나다', '미국'],
-    '스코틀랜드': ['영국', '아일랜드', '노르웨이', '캐나다', '레오니스 투기국'],
-    '아일랜드': ['영국', '스코틀랜드', '프랑스', '캐나다', '미국'],
-    '프랑스': ['영국', '아일랜드', '벨기에', '독일', '스위스', '이탈리아', '스페인', '포르투갈'],
-    '스페인': ['프랑스', '포르투갈', '이탈리아', '모로코', '미국', '멕시코', '브라질'],
-    '포르투갈': ['스페인', '프랑스', '모로코', '미국', '브라질'],
-    '벨기에': ['프랑스', '네덜란드', '독일', '영국'],
-    '네덜란드': ['벨기에', '독일', '영국', '덴마크'],
+    '인도': ['중국', '이란', '태국'],
+    '태국': ['인도', '베트남', '말레이시아'],
+    '베트남': ['중국', '태국'],
+    '필리핀': [],
+    '말레이시아': ['태국', '싱가포르'],
+    '싱가포르': ['말레이시아'],
+    '인도네시아': [],
+    '사우디아라비아': ['UAE', '이란', '이스라엘', '이집트'],
+    'UAE': ['사우디아라비아'],
+    '이스라엘': ['이집트', '사우디아라비아', '이란', '터키'],
+    '이란': ['터키', '러시아', '인도', '사우디아라비아', '이스라엘'],
+    // 유럽 (대륙 본토·그레이트브리튼 섬 내부 육로만 연결)
+    '영국': ['스코틀랜드'],
+    '스코틀랜드': ['영국'],
+    '아일랜드': [],
+    '프랑스': ['벨기에', '독일', '스위스', '이탈리아', '스페인'],
+    '스페인': ['프랑스', '포르투갈'],
+    '포르투갈': ['스페인'],
+    '벨기에': ['프랑스', '네덜란드', '독일'],
+    '네덜란드': ['벨기에', '독일'],
     '독일': ['네덜란드', '벨기에', '프랑스', '스위스', '오스트리아', '체코', '폴란드', '덴마크'],
     '스위스': ['프랑스', '독일', '오스트리아', '이탈리아'],
-    '이탈리아': ['프랑스', '스위스', '오스트리아', '스페인', '그리스', '이집트'],
+    '이탈리아': ['프랑스', '스위스', '오스트리아'],
     '오스트리아': ['독일', '스위스', '이탈리아', '체코', '헝가리'],
     '체코': ['독일', '폴란드', '오스트리아', '헝가리'],
     '헝가리': ['오스트리아', '체코', '우크라이나', '루마니아', '그리스'],
-    '폴란드': ['독일', '체코', '우크라이나', '러시아', '스웨덴'],
-    '우크라이나': ['폴란드', '헝가리', '루마니아', '러시아', '터키'],
-    '루마니아': ['우크라이나', '헝가리', '그리스', '터키'],
-    '그리스': ['루마니아', '헝가리', '터키', '이탈리아', '이집트', '이스라엘'],
-    '터키': ['그리스', '루마니아', '우크라이나', '러시아', '이란', '이스라엘', '이집트'],
-    '덴마크': ['독일', '네덜란드', '노르웨이', '스웨덴'],
-    '노르웨이': ['덴마크', '스웨덴', '핀란드', '러시아', '영국', '스코틀랜드', '레오니스 투기국'],
-    '스웨덴': ['노르웨이', '덴마크', '핀란드', '폴란드', '레오니스 투기국'],
-    '핀란드': ['스웨덴', '노르웨이', '러시아', '레오니스 투기국'],
-    '러시아': ['노르웨이', '핀란드', '폴란드', '우크라이나', '터키', '이란', '몽골', '중국', '북한', '일본', '캐나다', '레오니스 투기국'],
-    // 북아메리카 (3)
-    '미국': ['캐나다', '멕시코', '영국', '아일랜드', '스페인', '포르투갈', '미르탈 숲연합'],
-    '캐나다': ['미국', '영국', '스코틀랜드', '아일랜드', '러시아', '레오니스 투기국', '미르탈 숲연합'],
-    '멕시코': ['미국', '스페인', '브라질', '아르헨티나', '미르탈 숲연합'],
-    // 남아메리카 (2)
-    '브라질': ['아르헨티나', '멕시코', '스페인', '포르투갈', '모로코', '나이지리아', '남아공'],
-    '아르헨티나': ['브라질', '멕시코', '남아공', '미르탈 숲연합', '임페리얼 제국'],
-    // 오세아니아 (2)
-    '호주': ['뉴질랜드', '인도네시아', '싱가포르', '필리핀', '남아공', '네크로디움 제국', '임페리얼 제국'],
-    '뉴질랜드': ['호주', '네크로디움 제국', '임페리얼 제국'],
-    // 아프리카 (5)
-    '이집트': ['모로코', '나이지리아', '케냐', '이스라엘', '사우디아라비아', '터키', '그리스', '이탈리아'],
-    '모로코': ['이집트', '나이지리아', '스페인', '포르투갈', '브라질'],
-    '나이지리아': ['모로코', '이집트', '케냐', '남아공', '브라질'],
-    '케냐': ['이집트', '나이지리아', '남아공', '사우디아라비아', '인도'],
-    '남아공': ['나이지리아', '케냐', '브라질', '아르헨티나', '호주', '임페리얼 제국'],
-    // 마계 & 판타지 대륙 (4)
-    '임페리얼 제국': ['남아공', '아르헨티나', '호주', '뉴질랜드'],
-    '미르탈 숲연합': ['미국', '멕시코', '캐나다', '아르헨티나'],
-    '레오니스 투기국': ['노르웨이', '스웨덴', '핀란드', '스코틀랜드', '러시아', '캐나다'],
-    '네크로디움 제국': ['일본', '필리핀', '인도네시아', '호주', '뉴질랜드']
+    '폴란드': ['독일', '체코', '우크라이나', '러시아'],
+    '우크라이나': ['폴란드', '헝가리', '루마니아', '러시아'],
+    '루마니아': ['우크라이나', '헝가리', '그리스'],
+    '그리스': ['루마니아', '헝가리', '터키'],
+    '터키': ['그리스', '루마니아', '러시아', '이란', '이스라엘'],
+    '덴마크': ['독일', '스웨덴'],
+    '노르웨이': ['스웨덴', '핀란드', '러시아'],
+    '스웨덴': ['노르웨이', '덴마크', '핀란드'],
+    '핀란드': ['스웨덴', '노르웨이', '러시아'],
+    '러시아': ['노르웨이', '핀란드', '폴란드', '우크라이나', '터키', '이란', '몽골', '중국', '북한'],
+    // 북아메리카 / 남아메리카 (아메리카 대륙 육로만 연결)
+    '미국': ['캐나다', '멕시코'],
+    '캐나다': ['미국'],
+    '멕시코': ['미국', '브라질'],
+    '브라질': ['멕시코', '아르헨티나'],
+    '아르헨티나': ['브라질'],
+    // 오세아니아 (해상)
+    '호주': [],
+    '뉴질랜드': [],
+    // 아프리카 (대륙 육로 + 시나이 반도 육로만 연결)
+    '이집트': ['모로코', '나이지리아', '케냐', '이스라엘', '사우디아라비아'],
+    '모로코': ['이집트', '나이지리아'],
+    '나이지리아': ['모로코', '이집트', '케냐', '남아공'],
+    '케냐': ['이집트', '나이지리아', '남아공'],
+    '남아공': ['나이지리아', '케냐'],
+    // 마계 & 판타지 대륙 (해상/차원이동 전용)
+    '임페리얼 제국': [],
+    '미르탈 숲연합': [],
+    '레오니스 투기국': [],
+    '네크로디움 제국': []
 };
+
+export function hasOverlandLandRoute(startNation: string, endNation: string): boolean {
+    if (!startNation || !endNation) return false;
+    if (startNation === endNation) return true;
+    const queue: string[] = [startNation];
+    const visited = new Set<string>([startNation]);
+    while (queue.length > 0) {
+        const cur = queue.shift()!;
+        if (cur === endNation) return true;
+        for (const nxt of OVERLAND_NATION_EDGES[cur] || []) {
+            if (!visited.has(nxt)) {
+                visited.add(nxt);
+                queue.push(nxt);
+            }
+        }
+    }
+    return false;
+}
 
 /**
  * WORLD_GEOGRAPHY와 OVERLAND_NATION_EDGES를 기반으로 출발 국가에서 목표 국가까지의
@@ -393,9 +410,11 @@ export function calculateTravelOptions(
         tgtRegion === '실바나르' ||
         tgtRegion === '페랄디아' ||
         tgtRegion === '아비살론';
+    const canWalkByLand = curNation === tgtNation || hasOverlandLandRoute(curNation, tgtNation);
     const isSeaRoute =
         ISLAND_NATIONS.includes(tgtNation) ||
         ISLAND_NATIONS.includes(curNation) ||
+        !canWalkByLand ||
         (tgtRegion !== curRegion && !isDimensional);
 
     if (involvesDivineRealm) {
@@ -432,7 +451,7 @@ export function calculateTravelOptions(
 
     const options: TravelOption[] = [];
 
-    // 1. 도보 탐험 (신계 제외 전 세계 도보/연안 경유 탐험 가능 - getWalkMinutesBetweenCities 단일 기준 사용)
+    // 1. 도보 탐험 (육로로 연결된 국가 간에만 허용 — 바다/섬은 선박·비행선 이용)
     const walkInfo = getWalkMinutesBetweenCities(currentLoc, targetLoc, character);
     options.push({
         type: 'walk',
@@ -440,29 +459,35 @@ export function calculateTravelOptions(
         description:
             tgtNation === curNation
                 ? '국가 필드를 직접 걸으며 도시·상단·몬스터 조우를 경험합니다.'
-                : '인접 국가 경유 포탈을 거쳐 목적지까지 직접 걸어 이동합니다.',
+                : canWalkByLand
+                    ? '육로로 이어진 인접 국가 국경 관문을 거쳐 목적지까지 걸어 이동합니다.'
+                    : '바다를 건너야 하는 경로입니다. 항구(선박) 또는 비행선을 이용하세요.',
         cost: 0,
         baseCost: 0,
         days: walkInfo.days,
         totalMinutes: walkInfo.totalMinutes,
         durationText: walkInfo.durationText,
         ambushRisk: 'high',
-        ambushChancePct: 45
+        ambushChancePct: 45,
+        locked: !canWalkByLand,
+        lockReason: !canWalkByLand ? '육로로 연결되지 않은 해상 경로입니다. 선박이나 비행선을 이용하세요.' : undefined
     });
 
-    // 2. 마차 / 쾌속선 (계약 또는 영구구매 필수)
+    // 2. 마차 / 쾌속선 (대형 범선/쾌속선은 1회 탑승 가능: 1달 정기계약의 1/30 수준)
     if (!isDimensional || tgtRegion === curRegion) {
         const isShip = isSeaRoute;
         const passType = isShip ? 'ship' : 'carriage';
         const pass = isTransportPassActive(character, passType);
+        const shipSingleCost = Math.round(TRANSPORT_CONTRACT_PRICES.ship.monthly / 30 / 1000) * 1000;
+        const singleCost = isShip ? shipSingleCost : base.cost;
         options.push({
             type: passType,
             label: isShip ? '대형 범선 / 쾌속선' : '정기 마차 / 급행 마차',
             description: isShip
-                ? '해로를 따라 항해합니다. (1달 정기계약 또는 영구 구매 필요)'
+                ? '해로를 따라 항해합니다. (1회 탑승 가능 · 정기계약/영구구매 시 무료)'
                 : '가도를 따라 이동합니다. (1달 정기계약 또는 영구 구매 필요)',
-            cost: pass.active ? 0 : base.cost,
-            baseCost: base.cost,
+            cost: pass.active ? 0 : singleCost,
+            baseCost: singleCost,
             days: base.days,
             totalMinutes: base.totalMinutes,
             durationText: base.durationText,
@@ -471,12 +496,13 @@ export function calculateTravelOptions(
             recommended: pass.active && tgtRegion === curRegion,
             passActive: pass.active,
             passStatusText: pass.statusText,
-            requiresContract: !pass.active
+            requiresContract: isShip ? false : !pass.active
         });
     }
 
-    // 3. 고속 비행선 / 차원 횡단선 (계약 또는 영구구매 필수)
-    const airshipBaseCost = tgtRegion !== curRegion ? base.cost : Math.max(2500, Math.round(base.cost * 2.4));
+    // 3. 고속 비행선 / 차원 횡단선 (고속 비행선은 1회 탑승 가능: 1달 정기계약의 1/30 수준)
+    const airshipSingleCost = Math.round(TRANSPORT_CONTRACT_PRICES.airship.monthly / 30 / 1000) * 1000;
+    const airshipBaseCost = isDimensional && tgtRegion !== curRegion ? base.cost : airshipSingleCost;
     const airshipMinutes = tgtRegion !== curRegion
         ? base.totalMinutes
         : Math.max(10, Math.round(base.totalMinutes * 0.45));
@@ -487,7 +513,7 @@ export function calculateTravelOptions(
         label: isDimCross ? '차원 횡단 비행선' : '고속 비행선',
         description: isDimCross
             ? '차원 경계를 횡단합니다.'
-            : '상공 항로를 고속 비행합니다. (1달 정기계약 또는 영구 구매 필요)',
+            : '상공 항로를 고속 비행합니다. (1회 탑승 가능 · 정기계약/영구구매 시 무료)',
         cost: !isDimCross && airPass.active ? 0 : airshipBaseCost,
         baseCost: airshipBaseCost,
         days: Math.floor(airshipMinutes / 1440),
@@ -498,7 +524,7 @@ export function calculateTravelOptions(
         recommended: !isDimCross && airPass.active && tgtRegion !== curRegion,
         passActive: !isDimCross && airPass.active,
         passStatusText: !isDimCross ? airPass.statusText : undefined,
-        requiresContract: !isDimCross && !airPass.active,
+        requiresContract: false,
         note: isDimCross ? '추후 차원도약 스킬/퀘스트 연동 예정' : undefined
     });
 

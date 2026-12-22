@@ -157,6 +157,100 @@ export const findIllustratedOutskirtsHub = (kind: OutskirtsHubKind, cultureKey?:
     return { image: `maps/area/outskirts_${kind}.webp`, ...def };
 };
 
+/* ────────────────────────── 도시 외곽 성문 허브 (24x16) ────────────────────────── */
+
+export interface IllustratedCityGate extends IllustratedAreaBase {
+    spawn: [number, number];
+    spots: {
+        city_gate: [number, number];
+        airship: [number, number];
+        ship: [number, number];
+        portal: [number, number];
+        overland: [number, number];
+        hunting: [number, number];
+        dungeon: [number, number];
+    };
+    occluders: AreaRect[];
+}
+
+const CITY_GATE_GROUPS: ReadonlySet<string> = new Set([
+    'east_asia', 'europe', 'southern_europe', 'northern_europe', 'arid',
+    'south_asia', 'africa', 'americas', 'sylvanar', 'feraldia', 'abyssalon'
+]);
+
+const CITY_GATE_BASE_SPOTS: IllustratedCityGate['spots'] = {
+    city_gate: [12.4, 4.2],
+    airship: [5.2, 5.2],
+    ship: [19.0, 12.2],
+    portal: [3.4, 13.4],
+    overland: [11.8, 14.3],
+    hunting: [20.2, 7.2],
+    dungeon: [8.4, 2.8]
+};
+
+const CITY_GATE_BASE_BLOCKS: AreaRect[] = [
+    // 좌우 외곽
+    R(0, 0, 0.8, 16), R(23.2, 0, 24, 16),
+    // 상단 성벽 (중앙 성문 통로는 개방)
+    R(0, 0, 10.6, 2.6), R(14.2, 0, 24, 2.6), R(0, 0, 24, 1.3),
+    // 좌측 중상단 비행선 절벽 테두리 (계단 6.2~8.4는 개방)
+    R(0, 6.6, 6.0, 8.6),
+    // 우하단 바다/부두 물가 가장자리
+    R(20.6, 10.4, 24, 16), R(18.2, 13.4, 24, 16),
+    // 하단 좌우 울타리 (중앙 도보 탐험 출구 10.0~13.8은 개방)
+    R(0, 14.8, 10.0, 16), R(13.8, 14.8, 24, 16)
+];
+
+const CITY_GATE_OVERRIDES: Partial<Record<string, Partial<Pick<IllustratedCityGate, 'spawn' | 'spots' | 'blocks' | 'occluders'>>>> = {
+    east_asia: {
+        spawn: [14.0, 5.8],
+        spots: {
+            city_gate: [15.2, 4.4],
+            airship: [4.8, 4.8],
+            ship: [19.0, 12.4],
+            portal: [3.2, 13.5],
+            overland: [11.8, 14.3],
+            hunting: [20.2, 7.2],
+            dungeon: [8.2, 2.8]
+        },
+        blocks: [
+            R(0, 0, 0.8, 16), R(23.2, 0, 24, 16),
+            R(0, 0, 13.4, 2.5), R(17.0, 0, 24, 3.2), R(0, 0, 24, 1.2),
+            // 동아시아 좌측 비행선 누각 절벽 (계단 6.4~8.2 개방)
+            R(0, 6.4, 6.2, 8.8),
+            // 시냇물 (다리 9.2~10.4, 14.8~16.2 개방)
+            R(8.4, 1.2, 9.8, 4.3), R(13.2, 9.2, 14.6, 11.4),
+            // 우하단 바다
+            R(20.6, 10.4, 24, 16), R(18.2, 13.4, 24, 16),
+            // 하단 울타리
+            R(0, 14.8, 10.2, 16), R(13.6, 14.8, 24, 16)
+        ],
+        occluders: [
+            R(13.5, 1.6, 17.0, 4.1), // 상단 동아시아 누각 성문 아치
+            R(10.2, 13.2, 13.6, 14.8) // 하단 도보 탐험 문 아치
+        ]
+    }
+};
+
+export const findIllustratedCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    const rawGroup = cultureKey ? OVERLAND_GROUND_GROUP[cultureKey] : undefined;
+    const group = rawGroup && CITY_GATE_GROUPS.has(rawGroup) ? rawGroup : 'europe';
+    const ov = CITY_GATE_OVERRIDES[group];
+    return {
+        image: `maps/city_gate/gate_${group}.webp`,
+        cols: 24,
+        rows: 16,
+        spawn: ov?.spawn ?? [12.0, 5.4],
+        spots: ov?.spots ?? CITY_GATE_BASE_SPOTS,
+        blocks: ov?.blocks ?? CITY_GATE_BASE_BLOCKS,
+        occluders: ov?.occluders ?? [
+            R(10.8, 1.6, 14.0, 3.9), // 상단 성문 아치
+            R(10.0, 13.2, 13.8, 14.8) // 하단 문 아치
+        ]
+    };
+};
+
 /* ────────────────────────── 종족 거점 (34x24) ────────────────────────── */
 
 export type RaceHubIllusKind = 'elf' | 'beast' | 'demon';

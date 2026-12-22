@@ -11,6 +11,9 @@ import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { getPublicUrl } from '../services/illustratedCityMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { drawGlow, drawSlash, getStageArt } from '../utils/stageCanvasKit';
+import { getLpcActionPose } from '../services/lpcCompositeService';
+import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../services/unitMotion';
+import { drawHeldWeapon, heldMotionOf, isRangedWeaponFx, isWeaponFxOff, loadWeaponFx, weaponFxKind, weaponGradeOf } from '../services/weaponFxService';
 import { drawRugUnion, RUG_PALETTES } from '../utils/canvasRug';
 import {
     BASE_TILE_SIZE,
@@ -1381,28 +1384,85 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                     }
                     let ax = isPlayer ? p.x : act.r.px;
                     const ay = isPlayer ? p.y : act.r.py;
-                    if (act.kind === 'resident' && act.r.drill) ax += drawDrillProp(ctx, act.r.drill, act.r.px, ay, now, act.r.name.charCodeAt(0) || 0);
+                    const isDrilling = act.kind === 'resident' && !!act.r.drill;
+                    if (isDrilling && act.kind === 'resident') {
+                        drawDrillProp(ctx, act.r.drill!, act.r.px, ay, now, act.r.name.charCodeAt(0) || 0);
+                    }
                     const dir = isPlayer ? p.dir : act.r.dir;
                     const frame = isPlayer ? p.walkFrame : act.r.walkFrame;
                     const url = isPlayer ? playerSpriteUrl : act.r.spriteUrl;
                     const sheet = getCachedRpgSpriteImage(url);
+
+                    let drillAttack: AttackMotion | undefined;
+                    let drillWeaponKind: ReturnType<typeof weaponFxKind> = null;
+                    let drillWeaponGrade = 1;
+                    let drillWeaponArt: any;
+                    if (isDrilling && act.kind === 'resident') {
+                        const comp = act.r.companionRef;
+                        drillWeaponKind = weaponFxKind(comp) || (act.r.drill === 'ranged' ? 'bow' : 'sword');
+                        drillWeaponGrade = weaponGradeOf(comp);
+                        drillWeaponArt = drillWeaponKind ? (comp as any)?.customWeaponArt?.[drillWeaponKind] : undefined;
+                        if (drillWeaponKind && !isWeaponFxOff()) {
+                            loadWeaponFx(drillWeaponKind, drillWeaponGrade, drillWeaponArt);
+                        }
+                        const period = 1400;
+                        const phase = ((act.r.name.charCodeAt(0) || 0) * 317) % period;
+                        const cycleMs = (now + phase) % period;
+                        if (cycleMs < 550) {
+                            drillAttack = {
+                                start: now - cycleMs,
+                                angle: dir === 'left' ? Math.PI : dir === 'up' ? -Math.PI / 2 : dir === 'down' ? Math.PI / 2 : 0,
+                                ranged: !!drillWeaponKind && isRangedWeaponFx(drillWeaponKind),
+                                style: drillWeaponKind ? heldMotionOf(drillWeaponKind) : undefined,
+                                ms: 550,
+                                weapon: drillWeaponKind || undefined
+                            };
+                        }
+                    }
+
+                    const drillPose = isDrilling && act.kind === 'resident'
+                        ? poseFrameOf(url, now, drillAttack, undefined, { ...getLpcActionPose(url), ...(act.r.companionRef as any)?.customPose })
+                        : null;
+                    const drillPoseArt = drillPose ? getStageArt(drillPose.url) : null;
 
                     ctx.fillStyle = 'rgba(0,0,0,0.3)';
                     ctx.beginPath();
                     ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
                     ctx.fill();
 
-                    if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                        const fw = Math.floor(sheet.naturalWidth / 3);
-                        const fh = Math.floor(sheet.naturalHeight / 4);
-                        const row = DIR_ROW_MAP[dir] ?? 0;
+                    if (drillPose && drillPoseArt) {
+                        const pw = drillPoseArt.width / drillPose.count;
+                        ctx.save();
+                        ctx.translate(ax, 0);
+                        if (drillPose.flip) ctx.scale(-1, 1);
                         ctx.imageSmoothingEnabled = false;
-                        ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44);
+                        ctx.drawImage(drillPoseArt, drillPose.frame * pw, 0, pw, drillPoseArt.height, -44, ay - 30, 88, 44);
+                        ctx.restore();
                     } else {
-                        ctx.fillStyle = isPlayer ? '#facc15' : '#38bdf8';
-                        ctx.beginPath();
-                        ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
-                        ctx.fill();
+                        ctx.save();
+                        if (drillAttack) applyUnitMotion(ctx, ax, ay + 12, now, drillAttack);
+                        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                            const fw = Math.floor(sheet.naturalWidth / 3);
+                            const fh = Math.floor(sheet.naturalHeight / 4);
+                            const row = DIR_ROW_MAP[dir] ?? 0;
+                            ctx.imageSmoothingEnabled = false;
+                            ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44);
+                        } else {
+                            ctx.fillStyle = isPlayer ? '#facc15' : '#38bdf8';
+                            ctx.beginPath();
+                            ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                        if (drillAttack && drillWeaponKind && !isWeaponFxOff()) {
+                            drawHeldWeapon(
+                                ctx,
+                                { kind: drillWeaponKind, grade: drillWeaponGrade, art: drillWeaponArt, start: drillAttack.start, angle: drillAttack.angle },
+                                ax,
+                                ay - 10,
+                                now
+                            );
+                        }
                     }
 
                     const nameStr = isPlayer ? character.name : act.r.name;
@@ -1428,6 +1488,27 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         }
                     }
                 });
+
+                // 기지 시설 내부 모든 일러스트 맵의 하단 출구 상단 석재 아치 테두리 뒤로 캐릭터가 자연스럽게 가려지도록 처리
+                if (illusReady && illusPic && mapData.exitGate) {
+                    const gateCx = (mapData.exitGate.x + mapData.exitGate.w / 2) * BASE_TILE_SIZE;
+                    const gateW = mapData.exitGate.w * BASE_TILE_SIZE;
+                    const archSpringY = mapH - BASE_TILE_SIZE * 1.15;
+                    const rInX = gateW * 0.56;
+                    const rInY = BASE_TILE_SIZE * 2.15;
+                    const rOutX = gateW * 0.80;
+                    const rOutY = BASE_TILE_SIZE * 2.85;
+                    ctx.save();
+                    ctx.beginPath();
+                    // 상단 아치 석재 테두리 고리만 클리핑 (문 안쪽 통로·하단 바닥은 비워둠)
+                    ctx.ellipse(gateCx, archSpringY, rOutX, rOutY, 0, Math.PI, 0, false);
+                    ctx.lineTo(gateCx + rInX, archSpringY);
+                    ctx.ellipse(gateCx, archSpringY, rInX, rInY, 0, 0, Math.PI, true);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(illusPic, 0, 0, mapW, mapH);
+                    ctx.restore();
+                }
 
                 // 야간/석양 조명 오버레이
                 const [chStr] = (character.currentTime || '08:00').split(':');

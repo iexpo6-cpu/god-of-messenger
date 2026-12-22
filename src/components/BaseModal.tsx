@@ -2602,7 +2602,7 @@ const BaseModal: React.FC<Props> = ({
     }
 
     return (
-        <div className={isStandaloneSubModal ? "fixed inset-0 z-50 pointer-events-none" : "fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans"}>
+        <div className={isStandaloneSubModal ? "fixed inset-0 z-[200] pointer-events-none" : "fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans"}>
             {resultOverlay.show && <div className="pointer-events-auto"><ActionResultModal data={resultOverlay.data} onClose={() => setResultOverlay({ show: false, data: null, onContinue: undefined })} onContinue={resultOverlay.onContinue} /></div>}
             
             {sellingResource && (
