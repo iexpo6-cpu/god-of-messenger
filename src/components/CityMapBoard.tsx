@@ -1156,7 +1156,11 @@ const CityMapBoard: React.FC<Props> = ({
                             bossName={currentBoss?.name}
                             onEnterCity={handleEnterCityDistrict}
                             onOpenDungeon={onOpenDungeon}
-                            onOpenMap={onOpenMap}
+                            onOpenMap={() => {
+                                // 성문으로 나가면 도시외곽 캔버스로 (신계는 지금처럼 지도)
+                                if (outskirtsExitsToField(loc.region)) openOutskirtsFromFieldRef.current();
+                                else onOpenMap();
+                            }}
                             onOpenBase={handleEnterBaseFromMap}
                             onOpenElfCity={() => setActiveRaceCanvas('elf')}
                             onOpenDemonCity={() => setActiveRaceCanvas('demon')}
