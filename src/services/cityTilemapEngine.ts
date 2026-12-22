@@ -153,6 +153,11 @@ export interface CityTilemapData {
     occluderRects?: Array<{ x: number; y: number; w: number; h: number }>;
     /** 가림 영역 안에서 지붕·나무 모양만 남기는 흑백 마스크 그림 (없으면 사각형 그대로) */
     occluderMaskUrl?: string;
+    /**
+     * 다각형으로 정확히 오려 덮는 가림 영역 (성문 지붕처럼 마스크에 없는 건물). 점은 게임 좌표(px),
+     * baseY 가 기준선(y-sort): 발이 baseY 보다 위(뒤)에 있으면 가려지고 아래(앞)면 그 위에 그려진다
+     */
+    occluderPolys?: Array<{ pts: Array<[number, number]>; baseY: number }>;
     /** 있으면 이 영역들 밖은 모두 막힘 (길 위주로 걷는 그림 맵) */
     walkRects?: Array<{ x: number; y: number; w: number; h: number }>;
 }

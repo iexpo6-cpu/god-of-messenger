@@ -1302,6 +1302,11 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     });
                 }
 
+                // 이름표 큐: 이름표는 스프라이트·지붕 가림 덮개가 다 그려진 뒤 맨 위에 그린다.
+                // (지붕·나무에 가려 안 읽히거나, 서로 겹치는 일이 없게 겹치면 위로 밀어 낸다. prio 가 낮을수록 제자리를 지킨다)
+                type LabelReq = { cx: number; top: number; w: number; h: number; prio: number; paint: (top: number) => void };
+                const labelQueue: LabelReq[] = [];
+
                 // Layer 2: 건물 본체 + 지붕 + 간판 + 문/포탈
                 const isNightLike = timePeriod === 'night' || timePeriod === 'dawn' || timePeriod === 'sunset';
                 mapData.portals.forEach(pt => {
@@ -1316,18 +1321,25 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         ctx.ellipse(ix, iy + 6, 16, 8, 0, 0, Math.PI * 2);
                         ctx.fill();
                         ctx.font = 'bold 11px sans-serif';
-                        ctx.textAlign = 'center';
                         const label = isGate ? '▼ 성문 / 월드맵' : `${pt.iconText} ${pt.label}`;
                         const lw = ctx.measureText(label).width + 14;
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-                        ctx.beginPath();
-                        ctx.roundRect(ix - lw / 2, iy - 36, lw, 20, 6);
-                        ctx.fill();
-                        ctx.strokeStyle = isGate ? '#93c5fd' : pt.accentColor;
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.fillText(label, ix, iy - 22);
+                        const accent = isGate ? '#93c5fd' : pt.accentColor;
+                        labelQueue.push({
+                            cx: ix, top: iy - 36, w: lw, h: 20, prio: 3,
+                            paint: (top) => {
+                                ctx.font = 'bold 11px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                                ctx.beginPath();
+                                ctx.roundRect(ix - lw / 2, top, lw, 20, 6);
+                                ctx.fill();
+                                ctx.strokeStyle = accent;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                                ctx.fillStyle = '#f8fafc';
+                                ctx.fillText(label, ix, top + 14);
+                            }
+                        });
                         return;
                     }
                     if (pt.actionType === 'world_map') {
@@ -1642,40 +1654,45 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                         y: npc.py + 8,
                         draw: () => {
                             renderSprite(ctx, npcUrl, npc.px, npc.py + 12, npc.dir, npc.walkFrame, npc.regionKey, npc.gender);
+                            // 이름표(과 약속·우연한 만남 배지)는 지붕 가림 뒤에 맨 위에서 그린다
                             ctx.font = 'bold 10px sans-serif';
-                            ctx.textAlign = 'center';
-                            if ((npc as any).appointment) {
-                                const badgeText = `📅 약속 (${(npc as any).appointment.appointmentTime || '지금'})`;
-                                const bw = ctx.measureText(badgeText).width + 12;
-                                ctx.fillStyle = 'rgba(131, 24, 67, 0.92)';
-                                ctx.beginPath();
-                                ctx.roundRect(npc.px - bw / 2, npc.py - 62, bw, 15, 4);
-                                ctx.fill();
-                                ctx.strokeStyle = '#f472b6';
-                                ctx.lineWidth = 1;
-                                ctx.stroke();
-                                ctx.fillStyle = '#fbcfe8';
-                                ctx.fillText(badgeText, npc.px, npc.py - 51);
-                            } else if ((npc as any).randomNpc) {
-                                const badgeText = '✨ 우연한 만남';
-                                const bw = ctx.measureText(badgeText).width + 12;
-                                ctx.fillStyle = 'rgba(88, 28, 135, 0.92)';
-                                ctx.beginPath();
-                                ctx.roundRect(npc.px - bw / 2, npc.py - 62, bw, 15, 4);
-                                ctx.fill();
-                                ctx.strokeStyle = '#c084fc';
-                                ctx.lineWidth = 1;
-                                ctx.stroke();
-                                ctx.fillStyle = '#f3e8ff';
-                                ctx.fillText(badgeText, npc.px, npc.py - 51);
-                            }
-                            ctx.fillStyle = (npc as any).appointment ? 'rgba(49, 16, 46, 0.88)' : (npc as any).randomNpc ? 'rgba(59, 7, 100, 0.88)' : 'rgba(15,23,42,0.78)';
+                            const appt = (npc as any).appointment;
+                            const rnd = (npc as any).randomNpc;
+                            const badgeText = appt ? `📅 약속 (${appt.appointmentTime || '지금'})` : rnd ? '✨ 우연한 만남' : '';
+                            const bw = badgeText ? ctx.measureText(badgeText).width + 12 : 0;
                             const nw = ctx.measureText(npc.name).width + 10;
-                            ctx.beginPath();
-                            ctx.roundRect(npc.px - nw / 2, npc.py - 44, nw, 15, 4);
-                            ctx.fill();
-                            ctx.fillStyle = (npc as any).appointment ? '#fde68a' : (npc as any).randomNpc ? '#e9d5ff' : '#e2e8f0';
-                            ctx.fillText(npc.name, npc.px, npc.py - 33);
+                            const px = npc.px;
+                            const py = npc.py;
+                            labelQueue.push({
+                                cx: px,
+                                top: badgeText ? py - 62 : py - 44,
+                                w: Math.max(bw, nw),
+                                h: badgeText ? 33 : 15,
+                                prio: 1,
+                                paint: (top) => {
+                                    ctx.font = 'bold 10px sans-serif';
+                                    ctx.textAlign = 'center';
+                                    let nameTop = top;
+                                    if (badgeText) {
+                                        ctx.fillStyle = appt ? 'rgba(131, 24, 67, 0.92)' : 'rgba(88, 28, 135, 0.92)';
+                                        ctx.beginPath();
+                                        ctx.roundRect(px - bw / 2, top, bw, 15, 4);
+                                        ctx.fill();
+                                        ctx.strokeStyle = appt ? '#f472b6' : '#c084fc';
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        ctx.fillStyle = appt ? '#fbcfe8' : '#f3e8ff';
+                                        ctx.fillText(badgeText, px, top + 11);
+                                        nameTop = top + 18;
+                                    }
+                                    ctx.fillStyle = appt ? 'rgba(49, 16, 46, 0.88)' : rnd ? 'rgba(59, 7, 100, 0.88)' : 'rgba(15,23,42,0.78)';
+                                    ctx.beginPath();
+                                    ctx.roundRect(px - nw / 2, nameTop, nw, 15, 4);
+                                    ctx.fill();
+                                    ctx.fillStyle = appt ? '#fde68a' : rnd ? '#e9d5ff' : '#e2e8f0';
+                                    ctx.fillText(npc.name, px, nameTop + 11);
+                                }
+                            });
                         }
                     });
                 });
@@ -1698,19 +1715,27 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                                 f.regionKey,
                                 f.genderKey
                             );
-                            // 동료 이름표 (에메랄드 테두리)
+                            // 동료 이름표 (에메랄드 테두리) — 맨 위에서 그린다
                             ctx.font = 'bold 10px sans-serif';
-                            ctx.textAlign = 'center';
                             const fw = ctx.measureText(f.name).width + 10;
-                            ctx.fillStyle = 'rgba(6, 46, 38, 0.84)';
-                            ctx.beginPath();
-                            ctx.roundRect(pt.x - fw / 2, pt.y - 44, fw, 15, 4);
-                            ctx.fill();
-                            ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
-                            ctx.lineWidth = 1;
-                            ctx.stroke();
-                            ctx.fillStyle = '#a7f3d0';
-                            ctx.fillText(f.name, pt.x, pt.y - 33);
+                            const fx = pt.x;
+                            const fy = pt.y;
+                            labelQueue.push({
+                                cx: fx, top: fy - 44, w: fw, h: 15, prio: 2,
+                                paint: (top) => {
+                                    ctx.font = 'bold 10px sans-serif';
+                                    ctx.textAlign = 'center';
+                                    ctx.fillStyle = 'rgba(6, 46, 38, 0.84)';
+                                    ctx.beginPath();
+                                    ctx.roundRect(fx - fw / 2, top, fw, 15, 4);
+                                    ctx.fill();
+                                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+                                    ctx.lineWidth = 1;
+                                    ctx.stroke();
+                                    ctx.fillStyle = '#a7f3d0';
+                                    ctx.fillText(f.name, fx, top + 11);
+                                }
+                            });
                         }
                     });
                 });
@@ -1759,44 +1784,103 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     });
                 }
 
-                // 플레이어 추가
-                const playerDraw = () => {
-                    {
-                        renderSprite(ctx, playerSpriteUrl, p.x, p.y + 12, p.dir, p.walkFrame, playerRegionKey, playerGenderKey);
-                        // 플레이어 이름표 (황금 테두리)
-                        const pLabel = `${character.name}`;
-                        ctx.font = 'bold 11px sans-serif';
-                        ctx.textAlign = 'center';
-                        const pw = ctx.measureText(pLabel).width + 12;
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                        ctx.beginPath();
-                        ctx.roundRect(p.x - pw / 2, p.y - 46, pw, 17, 5);
-                        ctx.fill();
-                        ctx.strokeStyle = '#fbbf24';
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        ctx.fillStyle = '#fde68a';
-                        ctx.fillText(pLabel, p.x, p.y - 34);
-                    }
+                // 마스크에 없는 큰 지붕(성문 누각 등): 다각형으로 오려 캐릭터 위에 덮는다
+                const polyImg = illustrated && mapData.occluderPolys?.length
+                    ? getCachedCityAssetImage(mapData.illustratedUrl as string)
+                    : null;
+                const polyReady = Boolean(polyImg && polyImg.complete && polyImg.naturalWidth > 0);
+                if (polyReady && polyImg && mapData.occluderPolys) {
+                    const pk = polyImg.naturalWidth / (mapData.cols * ts);
+                    mapData.occluderPolys.forEach(poly => {
+                        const xs = poly.pts.map(pt => pt[0]);
+                        const ys = poly.pts.map(pt => pt[1]);
+                        const minX = Math.min(...xs);
+                        const minY = Math.min(...ys);
+                        const maxX = Math.max(...xs);
+                        const maxY = Math.max(...ys);
+                        ySortItems.push({
+                            y: poly.baseY,
+                            draw: () => {
+                                ctx.save();
+                                ctx.beginPath();
+                                poly.pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+                                ctx.closePath();
+                                ctx.clip();
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.drawImage(polyImg, minX * pk, minY * pk, (maxX - minX) * pk, (maxY - minY) * pk, minX, minY, maxX - minX, maxY - minY);
+                                ctx.restore();
+                            }
+                        });
+                    });
+                }
+
+                // 플레이어 추가 (이름표는 따로 큐에 넣어 맨 위에 그린다. 가려져서 다시 그리는 윤곽에는 이름표를 붙이지 않는다)
+                const playerDraw = (withLabel = true) => {
+                    renderSprite(ctx, playerSpriteUrl, p.x, p.y + 12, p.dir, p.walkFrame, playerRegionKey, playerGenderKey);
+                    if (!withLabel) return;
+                    // 플레이어 이름표 (황금 테두리)
+                    const pLabel = `${character.name}`;
+                    ctx.font = 'bold 11px sans-serif';
+                    const pw = ctx.measureText(pLabel).width + 12;
+                    const ppx = p.x;
+                    labelQueue.push({
+                        cx: ppx, top: p.y - 46, w: pw, h: 17, prio: 0,
+                        paint: (top) => {
+                            ctx.font = 'bold 11px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                            ctx.beginPath();
+                            ctx.roundRect(ppx - pw / 2, top, pw, 17, 5);
+                            ctx.fill();
+                            ctx.strokeStyle = '#fbbf24';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                            ctx.fillStyle = '#fde68a';
+                            ctx.fillText(pLabel, ppx, top + 12);
+                        }
+                    });
                 };
-                ySortItems.push({ y: p.y + 10, draw: playerDraw });
+                ySortItems.push({ y: p.y + 10, draw: () => playerDraw(true) });
 
                 // Y-Sort 실행
                 ySortItems.sort((a, b) => a.y - b.y);
                 ySortItems.forEach(item => item.draw());
 
                 // 건물·나무 뒤에 가려진 플레이어는 어디 있는지 알 수 있게 흐릿한 윤곽으로 다시 그린다
-                if (occluderReady && mapData.occluderRects) {
+                {
                     const feetY = p.y + 10;
-                    const hidden = mapData.occluderRects.some(r =>
+                    const behindRect = occluderReady && Boolean(mapData.occluderRects?.some(r =>
                         feetY < r.y + r.h && p.x >= r.x - 8 && p.x <= r.x + r.w + 8 && p.y + 12 >= r.y - 4
-                    );
-                    if (hidden) {
+                    ));
+                    const behindPoly = polyReady && Boolean(mapData.occluderPolys?.some(poly => {
+                        const xs = poly.pts.map(pt => pt[0]);
+                        const ys = poly.pts.map(pt => pt[1]);
+                        return feetY < poly.baseY && p.x >= Math.min(...xs) - 8 && p.x <= Math.max(...xs) + 8 && p.y + 12 >= Math.min(...ys) - 4;
+                    }));
+                    if (behindRect || behindPoly) {
                         ctx.save();
                         ctx.globalAlpha = 0.45;
-                        playerDraw();
+                        playerDraw(false);
                         ctx.restore();
                     }
+                }
+
+                // 이름표 맨 위 패스: 지붕에 가려지지 않게 하고, 서로 겹치면 아래 우선순위가 위로 밀려 난다
+                {
+                    const placed: Array<{ x0: number; x1: number; y0: number; y1: number }> = [];
+                    labelQueue.sort((a, b) => a.prio - b.prio);
+                    labelQueue.forEach(lb => {
+                        const x0 = lb.cx - lb.w / 2 - 1;
+                        const x1 = lb.cx + lb.w / 2 + 1;
+                        let top = lb.top;
+                        for (let tries = 0; tries < 8; tries++) {
+                            const hit = placed.find(r => x0 < r.x1 && x1 > r.x0 && top < r.y1 + 1 && top + lb.h > r.y0 - 1);
+                            if (!hit) break;
+                            top = hit.y0 - lb.h - 2;
+                        }
+                        placed.push({ x0, x1, y0: top, y1: top + lb.h });
+                        lb.paint(top);
+                    });
                 }
 
                 // 발자국 먼지 파티클

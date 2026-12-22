@@ -37,6 +37,11 @@ export interface IllustratedLayout {
     blocks: PixelRect[];
     /** 캐릭터가 뒤로 지나갈 때 가려지는 나무 윗부분 (아래 변이 기준선). 건물 지붕은 blocks 에서 자동 계산 */
     canopies?: PixelRect[];
+    /**
+     * 마스크에 없는 큰 지붕(성문 지붕 등)을 다각형으로 정확히 오려 캐릭터 위에 덮는다 (기준 그림 픽셀 좌표).
+     * baseY 가 기준선: 이 선보다 위(뒤)에서 걷는 캐릭터는 지붕 밑에 들어가 가려지고, 아래(앞)에 서면 지붕 앞에 보인다
+     */
+    roofPolys?: Array<{ pts: Array<[number, number]>; baseY: number }>;
     /** 있으면 "이 영역들 밖은 모두 막힘" (길 위주로 걷는 맵). blocks 는 그 안에서 다시 막는 곳 */
     walkable?: PixelRect[];
     /** 시설 입구 후보 (중요한 순서대로). 이 칸 1.6칸 이내에서 상호작용 */
@@ -103,6 +108,11 @@ const CAPITAL_LAYOUT: IllustratedLayout = {
     srcW: 1344,
     srcH: 756,
     canopies: [B(60, 385, 60, 65), B(555, 470, 45, 60), B(750, 470, 45, 60), B(1030, 285, 45, 55), B(885, 395, 50, 50)],
+    // 성문 누각 지붕: 그림에서 잰 윤곽(날개 포함). 길을 따라 내려오면 지붕 밑으로 들어가 가려졌다가 문 앞에서 나타난다
+    roofPolys: [{
+        pts: [[598, 602], [738, 602], [764, 618], [768, 646], [760, 660], [745, 666], [595, 666], [580, 660], [576, 648], [578, 620]],
+        baseY: 666
+    }],
     blocks: [
         B(320, 0, 715, 210), B(0, 120, 200, 130), B(0, 40, 110, 135), B(120, 0, 255, 100), B(215, 165, 85, 80),
         B(118, 195, 315, 150), B(0, 235, 95, 120), B(20, 485, 125, 125), B(160, 350, 255, 185), B(370, 455, 205, 185), B(610, 305, 140, 100),
@@ -122,7 +132,7 @@ const CAPITAL_LAYOUT: IllustratedLayout = {
     spawn: { tx: 20, ty: 15 },
     npcSpots: [
         { tx: 8, ty: 11 }, { tx: 11, ty: 11 }, { tx: 29, ty: 11 }, { tx: 32, ty: 11 }, { tx: 16, ty: 8 }, { tx: 24, ty: 8 },
-        { tx: 20, ty: 17 }, { tx: 18, ty: 12 }, { tx: 22, ty: 12 }, { tx: 14, ty: 13 }, { tx: 26, ty: 13 }, { tx: 20, ty: 19 }
+        { tx: 20, ty: 17 }, { tx: 18, ty: 12 }, { tx: 22, ty: 12 }, { tx: 14, ty: 13 }, { tx: 26, ty: 13 }, { tx: 19, ty: 16 }
     ]
 };
 
@@ -268,6 +278,10 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         if (fp.y > r.y) roofs.push({ x: r.x, y: r.y, w: r.w, h: fp.y - r.y });
     }
     const occluderRects = scaleRects([...roofs, ...(def.canopies || [])], sx, sy);
+    const occluderPolys = def.roofPolys?.map(p => ({
+        pts: p.pts.map(([x, y]) => [x * sx, y * sy] as [number, number]),
+        baseY: p.baseY * sy
+    }));
     const walkRects = def.walkable ? scaleRects(def.walkable, sx, sy) : undefined;
     const blockedAt = (px: number, py: number) => isMapPointBlocked({ blockRects, walkRects }, px, py);
 
@@ -352,6 +366,7 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         occluderMaskUrl: def.occluderMask ? getPublicUrl(def.occluderMask) : undefined,
         blockRects,
         occluderRects,
+        occluderPolys,
         walkRects
     };
 };

@@ -1240,7 +1240,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 const exitBottom = labelAt ? labelAt[1] * ts + 13 : (rows - 1) * ts;
                 ctx.fillRect(exitCx - 66, exitBottom - 20, 132, 18);
                 ctx.fillStyle = '#fde047';
-                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도보 탐험 필드로' : '🚪 도시로 귀환'), exitCx, exitBottom - 7);
+                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도시외곽으로' : '🚪 도시로 귀환'), exitCx, exitBottom - 7);
 
                 // Tiled 맵 입구 (허브에서만)
                 if (!activeZone) {
@@ -1447,7 +1447,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         onClick={onExitToCity}
                         className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-700/90 hover:bg-amber-600 border border-amber-400/50 text-white flex items-center gap-1.5 shadow-lg"
                     >
-                        <DoorOpen size={13} /> {exitsToField ? '도보 탐험 필드로' : '도시 광장으로'}
+                        <DoorOpen size={13} /> {exitsToField ? '도시외곽으로' : '도시 광장으로'}
                     </button>
                 </div>
             </div>
