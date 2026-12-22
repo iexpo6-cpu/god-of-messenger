@@ -12,12 +12,12 @@ import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
  * - 기본: 가짜 캐릭터로 개조실만 바로 연다 (기지까지 가지 않고 탭별 오류 확인)
  * - ?slot=0 : 이 브라우저에 저장된 세이브 슬롯의 캐릭터로 연다 (실제 데이터에서만 나는 오류 재현용, 저장은 하지 않음)
  */
-// 합쳐 보기 점검용 샘플 이펙트: 오른쪽을 향한 빛줄기가 점점 커졌다 사라지는 6프레임
-const sampleFrames = () => Array.from({ length: 6 }, (_, i) => {
-    const w = 60 + i * 34;
-    const a = i < 4 ? 1 : 1 - (i - 3) * 0.35;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset="0.7" stop-color="#a5f3fc"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M${128 - w / 2} 64 Q${128} ${64 - 30} ${128 + w / 2} 64 Q${128} ${64 + 30} ${128 - w / 2} 64Z" fill="url(#g)" opacity="${a}"/></svg>`;
-    return { id: `f${i}`, imageUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, x: 0, y: 0, width: 256, height: 128, duration: 70 };
+// 합쳐 보기 점검용 예시 이펙트: 제미나이로 만든 시트를 8프레임으로 자른 것 (assets/visuals/fx/)
+const fxFrames = (name: string, ms: number) => Array.from({ length: 8 }, (_, i) => ({
+    id: `${name}_${i + 1}`, imageUrl: `/assets/visuals/fx/${name}_${i + 1}.webp`, x: 0, y: 0, width: 256, height: 256, duration: ms, blendMode: 'screen' as const
+}));
+const fxAnim = (name: string, ms: number, extra: Record<string, unknown> = {}) => ({
+    enabled: true, frames: fxFrames(name, ms), loopCount: 1, playbackSpeed: 1, playMode: 'target', renderMode: 'frame_only', ...extra
 });
 
 const makeFake = (): Character => ({
@@ -27,9 +27,9 @@ const makeFake = (): Character => ({
     // 저장 동작(위치·타격 칸 설정 등)을 시험할 수 있게 기지 자원을 넉넉히 둔다
     base: { ...((INITIAL_CHARACTER as any).base || {}), resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 99, shinryoku_flower: 0 } },
     skills: [
-        { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: { enabled: true, frames: sampleFrames(), loopCount: 1, playbackSpeed: 1, playMode: 'target', renderMode: 'frame_only' } },
-        { name: '시험 폭발', description: '시험용 범위 공격', type: 'active', manaCost: 30, level: 1 },
-        { name: '시험 치유', description: '시험용 회복', type: 'active', manaCost: 20, level: 1 },
+        { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: fxAnim('fx_slash', 60, { anchor: 'travel', hitFrame: 3 }) },
+        { name: '시험 폭발', description: '시험용 범위 공격', type: 'active', manaCost: 30, level: 1, frameAnimation: fxAnim('fx_burst', 75) },
+        { name: '시험 치유', description: '시험용 회복', type: 'active', manaCost: 20, level: 1, frameAnimation: fxAnim('fx_heal', 90, { anchor: 'caster' }) },
     ],
 } as any as Character);
 
