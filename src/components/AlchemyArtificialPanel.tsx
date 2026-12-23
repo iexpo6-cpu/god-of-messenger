@@ -10,10 +10,9 @@ import {
     ARTIFICIAL_UNLOCK_LEVEL, ArtificialForm, ArtificialLines, CORE_MAX_GRADE, CORE_TUNE_MULT,
     LIFE_BASE_YEARS, LIFE_MAX_YEARS, LIFE_MIN_MANA, LIFE_PER_FLOWER, LIFE_PER_MANA,
     calcLifespanYears, createArtificialHuman, getAllocUsed, getArtificialLabLevel, getArtificialRemainingYears, getCoreTuneCost,
-    getCreateCost, getDefaultArtificialLines, getMissingCost, hasArtificialLabUnderConstruction, installArtificialLab,
+    getCreateCost, getDefaultArtificialLines, getMissingCost, getArtificialLabCost, installOrUpgradeArtificialLab,
     listArtificialCompanions, makeEmptyArtificialForm, tuneArtificialCore, updateArtificialSettings, validateArtificialForm
 } from '../services/artificialHumanService';
-import { FACILITY_CONSTRUCTION_COSTS } from '../constants';
 import { getYear } from '../utils';
 
 interface Props {
@@ -145,26 +144,28 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
     const left = ARTIFICIAL_FREE_POINTS - used;
     const problem = validateArtificialForm(character, form);
     const artLabLevel = getArtificialLabLevel(character);
-    const artLabBuilding = hasArtificialLabUnderConstruction(character);
+    const artLabBuilding = false;
+    const labCostNow = getArtificialLabCost(artLabLevel);
+    const installLab = () => {
+        const res = installOrUpgradeArtificialLab(character);
+        if ('error' in res) { setMessage(res.error); return; }
+        onUpdateCharacter(res.character, res.message);
+        setMessage(res.message);
+    };
     const currentYear = getYear(character.currentDate || '2000-01-01');
     const lifespan = calcLifespanYears(form.lifeMana, form.lifeFlower);
     const haveFlower = (character.base?.resources as any)?.shinryoku_flower || 0;
 
     if (!locked && artLabLevel < 1) {
-        const labCost = (FACILITY_CONSTRUCTION_COSTS as any)['artificial_lab'] || {};
-        const installProblem = artLabBuilding ? '인공개조시설을 짓는 중입니다. 공사가 끝나면 인공인간을 만들 수 있습니다.' : null;
-        const doInstall = () => {
-            const res = installArtificialLab(character);
-            if ('error' in res) { setMessage(res.error); return; }
-            onUpdateCharacter(res.character, res.message);
-            setMessage(res.message);
-        };
+        const labCost = labCostNow;
+        const installProblem: string | null = null;
+        const doInstall = installLab;
         return (
             <div className="p-4 sm:p-6 flex flex-col items-center text-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-purple-950/60 border border-purple-400/50 flex items-center justify-center text-3xl">🧬</div>
-                <h4 className="text-base font-extrabold text-slate-100">인공개조시설이 필요합니다</h4>
+                <h4 className="text-base font-extrabold text-slate-100">인공개조시설을 설치해 주세요</h4>
                 <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-                    인공인간은 연금술 실험실만으로는 만들 수 없습니다. 연금술 실험실이 Lv.{ARTIFICIAL_UNLOCK_LEVEL}이 되었으니, 여기서 별도의 <span className="text-purple-300 font-bold">인공개조시설</span>을 설치하면 인공인간을 만들 수 있습니다.
+                    연금술 실험실이 Lv.{ARTIFICIAL_UNLOCK_LEVEL}이 되어, 실험실 안쪽에 <span className="text-purple-300 font-bold">인공개조시설</span>을 들일 수 있습니다. 설치하면 인공인간을 만들 수 있고, 시설 레벨만큼 코어 등급을 올릴 수 있습니다.
                 </p>
                 {!artLabBuilding && (
                     <div className="flex flex-wrap justify-center gap-2 text-[11px] font-bold text-slate-200">
@@ -260,6 +261,16 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
             </div>
 
             {message && <div className="px-3 py-2 rounded-lg bg-slate-900 border border-purple-500/40 text-xs text-purple-100">{message}</div>}
+
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-[#0c1324]/70 border border-white/10">
+                <span className="text-xs font-extrabold text-purple-200">🧬 인공개조시설 Lv.{artLabLevel} / 5</span>
+                {artLabLevel < 5 ? (
+                    <>
+                        <button type="button" onClick={installLab} className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold">증축 (Lv.{artLabLevel + 1})</button>
+                        <span className="text-[11px] text-slate-400">골드 {labCostNow.gold.toLocaleString()}G · 목재 {labCostNow.wood} · 석재 {labCostNow.stone} · 마정석 {labCostNow.manaCrystal} · 식량 {labCostNow.food}</span>
+                    </>
+                ) : <span className="text-[11px] text-emerald-300 font-bold">최고 레벨</span>}
+            </div>
 
             {mine.length > 0 && (
                 <div className={card}>

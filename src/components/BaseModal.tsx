@@ -451,6 +451,7 @@ const BaseModal: React.FC<Props> = ({
     const [isCustomLabOpen, setIsCustomLabOpen] = useState(false);
     /** 개조실 안쪽 맵에서 오브젝트를 눌러 열 때 바로 보여 줄 탭 */
     const [customLabTab, setCustomLabTab] = useState<'custom' | 'transmute' | 'bgm' | 'weaponfx' | 'aura' | 'element'>('custom');
+    const [alchemyTab, setAlchemyTab] = useState<'artificial' | undefined>(undefined);
     const [isSkillVfxLabOpen, setIsSkillVfxLabOpen] = useState(false);
     const [isChildAcademyOpen, setIsChildAcademyOpen] = useState(false);
     const [isMonsterArenaOpen, setIsMonsterArenaOpen] = useState(false);
@@ -495,6 +496,7 @@ const BaseModal: React.FC<Props> = ({
             // 'custom_lab:aura'처럼 뒤에 탭 이름이 붙을 수 있다
             const [type, tabName] = initialSubModal.type.split(':');
             if (type === 'custom_lab') setCustomLabTab((tabName as typeof customLabTab) || 'custom');
+            if (type === 'alchemy') setAlchemyTab(tabName === 'artificial' ? 'artificial' : undefined);
             if (type === 'housing') {
                 setIsHousingModalOpen(true);
                 setSelectedFacility(null);
@@ -1287,7 +1289,7 @@ const BaseModal: React.FC<Props> = ({
                             <span className="text-[11px] text-slate-400">시설을 선택한 후 아래 배치도의 빈 구역을 클릭하세요.</span>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 max-h-56 overflow-y-auto custom-scrollbar p-1">
-                            {FACILITIES_INFO.filter(f => !(f as any).hiddenInBuildMenu).map(f => {
+                            {FACILITIES_INFO.map(f => {
                                 const isUnlocked = (character.base?.level || 0) >= f.minLevel;
                                 const isUnique = (f as any).isUnique;
                                 const alreadyExists = (character.base?.layout || []).some(inst => inst.type === f.id);
@@ -2309,36 +2311,6 @@ const BaseModal: React.FC<Props> = ({
             });
         }
 
-        if (selectedFacility === 'artificial_lab') {
-            const artInst = character.base?.layout?.find(f => f.id === (selectedInstanceId || activeInstanceId)) || character.base?.layout?.find(f => f.type === 'artificial_lab');
-            const artLv = artInst ? (artInst.level || 1) : 1;
-            const artList = [...(character.companions || []), ...(character.inactiveCompanions || [])].filter(c => c.artificialData);
-            return (
-                <div className="space-y-4">
-                    <div className="bg-purple-950/30 border border-purple-500/40 p-4 rounded-xl">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-base font-extrabold text-purple-100">🧬 인공개조시설 · 인공인간 코어 조율</h4>
-                            <span className="text-[11px] bg-purple-900/80 text-purple-200 border border-purple-600/60 px-2 py-0.5 rounded-full font-bold">Lv.{artLv} / 5</span>
-                        </div>
-                        <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                            인공인간 코어 등급은 이 시설 레벨까지만 올릴 수 있습니다. 인공인간을 새로 만들거나 코어를 조율하는 일은 <span className="text-purple-300 font-bold">연금술 실험실의 [인공인간] 탭</span>에서 합니다.
-                        </p>
-                    </div>
-                    <div className="bg-[#0c1324]/70 border border-white/10 rounded-xl p-3 space-y-2">
-                        <div className="text-sm font-extrabold text-slate-100">내 인공인간 ({artList.length})</div>
-                        {artList.length === 0 ? (
-                            <div className="text-xs text-slate-500">아직 만든 인공인간이 없습니다.</div>
-                        ) : artList.map(c => (
-                            <div key={c.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#070b16] border border-white/10 text-xs">
-                                <span className="font-bold text-slate-100">{c.name}</span>
-                                <span className="text-purple-200">코어 {c.artificialData?.coreGrade}/5 · 수명 {c.artificialData?.lifespanYears}년</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            );
-        }
-
         if (selectedFacility === 'explorer_observatory') {
             const currentInst = character.base?.layout?.find(f => f.id === (selectedInstanceId || activeInstanceId)) || character.base?.layout?.find(f => f.type === 'explorer_observatory');
             const facilityLevel = currentInst ? (currentInst.level || 1) : 1;
@@ -2863,7 +2835,8 @@ const BaseModal: React.FC<Props> = ({
                     <AlchemyModal 
                         character={character} 
                         instanceId={activeInstanceId || undefined}
-                        onClose={() => setIsAlchemyOpen(false)} 
+                        initialTab={alchemyTab}
+                        onClose={() => { setIsAlchemyOpen(false); setAlchemyTab(undefined); }}
                         onUpdateCharacter={onUpdateCharacter} 
                         onFacilityUpgrade={onFacilityUpgrade}
                     />

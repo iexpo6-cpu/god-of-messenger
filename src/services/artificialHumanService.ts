@@ -5,10 +5,9 @@
  *  - 육성은 기존 동료 성장 화면을 그대로 쓰고, 여기서는 '코어 조율'(등급 1→5, 능력치 ×1.10)만 더한다.
  */
 import {
-    ArtificialData, BattleRole, Character, ClassTier, CombatStyle, Companion, FacilityInstance, JobType, LpcAppearance, Skill, SkillType, Stats
+    ArtificialData, BattleRole, Character, ClassTier, CombatStyle, Companion, JobType, LpcAppearance, Skill, SkillType, Stats
 } from '../types';
-import { FACILITY_CONSTRUCTION_COSTS } from '../constants';
-import { calculateCompletionDateTime, getFacilityConstructionDuration } from './baseConstructionService';
+import { FACILITY_CONSTRUCTION_COSTS, FACILITY_UPGRADE_CONFIG } from '../constants';
 
 export const ARTIFICIAL_UNLOCK_LEVEL = 5;
 export const ARTIFICIAL_RACE = '인공인간';
@@ -123,17 +122,9 @@ export const getAlchemyLabLevel = (character: Character): number => {
     return best || (character.base?.facilityLevels?.['alchemy'] || 0);
 };
 
-/** 인공개조시설(완공된 것) 레벨. 없으면 0 */
-export const getArtificialLabLevel = (character: Character): number => {
-    let best = 0;
-    for (const f of character.base?.layout || []) {
-        if (f.type === 'artificial_lab' && !f.underConstruction) best = Math.max(best, f.level || 1);
-    }
-    return best;
-};
-export const hasArtificialLabUnderConstruction = (character: Character): boolean =>
-    (character.base?.layout || []).some(f => f.type === 'artificial_lab' && f.underConstruction);
-
+/** 인공개조시설 레벨(연금술 실험실 안에 설치). 없으면 0 */
+export const getArtificialLabLevel = (character: Character): number =>
+    Math.max(0, Math.floor((character.base?.facilityLevels as any)?.['artificial_lab'] || 0));
 const resource = (c: Character, key: 'manaCrystal' | 'magicCrystal' | 'shinryoku_flower'): number => (c.base?.resources as any)?.[key] || 0;
 
 export type CostLike = { gold: number; manaCrystal: number; magicCrystal: number; shinryokuFlower?: number };
@@ -171,68 +162,56 @@ export const getCreateCost = (form: Pick<ArtificialForm, 'lifeMana' | 'lifeFlowe
     shinryokuFlower: Math.max(0, Math.floor(form.lifeFlower || 0))
 });
 
-/** 인공개조시설을 연금술 실험실 안에서 설치한다 (연금술 실험실 Lv.5 필요, 기지 빈 칸에 자동 배치) */
-export const installArtificialLab = (character: Character): { character: Character; message: string } | { error: string } => {
+/** 설치·증축 비용 (설치 = Lv.1, 증축은 현재 레벨 × 기본 증축 비용) */
+export const getArtificialLabCost = (level: number): { gold: number; wood: number; stone: number; iron: number; manaCrystal: number; food: number } => {
+    if (level <= 0) {
+        const c = (FACILITY_CONSTRUCTION_COSTS as any)['artificial_lab'] || {};
+        return { gold: c.gold || 0, wood: c.wood || 0, stone: c.stone || 0, iron: c.iron || 0, manaCrystal: c.manaCrystal || 0, food: 0 };
+    }
+    const u = (FACILITY_UPGRADE_CONFIG as any)['artificial_lab'] || {};
+    return { gold: (u.goldCost || 0) * level, wood: (u.woodCost || 0) * level, stone: (u.stoneCost || 0) * level, iron: 0, manaCrystal: (u.manaCost || 0) * level, food: (u.foodCost || 0) * level };
+};
+
+const labCostMissing = (character: Character, cost: ReturnType<typeof getArtificialLabCost>): string | null => {
+    const res = (character.base?.resources || {}) as any;
+    if (cost.gold > character.money) return `골드가 부족합니다. (필요 ${cost.gold.toLocaleString()}G)`;
+    if (cost.wood > (res.wood || 0)) return `목재가 부족합니다. (필요 ${cost.wood}개)`;
+    if (cost.stone > (res.stone || 0)) return `석재가 부족합니다. (필요 ${cost.stone}개)`;
+    if (cost.iron > (res.iron || 0)) return `철이 부족합니다. (필요 ${cost.iron}개)`;
+    if (cost.manaCrystal > (res.manaCrystal || 0)) return `마정석이 부족합니다. (필요 ${cost.manaCrystal}개)`;
+    if (cost.food > (res.food || 0)) return `식량이 부족합니다. (필요 ${cost.food}개)`;
+    return null;
+};
+
+/** 인공개조시설을 연금술 실험실 안에 설치(Lv.1)하거나 한 단계 증축한다. 연금술 실험실 Lv.5 필요, 별도 기지 칸은 쓰지 않는다 */
+export const installOrUpgradeArtificialLab = (character: Character): { character: Character; message: string } | { error: string } => {
     if (getAlchemyLabLevel(character) < ARTIFICIAL_UNLOCK_LEVEL) return { error: `연금술 실험실이 Lv.${ARTIFICIAL_UNLOCK_LEVEL}이어야 설치할 수 있습니다.` };
     const base = character.base;
     if (!base) return { error: '기지가 없습니다.' };
-    if ((base.layout || []).some(f => f.type === 'artificial_lab')) return { error: '인공개조시설이 이미 있거나 공사 중입니다.' };
-    const cost = (FACILITY_CONSTRUCTION_COSTS as any)['artificial_lab'] as { gold?: number; wood?: number; stone?: number; iron?: number; manaCrystal?: number } | undefined;
+    const cur = getArtificialLabLevel(character);
+    if (cur >= 5) return { error: '인공개조시설이 이미 최고 레벨입니다.' };
+    const cost = getArtificialLabCost(cur);
+    const missing = labCostMissing(character, cost);
+    if (missing) return { error: missing };
     const res = base.resources as any;
-    if (cost) {
-        if ((cost.gold || 0) > character.money) return { error: `골드가 부족합니다. (필요 ${(cost.gold || 0).toLocaleString()}G)` };
-        if ((cost.wood || 0) > (res.wood || 0)) return { error: `목재가 부족합니다. (필요 ${cost.wood}개)` };
-        if ((cost.stone || 0) > (res.stone || 0)) return { error: `석재가 부족합니다. (필요 ${cost.stone}개)` };
-        if ((cost.iron || 0) > (res.iron || 0)) return { error: `철이 부족합니다. (필요 ${cost.iron}개)` };
-        if ((cost.manaCrystal || 0) > (res.manaCrystal || 0)) return { error: `마정석이 부족합니다. (필요 ${cost.manaCrystal}개)` };
-    }
-    const gridSize = base.gridSize || 3;
-    const used = new Set((base.layout || []).map(f => `${f.x},${f.y}`));
-    let spot: { x: number; y: number } | null = null;
-    for (let y = 0; y < gridSize && !spot; y++) {
-        for (let x = 0; x < gridSize && !spot; x++) {
-            if (!used.has(`${x},${y}`)) spot = { x, y };
-        }
-    }
-    if (!spot) return { error: '기지 배치도에 빈 구역이 없습니다. 기지를 확장하거나 구역을 비워 주세요.' };
-
-    const minutes = getFacilityConstructionDuration('artificial_lab', false, 1);
-    const { completionDate, completionTime } = calculateCompletionDateTime(character.currentDate, character.currentTime, minutes);
-    const inst: FacilityInstance = {
-        id: `artificial_lab_${Date.now()}`,
-        type: 'artificial_lab',
-        level: 0,
-        x: spot.x,
-        y: spot.y,
-        width: 1,
-        height: 1,
-        underConstruction: true,
-        targetLevel: 1,
-        constructionStartDate: character.currentDate || '2000-03-02',
-        constructionStartTime: character.currentTime || '08:00',
-        constructionCompletionDate: completionDate,
-        constructionCompletionTime: completionTime,
-        totalConstructionMinutes: minutes
-    };
     const next: Character = {
         ...character,
-        money: character.money - (cost?.gold || 0),
+        money: character.money - cost.gold,
         base: {
             ...base,
-            layout: [...(base.layout || []), inst],
-            facilityLevels: { ...(base.facilityLevels || {}), artificial_lab: base.facilityLevels?.['artificial_lab'] || 0 },
+            facilityLevels: { ...(base.facilityLevels || {}), artificial_lab: cur + 1 },
             resources: {
                 ...base.resources,
-                wood: (res.wood || 0) - (cost?.wood || 0),
-                stone: (res.stone || 0) - (cost?.stone || 0),
-                iron: (res.iron || 0) - (cost?.iron || 0),
-                manaCrystal: (res.manaCrystal || 0) - (cost?.manaCrystal || 0)
+                wood: (res.wood || 0) - cost.wood,
+                stone: (res.stone || 0) - cost.stone,
+                iron: (res.iron || 0) - cost.iron,
+                manaCrystal: (res.manaCrystal || 0) - cost.manaCrystal,
+                food: (res.food || 0) - cost.food
             } as any
         }
     };
-    return { character: next, message: `[연금술 실험실] 인공개조시설 설치 공사를 시작했습니다. (완공 예정: ${completionDate} ${completionTime})` };
+    return { character: next, message: cur === 0 ? '[연금술 실험실] 인공개조시설을 설치했습니다. (Lv.1)' : `[연금술 실험실] 인공개조시설을 증축했습니다. (Lv.${cur + 1})` };
 };
-
 /** 정해진 수명이 다했는지 (만든 해로부터 흐른 햇수) */
 export const isArtificialLifespanOver = (c: Companion, currentYear: number): boolean => {
     const d = c.artificialData;

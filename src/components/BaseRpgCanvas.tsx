@@ -3999,7 +3999,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                             </button>
                         </div>
                         <div className="p-3 overflow-y-auto space-y-2 custom-scrollbar">
-                            {FACILITIES_INFO.filter(f => f.id !== 'home' && f.id !== 'my_home' && !(f as any).hiddenInBuildMenu).map(fac => {
+                            {FACILITIES_INFO.filter(f => f.id !== 'home' && f.id !== 'my_home').map(fac => {
                                 const foot = getFacilityFootprint(fac.id);
                                 const cfg = (FACILITY_CONSTRUCTION_COSTS as any)[fac.id] || { gold: 20000, wood: 15, stone: 15 };
                                 const gCost = cfg.gold || 0;

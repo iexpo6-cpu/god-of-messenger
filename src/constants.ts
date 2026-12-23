@@ -4656,7 +4656,6 @@ export const FACILITIES_INFO = [
     { id: 'shinryoku_sanctuary', name: '신력 결계전', desc: '주인공과 동료·몬스터 각각의 신력 방어 결계(브레이크 실드)를 개별적으로 강화하고 최대 실드 칸수를 확장하는 고유 성소입니다. (시설 레벨에 따라 최대 실드 강화 한도 확장)', minLevel: 1, isUnique: true },
     { id: 'explorer_observatory', name: '탐험 관측소', desc: '고성능 탐조 마법구와 지형 관측 장비를 운용해 던전 내 횃불 시야 반경을 넓히고 던전 정찰 현황을 관리하는 고유 시설입니다. (시설 레벨당 횃불 시야 +0.5칸, 최대 Lv.5)', minLevel: 2, isUnique: true },
     { id: 'airfield', name: '비행장', desc: '기지 안에서 곧바로 고속 비행선에 탑승해 월드맵의 다른 도시로 떠나는 고유 시설입니다. 성문 밖 정류장까지 가지 않아도 되며, 시설 레벨이 오를수록 기지 출발 비행선의 시간·요금과 파견 복귀 일수가 줄어듭니다. (최대 Lv.5)', minLevel: 3, isUnique: true },
-    { id: 'artificial_lab', name: '인공개조시설', desc: '마도 공학으로 인공인간의 신체와 코어를 만들고 조율하는 고유 시설입니다. 연금술 실험실이 Lv.5일 때 연금술 실험실 안에서만 설치할 수 있으며, 이 시설이 있어야 인공인간을 만들 수 있습니다. 시설 레벨이 인공인간 코어 등급의 상한이 됩니다. (최대 Lv.5)', minLevel: 1, isUnique: true, hiddenInBuildMenu: true },
 ];
 
 export const RESOURCE_SELL_PRICES: Record<string, number> = {

@@ -695,23 +695,6 @@ export const FACILITY_INTERIOR_BLUEPRINTS: Record<string, FacilityInteriorBluepr
         ],
         decorKinds: ['crate', 'lantern_post']
     },
-    artificial_lab: {
-        facilityType: 'artificial_lab',
-        title: '인공개조시설',
-        sizeClass: 'large',
-        floorTile: 'magye_obsidian',
-        accentFloorTile: 'plaza',
-        wallTheme: 'arcane_stone',
-        ambientColor: '#c084fc',
-        defaultSubModal: 'artificial_lab',
-        primaryStation: {
-            kind: 'transform_pod',
-            label: '인공 신체 조율대',
-            subLabel: '인공인간 코어 등급과 설정 확인 (제작은 연금술 실험실에서)',
-            actionSubModal: 'artificial_lab'
-        },
-        decorKinds: ['arcane_core', 'potion_shelf']
-    },
     transcendence_sanctuary: {
         facilityType: 'transcendence_sanctuary',
         title: '초월의 성소',
@@ -983,6 +966,28 @@ export const generateFacilityInteriorMap = (
             });
             occupyRect(sx, sy, 2, 1, true);
         });
+
+        // 연금술 실험실 Lv5부터: 실험실 안쪽에 인공개조시설 구역이 생긴다 (설치·인공인간 제작은 이 구역에서)
+        if (normalizedType === 'alchemy' && level >= 5) {
+            const artLv = Math.floor((base?.facilityLevels as any)?.['artificial_lab'] || 0);
+            const ax = Math.min(cols - 4, primaryX + 4);
+            const ay = primaryY + 3;
+            props.push({
+                id: 'station_artificial_lab',
+                kind: 'transform_pod',
+                label: artLv > 0 ? `인공개조시설 Lv.${artLv}` : '인공개조시설 설치 구역',
+                subLabel: artLv > 0 ? '인공인간 제작 · 코어 조율' : '여기서 인공개조시설을 설치할 수 있습니다',
+                tileX: ax,
+                tileY: ay,
+                tileW: 2,
+                tileH: 1,
+                solid: true,
+                interactive: true,
+                actionSubModal: 'alchemy:artificial',
+                accentColor: '#c084fc'
+            });
+            occupyRect(ax, ay, 2, 1, true);
+        }
     }
 
     // 3. 시설별 실시간 데이터 기반 동적 오브젝트 배치
