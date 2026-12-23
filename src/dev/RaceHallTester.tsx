@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { INITIAL_CHARACTER } from '../constants';
 import { Character } from '../types';
 import RaceContractHallCanvas from '../components/RaceContractHallCanvas';
+import RaceSecretArtHallCanvas from '../components/RaceSecretArtHallCanvas';
 import { RaceRecruitKind } from '../services/raceRecruitService';
 
 const RaceHallTester: React.FC = () => {
@@ -13,13 +14,16 @@ const RaceHallTester: React.FC = () => {
     const rep = params.has('rep') ? Number(params.get('rep')) : 80;
     const [character, setCharacter] = useState<Character>(() => ({
         ...(INITIAL_CHARACTER as any),
-        name: '테스터', level: 400, money: 500000, elfReputation: rep, beastReputation: rep, demonReputation: rep,
+        name: '테스터', level: params.has('level') ? Number(params.get('level')) : 400, fame: params.has('fame') ? Number(params.get('fame')) : 99999, mercenaryData: undefined, money: 500000, elfReputation: rep, beastReputation: rep, demonReputation: rep,
+        shinryokuType: params.get('type') || '초화계', skills: [], base: { ...((INITIAL_CHARACTER as any).base || {}), resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 500 } },
         currentTime: '14:00', currentDate: '2000-03-01', companions: []
     }));
     return (
         <div className="fixed inset-0">
-            <RaceContractHallCanvas kind={kind} character={character} onUpdateCharacter={c => setCharacter(c)} onClose={() => window.location.reload()} />
-            <div id="hall-debug" className="hidden" data-companions={character.companions.length} data-elf={(character.availableElfRecruits || []).length} data-month={character.lastElfRecruitRefreshDate || ''} />
+            {params.get('hall') === 'secret' && kind !== 'demon'
+                ? <RaceSecretArtHallCanvas kind={kind} character={character} onUpdateCharacter={c => setCharacter(c)} onClose={() => window.location.reload()} />
+                : <RaceContractHallCanvas kind={kind} character={character} onUpdateCharacter={c => setCharacter(c)} onClose={() => window.location.reload()} />}
+            <div id="hall-debug" className="hidden" data-companions={character.companions.length} data-skills={(character.skills || []).map(s => s.name).join(',')} data-mana={character.base?.resources.manaCrystal ?? -1} data-comp-skills={character.companions.map(c => (c.skills || []).map(s => s.name).join('+')).join('|')} data-elf={(character.availableElfRecruits || []).length} data-month={character.lastElfRecruitRefreshDate || ''} />
         </div>
     );
 };

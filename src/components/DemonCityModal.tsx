@@ -11,6 +11,7 @@ import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { buyDemonSlave, generateDemonSlaveList } from '../services/demonSlaveMarket';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
+import { checkRecruitEligibility } from '../services/raceRecruitService';
 
 export type DemonCityTab = 'audience' | 'recruits' | 'shop' | 'slaves';
 type Tab = DemonCityTab;
@@ -394,6 +395,8 @@ const DemonCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             setResultData({ type: 'warning', title: '신용 부족', message: `${demon.name}: "이익이 보장되지 않는 계약은 맺지 않는다."`, items: [{ label: '요구 신용도', after: '50 이상' }] });
             return;
         }
+        const recruitBlock = checkRecruitEligibility(character, demon);
+        if (recruitBlock) { setResultData({ type: 'warning', title: recruitBlock.title, message: recruitBlock.message, items: recruitBlock.items }); return; }
         if (character.companions.length >= MAX_PARTY_SIZE) { alert("파티가 가득 찼습니다."); return; }
         const newChar = { ...character };
         newChar.companions.push(assignRandomCombatStyle(demon, true, true));

@@ -10,6 +10,7 @@ import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
+import { checkRecruitEligibility } from '../services/raceRecruitService';
 
 export type BeastCityTab = 'audience' | 'recruits' | 'shop' | 'skills';
 type Tab = BeastCityTab;
@@ -407,6 +408,8 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             setResultData({ type: 'warning', title: '명성 부족', message: `${beast.name}: "약한 자와는 함께하지 않는다. 투기장에서 더 많은 승리를 거두어라."`, items: [{ label: '요구 평판', after: '40 이상' }] });
             return;
         }
+        const recruitBlock = checkRecruitEligibility(character, beast);
+        if (recruitBlock) { setResultData({ type: 'warning', title: recruitBlock.title, message: recruitBlock.message, items: recruitBlock.items }); return; }
         if (character.companions.length >= MAX_PARTY_SIZE) { alert("파티가 가득 찼습니다."); return; }
         const newChar = { ...character };
         newChar.companions.push(assignRandomCombatStyle(beast, true, true));

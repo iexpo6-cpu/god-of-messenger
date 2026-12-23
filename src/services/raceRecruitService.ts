@@ -55,6 +55,42 @@ const CONFIG: Record<RaceRecruitKind, RaceRecruitConfig> = {
     }
 };
 
+/** 영입 후보의 명성: 레벨 1당 이만큼. 플레이어 명성이 이보다 낮으면 영입할 수 없다 */
+export const RECRUIT_FAME_PER_LEVEL = 5;
+
+/** 플레이어의 명성 (용병 길드 명성이 있으면 그것, 없으면 일반 명성) */
+export const getPlayerFame = (character: Character): number => character.mercenaryData?.reputation || character.fame || 0;
+/** 이 후보를 영입하려면 필요한 명성 */
+export const getRecruitRequiredFame = (member: Companion): number => Math.floor((member.level || 1) * RECRUIT_FAME_PER_LEVEL);
+
+export interface RecruitBlock {
+    reason: 'level' | 'fame';
+    title: string;
+    message: string;
+    items: Array<{ label: string; after: string }>;
+}
+
+/** 플레이어가 후보보다 레벨이 낮거나 명성이 낮으면 영입할 수 없다. 영입할 수 있으면 null */
+export const checkRecruitEligibility = (character: Character, member: Companion): RecruitBlock | null => {
+    if ((character.level || 1) < (member.level || 1)) {
+        return {
+            reason: 'level', title: '레벨 부족',
+            message: `${member.name}: "나보다 약한 자를 따를 수는 없다. 더 강해져서 오라."`,
+            items: [{ label: '후보 레벨', after: `Lv.${member.level}` }, { label: '내 레벨', after: `Lv.${character.level}` }]
+        };
+    }
+    const need = getRecruitRequiredFame(member);
+    const fame = getPlayerFame(character);
+    if (fame < need) {
+        return {
+            reason: 'fame', title: '명성 부족',
+            message: `${member.name}: "당신의 이름을 아직 잘 모릅니다. 더 이름을 떨친 뒤에 찾아오세요."`,
+            items: [{ label: '필요 명성', after: need.toLocaleString() }, { label: '내 명성', after: fame.toLocaleString() }]
+        };
+    }
+    return null;
+};
+
 export const getRaceRecruitMinRep = (kind: RaceRecruitKind): number => CONFIG[kind].minRep;
 export const getRaceRecruitRep = (character: Character, kind: RaceRecruitKind): number => character[CONFIG[kind].repField] || 0;
 export const getRaceRecruitList = (character: Character, kind: RaceRecruitKind): Companion[] => character[CONFIG[kind].listField] || [];
@@ -183,12 +219,15 @@ export const getRaceRecruitRefreshLog = (kind: RaceRecruitKind): string => CONFI
 
 export type RaceRecruitResult =
     | { ok: true; character: Character; logMsg: string }
-    | { ok: false; reason: 'rep' | 'party'; required?: number };
+    | { ok: false; reason: 'rep' | 'party'; required?: number }
+    | { ok: false; reason: 'level' | 'fame'; block: RecruitBlock };
 
 /** 영입: 평판이 모자라거나 파티가 가득 차면 실패 */
 export const recruitRaceMember = (character: Character, kind: RaceRecruitKind, member: Companion): RaceRecruitResult => {
     const cfg = CONFIG[kind];
     if (getRaceRecruitRep(character, kind) < cfg.minRep) return { ok: false, reason: 'rep', required: cfg.minRep };
+    const block = checkRecruitEligibility(character, member);
+    if (block) return { ok: false, reason: block.reason, block };
     if (character.companions.length >= MAX_PARTY_SIZE) return { ok: false, reason: 'party' };
     const list = getRaceRecruitList(character, kind).filter(r => r.id !== member.id);
     const next: Character = {

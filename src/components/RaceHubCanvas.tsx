@@ -32,6 +32,7 @@ import BeastCityModal, { BeastCityTab } from './BeastCityModal';
 import DemonCityModal, { DemonCityTab } from './DemonCityModal';
 import SlaveMarketCanvas from './SlaveMarketCanvas';
 import RaceContractHallCanvas from './RaceContractHallCanvas';
+import RaceSecretArtHallCanvas from './RaceSecretArtHallCanvas';
 import { DEMON_SLAVE_REQUIRED_REPUTATION } from '../services/demonSlaveMarket';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
@@ -748,10 +749,13 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             {activeTab === 'recruits' && (
                 <RaceContractHallCanvas kind={kind} character={character} onUpdateCharacter={onUpdateCharacter} onClose={() => setActiveTab(null)} />
             )}
-            {activeTab && activeTab !== 'recruits' && kind === 'elf' && (
+            {activeTab === 'skills' && kind !== 'demon' && (
+                <RaceSecretArtHallCanvas kind={kind} character={character} onUpdateCharacter={onUpdateCharacter} onClose={() => setActiveTab(null)} />
+            )}
+            {activeTab && activeTab !== 'recruits' && !(activeTab === 'skills' && kind !== 'demon') && kind === 'elf' && (
                 <ElfCityModal character={character} initialTab={activeTab as ElfCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
-            {activeTab && activeTab !== 'recruits' && kind === 'beast' && (
+            {activeTab && activeTab !== 'recruits' && !(activeTab === 'skills' && kind !== 'demon') && kind === 'beast' && (
                 <BeastCityModal character={character} initialTab={activeTab as BeastCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
             {activeTab === 'slaves' && kind === 'demon' && canEnterPrison && (

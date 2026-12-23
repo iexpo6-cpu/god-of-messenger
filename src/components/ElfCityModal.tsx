@@ -10,6 +10,7 @@ import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { ItemTooltip } from './CharacterSheet';
 import { getShinryokuThematicClassName, checkAndInitializeLiberationEligibility } from '../services/companionGrowthService';
 import { determineRecruitClassTier } from '../services/classLiberationHelper';
+import { checkRecruitEligibility } from '../services/raceRecruitService';
 
 export type ElfCityTab = 'audience' | 'recruits' | 'shop' | 'skills';
 type Tab = ElfCityTab;
@@ -422,6 +423,8 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
             setResultData({ type: 'warning', title: '신뢰 부족', message: `${elf.name}: "아직 당신을 완전히 믿을 수 없군요. 숲을 위한 헌신을 더 보여주세요."`, items: [{ label: '요구 평판', after: '30 이상' }] });
             return;
         }
+        const recruitBlock = checkRecruitEligibility(character, elf);
+        if (recruitBlock) { setResultData({ type: 'warning', title: recruitBlock.title, message: recruitBlock.message, items: recruitBlock.items }); return; }
         if (character.companions.length >= MAX_PARTY_SIZE) { alert("파티가 가득 찼습니다."); return; }
         const newChar = { ...character };
         newChar.companions.push(assignRandomCombatStyle(elf, true, true));

@@ -20,7 +20,10 @@ import {
 } from '../services/rpgSpriteManifest';
 import {
     RaceRecruitKind,
+    checkRecruitEligibility,
+    getPlayerFame,
     getRaceRecruitList,
+    getRecruitRequiredFame,
     getRaceRecruitMinRep,
     getRaceRecruitRefreshLog,
     getRaceRecruitRep,
@@ -426,6 +429,10 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
         const res = recruitRaceMember(character, kind, member);
         if (res.ok === false) {
             setSelected(null);
+            if (res.reason === 'level' || res.reason === 'fame') {
+                setResult({ type: 'warning', title: res.block.title, message: res.block.message, items: res.block.items });
+                return;
+            }
             setResult(res.reason === 'rep'
                 ? { type: 'warning', title: '영입 불가', message: cfg.denyLine(member.name), items: [{ label: `요구 ${cfg.repLabel}`, after: `${res.required} 이상` }] }
                 : { type: 'warning', title: '영입 불가', message: '파티가 가득 찼습니다. 파티 자리를 비운 뒤 다시 찾아오세요.' });
@@ -438,6 +445,7 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
 
     const stats = selected?.stats as any;
     const canRecruit = rep >= minRep;
+    const eligibility = selected ? checkRecruitEligibility(character, selected) : null;
 
     return (
         <div className="absolute inset-0 z-40 bg-[#0b0a14] overflow-hidden select-none">
@@ -494,13 +502,17 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
                                 </div>
                             ))}
                         </div>
+                        <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
+                            <div className="bg-[#070b16] rounded-xl border border-white/10 py-2"><div className="text-slate-400">레벨 (내 Lv.{character.level})</div><div className={`font-bold ${character.level < selected.level ? 'text-rose-400' : 'text-emerald-400'}`}>Lv.{selected.level}</div></div>
+                            <div className="bg-[#070b16] rounded-xl border border-white/10 py-2"><div className="text-slate-400">필요 명성 (내 {getPlayerFame(character).toLocaleString()})</div><div className={`font-bold ${getPlayerFame(character) < getRecruitRequiredFame(selected) ? 'text-rose-400' : 'text-emerald-400'}`}>{getRecruitRequiredFame(selected).toLocaleString()}</div></div>
+                        </div>
                         <div className="flex gap-2">
                             <button onClick={() => setSelected(null)} className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-[#16203a] text-slate-300 border border-amber-200/15">닫기</button>
                             <button
                                 onClick={() => recruit(selected)}
                                 className={`flex-1 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all ${canRecruit ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-[#16203a] text-slate-500 border border-amber-200/15'}`}
                             >
-                                {canRecruit ? cfg.offerLabel : `${cfg.repLabel} ${minRep} 필요`}
+                                {!canRecruit ? `${cfg.repLabel} ${minRep} 필요` : eligibility ? (eligibility.reason === 'level' ? '레벨 부족' : '명성 부족') : cfg.offerLabel}
                             </button>
                         </div>
                     </div>
