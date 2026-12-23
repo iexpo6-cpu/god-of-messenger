@@ -971,22 +971,23 @@ export const generateFacilityInteriorMap = (
         if (normalizedType === 'alchemy' && level >= 5) {
             const artLv = Math.floor((base?.facilityLevels as any)?.['artificial_lab'] || 0);
             const ax = Math.min(cols - 4, primaryX + 4);
-            const ay = primaryY + 3;
+            const ay = primaryY + 2;
             props.push({
                 id: 'station_artificial_lab',
                 kind: 'transform_pod',
+                spriteKey: `artificial_lab_station_lv${Math.max(0, Math.min(5, artLv))}`,
                 label: artLv > 0 ? `인공개조시설 Lv.${artLv}` : '인공개조시설 설치 구역',
                 subLabel: artLv > 0 ? '인공인간 제작 · 코어 조율' : '여기서 인공개조시설을 설치할 수 있습니다',
                 tileX: ax,
                 tileY: ay,
-                tileW: 2,
-                tileH: 1,
+                tileW: 3,
+                tileH: 3,
                 solid: true,
                 interactive: true,
                 actionSubModal: 'alchemy:artificial',
                 accentColor: '#c084fc'
             });
-            occupyRect(ax, ay, 2, 1, true);
+            occupyRect(ax, ay, 3, 3, true);
         }
     }
 
