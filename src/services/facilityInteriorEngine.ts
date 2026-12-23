@@ -670,6 +670,31 @@ export const FACILITY_INTERIOR_BLUEPRINTS: Record<string, FacilityInteriorBluepr
         ],
         decorKinds: ['bookshelf', 'mana_pillar']
     },
+    airfield: {
+        facilityType: 'airfield',
+        title: '기지 비행장',
+        sizeClass: 'large',
+        floorTile: 'royal_marble',
+        accentFloorTile: 'magye_obsidian',
+        wallTheme: 'arcane_stone',
+        ambientColor: '#38bdf8',
+        defaultSubModal: 'airfield',
+        primaryStation: {
+            kind: 'globe',
+            label: '비행선 탑승대',
+            subLabel: '고속 비행선으로 월드맵 도시로 출발',
+            actionSubModal: 'airfield'
+        },
+        secondaryStations: [
+            {
+                kind: 'notice_board',
+                label: '항로 게시판',
+                subLabel: '비행장 레벨별 시간·요금 감면 확인',
+                actionSubModal: 'airfield'
+            }
+        ],
+        decorKinds: ['crate', 'lantern_post']
+    },
     transcendence_sanctuary: {
         facilityType: 'transcendence_sanctuary',
         title: '초월의 성소',

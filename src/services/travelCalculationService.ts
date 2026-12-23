@@ -3,6 +3,7 @@ import { WORLD_GEOGRAPHY } from '../constants';
 import { calculateFinalStats } from '../utils';
 import { GEO_POSITIONS, ISLAND_NATIONS } from '../components/MapModal';
 import { formatDuration } from './gameTimeService';
+import { getAirshipDepartureBonus } from './airfieldService';
 
 export const hasDimensionalLeapEligible = (character: Character): boolean => {
     return (
@@ -502,12 +503,19 @@ export function calculateTravelOptions(
 
     // 3. 고속 비행선 / 차원 횡단선 (고속 비행선은 1회 탑승 가능: 1달 정기계약의 1/30 수준)
     const airshipSingleCost = Math.round(TRANSPORT_CONTRACT_PRICES.airship.monthly / 30 / 1000) * 1000;
-    const airshipBaseCost = isDimensional && tgtRegion !== curRegion ? base.cost : airshipSingleCost;
-    const airshipMinutes = tgtRegion !== curRegion
+    const isDimCross = isDimensional && tgtRegion !== curRegion;
+    // 기지 비행장에서 출발하는 비행선만 시간·요금 감면 (차원 횡단은 제외)
+    const airfield = isDimCross ? null : getAirshipDepartureBonus(character, currentLoc);
+    const airfieldFareMult = airfield ? 1 - airfield.airshipFarePct / 100 : 1;
+    const airfieldTimeMult = airfield ? 1 - airfield.airshipTimePct / 100 : 1;
+    const airshipBaseCost = isDimensional && tgtRegion !== curRegion
+        ? base.cost
+        : Math.round(airshipSingleCost * airfieldFareMult / 100) * 100;
+    const airshipRawMinutes = tgtRegion !== curRegion
         ? base.totalMinutes
         : Math.max(10, Math.round(base.totalMinutes * 0.45));
+    const airshipMinutes = Math.max(10, Math.round(airshipRawMinutes * airfieldTimeMult));
     const airPass = isTransportPassActive(character, 'airship');
-    const isDimCross = isDimensional && tgtRegion !== curRegion;
     options.push({
         type: isDimCross ? 'portal' : 'airship',
         label: isDimCross ? '차원 횡단 비행선' : '고속 비행선',

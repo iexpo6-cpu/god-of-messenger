@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Character, BaseDefenseReportData } from '../../types';
 import { START_DATE } from '../../constants';
 import { promoteNextIncident } from '../../services/incidentQueue';
@@ -151,6 +151,12 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
   handleExecuteRest,
   restModalInitialDays
 }) => {
+  // 기지 비행장에서 탑승해 지도를 열 때만 'airship' (지도가 닫히면 비운다)
+  const [mapInitialStation, setMapInitialStation] = useState<'airship' | undefined>(undefined);
+  useEffect(() => {
+    if (!isMapOpen) setMapInitialStation(undefined);
+  }, [isMapOpen]);
+
   return (
     <>
       {/* 전선 상황실·거점 습격 (도시 성문·필드 아군 진지·군사 구역 작전 게시판에서 요청) */}
@@ -174,6 +180,7 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
             mode={mapMode} 
             residentCount={1 + (character.companions?.length || 0) + (character.inactiveCompanions?.length || 0)} 
             initialTargetLocationName={mapInitialTargetLocationName}
+            initialStation={mapInitialStation}
             onOpenDungeon={() => {
               setIsMapOpen(false);
               setMapMode('travel');
@@ -257,7 +264,14 @@ export const CityAndBaseModalsLayer: React.FC<Props> = ({
             onParty={handleHostParty} 
             onInteraction={handleInteraction} 
             onUpdateCharacter={handleUpdateCharacter} 
-            onRelocate={() => { setMapMode('relocate'); setIsMapOpen(true); }} 
+            onRelocate={() => { setMapMode('relocate'); setIsMapOpen(true); }}
+            onBoardAirship={() => {
+              setIsBaseModalOpen(false);
+              setBaseInitialSubModal(undefined);
+              setMapMode('travel');
+              setMapInitialStation('airship');
+              setIsMapOpen(true);
+            }}
             onFacilityUpgrade={handleFacilityUpgrade} 
             onExpandGrid={handleExpandGrid} 
             onRecallMonsterFromFarm={handleRecallMonsterFromFarm} 

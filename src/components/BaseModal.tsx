@@ -35,6 +35,7 @@ import {
   checkAndCompleteBaseConstructions 
 } from '../services/baseConstructionService';
 import { startCookingJob, claimCookedDish, cancelCookingJob } from '../services/cookingService';
+import { getAirfieldBonus, AIRFIELD_MAX_LEVEL } from '../services/airfieldService';
 import { getAllyMaxBreakGauge, getShinryokuShieldUpgradeCost, MAX_SHINRYOKU_SHIELD_UPGRADE_LEVEL, getShinryokuSanctuaryLevel, getUnitShinryokuShieldLevel } from '../services/shinryokuBreakService';
 import { X, Home, Hammer, Users, Package, ArrowUpCircle, Coins,Info, Leaf, Shield, CalendarCheck ,TestTube, Zap, ShoppingCart,Lock, DollarSign, UserCheck, Briefcase, Play, Box, ArrowRight, ArrowLeft, BedDouble, MessageCircle, Dog, BookOpen, Microscope, Trash2, Sword, Swords, Dumbbell, Trophy, Target, Brain, Activity, User, Utensils, ChevronLeft, Wine, Gamepad2, Hand, Sparkles, Heart, CheckCircle, Filter, Pickaxe, Mountain, FlaskConical, Gem, Layers, MapPin, Truck, AlertTriangle, AlertCircle, Clock, ChevronsUp, TrendingUp, Trees, Apple, Flame, Building2, Crosshair, Eye, Skull, Waves, Wind, Sun, Moon, Edit, PenTool, Upload, Store, Award, Star, Wand2, Search, ArrowUpDown, LayoutGrid, List } from 'lucide-react';
 
@@ -105,7 +106,9 @@ interface Props {
   onReturnMonsterToFarm?: (companionId: string) => void;
   onBattle?: (enemy: any, type?: string, source?: string, targetCity?: string, targetNation?: string) => void;
   
-  onRelocate?: () => void; 
+  onRelocate?: () => void;
+  /** 기지 비행장에서 고속 비행선 탑승 지도를 연다 */
+  onBoardAirship?: () => void;
   onExpandGrid?: () => void;
   onOpenProfessionMastery?: () => void;
   onOpenChefMastery?: () => void;
@@ -123,7 +126,7 @@ const BaseModal: React.FC<Props> = ({
     onStorageAction, onHousingRest, onFacilitySpecificAction,
     onStatTraining, onSkillResearch, onSkillLimitBreak, onItemEnhancement,
     onWeaponTraining, onParty, onInteraction, onUpdateCharacter,
-    onFacilityUpgrade, onRelocate, onExpandGrid,
+    onFacilityUpgrade, onRelocate, onBoardAirship, onExpandGrid,
     onRecallMonsterFromFarm, onReturnMonsterToFarm,
     onOpenProfessionMastery, onOpenChefMastery, onOpenBreederMastery, onOpenTacticalTraining,
     onBattle, onShowDamageReport
@@ -1946,6 +1949,10 @@ const BaseModal: React.FC<Props> = ({
                 const obsLv = character.base?.layout?.find(f => f.type === 'explorer_observatory' && !f.underConstruction)?.level || 1;
                 bonusInfo = `던전 횃불 시야 반경 +${(obsLv * 0.5).toFixed(1)}칸 확장`;
                 break;
+            case 'airfield':
+                const airLv = character.base?.layout?.find(f => f.type === 'airfield' && !f.underConstruction)?.level || 1;
+                bonusInfo = `기지 출발 비행선 시간 -${getAirfieldBonus(airLv).airshipTimePct}% · 요금 -${getAirfieldBonus(airLv).airshipFarePct}%`;
+                break;
         }
 
         return bonusInfo ? (
@@ -2377,6 +2384,79 @@ const BaseModal: React.FC<Props> = ({
                                 ))}
                             </div>
                         )}
+                    </div>
+                </div>
+            );
+        }
+
+        if (selectedFacility === 'airfield') {
+            const currentInst = character.base?.layout?.find(f => f.id === (selectedInstanceId || activeInstanceId)) || character.base?.layout?.find(f => f.type === 'airfield');
+            const facilityLevel = currentInst ? Math.min(AIRFIELD_MAX_LEVEL, currentInst.level || 1) : 1;
+            const nowBonus = getAirfieldBonus(facilityLevel);
+            const isBuilding = Boolean(currentInst?.underConstruction);
+
+            return (
+                <div className="space-y-5">
+                    <div className="bg-sky-950/30 border border-sky-500/40 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div className="flex items-start gap-3">
+                            <div className="p-2.5 bg-sky-900/50 rounded-xl text-sky-300 border border-sky-500/40 shrink-0 text-xl leading-none">🛫</div>
+                            <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h4 className="text-base font-extrabold text-sky-100">기지 비행장 · 고속 비행선 탑승대</h4>
+                                    <span className="text-[11px] bg-sky-900/80 text-sky-200 border border-sky-600/60 px-2 py-0.5 rounded-full font-bold">
+                                        Lv.{facilityLevel} / {AIRFIELD_MAX_LEVEL}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                                    성문 밖 정류장까지 가지 않고 <span className="text-sky-300 font-bold">기지에서 바로 고속 비행선</span>을 타고 떠납니다.
+                                    시설 레벨이 오를수록 기지 출발 비행선과 원정대 복귀가 빨라집니다.
+                                </p>
+                                <div className="mt-2.5 flex flex-wrap gap-2 text-xs font-bold">
+                                    <span className="px-2.5 py-1 rounded-lg bg-[#0c1324]/80 border border-sky-500/30 text-sky-300">
+                                        ⏱ 비행 시간 -{nowBonus.airshipTimePct}%
+                                    </span>
+                                    <span className="px-2.5 py-1 rounded-lg bg-[#0c1324]/80 border border-sky-500/30 text-sky-300">
+                                        🪙 1회 탑승 요금 -{nowBonus.airshipFarePct}%
+                                    </span>
+                                    <span className="px-2.5 py-1 rounded-lg bg-[#0c1324]/80 border border-emerald-500/30 text-emerald-300">
+                                        🧭 원정대 복귀 -{nowBonus.dispatchDaysPct}%
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            disabled={isBuilding || !onBoardAirship}
+                            onClick={() => onBoardAirship?.()}
+                            className="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:text-slate-400 text-white text-sm font-extrabold transition-all flex items-center gap-2 shadow-sm active:scale-95"
+                        >
+                            <span>🎈</span>
+                            <span>{isBuilding ? '건설 중' : '고속 비행선 탑승'}</span>
+                        </button>
+                    </div>
+
+                    <div className="bg-[#0c1324]/70 border border-white/10 p-4 rounded-xl space-y-2">
+                        <h5 className="text-sm font-extrabold text-slate-100">레벨별 혜택</h5>
+                        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                            {Array.from({ length: AIRFIELD_MAX_LEVEL }, (_, i) => i + 1).map(lv => {
+                                const b = getAirfieldBonus(lv);
+                                const active = lv <= facilityLevel;
+                                return (
+                                    <div
+                                        key={lv}
+                                        className={`rounded-lg border p-2 text-[11px] leading-relaxed ${active ? 'bg-sky-950/40 border-sky-500/50 text-sky-100' : 'bg-[#070b16]/60 border-white/10 text-slate-500'}`}
+                                    >
+                                        <div className="font-extrabold mb-0.5">Lv.{lv}</div>
+                                        <div>시간 -{b.airshipTimePct}%</div>
+                                        <div>요금 -{b.airshipFarePct}%</div>
+                                        <div>복귀 -{b.dispatchDaysPct}%</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">
+                            시간·요금 감면은 <span className="text-sky-300 font-bold">기지가 있는 도시에서 출발하는 고속 비행선</span>에만 적용됩니다.
+                            정기계약·영구 이용권이 있으면 요금은 그대로 무료이고, 신계·마계 같은 차원 횡단선에는 적용되지 않습니다.
+                        </p>
                     </div>
                 </div>
             );

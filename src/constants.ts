@@ -4655,6 +4655,7 @@ export const FACILITIES_INFO = [
     { id: 'transcendence_sanctuary', name: '초월의 성소', desc: '각종 자원과 결정을 봉헌하여 주인공과 동료·몬스터의 최대 레벨 상한을 영구 해방하는 고유 성소입니다. (시설 레벨 × 20만큼 최대 레벨 해방)', minLevel: 2, isUnique: true },
     { id: 'shinryoku_sanctuary', name: '신력 결계전', desc: '주인공과 동료·몬스터 각각의 신력 방어 결계(브레이크 실드)를 개별적으로 강화하고 최대 실드 칸수를 확장하는 고유 성소입니다. (시설 레벨에 따라 최대 실드 강화 한도 확장)', minLevel: 1, isUnique: true },
     { id: 'explorer_observatory', name: '탐험 관측소', desc: '고성능 탐조 마법구와 지형 관측 장비를 운용해 던전 내 횃불 시야 반경을 넓히고 던전 정찰 현황을 관리하는 고유 시설입니다. (시설 레벨당 횃불 시야 +0.5칸, 최대 Lv.5)', minLevel: 2, isUnique: true },
+    { id: 'airfield', name: '비행장', desc: '기지 안에서 곧바로 고속 비행선에 탑승해 월드맵의 다른 도시로 떠나는 고유 시설입니다. 성문 밖 정류장까지 가지 않아도 되며, 시설 레벨이 오를수록 기지 출발 비행선의 시간·요금과 파견 복귀 일수가 줄어듭니다. (최대 Lv.5)', minLevel: 3, isUnique: true },
 ];
 
 export const RESOURCE_SELL_PRICES: Record<string, number> = {
@@ -4737,6 +4738,7 @@ export const FACILITY_CONSTRUCTION_COSTS: Record<string, { gold?: number, food?:
     'transcendence_sanctuary': { gold: 100000, wood: 60, stone: 60, iron: 50, manaCrystal: 20 },
     'shinryoku_sanctuary': { gold: 80000, wood: 40, stone: 50, iron: 40, manaCrystal: 15 },
     'explorer_observatory': { gold: 50000, wood: 35, stone: 35, iron: 25, manaCrystal: 10 },
+    'airfield': { gold: 120000, wood: 40, stone: 40, iron: 60, manaCrystal: 15 },
 };
 
 export const BASE_UPGRADE_COSTS: Record<number, { food: number, wood: number, stone: number, iron: number, manaCrystal: number, time: number }> = {
@@ -4780,6 +4782,7 @@ export const FACILITY_UPGRADE_CONFIG: Record<string, { maxLevel: number, woodCos
     'transcendence_sanctuary': { maxLevel: 5, woodCost: 30, stoneCost: 30, goldCost: 100000, foodCost: 20, manaCost: 20 },
     'shinryoku_sanctuary': { maxLevel: 5, woodCost: 25, stoneCost: 30, goldCost: 80000, foodCost: 15, manaCost: 15 },
     'explorer_observatory': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 45000, foodCost: 10, manaCost: 10 },
+    'airfield': { maxLevel: 5, woodCost: 25, stoneCost: 25, goldCost: 60000, foodCost: 10, manaCost: 10 },
 };
 
 

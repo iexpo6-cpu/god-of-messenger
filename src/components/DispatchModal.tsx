@@ -11,6 +11,7 @@ import {
     checkAndApplyLevelUp
 } from '../utils';
 import { isAllRounderUnlocked, SECONDARY_ROLE_INFOS } from '../services/roleBonusService';
+import { applyAirfieldDispatchDays } from '../services/airfieldService';
 import { 
     X, Send, MapPin, Calendar, Users, AlertTriangle, CheckCircle, Clock, Truck, 
     Shield, Sword, Heart, Coins, Utensils, User, Activity, TrendingUp, 
@@ -670,7 +671,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
         const totalCostFood = Math.floor(baseFoodPerMonth * expDurationMonths * distanceMult);
         const totalCostGold = Math.floor(baseGoldPerMonth * expDurationMonths * distanceMult);
-        const totalDays = expDurationMonths * 30;
+        // 비행장이 있으면 원정대 복귀 일수가 줄어든다 (비행선 지원)
+        const totalDays = applyAirfieldDispatchDays(character, expDurationMonths * 30);
 
         // 서포터 드랍률 증폭
         const lootBonusPercent = supporterCount * 15 + (tankerCount >= 1 && dealerCount >= 1 && supporterCount >= 1 ? 15 : 0);

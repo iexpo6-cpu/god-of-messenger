@@ -47,6 +47,8 @@ interface Props {
   onOpenDungeon?: () => void;
   /** 도보 탐험 필드에서 현재 체류 지역의 야외 사냥터 입장 */
   onOpenHuntingGround?: (loc?: Location) => void;
+  /** 기지 비행장 등 정류장에서 곧바로 탑승해 지도를 연다 (성문 밖 허브를 거치지 않음) */
+  initialStation?: OverlandTransportKind;
 }
 
 type ViewLevel = 'world' | 'continent' | 'nation';
@@ -431,7 +433,7 @@ const spreadCrowdedNodes = (nodes: { x: number; y: number }[], minSpan = 16, min
     }
 };
 
-const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName, onOpenDungeon, onOpenHuntingGround }) => {
+const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpdateCharacter, onBattle, mode = 'travel', residentCount = 1, initialTargetLocationName, onOpenDungeon, onOpenHuntingGround, initialStation }) => {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
   // 지역 이동은 성문을 나가면 먼저 도시 외곽 허브(CityGateOutskirtsCanvas)에서 도보탐험·항구·비행선 공항을 선택한다.
@@ -440,6 +442,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
     () => mode === 'travel' && !initialTargetLocationName && (character.currentLocation?.region || '아시아') !== '신계'
   );
   const [isOverlandMode, setIsOverlandMode] = useState<boolean>(() => {
+    if (initialStation) return false;
     try {
       const raw = sessionStorage.getItem('shinryoku_overland_resume');
       if (!raw) return false;
@@ -450,7 +453,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
     }
   });
   const [isCityGateMode, setIsCityGateMode] = useState<boolean>(() => {
-    if (!fieldFirst) return false;
+    if (!fieldFirst || initialStation) return false;
     try {
       const raw = sessionStorage.getItem('shinryoku_overland_resume');
       if (raw) {
@@ -461,7 +464,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
     return true;
   });
   /** 필드의 어느 정류장에서 탑승했는지 — 지도에서 그 탈것만 고를 수 있다 */
-  const [stationTransport, setStationTransport] = useState<OverlandTransportKind | null>(null);
+  const [stationTransport, setStationTransport] = useState<OverlandTransportKind | null>(initialStation ?? null);
   const [fieldReturnPos, setFieldReturnPos] = useState<{ x: number; y: number } | null>(null);
   const [overlandTarget, setOverlandTarget] = useState<Location | null>(() => {
     try {
@@ -1915,17 +1918,17 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 {stationTransport === 'ship'
                                     ? '⚓ 대형 범선 항구 — 항해할 목적지를 고르세요'
                                     : stationTransport === 'airship'
-                                        ? '🎈 고속 비행선 정류장 — 날아갈 목적지를 고르세요'
+                                        ? (initialStation ? '🛫 기지 비행장 — 날아갈 목적지를 고르세요' : '🎈 고속 비행선 정류장 — 날아갈 목적지를 고르세요')
                                         : stationTransport === 'portal'
                                             ? '🌌 신계 차원 도약 포탈 — 도약할 성역을 고르세요'
                                             : '🗺️ 지도에서는 도보 경로만 고를 수 있습니다 (탈것은 필드 정류장에서)'}
                             </span>
                             <button
-                                onClick={handleReturnToField}
+                                onClick={initialStation ? onClose : handleReturnToField}
                                 className="shrink-0 px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white flex items-center gap-1 cursor-pointer"
                             >
                                 <Footprints size={12} />
-                                필드로 돌아가기
+                                {initialStation ? '기지로 돌아가기' : '필드로 돌아가기'}
                             </button>
                         </div>
                     )}

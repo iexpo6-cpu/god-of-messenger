@@ -97,7 +97,8 @@ export const getFacilityFootprint = (facilityType: string, level: number = 1): {
         facilityType === 'monster_farm' ||
         facilityType === 'monster_ranch' ||
         facilityType === 'monster_arena' ||
-        facilityType === 'tactical_training'
+        facilityType === 'tactical_training' ||
+        facilityType === 'airfield'
     ) {
         baseW = 5;
         baseH = 4;
@@ -340,6 +341,7 @@ const FACILITY_VISUAL_META: Record<string, { icon: string; color: string; activi
     defense: { icon: '🛡️', color: '#64748b', activity: '🛡️ 기지 경비 중' },
     child_academy: { icon: '🎓', color: '#2dd4bf', activity: '🎓 아카데미 교육 중' },
     explorer_observatory: { icon: '🔭', color: '#818cf8', activity: '🔭 던전 관측 중' },
+    airfield: { icon: '🛫', color: '#38bdf8', activity: '🛫 항로 관제 중' },
     shinryoku_sanctuary: { icon: '✨', color: '#fde047', activity: '✨ 신력 공명 중' },
     transcendence_sanctuary: { icon: '🌟', color: '#facc15', activity: '🌟 초월 명상 중' }
 };
