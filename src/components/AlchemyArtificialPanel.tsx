@@ -8,7 +8,7 @@ import {
     ARTIFICIAL_APPEARANCE_CHANGE_GOLD, ARTIFICIAL_COMBAT_STYLES, ARTIFICIAL_CREATE_COST, ARTIFICIAL_FREE_POINTS,
     ARTIFICIAL_LINE_FIELDS, ARTIFICIAL_PERSONALITIES, ARTIFICIAL_ROLES, ARTIFICIAL_STAT_BASE, ARTIFICIAL_STAT_KEYS,
     ARTIFICIAL_UNLOCK_LEVEL, ArtificialForm, ArtificialLines, CORE_MAX_GRADE, CORE_TUNE_MULT,
-    LIFE_BASE_YEARS, LIFE_MAX_YEARS, LIFE_MIN_MANA, LIFE_PER_FLOWER, LIFE_PER_MANA,
+    LIFE_BASE_YEARS, LIFE_MAX_YEARS, LIFE_MIN_MANA, LIFE_PER_FLOWER, MANA_PER_LIFE_YEAR,
     calcLifespanYears, createArtificialHuman, getAllocUsed, getArtificialLabLevel, getArtificialRemainingYears, getCoreTuneCost,
     getCreateCost, getDefaultArtificialLines, getMissingCost, getArtificialLabCost, installOrUpgradeArtificialLab,
     listArtificialCompanions, makeEmptyArtificialForm, tuneArtificialCore, updateArtificialSettings, validateArtificialForm
@@ -429,8 +429,8 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                 <div className="pt-2 border-t border-white/10 space-y-2">
                     <div className="text-[11px] font-bold text-slate-300">수명 정하기 <span className="text-slate-500 font-normal">· 만든 뒤에는 바꿀 수 없고, 정한 햇수가 지나면 코어가 멈춥니다</span></div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label className="block text-[11px] font-bold text-slate-300">마정석 (+{LIFE_PER_MANA}년씩, 최소 {LIFE_MIN_MANA}개)
-                            <input type="number" min={LIFE_MIN_MANA} max={110} className={inputCls + ' mt-1'} value={form.lifeMana} onChange={e => setForm({ ...form, lifeMana: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
+                        <label className="block text-[11px] font-bold text-slate-300">마정석 ({MANA_PER_LIFE_YEAR}개당 +1년, 최소 {LIFE_MIN_MANA}개)
+                            <input type="number" min={LIFE_MIN_MANA} max={550} className={inputCls + ' mt-1'} value={form.lifeMana} onChange={e => setForm({ ...form, lifeMana: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
                         </label>
                         <label className="block text-[11px] font-bold text-slate-300">신력꽃 (+{LIFE_PER_FLOWER}년씩, 보유 {haveFlower}개)
                             <input type="number" min={0} max={30} className={inputCls + ' mt-1'} value={form.lifeFlower} onChange={e => setForm({ ...form, lifeFlower: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />

@@ -20,12 +20,13 @@ export const ARTIFICIAL_CREATE_COST = { gold: 500000, manaCrystal: 0, magicCryst
 
 /** 수명(년) = 기본 + 마정석 × 1 + 신력꽃 × 5, 최대 120년. 만든 뒤에는 바꿀 수 없다 */
 export const LIFE_BASE_YEARS = 10;
-export const LIFE_PER_MANA = 1;
+export const MANA_PER_LIFE_YEAR = 5; // 마정석 5개당 수명 1년
+export const LIFE_PER_MANA = 1 / MANA_PER_LIFE_YEAR;
 export const LIFE_PER_FLOWER = 5;
 export const LIFE_MAX_YEARS = 120;
 export const LIFE_MIN_MANA = 10;
 export const calcLifespanYears = (mana: number, flower: number): number =>
-    Math.min(LIFE_MAX_YEARS, LIFE_BASE_YEARS + Math.max(0, Math.floor(mana)) * LIFE_PER_MANA + Math.max(0, Math.floor(flower)) * LIFE_PER_FLOWER);
+    Math.min(LIFE_MAX_YEARS, LIFE_BASE_YEARS + Math.floor(Math.max(0, Math.floor(mana)) / MANA_PER_LIFE_YEAR) + Math.max(0, Math.floor(flower)) * LIFE_PER_FLOWER);
 
 /** 처음 능력 배분: 모든 능력치 기본값 + 자유 포인트 */
 export const ARTIFICIAL_STAT_BASE = 2;
@@ -322,6 +323,9 @@ export const createArtificialHuman = (character: Character, form: ArtificialForm
         statPoints: 0,
         statusEffects: [],
         isCustom: true,
+        // 인공인간의 한계 포텐셜은 처음부터 퍼스트 클래스로 정해져 있고, 감정이 필요 없다
+        liberationPotential: ClassTier.FIRST,
+        potentialAppraised: true,
         artificialData
     } as unknown as Companion;
 

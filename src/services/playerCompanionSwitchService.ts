@@ -10,6 +10,8 @@ export function isCompanionEligibleForSwitch(companion: Companion): boolean {
   if (companion.isMonster || companion.isCustomMonster || companion.race === '몬스터') {
     return false;
   }
+  // 인공인간은 주인공이 될 수 없다 (정해진 수명을 따르는 존재)
+  if ((companion as any).artificialData || companion.race === '인공인간') return false;
   return companion.isCustom === true;
 }
 
