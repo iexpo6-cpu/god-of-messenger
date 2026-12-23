@@ -24,6 +24,7 @@ import { SkillFrameAnimationEditor, optimizeFrameImage } from './SkillFrameAnima
 import SkillCastPoseSection from './sprite/SkillCastPoseSection';
 import SkillPerformanceStage from './sprite/SkillPerformanceStage';
 import SkillFxPresetPicker from './sprite/SkillFxPresetPicker';
+import SkillLabGuide, { SKILL_LAB_GUIDE_KEY } from './sprite/SkillLabGuide';
 import { buildPresetAnimation, type SkillFxPreset } from '../services/skillFxPresets';
 import { pickFxPlacement } from '../services/skillPerformance';
 import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
@@ -247,6 +248,16 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
         try { localStorage.setItem('skillLabWideMode', next ? '1' : '0'); } catch { /* 저장 불가 환경은 무시 */ }
         return next;
     });
+    // 처음 열 때 한 번 보여 주는 도움말 (❓ 버튼으로 다시 볼 수 있다)
+    const [showGuide, setShowGuide] = useState<boolean>(false);
+    useEffect(() => {
+        if (!isOpen) return;
+        try { if (localStorage.getItem(SKILL_LAB_GUIDE_KEY) !== '1') setShowGuide(true); } catch { /* 저장 불가 환경은 안 띄운다 */ }
+    }, [isOpen]);
+    const closeGuide = () => {
+        setShowGuide(false);
+        try { localStorage.setItem(SKILL_LAB_GUIDE_KEY, '1'); } catch { /* 무시 */ }
+    };
     const [driveToken, setDriveToken] = useState<string | null>(() => getCachedAccessToken());
     const [isProcessingDrive, setIsProcessingDrive] = useState(false);
     const [driveAllShareLink, setDriveAllShareLink] = useState('');
@@ -1425,8 +1436,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className={`bg-[#0c1324] border border-cyan-500/40 rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100`}>
-                
+            <div className={`relative bg-[#0c1324] border border-cyan-500/40 rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100`}>
+                <SkillLabGuide open={showGuide} onClose={closeGuide} onGoPerform={() => setActiveTab('perform')} />
+
                 {/* Modal Header */}
                 <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-2.5 sm:px-6 py-2 sm:py-3 border-b border-cyan-500/30 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0">
                     <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
@@ -1871,6 +1883,14 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                 ))}
                             </select>
                         )}
+                        <button
+                            type="button"
+                            onClick={() => setShowGuide(true)}
+                            className="px-3 py-2 rounded-xl text-xs font-black border bg-[#0c1324] border-white/15 text-slate-300 hover:text-white hover:border-cyan-400/50 whitespace-nowrap transition-all active:scale-95"
+                            title="스킬 꾸미기 도움말을 다시 봅니다"
+                        >
+                            ❓ 도움말
+                        </button>
                         <button
                             type="button"
                             onClick={toggleWideMode}
