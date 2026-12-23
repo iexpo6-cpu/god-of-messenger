@@ -7,6 +7,7 @@ import SkillVfxCustomLabModal from '../components/SkillVfxCustomLabModal';
 import BaseModal from '../components/BaseModal';
 import MapModal from '../components/MapModal';
 import AlchemyModal from '../components/AlchemyModal';
+import { CompanionStatusModal } from '../components/CompanionStatusModal';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 
 /**
@@ -62,6 +63,7 @@ export default function LabTester() {
     const [character, setCharacter] = useState<Character | null>(slot === null ? makeFake() : null);
     const [note, setNote] = useState('');
     const [open, setOpen] = useState(true);
+    const [statusName, setStatusName] = useState<string | null>(null);
 
     useEffect(() => {
         if (slot === null) return;
@@ -109,7 +111,27 @@ export default function LabTester() {
                     onUpdateCharacter={(c: Character) => setCharacter(c)}
                 />
             )}
-            {open && character && q.get('view') === 'alchemy' && (
+            {q.get('view') === 'alchemy' && character && (
+                <div style={{ position: 'fixed', top: 8, right: 64, zIndex: 99999 }} className="flex flex-col gap-1 items-end">
+                    <span className="text-[11px] bg-black/70 px-2 py-1 rounded">거주·파티 동료 {(character.companions || []).length + (character.inactiveCompanions || []).length}명</span>
+                    {[...(character.companions || []).map(c => ({ c, where: '파티' })), ...(character.inactiveCompanions || []).map(c => ({ c, where: '기지 거주' }))].map(({ c, where }) => (
+                        <button key={c.name} className="px-2 py-1 text-xs bg-purple-700 rounded" onClick={() => setStatusName(c.name)}>{c.name} · {c.race} · {where} → 상태 창</button>
+                    ))}
+                </div>
+            )}
+            {character && statusName && (() => {
+                const comp = [...(character.companions || []), ...(character.inactiveCompanions || [])].find(c => c.name === statusName);
+                return comp ? (
+                    <CompanionStatusModal
+                        {...(new Proxy({}, { get: () => () => {} }) as any)}
+                        character={character}
+                        companion={comp}
+                        playerInventory={[]}
+                        onClose={() => setStatusName(null)}
+                        onUpdateCharacter={(c: Character) => setCharacter(c)}
+                    />
+                ) : null;
+            })()}            {open && character && q.get('view') === 'alchemy' && (
                 // ?view=alchemy&type=alchemy&level=5 : 연금술 실험실 창(인공인간 탭 포함)
                 <AlchemyModal
                     character={character}

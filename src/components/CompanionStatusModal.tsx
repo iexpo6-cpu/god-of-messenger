@@ -34,6 +34,7 @@ import { isCompanionEligibleForSwitch, switchPlayerAndCompanion } from '../servi
 import { CombatEstimateModal } from './CombatEstimateModal';
 import { getCleanseAilments, getBuffEffectSummaries } from './combat/SkillSelector';
 import { areBothAdults, canStartRomance } from '../services/romanceEthicsService';
+import { getArtificialRemainingYears } from '../services/artificialHumanService';
 import { buildCompanionBondScene } from '../services/lifeMomentStageScenes';
 
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
@@ -1870,7 +1871,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             )}
                                         </span>
                                     );
-                                })()}<span>•</span><span>{companion.race}</span><span>•</span>
+                                })()}<span>•</span>
+                                {companion.artificialData || companion.race === '인공인간'
+                                    ? <span className="font-black text-[11px] text-purple-200 border border-purple-400/60 bg-purple-950/60 px-1.5 rounded" title="인공인간: 정해진 수명이 있고 연애·신의 사자·제너럴이 될 수 없습니다">🧬 인공인간</span>
+                                    : <span>{companion.race}</span>}
+                                <span>•</span>
                                 {!isMonster && <span>{companion.age} •</span>}
                                 <span className={`font-bold border px-1 rounded ${isMonster ? 'text-green-400 border-green-900/50 bg-green-950/30' : 'text-amber-600 border-amber-900/50 bg-amber-950/30'}`}>{tierDisplay}</span>
                                 {companion.combatStyle && COMBAT_STYLE_CONFIG[companion.combatStyle] && (
@@ -2008,6 +2013,16 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                          <div className="space-y-6">
                             <div className="bg-[#16203a]/30 p-4 rounded-lg border border-amber-200/15 text-sm space-y-2 text-slate-300">
                                 <div className="flex justify-between"><span className="text-slate-500">종족</span> <span>{companion.race}</span></div>
+                                {companion.artificialData && (() => {
+                                    const remain = getArtificialRemainingYears(companion, currentYear);
+                                    return (
+                                        <div className="rounded-md border border-purple-500/40 bg-purple-950/30 px-3 py-2 space-y-1">
+                                            <div className="flex justify-between"><span className="text-purple-300">🧬 코어 등급</span> <span className="font-bold text-purple-100">{companion.artificialData.coreGrade} / 5</span></div>
+                                            <div className="flex justify-between"><span className="text-purple-300">정해진 수명</span> <span className="font-bold text-purple-100">{companion.artificialData.lifespanYears}년{remain !== null ? ` (남은 ${remain}년)` : ''}</span></div>
+                                            <div className="text-[11px] text-slate-400">연애·신의 사자·제너럴이 될 수 없습니다. 수명이 다하면 코어가 멈춥니다.</div>
+                                        </div>
+                                    );
+                                })()}
                                 <div className="flex justify-between"><span className="text-slate-500">성격</span> <span>{companion.personality || '중립'}</span></div>
                                 {!isMonster && (
                                   <div className="flex justify-between"><span className="text-slate-500">성별</span> <span>{companion.gender}</span></div>
