@@ -7,6 +7,8 @@ import { DoorOpen, Sparkles } from 'lucide-react';
 import { Character, Companion } from '../types';
 import { getPublicUrl } from '../services/illustratedCityMaps';
 import { getCachedCityAssetImage, loadCityAssetImage } from '../services/cityAssetManifest';
+import { areaOccFor } from '../services/illustratedAreaMaps';
+import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import {
     DIRECTION_ROW_MAP,
     drawFallbackChibiSprite,
@@ -372,6 +374,13 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
                 { y: p.y, draw: () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame) }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
+
+            // 기둥·책상·가구 뒤에 서면 몸이 가려지도록, 마스크가 있는 그림이면 앞 물체를 다시 덮는다
+            const occDef = areaOccFor(cfg.mapUrl);
+            if (occDef && bg && bg.complete && bg.naturalWidth > 0) {
+                const feet = [{ x: p.x, y: p.y }, { x: cfg.clerk.at[0] * SCALE, y: cfg.clerk.at[1] * SCALE }, ...candidatesRef.current.map(c => ({ x: c.x, y: c.y }))];
+                drawSacredDepthOcclusion(ctx, bg, occDef, 1, feet, SPRITE, { x: 0, y: 0, w: WORLD_W, h: WORLD_H });
+            }
 
             // 이름표
             ctx.textAlign = 'center';
