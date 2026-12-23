@@ -1,0 +1,6 @@
+src/public/maps/city/sacred/shingye_abyss.webp
+src/public/maps/district/royal_africa.webp
+src/public/maps/facility/explorer_observatory_t3.webp
+src/public/maps/faction/mil_africa.webp
+src/public/maps/faction/mil_feraldia.webp
+src/public/maps/school/south_asia_plaza.webp
