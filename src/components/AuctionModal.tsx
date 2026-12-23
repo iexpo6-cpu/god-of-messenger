@@ -57,6 +57,19 @@ const AUCTION_IMAGE_MAP: Record<string, string> = {
     'Accessory': "https://i.ibb.co/1GCj1Rx4/Gemini-Generated-Image-zexal1zexal1zexa.png"
 };
 
+/**
+ * 경매 물품 등급 확률. 레벨 100 이하는 신화 1% · 전설 9% · 유니크 35% · 에픽 55%(기존),
+ * 레벨 1600 이상은 신화 8% · 전설 35% · 유니크 39% · 에픽 18%까지 서서히 올라간다.
+ */
+export const getAuctionRarityOdds = (level: number) => {
+    const t = Math.min(1, Math.max(0, ((level || 1) - 100) / 1500));
+    return {
+        mythic: 0.01 + 0.07 * t,
+        legendary: 0.09 + 0.26 * t,
+        unique: 0.35 + 0.04 * t,
+    };
+};
+
 const AuctionModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter }) => {
     const [auctionItem, setAuctionItem] = useState<Item | null>(null);
     const [currentBid, setCurrentBid] = useState(0);
@@ -133,13 +146,13 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
 
 
     const generateAuctionItem = async () => {
-        // Probability: 90% Epic/Unique, 10% Legendary
-        
+        // 레벨이 오를수록 높은 등급이 나올 확률이 커진다 (레벨 100 이하는 기존과 같음)
+        const odds = getAuctionRarityOdds(character.level);
         const roll = Math.random();
         let rarity = ItemRarity.EPIC;
-         if (roll < 0.01) rarity = ItemRarity.MYTHTIC;
-        else if (roll < 0.1) rarity = ItemRarity.LEGENDARY;
-        else if (roll < 0.45) rarity = ItemRarity.UNIQUE;
+        if (roll < odds.mythic) rarity = ItemRarity.MYTHTIC;
+        else if (roll < odds.mythic + odds.legendary) rarity = ItemRarity.LEGENDARY;
+        else if (roll < odds.mythic + odds.legendary + odds.unique) rarity = ItemRarity.UNIQUE;
         else rarity = ItemRarity.EPIC;
 
         const types = ['Weapon', 'SubWeapon', 'Head', 'Body', 'Feet', 'Hand', 'Accessory'];
