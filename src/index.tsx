@@ -60,6 +60,10 @@ root.render(<SlaveMarketTester />);
   import('./dev/Bg3Tester').then(({ default: Bg3Tester }) => {
     root.render(<Bg3Tester />);
   });
+} else if (devTester === 'walkcheck') {
+  import('./dev/WalkCheckTester').then(({ default: WalkCheckTester }) => {
+    root.render(<WalkCheckTester />);
+  });
 } else {
   root.render(
     <React.StrictMode>
