@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Character, ClassTier, Companion, ItemRarity, JobType, RelationType, SkillType } from '../../types';
 import { MAX_PARTY_SIZE } from '../../constants';
+import { getArtificialLine } from '../../services/artificialHumanService';
 import { BaseResidentEntity } from '../../services/baseTilemapEngine';
 import { hasDimensionalLeapSkill } from '../../services/travelCalculationService';
 import { areSiblings } from '../../services/siblingService';
@@ -919,6 +920,12 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                         </div>
 
                         <div className="p-3 rounded-xl bg-[#0c1324]/70 border border-white/10 space-y-1.5 text-xs">
+                            {liveComp.artificialData && (
+                                <div className="px-2.5 py-2 rounded-lg bg-purple-950/40 border border-purple-500/30 text-purple-100 italic">
+                                    “{getArtificialLine(liveComp, 'greet')}”
+                                    <span className="not-italic text-[10px] text-purple-300/80 ml-2">코어 {liveComp.artificialData.coreGrade}등급 인공인간</span>
+                                </div>
+                            )}
                             <div>
                                 <span className="text-slate-400">성격:</span>{' '}
                                 <span className="text-slate-200 font-semibold">{liveComp.personality || '알 수 없음'}</span>

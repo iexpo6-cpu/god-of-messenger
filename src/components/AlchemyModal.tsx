@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Character, Companion, Item, ItemRarity, BaseResources, ActiveStatus, WeaponType, DispatchMission, MonsterStage } from '../types';
-import { X, TestTube, Users, ArrowRight, Clock,Zap, RefreshCw, Sparkles, Gem, Layers, FlaskConical, Atom, Droplets, CheckCircle, Flame, Snowflake, Mountain, Box, Eclipse, Sun, Moon, Wind, Shield, Sword, Hammer, Leaf, Activity, User, AlertCircle, AlertTriangle, Lock, Scissors, ArrowUpCircle, TrendingUp, Coins, Music, Volume2, VolumeX, Play, Pause, Upload, Link, Trash2, Disc, Search, Filter, ArrowUpDown } from 'lucide-react';
+import { X, TestTube, Users, ArrowRight, Clock,Zap, RefreshCw, Sparkles, Gem, Layers, FlaskConical, Atom, Droplets, CheckCircle, Flame, Snowflake, Mountain, Box, Eclipse, Sun, Moon, Wind, Shield, Sword, Hammer, Leaf, Activity, User, AlertCircle, AlertTriangle, Lock, Scissors, ArrowUpCircle, TrendingUp, Coins, Music, Volume2, VolumeX, Play, Pause, Upload, Link, Trash2, Disc, Search, Filter, ArrowUpDown, Cpu } from 'lucide-react';
+import AlchemyArtificialPanel from './AlchemyArtificialPanel';
 import { SHINRYOKU_TYPES_LIST, STATUS_AILMENTS_LIST, SHINRYOKU_UI_CONFIG, SHINRYOKU_SPECIAL_PASSIVES, SHINRYOKU_AILMENTS_MAP } from '../constants';
 import { calculateItemPrice, addDays, getWeaponTypeFromItem, calculateFinalStats, generateDefaultVisualUrl, optimizeImage, calculateTotalAlchemyProduction, gainProfessionExp, getProfessionRank } from '../utils';
 import ActionResultModal, { ResultData } from './ActionResultModal';
@@ -181,7 +182,7 @@ const getAllTransmuteCompanions = (char: Character): any[] => {
 interface Props {
   character: Character;
   instanceId?: string;
-  initialTab?: 'craft' | 'convert' | 'imbue' | 'produce' | 'transmute' | 'inherit' | 'custom' | 'bgm' | 'monsterShinryoku';
+  initialTab?: 'craft' | 'convert' | 'imbue' | 'produce' | 'transmute' | 'inherit' | 'custom' | 'bgm' | 'monsterShinryoku' | 'artificial';
   onClose: () => void;
   onUpdateCharacter: (newChar: Character, logMsg: string) => void;
   onFacilityUpgrade?: (facilityId: string, instanceId?: string) => void;
@@ -327,7 +328,7 @@ import { getItemImage as getRpgItemImage } from '../services/rpgIconService';
 const getItemImage = (item: Item) => getRpgItemImage(item);
 
 const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onClose, onUpdateCharacter, onFacilityUpgrade }) => {
-  const [activeTab, setActiveTab] = useState<'craft' | 'convert' | 'imbue' | 'produce' | 'inherit' | 'monsterShinryoku'>(initialTab as any || 'craft');
+  const [activeTab, setActiveTab] = useState<'craft' | 'convert' | 'imbue' | 'produce' | 'inherit' | 'monsterShinryoku' | 'artificial'>(initialTab as any || 'craft');
   const [isCraftModalOpen, setIsCraftModalOpen] = useState(false);
   const [transmuteMode, setTransmuteMode] = useState<'equipment' | 'monster' | 'companion' | 'player'>('equipment');
 
@@ -2583,10 +2584,20 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
             </button>
             <button onClick={() => setActiveTab('inherit')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'inherit' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><Layers size={16} className="mr-1.5 sm:mr-2"/> 옵션 계승</button>
             <button onClick={() => setActiveTab('produce')} className={`flex-1 min-w-[90px] sm:min-w-[100px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'produce' ? 'text-green-400 border-b-2 border-green-500 bg-[#16203a]' : 'text-slate-500 hover:text-slate-300'}`}><Atom size={16} className="mr-1.5 sm:mr-2"/> 마정석 생산</button>
+            <button onClick={() => setActiveTab('artificial')} className={`flex-1 min-w-[110px] sm:min-w-[120px] py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center transition-colors whitespace-nowrap ${activeTab === 'artificial' ? 'text-fuchsia-300 border-b-2 border-fuchsia-500 bg-[#16203a]' : 'text-fuchsia-300/70 hover:text-fuchsia-200'}`}>
+                {facilityLevel < 5 ? <Lock size={14} className="mr-1.5 sm:mr-2"/> : <Cpu size={16} className="mr-1.5 sm:mr-2"/>} 인공인간
+            </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-[#0c1324] custom-scrollbar relative">
             
+            {/* 인공인간 TAB (연금술 실험실 Lv5) */}
+            {activeTab === 'artificial' && (
+                <div className="max-w-3xl mx-auto -m-3 sm:m-0">
+                    <AlchemyArtificialPanel character={character} labLevel={facilityLevel} onUpdateCharacter={onUpdateCharacter} />
+                </div>
+            )}
+
             {/* CRAFT TAB */}
             {activeTab === 'craft' && (
                 <div className="max-w-3xl mx-auto space-y-6">

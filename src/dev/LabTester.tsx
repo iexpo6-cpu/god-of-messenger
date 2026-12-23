@@ -6,6 +6,7 @@ import { getSaveSlotKey } from '../utils';
 import SkillVfxCustomLabModal from '../components/SkillVfxCustomLabModal';
 import BaseModal from '../components/BaseModal';
 import MapModal from '../components/MapModal';
+import AlchemyModal from '../components/AlchemyModal';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 
 /**
@@ -28,14 +29,22 @@ const makeFake = (): Character => ({
     // 저장 동작(위치·타격 칸 설정 등)을 시험할 수 있게 기지 자원을 넉넉히 둔다
     base: {
         ...((INITIAL_CHARACTER as any).base || {}),
-        resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 99, shinryoku_flower: 0 },
+        resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 99, magicCrystal: 99, shinryoku_flower: 0 },
         // 기지를 현재 도시에 둔다 (기지 출발 비행선 감면 시험용)
         location: (INITIAL_CHARACTER as any).currentLocation || { region: '아시아', nation: '대한민국', city: '서울' },
         // ?type=airfield 일 때 완공된 비행장을 기지에 둔다 (기지 창 시험용)
-        layout: new URLSearchParams(window.location.search).get('type') === 'airfield'
-            ? [...(((INITIAL_CHARACTER as any).base || {}).layout || []), { id: 'fac_airfield_1', type: 'airfield', level: Number(new URLSearchParams(window.location.search).get('level') || 3), x: 2, y: 2, width: 5, height: 4 }]
-            : (((INITIAL_CHARACTER as any).base || {}).layout || []),
+        layout: (() => {
+            const params = new URLSearchParams(window.location.search);
+            const type = params.get('type');
+            const lv = Number(params.get('level') || 3);
+            const baseLayout = ((INITIAL_CHARACTER as any).base || {}).layout || [];
+            if (type === 'airfield') return [...baseLayout, { id: 'fac_airfield_1', type: 'airfield', level: lv, x: 2, y: 2, width: 5, height: 4 }];
+            if (type === 'alchemy') return [...baseLayout, { id: 'fac_alchemy_1', type: 'alchemy', level: lv, x: 2, y: 2, width: 3, height: 3 }];
+            return baseLayout;
+        })(),
     },
+    // 인공인간 시험: ?view=alchemy&type=alchemy&level=5
+    money: new URLSearchParams(window.location.search).get('view') === 'alchemy' ? 99999999 : (INITIAL_CHARACTER as any).money,
     skills: [
         { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: fxAnim('fx_slash', 60, { anchor: 'travel', hitFrame: 3 }) },
         { name: '시험 통합 베기', description: '시전 동작+이펙트를 한 그림으로 만든 통합 프레임 시험', type: 'active', manaCost: 15, level: 1, frameAnimation: fxAnim('fx_combo', 90, { combined: true, hitFrame: 5 }) },
@@ -98,6 +107,16 @@ export default function LabTester() {
                     onUpdateCharacter={(c: Character) => setCharacter(c)}
                 />
             )}
+            {open && character && q.get('view') === 'alchemy' && (
+                // ?view=alchemy&type=alchemy&level=5 : 연금술 실험실 창(인공인간 탭 포함)
+                <AlchemyModal
+                    character={character}
+                    instanceId="fac_alchemy_1"
+                    initialTab="artificial"
+                    onClose={() => setOpen(false)}
+                    onUpdateCharacter={(c: Character, msg?: string) => { setCharacter(c); setNote(msg || ''); }}
+                />
+            )}
             {open && character && q.get('view') === 'map' && (
                 // ?view=map&type=airfield : 기지 비행장에서 탑승한 비행선 지도(기지 도시 출발) 확인
                 <MapModal
@@ -108,7 +127,7 @@ export default function LabTester() {
                     initialStation={q.get('station') === 'none' ? undefined : 'airship'}
                 />
             )}
-            {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && q.get('view') !== 'map' && (
+            {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && q.get('view') !== 'map' && q.get('view') !== 'alchemy' && (
                 <SkillVfxCustomLabModal
                     isOpen={open}
                     onClose={() => setOpen(false)}

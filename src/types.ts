@@ -947,6 +947,15 @@ export interface PregnancyData {
     partnerName?: string;
 }
 
+/** 인공인간(연금술 실험실 Lv5에서 제작): 이름·외형·성격·대사를 직접 정하고 코어를 조율해 키운다 */
+export interface ArtificialData {
+    coreGrade: number;            // 코어 등급 1~5
+    createdDate: string;
+    persona: string;              // 말투·성격 설명(자유 입력)
+    lines: { greet?: string; battleStart?: string; victory?: string; hurt?: string; bond?: string };
+    coreTuneCount: number;
+}
+
 export interface ChildData {
     lastInteractionMonth?: string;
     academicScore?: number;
@@ -1363,6 +1372,7 @@ export interface Companion {
   isViceCaptain?: boolean; // 플레이어 소유 용병단의 부단장
   isCustom?: boolean; // [NEW] 커스텀 동료 여부 (false/undefined: 일반 동료)
   isCustomMonster?: boolean; // [NEW] 커스텀 몬스터 여부
+  artificialData?: ArtificialData; // [NEW] 연금술 실험실(Lv5)에서 만든 인공인간 설정·코어 정보
   liberationEligibility?: {
     first?: boolean;
     second?: boolean;
