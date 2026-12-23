@@ -613,6 +613,42 @@
       {"key": "pt_euro_f55", "regionKey": "north_america", "gender": "female", "tag": "초상화", "label": "북미 여자 (euro_f55)", "desc": "the character from portrait euro_f55. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_beast_f10", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여성 (beast_f10)", "desc": "the character from portrait beast_f10. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_magye_f10", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마계 여자 (magye_f10)", "desc": "the character from portrait magye_f10. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b104", "group": "추가", "characters": [
+      {"key": "pt_magye_m10", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마계 남자 (magye_m10)", "desc": "the character from portrait magye_m10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f11", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마계 여자 (magye_f11)", "desc": "the character from portrait magye_f11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_m11", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마계 남자 (magye_m11)", "desc": "the character from portrait magye_m11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f12", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마계 여자 (magye_f12)", "desc": "the character from portrait magye_f12. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b105", "group": "추가", "characters": [
+      {"key": "pt_magye_m12", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마계 남자 (magye_m12)", "desc": "the character from portrait magye_m12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f13", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마계 여자 (magye_f13)", "desc": "the character from portrait magye_f13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_m13", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마계 남자 (magye_m13)", "desc": "the character from portrait magye_m13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f14", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마계 여자 (magye_f14)", "desc": "the character from portrait magye_f14. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b106", "group": "추가", "characters": [
+      {"key": "pt_elf_m10", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남자 (elf_m10)", "desc": "the character from portrait elf_m10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f10", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여자 (elf_f10)", "desc": "the character from portrait elf_f10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_m11", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남자 (elf_m11)", "desc": "the character from portrait elf_m11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f11", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여자 (elf_f11)", "desc": "the character from portrait elf_f11. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b107", "group": "추가", "characters": [
+      {"key": "pt_elf_m12", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남자 (elf_m12)", "desc": "the character from portrait elf_m12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f12", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여자 (elf_f12)", "desc": "the character from portrait elf_f12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_m13", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "엘프 남자 (elf_m13)", "desc": "the character from portrait elf_m13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f13", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "엘프 여자 (elf_f13)", "desc": "the character from portrait elf_f13. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b108", "group": "추가", "characters": [
+      {"key": "pt_beast_m10", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남자 (beast_m10)", "desc": "the character from portrait beast_m10. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f11", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여자 (beast_f11)", "desc": "the character from portrait beast_f11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_m11", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남자 (beast_m11)", "desc": "the character from portrait beast_m11. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f12", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여자 (beast_f12)", "desc": "the character from portrait beast_f12. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b109", "group": "추가", "characters": [
+      {"key": "pt_beast_m12", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남자 (beast_m12)", "desc": "the character from portrait beast_m12. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f13", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여자 (beast_f13)", "desc": "the character from portrait beast_f13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_m13", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "수인 남자 (beast_m13)", "desc": "the character from portrait beast_m13. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f14", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "수인 여자 (beast_f14)", "desc": "the character from portrait beast_f14. Adult unless stated, empty hands, no weapon."}
     ]}
   ]
 }
