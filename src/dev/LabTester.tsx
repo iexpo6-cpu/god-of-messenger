@@ -8,6 +8,8 @@ import BaseModal from '../components/BaseModal';
 import MapModal from '../components/MapModal';
 import AlchemyModal from '../components/AlchemyModal';
 import { CompanionStatusModal } from '../components/CompanionStatusModal';
+import ResidentQuickCard from '../components/base/ResidentQuickCard';
+import { createArtificialHuman, makeEmptyArtificialForm } from '../services/artificialHumanService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 
 /**
@@ -47,7 +49,7 @@ const makeFake = (): Character => ({
         })(),
     },
     // 인공인간 시험: ?view=alchemy&type=alchemy&level=5
-    money: new URLSearchParams(window.location.search).get('view') === 'alchemy' ? 99999999 : (INITIAL_CHARACTER as any).money,
+    money: new URLSearchParams(window.location.search).get('view') === 'alchemy' || new URLSearchParams(window.location.search).get('view') === 'resident' ? 99999999 : (INITIAL_CHARACTER as any).money,
     skills: [
         { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: fxAnim('fx_slash', 60, { anchor: 'travel', hitFrame: 3 }) },
         { name: '시험 통합 베기', description: '시전 동작+이펙트를 한 그림으로 만든 통합 프레임 시험', type: 'active', manaCost: 15, level: 1, frameAnimation: fxAnim('fx_combo', 90, { combined: true, hitFrame: 5 }) },
@@ -131,6 +133,17 @@ export default function LabTester() {
                         onUpdateCharacter={(c: Character) => setCharacter(c)}
                     />
                 ) : null;
+            })()}            {open && character && q.get('view') === 'resident' && (() => {
+                // ?view=resident : 기지 거주자 카드 시험 (인공인간 '리라'를 만들어 카드로 연다)
+                const comp = [...(character.companions || []), ...(character.inactiveCompanions || [])].find(c => c.name === '리라');
+                if (!comp) {
+                    const res = createArtificialHuman(character, { ...makeEmptyArtificialForm(), name: '리라', lifeMana: 40 });
+                    if ('error' in res) return <div>{res.error}</div>;
+                    setTimeout(() => setCharacter(res.character), 0);
+                    return null;
+                }
+                const resident: any = { id: comp.id, name: comp.name, role: '거주자', activityBubble: '', spriteUrl: '', px: 0, py: 0, homePx: 0, homePy: 0, dir: 'down', walkFrame: 0, animTimer: 0, wanderTimer: 0, targetPx: null, targetPy: null, companionRef: comp };
+                return <ResidentQuickCard resident={resident} character={character} onUpdateCharacter={(c: Character) => setCharacter(c)} onClose={() => setOpen(false)} />;
             })()}            {open && character && q.get('view') === 'alchemy' && (
                 // ?view=alchemy&type=alchemy&level=5 : 연금술 실험실 창(인공인간 탭 포함)
                 <AlchemyModal
@@ -151,7 +164,7 @@ export default function LabTester() {
                     initialStation={q.get('station') === 'none' ? undefined : 'airship'}
                 />
             )}
-            {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && q.get('view') !== 'map' && q.get('view') !== 'alchemy' && (
+            {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && q.get('view') !== 'map' && q.get('view') !== 'alchemy' && q.get('view') !== 'resident' && (
                 <SkillVfxCustomLabModal
                     isOpen={open}
                     onClose={() => setOpen(false)}

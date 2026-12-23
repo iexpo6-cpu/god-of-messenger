@@ -8,12 +8,17 @@ import {
     ArtificialData, BattleRole, Character, ClassTier, CombatStyle, Companion, JobType, LpcAppearance, Skill, SkillType, Stats
 } from '../types';
 import { FACILITY_CONSTRUCTION_COSTS, FACILITY_UPGRADE_CONFIG } from '../constants';
+import { CHARACTER_PRESETS } from '../appearance';
+import { PORTRAIT_SPRITES } from '../data/portraitSprites';
 
 export const ARTIFICIAL_UNLOCK_LEVEL = 5;
 export const ARTIFICIAL_RACE = '인공인간';
 export const CORE_MAX_GRADE = 5;
 export const CORE_TUNE_MULT = 1.10;
 export const ARTIFICIAL_APPEARANCE_CHANGE_GOLD = 20000;
+
+/** 외형을 직접 설정할 때 더 드는 재료 */
+export const CUSTOM_APPEARANCE_COST = { gold: 300000, manaCrystal: 20, magicCrystal: 10 } as const;
 
 /** 기본 제작 비용. 마정석·신력꽃은 '수명'에 넣는 만큼 따로 든다 */
 export const ARTIFICIAL_CREATE_COST = { gold: 500000, manaCrystal: 0, magicCrystal: 20 } as const;
@@ -87,6 +92,8 @@ export interface ArtificialForm {
     personality: string;
     persona: string;
     lines: ArtificialLines;
+    /** 외형(초상화·도트) 정하는 방식: 랜덤은 추가 재료 없음, 직접 설정은 재료가 더 든다 */
+    appearanceMode: 'random' | 'custom';
     visualUrl?: string;
     lpcAppearance?: LpcAppearance | null;
     alloc: Record<ArtificialStatKey, number>;
@@ -103,6 +110,7 @@ export const makeEmptyArtificialForm = (): ArtificialForm => ({
     personality: ARTIFICIAL_PERSONALITIES[0],
     persona: '',
     lines: {},
+    appearanceMode: 'random',
     visualUrl: undefined,
     lpcAppearance: null,
     alloc: { str: 0, int: 0, wis: 0, def: 0, agi: 0, ctrl: 0 },
@@ -156,10 +164,10 @@ const payCost = (character: Character, cost: CostLike): Character => ({
 });
 
 /** 만들 때 드는 전체 재료 (기본 비용 + 수명에 넣는 마정석·신력꽃) */
-export const getCreateCost = (form: Pick<ArtificialForm, 'lifeMana' | 'lifeFlower'>): CostLike => ({
-    gold: ARTIFICIAL_CREATE_COST.gold,
-    manaCrystal: ARTIFICIAL_CREATE_COST.manaCrystal + Math.max(0, Math.floor(form.lifeMana || 0)),
-    magicCrystal: ARTIFICIAL_CREATE_COST.magicCrystal,
+export const getCreateCost = (form: Pick<ArtificialForm, 'lifeMana' | 'lifeFlower'> & { appearanceMode?: 'random' | 'custom' }): CostLike => ({
+    gold: ARTIFICIAL_CREATE_COST.gold + (form.appearanceMode === 'custom' ? CUSTOM_APPEARANCE_COST.gold : 0),
+    manaCrystal: ARTIFICIAL_CREATE_COST.manaCrystal + Math.max(0, Math.floor(form.lifeMana || 0)) + (form.appearanceMode === 'custom' ? CUSTOM_APPEARANCE_COST.manaCrystal : 0),
+    magicCrystal: ARTIFICIAL_CREATE_COST.magicCrystal + (form.appearanceMode === 'custom' ? CUSTOM_APPEARANCE_COST.magicCrystal : 0),
     shinryokuFlower: Math.max(0, Math.floor(form.lifeFlower || 0))
 });
 
@@ -265,6 +273,24 @@ const coreSkill = (): Skill => ({
     effectFormula: 'STR*1.3'
 } as unknown as Skill);
 
+/** 랜덤 외형: 성별에 맞는 기본 초상화를 무작위로 고른다 (도트는 그 초상화에 연결된 걷기·전투 그림을 자동으로 쓴다) */
+export const pickRandomArtificialPortrait = (gender: '남성' | '여성'): string | undefined => {
+    const all: { id: string; url: string; label?: string }[] = [];
+    Object.values(CHARACTER_PRESETS as Record<string, { id: string; url: string; label?: string }[]>).forEach(list => (list || []).forEach(p => all.push(p)));
+    const mark = gender === '여성' ? /_f\d/ : /_m\d/;
+    const old = /할머니|할아버지|아줌마|아저씨|아주머니|노인|어르신|노파|원로/;
+    // 게임이 초상화에 연결된 도트를 찾는 방식과 같다 (이미지 코드 또는 portraits/파일이름)
+    const hasSprite = (url: string) => {
+        const m = url.match(/i\.ibb\.co\/([A-Za-z0-9]+)\/|portraits\/([a-z]+_[mf]\d+)\.jpg/);
+        const code = m?.[1] || m?.[2];
+        return !!(code && PORTRAIT_SPRITES[code]);
+    };
+    const ok = (p: { id: string; url: string; label?: string }) => !!p.url && mark.test(p.id) && !p.id.startsWith('divine_') && !old.test(p.label || '');
+    const pool = all.filter(p => ok(p) && hasSprite(p.url));
+    const src = pool.length ? pool : all.filter(ok);
+    const fallback = src.length ? src : all.filter(p => p.url && mark.test(p.id));
+    return fallback.length ? fallback[Math.floor(Math.random() * fallback.length)].url : undefined;
+};
 export const validateArtificialForm = (character: Character, form: ArtificialForm): string | null => {
     if (getAlchemyLabLevel(character) < ARTIFICIAL_UNLOCK_LEVEL) return `연금술 실험실 Lv.${ARTIFICIAL_UNLOCK_LEVEL}부터 인공인간을 만들 수 있습니다.`;
     if (getArtificialLabLevel(character) < 1) return '인공개조시설이 필요합니다. 연금술 실험실에서 먼저 설치해 주세요.';
@@ -272,6 +298,7 @@ export const validateArtificialForm = (character: Character, form: ArtificialFor
     if ((form.lifeMana || 0) < LIFE_MIN_MANA) return `수명에 마정석을 최소 ${LIFE_MIN_MANA}개 넣어야 합니다.`;
     const existing = [...(character.companions || []), ...(character.inactiveCompanions || [])].some(c => c.name === form.name.trim());
     if (existing) return '같은 이름의 동료가 이미 있습니다. 다른 이름을 써 주세요.';
+    if (form.appearanceMode === 'custom' && !form.visualUrl) return '외형을 직접 설정하려면 초상화를 골라 주세요. (랜덤으로 하면 재료가 덜 듭니다)';
     if (getAllocUsed(form.alloc) > ARTIFICIAL_FREE_POINTS) return '능력 포인트를 초과했습니다.';
     return getMissingCost(character, getCreateCost(form));
 };
@@ -309,8 +336,8 @@ export const createArtificialHuman = (character: Character, form: ArtificialForm
         maxExp: 100,
         personality: form.personality,
         appearance: `마도 코어가 가슴에 박힌 인공 신체${form.persona.trim() ? ` · ${form.persona.trim().slice(0, 60)}` : ''}`,
-        visualUrl: form.visualUrl,
-        lpcAppearance: form.lpcAppearance || undefined,
+        visualUrl: form.appearanceMode === 'custom' ? form.visualUrl : pickRandomArtificialPortrait(form.gender),
+        lpcAppearance: form.appearanceMode === 'custom' ? (form.lpcAppearance || undefined) : undefined,
         stats,
         affection: 30,
         loyalty: 100, // 인공인간은 항상 충성도 100

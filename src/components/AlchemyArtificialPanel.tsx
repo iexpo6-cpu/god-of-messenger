@@ -7,7 +7,7 @@ import LpcCustomizerSection from './sprite/LpcCustomizerSection';
 import {
     ARTIFICIAL_APPEARANCE_CHANGE_GOLD, ARTIFICIAL_COMBAT_STYLES, ARTIFICIAL_CREATE_COST, ARTIFICIAL_FREE_POINTS,
     ARTIFICIAL_LINE_FIELDS, ARTIFICIAL_PERSONALITIES, ARTIFICIAL_ROLES, ARTIFICIAL_STAT_BASE, ARTIFICIAL_STAT_KEYS,
-    ARTIFICIAL_UNLOCK_LEVEL, ArtificialForm, ArtificialLines, CORE_MAX_GRADE, CORE_TUNE_MULT,
+    ARTIFICIAL_UNLOCK_LEVEL, CUSTOM_APPEARANCE_COST, ArtificialForm, ArtificialLines, CORE_MAX_GRADE, CORE_TUNE_MULT,
     LIFE_BASE_YEARS, LIFE_MAX_YEARS, LIFE_MIN_MANA, LIFE_PER_FLOWER, MANA_PER_LIFE_YEAR,
     calcLifespanYears, createArtificialHuman, getAllocUsed, getArtificialLabLevel, getArtificialRemainingYears, getCoreTuneCost,
     getCreateCost, getDefaultArtificialLines, getMissingCost, getArtificialLabCost, installOrUpgradeArtificialLab,
@@ -380,16 +380,31 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
 
             <div className={card}>
                 <StepHead n={2} title="외형" desc="초상화는 대화창·동료 정보에 나오고, 도트는 필드·전투에서 움직이는 모습입니다." />
-                <PortraitPicker value={form.visualUrl} onChange={url => setForm({ ...form, visualUrl: url })} />
-                <div className="pt-2 border-t border-white/10">
-                    <div className="text-[11px] font-bold text-slate-300 mb-1">도트 외형 (파츠 조합)</div>
-                    <LpcCustomizerSection
-                        appearance={form.lpcAppearance || null}
-                        onChange={a => setForm(f => ({ ...f, lpcAppearance: a }))}
-                        gender={form.gender}
-                        showPreview
-                    />
+                <div className="flex flex-wrap gap-1.5">
+                    <button type="button" onClick={() => setForm({ ...form, appearanceMode: 'random' })} className={chip(form.appearanceMode === 'random')}>🎲 랜덤 (추가 재료 없음)</button>
+                    <button type="button" onClick={() => setForm({ ...form, appearanceMode: 'custom' })} className={chip(form.appearanceMode === 'custom')}>🎨 직접 설정 (재료 추가)</button>
                 </div>
+                {form.appearanceMode === 'random' ? (
+                    <div className="text-[11px] text-slate-400 leading-relaxed px-3 py-2 rounded-lg bg-[#070b16]/70 border border-white/10">
+                        선택한 성별에 맞는 초상화와 그에 연결된 도트(걷기·전투 모습)가 만들어질 때 무작위로 정해집니다. 만든 뒤에는 `설정 다시 고치기`에서 골드를 내고 바꿀 수 있습니다.
+                    </div>
+                ) : (
+                    <>
+                        <div className="text-[11px] text-amber-200 px-3 py-2 rounded-lg bg-amber-950/30 border border-amber-500/30">
+                            직접 설정은 골드 +{CUSTOM_APPEARANCE_COST.gold.toLocaleString()}G, 마정석 +{CUSTOM_APPEARANCE_COST.manaCrystal}, 마법 결정 +{CUSTOM_APPEARANCE_COST.magicCrystal}이 더 듭니다. 초상화는 꼭 골라야 하고, 도트 파츠는 비워 두면 기본 모습이 됩니다.
+                        </div>
+                        <PortraitPicker value={form.visualUrl} onChange={url => setForm({ ...form, visualUrl: url })} />
+                        <div className="pt-2 border-t border-white/10">
+                            <div className="text-[11px] font-bold text-slate-300 mb-1">도트 외형 (파츠 조합)</div>
+                            <LpcCustomizerSection
+                                appearance={form.lpcAppearance || null}
+                                onChange={a => setForm(f => ({ ...f, lpcAppearance: a }))}
+                                gender={form.gender}
+                                showPreview
+                            />
+                        </div>
+                    </>
+                )}
             </div>
 
             <div className={card}>

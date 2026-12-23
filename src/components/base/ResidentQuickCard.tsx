@@ -223,6 +223,14 @@ const getQuickChatOptions = (
         });
     }
 
+    // 인공인간은 만들 때 직접 정한 대사를 쓴다 (인사 → 'greet', 그 밖의 대화 → 'bond')
+    if (comp.artificialData) {
+        return options.map(o => ({
+            ...o,
+            reply: getArtificialLine(comp, o.reply === greetReply ? 'greet' : 'bond')
+        }));
+    }
+
     return options;
 };
 
