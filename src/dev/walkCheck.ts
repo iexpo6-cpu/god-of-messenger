@@ -367,7 +367,8 @@ const buildSchool = (): Merged[] => {
                 return {
                     id: `학교 · ${scene}`,
                     family: '학교', cols: def.cols, rows, ts: T, blocked, starts, targets,
-                    spots: def.npcSpots.map((p, i) => ({ label: `NPC 자리 ${i + 1}`, x: tileC(p[0]), y: tileC(p[1]) }))
+                    // 학교 NPC 자리는 칸 가운데 좌표라서 (칸 번호 + 0.5)가 아니라 그대로 곱한다 (캔버스 placeOnIllus 참고)
+                    spots: def.npcSpots.map((p, i) => ({ label: `NPC 자리 ${i + 1}`, x: p[0] * T, y: p[1] * T }))
                 };
             });
         }
