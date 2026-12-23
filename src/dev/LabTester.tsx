@@ -29,7 +29,9 @@ const makeFake = (): Character => ({
     // 저장 동작(위치·타격 칸 설정 등)을 시험할 수 있게 기지 자원을 넉넉히 둔다
     base: {
         ...((INITIAL_CHARACTER as any).base || {}),
-        resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 99, magicCrystal: 99, shinryoku_flower: 0 },
+        resources: { ...(((INITIAL_CHARACTER as any).base || {}).resources || {}), manaCrystal: 300, magicCrystal: 99, shinryoku_flower: 30, wood: 999, stone: 999, iron: 999, food: 999 },
+        // ?art=N : 인공개조시설이 이미 N레벨로 설치된 상태로 시작 (없으면 미설치)
+        facilityLevels: { ...(((INITIAL_CHARACTER as any).base || {}).facilityLevels || {}), ...(Number(new URLSearchParams(window.location.search).get('art')) > 0 ? { artificial_lab: Number(new URLSearchParams(window.location.search).get('art')) } : {}) },
         // 기지를 현재 도시에 둔다 (기지 출발 비행선 감면 시험용)
         location: (INITIAL_CHARACTER as any).currentLocation || { region: '아시아', nation: '대한민국', city: '서울' },
         // ?type=airfield 일 때 완공된 비행장을 기지에 둔다 (기지 창 시험용)
