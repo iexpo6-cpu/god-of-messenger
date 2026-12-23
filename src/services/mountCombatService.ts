@@ -1,5 +1,5 @@
 import { Character, Companion, Enemy, Skill, SkillType, MonsterStage, Item } from '../types';
-import { calculateDamage } from '../utils';
+import { applyExpBonus, applyGoldBonus, calculateDamage } from '../utils';
 
 export interface MountCombatActionResult {
     log: string;
@@ -300,8 +300,8 @@ export class MountCombatService {
                     const curBonuses = getRewardBonuses();
                     const rawExp = calculateMonsterExp(target);
                     const rawGold = calculateMonsterGold(target);
-                    const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * (curBonuses.expMultiplier || 1.0));
-                    const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * (curBonuses.goldMultiplier || 1.0));
+                    const exp = applyExpBonus(rawExp, curBonuses);
+                    const gold = applyGoldBonus(rawGold, curBonuses);
                     const loot = generateLoot(target, nextCharState.currentLocation?.nation, nextCharState);
                     if (onEnemyKilled) {
                         onEnemyKilled(target, exp, gold, loot);

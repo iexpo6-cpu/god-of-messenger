@@ -386,3 +386,15 @@ export const calculateRewardBonuses = (character: Character | Companion): { gold
 
     return { goldBonus, expBonus, expMultiplier, goldMultiplier };
 };
+
+// ── 보상 보너스 적용 (골드·경험치) ──────────────────────────────────────────
+// 전투 승리·토너먼트·약탈 등 보상을 받는 곳은 이 두 함수로 계산한다.
+// 공식: 기본값 × (1 + 합산 % 보너스 / 100) × 배수 (소수점 버림).
+// 골드·경험치 규칙을 바꿀 때는 여기만 고치면 된다.
+type RewardBonusLike = { goldBonus?: number; goldMultiplier?: number; expBonus?: number; expMultiplier?: number };
+
+export const applyGoldBonus = (raw: number, b: RewardBonusLike): number =>
+    Math.floor(raw * (1 + (b.goldBonus || 0) / 100) * (b.goldMultiplier || 1.0));
+
+export const applyExpBonus = (raw: number, b: RewardBonusLike): number =>
+    Math.floor(raw * (1 + (b.expBonus || 0) / 100) * (b.expMultiplier || 1.0));

@@ -6,7 +6,7 @@ import { buildArenaDefeatPostMatch, buildTranscendentPostMatch, buildTournamentD
 import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch } from '../../services/tournamentBracketService';
 import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } from './gameHelpers';
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
-import { addDays, addMasteryExp, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
+import { addDays, addMasteryExp, applyExpBonus, applyGoldBonus, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
 import { INITIAL_BASE, MILITARY_RANK_ORDER, START_DATE, STATUS_AILMENTS_DATA, STATUS_AILMENTS_LIST, WEAPON_TYPE_KOREAN } from '../../constants';
 import { applyBestiaryUpdateInPlace } from '../../services/combatPerformanceService';
 import { MountCombatService } from '../../services/mountCombatService';
@@ -341,8 +341,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
             const rawGold = calculateMonsterGold(enemy);
             const expMultiplier = curBonuses.expMultiplier || 1.0;
             const goldMultiplier = curBonuses.goldMultiplier || 1.0;
-            const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * expMultiplier);
-            const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * goldMultiplier);
+            const exp = applyExpBonus(rawExp, curBonuses);
+            const gold = applyGoldBonus(rawGold, curBonuses);
             const loot = generateCombatLoot(enemy, nextCharState.currentLocation?.nation, nextCharState);
             accumulatedLoot.push(...loot);
             if (loot.length > 0) { 
@@ -424,8 +424,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                         const rawGold = calculateMonsterGold(enemy);
                         const expMultiplier = curBonuses.expMultiplier || 1.0;
                         const goldMultiplier = curBonuses.goldMultiplier || 1.0;
-                        const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * expMultiplier);
-                        const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * goldMultiplier);
+                        const exp = applyExpBonus(rawExp, curBonuses);
+                        const gold = applyGoldBonus(rawGold, curBonuses);
                         const loot = generateCombatLoot(enemy, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                         if (loot.length > 0) { 
                             if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -501,8 +501,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                         const rawGold = calculateMonsterGold(enemy);
                         const expMultiplier = curBonuses.expMultiplier || 1.0;
                         const goldMultiplier = curBonuses.goldMultiplier || 1.0;
-                        const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * expMultiplier);
-                        const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * goldMultiplier);
+                        const exp = applyExpBonus(rawExp, curBonuses);
+                        const gold = applyGoldBonus(rawGold, curBonuses);
                         const loot = generateCombatLoot(enemy, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                         if (loot.length > 0) { 
                             if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -1258,8 +1258,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                             const curBonuses = getRewardBonuses();
                             const rawExp = calculateMonsterExp(t.entity); 
                             const rawGold = calculateMonsterGold(t.entity);
-                            const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * (curBonuses.expMultiplier || 1.0));
-                            const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * (curBonuses.goldMultiplier || 1.0));
+                            const exp = applyExpBonus(rawExp, curBonuses);
+                            const gold = applyGoldBonus(rawGold, curBonuses);
                             const loot = generateCombatLoot(t.entity, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                             if (loot.length > 0) { 
                                 if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -1443,8 +1443,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                             const rawGold = calculateMonsterGold(targetEnemy);
                             const expMultiplier = curBonuses.expMultiplier || 1.0;
                             const goldMultiplier = curBonuses.goldMultiplier || 1.0;
-                            const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * expMultiplier);
-                            const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * goldMultiplier);
+                            const exp = applyExpBonus(rawExp, curBonuses);
+                            const gold = applyGoldBonus(rawGold, curBonuses);
                             const loot = generateCombatLoot(targetEnemy, nextCharState.currentLocation?.nation, nextCharState);
                             accumulatedLoot.push(...loot);
                             if (loot.length > 0) {
@@ -1555,8 +1555,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                                                 const curBonuses = getRewardBonuses();
                                                 const rawExp = calculateMonsterExp(target); 
                                                 const rawGold = calculateMonsterGold(target); 
-                                                const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * (curBonuses.expMultiplier || 1.0));
-                                                const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * (curBonuses.goldMultiplier || 1.0));
+                                                const exp = applyExpBonus(rawExp, curBonuses);
+                                                const gold = applyGoldBonus(rawGold, curBonuses);
                                                 const loot = generateCombatLoot(target, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                                                 if (loot.length > 0) { 
                                                     if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -2461,8 +2461,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                             const curBonuses = getRewardBonuses();
                             const rawExp = calculateMonsterExp(enemy); 
                             const rawGold = calculateMonsterGold(enemy);
-                            const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * (curBonuses.expMultiplier || 1.0));
-                            const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * (curBonuses.goldMultiplier || 1.0));
+                            const exp = applyExpBonus(rawExp, curBonuses);
+                            const gold = applyGoldBonus(rawGold, curBonuses);
                             const loot = generateCombatLoot(enemy, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                             if (loot.length > 0) { 
                                 if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -2914,8 +2914,8 @@ let targetIdx = -1;
                                     const curBonuses = getRewardBonuses();
                                     const rawExp = calculateMonsterExp(target); 
                                     const rawGold = calculateMonsterGold(target); 
-                                    const exp = Math.floor(rawExp * (1 + curBonuses.expBonus / 100) * (curBonuses.expMultiplier || 1.0));
-                                    const gold = Math.floor(rawGold * (1 + curBonuses.goldBonus / 100) * (curBonuses.goldMultiplier || 1.0));
+                                    const exp = applyExpBonus(rawExp, curBonuses);
+                                    const gold = applyGoldBonus(rawGold, curBonuses);
                                     const loot = generateCombatLoot(target, nextCharState.currentLocation?.nation, nextCharState); accumulatedLoot.push(...loot);
                                     if (loot.length > 0) { 
                                         if (nextCharState.inventory.length + loot.length <= calculateInventorySize(nextCharState.stats)) {
@@ -3819,7 +3819,7 @@ let targetIdx = -1;
                     }
                     const rawGoldLoot = finalChar.level * 10000; 
                     const bonuses = calculateRewardBonuses(finalChar);
-                    const goldLoot = Math.floor(rawGoldLoot * (1 + bonuses.goldBonus / 100) * (bonuses.goldMultiplier || 1.0));
+                    const goldLoot = applyGoldBonus(rawGoldLoot, bonuses);
                     finalChar.money += goldLoot;
                     const relicData = NATION_RELICS[currentNation] || NATION_RELICS["대한민국"]; finalChar.inventory.push({ ...relicData, name: `[약탈됨] ${relicData.name}`, enhancement: 0 } as Item);
                     addMemory(finalChar, `${currentNation} 신성 정벌 성공 및 속국화`);
@@ -3931,8 +3931,8 @@ dom.corruption += 10000;
                                 const bonuses = calculateRewardBonuses(finalChar);
                                 const expMultiplier = bonuses.expMultiplier || 1.0;
                                 const goldMultiplier = bonuses.goldMultiplier || 1.0;
-                                const exp = Math.floor(rawExp * (1 + bonuses.expBonus / 100) * expMultiplier);
-                                const gold = Math.floor(rawGold * (1 + bonuses.goldBonus / 100) * goldMultiplier);
+                                const exp = applyExpBonus(rawExp, bonuses);
+                                const gold = applyGoldBonus(rawGold, bonuses);
                                 
                                 finalChar.money += gold;
                                 finalChar.schoolData.lastTournamentDate = finalChar.currentDate?.substring(0, 7);
@@ -3978,7 +3978,7 @@ dom.corruption += 10000;
                             arena.currentRound = 0;
                             finalChar.mercenaryData.reputation += 1100;
                             const bonuses = calculateRewardBonuses(finalChar);
-                            const arenaGold = Math.floor(500000 * (1 + bonuses.goldBonus / 100) * (bonuses.goldMultiplier || 1.0));
+                            const arenaGold = applyGoldBonus(500000, bonuses);
                             finalChar.money += arenaGold;
                             
                             resultTitle = "그랜드 아레나 우승!";
@@ -4025,7 +4025,7 @@ dom.corruption += 10000;
                                 shinryokuType: finalChar.shinryokuType || '빛'
                             };
                             const bonuses = calculateRewardBonuses(finalChar);
-                            const prizeGold = Math.floor(15000000 * rewardScale * (1 + bonuses.goldBonus / 100) * (bonuses.goldMultiplier || 1.0));
+                            const prizeGold = applyGoldBonus(15000000 * rewardScale, bonuses);
                             const manaGain = Math.round(250 * rewardScale);
                             const legCrystalGain = Math.round(15 * rewardScale);
                             const flowerGain = Math.round(5 * rewardScale);
