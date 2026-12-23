@@ -445,6 +445,11 @@ export const processNaturalDeath = (character: Character): { updatedChar: Charac
     });
   }
 
+  // 인공인간의 충성도는 무슨 일이 있어도 100이다 (매일 확인하며 고정)
+  const pinLoyalty = (c: any) => (c?.artificialData && !c.isDead && c.loyalty !== 100) ? { ...c, loyalty: 100 } : c;
+  newChar.companions = (newChar.companions || []).map(pinLoyalty);
+  if (newChar.inactiveCompanions) newChar.inactiveCompanions = newChar.inactiveCompanions.map(pinLoyalty);
+
   return { updatedChar: newChar, deathLogs, newDeceased };
 };
 

@@ -313,7 +313,7 @@ export const createArtificialHuman = (character: Character, form: ArtificialForm
         lpcAppearance: form.lpcAppearance || undefined,
         stats,
         affection: 30,
-        loyalty: 80,
+        loyalty: 100, // 인공인간은 항상 충성도 100
         combatStyle: form.combatStyle,
         battleRole: form.battleRole,
         skills: [coreSkill()],

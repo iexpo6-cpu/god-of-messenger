@@ -1906,12 +1906,12 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                              <button onClick={() => setShowPartWaysOptions(true)} className="px-3 py-1 bg-[#16203a] hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-amber-200/15 rounded text-xs transition-colors flex items-center mr-2 shrink-0"><LogOut size={12} className="mr-1"/> 헤어지기</button>
                          )}
 
-                         <button 
+                         {!companion.artificialData && <button 
                              onClick={() => setIsFamilyTreeOpen(true)}
                              className="px-3 py-1 bg-indigo-900/40 hover:bg-indigo-900/60 border border-indigo-500 text-indigo-100 rounded text-xs transition-colors flex items-center mr-2 shrink-0"
                          >
                              <GitBranch size={12} className="mr-1"/> 가계도
-                         </button>
+                         </button>}
 
                          {!isMonster && (() => {
                              const isSameGender = Boolean(companion.gender && character?.gender && companion.gender === character.gender);
