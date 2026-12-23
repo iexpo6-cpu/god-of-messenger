@@ -43,7 +43,7 @@ export const SECONDARY_ROLE_INFOS: Record<SecondaryBattleRole, SecondaryRoleInfo
     parentRole: BattleRole.TANKER,
     title: '퓨어 탱커',
     desc: '철벽의 방패와 육체로 적의 모든 맹공을 온몸으로 받아내는 방어의 화신입니다.',
-    effects: ['물리 방어력 +12%', '마법 방어력 +12%'],
+    effects: ['물리 방어력 +12%', '마법 방어력 +12%', '받는 피해 -12%'],
     color: 'text-blue-400 border-blue-500/50',
     badgeBg: 'bg-blue-950/70 text-blue-300 border-blue-700/60',
   },
@@ -52,7 +52,7 @@ export const SECONDARY_ROLE_INFOS: Record<SecondaryBattleRole, SecondaryRoleInfo
     parentRole: BattleRole.TANKER,
     title: '딜링 탱커',
     desc: '전열에서 적의 공격을 버텨내며 동시에 묵직한 반격을 꽂아넣는 돌격형 전사입니다.',
-    effects: ['물리/마법 방어력 +6%', '물리 공격력 +6%', '물리 명중률 +6%'],
+    effects: ['물리/마법 방어력 +6%', '물리 공격력 +6%', '물리 명중률 +6%', '받는 피해 -6%'],
     color: 'text-amber-400 border-amber-500/50',
     badgeBg: 'bg-amber-950/70 text-amber-300 border-amber-700/60',
   },
@@ -61,7 +61,7 @@ export const SECONDARY_ROLE_INFOS: Record<SecondaryBattleRole, SecondaryRoleInfo
     parentRole: BattleRole.TANKER,
     title: '세이브 탱커',
     desc: '아군을 엄호하고 각종 디버프와 군중제어기를 견뎌내는 수호자입니다.',
-    effects: ['물리/마법 방어력 +8%', '상태이상 저항 +8%'],
+    effects: ['물리/마법 방어력 +8%', '상태이상 저항 +8%', '받는 피해 -8%'],
     color: 'text-cyan-400 border-cyan-500/50',
     badgeBg: 'bg-cyan-950/70 text-cyan-300 border-cyan-700/60',
   },
@@ -109,6 +109,28 @@ export const SECONDARY_ROLES_BY_PARENT: Record<BattleRole, SecondaryBattleRole[]
   [BattleRole.TANKER]: [SecondaryBattleRole.PURE_TANKER, SecondaryBattleRole.DEALING_TANKER, SecondaryBattleRole.SAVE_TANKER],
   [BattleRole.SUPPORTER]: [SecondaryBattleRole.HEALER, SecondaryBattleRole.BUFFER, SecondaryBattleRole.DEBUFFER],
   [BattleRole.ALLROUNDER]: [SecondaryBattleRole.ALLROUNDER],
+};
+
+/** 탱커 역할이 받는 피해 감소 비율 (방어력은 곡선이라 효율이 낮아 따로 보강). 2차 역할이 있으면 2차 값만, 없으면 1차 탱커 값을 쓴다 */
+export const TANK_DAMAGE_REDUCTION = {
+  primary: 0.05,
+  [SecondaryBattleRole.PURE_TANKER]: 0.12,
+  [SecondaryBattleRole.DEALING_TANKER]: 0.06,
+  [SecondaryBattleRole.SAVE_TANKER]: 0.08,
+} as const;
+
+/** 피격자의 탱커 역할(숙련도 100)에 따른 받는 피해 배수. 해당 없으면 1 */
+export const getTankDamageTakenMultiplier = (target: any): number => {
+  if (!target) return 1;
+  const sec = target.secondaryBattleRole as SecondaryBattleRole | undefined;
+  if (sec && sec !== SecondaryBattleRole.NONE && getSecondaryRoleProficiency(target, sec) >= 100) {
+    const r = (TANK_DAMAGE_REDUCTION as any)[sec];
+    return r ? 1 - r : 1;
+  }
+  if (target.battleRole === BattleRole.TANKER && getPrimaryRoleProficiency(target, BattleRole.TANKER) >= 100) {
+    return 1 - TANK_DAMAGE_REDUCTION.primary;
+  }
+  return 1;
 };
 
 /** 힐러: 스킬 회복량 증가 비율 */

@@ -10,6 +10,7 @@ import { getBondBonus } from './itemOptionsAndLocalGen';
 import { SHINRYOKU_AFFINITY } from '../constants';
 import { isAttackSkillWithBuff } from './finalClassSkillHelper';
 import { isMythicSeasonalBoss } from '../mythicbossmonsters';
+import { getTankDamageTakenMultiplier } from '../services/roleBonusService';
 
 export const calculateDebuffSuccessRate = (attackerStats: Stats | any, targetStats: Stats | any, skillLevel: number = 1, attackerSkills?: Skill[], ailmentName?: string): number => {
     // 장비 최종 능력치(finalStats) 자동 추출
@@ -667,6 +668,10 @@ const calculateDamageCore = (
         }
         if (target.statusEffects?.some((e: any) => e.name === "신력 브레이크")) {
             damage = Math.floor(damage * 1.5);
+        }
+        // 탱커 역할의 받는 피해 감소 (방어력 곡선만으로는 약해서 따로 보강)
+        if (damage > 0) {
+            damage = Math.floor(damage * getTankDamageTakenMultiplier(target));
         }
         if (isDamagingAttack) {
             damage = Math.max(1, Math.floor(damage));
