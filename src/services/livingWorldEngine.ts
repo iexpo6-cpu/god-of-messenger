@@ -284,6 +284,11 @@ export function getLivingEconomyPricing(
   const isWarNation = economicState.activeWarNations?.includes(currentNation);
   const isFamineNation = economicState.famineNations?.includes(currentNation);
 
+  // 상점에서 산 물건은 전쟁·식량난 특수 매입을 받지 못한다 (사서 되파는 차익 방지)
+  if (mode === 'sell' && item.purchasePrice !== undefined && item.purchasePrice > 0) {
+    return { finalPrice: baseCalculatedPrice, multiplier: 1.0 };
+  }
+
   if (mode === 'sell') {
     // 1. 전쟁 국가의 군수 물자 매입 (철광석, 붕대, 회복 물약 2.5배 / 장비 1.5배)
     if (isWarNation) {

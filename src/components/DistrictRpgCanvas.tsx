@@ -1070,7 +1070,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             {
                 ...character,
                 money: character.money - totalCost,
-                inventory: [...character.inventory, ...Array(quantity).fill(item)],
+                inventory: [...character.inventory, ...Array(quantity).fill({ ...item, purchasePrice: unitPrice })],
                 shopStock: newShopStock
             },
             `[상점 구매] ${item.name} x${quantity} 구매 (-${totalCost.toLocaleString()}G)`

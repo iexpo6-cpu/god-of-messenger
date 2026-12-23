@@ -4,7 +4,7 @@
  */
 import { Stats, Character, Companion, Enemy, Item, BattleRole, SecondaryBattleRole, SkillType, ActiveStatus, WeaponType, Skill, BattlePosition, CombatStyle, DerivedStats, MythicOptionType, MagyeOptionType } from '../types';
 import { getWeaponTypeFromItem, getEnhancedStatValue, hasCombatStyleSpecialtyEquipped } from './weaponRequirements';
-import { WEAPON_MASTERY_WEAPON_STAT_PER_LEVEL, COMBAT_STYLE_CONFIG, SELL_PRICES, SHINRYOKU_TYPES_LIST, WEAPON_MASTERY_ACCURACY_PER_LEVEL } from '../constants';
+import { WEAPON_MASTERY_WEAPON_STAT_PER_LEVEL, COMBAT_STYLE_CONFIG, SELL_PRICES, SHOP_BUYBACK_RATE, SHINRYOKU_TYPES_LIST, WEAPON_MASTERY_ACCURACY_PER_LEVEL } from '../constants';
 import { getCachedFinalStats } from '../services/combatPerformanceService';
 import { calculateMountFinalStatBonus } from '../services/mountStatService';
 import { TITLES } from '../titles';
@@ -547,6 +547,10 @@ else if (raw === "MP" || raw === "MAXMP" || raw === "최대 MP") key = "maxMp";
 
 export const calculateItemPrice = (item: Item): number => {
     if (!item) return 0;
+    // 상점에서 산 물건은 실제로 치른 값의 일부만 돌려받는다 (할인 구매 후 정가 판매 같은 차익 방지)
+    if (item.purchasePrice !== undefined && item.purchasePrice > 0) {
+        return Math.max(1, Math.floor(item.purchasePrice * SHOP_BUYBACK_RATE));
+    }
     if (item.price !== undefined && item.price > 0) {
         return item.price;
     }

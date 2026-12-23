@@ -723,7 +723,9 @@ export interface Item {
   reputationReq?: { faction: '엘프' | '수인' | '마인'; value: number };
   reputationPriceMod?: { faction: '엘프' | '수인' | '마인'; multiplier: number };
   price?: number;
-  imageUrl?: string; 
+  /** 상점에서 산 아이템이 실제로 치른 단가. 있으면 되팔 때 이 값의 일부만 돌려받는다(환매 차익 방지). */
+  purchasePrice?: number;
+  imageUrl?: string;
   minLvl?: number; // [NEW] Added minLvl
   mythicOption?: MythicOptionType | MagyeOptionType; // [NEW] 신화 장비 특별 옵션
   originNation?: string; // [NEW] 출처 국가/지역

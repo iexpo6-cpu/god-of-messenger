@@ -545,7 +545,7 @@ const CityInterface: React.FC<Props> = ({
         const newChar = { 
             ...character, 
             money: character.money - totalCost, 
-            inventory: [...character.inventory, ...Array(quantity).fill(item)],
+            inventory: [...character.inventory, ...Array(quantity).fill({ ...item, purchasePrice: unitPrice })],
             shopStock: newShopStock
         };
         onUpdateCharacter(newChar, `[상점 구매] ${item.name} x${quantity} 구매 (-${totalCost}G)`);

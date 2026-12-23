@@ -4704,10 +4704,10 @@ export const RESOURCE_SELL_PRICES: Record<string, number> = {
 export const BASE_LEVEL_CONFIG: Record<number, { cost: number, requiredLevel: number, description: string, gridSize: number }> = {
     0: { cost: 100000, requiredLevel: 5, description: "황무지 (구매 가능)", gridSize: 2 },
     1: { cost: 0, requiredLevel: 5, description: "정착지 (기본)", gridSize: 2 },
-    2: { cost: 50000, requiredLevel: 20, description: "소규모 기지", gridSize: 3 },
-    3: { cost: 200000, requiredLevel: 50, description: "요새", gridSize: 4 },
-    4: { cost: 1000000, requiredLevel: 100, description: "성채", gridSize: 5 },
-    5: { cost: 5000000, requiredLevel: 200, description: "대요새", gridSize: 7 }
+    2: { cost: 300000, requiredLevel: 20, description: "소규모 기지", gridSize: 3 },
+    3: { cost: 2000000, requiredLevel: 50, description: "요새", gridSize: 4 },
+    4: { cost: 15000000, requiredLevel: 100, description: "성채", gridSize: 5 },
+    5: { cost: 100000000, requiredLevel: 200, description: "대요새", gridSize: 7 }
 };
 
 export const FACILITY_CONSTRUCTION_COSTS: Record<string, { gold?: number, food?: number, wood?: number, stone?: number, iron?: number, manaCrystal?: number }> = {
@@ -4756,37 +4756,40 @@ export const BASE_GRID_EXPANSION_COSTS: Record<number, { gold: number, food: num
 };
 
 export const FACILITY_UPGRADE_CONFIG: Record<string, { maxLevel: number, woodCost: number, stoneCost: number, goldCost: number, foodCost: number, manaCost: number }> = {
-    'storage': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 10000, foodCost: 0, manaCost: 0 },
-    'housing': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 10000, foodCost: 0, manaCost: 0 },
-    'farm': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 10000, foodCost: 0, manaCost: 0 },
-    'mine': { maxLevel: 5, woodCost: 10, stoneCost: 5, goldCost: 10000, foodCost: 5, manaCost: 0 },
-    'training_exp': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 20000, foodCost: 10, manaCost: 0 },
-    'training_stat': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 20000, foodCost: 10, manaCost: 0 },
-    'training_mastery': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 20000, foodCost: 10, manaCost: 0 },
-    'workshop': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 20000, foodCost: 10, manaCost: 10 },
-    'lab': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 50000, foodCost: 10, manaCost: 10 },
-    'monster_farm': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 50000, foodCost: 20, manaCost: 5 },
-    'alchemy': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 50000, foodCost: 0, manaCost: 20 },
-    'cooking': { maxLevel: 5, woodCost: 10, stoneCost: 5, goldCost: 20000, foodCost: 10, manaCost: 0 },
-    'dispatch': { maxLevel: 5, woodCost: 20, stoneCost: 10, goldCost: 30000, foodCost: 10, manaCost: 5 },
-    'defense': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 40000, foodCost: 10, manaCost: 10 },
-    'combat_training': { maxLevel: 10, woodCost: 20, stoneCost: 10, goldCost: 30000, foodCost: 10, manaCost: 0 },
-    'tactical_training': { maxLevel: 5, woodCost: 15, stoneCost: 15, goldCost: 30000, foodCost: 15, manaCost: 0 },
-    'sparring_arena': { maxLevel: 5, woodCost: 20, stoneCost: 15, goldCost: 35000, foodCost: 15, manaCost: 5 },
-    'training_style': { maxLevel: 5, woodCost: 25, stoneCost: 25, goldCost: 50000, foodCost: 20, manaCost: 15 },
-    'potential_breakthrough': { maxLevel: 5, woodCost: 30, stoneCost: 30, goldCost: 60000, foodCost: 20, manaCost: 20 },
-    'trade_exchange': { maxLevel: 5, woodCost: 15, stoneCost: 15, goldCost: 20000, foodCost: 10, manaCost: 0 },
-    'custom_lab': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 40000, foodCost: 10, manaCost: 10 },
-    'skill_vfx_lab': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 40000, foodCost: 10, manaCost: 10 },
-    'child_academy': { maxLevel: 5, woodCost: 20, stoneCost: 15, goldCost: 30000, foodCost: 10, manaCost: 0 },
-    'monster_arena': { maxLevel: 5, woodCost: 25, stoneCost: 20, goldCost: 40000, foodCost: 20, manaCost: 5 },
-    'transcendence_sanctuary': { maxLevel: 5, woodCost: 30, stoneCost: 30, goldCost: 100000, foodCost: 20, manaCost: 20 },
-    'shinryoku_sanctuary': { maxLevel: 5, woodCost: 25, stoneCost: 30, goldCost: 80000, foodCost: 15, manaCost: 15 },
-    'explorer_observatory': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 45000, foodCost: 10, manaCost: 10 },
-    'airfield': { maxLevel: 5, woodCost: 25, stoneCost: 25, goldCost: 60000, foodCost: 10, manaCost: 10 },
-    'artificial_lab': { maxLevel: 5, woodCost: 20, stoneCost: 40, goldCost: 150000, foodCost: 10, manaCost: 25 },
+    'storage': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 100000, foodCost: 0, manaCost: 0 },
+    'housing': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 2000000, foodCost: 0, manaCost: 0 },
+    'farm': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 100000, foodCost: 0, manaCost: 0 },
+    'mine': { maxLevel: 5, woodCost: 10, stoneCost: 5, goldCost: 100000, foodCost: 5, manaCost: 0 },
+    'training_exp': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 200000, foodCost: 10, manaCost: 0 },
+    'training_stat': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 200000, foodCost: 10, manaCost: 0 },
+    'training_mastery': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 200000, foodCost: 10, manaCost: 0 },
+    'workshop': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 200000, foodCost: 10, manaCost: 10 },
+    'lab': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 500000, foodCost: 10, manaCost: 10 },
+    'monster_farm': { maxLevel: 5, woodCost: 10, stoneCost: 10, goldCost: 500000, foodCost: 20, manaCost: 5 },
+    'alchemy': { maxLevel: 5, woodCost: 5, stoneCost: 10, goldCost: 500000, foodCost: 0, manaCost: 20 },
+    'cooking': { maxLevel: 5, woodCost: 10, stoneCost: 5, goldCost: 200000, foodCost: 10, manaCost: 0 },
+    'dispatch': { maxLevel: 5, woodCost: 20, stoneCost: 10, goldCost: 300000, foodCost: 10, manaCost: 5 },
+    'defense': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 400000, foodCost: 10, manaCost: 10 },
+    'combat_training': { maxLevel: 10, woodCost: 20, stoneCost: 10, goldCost: 300000, foodCost: 10, manaCost: 0 },
+    'tactical_training': { maxLevel: 5, woodCost: 15, stoneCost: 15, goldCost: 300000, foodCost: 15, manaCost: 0 },
+    'sparring_arena': { maxLevel: 5, woodCost: 20, stoneCost: 15, goldCost: 350000, foodCost: 15, manaCost: 5 },
+    'training_style': { maxLevel: 5, woodCost: 25, stoneCost: 25, goldCost: 500000, foodCost: 20, manaCost: 15 },
+    'potential_breakthrough': { maxLevel: 5, woodCost: 30, stoneCost: 30, goldCost: 600000, foodCost: 20, manaCost: 20 },
+    'trade_exchange': { maxLevel: 5, woodCost: 15, stoneCost: 15, goldCost: 200000, foodCost: 10, manaCost: 0 },
+    'custom_lab': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 400000, foodCost: 10, manaCost: 10 },
+    'skill_vfx_lab': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 400000, foodCost: 10, manaCost: 10 },
+    'child_academy': { maxLevel: 5, woodCost: 20, stoneCost: 15, goldCost: 300000, foodCost: 10, manaCost: 0 },
+    'monster_arena': { maxLevel: 5, woodCost: 25, stoneCost: 20, goldCost: 400000, foodCost: 20, manaCost: 5 },
+    'transcendence_sanctuary': { maxLevel: 5, woodCost: 30, stoneCost: 30, goldCost: 1000000, foodCost: 20, manaCost: 20 },
+    'shinryoku_sanctuary': { maxLevel: 5, woodCost: 25, stoneCost: 30, goldCost: 800000, foodCost: 15, manaCost: 15 },
+    'explorer_observatory': { maxLevel: 5, woodCost: 20, stoneCost: 20, goldCost: 450000, foodCost: 10, manaCost: 10 },
+    'airfield': { maxLevel: 5, woodCost: 25, stoneCost: 25, goldCost: 600000, foodCost: 10, manaCost: 10 },
+    'artificial_lab': { maxLevel: 5, woodCost: 20, stoneCost: 40, goldCost: 1500000, foodCost: 10, manaCost: 25 },
 };
 
+
+/** 상점에서 산 아이템을 되팔 때 돌려받는 비율 (구매가 기준). 할인 구매·전쟁 특수 매입으로 차익을 내지 못하게 한다. */
+export const SHOP_BUYBACK_RATE = 0.5;
 
 export const SELL_PRICES: Record<string, number> = {
     [ItemRarity.NORMAL]: 100,
