@@ -58,6 +58,24 @@ export const getSaveSlotKey = (slot: number): string => {
     return `${getSavePrefix()}_save_${slot}`;
 };
 
+/** 성이 앞에 오는 나라의 성·이름 사이 띄어쓰기: 한국만 붙여 쓰고, 나머지 나라는 띄어 쓴다 (예: 포레스트 투오르) */
+export const snSeparator = (nation: string): string => (nation === '대한민국' ? '' : ' ');
+
+/** 비율표(surnameWeights)가 있으면 그 비율로, 없으면 목록에서 균등하게 성씨를 뽑는다 */
+const pickSurname = (weights: Record<string, number> | undefined, surnames: string[]): string => {
+    if (weights) {
+        const entries = Object.entries(weights);
+        const total = entries.reduce((sum, [, w]) => sum + w, 0);
+        let r = Math.random() * total;
+        for (const [name, w] of entries) {
+            r -= w;
+            if (r <= 0) return name;
+        }
+        return entries[entries.length - 1][0];
+    }
+    return surnames[Math.floor(Math.random() * surnames.length)];
+};
+
 export const extractSurname = (fullName: string, nation: string): string => {
     const nationData = NATION_DATA[nation] || NATION_DATA["대한민국"];
     const order = nationData.order;
@@ -88,7 +106,7 @@ export const generateNameWithSurname = (surname: string, nation: string, gender?
     }
     
     const n = pool[Math.floor(Math.random() * pool.length)];
-    return order === 'SN' ? `${surname}${n}` : `${n} ${surname}`;
+    return order === 'SN' ? `${surname}${snSeparator(nation)}${n}` : `${n} ${surname}`;
 };
 
 export const generateMilitaryLevelByRank = (rank: MilitaryRank): number => {
@@ -160,9 +178,9 @@ export const generateName = (nation: string, gender?: 'male' | 'female' | 'neutr
         pool = [...namesObj.male, ...namesObj.female, ...namesObj.neutral];
     }
     
-    const s = surnames[Math.floor(Math.random() * surnames.length)];
+    const s = pickSurname(nationData.surnameWeights, surnames);
     const n = pool[Math.floor(Math.random() * pool.length)];
-    return order === 'SN' ? `${s}${n}` : `${n} ${s}`;
+    return order === 'SN' ? `${s}${snSeparator(nation)}${n}` : `${n} ${s}`;
 };
 export const generateClassmates = (
     schoolNation: string, 
