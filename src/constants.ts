@@ -630,8 +630,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-500/50',
         iconName: 'Sparkles',
-        bonusDescription: '마법공격력 +5%, 신력계통 속성 피해 +5%',
-        bonuses: { "mAtk": 0.05, "shinryoku_atk": 0.05 }
+        bonusDescription: '마법 공격력 +15%, 신력계통 속성 피해 +10%',
+        bonuses: {"mAtk":0.15,"shinryoku_atk":0.1}
     },
     [CombatStyle.DUAL_SWORDSMAN]: {
         style: CombatStyle.DUAL_SWORDSMAN,
@@ -647,8 +647,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-amber-950/40',
         borderColor: 'border-amber-500/50',
         iconName: 'Sword',
-        bonusDescription: '치명타율 +5%, 물리 공격력 +5%',
-        bonuses: {"crit":5,"pAtk":0.05}
+        bonusDescription: '치명타 확률 +10%, 물리 공격력 +15%',
+        bonuses: {"crit":10,"pAtk":0.15}
     },
     [CombatStyle.PALADIN]: {
         style: CombatStyle.PALADIN,
@@ -681,8 +681,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-400/50',
         iconName: 'Zap',
-        bonusDescription: '마법공격력 +10%, 신력계통 속성 피해 +10%',
-        bonuses: { "mAtk": 0.1, "shinryoku_atk": 0.1 }
+        bonusDescription: '마법 공격력 +20%, 신력계통 속성 피해 +15%',
+        bonuses: {"mAtk":0.2,"shinryoku_atk":0.15}
     },
     [CombatStyle.IRONCLAD_KNIGHT]: {
         style: CombatStyle.IRONCLAD_KNIGHT,
@@ -766,8 +766,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/50',
         borderColor: 'border-purple-400',
         iconName: 'Crown',
-        bonusDescription: '마법공격력 +20%, 신력계통 속성 피해 +20%',
-        bonuses: { "mAtk": 0.2, "shinryoku_atk": 0.2 }
+        bonusDescription: '마법 공격력 +25%, 신력계통 속성 피해 +25%',
+        bonuses: {"mAtk":0.25,"shinryoku_atk":0.25}
     },
     [CombatStyle.GUARDIAN_KNIGHT]: {
         style: CombatStyle.GUARDIAN_KNIGHT,
@@ -854,8 +854,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-blue-950/40',
         borderColor: 'border-blue-500/50',
         iconName: 'Crosshair',
-        bonusDescription: '물리 공격력 +10%',
-        bonuses: {"pAtk":0.1}
+        bonusDescription: '물리 공격력 +20%, 물리 방어력 +5%',
+        bonuses: {"pAtk":0.2,"pDef":0.05}
     },
     [CombatStyle.MAGIC_SPEARMAN]: {
         style: CombatStyle.MAGIC_SPEARMAN,
@@ -871,8 +871,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-indigo-950/40',
         borderColor: 'border-indigo-500/50',
         iconName: 'Sparkles',
-        bonusDescription: '마법 공격력 +10%, 신력 계통 속성 피해 +5%',
-        bonuses: {"mAtk":0.1,"shinryoku_atk":0.05}
+        bonusDescription: '마법 공격력 +20%, 신력계통 속성 피해 +5%',
+        bonuses: {"mAtk":0.2,"shinryoku_atk":0.05}
     },
     [CombatStyle.DRAGON_KNIGHT]: {
         style: CombatStyle.DRAGON_KNIGHT,
@@ -1112,8 +1112,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-red-950/40',
         borderColor: 'border-red-500/50',
         iconName: 'Flame',
-        bonusDescription: '물리 공격력 +10%, 치명타 피해 +10%',
-        bonuses: {"pAtk":0.1,"critDmg":10}
+        bonusDescription: '물리 공격력 +15%, 치명타 피해량 +10%',
+        bonuses: {"pAtk":0.15,"critDmg":10}
     },
     [CombatStyle.DESTROYER]: {
         style: CombatStyle.DESTROYER,
@@ -1197,8 +1197,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-rose-950/40',
         borderColor: 'border-rose-400/50',
         iconName: 'Hammer',
-        bonusDescription: '물리 공격력 +25%, 명중률 -5%',
-        bonuses: {"pAtk":0.25,"acc":-0.05}
+        bonusDescription: '물리 공격력 +25%',
+        bonuses: {"pAtk":0.25}
     },
     [CombatStyle.CRUSHER]: {
         style: CombatStyle.CRUSHER,
@@ -1336,8 +1336,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-orange-950/40',
         borderColor: 'border-orange-500/50',
         iconName: 'Zap',
-        bonusDescription: '속도(Agi) +10%, 회피율 +5%',
-        bonuses: {"agi":0.1,"eva":0.05}
+        bonusDescription: '속도(Agi) +15%, 회피율 +5%',
+        bonuses: {"agi":0.15,"eva":0.05}
     },
     [CombatStyle.PUGILIST]: {
         style: CombatStyle.PUGILIST,
@@ -1353,8 +1353,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-amber-950/40',
         borderColor: 'border-amber-500/50',
         iconName: 'Flame',
-        bonusDescription: '물리 공격력 +10%, 치명타율 +5%',
-        bonuses: {"pAtk":0.1,"crit":5}
+        bonusDescription: '물리 공격력 +20%, 치명타 확률 +5%',
+        bonuses: {"pAtk":0.2,"crit":5}
     },
     [CombatStyle.COMBATANT]: {
         style: CombatStyle.COMBATANT,
@@ -1438,8 +1438,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-orange-950/50',
         borderColor: 'border-orange-400',
         iconName: 'Crown',
-        bonusDescription: '속도(Agi) +25%, 회피율 +20%',
-        bonuses: {"agi":0.25,"eva":0.2}
+        bonusDescription: '속도(Agi) +30%, 회피율 +25%',
+        bonuses: {"agi":0.3,"eva":0.25}
     },
     [CombatStyle.COMBO_EMPEROR]: {
         style: CombatStyle.COMBO_EMPEROR,
@@ -1509,8 +1509,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-emerald-950/40',
         borderColor: 'border-emerald-500/50',
         iconName: 'Target',
-        bonusDescription: '명중률 +10%, 속도(Agi) +5%',
-        bonuses: {"acc":0.1,"agi":0.05}
+        bonusDescription: '명중률 +10%, 속도(Agi) +15%',
+        bonuses: {"acc":0.1,"agi":0.15}
     },
     [CombatStyle.CROSSBOWMAN]: {
         style: CombatStyle.CROSSBOWMAN,
@@ -1526,8 +1526,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-teal-950/40',
         borderColor: 'border-teal-500/50',
         iconName: 'Crosshair',
-        bonusDescription: '치명타 피해 +15%, 물리 공격력 +5%',
-        bonuses: {"critDmg":15,"pAtk":0.05}
+        bonusDescription: '치명타 피해량 +15%, 물리 공격력 +10%',
+        bonuses: {"critDmg":15,"pAtk":0.1}
     },
     [CombatStyle.MASTER_ARCHER]: {
         style: CombatStyle.MASTER_ARCHER,
@@ -1594,8 +1594,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-teal-950/40',
         borderColor: 'border-teal-400/50',
         iconName: 'Target',
-        bonusDescription: '물리 공격력 +15%, 치명타율 +5%',
-        bonuses: {"pAtk":0.15,"crit":5}
+        bonusDescription: '물리 공격력 +20%, 치명타 확률 +10%',
+        bonuses: {"pAtk":0.2,"crit":10}
     },
     [CombatStyle.DIVINE_ARCHER]: {
         style: CombatStyle.DIVINE_ARCHER,
@@ -1682,8 +1682,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-500/50',
         iconName: 'Eye',
-        bonusDescription: '치명타 확률 +12%, 치명타 피해량 +25%, 회피율 +25%',
-        bonuses: {"crit":12,"critDmg":25,"eva":25}
+        bonusDescription: '치명타 확률 +8%, 치명타 피해량 +20%, 회피율 +15%',
+        bonuses: {"crit":8,"critDmg":20,"eva":15}
     },
     [CombatStyle.ASSASSIN]: {
         style: CombatStyle.ASSASSIN,
@@ -1699,8 +1699,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-500/50',
         iconName: 'Eye',
-        bonusDescription: '치명타율 +5%, 회피율 +5%',
-        bonuses: {"crit":5,"eva":0.05}
+        bonusDescription: '치명타 확률 +10%, 회피율 +15%',
+        bonuses: {"crit":10,"eva":0.15}
     },
     [CombatStyle.NINJA]: {
         style: CombatStyle.NINJA,
@@ -1716,8 +1716,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-violet-950/40',
         borderColor: 'border-violet-500/50',
         iconName: 'Crosshair',
-        bonusDescription: '속도(Agi) +10%, 암흑계 속성 피해 +5%',
-        bonuses: {"agi":0.1,"atk_암흑계":0.05}
+        bonusDescription: '속도(Agi) +15%, 암흑계 속성 피해 +5%',
+        bonuses: {"agi":0.15,"atk_암흑계":0.05}
     },
     [CombatStyle.SHADOW_BLADE]: {
         style: CombatStyle.SHADOW_BLADE,
@@ -1889,8 +1889,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-yellow-950/40',
         borderColor: 'border-yellow-500/50',
         iconName: 'Zap',
-        bonusDescription: '명중률 +5%, 속도(Agi) +10%',
-        bonuses: {"acc":0.05,"agi":0.1}
+        bonusDescription: '명중률 +5%, 속도(Agi) +15%',
+        bonuses: {"acc":0.05,"agi":0.15}
     },
     [CombatStyle.HEAVY_TROOPER]: {
         style: CombatStyle.HEAVY_TROOPER,
@@ -1906,8 +1906,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-amber-950/40',
         borderColor: 'border-amber-600/50',
         iconName: 'Bomb',
-        bonusDescription: '물리 공격력 +15%, 방어력 +5%',
-        bonuses: {"pAtk":0.15,"pDef":0.05,"mDef":0.05}
+        bonusDescription: '물리 공격력 +20%, 물리 방어력 +5%, 마법 방어력 +5%',
+        bonuses: {"pAtk":0.2,"pDef":0.05,"mDef":0.05}
     },
     [CombatStyle.DUAL_SHOOTER]: {
         style: CombatStyle.DUAL_SHOOTER,
@@ -2079,8 +2079,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-cyan-950/40',
         borderColor: 'border-cyan-500/50',
         iconName: 'Sparkles',
-        bonusDescription: '마법 공격력 +10%, 모든 속성 피해 +5%',
-        bonuses: {"mAtk":0.1,"atk_모든속성":0.05}
+        bonusDescription: '마법 공격력 +20%, 모든 속성 피해 +5%',
+        bonuses: {"mAtk":0.2,"atk_모든속성":0.05}
     },
     [CombatStyle.ARCANIST]: {
         style: CombatStyle.ARCANIST,
@@ -2096,8 +2096,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-blue-950/40',
         borderColor: 'border-blue-500/50',
         iconName: 'BookOpen',
-        bonusDescription: '마법 공격력 +10%, 모든 속성 피해 +10%',
-        bonuses: {"mAtk":0.1,"atk_모든속성":0.1}
+        bonusDescription: '마법 공격력 +15%, 모든 속성 피해 +10%',
+        bonuses: {"mAtk":0.15,"atk_모든속성":0.1}
     },
     [CombatStyle.CLERIC]: {
         style: CombatStyle.CLERIC,
@@ -2113,8 +2113,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-emerald-950/40',
         borderColor: 'border-emerald-500/50',
         iconName: 'Heart',
-        bonusDescription: '마법 공격력 +5%, 광휘계 속성 피해 +10%',
-        bonuses: {"mAtk":0.05,"atk_광휘계":0.1}
+        bonusDescription: '마법 공격력 +15%, 광휘계 속성 피해 +10%',
+        bonuses: {"mAtk":0.15,"atk_광휘계":0.1}
     },
     [CombatStyle.SHAMAN]: {
         style: CombatStyle.SHAMAN,
@@ -2130,8 +2130,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-indigo-950/40',
         borderColor: 'border-indigo-500/50',
         iconName: 'Moon',
-        bonusDescription: '마법 공격력 +10%, 암흑계 속성 피해 +10%',
-        bonuses: {"mAtk":0.1,"atk_암흑계":0.1}
+        bonusDescription: '마법 공격력 +15%, 암흑계 속성 피해 +10%',
+        bonuses: {"mAtk":0.15,"atk_암흑계":0.1}
     },
     [CombatStyle.GRAND_MAGE]: {
         style: CombatStyle.GRAND_MAGE,
@@ -2405,8 +2405,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-teal-950/40',
         borderColor: 'border-teal-500/50',
         iconName: 'Sword',
-        bonusDescription: '물리/마법 공격력 +10%',
-        bonuses: {"pAtk":0.1,"mAtk":0.1}
+        bonusDescription: '물리 공격력 +20%, 마법 공격력 +20%',
+        bonuses: {"pAtk":0.2,"mAtk":0.2}
     },
     [CombatStyle.ENERGY_SHOOTER]: {
         style: CombatStyle.ENERGY_SHOOTER,
@@ -2422,8 +2422,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-cyan-950/40',
         borderColor: 'border-cyan-500/50',
         iconName: 'Crosshair',
-        bonusDescription: '명중률 +10%, 치명타율 +5%',
-        bonuses: {"acc":0.1,"crit":5}
+        bonusDescription: '명중률 +10%, 치명타 확률 +15%',
+        bonuses: {"acc":0.1,"crit":15}
     },
     [CombatStyle.ENERGY_CORE]: {
         style: CombatStyle.ENERGY_CORE,
@@ -2439,8 +2439,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-emerald-950/40',
         borderColor: 'border-emerald-500/50',
         iconName: 'Cpu',
-        bonusDescription: '속도(Agi) +10%, 상태이상 저항 +5%',
-        bonuses: {"agi":0.1,"resist":5}
+        bonusDescription: '속도(Agi) +15%, 상태이상 저항 +5%',
+        bonuses: {"agi":0.15,"resist":5}
     },
     [CombatStyle.PLASMA_SWORD]: {
         style: CombatStyle.PLASMA_SWORD,
@@ -2644,8 +2644,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-500/50',
         iconName: 'Sparkles',
-        bonusDescription: '마법 공격력 +10%, MaxMP +10%',
-        bonuses: {"mAtk":0.1,"maxMp":0.1}
+        bonusDescription: '마법 공격력 +20%, MaxMP +10%',
+        bonuses: {"mAtk":0.2,"maxMp":0.1}
     },
     [CombatStyle.ELEMENT_SUMMONER]: {
         style: CombatStyle.ELEMENT_SUMMONER,
@@ -2661,8 +2661,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/40',
         borderColor: 'border-purple-400/50',
         iconName: 'Sparkles',
-        bonusDescription: '마법 공격력 +15%, MaxMP +15%',
-        bonuses: {"mAtk":0.15,"maxMp":0.15}
+        bonusDescription: '마법 공격력 +20%, MaxMP +15%',
+        bonuses: {"mAtk":0.2,"maxMp":0.15}
     },
     [CombatStyle.BEAST_SUMMONER]: {
         style: CombatStyle.BEAST_SUMMONER,
@@ -2695,8 +2695,8 @@ export const COMBAT_STYLE_CONFIG: Record<CombatStyle, CombatStyleInfo> = {
         bgColor: 'bg-purple-950/50',
         borderColor: 'border-purple-400',
         iconName: 'Crown',
-        bonusDescription: '마법 공격력 +25%, MaxMP +25%',
-        bonuses: {"mAtk":0.25,"maxMp":0.25}
+        bonusDescription: '마법 공격력 +35%, MaxMP +30%',
+        bonuses: {"mAtk":0.35,"maxMp":0.3}
     },
     [CombatStyle.BEAST_MASTER]: {
         style: CombatStyle.BEAST_MASTER,
