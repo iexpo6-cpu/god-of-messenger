@@ -31,6 +31,7 @@ import ElfCityModal, { ElfCityTab } from './ElfCityModal';
 import BeastCityModal, { BeastCityTab } from './BeastCityModal';
 import DemonCityModal, { DemonCityTab } from './DemonCityModal';
 import SlaveMarketCanvas from './SlaveMarketCanvas';
+import RaceContractHallCanvas from './RaceContractHallCanvas';
 import { DEMON_SLAVE_REQUIRED_REPUTATION } from '../services/demonSlaveMarket';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
@@ -744,16 +745,19 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                 </div>
             )}
 
-            {activeTab && kind === 'elf' && (
+            {activeTab === 'recruits' && (
+                <RaceContractHallCanvas kind={kind} character={character} onUpdateCharacter={onUpdateCharacter} onClose={() => setActiveTab(null)} />
+            )}
+            {activeTab && activeTab !== 'recruits' && kind === 'elf' && (
                 <ElfCityModal character={character} initialTab={activeTab as ElfCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
-            {activeTab && kind === 'beast' && (
+            {activeTab && activeTab !== 'recruits' && kind === 'beast' && (
                 <BeastCityModal character={character} initialTab={activeTab as BeastCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
             {activeTab === 'slaves' && kind === 'demon' && canEnterPrison && (
                 <SlaveMarketCanvas character={character} onUpdateCharacter={onUpdateCharacter} onClose={() => setActiveTab(null)} />
             )}
-            {activeTab && kind === 'demon' && !(activeTab === 'slaves' && canEnterPrison) && (
+            {activeTab && activeTab !== 'recruits' && kind === 'demon' && !(activeTab === 'slaves' && canEnterPrison) && (
                 <DemonCityModal character={character} initialTab={activeTab as DemonCityTab} singleTabOnly={true} onClose={() => setActiveTab(null)} onUpdateCharacter={onUpdateCharacter} />
             )}
         </div>

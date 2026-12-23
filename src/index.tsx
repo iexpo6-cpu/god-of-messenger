@@ -52,6 +52,10 @@ if (devTester === 'school') {
 import('./dev/SlaveMarketTester').then(({ default: SlaveMarketTester }) => {
 root.render(<SlaveMarketTester />);
 });
+} else if (devTester === 'halls') {
+  import('./dev/RaceHallTester').then(({ default: RaceHallTester }) => {
+    root.render(<RaceHallTester />);
+  });
 } else if (devTester === 'lab') {
   import('./dev/LabTester').then(({ default: LabTester }) => {
     root.render(<LabTester />);
