@@ -509,8 +509,9 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
             stats: itemData.stats, 
             weaponType: itemData.weaponType,
             secondaryOptions: itemData.secondaryOptions,
-            enhancement: 0, 
-            imageUrl: itemData.imageUrl
+            enhancement: 0,
+            imageUrl: itemData.imageUrl,
+            purchasePrice: itemData.cost
         }));
 
         newChar.inventory = [...newChar.inventory, ...newItems];

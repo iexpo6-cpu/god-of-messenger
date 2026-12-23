@@ -478,8 +478,9 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             stats: selectedBuyItem.stats, 
             weaponType: selectedBuyItem.weaponType, 
             secondaryOptions: selectedBuyItem.secondaryOptions, 
-            enhancement: 0, 
-            imageUrl: selectedBuyItem.imageUrl 
+            enhancement: 0,
+            imageUrl: selectedBuyItem.imageUrl,
+            purchasePrice: selectedBuyItem.cost
         };
 
         const addedItems = Array(buyQuantity).fill(newItem);
