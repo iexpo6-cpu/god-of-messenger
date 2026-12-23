@@ -70,7 +70,7 @@ export const SECONDARY_ROLE_INFOS: Record<SecondaryBattleRole, SecondaryRoleInfo
     parentRole: BattleRole.SUPPORTER,
     title: '힐러',
     desc: '성스러운 기운과 치유 마법으로 아군의 생명력을 책임지는 지원자입니다.',
-    effects: ['매 라운드 마나 1.5% 회복', '회복 효과 +8%'],
+    effects: ['매 라운드 마나 1.5% 회복', '회복 효과 +5%'],
     color: 'text-emerald-400 border-emerald-500/50',
     badgeBg: 'bg-emerald-950/70 text-emerald-300 border-emerald-700/60',
   },
@@ -79,7 +79,7 @@ export const SECONDARY_ROLE_INFOS: Record<SecondaryBattleRole, SecondaryRoleInfo
     parentRole: BattleRole.SUPPORTER,
     title: '버퍼',
     desc: '전황을 읽고 아군 동료들에게 강력한 물공/마공 강화 축복을 부여하는 사기 진작자입니다.',
-    effects: ['매 라운드 마나 1.5% 회복', '동료 물공/마공 +2% 지원'],
+    effects: ['매 라운드 마나 1.5% 회복', '본인과 동료 물공/마공 +2% 지원'],
     color: 'text-teal-400 border-teal-500/50',
     badgeBg: 'bg-teal-950/70 text-teal-300 border-teal-700/60',
   },
@@ -109,6 +109,38 @@ export const SECONDARY_ROLES_BY_PARENT: Record<BattleRole, SecondaryBattleRole[]
   [BattleRole.TANKER]: [SecondaryBattleRole.PURE_TANKER, SecondaryBattleRole.DEALING_TANKER, SecondaryBattleRole.SAVE_TANKER],
   [BattleRole.SUPPORTER]: [SecondaryBattleRole.HEALER, SecondaryBattleRole.BUFFER, SecondaryBattleRole.DEBUFFER],
   [BattleRole.ALLROUNDER]: [SecondaryBattleRole.ALLROUNDER],
+};
+
+/** 힐러: 스킬 회복량 증가 비율 */
+export const HEALER_HEAL_BONUS = 0.05;
+/** 버퍼: 같은 편 동료(본인 제외)에게 주는 물공/마공 증가 비율 (본인 +2%는 능력치 계산에서 따로 적용) */
+export const BUFFER_ALLY_SUPPORT = 0.02;
+export const BUFFER_SUPPORT_STATUS = '버퍼의 지원';
+
+const hasEffectiveSecondaryRole = (entity: any, role: SecondaryBattleRole): boolean =>
+  !!entity && entity.secondaryBattleRole === role && getSecondaryRoleProficiency(entity, role) >= 100;
+
+/** 시전자가 힐러(숙련도 100)이면 회복량에 곱할 값, 아니면 1 */
+export const getHealerHealMultiplier = (caster: any): number =>
+  hasEffectiveSecondaryRole(caster, SecondaryBattleRole.HEALER) ? 1 + HEALER_HEAL_BONUS : 1;
+
+/**
+ * 파티에 쓰러지지 않은 버퍼가 있으면 버퍼를 뺀 모든 동료에게 '버퍼의 지원' 상태를 붙이고, 없으면 지운다.
+ * 전투 행동마다 불러도 중복되지 않는다(같은 이름은 지우고 다시 붙임).
+ */
+export const refreshBufferSupport = (party: any[]): void => {
+  const alive = (m: any) => !!m && (m.stats?.hp ?? 1) > 0;
+  const hasBuffer = party.some(m => alive(m) && hasEffectiveSecondaryRole(m, SecondaryBattleRole.BUFFER));
+  const pct = Math.round(BUFFER_ALLY_SUPPORT * 100);
+  party.forEach(m => {
+    if (!m) return;
+    const before = m.statusEffects || [];
+    const kept = before.filter((e: any) => e.name !== BUFFER_SUPPORT_STATUS);
+    if (hasBuffer && !hasEffectiveSecondaryRole(m, SecondaryBattleRole.BUFFER)) {
+      kept.push({ name: BUFFER_SUPPORT_STATUS, duration: 99, effect: `물리공격력 +${pct}%, 마법공격력 +${pct}%`, isPassive: true } as any);
+    }
+    if (kept.length !== before.length || hasBuffer) m.statusEffects = kept;
+  });
 };
 
 // 1차 역할 숙련도 가져오기

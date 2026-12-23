@@ -1270,9 +1270,9 @@ export const calculateDerivedStats = (
             modMDef += 0.08;
             modResist += 8;
         } else if (secondaryBattleRole === SecondaryBattleRole.HEALER) {
-            // 회복 효과 +8% (스킬 회복량 계산 시 반영)
+            // 회복 효과 +5% (스킬 회복량 계산 시 roleBonusService.getHealerHealMultiplier 로 반영)
         } else if (secondaryBattleRole === SecondaryBattleRole.BUFFER) {
-            modPAtk += 0.02; // 동료 물공/마공 +2% 지원
+            modPAtk += 0.02; // 본인 +2% (동료 +2%는 전투 중 roleBonusService.refreshBufferSupport 가 상태로 부여)
             modMAtk += 0.02;
         } else if (secondaryBattleRole === SecondaryBattleRole.DEBUFFER) {
             bonusMAcc += 8; // 마법 명중 및 제어 적중 보정

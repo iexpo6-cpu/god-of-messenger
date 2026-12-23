@@ -8,6 +8,7 @@ import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } 
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
 import { addDays, addMasteryExp, applyExpBonus, applyGoldBonus, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
 import { INITIAL_BASE, MILITARY_RANK_ORDER, START_DATE, STATUS_AILMENTS_DATA, STATUS_AILMENTS_LIST, WEAPON_TYPE_KOREAN } from '../../constants';
+import { getHealerHealMultiplier, refreshBufferSupport } from '../../services/roleBonusService';
 import { applyBestiaryUpdateInPlace } from '../../services/combatPerformanceService';
 import { MountCombatService } from '../../services/mountCombatService';
 import * as CombatUtils from '../../services/combatUtils';
@@ -82,6 +83,8 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
             if (currentCombat && !currentCombat.initialParticipantStates) {
             currentCombat.initialParticipantStates = createInitialParticipantStates(timeAdvancedChar);
         }
+        // 버퍼가 파티에 있으면 동료에게 물공/마공 +2% 지원 상태를 붙인다
+        refreshBufferSupport([nextCharState, ...(nextCharState.companions || [])]);
         let accumulatedExp = currentCombat?.accumulatedExp || 0;
         let accumulatedGold = currentCombat?.accumulatedGold || 0;
         let accumulatedLoot = currentCombat?.accumulatedLoot ? [...currentCombat.accumulatedLoot] : [];
@@ -775,7 +778,7 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                         const targetFinal = calculateFinalStats(target).finalStats;
                         const sumWisInt = Math.max(1, (casterFinal.wis || 0) + (casterFinal.int || 0));
                         const totalPercent = (ef.value || 10) + buffLevelGrowth;
-                        const healVal = Math.max(10, Math.floor((sumWisInt * 4) * (totalPercent / 100)));
+                        const healVal = Math.max(10, Math.floor((sumWisInt * 4) * (totalPercent / 100) * getHealerHealMultiplier(caster)));
                         if (target.stats) {
                             const currentHp = target.stats.hp || 0;
                             const maxHpVal = Math.max(target.stats.maxHp || 0, targetFinal.maxHp || 0, currentHp);
@@ -1340,7 +1343,7 @@ export function runCombatAction(ctx: RunCombatActionContext): void {
                                 const regex = /(?:HP|MaxHP|HEAL|RECOV|회복)\s*(\d+)%/i;
                                 const match = skill.effectFormula ? skill.effectFormula.match(regex) : null;
                                 const hpRatio = match ? parseInt(match[1]) : (skill.powerRatio || 50);
-                                const healAmount = Math.max(10, Math.floor((sumWisInt * 4) * (hpRatio + skillLevelBonus) / 100));
+                                const healAmount = Math.max(10, Math.floor((sumWisInt * 4) * (hpRatio + skillLevelBonus) / 100 * getHealerHealMultiplier(caster)));
                                 totalLog += `\n[시스템: ${t.entity.name} HP +${healAmount} 회복! / ${skill.name} 사용 (시전자 WIS·INT 합산x4: ${sumWisInt * 4} 비례)](by ${caster.name})`;
                                 if (t.type === 'player') {
                                     const maxHpVal = Math.max(nextCharState.stats.maxHp || 0, targetFinal.maxHp || 0, nextCharState.stats.hp || 0);
