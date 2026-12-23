@@ -145,6 +145,11 @@ export const checkDivineMessengerEligibility = (
     inventory: Item[],
     existingJobs: JobType[] = [] // [NEW] 현재 일행의 직업 목록 추가
 ) => {
+    // 0. 인공인간은 정해진 수명을 따르므로 신의 사자가 될 수 없다
+    if ((entity as any).artificialData || entity.race === '인공인간') {
+        return { allowed: false, reason: "인공인간은 정해진 수명을 따르는 존재라 신의 사자가 될 수 없습니다.", config: undefined };
+    }
+
     // 1. 해당 계통 설정 찾기
     let config: MessengerConfig | undefined;
     const type = entity.shinryokuType || "미개방";

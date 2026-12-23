@@ -122,6 +122,15 @@ const getDeathCauseAndLog = (
   const effectiveAge = getEffectiveAge(entity.age, entity.race);
   const name = entity.name;
 
+  // 인공인간: 정해진 수명이 다해 코어가 멈춘다
+  if (entity.artificialData) {
+    const reason = '정해진 수명이 다해 코어가 멈춤';
+    const log = roleType === 'inactive'
+      ? `[비보] 기지에서 지내던 인공인간 ${name}의 코어가 정해진 수명을 다해 조용히 멈췄습니다.`
+      : `[비보] 인공인간 ${name}의 코어가 정해진 수명을 다해 조용히 멈췄습니다.`;
+    return { reason, log };
+  }
+
   // 1. 젊은 나이 (50세 이하): 살해/암살 이벤트, 급작스러운 지병, 마력 역류, 불의의 마수 습격 등
   if (effectiveAge <= 50) {
     const isMurder = Math.random() < 0.55; // 젊은 층 사망의 약 55%는 암살 및 기습 살해
@@ -311,6 +320,13 @@ export const processNaturalDeath = (character: Character): { updatedChar: Charac
   const fallbackNation = newChar.nation || '대한민국';
 
   const checkDeath = (entity: any, isCompanion: boolean = false): boolean => {
+    // 인공인간은 일반 자연사 대신 정해진 수명(만든 해 + 수명년)이 되면 멈춘다
+    if (entity.artificialData) {
+      if (entity.isDead) return false;
+      const created = parseInt(String(entity.artificialData.createdDate || '').slice(0, 4), 10);
+      if (!created || isNaN(created)) return false;
+      return currentYear - created >= (entity.artificialData.lifespanYears || 10);
+    }
     // [MODIFIED] 이 부분에서 영생(isImmortal) 여부를 먼저 확인합니다.
     if (entity.isDead || entity.isImmortal || (entity.job && IMMUNE_JOBS.includes(entity.job))) return false;
     

@@ -22,7 +22,7 @@ import { CityGateOutskirtsCanvas } from '../components/map/CityGateOutskirtsCanv
 import BaseRpgCanvas from '../components/BaseRpgCanvas';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
 import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
-import { INITIAL_CHARACTER } from '../constants';
+import { INITIAL_CHARACTER, INITIAL_BASE } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 
 const CityTester: React.FC = () => {
@@ -36,11 +36,32 @@ const CityTester: React.FC = () => {
 
     const character = useMemo<Character>(() => {
         const base = INITIAL_CHARACTER as Character;
+        // ?fac=airfield:5,artificial_lab:3 : 기지 시험 화면에 시설을 레벨까지 지정해 세운다
+        const facQ = (new URLSearchParams(window.location.search).get('fac') || '').split(',').filter(Boolean);
+        let baseData: any = base.base;
+        if (facQ.length) {
+            const seed: any = base.base || INITIAL_BASE;
+            const grid = Math.max(seed.gridSize || 3, 5);
+            const layout = [...(seed.layout || [])];
+            const used = new Set(layout.map((f: any) => `${f.x},${f.y}`));
+            facQ.forEach(spec => {
+                const [type, lv] = spec.split(':');
+                for (let y = 0; y < grid; y++) {
+                    for (let x = 0; x < grid; x++) {
+                        if (used.has(`${x},${y}`) || layout.some((f: any) => f.type === type)) continue;
+                        used.add(`${x},${y}`);
+                        layout.push({ id: `${type}_tester`, type, level: Number(lv) || 1, x, y, width: 1, height: 1 } as any);
+                    }
+                }
+            });
+            baseData = { ...seed, gridSize: grid, layout };
+        }
         return {
             ...base,
             id: 'city_tester',
             name: '테스터',
             level: 60,
+            base: baseData,
             currentLocation: { region, nation, city } as any,
         } as Character;
     }, [region, nation, city]);

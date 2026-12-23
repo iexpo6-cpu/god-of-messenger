@@ -59,8 +59,13 @@ export const areBothAdults = (personA: any, personB: any, currentYear?: number):
  * 2. 성인 <-> 성인 : 연애 시작 가능 (true)
  * 3. 미성년자 <-> 성인 : 윤리적으로 연애 시작 불가 (false)
  */
+/** 인공인간(연금술 인공개조시설에서 만든 존재)은 연애·결혼을 할 수 없다 */
+export const isArtificialHuman = (person: any): boolean =>
+    !!person && (!!person.artificialData || person.race === '인공인간');
+
 export const canStartRomance = (personA: any, personB: any, currentYear?: number): boolean => {
     if (!personA || !personB) return false;
+    if (isArtificialHuman(personA) || isArtificialHuman(personB)) return false;
 
     const aIsMinor = isMinor(personA, currentYear);
     const bIsMinor = isMinor(personB, currentYear);
@@ -75,6 +80,11 @@ export const canStartRomance = (personA: any, personB: any, currentYear?: number
  */
 export const getRomanceEthicsNotice = (personA: any, personB: any, currentYear?: number): string | null => {
     if (canStartRomance(personA, personB, currentYear)) return null;
+
+    if (isArtificialHuman(personA) || isArtificialHuman(personB)) {
+        const who = isArtificialHuman(personA) ? personA : personB;
+        return `인공인간인 ${who.name || '상대'}은(는) 연애·결혼을 할 수 없습니다.`;
+    }
 
     const aIsMinor = isMinor(personA, currentYear);
     const aName = personA.name || '상대';

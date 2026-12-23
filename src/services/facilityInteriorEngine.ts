@@ -695,6 +695,23 @@ export const FACILITY_INTERIOR_BLUEPRINTS: Record<string, FacilityInteriorBluepr
         ],
         decorKinds: ['crate', 'lantern_post']
     },
+    artificial_lab: {
+        facilityType: 'artificial_lab',
+        title: '인공개조시설',
+        sizeClass: 'large',
+        floorTile: 'magye_obsidian',
+        accentFloorTile: 'plaza',
+        wallTheme: 'arcane_stone',
+        ambientColor: '#c084fc',
+        defaultSubModal: 'artificial_lab',
+        primaryStation: {
+            kind: 'transform_pod',
+            label: '인공 신체 조율대',
+            subLabel: '인공인간 코어 등급과 설정 확인 (제작은 연금술 실험실에서)',
+            actionSubModal: 'artificial_lab'
+        },
+        decorKinds: ['arcane_core', 'potion_shelf']
+    },
     transcendence_sanctuary: {
         facilityType: 'transcendence_sanctuary',
         title: '초월의 성소',
@@ -904,7 +921,9 @@ export const generateFacilityInteriorMap = (
 
     // 1. 중앙 핵심 상호작용 스테이션 (농장·광산은 좌상단, 숙소 단지 마당은 배치 생략)
     // 그림 투기장은 링을 크게 (4x4)
-    const bigRing = !!facilityIllus && normalizedType === 'monster_arena';
+    // 비행장은 시설 레벨에 따른 비행선 그림(airfield_ship_lv1~5)을 4x4로 크게 세운다
+    const isAirfield = normalizedType === 'airfield';
+    const bigRing = (!!facilityIllus && normalizedType === 'monster_arena') || isAirfield;
     const primaryW = bigRing ? 4 : 2;
     const primaryH = bigRing ? 4 : 2;
     const primaryX = normalizedType === 'farm' || normalizedType === 'mine' ? 2 : bigRing ? cx - 2 : cx - 1;
@@ -928,7 +947,7 @@ export const generateFacilityInteriorMap = (
         props.push({
             id: `station_primary_${facilityNode.id}`,
             kind: blueprint.primaryStation.kind,
-            spriteKey: blueprint.primaryStation.spriteKey,
+            spriteKey: isAirfield ? `airfield_ship_lv${Math.max(1, Math.min(5, Math.floor(level || 1)))}` : blueprint.primaryStation.spriteKey,
             label: blueprint.primaryStation.label,
             subLabel: dynamicPrimarySub,
             tileX: primaryX,

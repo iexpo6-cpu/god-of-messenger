@@ -40,7 +40,11 @@ export const checkGeneralPromotionEligibility = (character: Character, targetId:
     const target = isPlayer ? character : [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === targetId);
 
     if (!target) return { allowed: false, reason: "대상을 찾을 수 없습니다." };
-    
+
+    if ((target as any).artificialData || target.race === '인공인간') {
+        return { allowed: false, reason: "인공인간은 정해진 수명을 따르는 존재라 제너럴이 될 수 없습니다." };
+    }
+
     const currentJob = target.job;
     
     // 마신(DEMON_GOD)은 이미 정점임

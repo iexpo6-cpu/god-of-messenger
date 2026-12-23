@@ -951,6 +951,9 @@ export interface PregnancyData {
 export interface ArtificialData {
     coreGrade: number;            // 코어 등급 1~5
     createdDate: string;
+    lifespanYears: number;        // 정해진 수명(년). 만든 날부터 이만큼 지나면 코어가 멈춘다
+    lifeManaCrystal?: number;     // 수명에 넣은 마정석 수
+    lifeShinryokuFlower?: number; // 수명에 넣은 신력꽃 수
     persona: string;              // 말투·성격 설명(자유 입력)
     lines: { greet?: string; battleStart?: string; victory?: string; hurt?: string; bond?: string };
     coreTuneCount: number;

@@ -22,6 +22,7 @@ const FACILITY_BASE_BUILD_TIMES: Record<string, number> = {
     child_academy: 240, // 4시간
     monster_arena: 360, // 6시간
     airfield: 480, // 8시간
+    artificial_lab: 720, // 12시간
 };
 
 /**

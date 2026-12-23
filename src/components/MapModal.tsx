@@ -1636,7 +1636,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <MapIcon size={14} />
                         <span>지도</span>
                     </button>
-                    {mode === 'travel' && realm === 'mortal' && (character.currentLocation?.region || '아시아') !== '신계' && (
+                    {/* 기지 비행장에서 탑승한 지도(initialStation)에는 성문 외곽·도보 탐험 탭을 두지 않는다 */}
+                    {mode === 'travel' && realm === 'mortal' && !initialStation && (character.currentLocation?.region || '아시아') !== '신계' && (
                         <>
                             <button
                                 onClick={() => {

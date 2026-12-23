@@ -111,6 +111,7 @@ export const getFacilityFootprint = (facilityType: string, level: number = 1): {
         facilityType === 'training_mastery' ||
         facilityType === 'training' ||
         facilityType === 'child_academy' ||
+        facilityType === 'artificial_lab' ||
         facilityType === 'defense'
     ) {
         baseW = 4;
@@ -342,6 +343,7 @@ const FACILITY_VISUAL_META: Record<string, { icon: string; color: string; activi
     child_academy: { icon: '🎓', color: '#2dd4bf', activity: '🎓 아카데미 교육 중' },
     explorer_observatory: { icon: '🔭', color: '#818cf8', activity: '🔭 던전 관측 중' },
     airfield: { icon: '🛫', color: '#38bdf8', activity: '🛫 항로 관제 중' },
+    artificial_lab: { icon: '🧬', color: '#c084fc', activity: '🧬 코어 조율 중' },
     shinryoku_sanctuary: { icon: '✨', color: '#fde047', activity: '✨ 신력 공명 중' },
     transcendence_sanctuary: { icon: '🌟', color: '#facc15', activity: '🌟 초월 명상 중' }
 };

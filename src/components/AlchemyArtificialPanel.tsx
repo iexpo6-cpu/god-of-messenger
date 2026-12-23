@@ -8,9 +8,13 @@ import {
     ARTIFICIAL_APPEARANCE_CHANGE_GOLD, ARTIFICIAL_COMBAT_STYLES, ARTIFICIAL_CREATE_COST, ARTIFICIAL_FREE_POINTS,
     ARTIFICIAL_LINE_FIELDS, ARTIFICIAL_PERSONALITIES, ARTIFICIAL_ROLES, ARTIFICIAL_STAT_BASE, ARTIFICIAL_STAT_KEYS,
     ARTIFICIAL_UNLOCK_LEVEL, ArtificialForm, ArtificialLines, CORE_MAX_GRADE, CORE_TUNE_MULT,
-    createArtificialHuman, getAllocUsed, getCoreTuneCost, getDefaultArtificialLines, getMissingCost,
+    LIFE_BASE_YEARS, LIFE_MAX_YEARS, LIFE_MIN_MANA, LIFE_PER_FLOWER, LIFE_PER_MANA,
+    calcLifespanYears, createArtificialHuman, getAllocUsed, getArtificialLabLevel, getArtificialRemainingYears, getCoreTuneCost,
+    getCreateCost, getDefaultArtificialLines, getMissingCost, hasArtificialLabUnderConstruction, installArtificialLab,
     listArtificialCompanions, makeEmptyArtificialForm, tuneArtificialCore, updateArtificialSettings, validateArtificialForm
 } from '../services/artificialHumanService';
+import { FACILITY_CONSTRUCTION_COSTS } from '../constants';
+import { getYear } from '../utils';
 
 interface Props {
     character: Character;
@@ -114,15 +118,17 @@ const LinesEditor: React.FC<{ personality: string; lines: ArtificialLines; onCha
     );
 };
 
-const CostLine: React.FC<{ gold: number; mana: number; magic: number; character: Character }> = ({ gold, mana, magic, character }) => {
+const CostLine: React.FC<{ gold: number; mana: number; magic: number; flower?: number; character: Character }> = ({ gold, mana, magic, flower = 0, character }) => {
     const haveMana = (character.base?.resources as any)?.manaCrystal || 0;
     const haveMagic = (character.base?.resources as any)?.magicCrystal || 0;
+    const haveFlower = (character.base?.resources as any)?.shinryoku_flower || 0;
     const cell = (ok: boolean) => (ok ? 'text-emerald-300' : 'text-rose-300');
     return (
         <div className="flex flex-wrap gap-2 text-[11px] font-bold">
             <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(character.money >= gold)}`}>골드 {gold.toLocaleString()}G</span>
-            <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMana >= mana)}`}>마정석 {mana} (보유 {haveMana})</span>
-            <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMagic >= magic)}`}>마법 결정 {magic} (보유 {haveMagic})</span>
+            {mana > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMana >= mana)}`}>마정석 {mana} (보유 {haveMana})</span>}
+            {magic > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMagic >= magic)}`}>마법 결정 {magic} (보유 {haveMagic})</span>}
+            {flower > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveFlower >= flower)}`}>신력꽃 {flower} (보유 {haveFlower})</span>}
         </div>
     );
 };
@@ -138,6 +144,50 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
     const used = getAllocUsed(form.alloc);
     const left = ARTIFICIAL_FREE_POINTS - used;
     const problem = validateArtificialForm(character, form);
+    const artLabLevel = getArtificialLabLevel(character);
+    const artLabBuilding = hasArtificialLabUnderConstruction(character);
+    const currentYear = getYear(character.currentDate || '2000-01-01');
+    const lifespan = calcLifespanYears(form.lifeMana, form.lifeFlower);
+    const haveFlower = (character.base?.resources as any)?.shinryoku_flower || 0;
+
+    if (!locked && artLabLevel < 1) {
+        const labCost = (FACILITY_CONSTRUCTION_COSTS as any)['artificial_lab'] || {};
+        const installProblem = artLabBuilding ? '인공개조시설을 짓는 중입니다. 공사가 끝나면 인공인간을 만들 수 있습니다.' : null;
+        const doInstall = () => {
+            const res = installArtificialLab(character);
+            if ('error' in res) { setMessage(res.error); return; }
+            onUpdateCharacter(res.character, res.message);
+            setMessage(res.message);
+        };
+        return (
+            <div className="p-4 sm:p-6 flex flex-col items-center text-center gap-3">
+                <div className="w-16 h-16 rounded-full bg-purple-950/60 border border-purple-400/50 flex items-center justify-center text-3xl">🧬</div>
+                <h4 className="text-base font-extrabold text-slate-100">인공개조시설이 필요합니다</h4>
+                <p className="text-sm text-slate-400 max-w-md leading-relaxed">
+                    인공인간은 연금술 실험실만으로는 만들 수 없습니다. 연금술 실험실이 Lv.{ARTIFICIAL_UNLOCK_LEVEL}이 되었으니, 여기서 별도의 <span className="text-purple-300 font-bold">인공개조시설</span>을 설치하면 인공인간을 만들 수 있습니다.
+                </p>
+                {!artLabBuilding && (
+                    <div className="flex flex-wrap justify-center gap-2 text-[11px] font-bold text-slate-200">
+                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">골드 {(labCost.gold || 0).toLocaleString()}G</span>
+                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">목재 {labCost.wood || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">석재 {labCost.stone || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">철 {labCost.iron || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">마정석 {labCost.manaCrystal || 0}</span>
+                    </div>
+                )}
+                <button
+                    type="button"
+                    onClick={doInstall}
+                    disabled={Boolean(installProblem)}
+                    className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-400 text-white text-sm font-extrabold active:scale-[0.98] transition-all"
+                >
+                    {artLabBuilding ? '공사 중…' : '🧬 인공개조시설 설치'}
+                </button>
+                {installProblem && <div className="text-[11px] text-amber-300">{installProblem}</div>}
+                {message && <div className="px-3 py-2 rounded-lg bg-slate-900 border border-purple-500/40 text-xs text-purple-100">{message}</div>}
+            </div>
+        );
+    }
 
     if (locked) {
         return (
@@ -231,6 +281,9 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                                                 <span className="text-sm font-extrabold text-slate-100 truncate">{c.name}</span>
                                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-900/60 border border-purple-500/40 text-purple-200 font-bold">코어 {d.coreGrade}/{CORE_MAX_GRADE}</span>
                                                 <span className="text-[10px] text-slate-500">Lv.{c.level} · {c.combatStyle}</span>
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/40 border border-amber-500/40 text-amber-200 font-bold">
+                                                    수명 {d.lifespanYears || LIFE_BASE_YEARS}년 · 남은 {getArtificialRemainingYears(c, currentYear) ?? '?'}년
+                                                </span>
                                             </div>
                                             <div className="text-[11px] text-slate-400 truncate">“{d.lines?.greet || getDefaultArtificialLines(c.personality || '').greet}”</div>
                                         </div>
@@ -363,8 +416,18 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                     ))}
                 </div>
                 <div className="pt-2 border-t border-white/10 space-y-2">
-                    <div className="text-[11px] font-bold text-slate-300">제작 재료</div>
-                    <CostLine gold={ARTIFICIAL_CREATE_COST.gold} mana={ARTIFICIAL_CREATE_COST.manaCrystal} magic={ARTIFICIAL_CREATE_COST.magicCrystal} character={character} />
+                    <div className="text-[11px] font-bold text-slate-300">수명 정하기 <span className="text-slate-500 font-normal">· 만든 뒤에는 바꿀 수 없고, 정한 햇수가 지나면 코어가 멈춥니다</span></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label className="block text-[11px] font-bold text-slate-300">마정석 (+{LIFE_PER_MANA}년씩, 최소 {LIFE_MIN_MANA}개)
+                            <input type="number" min={LIFE_MIN_MANA} max={110} className={inputCls + ' mt-1'} value={form.lifeMana} onChange={e => setForm({ ...form, lifeMana: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
+                        </label>
+                        <label className="block text-[11px] font-bold text-slate-300">신력꽃 (+{LIFE_PER_FLOWER}년씩, 보유 {haveFlower}개)
+                            <input type="number" min={0} max={30} className={inputCls + ' mt-1'} value={form.lifeFlower} onChange={e => setForm({ ...form, lifeFlower: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
+                        </label>
+                    </div>
+                    <div className="text-xs font-extrabold text-amber-200">정해진 수명: {lifespan}년 <span className="text-slate-500 font-normal">(기본 {LIFE_BASE_YEARS}년 + 재료, 최대 {LIFE_MAX_YEARS}년)</span></div>
+                    <div className="text-[11px] font-bold text-slate-300 pt-1">제작 재료</div>
+                    <CostLine {...(() => { const c = getCreateCost(form); return { gold: c.gold, mana: c.manaCrystal, magic: c.magicCrystal, flower: c.shinryokuFlower || 0 }; })()} character={character} />
                     <button
                         type="button"
                         onClick={create}

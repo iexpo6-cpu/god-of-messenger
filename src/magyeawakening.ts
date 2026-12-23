@@ -41,6 +41,11 @@ export const checkMagyeAwakeningEligibility = (character: Character, targetId: s
 
     if (!target) return { allowed: false, reason: "대상을 찾을 수 없습니다." };
 
+    // 인공인간은 정해진 수명을 따르므로 제너럴이 될 수 없다
+    if ((target as any).artificialData || target.race === '인공인간') {
+        return { allowed: false, reason: "인공인간은 정해진 수명을 따르는 존재라 마계 제너럴이 될 수 없습니다." };
+    }
+
     // 1. 레벨 확인
     if (target.level < MAGYE_AWAKENING_CONFIG.REQUIRED_LEVEL) {
         return { allowed: false, reason: `레벨 ${MAGYE_AWAKENING_CONFIG.REQUIRED_LEVEL} 이상이어야 마신의 부름에 응할 수 있습니다. (현재: Lv.${target.level})` };
