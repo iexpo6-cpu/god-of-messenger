@@ -268,6 +268,46 @@
       body.no-screen-shake .animate-shake {
         animation: none !important;
       }
+      
+      /* ======================================================== */
+      
+      /* [가독성] 모달(어두운 배경 위에 뜨는 창) 안의 너무 작은 글자와 흐린 글자를 키운다.   */
+      
+      /* 기능·배치는 그대로, 글자 크기와 줄 간격, 흐린 회색 글자 색만 바꾼다.           */
+      
+      /* 전투·지도 화면(배경 막이 없는 전체 화면)은 건드리지 않는다.                   */
+      
+      /* ======================================================== */
+      
+      .fixed.inset-0[class*="bg-black/"] .text-\[8px\],
+      .fixed.inset-0[class*="backdrop-blur"] .text-\[8px\] { font-size: 10px; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-\[9px\],
+      .fixed.inset-0[class*="backdrop-blur"] .text-\[9px\] { font-size: 11px; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-\[10px\],
+      .fixed.inset-0[class*="backdrop-blur"] .text-\[10px\] { font-size: 12px; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-\[11px\],
+      .fixed.inset-0[class*="backdrop-blur"] .text-\[11px\] { font-size: 13px; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-xs,
+      .fixed.inset-0[class*="backdrop-blur"] .text-xs { font-size: 13px; line-height: 1.55; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-sm,
+      .fixed.inset-0[class*="backdrop-blur"] .text-sm { line-height: 1.6; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-slate-500,
+      .fixed.inset-0[class*="backdrop-blur"] .text-slate-500 { color: #94a3b8; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-slate-600,
+      .fixed.inset-0[class*="backdrop-blur"] .text-slate-600 { color: #8493ab; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-gray-500,
+      .fixed.inset-0[class*="backdrop-blur"] .text-gray-500 { color: #9ca3af; }
+      
+      .fixed.inset-0[class*="bg-black/"] .text-gray-600,
+      .fixed.inset-0[class*="backdrop-blur"] .text-gray-600 { color: #8b93a1; }
     </style>
 
   <script type="importmap">
@@ -283,9 +323,9 @@
   }
 }
 </script>
-  <script type="module" crossorigin src="./assets/index-KfS-vape.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/vendor-ui-C7WO51LJ.js">
-  <link rel="modulepreload" crossorigin href="./assets/vendor-react-C_ZSHzOd.js">
+  <script type="module" crossorigin src="./assets/index-R056hqX4.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vendor-ui-9_aTorus.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-react-nBGAhJBe.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-supabase-DNRf-bvf.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-firebase--AP3hkuo.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-ai-BrNDKJM8.js">
