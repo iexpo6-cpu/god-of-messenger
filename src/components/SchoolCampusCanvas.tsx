@@ -2816,6 +2816,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 };
 
                 if (!activeSchoolTier) {
+                    // 그림 맵은 건물이 그림에 이미 있으므로 학생을 먼저 그리고 입구 라벨을 그 위에 얹는다 (이름표가 라벨을 가리지 않게)
+                    if (illusDef) plazaStudents.forEach(drawNpcActor);
                     buildingSlots.forEach(b => {
                         const bx = b.tx * ts;
                         const by = b.ty * ts;
@@ -2900,8 +2902,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         ctx.fillText(b.ageLabel, lx, ly - 6);
                     });
 
-                    plazaStudents.forEach(drawNpcActor);
+                    if (!illusDef) plazaStudents.forEach(drawNpcActor);
                 } else if (!activeRoom) {
+                    if (illusDef && !isSchoolNight) campusStudents.forEach(drawNpcActor);
                     campusBuildings.forEach(b => {
                         const bx = b.tx * ts;
                         const by = b.ty * ts;
@@ -2986,7 +2989,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                             ctx.fillText('🔒 야간 폐쇄 (기숙사만 이용 가능)', lx, ly - 26);
                         }
                     });
-                    if (!isSchoolNight) {
+                    if (!illusDef && !isSchoolNight) {
                         campusStudents.forEach(drawNpcActor);
                     }
                 } else {

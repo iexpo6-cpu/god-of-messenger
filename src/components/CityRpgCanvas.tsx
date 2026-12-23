@@ -2149,7 +2149,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 <button
                     type="button"
                     onClick={handleInteract}
-                    className="absolute top-[88px] left-2.5 max-w-[55%] sm:left-1/2 sm:-translate-x-1/2 sm:top-auto sm:bottom-20 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-950/92 hover:bg-amber-950/90 border-2 border-amber-400/80 text-amber-200 text-[11px] sm:text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer z-20 max-w-[72%] sm:max-w-none truncate"
+                    className="absolute top-[88px] left-2.5 max-w-[55%] sm:left-1/2 sm:-translate-x-1/2 sm:top-[88px] sm:bottom-auto px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-950/92 hover:bg-amber-950/90 border-2 border-amber-400/80 text-amber-200 text-[11px] sm:text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer z-20 max-w-[72%] sm:max-w-none truncate"
                 >
                     <Sparkles size={13} className="text-amber-400 shrink-0" />
                     <span className="truncate">{nearbyLabel}</span>
