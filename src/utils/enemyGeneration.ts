@@ -83,6 +83,10 @@ export const generateEnemyStats = (level: number, type: 'normal' | 'elite' | 'bo
         const lowLevelScale = 0.3 + 0.4 * (lvl / 100);
         calculatedHp = Math.floor(calculatedHp * lowLevelScale);
     }
+    // 갓 시작한 캐릭터는 한 번에 몇 점밖에 못 깎는다: 10레벨까지는 HP 절반, 20레벨까지 서서히 원래대로
+    if (lvl < 20) {
+        calculatedHp = Math.floor(calculatedHp * (0.5 + 0.5 * Math.max(0, lvl - 10) / 10));
+    }
 
     const calculatedMp = lvl * 20;
 

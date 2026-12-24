@@ -428,14 +428,18 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 shinryokuType: '무속성'
             };
             const [minL, maxL] = zone.levelRange;
-            const lvl = minL + Math.floor(Math.random() * Math.max(1, maxL - minL + 1));
+            const plv = Math.max(1, character.level || 1);
+            // 구역 범위 안에서 내 레벨 근처(-3 ~ +1)로 나온다. 구역이 내 레벨보다 높으면 그 구역의 최저 레벨
+            const top = Math.max(minL, Math.min(maxL, plv + 1));
+            const low = Math.max(minL, Math.min(top, plv - 3));
+            const lvl = low + Math.floor(Math.random() * (top - low + 1));
             const isElite = idx % 5 === 4;
             const px = (slot.tx + 0.5) * CITY_TILE_SIZE;
             const py = (slot.ty + 0.5) * CITY_TILE_SIZE;
             return {
                 id: `hm_${idx}_${Date.now()}`,
                 name: isElite ? `${pick.name} (우두머리)` : pick.name,
-                level: isElite ? lvl + 3 : lvl,
+                level: isElite ? lvl + 2 : lvl,
                 isElite,
                 visualUrl: pick.visualUrl,
                 shinryokuType: pick.shinryokuType,
@@ -450,7 +454,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 respawnTimer: 0
             };
         },
-        [monsterPool]
+        [monsterPool, character.level]
     );
 
     const monsterSpawnSlots = useMemo(() => {
@@ -635,7 +639,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             playerRef.current.targetY = null;
 
             if (onStartBattle) {
-                const count = m.isElite ? 2 : 1 + Math.floor(Math.random() * 2);
+                // 레벨 5 전에는 혼자 싸우므로 한 마리씩
+                const count = (character.level || 1) < 5 ? 1 : m.isElite ? 2 : 1 + Math.floor(Math.random() * 2);
                 const enemies: Enemy[] = [];
                 for (let i = 0; i < count; i++) {
                     const isBossUnit = i === 0 && m.isElite;
@@ -656,7 +661,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             }
             onEnterField(activeZone.zone.id, activeZone.zone.levelRange[0], activeZone.zone.levelRange[1]);
         },
-        [activeZone, onStartBattle, onEnterField]
+        [activeZone, onStartBattle, onEnterField, character.level]
     );
 
     const findNearestZone = useCallback(() => {

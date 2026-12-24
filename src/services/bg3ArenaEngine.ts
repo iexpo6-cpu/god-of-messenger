@@ -650,7 +650,7 @@ export const buildBg3EnemyUnits = (
         const rawAtk = (enemy as any).attack ?? enemy.stats?.str ?? enemy.stats?.int ?? 40;
         const rawDef = (enemy as any).defense ?? enemy.stats?.def ?? 15;
         const maxHp = Math.max(
-            80,
+            (enemy.level || 1) < 20 ? 15 : 80,
             Math.floor(calcFinal?.maxHp || 0),
             Math.floor(enemy.maxHp || 0),
             Math.floor(enemy.stats?.maxHp || 0),
