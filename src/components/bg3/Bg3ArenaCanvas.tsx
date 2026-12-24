@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Bg3TutorialOverlay, { markBg3TutorialSeen, shouldShowBg3Tutorial } from './Bg3TutorialOverlay';
+import Bg3TutorialOverlay, { clearBg3Tutorial, isBg3TutorialReserved } from './Bg3TutorialOverlay';
 import { bgmManager } from '../../services/bgmManager';
 import { Character, ClassTier, Companion, Enemy, JobType, Skill, SkillType } from '../../types';
 import { SHINRYOKU_AFFINITY } from '../../constants';
@@ -812,11 +812,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     }, []);
     const [autoBattle, setAutoBattle] = useState<boolean>(false);
     // 첫 전투 안내. 읽는 동안에는 적도 움직이지 않는다
-    const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => !isLargeWar && shouldShowBg3Tutorial(character.name, character.level));
-    const closeTutorial = useCallback(() => {
-        markBg3TutorialSeen(character.name);
-        setTutorialOpen(false);
-    }, [character.name]);
+    const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => !isLargeWar && isBg3TutorialReserved(character.name));
+    const closeTutorial = useCallback(() => setTutorialOpen(false), []);
+    // 한 번 뜨면 바로 예약을 지운다 (안내를 닫지 않고 나가도 다음 전투에는 뜨지 않는다)
+    useEffect(() => {
+        if (tutorialOpen) clearBg3Tutorial(character.name);
+    }, [tutorialOpen, character.name]);
     const [fastMode, setFastMode] = useState<boolean>(false);
     const [bannerMsg, setBannerMsg] = useState<string>('전투 개시! 바닥을 눌러 이동하거나 스킬을 선택하세요.');
     const [combatLogs, setCombatLogs] = useState<Array<{ id: string; round: number; text: string; tone?: 'info' | 'dmg' | 'heal' | 'warn' }>>([

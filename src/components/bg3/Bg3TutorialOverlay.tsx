@@ -1,20 +1,28 @@
 import React, { useEffect, useState } from 'react';
 
-/** 첫 전투 안내를 봤는지 기억하는 키 (캐릭터마다 한 번) */
-const tutorialKey = (name: string) => `shinryoku_bg3_tutorial_${name}`;
+/**
+ * 안내는 새로 만든 캐릭터의 첫 전투에서만 뜬다.
+ * 캐릭터를 만들 때 예약해 두고, 안내가 한 번 뜨면 예약을 지운다.
+ */
+const tutorialKey = (name: string) => `shinryoku_bg3_tutorial_pending_${name}`;
 
-export const shouldShowBg3Tutorial = (name: string, level: number): boolean => {
-    if ((level || 1) > 5) return false;
+export const reserveBg3Tutorial = (name: string) => {
     try {
-        return !localStorage.getItem(tutorialKey(name));
+        localStorage.setItem(tutorialKey(name), '1');
+    } catch {}
+};
+
+export const isBg3TutorialReserved = (name: string): boolean => {
+    try {
+        return Boolean(localStorage.getItem(tutorialKey(name)));
     } catch {
         return false;
     }
 };
 
-export const markBg3TutorialSeen = (name: string) => {
+export const clearBg3Tutorial = (name: string) => {
     try {
-        localStorage.setItem(tutorialKey(name), '1');
+        localStorage.removeItem(tutorialKey(name));
     } catch {}
 };
 

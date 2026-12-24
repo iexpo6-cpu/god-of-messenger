@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { reserveBg3Tutorial } from './components/bg3/Bg3TutorialOverlay';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
@@ -2372,6 +2373,7 @@ useEffect(() => {
       }
       const enrichedData = { ...formData, currentLocation: startLoc };
       originalHandleCharacterSubmit(enrichedData);
+      reserveBg3Tutorial(formData.name);
       setIsTutorialGuideOpen(true);
   };
 
