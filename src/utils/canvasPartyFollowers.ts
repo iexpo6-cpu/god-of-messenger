@@ -23,7 +23,8 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 
-export const MAX_PARTY_FOLLOWERS = 4;
+/** 파티 동료는 최대 5명(MAX_PARTY_SIZE) → 플레이어까지 6명이 줄줄이 따라온다 */
+export const MAX_PARTY_FOLLOWERS = 5;
 
 export interface PartyFollower {
     id: string;
@@ -47,7 +48,7 @@ export const buildPartyFollowers = (companions: CompanionLike[] | undefined, reg
         };
     });
 
-/** 동료 목록(최대 4명)과 스프라이트 미리 불러오기 */
+/** 동료 목록(최대 5명)과 스프라이트 미리 불러오기 */
 export const usePartyFollowers = (companions: CompanionLike[] | undefined, region?: string, nation?: string): PartyFollower[] => {
     const followers = useMemo(() => buildPartyFollowers(companions, region, nation), [companions, region, nation]);
     useEffect(() => {

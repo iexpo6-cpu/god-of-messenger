@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
+import { MAX_PARTY_FOLLOWERS } from '../utils/canvasPartyFollowers';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -241,9 +242,9 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     const playerGenderKey: RpgSpriteGenderKey = playerSprite.genderKey;
     const playerSpriteUrl = playerSprite.url;
 
-    // 파티 동료(최대 4명) 팔로워 스프라이트 정보 (각 동료 고유 rpgSpriteKey 또는 개성 있는 결정적 배정)
+    // 파티 동료(최대 5명) 팔로워 스프라이트 정보 (각 동료 고유 rpgSpriteKey 또는 개성 있는 결정적 배정)
     const followers = useMemo(() => {
-        return (character.companions || []).slice(0, 4).map((c, idx) => {
+        return (character.companions || []).slice(0, MAX_PARTY_FOLLOWERS).map((c, idx) => {
             const resolved = resolveEntityRpgSprite(c, region, nation);
             return {
                 id: c.id || `comp_${idx}`,
