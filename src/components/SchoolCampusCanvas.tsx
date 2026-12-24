@@ -2796,17 +2796,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     } else {
                         drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
                     }
-                    const tierTag = !activeSchoolTier && npc.id.startsWith('stu_plaza_') ? npc.role.match(/^(초급|중급|고급)/)?.[1] : undefined;
-                    const nameTag = tierTag ? `${npc.name} · ${tierTag}` : npc.name;
                     ctx.font = 'bold 10px sans-serif';
-                    const tw = Math.max(58, ctx.measureText(nameTag).width + 12);
+                    const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                     ctx.beginPath();
                     ctx.roundRect(nx - tw / 2, ny - 48, tw, 17, 4);
                     ctx.fill();
                     ctx.fillStyle = npc.opensZone ? '#fde047' : '#e0f2fe';
                     ctx.textAlign = 'center';
-                    ctx.fillText(nameTag, nx, ny - 36);
+                    ctx.fillText(npc.name, nx, ny - 36);
                 };
 
                 if (!activeSchoolTier) {
