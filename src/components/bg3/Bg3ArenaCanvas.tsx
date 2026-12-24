@@ -16,6 +16,8 @@ import {
     Bg3Unit,
     buildBg3AllyUnits,
     buildBg3EnemyUnits,
+    reinforceWarEnemies,
+    WAR_MAX_COMPANIONS,
     buildBg3Initiative,
     calculateBg3Damage,
     createBg3SummonUnits,
@@ -602,8 +604,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             if (c?.mountedMonster?.id) mountedIds.add(c.mountedMonster.id);
             if (c?.mountedMonsterId) mountedIds.add(c.mountedMonsterId);
         });
-        return baseList.filter(c => c && !mountedIds.has(c.id)).slice(0, 6);
-    }, [isOneOnOne, challengerCompanionId, companions, character.companions, character.mountedMonster, character.mountedMonsterId]);
+        const isWarField = (arenaTier || (isLargeWar ? 'war' : 'boss')) === 'war';
+        return baseList.filter(c => c && !mountedIds.has(c.id)).slice(0, isWarField ? WAR_MAX_COMPANIONS : 6);
+    }, [isOneOnOne, challengerCompanionId, companions, character.companions, character.mountedMonster, character.mountedMonsterId, arenaTier, isLargeWar]);
 
     const resolvedArenaTier: Bg3ArenaTier = arenaTier || (isLargeWar ? 'war' : 'boss');
 
@@ -715,7 +718,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             challengerCompanionId
         );
         const foes = buildBg3EnemyUnits(
-            enemies,
+            resolvedArenaTier === 'war' ? reinforceWarEnemies(enemies, resolvedCompanions.length) : enemies,
             region || character.currentLocation?.region,
             nation || character.currentLocation?.nation,
             arenaW,

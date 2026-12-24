@@ -67,6 +67,45 @@ export const isMythicBossEntity = (enemy?: Enemy | null): boolean => {
     return false;
 };
 
+/** 전쟁 전투의 출격 인원: 동료(플레이어 제외)와 적 부대의 상한 */
+export const WAR_MAX_COMPANIONS = 12;
+export const WAR_MAX_ENEMIES = 18;
+
+/**
+ * 전쟁에서는 적이 모자라면 증원 병력을 채운다. 기본 10부대이고, 동료를 4명보다 많이 데려가면 그만큼 더 온다.
+ * 증원은 보스가 아닌 적을 본뜬 약한 병사(체력·능력치 70%)이고, 지도자만 있는 결전에서는 더 약한 호위병이 된다.
+ */
+export const reinforceWarEnemies = (enemies: Enemy[], companionCount: number): Enemy[] => {
+    const list = [...(enemies || [])];
+    if (list.length === 0) return list;
+    const target = Math.min(WAR_MAX_ENEMIES, 10 + Math.max(0, companionCount - 4));
+    const isLeader = (e: Enemy) => Boolean((e as any).isBoss) || isMythicBossEntity(e) || /\[(보스|BOSS|성전 사자|반역|국가 지도자|마신)\]/.test(e.name || '');
+    const soldiers = list.filter(e => !isLeader(e));
+    const scale = soldiers.length > 0 ? 0.7 : 0.25;
+    const pool = soldiers.length > 0 ? soldiers : list;
+    for (let i = 0; list.length < target; i++) {
+        const src = pool[i % pool.length];
+        const cut = (v: number | undefined, k = scale) => Math.max(1, Math.floor((v || 0) * k));
+        const maxHp = cut(src.stats?.maxHp || src.maxHp || src.hp);
+        const stats: any = src.stats ? { ...src.stats, hp: maxHp, maxHp } : undefined;
+        if (stats) (['str', 'int', 'agi', 'wis', 'def', 'ctrl'] as const).forEach(k => { stats[k] = cut(stats[k], 0.7); });
+        const baseName = soldiers.length > 0 ? String(src.name || '').replace(/\[.*?\]/g, '').trim() : '';
+        list.push({
+            ...src,
+            id: `war_reinf_${i}`,
+            name: `${baseName || '호위병'} (증원)`,
+            level: soldiers.length > 0 ? src.level : Math.min(2999, src.level || 1),
+            hp: maxHp,
+            maxHp,
+            stats,
+            isBoss: false,
+            isMythicBoss: false,
+            isSeasonalBoss: false
+        } as Enemy);
+    }
+    return list;
+};
+
 export type Bg3SurfaceType =
     | 'water'
     | 'fire'
@@ -559,8 +598,10 @@ export const buildBg3AllyUnits = (
         [arenaW * 0.44, arenaH - 310],
         [arenaW * 0.56, arenaH - 310],
     ];
-    selectedCompanions.slice(0, 6).forEach((c, idx) => {
-        const [px, py] = positions[idx] || [arenaW * (0.3 + idx * 0.08), arenaH - 210];
+    const isWarField = arenaW >= WAR_ARENA_W;
+    selectedCompanions.slice(0, isWarField ? WAR_MAX_COMPANIONS : 6).forEach((c, idx) => {
+        // 7번째부터는 뒷줄에 나란히 선다
+        const [px, py] = positions[idx] || [arenaW * (0.3 + (idx - 6) * 0.08), arenaH - 390];
         result.push(makeUnit(c, false, px, py));
     });
     return result;
@@ -593,11 +634,13 @@ export const buildBg3EnemyUnits = (
         [arenaW * 0.50, Math.min(560, arenaH * 0.28)],
     ];
 
-    return ordered.slice(0, 8).map((enemy, idx) => {
+    return ordered.slice(0, arenaW >= WAR_ARENA_W ? WAR_MAX_ENEMIES : 8).map((enemy, idx) => {
         const isMythic = isMythicBossEntity(enemy);
         const isNamedBoss = Boolean((enemy as any).isBoss) || Boolean(enemy.name && /\[보스\]|\[BOSS\]|\[성전 사자\]|\[반역\]|\[국가 지도자\]|\[마신\]/.test(enemy.name));
         const isBoss = isMythic || isNamedBoss;
-        const [x, y] = positions[idx] || [arenaW * 0.5, 240];
+        // 9번째부터는 앞 열 뒤에 두 줄로 선다
+        const extra = idx - positions.length;
+        const [x, y] = positions[idx] || [arenaW * (0.3 + (extra % 5) * 0.1), 440 + Math.floor(extra / 5) * 120];
         let calcFinal: any = null;
         try {
             calcFinal = calculateFinalStats(enemy as any)?.finalStats || null;

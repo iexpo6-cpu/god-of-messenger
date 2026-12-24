@@ -6,6 +6,7 @@ import {
     MilitaryRank, SkillType, ClassTier, JobType, CombatState, ActiveStatus, MilitaryData
 } from '../types';
 import { generateWarEnemies } from '../warbattlesystem';
+import { WAR_MAX_COMPANIONS } from '../services/bg3ArenaEngine';
 import { generateNationalLeader } from '../warleadersystem';
 import { calculateTotalStats, calculateFinalStats, calculateDamage, generateProceduralEnemy, getEntityAllCombatSkills } from '../utils';
 import { MILITARY_RANK_ORDER } from '../constants';
@@ -147,7 +148,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
     // 선택된 출진 동료 ID 목록 (최대 6명 소집 가능)
     const [selectedCompanionIds, setSelectedCompanionIds] = useState<string[]>(() => {
-        return (character.companions || []).slice(0, 4).map(c => c.id);
+        return (character.companions || []).slice(0, WAR_MAX_COMPANIONS).map(c => c.id);
     });
 
     // 전술판 배치 유닛 목록
@@ -1232,7 +1233,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                             {/* 동료 선택 그리드 */}
                             <div className="space-y-3">
                                 <div className="flex justify-between items-center text-xs text-slate-400 px-2">
-                                    <span>소집 가능한 동료 풀 ({selectedCompanionIds.length}/6명 선택됨)</span>
+                                    <span>소집 가능한 동료 풀 ({selectedCompanionIds.length}/{WAR_MAX_COMPANIONS}명 선택됨)</span>
                                     <span>* 전술판에서 단독 전투하거나 인접 아군과 겹쳐 결합(Pair-Up)할 수 있습니다.</span>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto custom-scrollbar p-1">
@@ -1246,7 +1247,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                                     if (isSelected) {
                                                         setSelectedCompanionIds(prev => prev.filter(id => id !== comp.id));
                                                     } else {
-                                                        if (selectedCompanionIds.length >= 6) return;
+                                                        if (selectedCompanionIds.length >= WAR_MAX_COMPANIONS) return;
                                                         setSelectedCompanionIds(prev => [...prev, comp.id]);
                                                     }
                                                 }}
