@@ -417,7 +417,8 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
     const defaultPack = resolveBuildingPackKey(cultureKey);
     const buildingPackKey = base?.customBuildingPack || defaultPack;
 
-    const exitGate = { x: cx - 1, y: rows - 1, w: 3, h: 1 };
+    const gateMargin = Math.max(4, Math.min(13, Math.round(rows * 0.14)));
+    const exitGate = { x: cx - 1, y: Math.max(10, rows - gateMargin), w: 3, h: 1 };
 
     // 1. 기본 자연 도로/광장 + 사용자 customTiles 오버라이드 병합
     const floorOverrides: Record<string, BaseFloorTileId> = {};
@@ -1040,7 +1041,7 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         const learnedLeap = hasDimensionalLeapSkill(character);
         const sageSafe = ensureNonSolidPos(
             (cx + 2 + 0.5) * BASE_TILE_SIZE,
-            (Math.max(hqDoorY + 1, rows - 3) - 1 + 0.5) * BASE_TILE_SIZE
+            (Math.max(hqDoorY + 1, exitGate.y - 3) + 0.5) * BASE_TILE_SIZE
         );
         const sagePx = sageSafe.px;
         const sagePy = sageSafe.py;
@@ -1090,7 +1091,7 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         decorations,
         residents,
         farmMonsters,
-        spawnPos: { x: cx, y: Math.max(hqDoorY + 1, rows - 3) },
+        spawnPos: { x: cx, y: Math.max(hqDoorY + 1, exitGate.y - 2) },
         exitGate
     };
 };
