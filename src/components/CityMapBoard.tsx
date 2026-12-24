@@ -1049,6 +1049,7 @@ const CityMapBoard: React.FC<Props> = ({
                             }}
                             exitsToField={outskirtsExitsToField(loc.region)}
                             onStartBattle={onStartBattle}
+                            onUpdateCharacter={onUpdateCharacter}
                             pauseEncounters={pauseEncounters}
                             tiledEntrances={getTiledEntrancesFor('outskirts_hub', loc.city)}
                             onEnterTiledMap={enterTiledMap}

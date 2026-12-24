@@ -15,7 +15,7 @@ function getDailySeedRandom(dateStr: string, cityStr: string, personId: string):
 }
 
 /** 우연한 만남이 일어나는 장소 */
-export type EncounterPlace = 'city' | 'commercial' | 'residential' | 'overland' | 'guild' | 'military';
+export type EncounterPlace = 'city' | 'commercial' | 'residential' | 'overland' | 'guild' | 'military' | 'gate' | 'outskirts' | 'temple';
 
 export const ENCOUNTER_PLACE_INFO: Record<EncounterPlace, { label: string; strolling: string }> = {
     city: { label: '도심', strolling: '거리를 걷던 중' },
@@ -24,6 +24,9 @@ export const ENCOUNTER_PLACE_INFO: Record<EncounterPlace, { label: string; strol
     overland: { label: '들길', strolling: '들길을 걷던 중' },
     guild: { label: '용병 길드', strolling: '용병 길드에 들른 참에' },
     military: { label: '군사 사령부', strolling: '군사 사령부를 지나던 중' },
+    gate: { label: '성문 밖', strolling: '성문 밖 길목을 지나던 중' },
+    outskirts: { label: '도시 외곽', strolling: '도시 외곽을 걷던 중' },
+    temple: { label: '신전', strolling: '신전 뜰을 거닐던 중' },
 };
 
 /** 도시에서 하루에 우연한 만남이 생길 확률 (장소를 모두 합친 값) */
@@ -120,9 +123,13 @@ export function getRandomEncounterAt(character: Character, currentLoc: Location 
     if (isOverland) return person;
 
     // 그 사람이 오늘 있는 곳. 용병은 길드에, 군인은 사령부에 있을 때가 많다
-    const places: EncounterPlace[] = ['city', 'commercial', 'residential'];
+    const places: EncounterPlace[] = ['city', 'commercial', 'residential', 'gate', 'outskirts'];
     if (isMercenary(person)) places.push('guild', 'guild');
     if (isSoldier(person)) places.push('military', 'military');
+    // 성전 방문자는 신전 뜰에서 마주칠 때가 많다 (학교는 교정에 동창이 이미 서 있으므로 따로 두지 않는다)
+    if (Object.values(character.base?.templeVisitors || {}).some((v: any) => Array.isArray(v) && v.some(x => x.id === person.id))) {
+        places.push('temple', 'temple');
+    }
     const spot = places[Math.floor(getDailySeedRandom(today, currentLoc.city, `${person.id}_place`) * places.length)];
     return spot === place ? person : null;
 }

@@ -11,6 +11,7 @@ import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
+import { useStandingEncounter } from './useRandomEncounter';
 import { TEMPLE_MESSENGER_MAP, MAGYE_LEADERS } from '../constants';
 import { DIVINE_REALM_BOSSES, getBossByLocation } from '../bossMonsters';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
@@ -787,8 +788,35 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     });
     const keysRef = useRef<Set<string>>(new Set());
 
+    // 우연한 만남: 성전 뜰에 방문자·동창 같은 인연이 서 있는 날이 있다 (신의 거처는 제외)
+    const encounterPos = useMemo(() => {
+        if (!illus || isEllaSanctum) return null;
+        const sx = illus.spawn[0] + 0.5;
+        const sy = illus.spawn[1] + 0.5;
+        for (const [dx, dy] of [[3, -2], [-3, -2], [4, 0], [-4, 0], [0, -4], [3, 2], [-3, 2]]) {
+            const px = (sx + dx) * TILE;
+            const py = (sy + dy) * TILE;
+            if (!isSacredPointBlocked(illus, TILE, px, py)) return { x: px, y: py };
+        }
+        return null;
+    }, [illus, isEllaSanctum]);
+    const encounter = useStandingEncounter({
+        character,
+        place: encounterPos ? 'temple' : null,
+        region,
+        nation,
+        city,
+        onUpdateCharacter,
+        onBattle: onBattle ? (enemy, type, source) => onBattle(enemy, type, source) : undefined,
+        pos: encounterPos,
+        reach: TILE * 1.7
+    });
+    const encounterRef = useRef(encounter);
+    encounterRef.current = encounter;
+    const [nearEncounter, setNearEncounter] = useState(false);
+
     const modalOpenRef = useRef(false);
-    const hasOverlayOpen = !!(activeTempleTab || isAwakeningOpen || interiorId || isReceptionModalOpen || selectedBuildingMenu || selectedNpc || authAlert);
+    const hasOverlayOpen = !!(activeTempleTab || isAwakeningOpen || interiorId || isReceptionModalOpen || selectedBuildingMenu || selectedNpc || authAlert || encounter.modal);
     useEffect(() => {
         modalOpenRef.current = hasOverlayOpen;
         if (hasOverlayOpen) {
@@ -909,6 +937,10 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
+        if (encounterRef.current.isNear(p.x, p.y)) {
+            encounterRef.current.open();
+            return;
+        }
         let bestB: TempleBuilding | null = null;
         let bestBD = TILE * 3.0;
         for (const b of activeBuildings) {
@@ -1029,6 +1061,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
                     const p = playerRef.current;
+                    const isNearEnc = encounterRef.current.isNear(p.x, p.y);
+                    setNearEncounter(prev => (prev === isNearEnc ? prev : isNearEnc));
                     const speed = 340;
                     let dx = 0;
                     let dy = 0;
@@ -1307,6 +1341,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         }
                     });
 
+                    encounterRef.current.draw(ctx);
+
                     // 5. 플레이어 렌더링 (동료는 뒤따라 걷는다)
                     partyTrailRef.current.update(p.x, p.y, p.dir);
                     drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18 });
@@ -1471,6 +1507,18 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 onClick={handleCanvasClick}
                 className="w-full h-full block cursor-pointer"
             />
+
+            {nearEncounter && encounter.present && !hasOverlayOpen && (
+                <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30">
+                    <button
+                        type="button"
+                        onClick={() => encounter.open()}
+                        className="px-4 py-2 rounded-xl bg-purple-950/95 hover:bg-purple-900 text-purple-100 text-xs font-black border-2 border-purple-400 shadow-2xl cursor-pointer"
+                    >
+                        ✨ {encounter.name}와(과) 이야기하기 [Space]
+                    </button>
+                </div>
+            )}
 
             {/* 상단 HUD */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
@@ -1690,6 +1738,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     onBattle={(enemy, type) => onBattle?.(enemy, type || 'normal', 'reception')}
                 />
             )}
+
+            {encounter.modal}
         </div>
     );
 };

@@ -2,10 +2,11 @@
  * 우연한 만남을 캔버스에 붙이는 공용 훅.
  * 상업·거주지구, 도보 탐험, 용병 길드, 군대 캔버스가 같은 방식으로 인물을 세우고 만남 창을 연다.
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Companion, Enemy } from '../types';
 import { EncounterPlace, getRandomEncounterAt } from '../services/randomEncounterService';
-import { resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
+import { loadRpgSpriteImage, resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
+import { drawEncounterNpc } from '../utils/canvasEncounterNpc';
 import RandomEncounterModal from './RandomEncounterModal';
 
 interface Params {
@@ -73,4 +74,30 @@ export const useRandomEncounter = ({ character, place, region, nation, city, onU
     ) : null;
 
     return { npc, spriteUrl, open, openRef, modal };
+};
+
+/**
+ * 한 자리에 가만히 서 있는 만남 인물을 캔버스에 붙이는 간편판.
+ * pos는 캔버스 세계 좌표(px)의 서 있는 자리다. null이면 인물이 나타나지 않는다.
+ * 사용: 이동 루프 맨 앞에서 openRef.current면 멈추고, 상호작용 키에서 isNear → open, 그림에서 draw(ctx), JSX에 modal.
+ */
+export const useStandingEncounter = (params: Params & { pos: { x: number; y: number } | null; reach: number }) => {
+    const { pos, reach, ...rest } = params;
+    const enc = useRandomEncounter(rest);
+    const name = enc.npc?.name || '';
+    useEffect(() => {
+        if (enc.spriteUrl) void loadRpgSpriteImage(enc.spriteUrl);
+    }, [enc.spriteUrl]);
+    const present = Boolean(name && pos);
+    const isNear = useCallback(
+        (x: number, y: number) => present && Math.hypot(pos!.x - x, pos!.y - y) <= reach,
+        [present, pos?.x, pos?.y, reach]
+    );
+    const draw = useCallback(
+        (ctx: CanvasRenderingContext2D) => {
+            if (present) drawEncounterNpc(ctx, enc.spriteUrl, name, pos!.x, pos!.y);
+        },
+        [present, enc.spriteUrl, name, pos?.x, pos?.y]
+    );
+    return { ...enc, name, present, pos, isNear, draw };
 };

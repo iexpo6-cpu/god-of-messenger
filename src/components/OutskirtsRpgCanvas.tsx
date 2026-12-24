@@ -43,6 +43,7 @@ import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprints, Skull, Sword, X } from 'lucide-react';
 import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
+import { useStandingEncounter } from './useRandomEncounter';
 
 interface OutskirtsRpgCanvasProps {
     character: Character;
@@ -60,6 +61,8 @@ interface OutskirtsRpgCanvasProps {
     onEnterTiledMap?: (entrance: TiledMapEntrance) => void;
     /** 처음 설 위치 (칸 단위, Tiled 맵에서 돌아올 때) */
     initialPlayerTile?: { tx: number; ty: number } | null;
+    /** 우연히 만난 인연과의 대화 (없으면 만남이 생기지 않는다) */
+    onUpdateCharacter?: (newChar: Character, logMsg: string) => void;
 }
 
 interface PlacedHuntZone {
@@ -218,7 +221,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     pauseEncounters = false,
     tiledEntrances,
     onEnterTiledMap,
-    initialPlayerTile
+    initialPlayerTile,
+    onUpdateCharacter
 }) => {
     // 파티 동료 따라오기
     const partyFollowers = usePartyFollowers(character.companions, region, nation);
@@ -659,6 +663,36 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         [activeZone, onStartBattle, onEnterField]
     );
 
+    // 우연한 만남: 도시 외곽 광장(허브)에 인연이 서 있는 날이 있다
+    const encounterPos = useMemo(() => {
+        if (activeZone) return null;
+        const sx = initialPlayerTile?.tx ?? 11.5;
+        const sy = initialPlayerTile?.ty ?? (hubIllus ? 11.6 : 13.5);
+        const farFromZones = (tx: number, ty: number) => zones.every(z => Math.hypot(z.tx + 0.5 - tx, z.ty + 0.5 - ty) > 2.4);
+        for (const [dx, dy] of [[3, 0], [-3, 0], [4, -2], [-4, -2], [2, -3], [-2, -3], [5, 1], [-5, 1]]) {
+            const tx = sx + dx;
+            const ty = sy + dy;
+            const px = tx * CITY_TILE_SIZE;
+            const py = ty * CITY_TILE_SIZE;
+            const blocked = hubIllus ? isAreaPointBlocked(hubIllus, CITY_TILE_SIZE, px, py) : tx < 1 || ty < 1 || tx > HUB_COLS - 1 || ty > HUB_ROWS - 2;
+            if (!blocked && farFromZones(tx, ty)) return { x: px, y: py };
+        }
+        return null;
+    }, [activeZone, hubIllus, zones, initialPlayerTile?.tx, initialPlayerTile?.ty]);
+    const encounter = useStandingEncounter({
+        character,
+        place: activeZone ? null : 'outskirts',
+        region,
+        nation,
+        city,
+        onUpdateCharacter,
+        onBattle: onStartBattle ? (enemy, type, source) => onStartBattle(Array.isArray(enemy) ? enemy : [enemy], type, source) : undefined,
+        pos: encounterPos,
+        reach: CITY_TILE_SIZE * 1.7
+    });
+    const encounterRef = useRef(encounter);
+    encounterRef.current = encounter;
+
     const findNearestZone = useCallback(() => {
         if (activeZone) return null;
         const p = playerRef.current;
@@ -673,6 +707,12 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     }, [zones, activeZone]);
 
     const handleInteract = useCallback(() => {
+        const enc = encounterRef.current;
+        if (enc.openRef.current) return;
+        if (!activeZone && enc.isNear(playerRef.current.x, playerRef.current.y)) {
+            enc.open();
+            return;
+        }
         if (!activeZone) {
             const en = findNearTiledEntrance(playerRef.current.x, playerRef.current.y, CITY_TILE_SIZE * 1.6);
             if (en && onEnterTiledMapRef.current) {
@@ -736,6 +776,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
 
         if (!activeZone) {
+            const enc = encounterRef.current;
+            if (enc.present && enc.pos && Math.hypot(wx - enc.pos.x, wy - (enc.pos.y - 14)) <= 30 && enc.isNear(playerRef.current.x, playerRef.current.y)) {
+                enc.open();
+                return;
+            }
             const clickedEntrance = findNearTiledEntrance(wx, wy, 30);
             if (clickedEntrance && onEnterTiledMapRef.current) {
                 const p = playerRef.current;
@@ -828,6 +873,14 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 
+            if (encounterRef.current.openRef.current) {
+                // 이야기하는 동안에는 걷지 않는다
+                vx = 0;
+                vy = 0;
+                keys.clear();
+                p.targetX = null;
+                p.targetY = null;
+            }
             const speed = 200;
             const maxStep = speed * dt;
             let isClickMoving = false;
@@ -980,8 +1033,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     labelTick = 0;
                     const nearEntrance = findNearTiledEntrance(p.x, p.y, CITY_TILE_SIZE * 1.6);
                     const near = findNearestZone();
+                    const encNow = encounterRef.current;
                     setNearbyLabel(
-                        nearEntrance
+                        encNow.isNear(p.x, p.y)
+                            ? `✨ ${encNow.name}와(과) 이야기하기`
+                            : nearEntrance
                             ? `${nearEntrance.label} 들어가기`
                             : near
                                 ? `${near.zone.name} 입장 (Lv.${near.zone.levelRange[0]}~${near.zone.levelRange[1]})`
@@ -1258,6 +1314,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         ctx.fillText(en.label, ex, ey - ts * 0.95 + 11);
                     }
                 }
+
+                if (!activeZone) encounterRef.current.draw(ctx);
 
                 // 파티 동료 (플레이어 발자취를 따라 걷기)
                 partyTrailRef.current.update(p.x, p.y, p.dir);
@@ -1556,6 +1614,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     </div>
                 </div>
             )}
+
+            {encounter.modal}
         </div>
     );
 };

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Character } from '../../types';
+import { Character, Enemy } from '../../types';
+import { useStandingEncounter } from '../useRandomEncounter';
 import { isCanvasCovered } from '../../services/perfMode';
 import { drawSacredDepthOcclusion } from '../../services/illustratedSacredMaps';
 import { coverZoom, followCamera } from '../../utils/canvasFit';
@@ -43,6 +44,9 @@ interface CityGateOutskirtsCanvasProps {
     onExitToAtlas: () => void;
     onOpenHuntingGround?: () => void;
     onOpenDungeon?: () => void;
+    /** 우연히 만난 인연과의 대화·결투 (없으면 만남이 생기지 않는다) */
+    onUpdateCharacter?: (newChar: Character, logMsg: string) => void;
+    onEncounterBattle?: (enemy: Enemy | Enemy[], type: string, source: string) => void;
 }
 
 interface GateHubSpot {
@@ -71,7 +75,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     onBoardTransport,
     onExitToAtlas,
     onOpenHuntingGround,
-    onOpenDungeon
+    onOpenDungeon,
+    onUpdateCharacter,
+    onEncounterBattle
 }) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -93,6 +99,32 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     const partyFollowersRef = useRef(partyFollowers);
     partyFollowersRef.current = partyFollowers;
     const partyTrailRef = useRef(new PartyTrail());
+
+    // 우연한 만남: 성문 앞 길목에 인연이 서 있는 날이 있다
+    const encounterPos = useMemo(() => {
+        const sx = gateIllus?.spawn[0] ?? 12.0;
+        const sy = gateIllus?.spawn[1] ?? 5.2;
+        for (const [dx, dy] of [[3, 1.5], [-3, 1.5], [4, 3], [-4, 3], [0, 3.5], [5, 0.5], [-5, 0.5]]) {
+            const px = (sx + dx) * TILE;
+            const py = (sy + dy) * TILE;
+            if (!gateIllus || !isAreaPointBlocked(gateIllus, TILE, px, py)) return { x: px, y: py };
+        }
+        return { x: (sx + 3) * TILE, y: (sy + 1.5) * TILE };
+    }, [gateIllus]);
+    const encounter = useStandingEncounter({
+        character,
+        place: 'gate',
+        region,
+        nation,
+        city,
+        onUpdateCharacter,
+        onBattle: onEncounterBattle,
+        pos: encounterPos,
+        reach: TILE * 1.7
+    });
+    const encounterRef = useRef(encounter);
+    encounterRef.current = encounter;
+    const [nearEncounter, setNearEncounter] = useState(false);
 
     const spots = useMemo<GateHubSpot[]>(
         () => {
@@ -299,6 +331,13 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 playerRef.current.targetY = null;
                 playerRef.current.pendingSpotId = null;
             } else if (k === ' ' || k === 'e' || k === 'enter') {
+                const enc = encounterRef.current;
+                if (enc.openRef.current) return;
+                if (enc.isNear(playerRef.current.x, playerRef.current.y)) {
+                    e.preventDefault();
+                    enc.open();
+                    return;
+                }
                 const near = spots.find(
                     s => Math.hypot(playerRef.current.x - s.tx * TILE, playerRef.current.y - s.ty * TILE) < TILE * 2.0
                 );
@@ -359,6 +398,15 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 }
 
                 const speed = 185;
+                if (encounterRef.current.openRef.current) {
+                    // 이야기하는 동안에는 걷지 않는다
+                    vx = 0;
+                    vy = 0;
+                    keys.clear();
+                    p.targetX = null;
+                    p.targetY = null;
+                    p.pendingSpotId = null;
+                }
                 if (vx !== 0 || vy !== 0) {
                     const len = Math.hypot(vx, vy) || 1;
                     const stepX = (vx / len) * speed * dt;
@@ -398,6 +446,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 } else {
                     p.walkFrame = 1;
                 }
+
+                const isNearEnc = encounterRef.current.isNear(p.x, p.y);
+                setNearEncounter(prev => (prev === isNearEnc ? prev : isNearEnc));
 
                 // Nearby spot hint
                 const near = spots.find(s => Math.hypot(p.x - s.tx * TILE, p.y - s.ty * TILE) < TILE * 2.0) || null;
@@ -458,6 +509,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                         ctx.fillStyle = '#f8fafc';
                         ctx.fillText(badge, sx, sy + 29);
                     });
+
+                    encounterRef.current.draw(ctx);
 
                     // Sort & draw actors
                     type Actor =
@@ -721,6 +774,18 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 </div>
             </div>
 
+            {nearEncounter && encounter.present && (
+                <div className="absolute bottom-28 left-1/2 -translate-x-1/2 z-30">
+                    <button
+                        type="button"
+                        onClick={() => encounter.open()}
+                        className="px-4 py-2 rounded-xl bg-purple-950/95 hover:bg-purple-900 text-purple-100 text-xs font-black border-2 border-purple-400 shadow-2xl cursor-pointer"
+                    >
+                        ✨ {encounter.name}와(과) 이야기하기 [Space / E]
+                    </button>
+                </div>
+            )}
+
             {/* 근접 상호작용 버튼 */}
             {nearbySpot && (
                 <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-30">
@@ -746,6 +811,12 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 <UnifiedCanvasDpad
                     dpadVectorRef={dpadVecRef}
                     onInteract={() => {
+                        const enc = encounterRef.current;
+                        if (enc.openRef.current) return;
+                        if (enc.isNear(playerRef.current.x, playerRef.current.y)) {
+                            enc.open();
+                            return;
+                        }
                         const near = spots.find(
                             s => Math.hypot(playerRef.current.x - s.tx * TILE, playerRef.current.y - s.ty * TILE) < TILE * 2.0
                         );
@@ -753,6 +824,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                     }}
                 />
             )}
+
+            {encounter.modal}
         </div>
     );
 };
