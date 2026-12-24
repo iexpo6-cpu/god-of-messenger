@@ -95,8 +95,8 @@ const CITY_LAYOUT: IllustratedLayout = {
         { tx: 29, ty: 8 }, { tx: 30, ty: 14 }, { tx: 14, ty: 3 }, { tx: 4, ty: 11 }, { tx: 28, ty: 11 },
         { tx: 16, ty: 13 }, { tx: 12, ty: 10 }, { tx: 21, ty: 10 }, { tx: 8, ty: 7 }, { tx: 25, ty: 7 }, { tx: 8, ty: 13 }, { tx: 25, ty: 13 }
     ],
-    // 상업 지구는 왼쪽 끝, 거주 지구는 좌측 상단으로 가는 길목, 학교는 오른쪽 끝
-    portalDoors: { commercial: { tx: 3, ty: 9 }, residential: { tx: 12, ty: 4 }, academic: { tx: 29, ty: 8 } },
+    // 상업 지구는 왼쪽 끝, 거주 지구는 좌측 상단으로 가는 길목, 학교는 오른쪽 끝 (모두 건물 앞 길가)
+    portalDoors: { commercial: { tx: 6, ty: 9 }, residential: { tx: 11, ty: 5 }, academic: { tx: 26, ty: 9 } },
     gate: { tx: 3, ty: 17 },
     spawn: { tx: 5, ty: 16 },
     npcSpots: [
@@ -160,7 +160,7 @@ const TOWN_LAYOUT: IllustratedLayout = {
         { tx: 11, ty: 8 }, { tx: 17, ty: 8 }, { tx: 14, ty: 5 }, { tx: 14, ty: 11 }, { tx: 7, ty: 10 }, { tx: 21, ty: 10 }
     ],
     // 상업 지구는 왼쪽 끝, 거주 지구는 좌측 상단으로 가는 길목, 학교는 오른쪽 끝
-    portalDoors: { commercial: { tx: 5, ty: 6 }, residential: { tx: 9, ty: 4 }, academic: { tx: 23, ty: 7 } },
+    portalDoors: { commercial: { tx: 7, ty: 7 }, residential: { tx: 9, ty: 5 }, academic: { tx: 21, ty: 7 } },
     gate: { tx: 14, ty: 14 },
     spawn: { tx: 14, ty: 10 },
     npcSpots: [
@@ -366,7 +366,8 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     let doorIdx = 0;
     // 직접 지정한 지구 자리는 순번 후보에서 뺀다 (다른 시설이 같은 자리에 겹치지 않게)
     const fixedDoors = def.portalDoors || {};
-    const doorPool = def.doors.filter(c => !Object.values(fixedDoors).some(f => f.tx === c.tx && f.ty === c.ty));
+    // (이름표가 서로 겹치지 않게 지정 자리에서 1.6칸 안쪽 후보도 뺀다)
+    const doorPool = def.doors.filter(c => !Object.values(fixedDoors).some(f => Math.hypot(f.tx - c.tx, f.ty - c.ty) < 1.6));
     const portals: CityPortalNode[] = base.portals.map(p => {
         if (p.actionType === 'world_map') {
             const g = resolveDoor(def.gate);
