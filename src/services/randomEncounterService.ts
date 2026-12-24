@@ -30,9 +30,9 @@ export const ENCOUNTER_PLACE_INFO: Record<EncounterPlace, { label: string; strol
 };
 
 /** 도시에서 하루에 우연한 만남이 생길 확률 (장소를 모두 합친 값) */
-const CITY_ENCOUNTER_CHANCE = 0.2;
+const CITY_ENCOUNTER_CHANCE = 0.08;
 /** 도보 탐험 중 하루에 우연한 만남이 생길 확률 */
-const OVERLAND_ENCOUNTER_CHANCE = 0.15;
+const OVERLAND_ENCOUNTER_CHANCE = 0.06;
 
 const isMercenary = (p: any) => p.job === JobType.MERCENARY || Boolean(p.mercenaryRank);
 const isSoldier = (p: any) => p.job === JobType.SOLDIER || Boolean(p.militaryRank);
