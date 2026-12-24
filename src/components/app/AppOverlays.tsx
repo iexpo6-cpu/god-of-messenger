@@ -2,7 +2,7 @@
  * 게임 화면 위에 뜨는 전역 모달·오버레이 묶음 (저장/불러오기, 결과창, 각종 기능 창, 이벤트 연출).
  * App.tsx에서 JSX를 그대로 옮긴 컴포넌트다. 필요한 상태·함수는 같은 이름의 props로 받는다.
  */
-import { ActionResultModal, AppointmentListModal, AuthModal, BreederMasteryModal, ChefMasteryModal, ChoiceEventModal, ClassEvolutionModal, CompanionStatusModal, CriminalResolutionModal, DashboardModal, DevPasswordModal, DevTools, EternalRivalModal, FamilyChroniclesModal, GameSettingsModal, MonsterSkillBook, ProfessionMasteryModal, QuantityModal, QuestLogModal, ReactionBoardModal, RelationResolutionModal, SaveLoadModal, SkillBook, SocialNetworkModal, SuccessionModal, TempleConquestResultModal, TempleDefenseEventModal, TournamentPostMatchModal, WeaponMasteryModal } from '../modals/lazyModals';
+import { ActionResultModal, AppointmentListModal, AuthModal, BreederMasteryModal, ChefMasteryModal, ChoiceEventModal, ClassEvolutionModal, CompanionStatusModal, CriminalResolutionFlow, DashboardModal, DevPasswordModal, DevTools, EternalRivalModal, FamilyChroniclesModal, GameSettingsModal, MonsterSkillBook, ProfessionMasteryModal, QuantityModal, QuestLogModal, ReactionBoardModal, RelationResolutionModal, SaveLoadModal, SkillBook, SocialNetworkModal, SuccessionModal, TempleConquestResultModal, TempleDefenseEventModal, TournamentPostMatchModal, WeaponMasteryModal } from '../modals/lazyModals';
 import { CombatAndTrainingModalsLayer } from '../modals/CombatAndTrainingModalsLayer';
 import { advanceGameTime } from '../../services/gameTimeService';
 import { calculateItemPrice } from '../../utils';
@@ -809,7 +809,7 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
       )}
 
       {pendingCriminalResolution && (
-          <CriminalResolutionModal 
+          <CriminalResolutionFlow 
               character={character} 
               criminal={pendingCriminalResolution} 
               onClose={() => setPendingCriminalResolution(null)} 

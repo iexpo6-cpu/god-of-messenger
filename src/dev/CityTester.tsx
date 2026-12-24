@@ -20,6 +20,7 @@ import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 import { CityGateOutskirtsCanvas } from '../components/map/CityGateOutskirtsCanvas';
 import BaseRpgCanvas from '../components/BaseRpgCanvas';
+import CriminalResolutionFlow from '../components/CriminalResolutionFlow';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
 import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
 import { INITIAL_CHARACTER, INITIAL_BASE } from '../constants';
@@ -170,6 +171,29 @@ const CityTester: React.FC = () => {
                     character={character}
                     onExitToCity={() => push('도시로 나감')}
                     onOpenBaseModal={(sub) => push(`기지 메뉴: ${sub ?? ''}`)}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
+            ) : view === 'criminal' ? (
+                // ?tester=city&view=criminal : 수배범 처분 흐름(관아 지하 감옥 → 처분 창)
+                <CriminalResolutionFlow
+                    character={character}
+                    criminal={{
+                        id: 'crim_tester_1',
+                        name: '붉은 칼날 바르칸',
+                        title: '피의 도살자',
+                        nation: '대한민국',
+                        gender: '남성',
+                        infamy: 320,
+                        level: 45,
+                        shinryokuType: '화염',
+                        classType: '검사',
+                        description: '마을 세 곳을 불태운 악명 높은 현상범',
+                        rewardGold: 50000,
+                        rewardExp: 8000,
+                        rewardReputation: 120,
+                        skills: []
+                    } as any}
+                    onClose={() => push('처분 창 닫힘')}
                     onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
                 />
             ) : view === 'gate' ? (
