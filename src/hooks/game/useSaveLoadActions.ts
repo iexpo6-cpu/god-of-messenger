@@ -2,6 +2,7 @@
  * 새 게임·캐릭터 생성·저장/불러오기·타이틀로 나가기 (useGame.ts에서 옮김).
  * 함수 본문은 옮기기 전과 같고, 필요한 상태와 setter를 인자로 받는다.
  */
+import { clearSceneResume } from '../../utils/outskirtsEvents';
 import React from 'react';
 import { Character, ClassTier, CombatStyle, JobType, WeaponMastery, WeaponType } from '../../types';
 import { COMBAT_STYLE_SPECIALTIES, INITIAL_CHARACTER, START_DATE } from '../../constants';
@@ -188,6 +189,7 @@ export const useSaveLoadActions = (params: SaveLoadParams) => {
   };
 
   const resetGameToTitle = () => {
+    clearSceneResume();
     setMessages([]);
     setChoices([]);
     setCharacter(INITIAL_CHARACTER);

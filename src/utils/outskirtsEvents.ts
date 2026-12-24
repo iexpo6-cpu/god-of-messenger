@@ -52,3 +52,11 @@ export const retreatToOutskirtsHub = () => {
         sessionStorage.setItem('shinryoku_outskirts_resume', JSON.stringify({ ...JSON.parse(raw), zoneId: null }));
     } catch {}
 };
+
+/** 새 게임·타이틀 복귀: 앞 캐릭터가 서 있던 화면(사냥터·학교·월드맵)을 이어받지 않게 지운다 */
+export const clearSceneResume = () => {
+    try {
+        ['shinryoku_outskirts_resume', 'shinryoku_school_resume', 'shinryoku_school_campus_state', 'shinryoku_overland_resume', 'shinryoku_return_city_gate']
+            .forEach(key => sessionStorage.removeItem(key));
+    } catch {}
+};

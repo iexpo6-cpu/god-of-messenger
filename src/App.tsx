@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import ClassLiberationPrompt from './components/ClassLiberationPrompt';
 import { reserveBg3Tutorial } from './components/bg3/Bg3TutorialOverlay';
+import { clearSceneResume } from './utils/outskirtsEvents';
+import { resetFirstLiberationPrompt } from './components/ClassLiberationPrompt';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
 import { useElixirTimer } from './hooks/useElixirTimer';
@@ -2374,6 +2376,8 @@ useEffect(() => {
       }
       const enrichedData = { ...formData, currentLocation: startLoc };
       originalHandleCharacterSubmit(enrichedData);
+      clearSceneResume();
+      resetFirstLiberationPrompt(formData.name);
       reserveBg3Tutorial(formData.name);
       setIsTutorialGuideOpen(true);
   };

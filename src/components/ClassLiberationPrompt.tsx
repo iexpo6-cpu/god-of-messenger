@@ -18,6 +18,13 @@ export const getFirstLiberationState = (character: Character): FirstLiberationSt
 
 const seenKey = (name: string, state: string) => `shinryoku_first_liberation_${state}_${name}`;
 
+/** 같은 이름으로 새 캐릭터를 만들면 안내를 다시 받는다 */
+export const resetFirstLiberationPrompt = (name: string) => {
+    try {
+        ['ready', 'passed'].forEach(state => localStorage.removeItem(seenKey(name, state)));
+    } catch {}
+};
+
 /** 퍼스트 클래스 해방이 가능해지면 단계마다 한 번씩 알려 준다 */
 const ClassLiberationPrompt: React.FC<{ character: Character; onOpenPotential: () => void }> = ({ character, onOpenPotential }) => {
     const state = useMemo(() => getFirstLiberationState(character), [character]);
