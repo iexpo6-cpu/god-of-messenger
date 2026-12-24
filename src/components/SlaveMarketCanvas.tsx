@@ -2,6 +2,7 @@
  * 마인 제국 노예 시장 감옥: 통짜 그림 위에 감방 속 노예를 세우고, 앞으로 걸어가 정보를 확인해 산다.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles, X } from 'lucide-react';
 import { Character, Companion } from '../types';
 import { getPublicUrl } from '../services/illustratedCityMaps';
@@ -109,6 +110,10 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
         () => resolveEntityRpgSprite(character, character.currentLocation?.region, character.currentLocation?.nation),
         [character]
     );
+    const partyFollowers = usePartyFollowers(character.companions, character.currentLocation?.region, character.currentLocation?.nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
     const merchantUrl = useMemo(
         () => resolveNpcRpgSprite({ id: 'demon_slaver', name: '노예상 그라쿠스', role: '상인', gender: 'male' }, 'abyssalon', '네크로디움 제국').url,
         []
@@ -298,12 +303,15 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
             });
 
             drawActor(ctx, merchantUrl, MERCHANT[0] * SCALE, MERCHANT[1] * SCALE, 'left', 1);
+            partyTrailRef.current.update(p.x, p.y, p.dir);
+            drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
             drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame);
+            drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [playerSprite, merchantUrl, nearestCaptive]);
+    }, [playerSprite, merchantUrl, nearestCaptive, character.name]);
 
     const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (pausedRef.current) return;

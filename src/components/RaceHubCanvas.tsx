@@ -5,7 +5,7 @@ import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { drawCanvasNightOverlay } from '../utils/canvasNightOverlay';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
-import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
+import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { BASE_TILE_SIZE, resolveDecorationSpriteUrl } from '../services/baseTilemapEngine';
 import {
     BuildingSpriteKind,
@@ -614,6 +614,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     } else {
                         drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey);
                     }
+                    drawPlayerNameTag(ctx, character.name, p.x, p.y + 22);
 
                     // 건물·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
                     if (illus?.occ && illusUrl) {

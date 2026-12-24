@@ -3,6 +3,7 @@
  * (종족 계약소 RaceContractHallCanvas와 같은 틀)
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles } from 'lucide-react';
 import { Character } from '../types';
 import { getPublicUrl } from '../services/illustratedCityMaps';
@@ -122,6 +123,10 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
         () => resolveEntityRpgSprite(character, character.currentLocation?.region, character.currentLocation?.nation),
         [character]
     );
+    const partyFollowers = usePartyFollowers(character.companions, character.currentLocation?.region, character.currentLocation?.nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
     const masterUrl = useMemo(
         () => resolveNpcRpgSprite({ id: cfg.master.id, name: cfg.master.name, role: cfg.master.role, gender: cfg.master.gender }, cfg.region as any, cfg.nation).url,
         [cfg]
@@ -296,9 +301,16 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 ctx.fill();
             });
 
+            partyTrailRef.current.update(p.x, p.y, p.dir);
             const actors: Array<{ y: number; draw: () => void }> = [
                 { y: cfg.master.at[1] * SCALE, draw: () => drawActor(ctx, masterUrl, cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE, 'down', 1) },
-                { y: p.y, draw: () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame) }
+                {
+                    y: p.y,
+                    draw: () => {
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
+                        drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame);
+                    }
+                }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
 
@@ -322,11 +334,12 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 const t = cfg.tablets[i];
                 if (t) label(`📜 ${a.name}`, t[0] * SCALE, t[1] * SCALE - 56, nearbyKeyRef.current === `tablet${i}`);
             });
+            drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [cfg, kind, playerSprite, masterUrl, nearestFocus, canStand]);
+    }, [cfg, kind, playerSprite, masterUrl, nearestFocus, canStand, character.name]);
 
     const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (pausedRef.current) return;

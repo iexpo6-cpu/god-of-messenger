@@ -23,6 +23,7 @@ import {
     RpgSpriteRegionKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
+import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import {
     Crown,
     DoorOpen,
@@ -155,6 +156,11 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
     const playerSpriteInfo = useMemo(() => {
         return resolveEntityRpgSprite(character, regionStr, nation);
     }, [character, regionStr, nation]);
+
+    const partyFollowers = usePartyFollowers(character.companions, regionStr, nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
 
     const playerPosRef = useRef<{ x: number; y: number; dir: SpriteDirection; walking: boolean; frame: number; targetX: number | null; targetY: number | null }>({
         x: 12 * TILE + TILE / 2,
@@ -586,6 +592,10 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                     });
 
                     actors.sort((a, b) => a.y - b.y);
+
+                    // 동료는 플레이어 발자취를 따라 걷는다 (다른 화면과 같은 방식)
+                    partyTrailRef.current.update(p.x, p.y, p.dir);
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -22, dy: -30, w: 44, h: 44, shadowDy: 16, nameDy: 20, fallbackFootDy: 8 });
 
                     const nearest = findNearestInteractable();
 
