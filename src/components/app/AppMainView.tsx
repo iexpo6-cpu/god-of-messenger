@@ -3,6 +3,7 @@
  * App.tsx에서 JSX를 그대로 옮긴 컴포넌트다. 필요한 상태·함수는 같은 이름의 props로 받는다.
  */
 import QuestTracker from '../QuestTracker';
+import { retreatToOutskirtsHub } from '../../utils/outskirtsEvents';
 import React, { Suspense } from 'react';
 import SceneLoadingFallback from '../SceneLoadingFallback';
 import { CityMapBoard, IsolatedCombatContainer } from '../modals/lazyModals';
@@ -493,6 +494,8 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         })),
                                         isEnded: true
                                     }));
+                                    // 화면이 다시 열리기 전에 바꿔 둬야 사냥터 캔버스가 입구에서 시작한다
+                                    if (!srpgResult.isVictory && String(combatState.type) === 'Hunt') retreatToOutskirtsHub();
                                     combatEndedAtRef.current = Date.now();
                                     setIsMobileMenuOpen(false);
                                     setRequestedCharPanel(null);

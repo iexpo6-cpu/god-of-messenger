@@ -40,3 +40,15 @@ export const prepareOverlandReturnFromOutskirts = (
         );
     } catch {}
 };
+
+/**
+ * 사냥터에서 패배했을 때: 다음에 캔버스가 열리면 싸우던 구역이 아니라 사냥터 입구(안전 지대)에서 시작한다.
+ * 구역에 그대로 두면 몬스터가 다시 배치되면서 곧바로 같은 전투가 열린다.
+ */
+export const retreatToOutskirtsHub = () => {
+    try {
+        const raw = sessionStorage.getItem('shinryoku_outskirts_resume');
+        if (!raw) return;
+        sessionStorage.setItem('shinryoku_outskirts_resume', JSON.stringify({ ...JSON.parse(raw), zoneId: null }));
+    } catch {}
+};
