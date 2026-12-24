@@ -892,13 +892,20 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
     // 건물에 들어간다: 안쪽 맵이 있는 건물은 그 방으로, 없으면 예전처럼 바로 관리 창으로
     const enterBuilding = useCallback((b: TempleBuilding) => {
+        // 신의 거처(엘라 성소)를 뺀 모든 신전 시설은 해당 [신의 사자] 본인 또는 담당 동료만 들어갈 수 있다
+        if (!isEllaSanctum && !hasTempleAuth) {
+            setAuthAlert(
+                `이 시설은 [${requiredMessengerJob || '신의 사자'}] 직업을 보유한 본인 또는 담당 동료만 들어갈 수 있습니다.\n(현재: 관람 모드 — 성전 안뜰과 경외 NPC만 둘러볼 수 있습니다.)`
+            );
+            return;
+        }
         if (!isEllaSanctum && hasTempleInterior(b.id)) {
             setInteriorId(b.id);
             return;
         }
         if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
         else triggerAction(b.action);
-    }, [isEllaSanctum, triggerAction]);
+    }, [isEllaSanctum, hasTempleAuth, requiredMessengerJob, triggerAction]);
 
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
@@ -933,6 +940,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             const k = e.key.toLowerCase();
             if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
                 e.preventDefault();
+                // 안쪽 방에서 누르고 있던 키가 나오자마자 이어서 걸어가지 않게, 이 화면에서 시작한 키 입력만 받는다
+                if (e.repeat && !keysRef.current.has(k)) return;
                 keysRef.current.add(k);
                 playerRef.current.targetX = null;
                 playerRef.current.targetY = null;
@@ -950,12 +959,30 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         };
     }, [interactNearest]);
 
+    // 건물 문 앞에 서는 자리(px). 그림 맵은 측정한 문 앞 자리가 이미 바닥 위라서 그대로 쓰고, 막힌 칸이면 가까운 빈 칸으로 민다.
+    // (예전 타일 맵만 문 한 칸 아래)
+    const doorStandPoint = (b: TempleBuilding): [number, number] => {
+        if (illus) {
+            const [sx, sy] = snapSacredFree(illus, TILE, Math.floor(b.doorTx), Math.floor(b.doorTy));
+            return [(sx + 0.5) * TILE, (sy + 0.5) * TILE];
+        }
+        return [b.doorTx * TILE + TILE / 2, (b.doorTy + 1) * TILE + TILE / 2];
+    };
+
+    const placePlayerAtDoor = (b: TempleBuilding) => {
+        const [px, py] = doorStandPoint(b);
+        const p = playerRef.current;
+        p.x = px;
+        p.y = py;
+        p.dir = 'down';
+        p.targetX = null;
+        p.targetY = null;
+        keysRef.current.clear();
+    };
+
     const warpToZone = (b: TempleBuilding) => {
-        playerRef.current.x = b.doorTx * TILE + TILE / 2;
-        playerRef.current.y = (b.doorTy + 1) * TILE + TILE / 2;
+        placePlayerAtDoor(b);
         playerRef.current.dir = 'up';
-        playerRef.current.targetX = null;
-        playerRef.current.targetY = null;
     };
 
     const isBlocked = (wx: number, wy: number) => {
@@ -1029,6 +1056,12 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const len = Math.hypot(dx, dy);
                         dx /= len;
                         dy /= len;
+                        // 어떤 이유로든 막힌 칸 안에 서 있으면 가까운 빈 칸으로 빼 준다 (끼임 방지)
+                        if (illus && isBlocked(p.x, p.y)) {
+                            const [fx, fy] = snapSacredFree(illus, TILE, Math.floor(p.x / TILE), Math.floor(p.y / TILE));
+                            p.x = (fx + 0.5) * TILE;
+                            p.y = (fy + 0.5) * TILE;
+                        }
                         const nx = p.x + dx * speed * dt;
                         const ny = p.y + dy * speed * dt;
                         if (!isBlocked(nx, p.y)) p.x = nx;
@@ -1638,7 +1671,12 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     getLockReason={getTempleActionLockReason}
                     paused={!!(activeTempleTab || isAwakeningOpen || isReceptionModalOpen || authAlert)}
                     onOpenAction={triggerAction}
-                    onClose={() => setInteriorId(null)}
+                    onClose={() => {
+                        // 나오면 그 건물 문 앞 바닥에 선다 (난간 바깥·막힌 칸에 끼지 않게)
+                        const exited = activeBuildings.find(b => b.id === interiorId);
+                        if (exited) placePlayerAtDoor(exited);
+                        setInteriorId(null);
+                    }}
                 />
             )}
 

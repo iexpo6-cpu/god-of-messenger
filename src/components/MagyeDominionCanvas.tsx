@@ -726,8 +726,15 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
     }, [interactNearest]);
 
     const warpToZone = (b: MagyeBuilding) => {
-        playerRef.current.x = b.doorTx * TILE + TILE / 2;
-        playerRef.current.y = (b.doorTy + 1) * TILE + TILE / 2;
+        if (illus) {
+            // 그림 맵은 측정한 문 앞 자리가 이미 바닥 위: 한 칸 더 내려가면 난간 밖 막힌 칸에 끼므로 그 자리에 서고, 막혔으면 가까운 빈 칸으로 민다
+            const [sx, sy] = snapSacredFree(illus, TILE, Math.floor(b.doorTx), Math.floor(b.doorTy));
+            playerRef.current.x = (sx + 0.5) * TILE;
+            playerRef.current.y = (sy + 0.5) * TILE;
+        } else {
+            playerRef.current.x = b.doorTx * TILE + TILE / 2;
+            playerRef.current.y = (b.doorTy + 1) * TILE + TILE / 2;
+        }
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;

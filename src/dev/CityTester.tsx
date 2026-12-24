@@ -62,6 +62,8 @@ const CityTester: React.FC = () => {
             name: '테스터',
             level: 60,
             base: baseData,
+            // ?job=태양의 사자 : 시험 캐릭터에 직업을 줘서 신전 시설에 들어가 보게 한다
+            ...(q.get('job') ? { job: q.get('job') as any } : {}),
             currentLocation: { region, nation, city } as any,
         } as Character;
     }, [region, nation, city]);
