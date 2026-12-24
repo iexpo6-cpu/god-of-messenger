@@ -95,6 +95,8 @@ const CITY_LAYOUT: IllustratedLayout = {
         { tx: 29, ty: 8 }, { tx: 30, ty: 14 }, { tx: 14, ty: 3 }, { tx: 4, ty: 11 }, { tx: 28, ty: 11 },
         { tx: 16, ty: 13 }, { tx: 12, ty: 10 }, { tx: 21, ty: 10 }, { tx: 8, ty: 7 }, { tx: 25, ty: 7 }, { tx: 8, ty: 13 }, { tx: 25, ty: 13 }
     ],
+    // 상업 지구는 왼쪽 끝, 거주 지구는 좌측 상단으로 가는 길목, 학교는 오른쪽 끝
+    portalDoors: { commercial: { tx: 3, ty: 9 }, residential: { tx: 12, ty: 4 }, academic: { tx: 29, ty: 8 } },
     gate: { tx: 3, ty: 17 },
     spawn: { tx: 5, ty: 16 },
     npcSpots: [
@@ -157,6 +159,8 @@ const TOWN_LAYOUT: IllustratedLayout = {
         { tx: 9, ty: 4 }, { tx: 17, ty: 4 }, { tx: 24, ty: 1 }, { tx: 5, ty: 1 }, { tx: 5, ty: 6 }, { tx: 23, ty: 7 }, { tx: 4, ty: 13 }, { tx: 21, ty: 13 },
         { tx: 11, ty: 8 }, { tx: 17, ty: 8 }, { tx: 14, ty: 5 }, { tx: 14, ty: 11 }, { tx: 7, ty: 10 }, { tx: 21, ty: 10 }
     ],
+    // 상업 지구는 왼쪽 끝, 거주 지구는 좌측 상단으로 가는 길목, 학교는 오른쪽 끝
+    portalDoors: { commercial: { tx: 5, ty: 6 }, residential: { tx: 9, ty: 4 }, academic: { tx: 23, ty: 7 } },
     gate: { tx: 14, ty: 14 },
     spawn: { tx: 14, ty: 10 },
     npcSpots: [
