@@ -12,9 +12,9 @@ const SHEETS = new Set(MONSTER_SHEET_IDS);
 export const MONSTER_SHEET_FRAMES = 12;
 
 /** 다듬은 몬스터 동작 띠. 아직 못 받았으면 null */
-export const getMonsterArt = (path: string): HTMLImageElement | HTMLCanvasElement | null => {
+export const getMonsterArt = (path: string, drawn?: number): HTMLImageElement | HTMLCanvasElement | null => {
     const img = getStageArt(path);
-    return img ? harmonizeMonsterStrip(img, MONSTER_SHEET_FRAMES) : null;
+    return img ? harmonizeMonsterStrip(img, MONSTER_SHEET_FRAMES, drawn) : null;
 };
 
 const WAR_MONSTER_SLUGS = new Set([
@@ -103,7 +103,8 @@ export const drawFieldMonsterSheet = (
     hurt = false
 ): boolean => {
     const url = monsterSheetUrl(imageUrl);
-    const art = url ? getMonsterArt(url) : null;
+    const s = size * monsterScale(mon);
+    const art = url ? getMonsterArt(url, s) : null;
     if (!art) return false;
     const now = performance.now();
     const last = trail.get(mon);
@@ -112,7 +113,6 @@ export const drawFieldMonsterSheet = (
     trail.set(mon, { x, y, at });
     const frame = hurt ? 9 : now - at < 150 ? Math.floor(now / 130) % 4 : 0;
     const fw = art.width / MONSTER_SHEET_FRAMES;
-    const s = size * monsterScale(mon);
     ctx.save();
     ctx.translate(x, footY);
     if (faceLeft) ctx.scale(-1, 1);

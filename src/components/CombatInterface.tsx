@@ -15,6 +15,7 @@ export interface ActiveSummon {
     statusEffects: ActiveStatus[];
 }
 
+import CutsceneYouTube from './CutsceneYouTube';
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { CombatState, Enemy, Character, Companion, Skill, ActiveStatus, ClassTier, JobType, SkillType, Item, BattlePosition, CombatTurnUnit } from '../types';
 import { Skull, Sword, Shield, Zap, Sparkles, Wind, Loader2,CheckCircle, Command, X, Crown, Star, Flame, Heart, Target, AlertCircle, ArrowUpCircle, Package, Mountain, Eclipse, Activity, Droplets, Hammer, Sun, Moon, Leaf, Trophy, Map, PlayCircle, User, AlertTriangle, Bot, FastForward, Waves, Crosshair, Music, Keyboard } from 'lucide-react';
@@ -2451,30 +2452,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
       
       {/* 1. 유튜브 영상인 경우 (shorts, watch?v=, youtu.be 포함) */}
       {(activeVideo.url?.includes('youtube.com') || activeVideo.url?.includes('youtu.be')) ? (
-        <iframe
-          src={(() => {
-            const raw = activeVideo.url || '';
-            if (raw.includes('/shorts/')) {
-              const id = raw.split('/shorts/')[1]?.split('?')[0]?.split('&')[0];
-              return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-            }
-            if (raw.includes('watch?v=') || raw.includes('watch/')) {
-              const id = raw.includes('watch?v=') ? raw.split('watch?v=')[1]?.split('&')[0]?.split('?')[0] : raw.split('watch/')[1]?.split('?')[0];
-              return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-            }
-            if (raw.includes('youtu.be/')) {
-              const id = raw.split('youtu.be/')[1]?.split('?')[0]?.split('&')[0];
-              return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-            }
-            if (raw.includes('/embed/')) {
-              return raw.includes('autoplay=1') ? raw : `${raw}${raw.includes('?') ? '&' : '?'}autoplay=1&rel=0`;
-            }
-            return raw;
-          })()}
-          className="w-full h-full border-none"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        ></iframe>
+        <CutsceneYouTube url={activeVideo.url} />
       ) : (
         /* 2. 일반 영상 파일(.mp4 등)인 경우 */
         <video 

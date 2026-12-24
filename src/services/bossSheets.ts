@@ -25,11 +25,51 @@ export const bossSheetOf = (imageUrl?: string): BossSheet | undefined => {
     return BOSS.has(id) ? { mythic: false, a: `${base}boss_motion/${id}.webp` } : undefined;
 };
 
-const stripOf = (url: string) => {
+const defringed = new WeakMap<HTMLImageElement, HTMLImageElement | HTMLCanvasElement>();
+
+/** 보스 띠 가장자리에 남은 배경색(자홍) 테두리를 바깥에서부터 벗겨 낸다. 그림마다 한 번만 한다 */
+const defringe = (img: HTMLImageElement) => {
+    const done = defringed.get(img);
+    if (done) return done;
+    let result: HTMLImageElement | HTMLCanvasElement = img;
+    try {
+        const c = document.createElement('canvas');
+        const w = c.width = img.width;
+        const h = c.height = img.height;
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, w, h);
+        const d = data.data;
+        const clear = (i: number) => d[i * 4 + 3] <= 40;
+        const magenta = (i: number) => {
+            const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+            return Math.min(r, b) - g > 45 && Math.abs(r - b) < 90;
+        };
+        // 처음에는 그림의 모든 자홍 칸이 후보이고, 투명에 닿은 것만 한 겹씩 지운다
+        let rest: number[] = [];
+        for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 0 && magenta(i)) rest.push(i);
+        for (let pass = 0; pass < 6 && rest.length; pass++) {
+            const edge: number[] = [], inner: number[] = [];
+            for (const i of rest) {
+                const x = i % w;
+                const open = (x > 0 && clear(i - 1)) || (x < w - 1 && clear(i + 1)) || (i >= w && clear(i - w)) || (i < w * (h - 1) && clear(i + w));
+                (open ? edge : inner).push(i);
+            }
+            edge.forEach(i => { d[i * 4 + 3] = 0; });
+            rest = inner;
+        }
+        ctx.putImageData(data, 0, 0);
+        result = c;
+    } catch { /* 픽셀을 읽을 수 없으면 원래 그림 */ }
+    defringed.set(img, result);
+    return result;
+};
+
+const stripOf = (url: string, drawn?: number) => {
     const img = getStageArt(url);
     if (!img) return null;
     const frames = Math.max(1, Math.round(img.width / img.height));
-    return { art: harmonizeMonsterStrip(img, frames), frames };
+    return { art: harmonizeMonsterStrip(url.includes('/boss_motion/') ? defringe(img) : img, frames, drawn), frames };
 };
 
 /** 미리 받아 둔다 */
@@ -48,13 +88,15 @@ export interface BossPose {
     cast?: { start: number; index: number; count: number; angle: number };
     /** 처음 화면에 나온 시각 */
     bornAt?: number;
+    /** 화면에 그릴 크기 (외곽선 두께를 정한다) */
+    drawn: number;
     /** 쓰러지는 정도 0~1. 살아 있으면 음수 */
     dying: number;
 }
 
 /** 지금 그릴 띠와 칸. 아직 그림을 못 받았으면 null */
 export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean } | null => {
-    const main = stripOf(sheet.a);
+    const main = stripOf(sheet.a, p.drawn);
     if (!main) return null;
     const step = (t: number) => Math.min(3, Math.max(0, Math.floor(t * 4)));
     const pick = (strip: NonNullable<ReturnType<typeof stripOf>>, frame: number, flip = p.faceLeft) =>
@@ -69,7 +111,7 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
         const c = Math.cos(p.cast!.angle);
         const flip = Math.abs(c) < 0.15 ? p.faceLeft : c < 0;
         if (sheet.mythic) {
-            const b = stripOf(sheet.b!);
+            const b = stripOf(sheet.b!, p.drawn);
             const row = (p.cast!.count >= 5 ? 1 : 2) + p.cast!.index;
             if (b && row * 4 < b.frames) return pick(b, row * 4 + step(castT), flip);
         } else {
@@ -84,7 +126,7 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
     }
     if (sheet.mythic) {
         const introT = p.bornAt != null ? (p.now - p.bornAt) / BOSS_INTRO_MS : 1;
-        const b = introT < 1 ? stripOf(sheet.b!) : null;
+        const b = introT < 1 ? stripOf(sheet.b!, p.drawn) : null;
         if (b) return pick(b, step(introT));
         return pick(main, Math.floor(p.now / 260) % 4);
     }

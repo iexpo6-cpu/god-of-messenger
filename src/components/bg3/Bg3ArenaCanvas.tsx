@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CutsceneYouTube from '../CutsceneYouTube';
 import Bg3TutorialOverlay, { clearBg3Tutorial, isBg3TutorialReserved } from './Bg3TutorialOverlay';
 import { bgmManager } from '../../services/bgmManager';
 import { Character, ClassTier, Companion, Enemy, JobType, Skill, SkillType } from '../../types';
@@ -4664,7 +4665,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 몬스터 동작 띠: 쉬는 동안에도 불러 두어 첫 공격에 빠지지 않게 한다
                 // 아군도 몬스터 외형을 입었으면 같은 띠로 그린다
                 const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
-                const monArt = monUrl ? getMonsterArt(monUrl) : null;
+                // 그려질 크기 (아래 그리기와 같은 식): 클수록 외곽선을 가늘게 만든다
+                const artSize = u.team === 'enemy' ? bossSize || Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) : (u.isPlayer ? 62 : 54) * 1.3;
+                const monArt = monUrl ? getMonsterArt(monUrl, artSize) : null;
                 // 보스 전용 띠가 받아졌으면 몬스터 띠 대신 쓴다. 신화 보스는 쓰러지는 동작도 있다
                 const bossSheet = u.team === 'enemy' && u.isBoss && !enemySheetUrl ? bossSheetOf(u.visualUrl) : undefined;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
@@ -4676,7 +4679,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (bossSheet && (videoOnRef.current || bossBornRef.current[u.id] == null)) bossBornRef.current[u.id] = now;
                 const bossPose = bossSheet && (!isDissolving || bossSheet.mythic) ? bossFrame(bossSheet, {
                     now, faceLeft, walk: walking, attack: attackRef.current[u.id], hurt: hurtRef.current[u.id],
-                    cast: bossCastRef.current[u.id], bornAt: bossBornRef.current[u.id], dying: dissolveP
+                    cast: bossCastRef.current[u.id], bornAt: bossBornRef.current[u.id], dying: dissolveP, drawn: artSize
                 }) : null;
                 // 몬스터 동작 띠에는 코드 움직임(웅크림·돌진·흔들림)을 더해 4칸의 빈틈을 메운다
                 if (!isDissolving && monArt) applyUnitMotion(ctx, ux, drawY + 14, now, attackRef.current[u.id], hurtRef.current[u.id], Math.min(4, Math.max(1.3, bodySize / 80)), bossSize ? 0.35 : 0.7);
@@ -5377,33 +5380,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             <div key={c} className={`absolute ${c} w-8 h-8 border-amber-300/70 z-20 pointer-events-none`} />
                         ))}
                         {activeVideo.url?.includes('youtube.com') || activeVideo.url?.includes('youtu.be') ? (
-                            <iframe
-                                src={(() => {
-                                    const raw = activeVideo.url || '';
-                                    if (raw.includes('/shorts/')) {
-                                        const id = raw.split('/shorts/')[1]?.split('?')[0]?.split('&')[0];
-                                        return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-                                    }
-                                    if (raw.includes('watch?v=') || raw.includes('watch/')) {
-                                        const id = raw.includes('watch?v=')
-                                            ? raw.split('watch?v=')[1]?.split('&')[0]?.split('?')[0]
-                                            : raw.split('watch/')[1]?.split('?')[0];
-                                        return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-                                    }
-                                    if (raw.includes('youtu.be/')) {
-                                        const id = raw.split('youtu.be/')[1]?.split('?')[0]?.split('&')[0];
-                                        return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-                                    }
-                                    if (raw.includes('/embed/')) {
-                                        return raw.includes('autoplay=1') ? raw : `${raw}${raw.includes('?') ? '&' : '?'}autoplay=1&rel=0`;
-                                    }
-                                    return raw;
-                                })()}
-                                className="w-full h-full border-0"
-                                allow="autoplay; encrypted-media; fullscreen"
-                                allowFullScreen
-                                title="BG3 Combat Cutscene Video"
-                            />
+                            <CutsceneYouTube url={activeVideo.url} />
                         ) : (
                             <video
                                 src={activeVideo.url}

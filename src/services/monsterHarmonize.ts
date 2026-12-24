@@ -3,10 +3,17 @@
  * 사실적인 몬스터와 굵은 선의 SD 인물이 한 화면에 설 때 생기는 이질감을 줄인다. 그림마다 한 번만 만든다.
  * (의존하는 모듈이 없어 어디서든 불러 쓸 수 있다)
  */
-const harmonized = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+// 외곽선 두께(원본 px)마다 사본을 따로 둔다
+const harmonized = new WeakMap<HTMLImageElement | HTMLCanvasElement, Map<number, HTMLCanvasElement>>();
 
-export const harmonizeMonsterStrip = (img: HTMLImageElement, frames = 12): HTMLImageElement | HTMLCanvasElement => {
-    const hit = harmonized.get(img);
+/** 화면에 보이는 외곽선 두께. 보통 몸집은 0.85px이고 크게 그릴수록 가늘어진다 */
+const outlineOnScreen = (drawn: number) => 0.85 * Math.pow(Math.min(1, 90 / drawn), 0.3);
+
+export const harmonizeMonsterStrip = (img: HTMLImageElement | HTMLCanvasElement, frames = 12, drawn = 90): HTMLImageElement | HTMLCanvasElement => {
+    // 원본 칸(높이 h)을 drawn 크기로 그릴 때 화면에서 원하는 두께가 되는 값. 0.25px 단위로 묶어 사본 수를 줄인다
+    const r = Math.max(0.25, Math.round((outlineOnScreen(drawn) * img.height / drawn) * 4) / 4);
+    let made = harmonized.get(img);
+    const hit = made?.get(r);
     if (hit) return hit;
     try {
         const w = img.width;
@@ -26,7 +33,6 @@ export const harmonizeMonsterStrip = (img: HTMLImageElement, frames = 12): HTMLI
         sctx.fillRect(0, 0, w, h);
         const out = make();
         const octx = out.getContext('2d')!;
-        const r = Math.max(1.5, h / 110);
         for (let f = 0; f < frames; f++) {
             octx.save();
             octx.beginPath();
@@ -43,7 +49,8 @@ export const harmonizeMonsterStrip = (img: HTMLImageElement, frames = 12): HTMLI
         if ('filter' in octx) octx.filter = 'brightness(1.1) saturate(1.08) contrast(1.04)';
         octx.drawImage(img, 0, 0);
         octx.filter = 'none';
-        harmonized.set(img, out);
+        if (!made) harmonized.set(img, made = new Map());
+        made.set(r, out);
         return out;
     } catch {
         return img;
