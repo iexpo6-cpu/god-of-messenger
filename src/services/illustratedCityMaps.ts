@@ -46,8 +46,6 @@ export interface IllustratedLayout {
     walkable?: PixelRect[];
     /** 시설 입구 후보 (중요한 순서대로). 이 칸 1.6칸 이내에서 상호작용 */
     doors: TileSpot[];
-    /** 포털 id(commercial·residential·academic …)별로 문 자리를 직접 지정. 지정한 자리는 doors 순번에서 빠진다 */
-    portalDoors?: Record<string, TileSpot>;
     /** 월드맵으로 나가는 성문 */
     gate: TileSpot;
     spawn: TileSpot;
@@ -130,8 +128,6 @@ const CAPITAL_LAYOUT: IllustratedLayout = {
         { tx: 2, ty: 17 }, { tx: 7, ty: 15 }, { tx: 12, ty: 18 }, { tx: 25, ty: 18 }, { tx: 37, ty: 17 }, { tx: 6, ty: 2 }, { tx: 9, ty: 1 },
         { tx: 17, ty: 12 }, { tx: 23, ty: 12 }, { tx: 20, ty: 13 }, { tx: 15, ty: 8 }, { tx: 25, ty: 8 }, { tx: 4, ty: 12 }, { tx: 36, ty: 12 }
     ],
-    // 지구 위치 지정 (순서와 상관없이): 상업 지구는 왼쪽 끝 길가, 거주 지구는 좌측 상단 끝으로 가는 길목, 학교는 오른쪽 끝 길가
-    portalDoors: { commercial: { tx: 4, ty: 12 }, residential: { tx: 6, ty: 9 }, academic: { tx: 36, ty: 12 } },
     gate: { tx: 20, ty: 20 },
     spawn: { tx: 20, ty: 15 },
     npcSpots: [
@@ -360,22 +356,14 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     const resolveDoor = (d: TileSpot): TileSpot => (reachable(d) ? d : nearestWalkable(d));
 
     let doorIdx = 0;
-    // 직접 지정한 지구 자리는 순번 후보에서 뺀다 (다른 시설이 같은 자리에 겹치지 않게)
-    const fixedDoors = def.portalDoors || {};
-    const doorPool = def.doors.filter(c => !Object.values(fixedDoors).some(f => f.tx === c.tx && f.ty === c.ty));
     const portals: CityPortalNode[] = base.portals.map(p => {
         if (p.actionType === 'world_map') {
             const g = resolveDoor(def.gate);
             return { ...p, doorX: g.tx, doorY: g.ty, buildingX: g.tx - 1, buildingY: g.ty - 1, buildingW: 3, buildingH: 2 };
         }
-        const fixed = fixedDoors[p.id];
-        if (fixed) {
-            const f = resolveDoor(fixed);
-            return { ...p, doorX: f.tx, doorY: f.ty, buildingX: f.tx - 1, buildingY: f.ty - 2, buildingW: 3, buildingH: 2 };
-        }
-        const d = resolveDoor(doorPool[Math.min(doorIdx, doorPool.length - 1)]);
+        const d = resolveDoor(def.doors[Math.min(doorIdx, def.doors.length - 1)]);
         // 문 후보가 모자라면 마지막 문 옆으로 한 칸씩 비켜 놓는다
-        const over = Math.max(0, doorIdx - (doorPool.length - 1));
+        const over = Math.max(0, doorIdx - (def.doors.length - 1));
         doorIdx++;
         return {
             ...p,
