@@ -5389,8 +5389,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             )}
 
             {/* 상단 헤더 + BG3 이니셔티브 포트레이트 바 (AGI + WIS 순) */}
-            <div className="shrink-0 z-20 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] backdrop-blur-md border-b border-white/10 px-3 py-1.5 flex items-center justify-between gap-2">
-                <div className="min-w-0">
+            <div className="shrink-0 z-20 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] backdrop-blur-md border-b border-white/10 px-3 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                {/* 모바일: 제목은 한 줄을 다 쓰고 컨트롤 버튼은 아랫줄로 (한 줄이면 제목이 버튼에 가려짐) */}
+                <div className="min-w-0 w-full sm:w-auto">
                     <div className="flex items-center gap-1.5 min-w-0">
                         <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black whitespace-nowrap shrink-0">
                             R{roundNum}
@@ -5477,7 +5478,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 </div>
 
                 {/* 우측 컨트롤 */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                     <button
                         type="button"
                         onClick={() => setShowLogDrawer(v => !v)}
@@ -5976,7 +5977,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     </button>
                 )}
                 {activeUnit && statsPanelOpen && (
-                    <div className="absolute bottom-2 left-2 z-30 w-64 sm:w-72 max-w-[84vw] max-h-[calc(100%-16px)] overflow-y-auto rounded-xl bg-[#070b16]/95 border border-amber-500/45 p-2.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md space-y-2">
+                    <div className="absolute bottom-2 left-2 z-30 w-64 sm:w-72 max-w-[84vw] max-h-[calc(100%-68px)] overflow-y-auto rounded-xl bg-[#070b16]/95 border border-amber-500/45 p-2.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md space-y-2">
                         {/* 캐릭터 헤더 (상단 고정 + 명확한 접기 버튼!) */}
                         <div className="sticky -top-2.5 -mx-2.5 -mt-2.5 px-2.5 pt-2 pb-1.5 bg-[#070b16]/98 backdrop-blur-md flex items-center justify-between gap-2 border-b border-white/10 z-10">
                             <div className="flex items-center gap-2 min-w-0">

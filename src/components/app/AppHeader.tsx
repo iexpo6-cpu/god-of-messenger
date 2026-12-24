@@ -61,7 +61,7 @@ const AppHeader: React.FC<AppHeaderProps> = (props) => {
                     {sceneType !== 'combat' && (
                         <>
                             {/* Unified Top-Right Buttons (기능 & 메뉴 & HeaderShortcuts) */}
-                            <div className="absolute top-3 right-2 sm:top-4 sm:right-4 z-[130] flex flex-col items-end gap-1.5 sm:gap-2">
+                            <div className="absolute top-3 right-2 sm:top-4 sm:right-4 z-[48] flex flex-col items-end gap-1.5 sm:gap-2">
                                 {/* Top Row: 즐찾 토글 & 기능 & 메뉴 버튼 (한 줄) */}
                                 <div className="flex items-center gap-1.5 sm:gap-2 relative z-[140]">
                                     {/* 버튼 묶음 접기/펼치기 탭 */}
@@ -103,7 +103,7 @@ const AppHeader: React.FC<AppHeaderProps> = (props) => {
                                         title="기능 메뉴"
                                     >
                                         <Grid size={16} />
-                                        <span>기능</span>
+                                        <span className="hidden sm:inline">기능</span>
                                         {unreadMailCount > 0 && (
                                             <span className="bg-red-600 text-white text-[10px] font-mono px-1.5 py-0.5 rounded-full font-black min-w-[17px] text-center leading-tight shadow-md">
                                                 {unreadMailCount > 99 ? '99+' : unreadMailCount}
@@ -312,11 +312,13 @@ const AppHeader: React.FC<AppHeaderProps> = (props) => {
                                 {/* 2. 메뉴 드롭다운 버튼 */}
                                 <div className="relative">
                                     <button 
+                                        title="메뉴"
+                                        aria-label="메뉴"
                                         onClick={() => setIsTopMenuOpen(!isTopMenuOpen)} 
                                         className="px-3 sm:px-3.5 py-2.5 sm:py-3 h-10 sm:h-11 border bg-gradient-to-b from-slate-900/90 to-slate-950/90 border-amber-200/20 shadow-[0_6px_20px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-md hover:border-amber-300/70 text-slate-100 hover:text-amber-100 rounded-xl transition-all active:scale-95 flex items-center gap-1.5 font-bold text-xs sm:text-sm cursor-pointer select-none"
                                     >
                                         <Menu size={16} className="text-amber-500" />
-                                        <span>메뉴</span>
+                                        <span className="hidden sm:inline">메뉴</span>
                                     </button>
 
                                     {isTopMenuOpen && (

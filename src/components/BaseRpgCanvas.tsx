@@ -3273,8 +3273,8 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 </div>
             )}
 
-            {/* Real-Time Minimap — QUEST 패널(모바일 112px~, md 80px~) 아래 */}
-            <div className="absolute top-[164px] right-2.5 md:top-[172px] md:right-4 z-20 flex flex-col items-end gap-1">
+            {/* Real-Time Minimap — 오른쪽 위는 QUEST 창 자리라 오른쪽 아래에 */}
+            <div className="absolute bottom-16 right-2.5 md:right-4 z-20 flex flex-col items-end gap-1">
                 <button
                     type="button"
                     onClick={() => setShowMinimap(v => !v)}
@@ -3290,7 +3290,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                             height={132}
                             onClick={handleMinimapClick}
                             title="클릭하여 해당 위치로 즉시 이동"
-                            className="block rounded-lg cursor-crosshair"
+                            className="block w-24 h-24 md:w-[132px] md:h-[132px] rounded-lg cursor-crosshair"
                         />
                     </div>
                 )}
@@ -3492,7 +3492,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
 
             {/* Nearby Interaction Prompt (Explore Mode) */}
             {mode === 'explore' && !baseSceneActive && nearbyLabel && !selectedResident && !selectedMonster && !selectedFacility && (
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
                         onClick={handleInteract}

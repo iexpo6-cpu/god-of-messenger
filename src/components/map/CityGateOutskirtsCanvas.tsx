@@ -724,7 +724,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
 
             {/* 근접 상호작용 버튼 */}
             {nearbySpot && (
-                <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-30">
+                <div className="absolute bottom-[196px] sm:bottom-14 left-1/2 -translate-x-1/2 z-30">
                     <button
                         type="button"
                         onClick={() => activateSpot(nearbySpot)}

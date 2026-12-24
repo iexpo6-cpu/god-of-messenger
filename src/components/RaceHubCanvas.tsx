@@ -685,7 +685,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             <MapLoadingOverlay visible={!isMapImageReady} label="종족 거점 맵 불러오는 중..." />
             <canvas ref={canvasRef} onClick={handleCanvasClick} className="w-full h-full block cursor-pointer" />
 
-            <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
+            <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex items-center gap-2 pointer-events-auto">
                 <div className="bg-[#070b16]/90 border border-amber-200/15 rounded-xl px-3.5 py-2 shadow-xl">
@@ -702,7 +702,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             </div>
 
             {(nearbyBuilding || nearbyNpc) && !hasOverlayOpen && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-5 left-1/2 -translate-x-1/2 z-20">
                     <button
                         onClick={interactNearest}
                         className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-bounce"

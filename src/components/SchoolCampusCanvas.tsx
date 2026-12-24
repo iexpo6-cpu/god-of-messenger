@@ -3229,7 +3229,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     };
 
     return (
-        <div className="relative flex-1 flex flex-col w-full h-full bg-[#070b16] overflow-hidden pt-[46px] sm:pt-[50px]">
+        <div className="relative flex-1 flex flex-col w-full h-full bg-[#070b16] overflow-hidden pt-[46px] sm:pt-[62px]">
             {/* 학교 제목 막대 — 한 줄: [나가기] 제목 [학교 선택] */}
             <div className="relative px-3 py-1.5 md:pr-[215px] bg-[#0c1324]/95 border-y border-white/10 flex items-center gap-2 shrink-0 z-30 min-w-0">
                 <button
@@ -3494,7 +3494,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
 
                 {nearbyLabel && !openModalZone && !activeDialogue && (
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+                    <div className="absolute bottom-[196px] sm:bottom-4 left-1/2 -translate-x-1/2 z-20">
                         <button
                             onClick={handleInteract}
                             className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shadow-xl cursor-pointer flex items-center gap-2"

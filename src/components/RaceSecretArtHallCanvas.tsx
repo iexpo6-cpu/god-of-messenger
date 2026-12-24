@@ -380,7 +380,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
         <div className="absolute inset-0 z-40 bg-[#0b0a14] overflow-hidden select-none">
             <canvas ref={canvasRef} onClick={handleClick} className="w-full h-full block cursor-pointer" />
 
-            <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center gap-2">
+            <div className="absolute top-14 sm:top-16 left-3 right-3 z-10 flex flex-wrap items-center gap-2">
                 <div className="bg-[#070b16]/90 border border-amber-200/25 rounded-xl px-3.5 py-2 shadow-xl">
                     <div className="text-xs font-black text-white">{cfg.icon} {cfg.title}</div>
                     <div className="text-[10px] text-slate-400">{raceLabel} 평판 {rep} · 마정석 {mana.toLocaleString()}개</div>
@@ -393,7 +393,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
             {!panel && !result && <UnifiedCanvasDpad dpadVectorRef={dpadRef} onInteract={interact} />}
 
             {nearby && !panel && !result && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
+                <div className="absolute bottom-[196px] sm:bottom-5 left-1/2 -translate-x-1/2 z-10">
                     <button onClick={interact} className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
                         <Sparkles size={15} /> {nearbyLabel}
                     </button>

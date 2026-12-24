@@ -1727,9 +1727,8 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         <div className="text-xs sm:text-sm font-black text-amber-200">{headerTitle}</div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} defaultCollapsed />
-                </div>
-                <div className="pointer-events-auto flex items-center gap-1.5">
+                {/* 나가기 버튼: 오른쪽 위는 앱 상단 버튼(☆·기능·메뉴)에 가려지므로 장소 표시 아래에 둔다 */}
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 w-fit">
                     {subRoom && (
                         <button
                             type="button"
@@ -1747,10 +1746,12 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                         <DoorOpen size={13} /> 도시 광장으로
                     </button>
                 </div>
+                <CanvasCharacterHud character={character} defaultCollapsed />
+                </div>
             </div>
 
             {nearbyLabel && !selectedNpc && (
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
                         onClick={handleInteract}

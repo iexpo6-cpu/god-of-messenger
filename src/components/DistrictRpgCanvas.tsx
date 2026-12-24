@@ -2265,7 +2265,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             </div>
 
             {nearbyLabel && !selectedNpc && (
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
                         onClick={handleInteract}
@@ -2278,7 +2278,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             )}
 
             {districtEvents.length > 0 && !selectedNpc && (
-                <div className="absolute top-3 right-3 z-20">
+                <div className="absolute top-[64px] right-3 z-20">
                     <button
                         type="button"
                         onClick={() => setShowDistrictEventDrawer(v => !v)}
@@ -2290,7 +2290,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             )}
 
             {showDistrictEventDrawer && districtEvents.length > 0 && (
-                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
+                <div className="absolute top-[100px] right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <span className="text-xs font-black text-purple-300">💬 최근 구역 · 소문 소식</span>
                         <button

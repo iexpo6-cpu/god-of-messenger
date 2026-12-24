@@ -49,7 +49,7 @@ const useHudCollapsed = (defaultCollapsed = false): [boolean, () => void] => {
 };
 
 export const CanvasCharacterHud: React.FC<CanvasCharacterHudProps> = React.memo(({ character, className = '', defaultCollapsed = false, collapsedExtra, children }) => {
-    const [collapsed, toggleCollapsed] = useHudCollapsed(defaultCollapsed);
+    const [collapsed, toggleCollapsed] = useHudCollapsed(defaultCollapsed || window.innerWidth < 640);
     const { finalStats } = calculateFinalStats(character);
     const hp = Math.max(0, Math.round(character.stats.hp ?? 0));
     const maxHp = Math.max(1, Math.round(finalStats.maxHp || character.stats.maxHp || 100));

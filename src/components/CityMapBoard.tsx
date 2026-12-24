@@ -963,7 +963,7 @@ const CityMapBoard: React.FC<Props> = ({
             </div>
 
             {suspendCanvas ? null : activeMapZone === 'base' && character.base ? (
-                <div className="z-10 flex-1 flex flex-col w-full h-full relative">
+                <div className="flex-1 flex flex-col w-full h-full relative">
                     <BaseRpgCanvas
                         character={character}
                         onExitToCity={() => switchMapZone('city')}
@@ -980,7 +980,7 @@ const CityMapBoard: React.FC<Props> = ({
                     )}
                 </div>
             ) : mapViewMode === 'rpg' || activeDistrictCanvas || activeCompoundCanvas || isOutskirtsCanvasOpen || isSchoolCanvasOpen ? (
-                <div className="z-10 flex-1 flex flex-col w-full h-full relative">
+                <div className="flex-1 flex flex-col w-full h-full relative">
                     {tiledSession ? (
                         <TiledMapCanvas
                             key={`${loc.city}|${tiledSession.mapId}|${tiledSession.spawn || ''}`}

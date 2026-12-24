@@ -725,7 +725,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
             <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
                 <MapLoadingOverlay visible={!isMapImageReady} label="행정청 맵 불러오는 중..." />
-                <CanvasCharacterHud character={character} className="absolute top-3 left-3 z-20" />
+                <CanvasCharacterHud character={character} className="absolute top-[52px] left-3 z-20" />
                 <canvas
                     ref={canvasRef}
                     width={viewport.w}
@@ -738,7 +738,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="absolute bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#070b16]/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
+                        className="absolute bottom-[196px] sm:bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#070b16]/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
                     >
                         <Sparkles size={14} /> [Space / E] {nearbyNpc.name} 대화
                     </button>

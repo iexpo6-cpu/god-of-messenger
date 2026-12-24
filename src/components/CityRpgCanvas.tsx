@@ -2051,15 +2051,15 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
                 ctx.restore();
 
-                // Layer 5: 우측 상단 컴팩트 미니맵 (모바일에서는 초소형 레이더로 시야 방해 최소화)
+                // Layer 5: 좌측 컴팩트 미니맵 (오른쪽 위는 앱 상단 버튼과 QUEST 창 자리) (모바일에서는 초소형 레이더로 시야 방해 최소화)
                 const isMobileView = viewW < 640;
                 const mmScale = isMobileView
                     ? (mapData.cols >= 34 ? 1.8 : 2.2)
                     : (mapData.cols >= 34 ? 3.2 : mapData.cols <= 22 ? 4.8 : 4);
                 const mmW = Math.round(mapData.cols * mmScale);
                 const mmH = Math.round(mapData.rows * mmScale);
-                const mmX = viewW - mmW - (isMobileView ? 8 : 14);
-                const mmY = isMobileView ? 8 : 14;
+                const mmX = isMobileView ? 12 : 16;
+                const mmY = isMobileView ? 132 : 100;
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 ctx.beginPath();
                 ctx.roundRect(mmX - 5, mmY - 5, mmW + 10, mmH + 10, 8);
@@ -2160,7 +2160,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             {dialogue && (
                 <div
                     onClick={handleInteract}
-                    className="absolute bottom-3 left-2.5 right-2.5 sm:bottom-5 sm:left-8 sm:right-8 z-30 cursor-pointer rounded-2xl border-2 border-slate-100/90 bg-gradient-to-b from-blue-950/95 via-slate-950/95 to-slate-950/98 p-3 sm:p-4 shadow-[0_0_30px_rgba(0,0,0,0.85)]"
+                    className="absolute bottom-[52px] left-2.5 right-2.5 sm:bottom-[52px] sm:left-8 sm:right-8 z-30 cursor-pointer rounded-2xl border-2 border-slate-100/90 bg-gradient-to-b from-blue-950/95 via-slate-950/95 to-slate-950/98 p-3 sm:p-4 shadow-[0_0_30px_rgba(0,0,0,0.85)]"
                 >
                     <div className="flex items-start gap-3">
                         {(() => {
@@ -2203,7 +2203,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
             {activeCityTicker && !dialogue && (
                 // 모바일: 상단 버튼 줄과 겹치지 않게 왼쪽 상태창 아래로
-                <div className="absolute top-[124px] left-2.5 max-w-[52vw] sm:top-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-[90vw] z-30 pointer-events-auto">
+                <div className="absolute top-[244px] left-2.5 max-w-[52vw] sm:top-[130px] sm:left-1/2 sm:-translate-x-1/2 sm:max-w-[90vw] z-30 pointer-events-auto">
                     <button
                         type="button"
                         onClick={() => {
@@ -2220,7 +2220,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             )}
 
             {cityEvents.length > 0 && !dialogue && (
-                <div className="absolute top-[124px] left-2.5 sm:left-auto sm:top-3 sm:right-48 z-20">
+                <div className="absolute top-[210px] left-2.5 z-20">
                     <button
                         type="button"
                         onClick={() => setShowCityEventDrawer(v => !v)}
@@ -2232,7 +2232,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
             )}
 
             {showCityEventDrawer && cityEvents.length > 0 && (
-                <div className="absolute top-[160px] left-2.5 sm:left-auto sm:top-12 sm:right-4 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
+                <div className="absolute top-[244px] left-2.5 sm:left-auto sm:top-[64px] sm:right-4 z-30 w-80 max-w-[90vw] bg-slate-950/95 border border-slate-700 rounded-2xl p-3 shadow-2xl space-y-2 backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
                         <span className="text-xs font-black text-amber-300">📜 최근 도시 · 세계 전보</span>
                         <button
@@ -2271,7 +2271,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
             {/* 하단 접이식 빠른 이동 퀵바 (걷지 않고 즉시 구역 진입 지원) — 공통 D패드(좌하단, 최대 12rem 폭)와 겹치지 않도록 그 오른쪽 영역에 배치 */}
             {!dialogue && !selectedAppointment && !selectedRandomNpc && (
-                <div className="absolute bottom-2 left-[13.25rem] right-2 z-20 flex flex-col items-center pointer-events-none">
+                <div className="absolute bottom-[52px] sm:bottom-2 left-[13.25rem] right-2 z-20 flex flex-col items-center pointer-events-none">
                     <button
                         type="button"
                         onClick={() => setShowQuickBar(v => !v)}

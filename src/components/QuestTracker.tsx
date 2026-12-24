@@ -155,7 +155,7 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
             <button
                 type="button"
                 onClick={() => setHidden(false)}
-                className="fixed top-28 md:top-20 right-0 z-[45] flex items-center gap-1 pl-1.5 pr-1 py-1.5 rounded-l-lg bg-slate-950/80 hover:bg-slate-900 border border-r-0 border-slate-700/70 text-indigo-300 hover:text-indigo-200 shadow-lg transition-colors"
+                className="fixed top-[172px] md:top-20 right-0 z-[45] flex items-center gap-1 pl-1.5 pr-1 py-1.5 rounded-l-lg bg-slate-950/80 hover:bg-slate-900 border border-r-0 border-slate-700/70 text-indigo-300 hover:text-indigo-200 shadow-lg transition-colors"
                 title="퀘스트 창 다시 보기"
             >
                 <ScrollText size={14} />
@@ -169,7 +169,7 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             // 다른 창(대부분 z-50 이상)보다 아래에 두어, 창의 닫기 버튼을 가리지 않게 한다
-            className="fixed top-28 right-2 md:top-20 md:right-4 z-[45] w-auto max-w-[220px] sm:max-w-[240px] md:w-64 pointer-events-none"
+            className="fixed top-[172px] right-2 md:top-20 md:right-4 z-[45] w-auto max-w-[190px] sm:max-w-[240px] md:w-64 pointer-events-none"
         >
             <div className="bg-slate-950/90 border border-slate-800/80 rounded-xl shadow-2xl overflow-hidden pointer-events-auto">
                 {/* Header */}
@@ -205,7 +205,7 @@ const QuestTracker: React.FC<Props> = React.memo(({ character, onToggleTrack, is
                             className="flex items-center gap-0.5 text-[10px] text-slate-400 hover:text-slate-200 bg-slate-800/60 border border-slate-700/60 rounded px-1.5 py-0.5 shrink-0"
                             title={effectiveCollapsed ? '퀘스트 창 펼치기' : '퀘스트 창 접기'}
                         >
-                            {effectiveCollapsed ? '펼치기' : '접기'}
+                            <span className="hidden sm:inline">{effectiveCollapsed ? '펼치기' : '접기'}</span>
                             {effectiveCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                         </span>
                     )}

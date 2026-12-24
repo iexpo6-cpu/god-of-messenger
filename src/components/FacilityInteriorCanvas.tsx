@@ -1699,10 +1699,8 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                         </div>
                     </div>
                 </div>
-                <CanvasCharacterHud character={character} defaultCollapsed />
-                </div>
-
-                <div className="pointer-events-auto flex items-center gap-1.5">
+                {/* 나가기 버튼: 오른쪽 위는 앱 상단 버튼(☆·기능·메뉴)에 가려지므로 장소 표시 아래에 둔다 */}
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 w-fit">
                     {decorHouse && onUpdateCharacter && !decorMode && (
                         <button
                             type="button"
@@ -1745,6 +1743,9 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             : '기지 마당으로'}
                     </button>
                 </div>
+                <CanvasCharacterHud character={character} defaultCollapsed />
+                </div>
+
             </div>
 
             {facility.facilityType === 'farm' && facility.instanceId && onUpdateCharacter && (
@@ -1789,7 +1790,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 )}
 
             {nearbyLabel && !decorMode && !selectedResident && !selectedMonster && selectedFarmPlot === null && !selectedMineZoneId && (
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
                         onClick={handleInteract}

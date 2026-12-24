@@ -371,7 +371,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
             {!selected && !result && <UnifiedCanvasDpad dpadVectorRef={dpadRef} onInteract={interact} />}
 
             {nearby && !selected && !result && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
+                <div className="absolute bottom-[196px] sm:bottom-5 left-1/2 -translate-x-1/2 z-10">
                     <button onClick={interact} className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
                         <Sparkles size={15} /> {nearby.name} 정보 보기 (Space)
                     </button>

@@ -1428,7 +1428,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             />
 
             {/* 상단 HUD */}
-            <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
+            <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
                 <div className="bg-[#070b16]/90 border border-amber-500/50 rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3">
@@ -1470,17 +1470,17 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             </div>
 
             {/* 우상단 미니맵 */}
-            <div className="absolute top-3 right-3 z-20 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
+            <div className="absolute bottom-16 right-3 z-20 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-amber-300 mb-1 flex items-center justify-between">
                     <span>성역 미니맵 ({COLS}×{ROWS})</span>
                     <Compass size={11} />
                 </div>
-                <canvas ref={minimapRef} width={168} height={132} className="rounded border border-white/10 block" />
+                <canvas ref={minimapRef} width={168} height={132} className="w-24 h-[75px] sm:w-[168px] sm:h-[132px] rounded border border-white/10 block" />
             </div>
 
             {/* 하단 상호작용 프롬프트 */}
             {(nearbyBuilding || nearbyNpc) && !hasOverlayOpen && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-5 left-1/2 -translate-x-1/2 z-20">
                     <button
                         onClick={interactNearest}
                         className="bg-gradient-to-r from-amber-600 to-yellow-500 text-slate-950 font-black text-xs px-5 py-2.5 rounded-full shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center gap-2 animate-bounce"

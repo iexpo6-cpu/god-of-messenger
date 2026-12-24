@@ -1417,6 +1417,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             {/* Top HUD */}
             <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                 <div className="flex flex-col gap-1.5 mt-[44px]">
+                    <div className="flex flex-col gap-1.5 lg:absolute lg:top-0 lg:left-[360px] lg:max-w-[360px] lg:flex-row lg:flex-wrap lg:items-center">
                     <div className="pointer-events-auto flex items-center gap-2 bg-[#070b16]/95 border border-emerald-500/40 rounded-xl px-2.5 py-1 shadow-xl w-fit">
                     {activeZone ? (
                         <Skull size={15} className="text-rose-400 shrink-0" />
@@ -1428,7 +1429,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                             <span>
                                 {activeZone
                                     ? `${city} · ${activeZone.zone.name} (Lv.${activeZone.zone.levelRange[0]}~${activeZone.zone.levelRange[1]})`
-                                    : `${city} · 야외 사냥터 입구 (${huntStyle.label})`}
+                                    : `${city} · 야외 사냥터 입구`}
                             </span>
                             {activeZone && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500/40 text-rose-200 inline-flex items-center gap-1">
@@ -1438,9 +1439,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         </div>
                     </div>
                     </div>
-                    <CanvasCharacterHud character={character} defaultCollapsed />
-                </div>
-                <div className="pointer-events-auto flex items-center gap-1.5">
+                {/* 나가기 버튼: 오른쪽 위는 앱 상단 버튼(☆·기능·메뉴)에 가려지므로 장소 표시 아래에 둔다 */}
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 w-fit">
                     {activeZone && (
                         <button
                             type="button"
@@ -1458,10 +1458,13 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                         <DoorOpen size={13} /> {exitsToField ? '도시외곽으로' : '도시 광장으로'}
                     </button>
                 </div>
+                    </div>
+                    <CanvasCharacterHud character={character} defaultCollapsed />
+                </div>
             </div>
 
             {nearbyLabel && !selectedZone && !activeZone && (
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
                         onClick={handleInteract}
@@ -1473,7 +1476,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             )}
 
             {exploreEvents.length > 0 && !selectedZone && !activeZone && (
-                <div className="absolute top-3 right-3 z-20">
+                <div className="absolute top-[64px] right-3 z-20">
                     <button
                         type="button"
                         onClick={() => setShowExploreEventDrawer(v => !v)}
@@ -1485,7 +1488,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             )}
 
             {showExploreEventDrawer && exploreEvents.length > 0 && (
-                <div className="absolute top-12 right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
+                <div className="absolute top-[100px] right-3 z-30 w-80 max-w-[90vw] bg-[#070b16]/95 border border-amber-200/15 rounded-2xl p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-2 backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <span className="text-xs font-black text-amber-300">⚡ 외곽 위험 · 라이벌 경보</span>
                         <button
