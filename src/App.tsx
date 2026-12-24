@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import ClassLiberationPrompt from './components/ClassLiberationPrompt';
 import { reserveBg3Tutorial } from './components/bg3/Bg3TutorialOverlay';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { useGame, createInitialParticipantStates } from './hooks/useGame';
@@ -258,7 +259,7 @@ const App: React.FC = () => {
 
   const [mapMode, setMapMode] = useState<'travel' | 'relocate'>('travel'); 
   const [cityInitialConfig, setCityInitialConfig] = useState<{ district?: any; openHuntMap?: boolean; initialBandId?: string; openInstantDungeonId?: string } | null>(null); 
-  const [requestedCharPanel, setRequestedCharPanel] = useState<{ panel: 'stats' | 'equip' | 'inventory' | 'companion'; nonce: number } | null>(null);
+  const [requestedCharPanel, setRequestedCharPanel] = useState<{ panel: 'stats' | 'equip' | 'inventory' | 'companion' | 'potential'; nonce: number } | null>(null);
   const [socialInitialSelectedId, setSocialInitialSelectedId] = useState<string | undefined>(undefined);
   const [mapInitialTargetLocationName, setMapInitialTargetLocationName] = useState<string | undefined>(undefined);
   const [isTrainingModalOpen, setIsTrainingModalOpen] = useState(false); // [NEW]
@@ -5000,6 +5001,15 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
       />
   )}
       {view === 'creation' && <CharacterCreationForm onSubmit={handleCustomCharacterSubmit} isLoading={isLoading} />}
+      {view === 'game' && sceneType === 'normal' && !combatResultData && !resultModalData && !isMobileMenuOpen && (
+          <ClassLiberationPrompt
+              character={character}
+              onOpenPotential={() => {
+                  setRequestedCharPanel({ panel: 'potential', nonce: Date.now() });
+                  setIsMobileMenuOpen(true);
+              }}
+          />
+      )}
       {view === 'game' && (
         <>
             <div className="flex flex-1 overflow-hidden relative">

@@ -21,6 +21,7 @@ import { isRealTimeElixir } from '../services/elixirService';
 import { useRealtimeElixirDuration } from '../hooks/useElixirTimer';
 import { isMessengerJob } from '../messengerofgodvisual';
 import { getCompanionPureCP } from '../services/companionGrowthService';
+import { getFirstLiberationState } from './ClassLiberationPrompt';
 
 interface Props {
   character: Character;
@@ -48,7 +49,7 @@ interface Props {
   onOpenChronicles?: () => void;
   onStartClassTrial?: (tier: ClassTier) => void;
   onLiberateClass?: (tier: ClassTier) => void;
-  requestedPanel?: { panel: 'stats' | 'equip' | 'inventory' | 'companion'; nonce: number } | null;
+  requestedPanel?: { panel: 'stats' | 'equip' | 'inventory' | 'companion' | 'potential'; nonce: number } | null;
 }
 
 const RARITY_COLORS: Record<string, string> = {
@@ -663,6 +664,10 @@ const CharacterSheet: React.FC<Props> = ({
     setShowEquip(requestedPanel.panel === 'equip');
     setShowInventory(requestedPanel.panel === 'inventory');
     setShowCompanion(requestedPanel.panel === 'companion');
+    if (requestedPanel.panel === 'potential') {
+      setHubTab('stats');
+      setShowPotentialModal(true);
+    }
   }, [requestedPanel]);
 
   // 스탯·장비·가방·동료 창은 한 번에 하나만: 위쪽 탭으로 옮기면 보던 창은 닫힌다
@@ -1657,6 +1662,17 @@ const CharacterSheet: React.FC<Props> = ({
           </button>
         ))}
       </div>
+
+      {/* 퍼스트 클래스 해방이 가능하면 어느 탭에서든 바로 갈 수 있게 알려 준다 */}
+      {getFirstLiberationState(character) && (
+        <button
+          type="button"
+          onClick={() => setShowPotentialModal(true)}
+          className="shrink-0 w-full px-3 py-2 bg-purple-950/80 hover:bg-purple-900/80 border-b border-purple-400/50 text-xs font-black text-amber-200 text-left cursor-pointer"
+        >
+          ✨ {getFirstLiberationState(character) === 'ready' ? '퍼스트 클래스 해방 시련에 도전할 수 있습니다' : '시련 통과! 퍼스트 클래스를 해방하세요'} · 잠재력 창 열기 ›
+        </button>
+      )}
 
       {/* Main Hub Body - Tabbed Mobile-First Layout */}
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 custom-scrollbar bg-transparent space-y-3.5">

@@ -86,7 +86,7 @@ export const GUIDE_OBJECTIVES: GuideObjective[] = [
     skip: isAdultWithoutSchool, check: c => !!c.schoolData },
   { id: 'a1_first_hunt', act: 1, title: '첫 사냥', hint: '도시 밖 사냥터에서 몬스터를 처치하세요.', rewardGold: ACT_REWARD_GOLD[1],
     check: c => hasDefeatedAnyMonster(c) },
-  { id: 'a1_first_class', act: 1, title: '1차 해방 (퍼스트 클래스)', hint: '클래스 전직 화면에서 첫 해방에 도전하세요.', rewardGold: ACT_REWARD_GOLD[1],
+  { id: 'a1_first_class', act: 1, title: '1차 해방 (퍼스트 클래스)', hint: 'Lv.30·전투력 5,000을 채우고 캐릭터 창 → 능력치 → 잠재력에서 해방하세요.', rewardGold: ACT_REWARD_GOLD[1],
     check: c => tierAtLeast(c, ClassTier.FIRST) },
   // 2막 수련
   { id: 'a2_companion', act: 2, title: '첫 동료 영입', hint: '여관·길드·용병소에서 함께할 동료를 찾으세요.', rewardGold: ACT_REWARD_GOLD[2],
