@@ -363,8 +363,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                     const len = Math.hypot(vx, vy) || 1;
                     const stepX = (vx / len) * speed * dt;
                     const stepY = (vy / len) * speed * dt;
-                    if (!isBlocked(p.x + stepX, p.y)) p.x += stepX;
-                    if (!isBlocked(p.x, p.y + stepY)) p.y += stepY;
+                    const stuck = isBlocked(p.x, p.y);
+                    if (stuck || !isBlocked(p.x + stepX, p.y)) p.x = Math.max(TILE * 0.5, Math.min(mapW - TILE * 0.5, p.x + stepX));
+                    if (stuck || !isBlocked(p.x, p.y + stepY)) p.y = Math.max(TILE * 0.5, Math.min(mapH - TILE * 0.5, p.y + stepY));
                     p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx >= 0 ? 'right' : 'left') : (vy >= 0 ? 'down' : 'up');
                     p.animTimer += dt;
                     if (p.animTimer >= 0.14) {

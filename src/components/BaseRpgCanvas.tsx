@@ -2816,13 +2816,49 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 }
 
                 // 기지 그림의 성벽·망루·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
-                if (baseIllusImg && baseIllusDef.occ && baseIllusImg === primaryIllusImg) {
+                if (baseIllusImg) {
                     const bmW = m.cols * BASE_TILE_SIZE;
                     const bmH = m.rows * BASE_TILE_SIZE;
                     const bCover = Math.max(bmW / (baseIllusImg.naturalWidth * 0.68), bmH / (baseIllusImg.naturalHeight * 0.58));
                     const bdw = baseIllusImg.naturalWidth * bCover;
                     const bdh = baseIllusImg.naturalHeight * bCover;
-                    drawSacredDepthOcclusion(ctx, baseIllusImg, baseIllusDef.occ, BASE_TILE_SIZE, [{ x: p.x, y: p.y + 4 }], 56, { x: (bmW - bdw) / 2, y: (bmH - bdh) / 2, w: bdw, h: bdh });
+                    const bdx = (bmW - bdw) / 2;
+                    const bdy = (bmH - bdh) / 2;
+                    const allFeet: { x: number; y: number }[] = [
+                        { x: p.x, y: p.y + 4 },
+                        ...residentsRef.current.map(r => ({ x: r.px, y: r.py + 4 })),
+                        ...monstersRef.current.map(mon => ({ x: mon.px, y: mon.py + 4 }))
+                    ];
+                    if (baseIllusDef.occ && baseIllusImg === primaryIllusImg) {
+                        drawSacredDepthOcclusion(ctx, baseIllusImg, baseIllusDef.occ, BASE_TILE_SIZE, allFeet, 56, { x: bdx, y: bdy, w: bdw, h: bdh });
+                    }
+                    // 기존 occ 마스크에 하단 성벽·중앙 성문 지붕이 빠져 있어, 하단 성벽/성문 뒤(y < 0.905*bdh)에 선 캐릭터를 성문 지붕·성벽 위로 가리지 않게 덮는다
+                    const wallTopY = bdy + 0.74 * bdh;
+                    const wallBotY = bdy + 0.905 * bdh;
+                    const behindWall = allFeet.some(
+                        f => f.y < wallBotY && f.y > bdy + 0.63 * bdh && f.x > bdx + 0.05 * bdw && f.x < bdx + 0.95 * bdw
+                    );
+                    if (behindWall) {
+                        ctx.save();
+                        ctx.beginPath();
+                        // 하단 성벽 전체 + 중앙 성문 지붕(페디먼트) 외곽
+                        ctx.moveTo(bdx + 0.06 * bdw, wallBotY);
+                        ctx.lineTo(bdx + 0.06 * bdw, wallTopY);
+                        ctx.lineTo(bdx + 0.36 * bdw, wallTopY);
+                        ctx.lineTo(bdx + 0.50 * bdw, bdy + 0.655 * bdh);
+                        ctx.lineTo(bdx + 0.64 * bdw, wallTopY);
+                        ctx.lineTo(bdx + 0.94 * bdw, wallTopY);
+                        ctx.lineTo(bdx + 0.94 * bdw, wallBotY);
+                        // 중앙 성문 아치 출입구 통로는 반시계 방향으로 파내어 문 안을 지나가는 캐릭터는 보이게 유지
+                        ctx.lineTo(bdx + 0.532 * bdw, wallBotY);
+                        ctx.lineTo(bdx + 0.532 * bdw, bdy + 0.80 * bdh);
+                        ctx.arc(bdx + 0.50 * bdw, bdy + 0.80 * bdh, 0.032 * bdw, 0, Math.PI, true);
+                        ctx.lineTo(bdx + 0.468 * bdw, wallBotY);
+                        ctx.closePath();
+                        ctx.clip();
+                        ctx.drawImage(baseIllusImg, bdx, bdy, bdw, bdh);
+                        ctx.restore();
+                    }
                 }
 
                 ctx.restore();

@@ -122,6 +122,8 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
     const [selected, setSelected] = useState<Companion | null>(null);
     const [nearby, setNearby] = useState<Companion | null>(null);
     const [result, setResult] = useState<ResultData | null>(null);
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
     const nearbyIdRef = useRef<string | null>(null);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -238,6 +240,10 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
                 const ny = p.y + dy * 300 * dt;
                 if (canStand(nx, p.y)) p.x = nx;
                 if (canStand(p.x, ny)) p.y = ny;
+                if (dy > 0 && p.y / SCALE >= 836 && p.x / SCALE >= 520 && p.x / SCALE <= 634) {
+                    onCloseRef.current();
+                    return;
+                }
                 p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
                 p.timer += dt;
                 if (p.timer > 0.14) {
@@ -299,6 +305,9 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
 
             drawActor(ctx, merchantUrl, MERCHANT[0] * SCALE, MERCHANT[1] * SCALE, 'left', 1);
             drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillText('🚪 마인 도시로 (계단 아래)', 577 * SCALE, 838 * SCALE);
+
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
@@ -346,7 +355,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
         <div className="absolute inset-0 z-40 bg-[#0b0a14] overflow-hidden select-none">
             <canvas ref={canvasRef} onClick={handleClick} className="w-full h-full block cursor-pointer" />
 
-            <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center gap-2">
+            <div className="absolute top-14 sm:top-16 left-3 right-3 z-10 flex flex-wrap items-center gap-2">
                 <div className="bg-[#070b16]/90 border border-rose-400/25 rounded-xl px-3.5 py-2 shadow-xl">
                     <div className="text-xs font-black text-white">⛓️ 제국 노예 시장 · 지하 감옥</div>
                     <div className="text-[10px] text-slate-400">
