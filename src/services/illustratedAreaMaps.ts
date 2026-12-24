@@ -33,7 +33,8 @@ export interface IllustratedAreaBase {
  * 마스크 파일은 maps/<폴더>/occ/<그림 이름>.png 와 _depth.png
  */
 export const AREA_OCC_KEYS: ReadonlySet<string> = new Set<string>([
-    'area/outskirts_africa', 'area/outskirts_americas', 'area/outskirts_arid', 'area/outskirts_divine', 'area/outskirts_east_asia', 'area/outskirts_feraldia', 'area/outskirts_general', 'area/outskirts_magye', 'area/outskirts_northern_europe', 'area/outskirts_southern_europe', 'area/outskirts_south_asia', 'area/outskirts_sylvanar', 'area/contract_beast', 'area/contract_demon', 'area/contract_elf', 'area/secret_beast', 'area/secret_elf', 'area/race_beast', 'area/race_demon', 'area/race_elf'
+    'area/outskirts_africa', 'area/outskirts_americas', 'area/outskirts_arid', 'area/outskirts_divine', 'area/outskirts_east_asia', 'area/outskirts_feraldia', 'area/outskirts_general', 'area/outskirts_magye', 'area/outskirts_northern_europe', 'area/outskirts_southern_europe', 'area/outskirts_south_asia', 'area/outskirts_sylvanar', 'area/contract_beast', 'area/contract_demon', 'area/contract_elf', 'area/secret_beast', 'area/secret_elf', 'area/race_beast', 'area/race_demon', 'area/race_elf',
+    'area/temple_int_grand_altar', 'area/temple_int_guardian_sanctum', 'area/temple_int_knight_barracks', 'area/temple_int_reception_hall', 'area/temple_int_foreign_pavilion', 'area/temple_int_divine_forge', 'area/temple_int_elemental_shrine'
 ]);
 
 export const areaOccFor = (image: string): IllustratedAreaBase['occ'] => {

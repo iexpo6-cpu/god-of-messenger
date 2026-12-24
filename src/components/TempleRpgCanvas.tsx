@@ -39,6 +39,8 @@ import { calculateTempleMajesty } from '../templedefensesystem';
 import TempleManagementModal, { TempleTab } from './TempleManagementModal';
 import TempleReceptionModal from './TempleReceptionModal';
 import DivineAwakeningModal from './DivineAwakeningModal';
+import TempleInteriorCanvas from './TempleInteriorCanvas';
+import { TEMPLE_INTERIORS, hasTempleInterior, TempleAttendantRole } from '../data/templeInteriors';
 import {
     Compass,
     Crown,
@@ -394,7 +396,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const [activeTempleTab, setActiveTempleTab] = useState<TempleTab | null>(null);
     const [templeModalFullMode, setTempleModalFullMode] = useState(false);
     const [isAwakeningOpen, setIsAwakeningOpen] = useState(false);
-    const [isReceptionInteriorOpen, setIsReceptionInteriorOpen] = useState(false);
+    // 건물 안쪽 맵이 열려 있으면 그 건물 id (대신전 본전·수호수 성소·병영 등)
+    const [interiorId, setInteriorId] = useState<string | null>(null);
     const [isReceptionModalOpen, setIsReceptionModalOpen] = useState(false);
     const [selectedBuildingMenu, setSelectedBuildingMenu] = useState<TempleBuilding | null>(null);
     const [selectedNpc, setSelectedNpc] = useState<TempleNpc | null>(null);
@@ -418,6 +421,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         [character.companions, character.inactiveCompanions]
     );
     const isEllaSanctum = city === '신의 거처';
+    const templeNpcNames = ELEMENTAL_TEMPLE_NPC_NAMES[cultureKey] || ELEMENTAL_TEMPLE_NPC_NAMES.default;
     // 그림 맵(신계 도시별 신전 일러스트): 없으면 예전 타일 맵 그대로
     const illus = useMemo(() => (isEllaSanctum ? undefined : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
     const COLS = illus ? illus.cols : isEllaSanctum ? ELLA_COLS : LEGACY_COLS;
@@ -784,7 +788,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
 
     const modalOpenRef = useRef(false);
-    const hasOverlayOpen = !!(activeTempleTab || isAwakeningOpen || isReceptionInteriorOpen || isReceptionModalOpen || selectedBuildingMenu || selectedNpc || authAlert);
+    const hasOverlayOpen = !!(activeTempleTab || isAwakeningOpen || interiorId || isReceptionModalOpen || selectedBuildingMenu || selectedNpc || authAlert);
     useEffect(() => {
         modalOpenRef.current = hasOverlayOpen;
         if (hasOverlayOpen) {
@@ -879,12 +883,22 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             return;
         }
         if (action.kind === 'awakening') setIsAwakeningOpen(true);
-        else if (action.tab === 'reception' && !action.fullManagement) setIsReceptionInteriorOpen(true);
+        else if (action.tab === 'reception' && !action.fullManagement) setIsReceptionModalOpen(true);
         else {
             setTempleModalFullMode(Boolean(action.fullManagement));
             setActiveTempleTab(action.tab);
         }
     }, [isEllaSanctum, hasTempleAuth, getTempleActionLockReason]);
+
+    // 건물에 들어간다: 안쪽 맵이 있는 건물은 그 방으로, 없으면 예전처럼 바로 관리 창으로
+    const enterBuilding = useCallback((b: TempleBuilding) => {
+        if (!isEllaSanctum && hasTempleInterior(b.id)) {
+            setInteriorId(b.id);
+            return;
+        }
+        if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
+        else triggerAction(b.action);
+    }, [isEllaSanctum, triggerAction]);
 
     const interactNearest = useCallback(() => {
         const p = playerRef.current;
@@ -898,8 +912,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             }
         }
         if (bestB) {
-            if (bestB.extraActions && bestB.extraActions.length > 0) setSelectedBuildingMenu(bestB);
-            else triggerAction(bestB.action);
+            enterBuilding(bestB);
             return;
         }
         let bestN: TempleNpc | null = null;
@@ -912,7 +925,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             }
         }
         if (bestN) setSelectedNpc(bestN);
-    }, [triggerAction]);
+    }, [enterBuilding]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -1395,8 +1408,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                 if (d < TILE * 4.5) {
-                    if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
-                    else triggerAction(b.action);
+                    enterBuilding(b);
                     return;
                 }
                 if (!isCanvasTouchMoveEnabled()) return;
@@ -1608,82 +1620,26 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                 />
             )}
 
-            {/* 성전 대접견실 실내 맵 */}
-            {isReceptionInteriorOpen && (
-                <div className="fixed inset-0 z-40 bg-[#070b16]/95 flex flex-col p-4 sm:p-6">
-                    <div className="max-w-5xl w-full mx-auto flex-1 bg-gradient-to-b from-amber-950/40 via-[#0c1324] to-[#070b16] border-2 border-amber-500/50 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-                        <div className="px-5 py-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 className="text-base sm:text-lg font-black text-amber-200">🕊️ {city} 대접견실 (실내)</h3>
-                                <p className="text-xs text-slate-400">
-                                    명단 갱신을 누르면 방문객 NPC들이 접견실에 입장합니다. ({visitors.length}명 대기 중)
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setIsReceptionModalOpen(true)}
-                                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-lg"
-                                >
-                                    📋 접견 명단 갱신 / 응대
-                                </button>
-                                <button
-                                    onClick={() => setIsReceptionInteriorOpen(false)}
-                                    className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5"
-                                >
-                                    <DoorOpen size={14} /> 접견실 밖으로
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 p-6 overflow-y-auto relative">
-                            <div className="max-w-3xl mx-auto mb-6 p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 flex items-center justify-between">
-                                <div>
-                                    <div className="text-xs font-bold text-amber-300">접견 총괄 시종장</div>
-                                    <div className="text-sm font-black text-white">
-                                        {(ELEMENTAL_TEMPLE_NPC_NAMES[cultureKey] || ELEMENTAL_TEMPLE_NPC_NAMES.default).steward}
-                                    </div>
-                                    <div className="text-[11px] text-slate-300 mt-0.5">
-                                        "방문객 명단을 갱신하시려면 우측 버튼을 눌러주십시오."
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setIsReceptionModalOpen(true)}
-                                    className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold shrink-0"
-                                >
-                                    명단 관리 열기
-                                </button>
-                            </div>
-
-                            {visitors.length === 0 ? (
-                                <div className="text-center py-16 text-slate-400 text-sm">
-                                    현재 접견실에 대기 중인 방문객이 없습니다.<br />
-                                    상단의 <strong className="text-amber-300">[접견 명단 갱신 / 응대]</strong> 버튼을 눌러 방문객을 맞이하세요.
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {visitors.map(v => (
-                                        <button
-                                            key={v.id}
-                                            onClick={() => setIsReceptionModalOpen(true)}
-                                            className="p-4 rounded-2xl bg-[#070b16]/85 hover:bg-amber-950/40 border border-amber-500/30 hover:border-amber-400 text-left transition-all flex flex-col gap-1.5 shadow-lg"
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm font-black text-amber-200">{v.name}</span>
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-300 font-bold">
-                                                    {v.classType || v.originName || '방문자'}
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-slate-300 line-clamp-2">
-                                                "{v.visitReason || '성전의 사자님께 알현을 청합니다.'}"
-                                            </p>
-                                            <span className="text-[10px] text-amber-400 font-bold mt-1">클릭하여 응대하기 →</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
+            {/* 신전 건물 안쪽 맵: 건물에 들어가 작업대 앞에서 일을 본다 */}
+            {interiorId && TEMPLE_INTERIORS[interiorId] && (
+                <TempleInteriorCanvas
+                    def={TEMPLE_INTERIORS[interiorId]}
+                    character={character}
+                    region={region}
+                    nation={nation}
+                    attendantNames={{
+                        priest: templeNpcNames.priest,
+                        steward: templeNpcNames.steward,
+                        envoy: templeNpcNames.envoy,
+                        smith: templeNpcNames.smith,
+                        researcher: templeNpcNames.researcher,
+                        acolyte: templeNpcNames.acolytes[0]
+                    } as Record<TempleAttendantRole, string>}
+                    getLockReason={getTempleActionLockReason}
+                    paused={!!(activeTempleTab || isAwakeningOpen || isReceptionModalOpen || authAlert)}
+                    onOpenAction={triggerAction}
+                    onClose={() => setInteriorId(null)}
+                />
             )}
 
             {isReceptionModalOpen && (
