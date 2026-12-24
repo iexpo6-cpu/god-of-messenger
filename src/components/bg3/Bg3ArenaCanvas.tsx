@@ -80,6 +80,7 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
 import { getMonsterArt, monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
+import { bossSheetOf, bossFrame, preloadBossSheet } from '../../services/bossSheets';
 import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
@@ -848,6 +849,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const overviewModeRef = useRef(false);
     overviewModeRef.current = overviewMode;
     const [activeVideo, setActiveVideo] = useState<{ url: string; duration: number } | null>(null);
+    const videoOnRef = useRef(false);
+    videoOnRef.current = !!activeVideo;
     const [combatKeybinds, setCombatKeybinds] = useState<string[]>(() => loadCombatKeybinds());
     const [showKeybindModal, setShowKeybindModal] = useState<boolean>(false);
     const mountDashAnimsRef = useRef<
@@ -999,6 +1002,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const groupWalkRef = useRef<Record<string, WalkAnim>>({});
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
     const attackRef = useRef<Record<string, AttackMotion>>({});
+    // 보스 전용 동작: 지금 쓰는 스킬과 처음 화면에 나온 시각
+    const bossCastRef = useRef<Record<string, { start: number; index: number; count: number; angle: number }>>({});
+    const bossBornRef = useRef<Record<string, number>>({});
     // 통합 프레임 재생 중에는 시전자 스프라이트를 숨긴다 (프레임 그림에 시전자가 이미 그려져 있다)
     const hiddenWindowRef = useRef<Record<string, { from: number; until: number }>>({});
     const hurtRef = useRef<Record<string, { start: number; angle: number }>>({});
@@ -1150,6 +1156,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         unitsRef.current.forEach(u => {
             if (u.enemyTokenPart) urls.add(getPropAssetUrl('srpg', u.enemyTokenPart));
             if (u.team === 'enemy' && u.visualUrl) track(loadTransparentMonsterSprite(u.visualUrl));
+            if (u.team === 'enemy' && u.isBoss) preloadBossSheet(u.visualUrl);
             if (u.mountVisualUrl) track(loadTransparentMonsterSprite(u.mountVisualUrl));
             if (u.mountVisualUrl) { const ms = monsterSheetUrl(u.mountVisualUrl); if (ms) getStageArt(ms); } // 탈것 동작 띠도 미리 받아 둔다
             track(loadRpgSpriteImage(u.spriteUrl));
@@ -1615,6 +1622,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 개조실에서 올린 시전 동작이 있으면 아군 스킬에 한해 무기 동작 대신 쓴다 (보조 기술도 포함)
             const castPose: string | undefined = caster.team === 'ally' && !caster.isSummon && !combinedFx ? (skill as any)?.castPose : undefined;
+            // 보스는 시트에 그 스킬의 동작 줄이 있으면 그것을 보여 준다 (강화 기술 포함)
+            if (caster.team === 'enemy' && caster.isBoss) {
+                const list: any[] = (caster.sourceEntity as any)?.skills || [];
+                const index = list.findIndex(x => x?.name === (skill as any)?.name);
+                const at = targets[0] || caster;
+                if (index >= 0) bossCastRef.current[caster.id] = { start: performance.now(), index, count: list.length, angle: Math.atan2(at.y - caster.y, at.x - caster.x) };
+            }
             // 공격 동작 (올린 시전 동작이 없는 보조 기술은 빼고)
             if (targets[0] && !combinedFx && (!targeting.isSupport || castPose)) {
                 const armed = poseWeapon && !isWeaponFxOff() ? { style: heldMotionOf(poseWeapon), ms: ARMED_ATTACK_MS, weapon: poseWeapon } : {};
@@ -4651,10 +4665,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 아군도 몬스터 외형을 입었으면 같은 띠로 그린다
                 const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
                 const monArt = monUrl ? getMonsterArt(monUrl) : null;
+                // 보스 전용 띠가 받아졌으면 몬스터 띠 대신 쓴다. 신화 보스는 쓰러지는 동작도 있다
+                const bossSheet = u.team === 'enemy' && u.isBoss && !enemySheetUrl ? bossSheetOf(u.visualUrl) : undefined;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
                 const faceLeft = !!foe && foe.x < u.x;
-                const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined, faceLeft) : null;
+                const walking = wa && wa.unitId === u.id && now - wa.startTime < wa.duration ? { dx: wa.tx - wa.sx } : undefined;
+                const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], walking, faceLeft) : null;
+                // 입장 동영상이 가리는 동안에는 등장 동작을 아껴 둔다
+                if (bossSheet && (videoOnRef.current || bossBornRef.current[u.id] == null)) bossBornRef.current[u.id] = now;
+                const bossPose = bossSheet && (!isDissolving || bossSheet.mythic) ? bossFrame(bossSheet, {
+                    now, faceLeft, walk: walking, attack: attackRef.current[u.id], hurt: hurtRef.current[u.id],
+                    cast: bossCastRef.current[u.id], bornAt: bossBornRef.current[u.id], dying: dissolveP
+                }) : null;
                 // 몬스터 동작 띠에는 코드 움직임(웅크림·돌진·흔들림)을 더해 4칸의 빈틈을 메운다
                 if (!isDissolving && monArt) applyUnitMotion(ctx, ux, drawY + 14, now, attackRef.current[u.id], hurtRef.current[u.id], Math.min(4, Math.max(1.3, bodySize / 80)), bossSize ? 0.35 : 0.7);
                 else if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
@@ -4679,7 +4702,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const realMonster = !enemySheetUrl ? getCachedMonsterSprite(u.visualUrl) : null;
                     const sz = u.isBoss ? 112 : 76;
                     // 동작 띠가 있으면 쉴 때도 첫 칸을 써서 모습과 보는 방향이 바뀌지 않게 한다
-                    if (monArt) {
+                    if (bossPose) {
+                        const size = bossSize || Math.min(230, sz * 1.15 * monsterScale(u));
+                        const fw = bossPose.art.width / bossPose.frames;
+                        ctx.save();
+                        ctx.translate(ux, 0);
+                        if (bossPose.flip) ctx.scale(-1, 1);
+                        ctx.drawImage(tint(bossPose.art), bossPose.frame * fw, 0, fw, bossPose.art.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
+                        ctx.restore();
+                    } else if (monArt) {
                         // 초대형 보스가 전장을 덮지 않게 상한을 둔다
                         const size = bossSize || Math.min(230, sz * 1.15 * monsterScale(u));
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
