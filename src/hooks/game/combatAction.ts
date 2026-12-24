@@ -3,7 +3,7 @@
  * useGame.ts의 handleAction에서 본문을 그대로 옮긴 함수다. 바깥 변수는 같은 이름으로 ctx에서 받는다.
  */
 import { buildArenaDefeatPostMatch, buildTranscendentPostMatch, buildTournamentDefeatPostMatch } from '../../services/tournamentAftermathService';
-import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch } from '../../services/tournamentBracketService';
+import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch, getSchoolTournamentReward } from '../../services/tournamentBracketService';
 import { createInitialParticipantStates, findNationByCityLocal, TIER_PRIORITY } from './gameHelpers';
 import { ActiveStatus, BattlePosition, BattleRole, Character, ClassTier, type CombatState, Companion, DiplomaticStatus, DivineDiplomacyStatus, Enemy, Item, ItemRarity, JobType, type Location, MagyeOptionType, MilitaryRank, MythicOptionType, SecondaryBattleRole, type SimpleStudent, Skill, SkillType, Stats, TournamentPostMatchData, TrainerBranch, type WeaponType, type WorldNewsItem } from '../../types';
 import { addDays, addMasteryExp, applyExpBonus, applyGoldBonus, calculateBuffSuccessRate, calculateDamage, calculateDebuffSuccessRate, calculateFinalStats, calculateInventorySize, calculateRewardBonuses, checkAndApplyLevelUp, generateLoot, getActorDerivedStats, getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills, getSkillMasteryMultiplier, getTrainerBranchMultiplier, getWeaponMasteryMultiplier, getWeaponTypeFromItem, processCombatStyleKillProgress } from '../../utils';
@@ -3930,7 +3930,7 @@ dom.corruption += 10000;
                                 resultItems = [{ label: '진출 단계', after: nextRoundLabel }];
                             } else {
                                 // 우승 처리
-                                const { exp: rawExp, gold: rawGold } = tournament.reward || { exp: 0, gold: 0 };
+                                const { exp: rawExp, gold: rawGold } = getSchoolTournamentReward(tournament);
                                 const bonuses = calculateRewardBonuses(finalChar);
                                 const expMultiplier = bonuses.expMultiplier || 1.0;
                                 const goldMultiplier = bonuses.goldMultiplier || 1.0;

@@ -141,9 +141,12 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                               return acc + Math.max(50, Math.round(raw));
                                           }, 0)
                                         : 0;
+                                    // BG3 전투 승리 경험치 배율 (기본 획득량의 1.2배)
+                                    const BG3_VICTORY_EXP_RATE = 1.2;
                                     const suddenRewardMult = Math.max(1, Number((combatState as any).suddenRewardMultiplier || 1));
                                     const expGain = Math.round(
                                         baseExpGain *
+                                            BG3_VICTORY_EXP_RATE *
                                             suddenRewardMult *
                                             (1 + (rewardBonuses?.expBonus || 0) / 100) *
                                             Math.max(1, rewardBonuses?.expMultiplier || 1)
