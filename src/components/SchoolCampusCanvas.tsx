@@ -999,40 +999,32 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 ...rivalPlazaActor
             ];
         }
-        // 광장 일반 학생: 큰 명단에서 시간대마다 4명씩 돌아가며 나온다 (학부별로 고르게)
-        const pickPool = <T,>(pool: T[], count: number, salt: number): T[] => {
-            const start = ((rotationSlot + salt) * count) % pool.length;
-            return Array.from({ length: Math.min(count, pool.length) }, (_, i) => pool[(start + i) % pool.length]);
-        };
-        const plazaSpots = [
-            { tx: 5.5, ty: 11.5 },
-            { tx: 12.2, ty: 10.5 },
-            { tx: 20.5, ty: 11.2 },
-            { tx: 22.8, ty: 14.0 }
-        ];
-        // 자리마다 학부를 정해 초급·중급·고급 학생이 고르게 섞이도록 (마지막 자리는 시간대마다 학부가 바뀐다)
+        // 광장 일반 학생: 내 학부와 상관없이 초급·중급·고급이 3명씩 늘 나와 있고, 시간대마다 얼굴이 바뀐다
         const tierOrder: ('Elementary' | 'Middle' | 'High')[] = ['Elementary', 'Middle', 'High'];
-        const spotTiers = [...tierOrder, tierOrder[rotationSlot % 3]];
-        const used = new Set<string>();
-        const genericActors: SchoolNpcActor[] = plazaSpots
-            .map((spot, idx) => {
-                const tier = spotTiers[idx];
-                const pool = PLAZA_STUDENTS_BY_TIER[tier].filter(sp => !classmateNameSet.has(sp.ko) && !used.has(sp.ko));
-                if (!pool.length) return null;
-                const sp = pickPool(pool, 1, idx)[0];
-                used.add(sp.ko);
-                return {
-                    id: `stu_plaza_${sp.ko}`,
-                    npcLevel: sp.level,
-                    name: resolveStableSchoolNpcName(nation, `plaza_${sp.ko}`, sp.ko, isKorean),
-                    role: plazaStudentRole(sp),
-                    tx: spot.tx,
-                    ty: spot.ty,
-                    gender: sp.gender,
-                    dialogue: sp.line.replace('{city}', city)
-                } as SchoolNpcActor;
-            })
-            .filter((a): a is SchoolNpcActor => !!a);
+        const plazaSpots = [
+            { tx: 5.5, ty: 11.5 }, { tx: 12.2, ty: 10.5 }, { tx: 20.5, ty: 11.2 },
+            { tx: 22.8, ty: 14.0 }, { tx: 3.5, ty: 14.0 }, { tx: 10.0, ty: 9.5 },
+            { tx: 18.0, ty: 9.5 }, { tx: 14.0, ty: 14.8 }, { tx: 7.5, ty: 10.2 }
+        ];
+        const tierPicks = tierOrder.map(tier => {
+            const pool = PLAZA_STUDENTS_BY_TIER[tier].filter(sp => !classmateNameSet.has(sp.ko));
+            const start = pool.length ? (rotationSlot * 3) % pool.length : 0;
+            return Array.from({ length: Math.min(3, pool.length) }, (_, i) => pool[(start + i) % pool.length]);
+        });
+        // 자리 순서대로 초급→중급→고급이 번갈아 서게 섞는다
+        const genericActors: SchoolNpcActor[] = [0, 1, 2]
+            .flatMap(i => tierPicks.map(picks => picks[i]))
+            .filter((sp): sp is PlazaStudent => !!sp)
+            .map((sp, idx) => ({
+                id: `stu_plaza_${sp.ko}`,
+                npcLevel: sp.level,
+                name: resolveStableSchoolNpcName(nation, `plaza_${sp.ko}`, sp.ko, isKorean),
+                role: plazaStudentRole(sp),
+                tx: plazaSpots[idx].tx,
+                ty: plazaSpots[idx].ty,
+                gender: sp.gender,
+                dialogue: sp.line.replace('{city}', city)
+            }));
         // 내 반 학우도 2명 광장에 나와 있다 (교정 학우 4명 다음 순번)
         const mateSpots = [
             { tx: 8.5, ty: 13.5 },
@@ -2804,15 +2796,17 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     } else {
                         drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
                     }
+                    const tierTag = !activeSchoolTier && npc.id.startsWith('stu_plaza_') ? npc.role.match(/^(초급|중급|고급)/)?.[1] : undefined;
+                    const nameTag = tierTag ? `${npc.name} · ${tierTag}` : npc.name;
                     ctx.font = 'bold 10px sans-serif';
-                    const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
+                    const tw = Math.max(58, ctx.measureText(nameTag).width + 12);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                     ctx.beginPath();
                     ctx.roundRect(nx - tw / 2, ny - 48, tw, 17, 4);
                     ctx.fill();
                     ctx.fillStyle = npc.opensZone ? '#fde047' : '#e0f2fe';
                     ctx.textAlign = 'center';
-                    ctx.fillText(npc.name, nx, ny - 36);
+                    ctx.fillText(nameTag, nx, ny - 36);
                 };
 
                 if (!activeSchoolTier) {

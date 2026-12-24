@@ -3142,63 +3142,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }
                 }
 
-                // 적군 전술 AI (도주 / 아군 치유·버프 / 전술 요새 활용 / 약점 타겟팅)
+                // 적군 전술 AI (아군 치유·버프 / 전술 요새 활용 / 약점 타겟팅)
                 if (cur.team === 'enemy') {
-                    // 1) 빈사 상태 일반 몬스터/졸개 전장 도주 판단:
-                    //    - 연무장/토너먼트/1:1 대련/도주 불가 전투에서는 도망 불가
-                    //    - 플레이어와 동일하게 전장 상단 후방 퇴각 구역(y <= 142)에 도달해야만 AGI 기반 확률로 도주 시도 가능
-                    const enemyCanFleeHere = canFlee && !isOneOnOne && !isLargeWar && arenaTheme === 'default';
-                    const ENEMY_ESCAPE_Y = 142;
-                    if (enemyCanFleeHere && !cur.isBoss && !cur.isSummon && cur.hp / Math.max(1, cur.maxHp) < 0.25) {
-                        const fleePlan = cur.y > ENEMY_ESCAPE_Y
-                            ? planBg3Move(cur, cur.x, 76, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH)
-                            : null;
-                        if (fleePlan && fleePlan.path.points.length > 1) {
-                            await cb().animateMove(cur.id, fleePlan.end.x, fleePlan.end.y, false, fleePlan.path.points);
-                        }
-                        if (!mountedRef.current) return;
-                        const afterFleeCur = unitsRef.current.find(u => u.id === cur.id) || cur;
-                        if (afterFleeCur.y <= ENEMY_ESCAPE_Y) {
-                            const aliveAllies = unitsRef.current.filter(u => u.team === 'ally' && u.hp > 0);
-                            const avgAllyAgi =
-                                aliveAllies.length > 0
-                                    ? aliveAllies.reduce((s, a) => s + (a.agi || 20), 0) / aliveAllies.length
-                                    : 20;
-                            const enemyFleeChance = Math.round(
-                                Math.max(15, Math.min(90, 50 + ((afterFleeCur.agi || 20) - avgAllyAgi) * 0.5))
-                            );
-                            if (Math.random() * 100 < enemyFleeChance) {
-                                cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, `💨 ${afterFleeCur.name} 전장 도주! (${enemyFleeChance}%)`, '#94a3b8', 1.2);
-                                const fleeLog = `🏃 [적 도주] ${afterFleeCur.name}이(가) 퇴각 구역에서 도주에 성공했습니다! (성공률 ${enemyFleeChance}%)`;
-                                setBannerMsg(fleeLog);
-                                pushCombatLog(fleeLog, 'warn', roundNum);
-                                const afterFlee = unitsRef.current.map(u => (u.id === afterFleeCur.id ? { ...u, hp: 0, hasAction: false, remainingMeters: 0 } : u));
-                                setUnits(afterFlee);
-                                if (cb().checkBattleOutcome(afterFlee, roundNum)) {
-                                    setBusySafe(false);
-                                    return;
-                                }
-                            } else {
-                                cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, `❌ 도주 실패! (${enemyFleeChance}%)`, '#f43f5e', 1.15);
-                                const failLog = `❌ [적 도주 실패] ${afterFleeCur.name}이(가) 퇴각 구역에서 도주하려다 실패했습니다! (성공률 ${enemyFleeChance}%)`;
-                                setBannerMsg(failLog);
-                                pushCombatLog(failLog, 'info', roundNum);
-                                setUnits(prev => prev.map(u => (u.id === afterFleeCur.id ? { ...u, hasAction: false, remainingMeters: 0 } : u)));
-                            }
-                            setBusySafe(false);
-                            return;
-                        } else if (fleePlan) {
-                            cb().addFloatText(afterFleeCur.x, afterFleeCur.y - 30, '🏃 퇴각 구역으로 후퇴', '#f59e0b', 1.05);
-                            const retreatLog = `🏃 ${afterFleeCur.name}이(가) 빈사 상태에서 상단 퇴각 구역을 향해 후퇴합니다.`;
-                            setBannerMsg(retreatLog);
-                            pushCombatLog(retreatLog, 'warn', roundNum);
-                            setUnits(prev => prev.map(u => (u.id === afterFleeCur.id ? { ...u, hasAction: false, remainingMeters: 0 } : u)));
-                            setBusySafe(false);
-                            return;
-                        }
-                    }
-
-                    // 2) 부상당한 아군(또는 자기 자신) 회복 스킬 사용
+                    // 1) 부상당한 아군(또는 자기 자신) 회복 스킬 사용
                     const injuredComrade = unitsRef.current
                         .filter(u => u.team === 'enemy' && u.hp > 0 && u.hp / Math.max(1, u.maxHp) < 0.55)
                         .sort((a, b) => a.hp / Math.max(1, a.maxHp) - b.hp / Math.max(1, b.maxHp))[0];
@@ -3215,14 +3161,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         return;
                     }
 
-                    // 3) 버프 스킬 보유 시 전술적 강화
+                    // 2) 버프 스킬 보유 시 전술적 강화
                     const enemyBuffSkill = cur.skills.find(s => s.type === SkillType.BUFF && (s.mpCost || 0) <= cur.mp);
                     if (enemyBuffSkill && Math.random() < 0.12 + 0.3 * getBg3AiSmartness(cur)) {
                         await cb().executeCombatAction(cur, cur.x, cur.y, enemyBuffSkill, cur, true);
                         return;
                     }
 
-                    // 4) 체력 68% 미만 시 근처 전술 요새/회복 거점 점령 시도
+                    // 3) 체력 68% 미만 시 근처 전술 요새/회복 거점 점령 시도
                     if (cur.hp / Math.max(1, cur.maxHp) < 0.68 && cur.remainingMeters > 0.8) {
                         const nearbyFort = arena.obstacles
                             .filter(o => (o.kind === 'fort' || o.kind === 'altar') && (o.healPct || 0) > 0)

@@ -15,7 +15,7 @@ import { buildGiftScene } from '../services/companionStageScenes';
 import { buildSchoolLifeScene } from '../services/lifeMomentStageScenes';
 import { playGlobalStage } from '../services/globalStage';
 import TournamentModal from './TournamentModal';
-import { ensureSchoolBracket } from '../services/tournamentBracketService';
+import { ensureSchoolBracket, SCHOOL_TOURNAMENT_REWARDS } from '../services/tournamentBracketService';
 import ClubModal from './ClubModal';
 import LectureModal from './LectureModal';
 import { StudentDetailModal } from './StudentDetailModal';
@@ -193,12 +193,13 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
     if (!character.schoolData && !instructorQuest) return null;
 
+    const rewardText = (key: string) => `EXP ${SCHOOL_TOURNAMENT_REWARDS[key].exp.toLocaleString()}, GOLD ${SCHOOL_TOURNAMENT_REWARDS[key].gold.toLocaleString()}`;
     const tournamentConfig = {
-        elementary: { tier: 'Elementary', grade: 3, month: 11, label: '학교 1:1 토너먼트', reward: 'EXP 2000, GOLD 5000', rounds: 32, exp: 2000, gold: 5000, scope: 'School' },
-        middle: { tier: 'Middle', grade: 3, month: 11, label: '학교 1:1 토너먼트', reward: 'EXP 5000, GOLD 10000', rounds: 32, exp: 5000, gold: 10000, scope: 'School' },
-        high_school: { tier: 'High', grade: 3, month: 5, label: '교내 토너먼트', reward: 'EXP 10000, GOLD 15000', rounds: 32, exp: 10000, gold: 15000, scope: 'School' },
-        high_national: { tier: 'High', grade: 3, month: 8, label: '국가 대항전', reward: 'EXP 20000, GOLD 30000', rounds: 64, exp: 20000, gold: 30000, scope: 'National' },
-        high_world: { tier: 'High', grade: 3, month: 12, label: '세계 토너먼트 (월드컵)', reward: 'EXP 30000, GOLD 50000', rounds: 64, exp: 30000, gold: 50000, scope: 'World' }
+        elementary: { tier: 'Elementary', grade: 3, month: 11, label: '학교 1:1 토너먼트', reward: rewardText('elementary'), rounds: 32, ...SCHOOL_TOURNAMENT_REWARDS.elementary, scope: 'School' },
+        middle: { tier: 'Middle', grade: 3, month: 11, label: '학교 1:1 토너먼트', reward: rewardText('middle'), rounds: 32, ...SCHOOL_TOURNAMENT_REWARDS.middle, scope: 'School' },
+        high_school: { tier: 'High', grade: 3, month: 5, label: '교내 토너먼트', reward: rewardText('high_school'), rounds: 32, ...SCHOOL_TOURNAMENT_REWARDS.high_school, scope: 'School' },
+        high_national: { tier: 'High', grade: 3, month: 8, label: '국가 대항전', reward: rewardText('high_national'), rounds: 64, ...SCHOOL_TOURNAMENT_REWARDS.high_national, scope: 'National' },
+        high_world: { tier: 'High', grade: 3, month: 12, label: '세계 토너먼트 (월드컵)', reward: rewardText('high_world'), rounds: 64, ...SCHOOL_TOURNAMENT_REWARDS.high_world, scope: 'World' }
     };
 
     let activeTournamentDef = null;

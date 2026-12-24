@@ -1759,6 +1759,8 @@ export interface TournamentEntrant {
 export interface TournamentBracketTree {
     entrants: TournamentEntrant[];
     rounds: number[][];
+    /** power가 실제 전투력 기준으로 채워졌는지 (예전 저장 대진표는 없음) */
+    cpBased?: boolean;
 }
 
 export interface TournamentState {

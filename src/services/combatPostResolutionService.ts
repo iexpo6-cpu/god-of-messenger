@@ -38,7 +38,7 @@ import {
 } from './suddenEventService';
 import { safeAddMemory } from './combatPerformanceService';
 import { buildArenaDefeatPostMatch, buildTranscendentPostMatch, buildTournamentDefeatPostMatch } from './tournamentAftermathService';
-import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch } from './tournamentBracketService';
+import { recordArenaMatch, recordTranscendentMatch, recordSchoolMatch, getSchoolTournamentReward } from './tournamentBracketService';
 import { shouldDeferDemonGodToImperial, withMagyeTempleConquered } from './guideEndingService';
 
 export interface PostCombatResolutionCallbacks {
@@ -767,7 +767,7 @@ export const resolvePostCombatEvents = ({
                     resultMsg = `${nextRoundLabel} 진출 성공! 다음 상대는 ${tournament.opponentName}입니다.`;
                     resultItems = [{ label: '진출 단계', after: nextRoundLabel }];
                 } else {
-                    const { exp: rawExp, gold: rawGold } = tournament.reward || { exp: 0, gold: 0 };
+                    const { exp: rawExp, gold: rawGold } = getSchoolTournamentReward(tournament);
                     const bonuses = calculateRewardBonuses(finalChar);
                     const exp = applyExpBonus(rawExp, bonuses);
                     const gold = applyGoldBonus(rawGold, bonuses);

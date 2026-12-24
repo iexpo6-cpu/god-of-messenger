@@ -2,6 +2,8 @@ import { Character, Companion, GrandArenaState, JobType, TournamentBracketTree, 
 import { NATION_DATA, WORLD_GEOGRAPHY } from '../constants';
 import { TRANSCENDENT_NATION_POOL } from '../transcendentArena';
 import { generateName } from '../utils/npcGeneration';
+import { generateEnemyStats } from '../utils/enemyGeneration';
+import { calculateCombatPower } from '../utils/combatPower';
 
 /**
  * 토너먼트 대진표 (학교 토너먼트 · 그랜드 아레나 · 초월 그랜드 아레나 공용)
@@ -11,12 +13,25 @@ import { generateName } from '../utils/npcGeneration';
  */
 
 const PLAYER = 0;
-/** 실력 차이가 이만큼이면 이길 확률이 약 73% */
-const POWER_SPREAD = 8;
+/** 전투력 비율에 거듭제곱하는 값. 클수록 강한 쪽이 거의 항상 이긴다 (6: 1.2배 강하면 약 75%, 1.5배면 약 92%) */
+const POWER_EXPONENT = 6;
 
 const BASE_POWER: Record<string, number> = { elementary: 14, middle: 34, high_school: 52, high_national: 70, high_world: 90 };
 
 const SCHOOL_ID = /^(student_|stu_plaza_|campus_|plaza_mate_|dorm_mate_|npc_stu)/;
+
+/** 학교 토너먼트 우승 보상 */
+export const SCHOOL_TOURNAMENT_REWARDS: Record<string, { exp: number; gold: number }> = {
+    elementary: { exp: 10000, gold: 30000 },
+    middle: { exp: 30000, gold: 60000 },
+    high_school: { exp: 70000, gold: 120000 },
+    high_national: { exp: 180000, gold: 300000 },
+    high_world: { exp: 400000, gold: 700000 }
+};
+
+/** 보상을 올리기 전에 참가 신청한 대회도 새 보상을 받는다 */
+export const getSchoolTournamentReward = (t: TournamentState): { exp: number; gold: number } =>
+    SCHOOL_TOURNAMENT_REWARDS[t.key] || t.reward || { exp: 0, gold: 0 };
 
 export const stripEntrantName = (fullName: string): string => fullName.replace(/\[.*?\]/g, '').trim();
 
@@ -79,6 +94,35 @@ const seatEntrants = (player: TournamentEntrant, seeds: TournamentEntrant[], oth
 
 const currentRow = (tree: TournamentBracketTree): number[] => tree.rounds[tree.rounds.length - 1];
 
+/** 능력치 정보가 없는 선수는 그 레벨의 표준 능력치로 전투력을 어림한다 */
+const powerOfLevel = (level: number): number => {
+    const lv = Math.max(1, Math.round(level));
+    return calculateCombatPower({ level: lv, stats: generateEnemyStats(lv) } as Companion);
+};
+
+/** 동료·반 친구는 본인 능력치로, 능력치가 비어 있으면 레벨로 */
+const powerOfPerson = (person: { level?: number; stats?: object }): number => {
+    const stats = person.stats as { str?: number } | undefined;
+    return (stats?.str ? calculateCombatPower(person as Companion) : 0) || powerOfLevel(person.level || 1);
+};
+
+/**
+ * 선수의 전투력을 지금 상태로 맞춘다.
+ * 동료·반 친구는 대회 중에도 성장하므로 매번 다시 재고, 그 밖의 선수는 예전 저장 대진표일 때만 새로 어림한다.
+ */
+const refreshPower = (char: Character, tree: TournamentBracketTree, legacyLevel: number): TournamentBracketTree => {
+    const people = [...(char.companions || []), ...(char.inactiveCompanions || []), ...(char.schoolData?.classmates || [])];
+    const entrants = tree.entrants.map(e => {
+        if (e.kind === 'player' || e.kind === 'clone') return e;
+        const person = e.refId ? people.find(p => p?.id === e.refId) : undefined;
+        if (person) return { ...e, power: powerOfPerson(person) };
+        return tree.cpBased ? e : { ...e, power: powerOfLevel(legacyLevel + Math.random() * 10) };
+    });
+    // 지난 시즌의 분신은 결승에서 만나도록 남은 누구보다 강하게 둔다
+    const top = Math.max(1, ...entrants.filter(e => e.kind !== 'clone').map(e => e.power));
+    return { ...tree, cpBased: true, entrants: entrants.map(e => (e.kind === 'clone' ? { ...e, power: top * 3 } : e)) };
+};
+
 const playRound = (tree: TournamentBracketTree, playerWins: boolean): TournamentBracketTree => {
     const row = currentRow(tree);
     const next: number[] = [];
@@ -89,7 +133,8 @@ const playRound = (tree: TournamentBracketTree, playerWins: boolean): Tournament
             next.push(playerWins ? a : b);
             continue;
         }
-        const chance = 1 / (1 + Math.exp((tree.entrants[b].power - tree.entrants[a].power) / POWER_SPREAD));
+        const ratio = Math.max(1, tree.entrants[b].power) / Math.max(1, tree.entrants[a].power);
+        const chance = 1 / (1 + Math.pow(ratio, POWER_EXPONENT));
         next.push(Math.random() < chance ? a : b);
     }
     return { ...tree, rounds: [...tree.rounds, next] };
@@ -186,18 +231,17 @@ const buildSchoolTree = (char: Character, t: TournamentState): TournamentBracket
         gender: toGender(c.gender),
         nation: c.nation || nation,
         rep: homeRep,
-        // 큰 대회는 라운드가 많아 동료와 만나기 전에 떨어지기 쉬우므로, 다른 선수와의 승부에서만 조금 유리하게 본다
-        power: (c.level || 1) + (isNational || isWorld ? 10 : 0)
+        power: powerOfPerson(c)
     }));
 
     const others: TournamentEntrant[] = [];
     if (!isNational && !isWorld) {
         const students = (school?.classmates || []).filter(s => s && !s.isDead && !s.isPurged);
         take(students.filter(s => s.isRival || s.isEternalRival), 2).forEach(s =>
-            seeds.push({ name: s.name, kind: 'rival', refId: s.id, gender: toGender(s.gender), nation: s.nation || nation, power: base + 10 })
+            seeds.push({ name: s.name, kind: 'rival', refId: s.id, gender: toGender(s.gender), nation: s.nation || nation, power: powerOfPerson(s) })
         );
         take(shuffle(students), Math.max(2, Math.floor(t.maxRound * 0.45))).forEach(s =>
-            others.push({ name: s.name, kind: 'classmate', refId: s.id, gender: toGender(s.gender), nation: s.nation || nation, power: base + Math.random() * 10 })
+            others.push({ name: s.name, kind: 'classmate', refId: s.id, gender: toGender(s.gender), nation: s.nation || nation, power: powerOfPerson(s) })
         );
     }
 
@@ -213,13 +257,13 @@ const buildSchoolTree = (char: Character, t: TournamentState): TournamentBracket
             gender: toGender(gender),
             nation: from,
             rep: isWorld ? `${from} 대표` : isNational ? `${pickOne(cities)} 대표` : undefined,
-            power: base + Math.random() * 12
+            power: powerOfLevel(base + Math.random() * 12)
         });
     }
 
     const player: TournamentEntrant = { name: char.name, kind: 'player', gender: toGender(char.gender), nation, rep: homeRep, power: 0 };
     const entrants = seatEntrants(player, seeds, others, t.maxRound);
-    return fastForward({ entrants, rounds: [entrants.map((_, i) => i)] }, t.currentRound, t.opponentName);
+    return fastForward({ entrants, rounds: [entrants.map((_, i) => i)], cpBased: true }, t.currentRound, t.opponentName);
 };
 
 /** 대진표가 있는 대회 상태를 돌려준다. 예전에 저장된 진행 중 대회라면 지금 라운드에 맞춰 새로 만든다 */
@@ -234,14 +278,17 @@ export const ensureSchoolBracket = (char: Character, t: TournamentState): Tourna
 export const recordSchoolMatch = (char: Character, t: TournamentState, won: boolean): Pick<TournamentState, 'tree' | 'opponentName'> => {
     const ready = ensureSchoolBracket(char, t);
     if (!ready.tree) return { tree: undefined, opponentName: t.opponentName };
-    const tree = advanceBracket(ready.tree, won);
+    const tree = advanceBracket(refreshPower(char, ready.tree, BASE_POWER[t.key] || 52), won);
     const opp = getBracketOpponent(tree);
     return { tree, opponentName: opp ? entrantFullName(opp) : ready.opponentName };
 };
 
 export const ARENA_SIZE = 64;
+/** NPC 선수의 전투력을 어림할 때 쓰는 대회별 기준 레벨 */
+const ARENA_LEVEL = 100;
+const TRANSCENDENT_LEVEL = 2000;
 
-const buildOpenTree = (char: Character, size: number, nations: string[], currentRound: number): TournamentBracketTree => {
+const buildOpenTree = (char: Character, size: number, nations: string[], currentRound: number, baseLevel: number): TournamentBracketTree => {
     const newName = makeNameFactory(new Set<string>([char.name, ...(char.companions || []).map(c => c.name)]));
     const entrants: TournamentEntrant[] = [
         { name: char.name, kind: 'player', gender: toGender(char.gender), nation: char.nation || char.currentLocation?.nation, power: 0 }
@@ -249,19 +296,19 @@ const buildOpenTree = (char: Character, size: number, nations: string[], current
     while (entrants.length < size) {
         const gender = Math.random() < 0.5 ? 'male' : 'female';
         const nation = pickOne(nations);
-        entrants.push({ name: newName(nation, gender), kind: 'other', gender: toGender(gender), nation, rep: nation, power: Math.random() * 30 });
+        entrants.push({ name: newName(nation, gender), kind: 'other', gender: toGender(gender), nation, rep: nation, power: powerOfLevel(baseLevel * (1 + Math.random() * 0.2)) });
     }
-    return fastForward({ entrants, rounds: [entrants.map((_, i) => i)] }, currentRound);
+    return fastForward({ entrants, rounds: [entrants.map((_, i) => i)], cpBased: true }, currentRound);
 };
 
 export const ensureArenaBracket = (char: Character, arena: GrandArenaState): GrandArenaState =>
     arena.tree || arena.isEliminated || arena.currentRound < 1
         ? arena
-        : { ...arena, tree: buildOpenTree(char, ARENA_SIZE, Object.keys(NATION_DATA), arena.currentRound) };
+        : { ...arena, tree: buildOpenTree(char, ARENA_SIZE, Object.keys(NATION_DATA), arena.currentRound, ARENA_LEVEL) };
 
 export const recordArenaMatch = (char: Character, arena: GrandArenaState, won: boolean): TournamentBracketTree | undefined => {
     const tree = ensureArenaBracket(char, arena).tree;
-    return tree ? advanceBracket(tree, won) : undefined;
+    return tree ? advanceBracket(refreshPower(char, tree, ARENA_LEVEL), won) : undefined;
 };
 
 export const TRANSCENDENT_SIZE = 128;
@@ -269,7 +316,7 @@ export const TRANSCENDENT_SIZE = 128;
 /** 초월 그랜드 아레나. 지난 우승 기록이 있으면 그때의 나(분신)가 반대편에서 결승까지 올라온다 */
 export const ensureTranscendentBracket = (char: Character, arena: TranscendentArenaState): TranscendentArenaState => {
     if (arena.tree || arena.isEliminated || arena.currentRound < 2) return arena;
-    const tree = buildOpenTree(char, TRANSCENDENT_SIZE, TRANSCENDENT_NATION_POOL, arena.currentRound);
+    const tree = buildOpenTree(char, TRANSCENDENT_SIZE, TRANSCENDENT_NATION_POOL, arena.currentRound, TRANSCENDENT_LEVEL);
     const champion = arena.defendingChampionSnapshot;
     if (champion) {
         // 반대편에서 아직 남아 있는 첫 선수를 분신으로 바꾼다
@@ -280,7 +327,7 @@ export const ensureTranscendentBracket = (char: Character, arena: TranscendentAr
             gender: toGender(char.gender),
             nation: char.nation,
             rep: '지난 시즌 우승자',
-            power: 999
+            power: Math.max(...tree.entrants.map(e => e.power)) * 3
         };
     }
     return { ...arena, tree };
@@ -288,7 +335,7 @@ export const ensureTranscendentBracket = (char: Character, arena: TranscendentAr
 
 export const recordTranscendentMatch = (char: Character, arena: TranscendentArenaState, won: boolean): TournamentBracketTree | undefined => {
     const tree = ensureTranscendentBracket(char, arena).tree;
-    return tree ? advanceBracket(tree, won) : undefined;
+    return tree ? advanceBracket(refreshPower(char, tree, TRANSCENDENT_LEVEL), won) : undefined;
 };
 
 /** 이름으로 지금 대회의 선수를 찾는다 */
