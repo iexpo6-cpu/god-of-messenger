@@ -67,6 +67,7 @@ import {
     isDistrictPointBlocked,
     type DistrictIllusSpot
 } from '../services/illustratedDistrictMaps';
+import { getInnWanderer, getInnWandererGreeting } from '../services/innWandererService';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
@@ -261,6 +262,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const spot: DistrictIllusSpot | null = !activeBuildingId ? 'street' : rooms.includes(activeBuildingId) ? (activeBuildingId as DistrictIllusSpot) : null;
         return spot ? findIllustratedDistrictMap(cultureKey, spot, district) : undefined;
     }, [district, cultureKey, activeBuildingId]);
+    const interiorCfg = useMemo(() => (activeBuildingId ? illusDef?.interior ?? null : null), [activeBuildingId, illusDef]);
     const illusUrl = useMemo(() => (illusDef ? getIllustratedDistrictUrl(illusDef) : null), [illusDef]);
     const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
 
@@ -305,7 +307,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         });
         known.sort((a, b) => Number(b.isLocal) - Number(a.isLocal));
 
-        const slots: Array<{ tx: number; ty: number }> = [
+        const slots: Array<{ tx: number; ty: number }> = findIllustratedDistrictMap(cultureKey, 'memorial', 'Residential')?.interior?.graves ?? [
             { tx: 3, ty: 6 },
             { tx: 5, ty: 6 },
             { tx: 12, ty: 6 },
@@ -338,7 +340,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 ty: slot.ty
             };
         });
-    }, [character, nation]);
+    }, [character, nation, cultureKey]);
 
     const backAlleyTargets = useMemo(() => {
         const mData = character.mercenaryData;
@@ -653,12 +655,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     makeNpc('in_inn_2', v2, '피곤한 용병', '오른쪽 아래 빈 술집 테이블에서 동료와 한잔 기울일 수 있더군요.', 5.5, 8.2, 'male'),
                     makeNpc('in_inn_3', v3, '음유시인', `${nation}의 영웅담을 노래로 들려드릴까요?`, 13.5, 6.0, 'female')
                 ];
-                if (!hasWandererDone) {
-                    const genderSeed = (currentYearMonth + nation).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-                    const monthlyGender: 'male' | 'female' = genderSeed % 2 === 0 ? 'male' : 'female';
+                const wanderer = hasWandererDone ? null : getInnWanderer(character);
+                if (wanderer) {
+                    const monthlyGender: 'male' | 'female' = wanderer.gender === '남성' ? 'male' : 'female';
                     innList.push(
-                        makeNpc('in_inn_wanderer', '🍷 이달의 방랑 인물', '수수께끼의 방랑자', '여관 술집 한구석에서 모험의 열기를 간직한 채 술잔을 기울이고 있습니다. 한잔 대접하고 동료로 영입해 보세요!', 14.2, 3.8, monthlyGender, {
-                            actionLabel: '방랑 인물과 대화 / 영입',
+                        makeNpc('in_inn_wanderer', wanderer.name, `방랑 ${wanderer.classType || '모험가'} (Lv.${wanderer.level})`, getInnWandererGreeting(wanderer), 14.2, 3.8, monthlyGender, {
+                            actionLabel: `${wanderer.name}와(과) 대화 / 영입`,
                             serviceBuildingId: 'inn',
                             innSection: 'wanderer',
                             stationary: true
@@ -986,15 +988,20 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 return;
             }
             savedStreetPosRef.current = { x: playerRef.current.x, y: playerRef.current.y };
-            playerRef.current.x = 8.5 * CITY_TILE_SIZE;
-            playerRef.current.y = 9.8 * CITY_TILE_SIZE;
+            const roomDef =
+                district === 'Commercial' || district === 'Residential'
+                    ? findIllustratedDistrictMap(cultureKey, id as DistrictIllusSpot, district)
+                    : undefined;
+            const spawn = roomDef?.interior?.spawn ?? [8.5, 9.8];
+            playerRef.current.x = spawn[0] * CITY_TILE_SIZE;
+            playerRef.current.y = spawn[1] * CITY_TILE_SIZE;
             playerRef.current.dir = 'up';
             playerRef.current.targetX = null;
             playerRef.current.targetY = null;
             exitCooldownRef.current = Date.now() + 650;
             setActiveBuildingId(id);
         },
-        [district, commercialOpState.isOpen]
+        [district, commercialOpState.isOpen, cultureKey]
     );
 
     const exitBuildingToStreet = useCallback(() => {
@@ -1192,8 +1199,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 }
             }
         } else if (activeBuildingId === 'inn') {
-            const tx = 14.1 * CITY_TILE_SIZE;
-            const ty = 8.9 * CITY_TILE_SIZE;
+            const tx = (interiorCfg?.drink?.tx ?? 14.1) * CITY_TILE_SIZE;
+            const ty = (interiorCfg?.drink?.ty ?? 8.9) * CITY_TILE_SIZE;
             if (Math.hypot(tx - p.x, ty - p.y) <= CITY_TILE_SIZE * 1.8) {
                 return { kind: 'inn_drink' as const };
             }
@@ -1205,7 +1212,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
         }
         return null;
-    }, [buildings, activeBuildingId, memorialGraves, nightMarketOpen]);
+    }, [buildings, activeBuildingId, memorialGraves, nightMarketOpen, interiorCfg, illusDef]);
 
     const handleInteract = useCallback(() => {
         const target = findNearestInteractable();
@@ -1303,8 +1310,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 }
             }
             if (activeBuildingId === 'inn') {
-                const tx = 14.1 * CITY_TILE_SIZE;
-                const ty = 8.9 * CITY_TILE_SIZE;
+                const tx = (interiorCfg?.drink?.tx ?? 14.1) * CITY_TILE_SIZE;
+                const ty = (interiorCfg?.drink?.ty ?? 8.9) * CITY_TILE_SIZE;
                 if (Math.hypot(wx - tx, wy - ty) <= 44) {
                     setSelectedNpc(null);
                     setInnSection('drink');
@@ -1322,9 +1329,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 }
             }
             // Clicking counter/throne opens primary service NPC
-            const counterMinX = activeBuildingId === 'royal_court' ? 8 * CITY_TILE_SIZE : 6 * CITY_TILE_SIZE;
-            const counterMaxX = activeBuildingId === 'royal_court' ? 14 * CITY_TILE_SIZE : 12 * CITY_TILE_SIZE;
-            if (wx >= counterMinX && wx <= counterMaxX && wy >= 2.0 * CITY_TILE_SIZE && wy <= 5.2 * CITY_TILE_SIZE) {
+            const cz = interiorCfg?.counter;
+            const counterMinX = (cz ? cz.minTx : activeBuildingId === 'royal_court' ? 8 : 6) * CITY_TILE_SIZE;
+            const counterMaxX = (cz ? cz.maxTx : activeBuildingId === 'royal_court' ? 14 : 12) * CITY_TILE_SIZE;
+            const counterMinY = (cz ? cz.minTy : 2.0) * CITY_TILE_SIZE;
+            const counterMaxY = (cz ? cz.maxTy : 5.2) * CITY_TILE_SIZE;
+            if (wx >= counterMinX && wx <= counterMaxX && wy >= counterMinY && wy <= counterMaxY) {
                 const host = npcsRef.current.find(n => n.serviceBuildingId || n.opensKingMeeting);
                 if (host) {
                     setSelectedGrave(null);
@@ -1332,9 +1342,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     return;
                 }
             }
-            const exitMinX = activeBuildingId === 'royal_court' ? 9 * CITY_TILE_SIZE : 7 * CITY_TILE_SIZE;
-            const exitMaxX = activeBuildingId === 'royal_court' ? 13 * CITY_TILE_SIZE : 11 * CITY_TILE_SIZE;
-            const curRows = activeBuildingId === 'royal_court' ? ROYAL_ROWS : INTERIOR_ROWS;
+            const exitMinX = (interiorCfg ? interiorCfg.exitMinTx : activeBuildingId === 'royal_court' ? 9 : 7) * CITY_TILE_SIZE;
+            const exitMaxX = (interiorCfg ? interiorCfg.exitMaxTx + 1 : activeBuildingId === 'royal_court' ? 13 : 11) * CITY_TILE_SIZE;
+            const curRows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : INTERIOR_ROWS;
             if (wx >= exitMinX && wx <= exitMaxX && wy >= (curRows - 1) * CITY_TILE_SIZE - 12) {
                 exitBuildingToStreet();
                 return;
@@ -1352,8 +1362,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         let lastTs = performance.now();
         let labelTick = 0;
 
-        const cols = activeBuildingId === 'royal_court' ? ROYAL_COLS : activeBuildingId ? INTERIOR_COLS : STREET_COLS;
-        const rows = activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId ? INTERIOR_ROWS : STREET_ROWS;
+        const cols = interiorCfg && illusDef ? illusDef.cols : activeBuildingId === 'royal_court' ? ROYAL_COLS : activeBuildingId ? INTERIOR_COLS : STREET_COLS;
+        const rows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId ? INTERIOR_ROWS : STREET_ROWS;
 
         const isBlocked = (px: number, py: number) => {
             if (illusDef) return isDistrictPointBlocked(illusDef, CITY_TILE_SIZE, px, py);
@@ -1438,7 +1448,11 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     exitBuildingToStreet();
                     return;
                 }
-                if (activeBuildingId && activeBuildingId !== 'royal_court' && ptx >= 7 && ptx <= 10) {
+                if (activeBuildingId && interiorCfg && ptx >= interiorCfg.exitMinTx && ptx <= interiorCfg.exitMaxTx) {
+                    exitBuildingToStreet();
+                    return;
+                }
+                if (activeBuildingId && !interiorCfg && activeBuildingId !== 'royal_court' && ptx >= 7 && ptx <= 10) {
                     exitBuildingToStreet();
                     return;
                 }
@@ -1595,9 +1609,11 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         } else if (activeBuildingId === 'inn') {
                             ctx.font = 'bold 9px sans-serif';
                             ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
-                            ctx.fillRect(14.1 * tsz - 46, 9.8 * tsz, 92, 13);
+                            const dtx = interiorCfg?.drink?.tx ?? 14.1;
+                            const dty = interiorCfg?.drink ? interiorCfg.drink.ty + 0.9 : 9.8;
+                            ctx.fillRect(dtx * tsz - 46, dty * tsz, 92, 13);
                             ctx.fillStyle = '#fde68a';
-                            ctx.fillText('🍻 동료와 한잔 (빈자리)', 14.1 * tsz, 9.8 * tsz + 10);
+                            ctx.fillText('🍻 동료와 한잔 (빈자리)', dtx * tsz, dty * tsz + 10);
                         }
                     }
                 } else if (!activeBuildingId) {
@@ -2195,6 +2211,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         character.currentTime,
         solidSet,
         illusDef,
+        interiorCfg,
         findNearestInteractable,
         onExitToCity,
         exitBuildingToStreet
