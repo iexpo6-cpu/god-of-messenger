@@ -14,6 +14,7 @@ import {
   BossData
 } from '../bossMonsters';
 import { generateName, generateCompanionStats, generateDefaultVisualUrl, calculateFinalStats } from '../utils';
+import { getInnWanderer } from '../services/innWandererService';
 import { 
   X, BedDouble, Beer, Sparkles, UserPlus, 
   Info, Heart, Wine, UserCheck, MapPin
@@ -79,49 +80,8 @@ export const InnModal: React.FC<InnModalProps> = ({
   const hasListenedBossRumorToday = (character as any).lastBossRumorDate === character.currentDate;
 
   // 이달의 방랑 인물 생성 (레벨 1~100)
-  const [wanderingNpc, setWanderingNpc] = useState<Companion | null>(() => {
-    if (hasWandererVisitedThisMonth) return null;
-    const currentYearNum = character.currentDate ? parseInt(character.currentDate.split('-')[0]) : 2000;
-    
-    // 방랑인 레벨은 1~100 사이
-    const level = Math.floor(Math.random() * 100) + 1;
-    const nation = character.currentLocation?.nation || '대한민국';
-    const genderSeed = (currentYearMonth + nation).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    const gender = genderSeed % 2 === 0 ? '남성' : '여성';
-    const name = generateName(nation, gender === '남성' ? 'male' : 'female');
-    const stats = generateCompanionStats(level);
-    
-    const classes = ['검사', '창술사', '마법사', '궁수', '도적', '권사', '버서커', '거너', '에너지술사'];
-    const selectedClass = classes[Math.floor(Math.random() * classes.length)];
-
-    return {
-      id: `inn_wanderer_${Date.now()}`,
-      name: name,
-      age: String(20 + Math.floor(Math.random() * 15)),
-      birthYear: currentYearNum - (20 + Math.floor(Math.random() * 15)),
-      gender: gender,
-      race: '인간',
-      nation: nation,
-      level: level,
-      currentExp: 0,
-      maxExp: level * 100,
-      job: JobType.UNEMPLOYED,
-      classType: selectedClass,
-      firstClassName: selectedClass,
-      classTier: '1차',
-      stats: stats,
-      statPoints: 0,
-      skills: [],
-      equipment: {},
-      affection: 20,
-      loyalty: 50,
-      isCustom: false,
-      defaultVisualUrl: generateDefaultVisualUrl(name, nation, '인간', gender),
-      metYear: currentYearNum,
-      personality: '방랑자',
-      appearance: '여관 술집 한구석에서 모험의 열기를 간직한 채 술잔을 기울이는 방랑자.',
-    } as unknown as Companion;
-  });
+  // 이달의 방랑 인물: 여관 맵에서 본 사람과 같은 사람 (같은 달·같은 나라면 항상 같다)
+  const [wanderingNpc, setWanderingNpc] = useState<Companion | null>(() => getInnWanderer(character));
 
   // 국가 변경 핸들러
   const handleNationChange = (nation: string) => {
