@@ -13,6 +13,8 @@ import {
     findIllustratedSchoolMap,
     getIllustratedSchoolUrl,
     isSchoolIllusPointBlocked,
+    WIDE_HALL_COLS,
+    WIDE_HALL_ROWS,
     type SchoolIllusScene
 } from '../services/illustratedSchoolMaps';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
@@ -1713,6 +1715,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     // 전투·창 전환 뒤 다시 열릴 때는 저장된 장소(방/교정/광장)의 입구 자리에서 시작한다
     const initialSpawn = (() => {
+        if (savedCampusState?.room === 'Classroom') return { x: Math.floor(WIDE_HALL_COLS / 2), y: WIDE_HALL_ROWS - 2.2 };
         if (savedCampusState?.room) return { x: Math.floor(ROOM_COLS / 2), y: ROOM_ROWS - 2.2 };
         const tier = savedCampusState?.tier as SchoolTier | undefined;
         if (tier) {
@@ -1958,6 +1961,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const hallExitTile = useCallback(
         (zone: SchoolZone | null) => {
             const d = zone === 'Dormitory' ? findIllustratedSchoolMap(cultureKey, 'in_dorm_hall') : undefined;
+            if (zone === 'Classroom') return Math.floor(WIDE_HALL_COLS / 2);
             return d?.exitX ?? Math.floor(ROOM_COLS / 2);
         },
         [cultureKey]
@@ -1980,7 +1984,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         setActiveDormRoom(null);
         setActiveClubRoom(null);
         playerRef.current.x = hallExitTile(zone) * CITY_TILE_SIZE;
-        playerRef.current.y = (ROOM_ROWS - 2.2) * CITY_TILE_SIZE;
+        playerRef.current.y = ((zone === 'Classroom' ? WIDE_HALL_ROWS : ROOM_ROWS) - 2.2) * CITY_TILE_SIZE;
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
@@ -1992,8 +1996,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (activeRoom === 'Classroom' && activeClassRoomSubject) {
             setActiveDialogue(null);
             setActiveClassRoomSubject(null);
-            playerRef.current.x = Math.floor(ROOM_COLS / 2) * CITY_TILE_SIZE;
-            playerRef.current.y = (ROOM_ROWS - 2.2) * CITY_TILE_SIZE;
+            playerRef.current.x = Math.floor(WIDE_HALL_COLS / 2) * CITY_TILE_SIZE;
+            playerRef.current.y = (WIDE_HALL_ROWS - 2.2) * CITY_TILE_SIZE;
             playerRef.current.dir = 'up';
             exitCooldownRef.current = Date.now() + 700;
             return;
