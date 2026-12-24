@@ -995,6 +995,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const particlesRef = useRef<ParticleFx[]>([]);
     const floatsRef = useRef<FloatTextFx[]>([]);
     const walkAnimRef = useRef<WalkAnim | null>(null);
+    // 전쟁에서 적 병사가 한꺼번에 진군할 때의 걷기 (유닛마다 따로)
+    const groupWalkRef = useRef<Record<string, WalkAnim>>({});
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
     const attackRef = useRef<Record<string, AttackMotion>>({});
     // 통합 프레임 재생 중에는 시전자 스프라이트를 숨긴다 (프레임 그림에 시전자가 이미 그려져 있다)
@@ -1938,7 +1940,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // Smooth walk / jump animation
     const animateMove = useCallback(
-        async (unitId: string, tx: number, ty: number, isJump = false, path?: Array<{ x: number; y: number }>, opts?: { ms?: number; free?: boolean }) => {
+        async (unitId: string, tx: number, ty: number, isJump = false, path?: Array<{ x: number; y: number }>, opts?: { ms?: number; free?: boolean; group?: boolean }) => {
             const cur = unitsRef.current.find(u => u.id === unitId);
             if (!cur) return;
             // 장애물을 돌아가는 경로가 있으면 꺾이는 지점마다 나눠 걷는다 (이동력도 경로 길이만큼 소모)
@@ -1970,7 +1972,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     startTime: performance.now(),
                     duration: legDur
                 };
-                walkAnimRef.current = lastWalk;
+                if (opts?.group) groupWalkRef.current[unitId] = lastWalk;
+                else walkAnimRef.current = lastWalk;
                 await waitMs(legDur);
                 sx = p.x;
                 sy = p.y;
@@ -1985,6 +1988,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const landed = !u || (Math.abs(u.x - tx) < 0.5 && Math.abs(u.y - ty) < 0.5);
                     if (landed || performance.now() - t0 > 600) {
                         if (walkAnimRef.current === mine) walkAnimRef.current = null;
+                        if (groupWalkRef.current[unitId] === mine) delete groupWalkRef.current[unitId];
                     } else requestAnimationFrame(release);
                 };
                 requestAnimationFrame(release);
@@ -2801,12 +2805,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
 
     // Advance Initiative Turn
-    const advanceTurn = useCallback(() => {
+    // fromIdx: 여러 유닛이 한 번에 행동했을 때 마지막으로 행동한 순서
+    const advanceTurn = useCallback((fromIdx?: unknown) => {
         if (battleEnded) return;
         let alive = unitsRef.current.filter(u => u.hp > 0);
         if (checkBattleOutcome(unitsRef.current, roundNum)) return;
 
-        let nextIdx = turnIdx + 1;
+        let nextIdx = (typeof fromIdx === 'number' ? fromIdx : turnIdx) + 1;
         let nextOrder = initiativeOrder;
         let nextRound = roundNum;
 
@@ -3054,11 +3059,38 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (aiTurnLockRef.current === turnKey) return;
         aiTurnLockRef.current = turnKey;
 
+        // 전쟁의 적 병사(보스 제외)는 대기 시간을 줄이고, 아직 닿지 않으면 다음 차례들까지 한꺼번에 진군한다
+        const isWarTroop = (u?: Bg3Unit) => Boolean(u && resolvedArenaTier === 'war' && u.team === 'enemy' && !u.isBoss && !u.isSummon);
+        const quick = isWarTroop(curAtStart);
+        let batchEndIdx: number | undefined;
+
+        const planMarch = () => {
+            const marchers: Array<{ id: string; move?: { end: { x: number; y: number }; points: Array<{ x: number; y: number }> } }> = [];
+            let virtual = unitsRef.current;
+            let endIdx = turnIdx;
+            for (let i = turnIdx; i < initiativeOrder.length; i++) {
+                const u = virtual.find(x => x.id === initiativeOrder[i]);
+                if (!u || u.hp <= 0) continue;
+                if (!isWarTroop(u) || u.stunnedTurns > 0 || !u.hasAction) break;
+                const hurtComrade = virtual.some(x => x.team === 'enemy' && x.hp > 0 && x.hp / Math.max(1, x.maxHp) < 0.55);
+                if (hurtComrade && u.skills.some(sk => sk.type === SkillType.HEAL)) break;
+                const plan = planBg3AiAction({ cur: u, units: virtual, obstacles: arena.obstacles, surfaces: surfacesRef.current, arenaW, arenaH, playerCharacter: character, smartness: getBg3AiSmartness(u) });
+                if (!plan) break;
+                const end = plan.move ? plan.move.end : { x: u.x, y: u.y };
+                const reach = Math.max(plan.targeting.rangeMeters, getBg3SkillTargeting(u, null).rangeMeters) + 0.6;
+                if (virtual.some(o => o.team !== u.team && o.hp > 0 && pxToMeters(distPx(end.x, end.y, o.x, o.y)) <= reach)) break;
+                marchers.push({ id: u.id, move: plan.move ? { end: plan.move.end, points: plan.move.points } : undefined });
+                virtual = virtual.map(x => (x.id === u.id ? { ...x, x: end.x, y: end.y } : x));
+                endIdx = i;
+            }
+            return { marchers, endIdx };
+        };
+
         const runAi = async () => {
             setBusySafe(true);
             try {
                 const cb = () => aiCallbacksRef.current;
-                await waitMs(cb().fastMode ? 180 : 380);
+                await waitMs(quick ? 80 : cb().fastMode ? 180 : 380);
                 if (!mountedRef.current) return;
 
                 let cur = unitsRef.current.find(u => u.id === activeUnitId);
@@ -3123,6 +3155,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     setBusySafe(false);
                     cb().checkBattleOutcome(unitsRef.current, roundNum);
                     return;
+                }
+
+                if (quick) {
+                    const { marchers, endIdx } = planMarch();
+                    if (marchers.length > 0) {
+                        batchEndIdx = endIdx;
+                        setBannerMsg(`🏃 적 병사 ${marchers.length}명이 한꺼번에 진격합니다!`);
+                        await Promise.all(
+                            marchers.map(m =>
+                                m.move ? cb().animateMove(m.id, m.move.end.x, m.move.end.y, false, m.move.points, { ms: cb().fastMode ? 450 : 900, group: true }) : undefined
+                            )
+                        );
+                        return;
+                    }
                 }
 
                 // 아군 자동전투 AI: 사망 동료 부활 최우선 -> 빈사 아군 회복 우선!
@@ -3318,9 +3364,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (mountedRef.current) {
                     setBusySafe(false);
                     if (!battleEndedRef.current) {
-                        await waitMs(aiCallbacksRef.current.fastMode ? 160 : 320);
+                        await waitMs(quick ? 80 : aiCallbacksRef.current.fastMode ? 160 : 320);
                         if (mountedRef.current && !battleEndedRef.current) {
-                            aiCallbacksRef.current.advanceTurn();
+                            aiCallbacksRef.current.advanceTurn(batchEndIdx);
                         }
                     }
                 }
@@ -4427,8 +4473,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 let walkFrame = 1;
 
                 // Walking interpolation
-                const wa = walkAnimRef.current;
-                if (wa && wa.unitId === u.id) {
+                const wa = walkAnimRef.current?.unitId === u.id ? walkAnimRef.current : groupWalkRef.current[u.id];
+                if (wa) {
                     const t = Math.max(0, Math.min(1, (now - wa.startTime) / wa.duration));
                     ux = wa.sx + (wa.tx - wa.sx) * t;
                     uy = wa.sy + (wa.ty - wa.sy) * t;
