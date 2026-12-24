@@ -3,7 +3,8 @@ import { Maximize2, X, ZoomIn } from 'lucide-react';
 import { Character, TournamentBracketTree, TournamentEntrant } from '../types';
 import { DIRECTION_ROW_MAP, getCachedRpgSpriteImage, resolveEntityRpgSprite } from '../services/rpgSpriteManifest';
 import { getBracketChampion, roundName } from '../services/tournamentBracketService';
-import { resolveEntrantSprite } from '../utils/tournamentArenaView';
+import { GRAND_ARENA_KEY, TRANSCENDENT_ARENA_KEY, resolveEntrantSprite } from '../utils/tournamentArenaView';
+import TournamentSpectate, { SpectateMatch } from './TournamentSpectate';
 
 interface Props {
     character: Character;
@@ -322,6 +323,29 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
             .filter((k, i) => k.e.kind !== 'classmate' || i < 14);
     }, [tree]);
     const kinds = new Set(tree?.entrants.map(e => e.kind));
+    const [watching, setWatching] = useState<SpectateMatch | null>(null);
+    // 관전할 경기: 다른 선수끼리 치른 경기를 높은 라운드부터, 같은 라운드에서는 강한 선수가 낀 순서로
+    const matches = useMemo(() => {
+        if (!tree) return [];
+        const out: SpectateMatch[] = [];
+        for (let r = tree.rounds.length - 2; r >= 0 && out.length < 6; r--) {
+            const row = tree.rounds[r];
+            const next = tree.rounds[r + 1];
+            const round: SpectateMatch[] = [];
+            for (let i = 0; i + 1 < row.length; i += 2) {
+                const a = row[i];
+                const b = row[i + 1];
+                const win = next[i >> 1];
+                const lose = win === a ? b : a;
+                if (tree.entrants[a].kind === 'player' || tree.entrants[b].kind === 'player') continue;
+                round.push({ label: roundName(row.length), winner: tree.entrants[win], loser: tree.entrants[lose], winnerUrl: urls[win], loserUrl: urls[lose] });
+            }
+            round.sort((x, y) => y.winner.power + y.loser.power - (x.winner.power + x.loser.power));
+            out.push(...round.slice(0, 6 - out.length));
+        }
+        return out;
+    }, [tree, urls]);
+    const arenaKey = /초월|만신전/.test(title) ? TRANSCENDENT_ARENA_KEY : /아레나/.test(title) ? GRAND_ARENA_KEY : character.schoolData?.currentTournament?.key;
 
     return (
         <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center bg-black/85 p-2 sm:p-4 animate-in fade-in`}>
@@ -366,6 +390,22 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
                     )}
                 </div>
 
+                {matches.length > 0 && (
+                    <div className="shrink-0 flex items-center gap-2 overflow-x-auto px-3 sm:px-5 py-1.5 border-t-2 border-[#d9c493]" style={SCROLLBAR}>
+                        <span className="shrink-0 text-xs font-black text-[#5c4724]">경기 관전</span>
+                        {matches.map(m => (
+                            <button
+                                key={`${m.label}-${m.winner.name}-${m.loser.name}`}
+                                type="button"
+                                onClick={() => setWatching(m)}
+                                className="shrink-0 px-2.5 py-1 rounded-md bg-[#7a5730] hover:bg-[#8d6739] text-[#fbeecf] text-xs font-bold whitespace-nowrap cursor-pointer"
+                            >
+                                ▶ {m.label} {[m.winner.name, m.loser.name].sort().join(' vs ')}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 {tree && (
                     <div className="shrink-0 flex flex-wrap gap-x-4 gap-y-1 px-4 sm:px-6 py-1.5 text-xs font-bold text-[#5c4724]">
                         {LEGEND.filter(([kind]) => kinds.has(kind)).map(([kind, label]) => (
@@ -376,6 +416,7 @@ const TournamentBracketBoard: React.FC<Props> = ({ character, title, status, tre
                         ))}
                     </div>
                 )}
+                {watching && <TournamentSpectate character={character} match={watching} tournamentKey={arenaKey} onClose={() => setWatching(null)} />}
                 {footer && <div className="shrink-0 px-3 sm:px-6 py-3 bg-[#e6d3a4] border-t-2 border-[#c9ad73]">{footer}</div>}
             </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Bg3TutorialOverlay, { markBg3TutorialSeen, shouldShowBg3Tutorial } from './Bg3TutorialOverlay';
 import { bgmManager } from '../../services/bgmManager';
 import { Character, ClassTier, Companion, Enemy, JobType, Skill, SkillType } from '../../types';
 import { SHINRYOKU_AFFINITY } from '../../constants';
@@ -810,6 +811,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         };
     }, []);
     const [autoBattle, setAutoBattle] = useState<boolean>(false);
+    // 첫 전투 안내. 읽는 동안에는 적도 움직이지 않는다
+    const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => !isLargeWar && shouldShowBg3Tutorial(character.name, character.level));
+    const closeTutorial = useCallback(() => {
+        markBg3TutorialSeen(character.name);
+        setTutorialOpen(false);
+    }, [character.name]);
     const [fastMode, setFastMode] = useState<boolean>(false);
     const [bannerMsg, setBannerMsg] = useState<string>('전투 개시! 바닥을 눌러 이동하거나 스킬을 선택하세요.');
     const [combatLogs, setCombatLogs] = useState<Array<{ id: string; round: number; text: string; tone?: 'info' | 'dmg' | 'heal' | 'warn' }>>([
@@ -3033,7 +3040,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     // Enemy AI & Auto-Battle AI turn runner (guaranteed to execute once per turn and always advance!)
     useEffect(() => {
-        if (battleEnded) return;
+        if (battleEnded || tutorialOpen) return;
         const curAtStart = unitsRef.current.find(u => u.id === activeUnitId && u.hp > 0);
         if (!curAtStart) return;
         const shouldRunAi = curAtStart.team === 'enemy' || (curAtStart.team === 'ally' && autoBattle);
@@ -3317,7 +3324,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         };
 
         runAi();
-    }, [activeUnitId, turnIdx, roundNum, autoBattle, battleEnded, arena.obstacles, setBusySafe]);
+    }, [activeUnitId, turnIdx, roundNum, autoBattle, battleEnded, arena.obstacles, setBusySafe, tutorialOpen]);
 
     // Canvas Click / Touch-Release World Point Handler (Move / Attack / Skill / Shove / Jump / Item)
     const handleCanvasClick = async (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -5272,6 +5279,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     return (
         <div className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
+            {tutorialOpen && !battleEnded && !activeVideo && <Bg3TutorialOverlay canFlee={canFlee} onClose={closeTutorial} />}
+
             {/* 보스 입장 / 파이널 클래스 사자 전용 동영상 컷신 오버레이 */}
             {activeVideo && (
                 <div className="fixed inset-0 z-[400] bg-black flex items-center justify-center">
