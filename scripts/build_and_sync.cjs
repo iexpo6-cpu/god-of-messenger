@@ -59,6 +59,14 @@ if (fs.existsSync(publicAssetsDir)) {
   copyRecursiveSync(publicAssetsDir, path.join(rootDir, 'assets'));
 }
 
+// GitHub Pages에 올라가는 것은 dist뿐이라 여기만 줄인다. 실패해도 배포는 계속한다.
+console.log('[3.8/4] Shrinking dist images (lossless)...');
+try {
+  execSync(`python "${path.join(__dirname, 'optimize_deploy_images.py')}" "${distDir}" "${path.join(rootDir, 'src', 'node_modules', '.cache', 'deploy-webp')}"`, { stdio: 'inherit' });
+} catch {
+  console.warn('⚠️ 이미지 압축을 건너뜁니다 (Python과 Pillow가 필요합니다: pip install pillow)');
+}
+
 console.log('[4/4] Ensuring .nojekyll in root and dist...');
 fs.writeFileSync(path.join(rootDir, '.nojekyll'), '');
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
