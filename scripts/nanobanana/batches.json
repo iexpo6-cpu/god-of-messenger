@@ -667,6 +667,48 @@
       {"key": "pt_afri_f36", "regionKey": "africa", "gender": "female", "tag": "초상화", "label": "폭풍 소환사 여자 (afri_f36)", "desc": "the character from portrait afri_f36. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_afri_m36", "regionKey": "africa", "gender": "male", "tag": "초상화", "label": "대지 수호자 남자 (afri_m36)", "desc": "the character from portrait afri_m36. Adult unless stated, empty hands, no weapon."},
       {"key": "pt_afri_f37", "regionKey": "africa", "gender": "female", "tag": "초상화", "label": "정령 궁수 여자 (afri_f37)", "desc": "the character from portrait afri_f37. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b113", "group": "추가", "characters": [
+      {"key": "pt_euro_m129", "regionKey": "north_america", "gender": "male", "tag": "초상화", "label": "비공정 선장 남자 (euro_m129)", "desc": "the character from portrait euro_m129. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_f58", "regionKey": "north_america", "gender": "female", "tag": "초상화", "label": "마도 정비공 여자 (euro_f58)", "desc": "the character from portrait euro_f58. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_m130", "regionKey": "north_america", "gender": "male", "tag": "초상화", "label": "숲 순찰대장 남자 (euro_m130)", "desc": "the character from portrait euro_m130. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_f59", "regionKey": "north_america", "gender": "female", "tag": "초상화", "label": "별점술사 여자 (euro_f59)", "desc": "the character from portrait euro_f59. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b114", "group": "추가", "characters": [
+      {"key": "pt_magye_m14", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "마계 집사 남자 (magye_m14)", "desc": "the character from portrait magye_m14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f15", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "마염 장군 여자 (magye_f15)", "desc": "the character from portrait magye_f15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_m15", "regionKey": "abyssalon", "gender": "male", "tag": "초상화", "label": "저주 학자 남자 (magye_m15)", "desc": "the character from portrait magye_m15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_magye_f16", "regionKey": "abyssalon", "gender": "female", "tag": "초상화", "label": "꿈 직조사 여자 (magye_f16)", "desc": "the character from portrait magye_f16. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b115", "group": "추가", "characters": [
+      {"key": "pt_elf_m14", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "달빛 조율사 남자 (elf_m14)", "desc": "the character from portrait elf_m14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f14", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "덩굴 치유사 여자 (elf_f14)", "desc": "the character from portrait elf_f14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_m15", "regionKey": "sylvanar", "gender": "male", "tag": "초상화", "label": "흑단 결투가 남자 (elf_m15)", "desc": "the character from portrait elf_m15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_elf_f15", "regionKey": "sylvanar", "gender": "female", "tag": "초상화", "label": "고목 현자 여자 (elf_f15)", "desc": "the character from portrait elf_f15. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b116", "group": "추가", "characters": [
+      {"key": "pt_beast_m14", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "곰 대장장이 남자 (beast_m14)", "desc": "the character from portrait beast_m14. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f15", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "여우 상인 여자 (beast_f15)", "desc": "the character from portrait beast_f15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_m15", "regionKey": "feraldia", "gender": "male", "tag": "초상화", "label": "늑대 척후병 남자 (beast_m15)", "desc": "the character from portrait beast_m15. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_beast_f16", "regionKey": "feraldia", "gender": "female", "tag": "초상화", "label": "토끼 전령 여자 (beast_f16)", "desc": "the character from portrait beast_f16. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b117", "group": "추가", "characters": [
+      {"key": "pt_asia_m109", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "비룡 기수 남자 (asia_m109)", "desc": "the character from portrait asia_m109. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_asia_f305", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "비전 요리사 여자 (asia_f305)", "desc": "the character from portrait asia_f305. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_asia_m110", "regionKey": "asia", "gender": "male", "tag": "초상화", "label": "노현자 격투가 남자 (asia_m110)", "desc": "the character from portrait asia_m110. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_asia_f306", "regionKey": "asia", "gender": "female", "tag": "초상화", "label": "사막 총잡이 여자 (asia_f306)", "desc": "the character from portrait asia_f306. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b118", "group": "추가", "characters": [
+      {"key": "pt_euro_m131", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "중장 방패병 남자 (euro_m131)", "desc": "the character from portrait euro_m131. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_f60", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "은퇴 여기사단장 여자 (euro_f60)", "desc": "the character from portrait euro_f60. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_m132", "regionKey": "europe", "gender": "male", "tag": "초상화", "label": "괴짜 발명가 남자 (euro_m132)", "desc": "the character from portrait euro_m132. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_euro_f61", "regionKey": "europe", "gender": "female", "tag": "초상화", "label": "해적 검사 여자 (euro_f61)", "desc": "the character from portrait euro_f61. Adult unless stated, empty hands, no weapon."}
+    ]},
+    {"id": "b119", "group": "추가", "characters": [
+      {"key": "pt_afri_m37", "regionKey": "africa", "gender": "male", "tag": "초상화", "label": "대장로 예언자 남자 (afri_m37)", "desc": "the character from portrait afri_m37. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_afri_f38", "regionKey": "africa", "gender": "female", "tag": "초상화", "label": "맹수 조련사 여자 (afri_f38)", "desc": "the character from portrait afri_f38. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_afri_m38", "regionKey": "africa", "gender": "male", "tag": "초상화", "label": "번개 대장장이 남자 (afri_m38)", "desc": "the character from portrait afri_m38. Adult unless stated, empty hands, no weapon."},
+      {"key": "pt_afri_f39", "regionKey": "africa", "gender": "female", "tag": "초상화", "label": "별빛 무희 여자 (afri_f39)", "desc": "the character from portrait afri_f39. Adult unless stated, empty hands, no weapon."}
     ]}
   ]
 }
