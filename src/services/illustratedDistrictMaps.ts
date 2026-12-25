@@ -38,6 +38,7 @@ export interface DistrictShopFront {
 
 /** 가림 마스크가 만들어진 상점·주거 거리 그림 (maps/district/occ/<그림 이름>.png 와 _depth.png) */
 export const DISTRICT_OCC_KEYS: ReadonlySet<string> = new Set<string>([
+    'res_inn_wide', 'res_memorial_wide',
     'abyssalon_street', 'central_asia_street', 'china_street', 'eastern_europe_street', 'europe_street', 'feraldia_street', 'japan_street', 'korea_street', 'middle_east_street', 'northern_europe_street', 'north_africa_street', 'north_america_street', 'oceania_street', 'res_abyssalon_street', 'res_africa_street', 'res_americas_street', 'res_arid_street', 'res_back_alley', 'res_east_asia_street', 'res_europe_street', 'res_feraldia_street', 'res_inn', 'res_memorial', 'res_northern_europe_street', 'res_prophet_savas', 'res_southern_europe_street', 'res_south_asia_street', 'res_sylvanar_street', 'southeast_asia_street', 'southern_europe_street', 'south_africa_street', 'south_america_street', 'south_asia_street', 'sylvanar_street', 'west_africa_street'
 ]);
 
@@ -65,6 +66,15 @@ export interface IllustratedDistrictDef {
     npcSpots?: Record<string, { tx: number; ty: number }>;
     /** 출구 이름표를 놓을 가운데 x(칸) */
     exitLabelTx?: number;
+    /** 넓힌 방(여관·추모원)처럼 18×12 기본 구도가 아닌 방: 들어서는 자리·문 칸·카운터·술상·묘비 자리(모두 칸 단위) */
+    interior?: {
+        spawn: [number, number];
+        exitMinTx: number;
+        exitMaxTx: number;
+        counter?: { minTx: number; maxTx: number; minTy: number; maxTy: number };
+        drink?: { tx: number; ty: number };
+        graves?: Array<{ tx: number; ty: number }>;
+    };
 }
 
 const B = (x: number, y: number, w: number, h: number): DistrictIllusRect => ({ x, y, w, h });
@@ -109,6 +119,41 @@ const RES_ROOM_BLOCKS: DistrictIllusRect[] = [
     B(0, 388, 280, 92), B(440, 388, 280, 92)
 ];
 const INN_TABLES: DistrictIllusRect[] = [B(122, 195, 100, 78), B(120, 288, 110, 85), B(522, 195, 92, 90), B(522, 290, 98, 90)];
+
+/** 넓힌 거주 지구 방(27×18칸, 그림 1080×720을 그대로 칸 크기 40으로 놓는다): 뒷벽, 벽가, 아래 벽(가운데 문만 연다) */
+const WIDE_ROOM_FRAME: DistrictIllusRect[] = [
+    B(0, 0, 1080, 232), B(0, 232, 165, 100), B(0, 332, 130, 110), B(0, 442, 100, 120), B(920, 232, 160, 100), B(945, 332, 135, 110), B(975, 442, 105, 120),
+    B(0, 560, 30, 160), B(1050, 560, 30, 160),
+    B(0, 626, 420, 94), B(665, 626, 415, 94), B(420, 578, 40, 142), B(625, 578, 45, 142)
+];
+/** 넓힌 여관: 카운터, 벽가 선반·상자, 둥근 테이블 6개와 오른쪽 아래 빈 술상 */
+const INN_WIDE_BLOCKS: DistrictIllusRect[] = [
+    ...WIDE_ROOM_FRAME,
+    B(340, 190, 400, 150), B(755, 225, 150, 40), B(150, 185, 120, 85), B(285, 190, 60, 80),
+    B(95, 240, 100, 200), B(880, 240, 100, 200), B(25, 390, 105, 170), B(950, 390, 105, 170), B(20, 545, 320, 85),
+    B(190, 275, 115, 100), B(300, 360, 115, 110), B(175, 440, 130, 105),
+    B(785, 275, 100, 105), B(650, 355, 115, 110), B(785, 430, 120, 105), B(905, 555, 140, 70)
+];
+const INN_WIDE_NPC_SPOTS: Record<string, { tx: number; ty: number }> = {
+    in_inn_host: { tx: 13.0, ty: 6.0 },
+    in_inn_rumor: { tx: 14.0, ty: 9.8 },
+    in_inn_1: { tx: 11.0, ty: 12.0 },
+    in_inn_2: { tx: 9.6, ty: 14.0 },
+    in_inn_3: { tx: 18.5, ty: 14.2 },
+    in_inn_wanderer: { tx: 22.9, ty: 12.6 }
+};
+/** 넓힌 추모원: 제단, 양옆 촛대·꽃병·선반, 아래 긴 의자 두 개 (바닥은 묘비 자리라 비워 둔다) */
+const MEM_WIDE_BLOCKS: DistrictIllusRect[] = [
+    ...WIDE_ROOM_FRAME,
+    B(385, 190, 305, 130), B(315, 215, 40, 40), B(725, 215, 45, 40), B(150, 220, 65, 45), B(870, 220, 65, 45),
+    B(25, 390, 105, 170), B(950, 390, 105, 170), B(95, 572, 190, 55), B(805, 572, 185, 55)
+];
+const MEM_WIDE_NPC_SPOTS: Record<string, { tx: number; ty: number }> = {
+    in_mem_host: { tx: 13.5, ty: 5.7 },
+    in_mem_1: { tx: 12.6, ty: 11.8 },
+    in_mem_2: { tx: 14.6, ty: 13.4 }
+};
+const WIDE_INTERIOR = { spawn: [13.5, 15.5] as [number, number], exitMinTx: 11, exitMaxTx: 15 };
 
 /** 뒷골목: 골목 칸만 걸을 수 있다 (큰 골목, 왼쪽 막다른 샛길, 오른쪽 샛길) */
 const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 195, 200, 55)];
@@ -163,10 +208,10 @@ export const ROYAL_ILLUS_GROUPS: ReadonlySet<string> = new Set<string>([
 ]);
 
 const RES_ROOM_IMAGE: Record<string, string> = {
-    inn: 'maps/district/res_inn.webp',
+    inn: 'maps/district/res_inn_wide.webp',
     back_alley: 'maps/district/res_back_alley.webp',
     prophet_savas: 'maps/district/res_prophet_savas.webp',
-    memorial: 'maps/district/res_memorial.webp'
+    memorial: 'maps/district/res_memorial_wide.webp'
 };
 
 /** 이 문화권·장소에 쓸 그림 정의 (없으면 undefined → 기존 타일 맵) */
@@ -197,7 +242,25 @@ export const findIllustratedDistrictMap = (
         if (!image) return undefined;
         const rOcc = districtOcc(image);
         if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc };
-        if (spot === 'inn') return { image, cols: 18, rows: 12, blocks: [...RES_ROOM_BLOCKS, ...INN_TABLES], hostY: 232, occ: rOcc };
+        if (spot === 'inn') {
+            return {
+                image, cols: 27, rows: 18, blocks: INN_WIDE_BLOCKS, npcSpots: INN_WIDE_NPC_SPOTS, exitLabelTx: 13.5, occ: rOcc,
+                interior: { ...WIDE_INTERIOR, counter: { minTx: 8.5, maxTx: 18.5, minTy: 4.7, maxTy: 8.6 }, drink: { tx: 22.0, ty: 14.0 } }
+            };
+        }
+        if (spot === 'memorial') {
+            return {
+                image, cols: 27, rows: 18, blocks: MEM_WIDE_BLOCKS, npcSpots: MEM_WIDE_NPC_SPOTS, exitLabelTx: 13.5, occ: rOcc,
+                interior: {
+                    ...WIDE_INTERIOR,
+                    counter: { minTx: 9.5, maxTx: 17.5, minTy: 4.7, maxTy: 8.2 },
+                    graves: [
+                        { tx: 5, ty: 9 }, { tx: 8, ty: 9 }, { tx: 5, ty: 12 }, { tx: 8, ty: 12 },
+                        { tx: 18, ty: 9 }, { tx: 21, ty: 9 }, { tx: 18, ty: 12 }, { tx: 21, ty: 12 }
+                    ]
+                }
+            };
+        }
         return { image, cols: 18, rows: 12, blocks: RES_ROOM_BLOCKS, hostY: 232, occ: rOcc };
     }
     if (spot === 'street') {

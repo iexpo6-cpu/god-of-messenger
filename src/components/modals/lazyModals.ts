@@ -48,6 +48,7 @@ export const MonsterSkillBook = lazy(() => import('../MonsterSkillBook'));
 export const SocialNetworkModal = lazy(() => import('../SocialNetworkModal'));
 export const AppointmentListModal = lazy(() => import('../AppointmentListModal').then(m => ({ default: m.AppointmentListModal })));
 export const CriminalResolutionModal = lazy(() => import('../CriminalResolutionModal'));
+export const CriminalResolutionFlow = lazy(() => import('../CriminalResolutionFlow'));
 export const RelationResolutionModal = lazy(() => import('../RelationResolutionModal'));
 export const CommunicationModal = lazy(() => import('../CommunicationModal'));
 export const CommunicationBattleModal = lazy(() => import('../CommunicationBattleModal'));

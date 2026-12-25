@@ -20,10 +20,13 @@ import { buildLeagueBracket } from '../services/middleSchoolEventService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 import { CityGateOutskirtsCanvas } from '../components/map/CityGateOutskirtsCanvas';
 import BaseRpgCanvas from '../components/BaseRpgCanvas';
+import CriminalResolutionFlow from '../components/CriminalResolutionFlow';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
 import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
 import { INITIAL_CHARACTER, INITIAL_BASE } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
+import { getRandomEncounterAt, EncounterPlace } from '../services/randomEncounterService';
+import { getPersonLocation } from '../utils/personLocation';
 
 const CityTester: React.FC = () => {
     const q = new URLSearchParams(window.location.search);
@@ -56,14 +59,43 @@ const CityTester: React.FC = () => {
             });
             baseData = { ...seed, gridSize: grid, layout };
         }
-        return {
+        const ch = {
             ...base,
             id: 'city_tester',
             name: '테스터',
             level: 60,
             base: baseData,
+            // ?job=태양의 사자 : 시험 캐릭터에 직업을 줘서 신전 시설에 들어가 보게 한다
+            ...(q.get('job') ? { job: q.get('job') as any } : {}),
             currentLocation: { region, nation, city } as any,
         } as Character;
+
+        // ?encplace=gate|outskirts|temple : 그 장소에 우연한 만남이 생기는 날짜와 인연(한유진)을 자동으로 맞춘다
+        const encPlace = q.get('encplace') as EncounterPlace | null;
+        if (encPlace) {
+            const loc = { region, nation, city };
+            let friend: any = null;
+            for (let i = 0; i < 6000 && !friend; i++) {
+                const cand: any = encPlace === 'temple'
+                    ? { id: `enc_friend_${i}`, name: '한유진', gender: '여성', race: '인간', origin: 'Temple', originName: '양의 기운의 성전', level: 12 }
+                    : { id: `enc_friend_${i}`, name: '한유진', gender: '여성', race: '인간', nation, level: 12 };
+                const l = getPersonLocation(cand, ch);
+                if (l.nation === nation && l.city === city) friend = cand;
+            }
+            if (friend) {
+                const withFriend = {
+                    ...ch,
+                    socialNetwork: [friend],
+                    base: { ...(ch.base || {}), templeVisitors: { [city]: [friend] } } as any,
+                } as Character;
+                for (let d = 0; d < 1200; d++) {
+                    const date = new Date(Date.UTC(2000, 2, 2 + d)).toISOString().slice(0, 10);
+                    const probe = { ...withFriend, currentDate: date } as Character;
+                    if (getRandomEncounterAt(probe, loc as any, encPlace)) return probe;
+                }
+            }
+        }
+        return ch;
     }, [region, nation, city]);
 
     // ?tester=city&view=district&district=Commercial&region=유럽&nation=영국&city=런던 : 상점 지구 캔버스
@@ -141,6 +173,29 @@ const CityTester: React.FC = () => {
                     onOpenBaseModal={(sub) => push(`기지 메뉴: ${sub ?? ''}`)}
                     onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
                 />
+            ) : view === 'criminal' ? (
+                // ?tester=city&view=criminal : 수배범 처분 흐름(관아 지하 감옥 → 처분 창)
+                <CriminalResolutionFlow
+                    character={character}
+                    criminal={{
+                        id: 'crim_tester_1',
+                        name: '붉은 칼날 바르칸',
+                        title: '피의 도살자',
+                        nation: '대한민국',
+                        gender: '남성',
+                        infamy: 320,
+                        level: 45,
+                        shinryokuType: '화염',
+                        classType: '검사',
+                        description: '마을 세 곳을 불태운 악명 높은 현상범',
+                        rewardGold: 50000,
+                        rewardExp: 8000,
+                        rewardReputation: 120,
+                        skills: []
+                    } as any}
+                    onClose={() => push('처분 창 닫힘')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
+                />
             ) : view === 'gate' ? (
                 // ?tester=city&view=gate&region=아시아&nation=대한민국&city=서울 (도시 외곽 성문 허브)
                 <CityGateOutskirtsCanvas
@@ -154,6 +209,7 @@ const CityTester: React.FC = () => {
                     onExitToAtlas={() => push('세계지도로')}
                     onOpenHuntingGround={() => push('사냥터')}
                     onOpenDungeon={() => push('던전')}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
                 />
             ) : view === 'outskirts' ? (
                 // ?tester=city&view=outskirts&region=신계&nation=신계&city=...
@@ -164,6 +220,7 @@ const CityTester: React.FC = () => {
                     city={city}
                     onExitToCity={() => push('도시로 귀환')}
                     onEnterField={(id, lo, hi) => push(`사냥터 입장: ${id} (Lv ${lo}~${hi})`)}
+                    onUpdateCharacter={() => push('캐릭터 변경(저장 안 함)')}
                 />
             ) : view === 'overland' ? (
                 // ?tester=city&view=overland&region=유럽&nation=영국&city=런던 (도보탐험 필드)

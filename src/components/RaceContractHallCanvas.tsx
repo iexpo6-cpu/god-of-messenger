@@ -3,6 +3,7 @@
  * 명단은 달이 바뀌어 처음 들어오면 자동으로 새로 채워진다. (노예 시장 감옥 SlaveMarketCanvas와 같은 틀)
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles } from 'lucide-react';
 import { Character, Companion } from '../types';
 import { getPublicUrl } from '../services/illustratedCityMaps';
@@ -194,6 +195,10 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
         () => resolveEntityRpgSprite(character, character.currentLocation?.region, character.currentLocation?.nation),
         [character]
     );
+    const partyFollowers = usePartyFollowers(character.companions, character.currentLocation?.region, character.currentLocation?.nation);
+    const partyFollowersRef = useRef(partyFollowers);
+    partyFollowersRef.current = partyFollowers;
+    const partyTrailRef = useRef(new PartyTrail());
     const clerkUrl = useMemo(
         () => resolveNpcRpgSprite({ id: cfg.clerk.id, name: cfg.clerk.name, role: cfg.clerk.role, gender: cfg.clerk.gender }, cfg.region as any, cfg.nation).url,
         [cfg]
@@ -370,11 +375,18 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
             const bg = getCachedCityAssetImage(getPublicUrl(cfg.mapUrl));
             if (bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, WORLD_W, WORLD_H);
 
+            partyTrailRef.current.update(p.x, p.y, p.dir);
             // 뒤에 있는 사람부터 그려서 앞사람이 위에 오게 한다
             const actors: Array<{ y: number; draw: () => void }> = [
                 { y: cfg.clerk.at[1] * SCALE, draw: () => drawActor(ctx, clerkUrl, cfg.clerk.at[0] * SCALE, cfg.clerk.at[1] * SCALE, cfg.clerk.dir, 1) },
                 ...candidatesRef.current.map(c => ({ y: c.y, draw: () => drawActor(ctx, c.url, c.x, c.y, 'down', 1) })),
-                { y: p.y, draw: () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame) }
+                {
+                    y: p.y,
+                    draw: () => {
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
+                        drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame);
+                    }
+                }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
 
@@ -397,11 +409,12 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
                 ctx.fillStyle = '#f8fafc';
                 ctx.fillText(label, c.x, ly);
             });
+            drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [cfg, playerSprite, clerkUrl, nearestCandidate, canStand]);
+    }, [cfg, playerSprite, clerkUrl, nearestCandidate, canStand, character.name]);
 
     const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         if (pausedRef.current) return;

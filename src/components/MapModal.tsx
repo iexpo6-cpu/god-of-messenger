@@ -1806,6 +1806,8 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         nation={originLocation.nation}
                         city={originLocation.city}
                         onBackToCity={onClose}
+                        onUpdateCharacter={onUpdateCharacter}
+                        onEncounterBattle={onBattle}
                         onEnterOverland={() => {
                             try { sessionStorage.removeItem('shinryoku_overland_resume'); } catch {}
                             setOverlandTarget(null);

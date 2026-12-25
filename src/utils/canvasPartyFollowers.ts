@@ -23,7 +23,8 @@ import {
     SpriteDirection
 } from '../services/rpgSpriteManifest';
 
-export const MAX_PARTY_FOLLOWERS = 4;
+/** 파티 동료는 최대 5명(MAX_PARTY_SIZE) → 플레이어까지 6명이 줄줄이 따라온다 */
+export const MAX_PARTY_FOLLOWERS = 5;
 
 export interface PartyFollower {
     id: string;
@@ -47,7 +48,7 @@ export const buildPartyFollowers = (companions: CompanionLike[] | undefined, reg
         };
     });
 
-/** 동료 목록(최대 4명)과 스프라이트 미리 불러오기 */
+/** 동료 목록(최대 5명)과 스프라이트 미리 불러오기 */
 export const usePartyFollowers = (companions: CompanionLike[] | undefined, region?: string, nation?: string): PartyFollower[] => {
     const followers = useMemo(() => buildPartyFollowers(companions, region, nation), [companions, region, nation]);
     useEffect(() => {
@@ -104,6 +105,19 @@ export interface FollowerDrawSpec {
     /** 시트를 못 불러왔을 때 대체 치비의 발 위치 y 오프셋 */
     fallbackFootDy?: number;
 }
+
+/** 플레이어 이름표 — 모든 걷는 화면이 같은 모양을 쓴다 (발 아래 y 에 붙인다) */
+export const drawPlayerNameTag = (ctx: CanvasRenderingContext2D, name: string, x: number, y: number) => {
+    ctx.save();
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    const w = Math.max(36, ctx.measureText(name).width + 12);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillRect(Math.round(x - w / 2), Math.round(y), w, 16);
+    ctx.fillStyle = '#fde047';
+    ctx.fillText(name, Math.round(x), Math.round(y) + 12);
+    ctx.restore();
+};
 
 /** 뒤에 있는 동료부터 그린다 (플레이어를 그리기 직전에 호출) */
 export const drawPartyFollowers = (
