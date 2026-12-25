@@ -82,7 +82,7 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
 import { getMonsterArt, monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
-import { bossSheetOf, bossFrame, preloadBossSheet } from '../../services/bossSheets';
+import { bossSheetOf, bossFormSheetOf, bossFormArtOf, bossFrame, preloadBossSheet } from '../../services/bossSheets';
 import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
@@ -4669,7 +4669,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const artSize = u.team === 'enemy' ? bossSize || Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) : (u.isPlayer ? 62 : 54) * 1.3;
                 const monArt = monUrl ? getMonsterArt(monUrl, artSize) : null;
                 // 보스 전용 띠가 받아졌으면 몬스터 띠 대신 쓴다. 신화 보스는 쓰러지는 동작도 있다
-                const bossSheet = u.team === 'enemy' && u.isBoss && !enemySheetUrl ? bossSheetOf(u.visualUrl) : undefined;
+                const bossSheet = u.team === 'enemy' && u.isBoss && !enemySheetUrl ? bossFormSheetOf(u.visualUrl, u.bossPhase) || bossSheetOf(u.visualUrl) : undefined;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
                 const foe = monArt ? sortedUnits.filter(o => o.team !== u.team && o.hp > 0).sort((p, q) => Math.hypot(p.x - u.x, p.y - u.y) - Math.hypot(q.x - u.x, q.y - u.y))[0] : undefined;
                 const faceLeft = !!foe && foe.x < u.x;
@@ -5374,7 +5374,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const planned = buildBossTelegraphs(next, allies[0], allies, roundNum);
             setTelegraphs(prev => [...prev.filter(t => t.bossId !== boss.id), ...planned]);
         }
-        setPhaseCutIn({ name: boss.name, title: info.title, line: info.line, color: info.color, image: boss.visualUrl || boss.spriteUrl, phase: next.bossPhase!, key: Date.now() });
+        setPhaseCutIn({ name: boss.name, title: info.title, line: info.line, color: info.color, image: bossFormArtOf(boss.visualUrl, next.bossPhase) || boss.visualUrl || boss.spriteUrl, phase: next.bossPhase!, key: Date.now() });
         pushCombatLog(`🔥 [${info.title}] ${boss.name}이(가) ${next.bossPhase}단계에 들어섰습니다! 공격력 +15%, 보호막 생성!`, 'warn', roundNum);
         spawnParticles(boss.x, boss.y - 20, info.color, 60, 6);
         triggerShake(16, 600);
@@ -5580,7 +5580,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         <style>{'@keyframes bossPhaseFade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes bossPhaseIn{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}'}</style>
                         <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, ${phaseCutIn.color}55 0%, rgba(3,5,12,0.82) 70%)` }} />
                         <div className="relative w-full py-4 bg-black/70 border-y-2 flex items-center justify-center gap-4 px-4" style={{ borderColor: phaseCutIn.color, animation: 'bossPhaseIn 360ms cubic-bezier(0.22,1,0.36,1)' }}>
-                            {phaseCutIn.image && <img src={phaseCutIn.image} alt="" referrerPolicy="no-referrer" className="h-28 w-28 object-contain shrink-0" style={{ filter: `drop-shadow(0 0 16px ${phaseCutIn.color})` }} />}
+                            {phaseCutIn.image && <img src={phaseCutIn.image} alt="" referrerPolicy="no-referrer" className="h-36 w-36 object-contain shrink-0" style={{ filter: `drop-shadow(0 0 16px ${phaseCutIn.color})` }} />}
                             <div className="min-w-0">
                                 <div className="text-xs font-bold text-slate-300">{phaseCutIn.name} · {phaseCutIn.phase}단계</div>
                                 <div className="text-2xl font-black" style={{ color: phaseCutIn.color }}>{phaseCutIn.title}</div>

@@ -9,9 +9,14 @@ export type BossKind = 'normal' | 'messenger' | 'magod' | 'general' | 'ella';
 /** 화면 좌표: 1m = 32px */
 const M = 32;
 
+/** 이름에 직함이 없이("[BOSS] 홍길동" 등) 나와도 알아보도록 보스 그림 코드로도 가린다 */
+const KIND_BY_ART: Record<string, BossKind> = { 'gbQL0xPr': 'ella', 'fW2y023': 'magod', '39yK16BR': 'general', 'BHdsZwDr': 'general', 'z1WLvr5': 'general', '7Jn9195N': 'general', 'KxJyM661': 'general', 'xtZQc1xy': 'general', 'tPKGC9wQ': 'general', 'ccV9Md00': 'general', '35N5hLxg': 'general', 'WNj6hFgc': 'general', '5XP4JBp9': 'general', 'wZ8ggrkw': 'messenger', '1fZpFXbf': 'messenger', 'zT1mwBgJ': 'messenger', '2YCPhFbr': 'messenger', '7JzfS4xJ': 'messenger', 'KCxNzVh': 'messenger', 'JRCpg85B': 'messenger', 'fYdPnFSQ': 'messenger', 'DP11ZYBk': 'messenger', 'sJs06FHh': 'messenger', 'pBcf3YnS': 'messenger', 'q3pMsZ8X': 'messenger', '4RVcHNPM': 'messenger' };
+
 export const bossKindOf = (u: Bg3Unit): BossKind => {
     const text = `${u.name || ''} ${(u.sourceEntity as any)?.job || ''}`;
     if (text.includes('분신')) return 'normal';
+    const art = u.visualUrl?.match(/i\.ibb\.co\/([^\/]+)\//)?.[1];
+    if (art && KIND_BY_ART[art]) return KIND_BY_ART[art];
     if (/절대신|창조신 엘라/.test(text)) return 'ella';
     if (/마신/.test(text)) return 'magod';
     if (/제너럴/.test(text)) return 'general';

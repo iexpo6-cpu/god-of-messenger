@@ -7,6 +7,7 @@
 import { monsterFrameOf } from './monsterSheets';
 import type { AttackMotion } from './unitMotion';
 import { BOSS_SHEET_IDS, MYTHIC_SHEET_IDS } from './bossSheetList';
+import { BOSS_FORM_ART, BOSS_FORM_SHEETS } from './bossFormList';
 import { getStageArt } from '../utils/stageCanvasKit';
 import { harmonizeMonsterStrip } from './monsterHarmonize';
 
@@ -23,6 +24,21 @@ export const bossSheetOf = (imageUrl?: string): BossSheet | undefined => {
     const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/') + 'assets/visuals/';
     if (MYTHIC.has(id)) return { mythic: true, a: `${base}mythic_motion/${id}_a.webp`, b: `${base}mythic_motion/${id}_b.webp` };
     return BOSS.has(id) ? { mythic: false, a: `${base}boss_motion/${id}.webp` } : undefined;
+};
+
+const imageCode = (imageUrl?: string) => imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
+const visualBase = () => (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/') + 'assets/visuals/';
+
+/** 해방 단계의 그림. 그 단계 그림이 없으면 undefined (원래 그림을 쓴다) */
+export const bossFormArtOf = (imageUrl: string | undefined, phase = 1): string | undefined => {
+    const id = imageCode(imageUrl);
+    return id && phase > 1 && BOSS_FORM_ART.includes(`${id}_${phase}`) ? `${visualBase()}boss_forms/${id}_${phase}.webp` : undefined;
+};
+
+/** 해방 단계의 동작 띠 (대기·이동·공격·연속 강공격·피격·쓰러짐). 스킬 띠는 따로 없어 공격 동작을 쓴다 */
+export const bossFormSheetOf = (imageUrl: string | undefined, phase = 1): BossSheet | undefined => {
+    const id = imageCode(imageUrl);
+    return id && phase > 1 && BOSS_FORM_SHEETS.includes(`${id}_p${phase}`) ? { mythic: true, a: `${visualBase()}mythic_motion/${id}_p${phase}.webp` } : undefined;
 };
 
 const defringed = new WeakMap<HTMLImageElement, HTMLImageElement | HTMLCanvasElement>();
@@ -76,6 +92,7 @@ const stripOf = (url: string, drawn?: number) => {
 export const preloadBossSheet = (imageUrl?: string) => {
     const s = bossSheetOf(imageUrl);
     if (s) { getStageArt(s.a); if (s.b) getStageArt(s.b); }
+    [2, 3].forEach(phase => { const f = bossFormSheetOf(imageUrl, phase); if (f) getStageArt(f.a); });
 };
 
 export interface BossPose {
@@ -111,7 +128,7 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
         const c = Math.cos(p.cast!.angle);
         const flip = Math.abs(c) < 0.15 ? p.faceLeft : c < 0;
         if (sheet.mythic) {
-            const b = stripOf(sheet.b!, p.drawn);
+            const b = sheet.b ? stripOf(sheet.b, p.drawn) : null;
             const row = (p.cast!.count >= 5 ? 1 : 2) + p.cast!.index;
             if (b && row * 4 < b.frames) return pick(b, row * 4 + step(castT), flip);
         } else {
@@ -126,7 +143,7 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
     }
     if (sheet.mythic) {
         const introT = p.bornAt != null ? (p.now - p.bornAt) / BOSS_INTRO_MS : 1;
-        const b = introT < 1 ? stripOf(sheet.b!, p.drawn) : null;
+        const b = introT < 1 && sheet.b ? stripOf(sheet.b, p.drawn) : null;
         if (b) return pick(b, step(introT));
         return pick(main, Math.floor(p.now / 260) % 4);
     }
