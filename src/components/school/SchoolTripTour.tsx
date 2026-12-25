@@ -201,7 +201,7 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
 
                 {event && (
                     <div className="absolute inset-0 z-[90] flex items-center justify-center bg-black/55 p-4">
-                        <div className="w-full max-w-md bg-[#0c1324]/97 border border-amber-400/40 rounded-2xl p-5 shadow-2xl space-y-3">
+                        <div className="w-full max-w-md bg-[#0c1324]/95 border border-amber-400/40 rounded-2xl p-5 shadow-2xl space-y-3">
                             {event === 'market' && (
                                 <>
                                     <div className="text-lg font-black text-amber-200 text-center">🏪 {dest.city} 상업지구 · 특산품 거리</div>

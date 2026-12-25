@@ -118,7 +118,7 @@ const photo: IncidentScript = {
 };
 
 const bus: IncidentScript = {
-    backdrop: 'scene_merc_road.webp',
+    backdrop: 'scene_base_gate.webp',
     outcomeMs: 3200,
     games: { 0: { kind: 'mash', title: '버스가 떠나기 전에!', button: '달리기', ms: 6000, goal: c => Math.round(30 - 14 * c) } },
     draw: (ctx, view, s) => {
@@ -140,15 +140,18 @@ const bus: IncidentScript = {
         const goal = 120;
         const reach = !done ? s.progress : s.option === 1 || s.passed ? s.progress + (1 - s.progress) * easeOut(clamp01(s.t / 900)) : s.progress + (1 - s.progress) * clamp01(s.t / 2000);
         const px = k.X(-250 + (goal + 250) * (s.option === 1 && done ? clamp01(s.t / 1100) : reach));
-        const aboard = done && (s.passed || s.option === 1) && s.t > 1100;
+        // 다 함께 버스에 오른다. 놓쳤으면 쫓아가서 조금 늦게 탄다
+        const aboard = done && s.t > (s.passed || s.option === 1 ? 1100 : 2400);
         if (!aboard) {
-            k.person(player.url, px, 570, 'right', s.phase === 'play' || (done && s.t < 2000));
+            k.person(player.url, px, 570, 'right', s.phase === 'play' || done);
             k.name(player.name, px, 570);
         }
-        k.person(mate.url, k.X(70), 545, 'left', false, { lift: done ? 0 : Math.abs(Math.sin(s.now / 140)) * 6 });
-        k.person(teacher.url, k.X(140) + (aboard ? away * away * 500 : 0), 565, done && !s.passed && s.option === 0 ? 'left' : 'down');
+        if (!aboard) {
+            k.person(mate.url, k.X(70), 545, 'left', false, { lift: done ? 0 : Math.abs(Math.sin(s.now / 140)) * 6 });
+            k.person(teacher.url, k.X(140), 565, done && !s.passed && s.option === 0 ? 'left' : 'down');
+        }
         if (!done) k.mark('⏰', k.X(70), 420);
-        if (done && !s.passed && s.option === 0) k.mark('💢', k.X(140), 420);
+        if (done && !aboard && !s.passed && s.option === 0) k.mark('💢', k.X(140), 420);
         k.flush();
     },
 };

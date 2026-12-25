@@ -2342,7 +2342,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
 
             {/* NPC Dialogue Card */}
             {selectedNpc && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-gradient-to-b from-[#0f1830]/97 to-[#070b16]/97 border border-amber-200/25 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-gradient-to-b from-[#0f1830]/95 to-[#070b16]/95 border border-amber-200/25 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                             {(() => {

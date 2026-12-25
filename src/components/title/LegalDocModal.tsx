@@ -179,7 +179,7 @@ const LegalDocModal: React.FC<Props> = ({ doc, onClose, onSwitch }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
             <div
-                className="w-full sm:w-[92vw] sm:max-w-[560px] max-h-[88vh] flex flex-col bg-slate-900/97 border border-amber-200/15 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
+                className="w-full sm:w-[92vw] sm:max-w-[560px] max-h-[88vh] flex flex-col bg-slate-900/95 border border-amber-200/15 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
                 onClick={e => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-white/10">

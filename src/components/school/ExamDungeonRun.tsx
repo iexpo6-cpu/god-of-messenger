@@ -212,7 +212,7 @@ const ExamDungeonRun: React.FC<Props> = ({ character, party, onFinish }) => {
                 />
                 {notice && !battle && (
                     <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/55 p-4">
-                        <div className="w-full max-w-md bg-[#0c1324]/97 border border-rose-400/40 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
+                        <div className="w-full max-w-md bg-[#0c1324]/95 border border-rose-400/40 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
                             <div className="text-lg font-black text-rose-100">{notice.title}</div>
                             <p className="text-xs text-slate-300 leading-relaxed">{notice.desc}</p>
                             {!ended && (
