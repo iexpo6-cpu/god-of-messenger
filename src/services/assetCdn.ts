@@ -1,5 +1,5 @@
 /**
- * 그림을 따로 둔 서버(R2)에서 받아 오게 하는 서비스 워커를 켠다.
+ * 그림을 따로 둔 서버(Cloudflare Pages)에서 받아 오게 하는 서비스 워커를 켠다.
  * asset-cdn.json의 url이 비어 있으면 아무것도 하지 않는다. 설정 방법은 docs/asset-cdn.md.
  */
 import config from '../asset-cdn.json';

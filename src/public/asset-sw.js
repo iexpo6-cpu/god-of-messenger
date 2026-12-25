@@ -1,4 +1,4 @@
-// 그림(assets/visuals, maps) 요청만 그림 서버(R2)로 돌린다. 실패하면 원래 주소로 다시 받는다.
+// 그림(assets/visuals, maps) 요청만 그림 서버로 돌린다. 실패하면 원래 주소로 다시 받는다.
 // 등록은 services/assetCdn.ts가 하고, 그림 서버 주소는 ?cdn= 으로 받는다.
 const CDN = new URL(self.location.href).searchParams.get('cdn');
 
