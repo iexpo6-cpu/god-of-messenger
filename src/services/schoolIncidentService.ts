@@ -336,6 +336,8 @@ export interface SchoolIncidentResult {
   resultText: string;
   effectText: string;
   tone: 'positive' | 'negative' | 'neutral';
+  /** 판정 성공 여부 */
+  passed: boolean;
   /** 이번 달 과제 달성 로그 */
   taskLogs: string[];
 }
@@ -344,16 +346,18 @@ export const resolveSchoolIncident = (
   char: Character,
   incident: SchoolIncident,
   optionIdx: number,
-  rnd: () => number = Math.random
+  rnd: () => number = Math.random,
+  /** 직접 조작한 결과. 주면 확률 판정 대신 이 값을 쓴다 */
+  forcedPass?: boolean
 ): SchoolIncidentResult => {
   const def = INCIDENTS.find(d => d.id === incident.defId);
   const opt = def?.options[optionIdx];
   if (!def || !opt || !char.schoolData) {
-    return { character: char, resultText: '', effectText: '', tone: 'neutral', taskLogs: [] };
+    return { character: char, resultText: '', effectText: '', tone: 'neutral', passed: false, taskLogs: [] };
   }
-  const passed = opt.check
+  const passed = forcedPass ?? (opt.check
     ? rnd() < getIncidentCheckChance(char, opt.check)
-    : opt.failChance ? rnd() >= opt.failChance : true;
+    : opt.failChance ? rnd() >= opt.failChance : true);
   const outcome = passed || !opt.fail ? opt.success : opt.fail;
   const e = outcome.effect;
 
@@ -405,6 +409,7 @@ export const resolveSchoolIncident = (
     resultText: fill(outcome.text, incident.mateName, teacher),
     effectText: describeEffect(e, gold),
     tone: negative ? 'negative' : positive ? 'positive' : 'neutral',
+    passed,
     taskLogs: taskRes.logs,
   };
 };

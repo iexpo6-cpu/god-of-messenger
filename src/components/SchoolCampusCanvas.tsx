@@ -25,6 +25,8 @@ import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
 import { chatWithStudent } from '../services/geminiService';
 import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
+import IncidentStage from './school/incident/IncidentStage';
+import { INCIDENT_SCRIPTS } from './school/incident/scripts';
 import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
 import { getHeldChoiceEventId, getHeldChoiceEventOwner, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import { buildSchoolEventScenes } from '../services/schoolEventScenes';
@@ -1864,6 +1866,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     useEffect(() => {
         if (!pendingIncident || incidentStage !== 'scene' || sceneRef.current) return;
         if (activityProgress || activityEventReport || activeDialogue) return;
+        // 장면이 만들어진 사건은 전용 무대에서 처음부터 보여 준다
+        if (INCIDENT_SCRIPTS[pendingIncident.defId]) { setIncidentStage('choice'); return; }
         startScene(pendingIncident.scene, () => setIncidentStage('choice'));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pendingIncident, incidentStage, activityProgress, activityEventReport, activeDialogue, sceneActive]);
@@ -4579,7 +4583,21 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
 
                 {/* 교내 돌발 사건 — 연출이 끝난 뒤 선택 창 */}
-                {pendingIncident && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
+                {pendingIncident && INCIDENT_SCRIPTS[pendingIncident.defId] && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
+                    <IncidentStage
+                        character={character}
+                        incident={pendingIncident}
+                        script={INCIDENT_SCRIPTS[pendingIncident.defId]}
+                        onResolve={(idx, passed) => {
+                            const res = resolveSchoolIncident(character, pendingIncident, idx, Math.random, passed);
+                            const msg = `[교내 사건] ${pendingIncident.title} — ${res.resultText}${res.effectText ? ` (${res.effectText})` : ''}${res.taskLogs.length > 0 ? `\n${res.taskLogs.join('\n')}` : ''}`;
+                            onUpdateCharacter(res.character, msg);
+                            return res;
+                        }}
+                        onClose={() => { setPendingIncident(null); setIncidentStage('scene'); }}
+                    />
+                )}
+                {pendingIncident && !INCIDENT_SCRIPTS[pendingIncident.defId] && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
                         <div className="bg-[#0c1324] border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center gap-2">
