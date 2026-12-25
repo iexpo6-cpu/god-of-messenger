@@ -114,7 +114,7 @@ import { updateQuestProgress } from './services/questService';
 import { resolvePostCombatEvents } from './services/combatPostResolutionService';
 import { performSuccession } from './services/deathTimeEngine';
 import { playGlobalStage } from './services/globalStage';
-import { buildSuccessionScene } from './services/lifeMomentStageScenes';
+import SuccessionScene from './components/stage/SuccessionScene';
 import { buildEscortScene } from './services/worldAffairsStageScenes';
 import RestScene from './components/stage/RestScene';
 import { isSceneAllowed } from './services/scenePreferences';
@@ -651,13 +651,15 @@ const App: React.FC = () => {
     }
   }, [sceneType, combatState?.isEnded, combatResultData, character.queuedAmbushes, character.queuedAmbush, character.queuedBaseAttackEvent, character.pendingAmbush, character.pendingBaseAttackEvent]);
 
+  const [crowning, setCrowning] = useState<{ predecessorName: string; skillName?: string } | null>(null);
+
 // [NEW] 승계 처리 핸들러 (비기 전수 포함)
   const handleSelectSuccessor = (successor: Companion, inheritedSkill?: Skill) => {
     const nextCharacter = performSuccession(character, successor, inheritedSkill);
     setCharacter(nextCharacter);
     addToLog(`[가문 승계] 전대 가주의 의지를 이어받아 ${successor.name}이(가) 새로운 가주로 즉위했습니다.${inheritedSkill ? ` 가문의 비기 '${inheritedSkill.name}'이(가) 전수되었습니다.` : ""}`);
-    // 즉위식 장면 (장면 속 'player'는 이미 새 가주)
-    playGlobalStage(buildSuccessionScene(character.name, successor.name, inheritedSkill?.name));
+    // 즉위식 장면 (장면 속 캐릭터는 이미 새 가주)
+    setCrowning({ predecessorName: character.name, skillName: inheritedSkill?.name });
   };
    const handleWeddingGiftConfirm = (quantity: number) => {
       if (!weddingGiftData) return;
@@ -5333,7 +5335,16 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
         }}
       />
       <ProcessingLoadingModal isOpen={isLoading} message={loadingMessage} />
-      {restScene && character && (
+      {crowning && character && (
+<SuccessionScene
+mode="crowning"
+character={character}
+predecessorName={crowning.predecessorName}
+skillName={crowning.skillName}
+onFinish={() => setCrowning(null)}
+/>
+)}
+{restScene && character && (
         <RestScene
           character={character}
           days={restScene.days}

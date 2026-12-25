@@ -418,21 +418,6 @@ export const buildBirthScene = (
     return script('family_birth', '👶', `새 생명의 탄생 — ${childName}`, actors, lines, { ambientFx: opts.blessed ? 'holy' : 'petals' });
 };
 
-// ───────────── 가문 승계 ─────────────
-/** 승계 직후의 캐릭터 기준: 'player' 화자는 새 가주(후계자)다 */
-export const buildSuccessionScene = (predecessorName: string, successorName: string, inheritedSkillName?: string): EventSceneScript => {
-    const elder = extra('e', '가문의 원로', 'male');
-    const lines: Line[] = [
-        { speaker: 'narrator', text: `전대 가주 ${predecessorName}의 장례가 끝난 이튿날. 가문의 사당에 향이 피어오른다.`, fx: 'shadow' },
-        { speaker: 'e', text: `${predecessorName} 님의 뜻에 따라, 오늘부터 ${successorName} 님을 이 가문의 주인으로 모십니다.` },
-        { speaker: 'narrator', text: '선대가 쓰던 가문의 인장이 새 주인의 손에 놓인다.', fx: 'holy' },
-    ];
-    if (inheritedSkillName) lines.push({ speaker: 'narrator', text: `대대로 내려온 가문의 비기 [${inheritedSkillName}]이(가) 피를 타고 이어진다.`, fx: 'transform' });
-    lines.push({ speaker: 'player', text: pick([`…선대께서 지켜 온 이름. 이제 제가 짊어지겠습니다.`, `지켜봐 주세요. 이 가문, 더 높이 세우겠습니다.`]) });
-    lines.push({ speaker: 'narrator', text: `새 가주 ${successorName} 즉위.`, fx: 'success' });
-    return script('family_succession', '🏯', `가문 승계 — ${successorName}`, [elder], lines, { ambientFx: 'holy' });
-};
-
 // ───────────── 옛 인연의 소식 (전령·배달부·음유시인이 전해 준다) ─────────────
 /** 일지 한 줄이 옛 인연·인맥의 근황 소식인지 (라이벌·동료 본인 소식은 제외) */
 export const isConnectionNewsLine = (line: string): boolean => {

@@ -3,6 +3,7 @@
  * App.tsx에서 JSX를 그대로 옮긴 컴포넌트다. 필요한 상태·함수는 같은 이름의 props로 받는다.
  */
 import { ActionResultModal, AppointmentListModal, AuthModal, BreederMasteryModal, ChefMasteryModal, ChoiceEventModal, ClassEvolutionModal, CompanionStatusModal, CriminalResolutionModal, DashboardModal, DevPasswordModal, DevTools, EternalRivalModal, FamilyChroniclesModal, GameSettingsModal, MonsterSkillBook, ProfessionMasteryModal, QuantityModal, QuestLogModal, ReactionBoardModal, RelationResolutionModal, SaveLoadModal, SkillBook, SocialNetworkModal, SuccessionModal, TempleConquestResultModal, TempleDefenseEventModal, TournamentPostMatchModal, WeaponMasteryModal } from '../modals/lazyModals';
+import SuccessionFlow from './SuccessionFlow';
 import { CombatAndTrainingModalsLayer } from '../modals/CombatAndTrainingModalsLayer';
 import { advanceGameTime } from '../../services/gameTimeService';
 import { calculateItemPrice } from '../../utils';
@@ -364,10 +365,10 @@ const AppOverlays: React.FC<AppOverlaysProps> = (props) => {
       <AppointmentListModal character={character} isOpen={isAppointmentListOpen} onClose={() => setIsAppointmentListOpen(false)} onUpdateCharacter={handleUpdateCharacter} />
     {isReactionBoardOpen && <ReactionBoardModal character={character} onUpdateCharacter={handleUpdateCharacter} onClose={() => setIsReactionBoardOpen(false )}  />}
    {character.isDead && (
-        <SuccessionModal 
-          character={character} 
-          onSelectSuccessor={handleSelectSuccessor} 
-          onGameOver={handleExitGame} 
+        <SuccessionFlow
+          character={character}
+          onSelectSuccessor={handleSelectSuccessor}
+          onGameOver={handleExitGame}
         />
       )}
         {isChroniclesOpen && <FamilyChroniclesModal character={character} onClose={() => setIsChroniclesOpen(false)} />}
