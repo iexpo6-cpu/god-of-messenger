@@ -1,13 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import { ensureAssetCdn } from './services/assetCdn';
 import { initPerfMode } from './services/perfMode';
 import { initGlobalImageCache } from './services/imageCacheService';
-
-// 초고속 로컬 이미지 캐싱 시스템 가동 (몬스터, 아이템, 전투 프레임 전체 자동 고속화)
-if (typeof window !== 'undefined') {
-  initGlobalImageCache();
-}
 
 // 브라우저의 무해한 ResizeObserver 순환 알림 경고 필터링
 if (typeof window !== 'undefined') {
@@ -69,9 +64,14 @@ root.render(<SlaveMarketTester />);
     root.render(<WalkCheckTester />);
   });
 } else {
-  root.render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  );
+  // 그림 서버를 쓰면 그 연결이 끝난 뒤에 게임을 불러온다 (그래야 첫 그림부터 그쪽에서 받는다)
+  ensureAssetCdn().then(async () => {
+    initGlobalImageCache(); // 몬스터, 아이템, 전투 프레임 미리 받기
+    const { default: App } = await import('./App');
+    root.render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  });
 }

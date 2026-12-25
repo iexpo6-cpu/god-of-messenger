@@ -67,8 +67,11 @@ try {
   console.warn('⚠️ 이미지 압축을 건너뜁니다 (Python과 Pillow가 필요합니다: pip install pillow)');
 }
 
-console.log('[4/4] Ensuring .nojekyll in root and dist...');
-fs.writeFileSync(path.join(rootDir, '.nojekyll'), '');
-fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
+console.log('[3.9/4] Publishing images to the asset server (if configured)...');
+require('./publish_assets.cjs')(rootDir, distDir).then(() => {
+  console.log('[4/4] Ensuring .nojekyll in root and dist...');
+  fs.writeFileSync(path.join(rootDir, '.nojekyll'), '');
+  fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
 
-console.log('✅ Build and sync completed successfully!');
+  console.log('✅ Build and sync completed successfully!');
+});
