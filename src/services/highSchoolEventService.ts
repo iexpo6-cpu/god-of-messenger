@@ -93,13 +93,15 @@ export interface SchoolTripOutcome {
     souvenirs: string[]; // 받은 특산품 이름
     photo: boolean;
     friend: SimpleStudent | null;
+    /** 여행 중 직접 조작에 성공해 얻은 추가 평판 */
+    bonusRep?: number;
 }
 
 export const applySchoolTripResult = (char: Character, o: SchoolTripOutcome): { nextChar: Character; summary: string; insight: number } => {
     const insight = o.locals + o.souvenirs.length + (o.photo ? 1 : 0); // 0~7
     const wis = 1 + Math.floor(insight / 3);
     const int = o.photo ? 1 : 0;
-    const rep = 5 + insight * 2;
+    const rep = 5 + insight * 2 + (o.bonusRep || 0);
     const prev = (char.stats || {}) as any;
     let next: Character = {
         ...char,

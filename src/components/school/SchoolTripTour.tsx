@@ -10,6 +10,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import CityMapBoard from '../CityMapBoard';
+import IncidentStage from './incident/IncidentStage';
+import { buildTripIncident, TRIP_SCENES, TripSceneId } from './incident/tripScenes';
+import { getIncidentCheckChance } from '../../services/schoolIncidentService';
 import { generateName, getRaceByNation } from '../../utils';
 import type { SchoolTripOutcome, TripDestination } from '../../services/highSchoolEventService';
 
@@ -59,7 +62,12 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
     const [photo, setPhoto] = useState(false);
     const [event, setEvent] = useState<'market' | 'local' | 'school' | 'photo' | 'gather' | null>(null);
     const [pickSouvenir, setPickSouvenir] = useState<string[]>([]);
-    const [flash, setFlash] = useState(false);
+    /** 지금 보고 있는 장면. 끝나면 이어지는 창을 연다 */
+    const [scene, setScene] = useState<TripSceneId | null>(null);
+    const [photoGood, setPhotoGood] = useState<boolean | null>(null);
+    const bonusRef = useRef(0);
+    const thief = useMemo(() => ({ name: '소매치기', gender: 'male', age: '14세', race: getRaceByNation(dest.nation) }), [dest]);
+    const mateInfo = (character.schoolData?.classmates || []).find(c => !c.isDead) || { id: undefined, name: '짝꿍' };
     const [showList, setShowList] = useState(true);
     const [toast, setToast] = useState<string | null>(null);
     const toastTimer = useRef<number | null>(null);
@@ -72,6 +80,7 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
 
     const outcome = (): SchoolTripOutcome => ({
         dest,
+        bonusRep: bonusRef.current,
         locals: Math.min(3, visited.length + (friend ? 1 : 0)),
         souvenirs,
         photo,
@@ -80,10 +89,32 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
 
     const takePhoto = () => {
         if (photo) return;
-        setFlash(true);
-        window.setTimeout(() => setFlash(false), 260);
-        window.setTimeout(() => setEvent('photo'), 300);
+        setScene('photo');
         setPhoto(true);
+    };
+
+    const resolveScene = (id: TripSceneId, optionIdx: number, forced?: boolean) => {
+        const def = TRIP_SCENES[id];
+        const played = !!def.script.games?.[optionIdx];
+        const passed = forced ?? (!played || Math.random() < getIncidentCheckChance(character, 'agi'));
+        const bonus = played && passed ? def.bonus : 0;
+        bonusRef.current += bonus;
+        if (id === 'photo') setPhotoGood(played ? passed : null);
+        return {
+            character,
+            resultText: !played ? def.pass : passed ? def.success : def.fail,
+            effectText: bonus ? `평판 +${bonus} (돌아가서 반영)` : '',
+            tone: (bonus ? 'positive' : 'neutral') as 'positive' | 'neutral',
+            passed,
+            taskLogs: [] as string[]
+        };
+    };
+
+    const endScene = () => {
+        const id = scene;
+        setScene(null);
+        if (id === 'bus') onFinish(outcome());
+        else if (id) setEvent(id);
     };
 
     const checklist = [
@@ -132,8 +163,8 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                             setShowList(false);
                             if (visited.includes(d)) return;
                             setVisited(v => [...v, d]);
-                            if (d === 'Commercial') { setPickSouvenir(dest.specialties.slice(0, 3).map(s => s.name)); setEvent('market'); }
-                            if (d === 'Residential') setEvent('local');
+                            if (d === 'Commercial') { setPickSouvenir(dest.specialties.slice(0, 3).map(s => s.name)); setScene('market'); }
+                            if (d === 'Residential') setScene('local');
                             if (d === 'Academic') setEvent('school');
                         },
                         onReturnToCity: () => setInDistrict(null),
@@ -155,7 +186,18 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                         {toast}
                     </div>
                 )}
-                {flash && <div className="absolute inset-0 z-[80] bg-white pointer-events-none" />}
+
+                {scene && (
+                    <IncidentStage
+                        key={scene}
+                        character={character}
+                        incident={buildTripIncident(scene, character.name, mateInfo, scene === 'market' ? thief.name : local.name)}
+                        script={TRIP_SCENES[scene].script}
+                        guest={scene === 'market' ? thief : (local as any)}
+                        onResolve={(i, p) => resolveScene(scene, i, p)}
+                        onClose={endScene}
+                    />
+                )}
 
                 {event && (
                     <div className="absolute inset-0 z-[90] flex items-center justify-center bg-black/55 p-4">
@@ -221,7 +263,7 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                             )}
                             {event === 'photo' && (
                                 <>
-                                    <div className="text-lg font-black text-sky-200 text-center">📸 찰칵!</div>
+                                    <div className="text-lg font-black text-sky-200 text-center">{photoGood === true ? '📸 인생 사진!' : photoGood === false ? '📸 엉망이지만 재밌는 사진' : '📸 찰칵!'}</div>
                                     <div className="p-4 rounded-xl bg-gradient-to-br from-sky-900/60 to-amber-900/40 border-4 border-white/80 text-center space-y-1">
                                         <div className="text-3xl">🏙</div>
                                         <div className="text-sm font-black text-white">{dest.city} · {dest.landmark}</div>
@@ -238,7 +280,7 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                                     <div className="text-[11px] text-slate-400 text-center">현재 견문 {insight}/7 · 집합하면 다시 돌아올 수 없습니다.</div>
                                     <div className="flex gap-2">
                                         <button onClick={() => setEvent(null)} className="flex-1 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-xs">조금 더 둘러보기</button>
-                                        <button onClick={() => onFinish(outcome())} className="flex-1 py-2.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs">집합해서 돌아가기</button>
+                                        <button onClick={() => { setEvent(null); setScene('bus'); }} className="flex-1 py-2.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs">집합해서 돌아가기</button>
                                     </div>
                                 </>
                             )}

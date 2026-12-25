@@ -18,6 +18,8 @@ export interface IncidentActors {
     others: IncidentPerson[];
     /** 야외 사냥터에서 흘러든 새끼 마수 */
     monster?: IncidentPerson;
+    /** 사건에만 나오는 바깥 사람 (수학여행의 소매치기·현지 학생) */
+    guest?: IncidentPerson;
 }
 
 export interface IncidentDrawState {

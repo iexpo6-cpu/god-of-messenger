@@ -19,6 +19,7 @@ interface Props {
     onFight?: (optionIdx: number) => void;
     /** 전투를 마치고 돌아온 경우: 바로 결과 장면부터 */
     resume?: { option: number; passed: boolean };
+    guest?: { name: string; gender: string; age: string; race: string };
     onClose: () => void;
 }
 
@@ -34,7 +35,7 @@ const statOf = (tag?: string) => tag?.match(/^(STR|INT|WIS|AGI|DEF) 판정$/)?.[
 /** 0→1→0 왕복 */
 const sweepAt = (ms: number, sweepMs: number) => { const p = (ms / sweepMs) % 2; return p <= 1 ? p : 2 - p; };
 
-const IncidentStage: React.FC<Props> = ({ character, incident, script, onResolve, onFight, resume, onClose }) => {
+const IncidentStage: React.FC<Props> = ({ character, incident, script, onResolve, onFight, resume, guest, onClose }) => {
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [phase, setPhase] = useState<Phase>(resume ? 'outcome' : 'intro');
@@ -69,6 +70,7 @@ const IncidentStage: React.FC<Props> = ({ character, incident, script, onResolve
             senior: { name: SENIOR.name, url: url(SENIOR) },
             others: mates.filter(m => m !== mate).slice(0, 3).map(m => ({ name: m.name, url: url(m) })),
             monster: incident.monster,
+            guest: guest ? { name: guest.name, url: url(guest) } : undefined,
         };
     });
     const [lines] = useState(() => [
