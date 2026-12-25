@@ -202,7 +202,7 @@ const IncidentStage: React.FC<Props> = ({ character, incident, script, onResolve
 
     return (
         <div className="fixed inset-0 z-[1000] bg-black select-none" onClick={advance} role="dialog" aria-label={incident.title}>
-            <div ref={boxRef} className="absolute inset-x-0 top-0 bottom-44 sm:bottom-0">
+            <div ref={boxRef} className="absolute inset-x-0 top-0 bottom-44">
                 <canvas ref={canvasRef} className="block w-full h-full" />
             </div>
             <div className="absolute top-3 inset-x-0 text-center pointer-events-none">
