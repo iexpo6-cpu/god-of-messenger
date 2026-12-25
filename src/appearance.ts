@@ -142,6 +142,10 @@ export const CHARACTER_PRESETS = {
         { id: 'asia_m105', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_m105.jpg`, label: '몽골 남자' },
         { id: 'asia_m106', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_m106.jpg`, label: '동양 아저씨' },
         { id: 'asia_f302', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_f302.jpg`, label: '동양 할머니' },
+        { id: 'asia_m107', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_m107.jpg`, label: '용기사 남자' },
+        { id: 'asia_f303', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_f303.jpg`, label: '부적 마법사 여자' },
+        { id: 'asia_m108', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_m108.jpg`, label: '뇌전 권사 남자' },
+        { id: 'asia_f304', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/asia_f304.jpg`, label: '기계 연금술사 여자' },
     ],
     '유럽': [
              { id: 'afri_m1', url: 'https://i.ibb.co/rGK9T1pY/1.png', label: '아프리카 남자' },
@@ -305,6 +309,10 @@ export const CHARACTER_PRESETS = {
         { id: 'euro_m124', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_m124.jpg`, label: '북유럽 남자' },
         { id: 'euro_f54', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_f54.jpg`, label: '유럽 아줌마' },
         { id: 'euro_m126', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_m126.jpg`, label: '유럽 대머리 사내' },
+        { id: 'euro_m127', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_m127.jpg`, label: '마검사 남자' },
+        { id: 'euro_f56', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_f56.jpg`, label: '성기사 여자' },
+        { id: 'euro_m128', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_m128.jpg`, label: '그림자 도적 남자' },
+        { id: 'euro_f57', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/euro_f57.jpg`, label: '빙결 마녀 여자' },
     ],
     '북아메리카': [
         { id: 'euro_f1', url: 'https://i.ibb.co/933NN2rW/f1.png', label: '유럽 여자' },
@@ -799,6 +807,10 @@ export const CHARACTER_PRESETS = {
         { id: 'afri_f34', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_f34.jpg`, label: '아프리카 여자' },
         { id: 'afri_m34', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_m34.jpg`, label: '사하라 남자' },
         { id: 'afri_f35', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_f35.jpg`, label: '아프리카 아주머니' },
+        { id: 'afri_m35', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_m35.jpg`, label: '태양 창술사 남자' },
+        { id: 'afri_f36', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_f36.jpg`, label: '폭풍 소환사 여자' },
+        { id: 'afri_m36', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_m36.jpg`, label: '대지 수호자 남자' },
+        { id: 'afri_f37', url: `${(((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/')}assets/visuals/portraits/afri_f37.jpg`, label: '정령 궁수 여자' },
     ],
     '마계': [
         { id: 'magye_m1', url: 'https://i.ibb.co/gM7f1MHd/9.png', label: '마인 남성' },
