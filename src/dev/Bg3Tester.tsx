@@ -12,13 +12,25 @@ import { ClassTier, SkillType } from '../types';
 import type { Character, Enemy, Skill } from '../types';
 import { FX_PRESETS, buildPresetAnimation } from '../services/skillFxPresets';
 
+// ?tester=bg3&boss=마신 임페리얼&bosshp=600 → 첫 번째 적을 그 이름의 보스로 (단계 전환 확인용)
+const bossQuery = new URLSearchParams(window.location.search);
 const makeEnemies = (count: number, level: number): Enemy[] =>
-    Array.from({ length: count }, (_, i) => ({ ...generateProceduralEnemy(level), id: `tester_enemy_${Date.now()}_${i}` } as Enemy));
+    Array.from({ length: count }, (_, i) => {
+        const e: any = { ...generateProceduralEnemy(level), id: `tester_enemy_${Date.now()}_${i}` };
+        const boss = bossQuery.get('boss');
+        if (i > 0 || !boss) return e as Enemy;
+        const hp = Number(bossQuery.get('bosshp')) || 600;
+        return { ...e, name: boss, isBoss: true, hp, maxHp: hp, stats: { ...e.stats, hp, maxHp: hp } } as Enemy;
+    });
 
 const makeCharacter = (): Character => {
     const base = INITIAL_CHARACTER as Character;
     const skills = fxSkills.length > 0 ? fxSkills : base.skills;
-    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills } as Character;
+    // 보스 시험에서는 버틸 수 있게 능력치를 올린다
+    const stats: any = new URLSearchParams(window.location.search).get('boss')
+        ? { ...base.stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 }
+        : base.stats;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills, stats } as Character;
 };
 
 // ?tester=bg3&look=npc_soldier_asia,npc_civil_smith → 첫 번째는 주인공, 나머지는 동료 외형

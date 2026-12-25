@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { bossPhaseInfo, buildBossTelegraphs, clampBossHp, drawTelegraphShape, isInTelegraph, raiseBossPhase } from '../../services/bg3BossPhase';
 import CutsceneYouTube from '../CutsceneYouTube';
 import Bg3TutorialOverlay, { clearBg3Tutorial, isBg3TutorialReserved } from './Bg3TutorialOverlay';
 import { bgmManager } from '../../services/bgmManager';
@@ -1878,7 +1879,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 const pct = effect === 'fire' ? 0.14 : 0.10;
                 const dmg = Math.max(effect === 'fire' ? 120 : 90, Math.round(Math.max(u.maxHp, refMaxHp) * pct));
-                const nextHp = Math.max(0, u.hp - dmg);
+                const bossClamp = clampBossHp(u, Math.max(0, u.hp - dmg));
+                const nextHp = bossClamp.hp;
                 if (u.sourceEntity && (u.sourceEntity as any).stats) {
                     (u.sourceEntity as any).stats.hp = nextHp;
                 }
@@ -1890,7 +1892,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     color,
                     1.2
                 );
-                return { ...u, ...actionLock, hp: nextHp, stunnedTurns: stun };
+                return { ...u, ...actionLock, ...bossClamp, stunnedTurns: stun };
             });
 
             unitsRef.current = nextUnits;
@@ -2797,9 +2799,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             let updatedUnits = unitsRef.current.map(u => {
                 if (u.id === caster.id) return { ...u, hasBonusAction: false };
                 if (u.id === target.id) {
-                    const nextHp = Math.max(0, u.hp - shoveRes.bonusDamage);
+                    const bossClamp = clampBossHp(u, Math.max(0, u.hp - shoveRes.bonusDamage));
+                    const nextHp = bossClamp.hp;
                     if (u.hp > 0 && nextHp <= 0) spawnKillBurst({ ...u, x: shoveRes.newX, y: shoveRes.newY });
-                    return { ...u, x: shoveRes.newX, y: shoveRes.newY, hp: nextHp };
+                    return { ...u, x: shoveRes.newX, y: shoveRes.newY, ...bossClamp };
                 }
                 return u;
             });
@@ -2900,7 +2903,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 4. 정규 턴 시작 처리 (패시브 재생, 도트 피해(치사 가능), 결계, 턴 차감, 패시브 광역, CC 판정)
                 let nextU: Bg3Unit = {
                     ...u,
-                    hp: Math.max(0, Math.min(u.maxHp, u.hp + terrainHeal + surfFx.hpDelta)),
+                    ...clampBossHp(u, Math.max(0, Math.min(u.maxHp, u.hp + terrainHeal + surfFx.hpDelta))),
                     mp: Math.min(u.maxMp, u.mp + roleMpRegen + surfFx.mpDelta),
                     isDefending: false,
                     summonTurnsLeft: nextSummonTurns
@@ -3124,13 +3127,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     setTelegraphs(prev => prev.filter(t => t.bossId !== cur.id));
                     for (const tg of myTele) {
                         const hitAllies = unitsRef.current.filter(
-                            u => u.team === 'ally' && u.hp > 0 && distPx(u.x, u.y, tg.x, tg.y) <= tg.radiusPx + u.radius
+                            u => u.team === 'ally' && u.hp > 0 && isInTelegraph(tg, u.x, u.y, u.radius)
                         );
                         explosionsRef.current.push({
                             id: `tg_${Date.now()}`,
                             x: tg.x,
                             y: tg.y,
-                            maxRadius: tg.radiusPx,
+                            maxRadius: tg.shape ? 260 : tg.radiusPx,
                             color: '#ef4444',
                             startTime: performance.now(),
                             duration: 520
@@ -3359,20 +3362,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         refreshedTarget && refreshedTarget.hp > 0
                             ? refreshedTarget
                             : unitsRef.current.find(u => u.team !== refreshedCur.team && u.hp > 0);
-                    if (refreshedCur.isBoss && telegraphTarget && Math.random() < 0.65) {
-                        setTelegraphs(prev => [
-                            ...prev.filter(t => t.bossId !== refreshedCur.id),
-                            {
-                                bossId: refreshedCur.id,
-                                bossName: refreshedCur.name,
-                                skillName: refreshedCur.isMythicBoss ? '신격 파멸의 천벌' : '파멸의 신격 강타',
-                                x: telegraphTarget.x,
-                                y: telegraphTarget.y,
-                                radiusPx: metersToPx(refreshedCur.isMythicBoss ? 8.5 : 5.5),
-                                damageMultiplier: refreshedCur.isMythicBoss ? 1.65 : 1.45
-                            }
-                        ]);
-                        setBannerMsg(`⚠️ ${refreshedCur.name}이(가) [파멸의 신격 강타]를 예고했습니다! 붉은 원 밖으로 피하세요!`);
+                    if (refreshedCur.isBoss && telegraphTarget && Math.random() < ((refreshedCur.bossPhase || 1) > 1 ? 0.9 : 0.65)) {
+                        const planned = buildBossTelegraphs(refreshedCur, telegraphTarget, unitsRef.current.filter(u => u.team === 'ally' && u.hp > 0), roundNum);
+                        setTelegraphs(prev => [...prev.filter(t => t.bossId !== refreshedCur.id), ...planned]);
+                        setBannerMsg(`⚠️ ${refreshedCur.name}이(가) [${planned[0].skillName}] 공격을 예고했습니다! ${planned[0].shape === 'ring' ? '보스 곁으로 파고드세요!' : '붉은 구역 밖으로 피하세요!'}`);
                     }
                 }
             } finally {
@@ -4017,15 +4010,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.strokeStyle = 'rgba(254, 202, 202, 0.92)';
                 ctx.lineWidth = 3;
                 ctx.setLineDash([10, 6]);
-                ctx.beginPath();
-                ctx.arc(tg.x, tg.y, tg.radiusPx, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
+                drawTelegraphShape(ctx, tg);
                 ctx.setLineDash([]);
                 ctx.fillStyle = '#fef2f2';
                 ctx.font = 'bold 13px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(`⚠️ ${tg.skillName}`, tg.x, tg.y + 4);
+                ctx.fillText(`⚠️ ${tg.skillName}`, tg.x, tg.y + (tg.shape === 'ring' ? (tg.innerPx || 0) + 40 : 4));
                 ctx.restore();
             });
 
@@ -4640,7 +4630,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         : /의 사자|\[성전 사자\]|\[사자\]|엘클/.test(u.name) ? 4
                         : u.isMythicBoss ? 3
                         : /^\[(BOSS|보스)\]/.test(u.name) ? 1 : 2;
-                    drawBossAura(ctx, ux, drawY + 18, bossSize, now, u.isMythicBoss ? '#a855f7' : '#f43f5e', auraKind);
+                    drawBossAura(ctx, ux, drawY + 18, bossSize * (1 + 0.18 * ((u.bossPhase || 1) - 1)), now, (u.bossPhase || 1) > 1 ? bossPhaseInfo(u, u.bossPhase!).color : u.isMythicBoss ? '#a855f7' : '#f43f5e', auraKind);
+                }
+                if ((u.bossPhase || 1) > 1 && !isDissolving) {
+                    ctx.save();
+                    ctx.strokeStyle = bossPhaseInfo(u, u.bossPhase!).color;
+                    ctx.globalAlpha = 0.55 + 0.35 * Math.sin(now / 160);
+                    ctx.lineWidth = 3 + (u.bossPhase || 1);
+                    ctx.beginPath();
+                    ctx.ellipse(ux, drawY + 18, Math.max(40, bodySize * 0.34), Math.max(16, bodySize * 0.12), 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
                 }
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
@@ -5361,6 +5361,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         return () => window.removeEventListener('keydown', onSpaceEndTurn);
     }, [isPlayerTurn, isBusy, battleEnded, qtePrompt, showSkillBook, showItemModal, showKeybindModal, reactionPrompt, activeVideo, advanceTurn]);
 
+    // 보스 단계 전환(해방): 체력이 경계에 닿은 보스를 강화하고 컷인을 띄운 뒤 새 모양의 공격을 예고한다
+    const [phaseCutIn, setPhaseCutIn] = useState<{ name: string; title: string; line: string; color: string; image?: string; phase: number; key: number } | null>(null);
+    useEffect(() => {
+        const boss = units.find(u => u.phasePending && u.hp > 0);
+        if (!boss || battleEnded) return;
+        const next = raiseBossPhase(boss);
+        const info = bossPhaseInfo(boss, next.bossPhase!);
+        setUnits(prev => prev.map(u => (u.id === boss.id && u.phasePending ? raiseBossPhase(u) : u)));
+        const allies = units.filter(u => u.team === 'ally' && u.hp > 0);
+        if (allies.length > 0) {
+            const planned = buildBossTelegraphs(next, allies[0], allies, roundNum);
+            setTelegraphs(prev => [...prev.filter(t => t.bossId !== boss.id), ...planned]);
+        }
+        setPhaseCutIn({ name: boss.name, title: info.title, line: info.line, color: info.color, image: boss.visualUrl || boss.spriteUrl, phase: next.bossPhase!, key: Date.now() });
+        pushCombatLog(`🔥 [${info.title}] ${boss.name}이(가) ${next.bossPhase}단계에 들어섰습니다! 공격력 +15%, 보호막 생성!`, 'warn', roundNum);
+        spawnParticles(boss.x, boss.y - 20, info.color, 60, 6);
+        triggerShake(16, 600);
+    }, [units]);
+    useEffect(() => {
+        if (!phaseCutIn) return;
+        const t = window.setTimeout(() => setPhaseCutIn(null), 2400);
+        return () => window.clearTimeout(t);
+    }, [phaseCutIn]);
+
     return (
         <div className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
             {tutorialOpen && !battleEnded && !activeVideo && <Bg3TutorialOverlay canFlee={canFlee} onClose={closeTutorial} />}
@@ -5549,6 +5573,22 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
                     <CombatVFXOverlay />
                 </div>
+
+                {/* 보스 해방 컷인 */}
+                {phaseCutIn && (
+                    <div key={phaseCutIn.key} className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center" style={{ animation: 'bossPhaseFade 2400ms ease forwards' }}>
+                        <style>{'@keyframes bossPhaseFade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes bossPhaseIn{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}'}</style>
+                        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, ${phaseCutIn.color}55 0%, rgba(3,5,12,0.82) 70%)` }} />
+                        <div className="relative w-full py-4 bg-black/70 border-y-2 flex items-center justify-center gap-4 px-4" style={{ borderColor: phaseCutIn.color, animation: 'bossPhaseIn 360ms cubic-bezier(0.22,1,0.36,1)' }}>
+                            {phaseCutIn.image && <img src={phaseCutIn.image} alt="" referrerPolicy="no-referrer" className="h-28 w-28 object-contain shrink-0" style={{ filter: `drop-shadow(0 0 16px ${phaseCutIn.color})` }} />}
+                            <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-300">{phaseCutIn.name} · {phaseCutIn.phase}단계</div>
+                                <div className="text-2xl font-black" style={{ color: phaseCutIn.color }}>{phaseCutIn.title}</div>
+                                <div className="text-sm text-slate-100">"{phaseCutIn.line}"</div>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* 💞 인연 합체기 듀얼 visualUrl 합체 컷인 배너 */}
                 {bondCutIn && (

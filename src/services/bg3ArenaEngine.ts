@@ -212,6 +212,9 @@ export interface Bg3Unit {
     hasBonusAction: boolean;
     hasReaction: boolean;
     stunnedTurns: number;
+    /** 보스 단계(1부터)와 다음 단계 전환 예약 (bg3BossPhase) */
+    bossPhase?: number;
+    phasePending?: boolean;
     jobLabel: string;
     element: string;
     skills: Skill[];
@@ -268,6 +271,11 @@ export interface Bg3BossTelegraph {
     y: number;
     radiusPx: number;
     damageMultiplier: number;
+    /** 없으면 원. ring은 innerPx 안쪽이 안전, beam은 angle 방향으로 양쪽 radiusPx 길이의 띠 */
+    shape?: 'ring' | 'beam';
+    innerPx?: number;
+    angle?: number;
+    halfWidthPx?: number;
 }
 
 export const distPx = (ax: number, ay: number, bx: number, by: number): number => Math.hypot(bx - ax, by - ay);

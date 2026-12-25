@@ -10,6 +10,7 @@
  *   신화/마계 피격/타격 옵션(`ABSORB`, `DEMONIZE`, `CURSE_SPREAD`, `REFLECT`, `processEquipmentOnHit`)을 완벽히 실행합니다.
  */
 
+import { clampBossHp } from './bg3BossPhase';
 import {
     ActiveStatus,
     Character,
@@ -825,7 +826,9 @@ export const applyBg3DamageWithShieldAndRevival = (
     }
 
     // 2. 잔여 피해를 HP에 적용
-    const newHp = Math.max(0, working.hp - remainingDamage);
+    const clamped = clampBossHp(working, Math.max(0, working.hp - remainingDamage));
+    if (clamped.phasePending) working.phasePending = true;
+    const newHp = clamped.hp;
     const hpDamage = working.hp - newHp;
     working.hp = newHp;
     if (target?.stats) target.stats.hp = newHp;
