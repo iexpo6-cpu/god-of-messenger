@@ -1858,6 +1858,8 @@ export interface SchoolData {
       lastScholarshipDate?: string; // [NEW] 장학금 수령 기록 (YYYY-MM)
     monthlyTasks?: SchoolMonthlyTasks; // 담임이 내 주는 이번 달 과제
     lastIncidentDate?: string; // 마지막 교내 돌발 사건 날짜 (YYYY-MM-DD)
+  /** 돌발 사건 전투 중. 전투가 끝나면 won이 채워지고, 학교로 돌아와 결과 장면을 보여 준다 */
+  pendingIncidentFight?: { incident: import('./services/schoolIncidentService').SchoolIncident; option: number; won?: boolean };
     elementaryEvents?: Record<number, ElementaryEventRecord>; // 초급학교 학년별 가을 운동회·학예회 기록
     middleEvents?: MiddleSchoolEventRecord; // 중급학교 현장 실습·동아리 대항전 기록
     highEvents?: HighSchoolEventRecord; // 고급학교 수학여행 등 기록
@@ -2356,7 +2358,7 @@ export interface CombatState {
   isOneOnOne?: boolean;
   trialTier?: ClassTier;
   challengerCompanionId?: string;
-  type?: 'normal' | 'exam_mid' | 'exam_final' | 'tournament' | 'dungeon' | 'arena' | 'transcendent_arena' | 'abyss_tower_mob' | 'abyss_tower_boss' | 'war_raid' | 'war_defend' | 'bounty_hunt' | 'temple_defense' | 'wanted_battle' | 'divine_invasion' | 'relation_battle' | 'god_rebellion' | 'temple_invasion' | 'PVP_battle' | 'magye_revolt' | 'magye_divine_war' | 'magye_rebellion' | 'relation_ambush' | 'instant_dungeon' | 'magye_temple_invasion' | 'magye_god_slaying' | 'regional_uprising' | 'Coup' | 'emergency_rescue' | 'school_demo' | 'military_regional_defense' | 'military_defense' | 'base_defense' | 'final_trial_battle' | 'eternal_rival_duel' | 'sparring_arena' | 'ella_succession_trial' | 'imperial_final_battle';
+  type?: 'normal' | 'exam_mid' | 'exam_final' | 'tournament' | 'dungeon' | 'arena' | 'transcendent_arena' | 'abyss_tower_mob' | 'abyss_tower_boss' | 'war_raid' | 'war_defend' | 'bounty_hunt' | 'temple_defense' | 'wanted_battle' | 'divine_invasion' | 'relation_battle' | 'god_rebellion' | 'temple_invasion' | 'PVP_battle' | 'magye_revolt' | 'magye_divine_war' | 'magye_rebellion' | 'relation_ambush' | 'instant_dungeon' | 'magye_temple_invasion' | 'magye_god_slaying' | 'regional_uprising' | 'Coup' | 'emergency_rescue' | 'school_demo' | 'school_incident' | 'military_regional_defense' | 'military_defense' | 'base_defense' | 'final_trial_battle' | 'eternal_rival_duel' | 'sparring_arena' | 'ella_succession_trial' | 'imperial_final_battle';
   rewards?: { exp: number, gold: number };
   rebelRankIdx?: number;
   passivesApplied?: boolean;

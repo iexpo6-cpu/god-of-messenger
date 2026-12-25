@@ -6,7 +6,9 @@
  * - 보상·벌칙은 작다: 능력치 +1~2, 평판, 담임·학우 호감도, 경고, 체력 감소, 소액 골드.
  * - 해결하면 이번 달 과제('돌발 사건 해결')에도 반영된다.
  */
-import { Character, SimpleStudent } from '../types';
+import { Character, Enemy, SimpleStudent } from '../types';
+import { getHuntBandsForLocation, getMonsterInfo, getMonsterPoolForBand, NATION_THEMES } from '../monsterfield';
+import { generateEnemyStats } from '../utils';
 import { recordSchoolActivity } from './schoolMonthlyTaskService';
 
 export const INCIDENT_COOLDOWN_DAYS = 5;
@@ -197,7 +199,41 @@ export interface SchoolIncident {
   mateName: string;
   options: SchoolIncidentOption[];
   scene: CampusSceneScript;
+  /** 새끼 마수 사건에 흘러든 야외 사냥터 몬스터 */
+  monster?: { name: string; url: string; shinryokuType: string };
 }
+
+/** 지금 도시 야외 사냥터의 가장 낮은 구역에서 한 마리를 고른다 */
+const pickCub = (char: Character, rnd: () => number): SchoolIncident['monster'] => {
+  const { region, nation, city } = char.currentLocation || ({} as Character['currentLocation']);
+  const theme = NATION_THEMES[city] || NATION_THEMES[nation] || NATION_THEMES[region] || NATION_THEMES['default'];
+  const pool = getMonsterPoolForBand(theme, getHuntBandsForLocation(nation, region, city)[0].id);
+  const entry = pool[Math.floor(rnd() * pool.length)];
+  if (!entry) return undefined;
+  const info = getMonsterInfo(typeof entry === 'string' ? entry : entry.name);
+  return { name: info.name, url: info.visualUrl, shinryokuType: info.shinryokuType || '무속성' };
+};
+
+/** 시비 거는 선배. 장면과 전투가 같은 모습이 되게 함께 쓴다 */
+export const SENIOR = { name: '덩치 큰 선배', gender: 'male', age: '17세', race: '인간' };
+
+/** 전투로 가는 선택지의 상대: 새끼 마수 또는 시비 건 선배. 학생 혼자서도 해볼 만한 세기 */
+export const buildIncidentEnemy = (char: Character, incident: SchoolIncident): Enemy => {
+  const level = Math.max(1, (char.level || 1) - 1);
+  const stats = generateEnemyStats(level, 'normal');
+  const beast = incident.monster;
+  return {
+    name: beast ? `새끼 ${beast.name}` : SENIOR.name,
+    level,
+    hp: stats.maxHp,
+    maxHp: stats.maxHp,
+    stats,
+    statusEffects: [],
+    visualUrl: beast?.url,
+    shinryokuType: beast?.shinryokuType || '무속성',
+    ...(beast ? {} : { gender: SENIOR.gender, age: SENIOR.age, race: SENIOR.race }),
+  } as Enemy;
+};
 
 /** 캔버스 연출 대본: 등장인물이 플레이어 곁으로 걸어와 차례로 말한다 */
 export interface CampusSceneScript {
@@ -238,7 +274,7 @@ const teacherNameOf = (char: Character) => char.schoolData?.homeroomTeacher?.nam
 /** 활동을 마친 뒤 사건이 일어날지 굴린다. 일어나지 않으면 null */
 export const rollSchoolIncident = (char: Character, rnd: () => number = Math.random): SchoolIncident | null => {
   const sd = char.schoolData;
-  if (!sd || sd.isGraduated || char.pendingChoiceEvent) return null;
+  if (!sd || sd.isGraduated || char.pendingChoiceEvent || sd.pendingIncidentFight) return null;
   const today = char.currentDate || '0001-03-01';
   if (sd.lastIncidentDate && daysBetween(sd.lastIncidentDate, today) < INCIDENT_COOLDOWN_DAYS) return null;
   if (rnd() >= INCIDENT_CHANCE) return null;
@@ -263,6 +299,7 @@ export const rollSchoolIncident = (char: Character, rnd: () => number = Math.ran
   };
   return {
     scene,
+    monster: def.id === 'stray_beast' ? pickCub(char, rnd) : undefined,
     defId: def.id,
     emoji: def.emoji,
     title: def.title,
@@ -373,7 +410,7 @@ export const resolveSchoolIncident = (
     stats.hp = Math.max(1, Math.round((Number(stats.hp) || maxHp) - maxHp * e.hpLossRatio));
   }
 
-  const school = { ...char.schoolData, lastIncidentDate: char.currentDate || char.schoolData.lastIncidentDate };
+  const school = { ...char.schoolData, lastIncidentDate: char.currentDate || char.schoolData.lastIncidentDate, pendingIncidentFight: undefined };
   if (e.rep) school.reputation = (school.reputation || 0) + e.rep;
   if (e.warning) school.warnings = (school.warnings || 0) + e.warning;
 

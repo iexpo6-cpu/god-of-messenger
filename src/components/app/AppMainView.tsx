@@ -462,6 +462,12 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                         }
                                     });
                                     updatedChar = postRes.updatedChar;
+                                    // 교내 돌발 사건 전투: 승패를 남겨 두면 학교 캔버스가 결과 장면을 이어 간다
+                                    const fight = updatedChar.schoolData?.pendingIncidentFight;
+                                    if (String(combatState.type) === 'school_incident' && fight) {
+                                        updatedChar.schoolData = { ...updatedChar.schoolData!, pendingIncidentFight: { ...fight, won: srpgResult.isVictory } };
+                                        updatedChar.stats = { ...updatedChar.stats, hp: Math.max(1, updatedChar.stats.hp) };
+                                    }
                                     suddenEvent = postRes.suddenEvent;
                                     const totalExpGain = expGain + (postRes.bonusExp || 0);
                                     const totalGoldGain = goldGain + (postRes.bonusGold || 0);

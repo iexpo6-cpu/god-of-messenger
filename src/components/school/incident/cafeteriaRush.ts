@@ -22,20 +22,16 @@ const emoji = (ctx: CanvasRenderingContext2D, icon: string, x: number, y: number
 export const cafeteriaRush: IncidentScript = {
     backdrop: 'scene_merc_tavern.webp',
     outcomeMs: 3200,
-    intro: a => [
-        { text: '점심 종이 울린다. 오늘 학식은 한정 50인분, 마수 고기 스튜!' },
-        { speaker: a.mate.name, text: `${a.player.name}! 50인분밖에 없대. 빨리 가자!` },
-    ],
     games: {
         0: { kind: 'mash', title: '배식대까지 달려라!', button: '달리기', ms: 6000, goal: chance => Math.round(33 - 14 * chance) },
     },
     draw: (ctx, view, s) => {
-        const squeeze = Math.min(1, (view.hw - 40) / 320);
+        const squeeze = Math.min(1.7, (view.hw - 50) / 320);
         const X = (x: number) => x * squeeze;
         const { player, mate, others } = s.actors;
         const figures: { y: number; paint: () => void }[] = [];
         const person = (url: string, x: number, y: number, dir: 'left' | 'right' | 'down', walking: boolean, extra: { lift?: number; rot?: number } = {}) =>
-            figures.push({ y, paint: () => drawStagePerson(ctx, url, x, y, dir, walking, s.now, { size: 130, ...extra }) });
+            figures.push({ y, paint: () => drawStagePerson(ctx, url, x, y, dir, walking, s.now, { size: 128, ...extra }) });
         const hop = (i: number) => Math.abs(Math.sin(s.now / 90 + i)) * 7;
         /** 이름표는 플레이어를 따라간다 */
         let nameX = X(START);

@@ -27,7 +27,7 @@ import { chatWithStudent } from '../services/geminiService';
 import { getMonthlyTasks, recordSchoolActivity, SchoolActivity } from '../services/schoolMonthlyTaskService';
 import IncidentStage from './school/incident/IncidentStage';
 import { INCIDENT_SCRIPTS } from './school/incident/scripts';
-import { buildChoiceEventScene, CampusSceneScript, getIncidentCheckChance, resolveSchoolIncident, rollSchoolIncident, SchoolIncident, SchoolIncidentResult } from '../services/schoolIncidentService';
+import { buildChoiceEventScene, buildIncidentEnemy, CampusSceneScript, resolveSchoolIncident, rollSchoolIncident, SchoolIncident } from '../services/schoolIncidentService';
 import { getHeldChoiceEventId, getHeldChoiceEventOwner, holdChoiceEvent, releaseChoiceEvent } from '../services/choiceEventGate';
 import { buildSchoolEventScenes } from '../services/schoolEventScenes';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -577,9 +577,6 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     // 이번 달 과제 · 교내 돌발 사건
     const [showMonthlyTasks, setShowMonthlyTasks] = useState(false);
     const [pendingIncident, setPendingIncident] = useState<SchoolIncident | null>(null);
-    const [incidentResult, setIncidentResult] = useState<SchoolIncidentResult | null>(null);
-    /** 돌발 사건: 먼저 NPC 연출(scene), 끝나면 선택 창(choice) */
-    const [incidentStage, setIncidentStage] = useState<'scene' | 'choice'>('scene');
     const monthlyTasks = useMemo(() => getMonthlyTasks(character), [character]);
     /** 학교 활동을 이번 달 과제에 반영하고, 활동 뒤 돌발 사건을 굴린다 */
     const applySchoolActivity = (c: Character, activity: SchoolActivity) => {
@@ -1862,15 +1859,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         if (getHeldChoiceEventOwner() !== 'overlay') releaseChoiceEvent();
     }, []);
 
-    // 돌발 사건: 다른 창이 모두 닫히면 연출 → 선택 창
+    // 돌발 사건 전투에서 돌아오면, 전투 결과 창이 닫힌 뒤 결과 장면을 이어 간다
+    const incidentFight = character.schoolData?.pendingIncidentFight;
     useEffect(() => {
-        if (!pendingIncident || incidentStage !== 'scene' || sceneRef.current) return;
-        if (activityProgress || activityEventReport || activeDialogue) return;
-        // 장면이 만들어진 사건은 전용 무대에서 처음부터 보여 준다
-        if (INCIDENT_SCRIPTS[pendingIncident.defId]) { setIncidentStage('choice'); return; }
-        startScene(pendingIncident.scene, () => setIncidentStage('choice'));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pendingIncident, incidentStage, activityProgress, activityEventReport, activeDialogue, sceneActive]);
+        if (!incidentFight || pendingIncident) return;
+        const timer = window.setInterval(() => {
+            if (!isCanvasCovered(canvasRef.current)) setPendingIncident(incidentFight.incident);
+        }, 300);
+        return () => window.clearInterval(timer);
+    }, [incidentFight, pendingIncident]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -4583,86 +4580,26 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 )}
 
                 {/* 교내 돌발 사건 — 연출이 끝난 뒤 선택 창 */}
-                {pendingIncident && INCIDENT_SCRIPTS[pendingIncident.defId] && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
+                {pendingIncident && !activityProgress && !activityEventReport && !activeDialogue && !sceneActive && (
                     <IncidentStage
                         character={character}
                         incident={pendingIncident}
                         script={INCIDENT_SCRIPTS[pendingIncident.defId]}
+                        resume={incidentFight?.won === undefined ? undefined : { option: incidentFight.option, passed: incidentFight.won }}
                         onResolve={(idx, passed) => {
                             const res = resolveSchoolIncident(character, pendingIncident, idx, Math.random, passed);
                             const msg = `[교내 사건] ${pendingIncident.title} — ${res.resultText}${res.effectText ? ` (${res.effectText})` : ''}${res.taskLogs.length > 0 ? `\n${res.taskLogs.join('\n')}` : ''}`;
                             onUpdateCharacter(res.character, msg);
                             return res;
                         }}
-                        onClose={() => { setPendingIncident(null); setIncidentStage('scene'); }}
+                        onFight={onStartBattle ? idx => {
+                            const incident = pendingIncident;
+                            onUpdateCharacter({ ...character, schoolData: { ...character.schoolData!, pendingIncidentFight: { incident, option: idx } } });
+                            setPendingIncident(null);
+                            onStartBattle(buildIncidentEnemy(character, incident), 'school_incident', incident.title);
+                        } : undefined}
+                        onClose={() => setPendingIncident(null)}
                     />
-                )}
-                {pendingIncident && !INCIDENT_SCRIPTS[pendingIncident.defId] && incidentStage === 'choice' && !activityProgress && !activityEventReport && !activeDialogue && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                        <div className="bg-[#0c1324] border border-amber-500/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
-                            <div className="flex items-center gap-2">
-                                <span className="text-2xl">{pendingIncident.emoji}</span>
-                                <div>
-                                    <div className="text-[10px] font-black text-amber-400">⚡ 교내 돌발 사건</div>
-                                    <h3 className="text-base font-black text-amber-200">{pendingIncident.title}</h3>
-                                </div>
-                            </div>
-                            {!incidentResult ? (
-                                <>
-                                    <p className="text-xs text-slate-200 leading-relaxed">{pendingIncident.text}</p>
-                                    <div className="space-y-1.5">
-                                        {pendingIncident.options.map((opt, idx) => {
-                                            const statKey = opt.tag?.match(/^(STR|INT|WIS|AGI|DEF) 판정$/)?.[1]?.toLowerCase();
-                                            const chance = statKey ? Math.round(getIncidentCheckChance(character, statKey as any) * 100) : null;
-                                            return (
-                                                <button
-                                                    key={idx}
-                                                    onClick={() => {
-                                                        const res = resolveSchoolIncident(character, pendingIncident, idx);
-                                                        const msg = `[교내 사건] ${pendingIncident.title} — ${res.resultText}${res.effectText ? ` (${res.effectText})` : ''}${res.taskLogs.length > 0 ? `\n${res.taskLogs.join('\n')}` : ''}`;
-                                                        onUpdateCharacter(res.character, msg);
-                                                        setIncidentResult(res);
-                                                    }}
-                                                    className="w-full text-left px-3 py-2 rounded-xl bg-[#070b16] hover:bg-[#16203a] border border-amber-200/15 hover:border-amber-500 text-xs font-bold text-slate-100 cursor-pointer flex items-center justify-between gap-2"
-                                                >
-                                                    <span>{opt.label}</span>
-                                                    {opt.tag && (
-                                                        <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-black/40 text-amber-300">
-                                                            {opt.tag}{chance !== null ? ` ${chance}%` : ''}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </>
-                            ) : (
-                                <>
-                                    <p className="text-xs text-slate-200 leading-relaxed">{incidentResult.resultText}</p>
-                                    {incidentResult.effectText && (
-                                        <div className={`px-3 py-2 rounded-xl border text-xs font-bold ${
-                                            incidentResult.tone === 'negative'
-                                                ? 'bg-rose-950/50 border-rose-500/40 text-rose-200'
-                                                : incidentResult.tone === 'positive'
-                                                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                                                    : 'bg-[#070b16]/70 border-amber-200/15 text-slate-200'
-                                        }`}>
-                                            {incidentResult.effectText}
-                                        </div>
-                                    )}
-                                    {incidentResult.taskLogs.map((l, i) => (
-                                        <div key={i} className="text-[11px] font-bold text-amber-300">{l}</div>
-                                    ))}
-                                    <button
-                                        onClick={() => { setIncidentResult(null); setPendingIncident(null); setIncidentStage('scene'); }}
-                                        className="w-full py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-black cursor-pointer"
-                                    >
-                                        확인
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    </div>
                 )}
 
                 {/* 통합 D-Pad + 카메라 줌 컨트롤 */}
