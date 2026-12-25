@@ -117,6 +117,8 @@ export const generateRevoltEnemies = (rebelName: string, rebelJob: JobType, play
 
     enemies.push({
         name: `[반역자] ${rebelName}`,
+        isBoss: true,
+        visualUrl: bossData?.visualUrl,
         level: leaderLevel,
         hp: bossStats.hp,
         maxHp: bossStats.maxHp,

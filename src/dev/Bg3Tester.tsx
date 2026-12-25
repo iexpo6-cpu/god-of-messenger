@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import Bg3ArenaCanvas from '../components/bg3/Bg3ArenaCanvas';
 import { INITIAL_CHARACTER } from '../constants';
+import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import { generateProceduralEnemy } from '../utils/enemyGeneration';
 import { ClassTier, SkillType } from '../types';
 import type { Character, Enemy, Skill } from '../types';
@@ -20,7 +21,9 @@ const makeEnemies = (count: number, level: number): Enemy[] =>
         const boss = bossQuery.get('boss');
         if (i > 0 || !boss) return e as Enemy;
         const hp = Number(bossQuery.get('bosshp')) || 600;
-        return { ...e, name: boss, isBoss: true, hp, maxHp: hp, stats: { ...e.stats, hp, maxHp: hp } } as Enemy;
+        // 실제 게임과 같은 보스 그림
+        const data = Object.values(SEASONAL_BOSSES).find(b => b.name === boss || b.name.endsWith(boss));
+        return { ...e, visualUrl: data?.visualUrl || e.visualUrl, name: boss, isBoss: true, hp, maxHp: hp, stats: { ...e.stats, hp, maxHp: hp } } as Enemy;
     });
 
 const makeCharacter = (): Character => {
