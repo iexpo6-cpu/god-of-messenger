@@ -43,6 +43,17 @@ const DEFAULT_SPECIALTIES = (nation: string) => [
     { name: `${nation} 향신료 꾸러미`, emoji: '🌶', desc: '이국적인 향신료 묶음' },
     { name: `${nation} 엽서 세트`, emoji: '🖼', desc: '명소가 그려진 엽서' }
 ];
+/** 특산품 그림 (assets/visuals/props). 나라 고유 특산품이 아니면 이름 끝말로 찾는다 */
+const SPECIALTY_ART: Record<string, string> = {
+    '인삼 정과': 'ginseng', '나전칠기 보석함': 'najeon_box', '한지 부채': 'hanji_fan', '호두과자': 'walnut_cake',
+    '말차 화과자': 'wagashi', '부적 오마모리': 'omamori', '유리 풍경': 'wind_chime', '목각 고양이': 'lucky_cat',
+    '월병': 'mooncake', '비단 손수건': 'silk_kerchief', '찻잎 상자': 'tea_box', '옥 장식': 'jade',
+    '전통 과자': 'cookies', '수공예 장식': 'charm', '향신료 꾸러미': 'spices', '엽서 세트': 'postcards'
+};
+export const specialtyArt = (name: string) => {
+    const key = Object.keys(SPECIALTY_ART).find(k => name === k || name.endsWith(` ${k}`));
+    return key ? `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/props/${SPECIALTY_ART[key]}.webp` : '';
+};
 const GREETING: Record<string, string> = { 일본: '곤니치와! 어디서 왔어요?', 중국: '니하오! 수학여행 왔구나?', 미국: 'Hey! Welcome to our city!', 영국: 'Hello there! Enjoying the trip?' };
 
 /** 가까운 나라 (없으면 같은 대륙 아무 나라) */
@@ -117,7 +128,8 @@ export const applySchoolTripResult = (char: Character, o: SchoolTripOutcome): { 
             description: `수학여행으로 간 ${o.dest.nation} ${o.dest.city}에서 받은 특산품. ${sp?.desc || ''}`,
             quantity: 1,
             price: 800,
-            originNation: o.dest.nation
+            originNation: o.dest.nation,
+            imageUrl: specialtyArt(name) || undefined
         };
     });
     next = { ...next, inventory: [...((next as any).inventory || []), ...items] } as Character;

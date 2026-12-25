@@ -2,6 +2,7 @@
 import { clamp01, drawDust, drawStageText, easeOut } from '../../../utils/stageCanvasKit';
 import type { SchoolIncident } from '../../../services/schoolIncidentService';
 import { sceneKit } from './kit';
+import { drawProp } from './props';
 import type { IncidentScript } from './types';
 
 export type TripSceneId = 'market' | 'local' | 'photo' | 'bus';
@@ -29,8 +30,8 @@ const market: IncidentScript = {
         const k = sceneKit(ctx, view, s.now);
         const { player, mate, guest, others } = s.actors;
         const thief = guest!.url;
-        const stall = (x: number, icon: string) => { k.box(k.X(x), 462, 96, 46); k.mark(icon, k.X(x), 448, 34); };
-        stall(-230, '🍡'); stall(230, '🧿');
+        k.prop('stall', k.X(-230), 512, 170);
+        k.prop('stall', k.X(230), 512, 170);
         if (s.phase === 'intro' || s.phase === 'choice') {
             const run = k.X(20) + Math.min(k.X(200), s.t / 9);
             k.person(player.url, k.X(-150), 570, 'right');
@@ -129,12 +130,9 @@ const bus: IncidentScript = {
         const bx = k.X(200) + away * away * 500;
         k.add(530, () => {
             ctx.save();
-            ctx.font = '170px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'bottom';
             ctx.translate(bx, 545 + Math.sin(s.now / 60) * (away > 0 ? 3 : 1));
             ctx.scale(-1, 1);
-            ctx.fillText('🚌', 0, 0);
+            drawProp(ctx, 'bus', 0, 0, 250);
             ctx.restore();
         });
         const goal = 120;

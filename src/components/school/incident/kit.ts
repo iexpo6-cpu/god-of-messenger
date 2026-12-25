@@ -1,4 +1,5 @@
 /** 사건 장면 공용 도구: 인물·마수·소품을 모아 발 높이 순서로 그린다 */
+import { drawIconProp, drawProp } from './props';
 import { getFieldMonsterSprite, drawFieldMonsterSprite } from '../../../services/fieldMonsterSprite';
 import { drawFieldMonsterSheet } from '../../../services/monsterSheets';
 import { drawStagePerson, drawStageText, FigureOpts, STAGE_FONT, StageView } from '../../../utils/stageCanvasKit';
@@ -37,9 +38,13 @@ export const sceneKit = (ctx: CanvasRenderingContext2D, view: StageView, now: nu
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#fff';
-                ctx.fillText(icon, x, y + Math.sin(now / 220 + x) * 4);
+                const at = y + Math.sin(now / 220 + x) * 4;
+                if (!drawIconProp(ctx, icon, x, at, size)) ctx.fillText(icon, x, at);
                 ctx.restore();
             }),
+        /** 물건 그림: 아래 끝 bottom, 가로 width */
+        prop: (id: string, x: number, bottom: number, width: number, floorY = bottom) =>
+            add(floorY, () => drawProp(ctx, id, x, bottom, width)),
         box: (x: number, y: number, w: number, h: number, color = '#6b4326', floorY = y + h) =>
             add(floorY, () => {
                 ctx.save();

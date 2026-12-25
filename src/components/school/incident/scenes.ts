@@ -88,7 +88,7 @@ export const lostWallet: IncidentScript = {
                 }
             }
         }
-        k.box(0, 500, 130, 40);
+        k.prop('desk', 0, 580, 120, 540);
         if (wallet) k.mark('👛', 0, 558, 30);
         k.person(mate.url, mx, 540, Math.cos(s.now / 900) > 0 ? 'right' : 'left', !done);
         if (!done) k.mark('❓', mx, 415, 28);
@@ -186,7 +186,7 @@ export const popQuiz: IncidentScript = {
 
         const seat = (url: string, x: number, y: number, extra = {}) => {
             k.person(url, x, y, 'down', false, extra);
-            k.box(x, y - 24, 86, 34, '#7a4f2b', y + 1);
+            k.prop('desk', x, y + 14, 100, y + 1);
             k.mark('📝', x, y - 6, 20);
         };
         if (done && s.option === 0) {
@@ -236,9 +236,7 @@ export const worriedMate: IncidentScript = {
             if (s.t < 900) k.mark('👋', px, 430);
             if (s.t > 900) face = '🙂';
         }
-        k.box(40, 522, 180, 16, '#8a5a30', 530);
-        k.box(-30, 536, 14, 26, '#5a3a20', 531);
-        k.box(110, 536, 14, 26, '#5a3a20', 531);
+        k.prop('bench', 40, 566, 210, 530);
         k.person(mate.url, 45, 540, 'down', false, { noShadow: true });
         k.mark(face, 80, 440, 28);
         const sat = done && s.option === 0 && s.t > 700;
@@ -323,7 +321,7 @@ export const teacherErrand: IncidentScript = {
         const hx = carried ? px : tx;
         for (let i = 0; i < 3; i++) {
             const wobble = carried ? 0 : Math.sin(s.now / 260) * i * 5;
-            k.box(hx + 22 + wobble, 500 - i * 34, 52, 32, i % 2 ? '#b98a52' : '#a5773f', (carried ? 576 : 546) + i);
+            k.prop('crate', hx + 22 + wobble, 532 - i * 34, 50, (carried ? 576 : 546) + i);
         }
         k.person(teacher.url, tx, 545, done && s.option === 0 ? 'right' : 'left', tWalk, { size: 148 });
         k.person(player.url, px, 575, pDir, pWalk);

@@ -15,6 +15,7 @@ import { buildTripIncident, TRIP_SCENES, TripSceneId } from './incident/tripScen
 import { getIncidentCheckChance } from '../../services/schoolIncidentService';
 import { generateName, getRaceByNation } from '../../utils';
 import type { SchoolTripOutcome, TripDestination } from '../../services/highSchoolEventService';
+import { specialtyArt } from '../../services/highSchoolEventService';
 
 interface Props {
     character: Character;
@@ -215,7 +216,8 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                                                     onClick={() => setPickSouvenir(p => (on ? p.filter(x => x !== sp.name) : p.length >= 3 ? p : [...p, sp.name]))}
                                                     className={`p-2.5 rounded-xl border text-left text-xs ${on ? 'bg-amber-500/20 border-amber-400 text-amber-50' : 'bg-white/5 border-white/10 text-slate-300'}`}
                                                 >
-                                                    <div className="font-bold">{sp.emoji} {sp.name}{on ? ' ✓' : ''}</div>
+                                                    <img src={specialtyArt(sp.name)} alt="" className="w-16 h-16 mx-auto object-contain drop-shadow" />
+                                                    <div className="font-bold">{sp.name}{on ? ' ✓' : ''}</div>
                                                     <div className="text-[10px] text-slate-400">{sp.desc}</div>
                                                 </button>
                                             );

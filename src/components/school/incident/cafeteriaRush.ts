@@ -1,5 +1,6 @@
 /** 🍖 한정 특식 쟁탈전: 0 = 전력 질주(연타), 1 = 학우에게 양보 */
 import { clamp01, drawDust, drawStagePerson, drawStageText, easeOut, STAGE_FONT } from '../../../utils/stageCanvasKit';
+import { drawIconProp, drawProp } from './props';
 import type { IncidentScript } from './types';
 
 const START = -250;
@@ -10,6 +11,7 @@ const LANES = [560, 520, 600, 485];
 const RIVAL_PACE = [1.08, 1.02, 1.25];
 
 const emoji = (ctx: CanvasRenderingContext2D, icon: string, x: number, y: number, size: number) => {
+    if (drawIconProp(ctx, icon, x, y, size)) return;
     ctx.save();
     ctx.font = `${size}px ${STAGE_FONT}`;
     ctx.textAlign = 'center';
@@ -41,13 +43,7 @@ export const cafeteriaRush: IncidentScript = {
         figures.push({
             y: 540,
             paint: () => {
-                ctx.fillStyle = '#6b4326';
-                ctx.strokeStyle = '#2a1a0e';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.roundRect(X(COUNTER) - 8, 478, 92, 62, 8);
-                ctx.fill();
-                ctx.stroke();
+                drawProp(ctx, 'desk', X(COUNTER) + 38, 548, 104);
                 emoji(ctx, stewGone ? '🫙' : '🍲', X(COUNTER) + 38, 462 + Math.sin(s.now / 300) * 2, 46);
                 drawStageText(ctx, X(COUNTER) + 38, 420, stewGone ? '품절!' : '한정 스튜', { size: 20, color: stewGone ? '#ffb4a8' : '#ffe9c4' });
             },
