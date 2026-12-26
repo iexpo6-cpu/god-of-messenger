@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -629,17 +629,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                             const drawW = 44;
                             const drawH = 44;
                             ctx.imageSmoothingEnabled = false;
-                            ctx.drawImage(
-                                img,
-                                col * fw,
-                                row * fh,
-                                fw,
-                                fh,
-                                Math.round(actor.x - drawW / 2),
-                                Math.round(actor.y - drawH + 14),
-                                drawW,
-                                drawH
-                            );
+                            drawWithDash(ctx, actor.x, actor.y + 14, () => ctx.drawImage(img, col * fw, row * fh, fw, fh, Math.round(actor.x - drawW / 2), Math.round(actor.y - drawH + 14), drawW, drawH), actor.isPlayer);
                         } else {
                             drawFallbackChibiSprite(ctx, actor.x, actor.y + 8, 44, actor.dir, actor.frame % 3, actor.region, actor.gender);
                         }

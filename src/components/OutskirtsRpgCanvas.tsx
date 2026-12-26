@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1341,7 +1341,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                     const fh = Math.floor(sheet.naturalHeight / 4);
                     const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                     ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44);
+                    drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44));
                 } else {
                     ctx.fillStyle = '#facc15';
                     ctx.beginPath();

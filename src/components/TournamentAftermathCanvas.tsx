@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GitBranch, LogOut } from 'lucide-react';
 import { Character, TournamentPostMatchData } from '../types';
@@ -380,7 +380,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
                 }));
             drawables.push({
                 y: player.y,
-                draw: () => drawActor(ctx, scene.playerUrl, player.x, player.y, tossing ? 'down' : player.dir, player.walking, now, lift)
+                draw: () => drawWithDash(ctx, player.x, player.y, () => drawActor(ctx, scene.playerUrl, player.x, player.y, tossing ? 'down' : player.dir, player.walking, now, lift))
             });
             drawables.sort((a, b) => a.y - b.y).forEach(d => d.draw());
 

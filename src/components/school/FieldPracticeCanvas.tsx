@@ -3,7 +3,7 @@
  *  과제 1) 마물 처치  2) 약초 채집  3) 정찰 깃발 꽂기  (제한 90초)
  *  Space / 확인: 바라보는 쪽으로 베기 · 깃발 앞에서는 꽂기
  */
-import { dashBoost, dashInput } from '../../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
@@ -399,7 +399,7 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
             y: p.y,
             f: () => {
                 const blink = p.inv > 0 && Math.floor(t * 16) % 2 === 0;
-                drawChar(ctx, playerUrl, p.x, p.y, s.knocked ? 'down' : p.dir, walkFrame(p.moving, t), { alpha: blink ? 0.4 : 1 });
+                drawWithDash(ctx, p.x, p.y, () => drawChar(ctx, playerUrl, p.x, p.y, s.knocked ? 'down' : p.dir, walkFrame(p.moving, t), { alpha: blink ? 0.4 : 1 }));
                 drawLabel(ctx, character.name || '나', p.x, p.y - 52, 'rgba(180,83,9,0.95)');
                 if (p.swing > 0) {
                     const k = 1 - p.swing / 0.28;

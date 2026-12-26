@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -2083,7 +2083,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         const fh = Math.floor(sheet.naturalHeight / 4);
                         const row = DIRECTION_ROW_MAP[dir] ?? 0;
                         ctx.imageSmoothingEnabled = false;
-                        ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44);
+                        drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
                     } else {
                         ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
                         ctx.beginPath();

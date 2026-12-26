@@ -1,5 +1,5 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
-import { DashButton } from './DashButton';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -237,6 +237,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         targetY: null as number | null
     });
     const keysRef = useRef<Set<string>>(new Set());
+    const dpadVectorRef = useRef({ vx: 0, vy: 0 });
 
     const hasOverlayOpen = !!(activeTab || selectedNpc);
     const modalOpenRef = useRef(false);
@@ -399,6 +400,13 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         if (ks.has('s') || ks.has('arrowdown')) dy += 1;
                         if (ks.has('a') || ks.has('arrowleft')) dx -= 1;
                         if (ks.has('d') || ks.has('arrowright')) dx += 1;
+                        const pad = dpadVectorRef.current;
+                        if (pad.vx !== 0 || pad.vy !== 0) {
+                            dx = pad.vx;
+                            dy = pad.vy;
+                            p.targetX = null;
+                            p.targetY = null;
+                        }
                         ({ vx: dx, vy: dy } = dashInput(dx, dy, p.targetX !== null));
                         if (dx === 0 && dy === 0 && p.targetX !== null && p.targetY !== null) {
                             const tdx = p.targetX - p.x;
@@ -613,9 +621,9 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         const cellH = pspr.naturalHeight / 4;
                         const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                         const col = Math.max(0, Math.min(2, p.walkFrame));
-                        ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48);
+                        drawWithDash(ctx, p.x, p.y + 18, () => ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48));
                     } else {
-                        drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey);
+                        drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey));
                     }
                     drawPlayerNameTag(ctx, character.name, p.x, p.y + 22);
 
@@ -689,7 +697,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             <MapLoadingOverlay visible={!isMapImageReady} label="종족 거점 맵 불러오는 중..." />
             <canvas ref={canvasRef} onClick={handleCanvasClick} className="w-full h-full block cursor-pointer" />
 
-            <DashButton />
+            <UnifiedCanvasDpad dpadVectorRef={dpadVectorRef} onInteract={interactNearest} />
             <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex items-center gap-2 pointer-events-auto">

@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
@@ -1838,19 +1838,9 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                     const col = Math.max(0, Math.min(2, p.frame));
                     ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(
-                        pImg,
-                        col * cellW,
-                        row * cellH,
-                        cellW,
-                        cellH,
-                        Math.round(p.x - drawSize / 2),
-                        Math.round(p.y - drawSize + 4),
-                        drawSize,
-                        drawSize
-                    );
+                    drawWithDash(ctx, p.x, p.y, () => ctx.drawImage(pImg, col * cellW, row * cellH, cellW, cellH, Math.round(p.x - drawSize / 2), Math.round(p.y - drawSize + 4), drawSize, drawSize));
                 } else {
-                    drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
+                    drawWithDash(ctx, p.x, p.y, () => drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey));
                 }
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillStyle = '#fde047';

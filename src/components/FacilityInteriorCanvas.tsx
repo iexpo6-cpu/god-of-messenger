@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1467,7 +1467,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                             const fh = Math.floor(sheet.naturalHeight / 4);
                             const row = DIR_ROW_MAP[dir] ?? 0;
                             ctx.imageSmoothingEnabled = false;
-                            ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44);
+                            drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), isPlayer);
                         } else {
                             ctx.fillStyle = isPlayer ? '#facc15' : '#38bdf8';
                             ctx.beginPath();

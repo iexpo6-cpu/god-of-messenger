@@ -16,8 +16,6 @@ interface UnifiedCanvasDpadProps {
     dpadDirRef?: React.MutableRefObject<SpriteDirection | null>;
     dpadVectorRef?: React.MutableRefObject<{ vx: number; vy: number }>;
     onInteract: () => void;
-    /** 자체 돌진이 있는 캔버스만 지정 */
-    onDash?: () => void;
 }
 
 /** 모든 캔버스 공통 D패드 위치 — 캔버스별로 바꾸지 않습니다(겹치는 UI는 각 캔버스에서 D패드를 피해 배치). */
@@ -46,7 +44,6 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
     dpadDirRef,
     dpadVectorRef,
     onInteract,
-    onDash = triggerDash,
 }) => {
     const [settings, setSettings] = useState(readDpadSettings);
     const [activeDir, setActiveDir] = useState<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
@@ -209,7 +206,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
                 type="button"
                 data-dpad-confirm="true"
                 aria-label="돌진"
-                onPointerDown={e => { e.preventDefault(); e.stopPropagation(); onDash(); }}
+                onPointerDown={e => { e.preventDefault(); e.stopPropagation(); triggerDash(); }}
                 className="bg-rose-600/90 active:bg-rose-500 active:scale-95 border border-rose-300 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg cursor-pointer"
             >
                 돌진

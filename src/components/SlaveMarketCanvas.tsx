@@ -1,7 +1,7 @@
 /**
  * 마인 제국 노예 시장 감옥: 통짜 그림 위에 감방 속 노예를 세우고, 앞으로 걸어가 정보를 확인해 산다.
  */
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles, X } from 'lucide-react';
@@ -313,7 +313,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
             drawActor(ctx, merchantUrl, MERCHANT[0] * SCALE, MERCHANT[1] * SCALE, 'left', 1);
             partyTrailRef.current.update(p.x, p.y, p.dir);
             drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
-            drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame);
+            drawWithDash(ctx, p.x, p.y, () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame));
             drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
             ctx.fillStyle = '#fef3c7';
             ctx.fillText('🚪 마인 도시로 (계단 아래)', 577 * SCALE, 838 * SCALE);

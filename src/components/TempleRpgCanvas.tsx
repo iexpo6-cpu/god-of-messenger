@@ -1,5 +1,5 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
-import { DashButton } from './DashButton';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedSacred, drawSacredOcclusion, drawSacredDepthOcclusion, type SacredDepthOcc, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
@@ -789,6 +789,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         targetY: null as number | null
     });
     const keysRef = useRef<Set<string>>(new Set());
+    const dpadVectorRef = useRef({ vx: 0, vy: 0 });
 
     // 우연한 만남: 성전 뜰에 방문자·동창 같은 인연이 서 있는 날이 있다 (신의 거처는 제외)
     const encounterPos = useMemo(() => {
@@ -1074,6 +1075,13 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         if (ks.has('s') || ks.has('arrowdown')) dy += 1;
                         if (ks.has('a') || ks.has('arrowleft')) dx -= 1;
                         if (ks.has('d') || ks.has('arrowright')) dx += 1;
+                        const pad = dpadVectorRef.current;
+                        if (pad.vx !== 0 || pad.vy !== 0) {
+                            dx = pad.vx;
+                            dy = pad.vy;
+                            p.targetX = null;
+                            p.targetY = null;
+                        }
                         ({ vx: dx, vy: dy } = dashInput(dx, dy, p.targetX !== null));
                         if (dx === 0 && dy === 0 && p.targetX !== null && p.targetY !== null) {
                             const tdx = p.targetX - p.x;
@@ -1359,9 +1367,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         const cellH = pspr.naturalHeight / 4;
                         const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                         const col = Math.max(0, Math.min(2, p.walkFrame));
-                        ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48);
+                        drawWithDash(ctx, p.x, p.y + 18, () => ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48));
                     } else {
-                        drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'shingye', playerSprite.genderKey);
+                        drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'shingye', playerSprite.genderKey));
                     }
 
                     // 5-1. 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
@@ -1524,7 +1532,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             )}
 
             {/* 상단 HUD */}
-            <DashButton />
+            <UnifiedCanvasDpad dpadVectorRef={dpadVectorRef} onInteract={interactNearest} />
             <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex flex-wrap items-center gap-2 pointer-events-auto">

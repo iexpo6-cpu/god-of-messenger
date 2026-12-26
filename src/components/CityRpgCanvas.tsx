@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1840,7 +1840,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
                 // 플레이어 추가 (이름표는 따로 큐에 넣어 맨 위에 그린다. 가려져서 다시 그리는 윤곽에는 이름표를 붙이지 않는다)
                 const playerDraw = (withLabel = true) => {
-                    renderSprite(ctx, playerSpriteUrl, p.x, p.y + 12, p.dir, p.walkFrame, playerRegionKey, playerGenderKey);
+                    drawWithDash(ctx, p.x, p.y + 12, () => renderSprite(ctx, playerSpriteUrl, p.x, p.y + 12, p.dir, p.walkFrame, playerRegionKey, playerGenderKey));
                     if (!withLabel) return;
                     // 플레이어 이름표 (황금 테두리)
                     const pLabel = `${character.name}`;

@@ -6,7 +6,7 @@
  *
  * 점수 체계는 기존 운동회 창과 같다 (이어달리기·박 40/25/15, 기마전 40/25, 합계 85 이상 우승).
  */
-import { dashBoost, dashInput } from '../../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import {
@@ -922,7 +922,7 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
         actors.push({
             y: p.y,
             draw: () => {
-                drawChar(ctx, playerUrl, p.x, p.y, p.dir, walkFrame(p.moving, s.t), { band: ourColor });
+                drawWithDash(ctx, p.x, p.y, () => drawChar(ctx, playerUrl, p.x, p.y, p.dir, walkFrame(p.moving, s.t), { band: ourColor }));
                 drawLabel(ctx, `${character.name || '나'}  🎒${p.carry}/3`, p.x, p.y - 52, 'rgba(180,83,9,0.95)');
                 const d = Math.hypot(p.x - ourPole.x, p.y - ourPole.y);
                 if (p.carry > 0 && d <= G_CIRCLE) drawLabel(ctx, 'Space / 확인 → 던지기!', p.x, p.y - 70, 'rgba(22,101,52,0.95)');

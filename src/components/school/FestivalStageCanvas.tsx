@@ -6,7 +6,7 @@
  *
  * 결과는 무대 완성도(0~100)로 돌려주고, 등급(S/A/B)·보상은 학예회 창이 정한다.
  */
-import { dashBoost, dashInput } from '../../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
@@ -749,7 +749,7 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
             drawLabel(ctx, partnerName, s.scene === 0 ? 640 : 420, 392, 'rgba(15,23,42,0.85)');
         }
         const p = s.player;
-        drawChar(ctx, playerUrl, p.x, p.y, p.dir, walkFrame(p.moving, s.t), { lift: s.stage === 'react' && s.lastReact === 'cheer' ? Math.abs(Math.sin(s.t * 8)) * 6 : 0 });
+        drawWithDash(ctx, p.x, p.y, () => drawChar(ctx, playerUrl, p.x, p.y, p.dir, walkFrame(p.moving, s.t), { lift: s.stage === 'react' && s.lastReact === 'cheer' ? Math.abs(Math.sin(s.t * 8)) * 6 : 0 }));
         drawLabel(ctx, character.name || '나', p.x, p.y - 56, 'rgba(180,83,9,0.95)');
         // 막 제목·해설
         ctx.fillStyle = 'rgba(10,6,20,0.78)';

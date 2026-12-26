@@ -1,5 +1,5 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
-import { DashButton } from './DashButton';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { coverZoom, followCamera } from '../utils/canvasFit';
@@ -133,6 +133,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
         targetY: null as number | null
     });
     const keysRef = useRef<Set<string>>(new Set());
+    const dpadVectorRef = useRef({ vx: 0, vy: 0 });
 
     const adminProps = useMemo<AdminProp[]>(() => {
         const cx = Math.floor(cols / 2);
@@ -399,6 +400,13 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 if (keys.has('s') || keys.has('arrowdown')) vy += 1;
                 if (keys.has('a') || keys.has('arrowleft')) vx -= 1;
                 if (keys.has('d') || keys.has('arrowright')) vx += 1;
+const pad = dpadVectorRef.current;
+if (pad.vx !== 0 || pad.vy !== 0) {
+    vx = pad.vx;
+    vy = pad.vy;
+    p.targetX = null;
+    p.targetY = null;
+}
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
                 const spd = (keys.has('shift') ? 210 : 145) * dashBoost() * dt;
@@ -630,9 +638,9 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                             const cw = pImg.naturalWidth / 3;
                             const ch = pImg.naturalHeight / 4;
                             const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
-                            ctx.drawImage(pImg, p.walkFrame * cw, row * ch, cw, ch, Math.round(p.x - 23), Math.round(p.y - 36), 46, 46);
+                            drawWithDash(ctx, p.x, p.y + 8, () => ctx.drawImage(pImg, p.walkFrame * cw, row * ch, cw, ch, Math.round(p.x - 23), Math.round(p.y - 36), 46, 46));
                         } else {
-                            drawFallbackChibiSprite(ctx, p.x, p.y + 8, 44, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey);
+                            drawWithDash(ctx, p.x, p.y + 8, () => drawFallbackChibiSprite(ctx, p.x, p.y + 8, 44, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey));
                         }
                         // 플레이어 이름표 (NPC 이름표와 같은 모양, 색만 다르게)
                         ctx.font = 'bold 10px sans-serif';
@@ -728,7 +736,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
             <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
                 <MapLoadingOverlay visible={!isMapImageReady} label="행정청 맵 불러오는 중..." />
-                <DashButton />
+                <UnifiedCanvasDpad dpadVectorRef={dpadVectorRef} onInteract={handleInteract} />
                 <CanvasCharacterHud character={character} className="absolute top-[52px] left-3 z-20" />
                 <canvas
                     ref={canvasRef}
@@ -742,7 +750,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     <button
                         type="button"
                         onClick={handleInteract}
-                        className="absolute bottom-[196px] sm:bottom-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#070b16]/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
+                        className="absolute bottom-[350px] sm:bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-[#070b16]/95 border-2 border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-1.5 animate-bounce cursor-pointer"
                     >
                         <Sparkles size={14} /> [Space / E] {nearbyNpc.name} 대화
                     </button>
@@ -790,7 +798,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                     </div>
                 )}
 
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 shadow-xl">
+                <div className="absolute bottom-[196px] sm:bottom-3 sm:max-w-[calc(100%-24rem)] w-max max-w-[94%] left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 shadow-xl">
                     {[
                         { tab: 'overview' as const, label: '🗺️ 지역 현황·예산' },
                         { tab: 'defense' as const, label: '🛡️ 주둔군·요격·진지' },

@@ -39,3 +39,104 @@ if (typeof window !== 'undefined') {
         triggerDash();
     });
 }
+
+// ── 돌진 연출: 출발 충격파 · 발밑 먼지 · 속도선(그림) + 흐린 잔상(캐릭터를 다시 그림)
+const CELL = 144;
+const PUFF_MS = 360;
+const GHOST_MS = 200;
+const BURST_MS = 260;
+
+type Point = { x: number; y: number; t: number };
+type Trail = { x: number; y: number; angle: number; puffs: Point[]; ghosts: Point[]; burst: (Point & { angle: number }) | null; dash: number };
+
+const trails = new WeakMap<HTMLCanvasElement, Trail>();
+let sheet: HTMLImageElement | null = null;
+const fxSheet = (): HTMLImageElement | null => {
+    if (!sheet) {
+        sheet = new Image();
+        sheet.src = 'assets/visuals/fx/dash_fx.webp';
+    }
+    return sheet.complete && sheet.naturalWidth > 0 ? sheet : null;
+};
+
+const stamp = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, col: number, row: number, x: number, y: number, size: number, anchorY: number, angle = 0) => {
+    ctx.save();
+    ctx.translate(x, y);
+    if (angle) ctx.rotate(angle);
+    ctx.drawImage(img, col * CELL, row * CELL, CELL, CELL, -size / 2, -size * anchorY, size, size);
+    ctx.restore();
+};
+
+/**
+ * 플레이어를 그리는 코드를 감싼다. footX/footY 는 발밑 근처의 좌표, draw 는 캐릭터만 그리는 함수(이름표 제외).
+ * active 가 false 면 그대로 그리기만 하므로, 여러 인물을 한 반복문에서 그리는 곳에도 쓸 수 있다.
+ */
+export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY: number, draw: () => void, active = true): void => {
+    if (!active) {
+        draw();
+        return;
+    }
+    const now = performance.now();
+    let tr = trails.get(ctx.canvas);
+    if (!tr) {
+        tr = { x: footX, y: footY, angle: 0, puffs: [], ghosts: [], burst: null, dash: 0 };
+        trails.set(ctx.canvas, tr);
+    }
+    const img = fxSheet();
+    const step = Math.hypot(footX - tr.x, footY - tr.y);
+    // 순간 이동(맵 전환 등)은 흔적을 남기지 않는다
+    if (step > 120) {
+        tr.puffs = [];
+        tr.ghosts = [];
+        tr.burst = null;
+    } else if (step > 0.5) {
+        tr.angle = Math.atan2(footY - tr.y, footX - tr.x);
+    }
+    const dashing = now < until;
+    const moving = step > 0.5 && step <= 120;
+    if (dashing && moving) {
+        if (tr.dash !== until) {
+            tr.dash = until;
+            tr.burst = { x: tr.x, y: tr.y, t: now, angle: tr.angle };
+        }
+        const lastGhost = tr.ghosts[tr.ghosts.length - 1];
+        if (!lastGhost || Math.hypot(footX - lastGhost.x, footY - lastGhost.y) >= 14) tr.ghosts.push({ x: tr.x, y: tr.y, t: now });
+        const lastPuff = tr.puffs[tr.puffs.length - 1];
+        if (!lastPuff || Math.hypot(footX - lastPuff.x, footY - lastPuff.y) >= 38) tr.puffs.push({ x: tr.x, y: tr.y, t: now });
+    }
+    tr.x = footX;
+    tr.y = footY;
+    tr.puffs = tr.puffs.filter(q => now - q.t < PUFF_MS);
+    tr.ghosts = tr.ghosts.filter(q => now - q.t < GHOST_MS);
+    if (tr.burst && now - tr.burst.t >= BURST_MS) tr.burst = null;
+
+    if (img) {
+        for (const q of tr.puffs) {
+            const k = (now - q.t) / PUFF_MS;
+            ctx.save();
+            ctx.globalAlpha *= 0.85 * (1 - k * 0.6);
+            stamp(ctx, img, Math.min(3, Math.floor(k * 4)), 0, q.x, q.y + 4, 46, 0.8);
+            ctx.restore();
+        }
+        if (tr.burst) {
+            const k = (now - tr.burst.t) / BURST_MS;
+            stamp(ctx, img, Math.min(3, Math.floor(k * 4)), 2, tr.burst.x, tr.burst.y - 18, 64, 0.5, tr.burst.angle);
+        }
+        if (dashing && moving) {
+            const back = 30;
+            stamp(ctx, img, Math.floor(now / 50) % 4, 1, footX - Math.cos(tr.angle) * back, footY - 20 - Math.sin(tr.angle) * back, 68, 0.5, tr.angle);
+        }
+    }
+    // ctx.filter 를 못 쓰는 브라우저에서는 잔상이 진하게 겹치므로 잔상만 생략한다
+    if (typeof ctx.filter === 'string') {
+        for (const q of tr.ghosts) {
+            const k = (now - q.t) / GHOST_MS;
+            ctx.save();
+            ctx.filter = `opacity(${(0.45 * (1 - k)).toFixed(2)})`;
+            ctx.translate(q.x - footX, q.y - footY);
+            draw();
+            ctx.restore();
+        }
+    }
+    draw();
+};

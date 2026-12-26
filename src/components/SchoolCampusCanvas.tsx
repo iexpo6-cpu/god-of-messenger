@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -3103,19 +3103,9 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                     const col = Math.max(0, Math.min(2, p.frame));
                     ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(
-                        pImg,
-                        col * cellW,
-                        row * cellH,
-                        cellW,
-                        cellH,
-                        Math.round(p.x - drawSize / 2),
-                        Math.round(p.y - drawSize + 4),
-                        drawSize,
-                        drawSize
-                    );
+                    drawWithDash(ctx, p.x, p.y, () => ctx.drawImage(pImg, col * cellW, row * cellH, cellW, cellH, Math.round(p.x - drawSize / 2), Math.round(p.y - drawSize + 4), drawSize, drawSize));
                 } else {
-                    drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey);
+                    drawWithDash(ctx, p.x, p.y, () => drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey));
                 }
                 // 나무 윗부분·가로등 머리 등은 캐릭터 위에
                 if (tiledBg) drawTiledLayers(ctx, tiledBg, true);

@@ -3,6 +3,7 @@
  *  Space / 확인: 기본 공격 (동아리에 따라 근접 베기 / 원거리 사격)
  *  Q / 스킬 버튼: 동아리 전용 기술 (게이지가 차면 사용)
  */
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClubType, SimpleStudent } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
@@ -260,6 +261,7 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
         if (k.has('ArrowUp') || k.has('w') || k.has('W')) vy -= 1;
         if (k.has('ArrowDown') || k.has('s') || k.has('S')) vy += 1;
         if (vx === 0 && vy === 0) { vx = dpadVectorRef.current.vx; vy = dpadVectorRef.current.vy; }
+        ({ vx, vy } = dashInput(vx, vy));
         const len = Math.hypot(vx, vy);
         return len > 0 ? { vx: vx / len, vy: vy / len } : { vx: 0, vy: 0 };
     };
@@ -306,8 +308,8 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
                     u.moving = vx !== 0 || vy !== 0;
                     u.dir = dirOf(vx, vy, u.dir);
                     const sp = 150 + Math.min(40, (stats.agi || 10) * 0.4);
-                    u.x += vx * sp * dt;
-                    u.y += vy * sp * dt;
+                    u.x += vx * sp * dashBoost() * dt;
+                    u.y += vy * sp * dashBoost() * dt;
                 }
             } else if (u.stun <= 0) {
                 const { foe, dist } = nearestFoe(s, u);
@@ -424,9 +426,9 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
             ctx.strokeStyle = color;
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.ellipse(u.x, u.y, 16, 6, 0, 0, Math.PI * 2); ctx.stroke();
-            drawChar(ctx, u.url, u.x, u.y, u.down ? 'down' : u.dir, walkFrame(u.moving, t + u.x * 0.01), {
+            drawWithDash(ctx, u.x, u.y, () => drawChar(ctx, u.url, u.x, u.y, u.down ? 'down' : u.dir, walkFrame(u.moving, t + u.x * 0.01), {
                 band: color, flash: u.hurt > 0, scale: u.captain && u.team === 'opp' ? 1.08 : 1
-            });
+            }), u.isPlayer);
             ctx.restore();
             if (u.swing > 0 && !u.down) {
                 const k = u.isPlayer && club === ClubType.MELEE && u.swing > 0.25 ? 1 : 0;
@@ -601,7 +603,7 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
                 )}
                 {(phase === 'play' || phase === 'countdown') && (
                     <>
-                        <UnifiedCanvasDpad dpadDirRef={dpadDirRef} dpadVectorRef={dpadVectorRef} onInteract={interact} onDash={interact} />
+                        <UnifiedCanvasDpad dpadDirRef={dpadDirRef} dpadVectorRef={dpadVectorRef} onInteract={interact} />
                         <button
                             onPointerDown={e => { e.preventDefault(); triggerSkill(); }}
                             className={`absolute bottom-4 right-4 w-20 h-20 rounded-full border-2 font-black text-xs shadow-lg select-none ${skillReady ? 'animate-pulse text-white' : 'text-slate-400 opacity-70'}`}

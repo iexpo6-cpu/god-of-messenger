@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Loader2, MapPinned } from 'lucide-react';
 import { Character } from '../types';
@@ -673,7 +673,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                     y: p.y,
                     draw: () => {
                         drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
-                        drawCharacter(ctx, playerSpriteUrl, p.x, p.y, p.dir, p.walkFrame, '#facc15');
+                        drawWithDash(ctx, p.x, p.y, () => drawCharacter(ctx, playerSpriteUrl, p.x, p.y, p.dir, p.walkFrame, '#facc15'));
                         drawNameTag(ctx, characterRef.current.name, p.x, p.y + 14, 'rgba(180,83,9,0.92)', '#fef08a');
                     }
                 });

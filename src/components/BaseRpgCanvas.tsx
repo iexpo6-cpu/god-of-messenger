@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -2706,7 +2706,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                         const fw = img.naturalWidth / 3;
                         const fh = img.naturalHeight / 4;
                         const row = DIR_ROW_MAP[a.dir] ?? 0;
-                        ctx.drawImage(img, a.walkFrame * fw, row * fh, fw, fh, px - 22, py - 42, 44, 48);
+                        drawWithDash(ctx, px, py + 4, () => ctx.drawImage(img, a.walkFrame * fw, row * fh, fw, fh, px - 22, py - 42, 44, 48), a.isPlayer);
                     } else {
                         ctx.fillStyle = a.isPlayer ? '#38bdf8' : a.isLover ? '#f472b6' : '#a78bfa';
                         ctx.beginPath();

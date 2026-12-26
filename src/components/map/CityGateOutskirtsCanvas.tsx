@@ -1,4 +1,4 @@
-import { dashBoost, dashInput } from '../../services/canvasDash';
+import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../../types';
 import { useStandingEncounter } from '../useRandomEncounter';
@@ -546,7 +546,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                                 const fh = Math.floor(sheet.naturalHeight / 4);
                                 const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
                                 ctx.imageSmoothingEnabled = false;
-                                ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, p.x - 20, p.y - 30, 40, 44);
+                                drawWithDash(ctx, p.x, p.y + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, p.x - 20, p.y - 30, 40, 44));
                             }
                             ctx.font = 'bold 10px sans-serif';
                             ctx.textAlign = 'center';
