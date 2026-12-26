@@ -64,6 +64,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
     const [graphFilter, setGraphFilter] = useState<'all' | 'romantic' | 'friendly' | 'conflict' | 'rival'>('all');
     const [showMobileList, setShowMobileList] = useState(true);
     const [listType, setListType] = useState<ListType>('all');
+    const [nameQuery, setNameQuery] = useState('');
+    const [detailTab, setDetailTab] = useState<'graph' | 'info'>('graph');
+    const [showAllNodes, setShowAllNodes] = useState(false);
     const [sortBy, setSortBy] = useState<SortOption>('default');
     const [isMediating, setIsMediating] = useState(false);
     const [resultData, setResultData] = useState<ResultData | null>(null);
@@ -394,7 +397,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
     const purgedNpcs = getPurgedNpcs();
 
     const sortPeople = <T extends any>(list: T[]): T[] => {
-        let copy = [...list];
+        const query = nameQuery.trim();
+        let copy = query ? list.filter((a: any) => (a.name || '').includes(query)) : [...list];
         if (sortBy === 'custom_only') {
             const customFiltered = copy.filter((a: any) => !!a.isCustom);
             return customFiltered;
@@ -1035,7 +1039,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                             <Users2 size={24} className="text-indigo-400" />
                         </div>
                         <div>
-                            <h2 className="text-lg md:text-xl font-bold text-white font-cinzel">인물 관계망</h2>
+                            <h2 className="text-lg md:text-xl font-bold text-white font-cinzel whitespace-nowrap">인물 관계망</h2>
                             <p className="text-[10px] md:text-xs text-slate-500 hidden sm:block">대원들 및 교류 중인 인물들의 관계를 확인하십시오.</p>
                         </div>
                     </div>
@@ -1046,7 +1050,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                             title="인연(유대) 스킬 생성 조건 및 시스템 가이드"
                         >
                             <Sparkles size={14} className="text-pink-400" />
-                            <span>인연스킬 안내</span>
+                            <span className="hidden sm:inline">인연스킬 안내</span>
                         </button>
                         <button
                             onClick={() => setIsEternalRivalModalOpen(true)}
@@ -1054,7 +1058,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                             title="단 한 명의 영원의 라이벌 현황 및 결사대 조회"
                         >
                             <Flame size={15} className="text-red-400" />
-                            <span>영원의 라이벌</span>
+                            <span className="hidden sm:inline">영원의 라이벌</span>
                         </button>
                         <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                             <X size={24} />
@@ -1097,6 +1101,15 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                             </button>
                         </div>
 
+                        <input
+                            type="search"
+                            value={nameQuery}
+                            onChange={(e) => setNameQuery(e.target.value)}
+                            placeholder="이름으로 찾기"
+                            aria-label="이름으로 찾기"
+                            className="w-full mb-3 px-3 py-2 shrink-0 bg-[#070b16] border border-white/10 rounded-xl text-sm text-slate-200 placeholder:text-slate-600 outline-none focus:border-indigo-500"
+                        />
+
                         {/* 정렬 셀렉터 */}
                         <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 mb-3 bg-[#0c1324]/90 rounded-xl border border-white/10 text-xs">
                             <span className="text-slate-400 font-bold flex items-center gap-1 text-[11px] shrink-0">
@@ -1129,7 +1142,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     sectionKey: 'companions' | 'activeNpcs' | 'pastNpcs' | 'purgedNpcs',
                                     colorClass: string = 'text-slate-300'
                                 ) => {
-                                    const isCollapsed = !!collapsedSections[sectionKey];
+                                    const isCollapsed = !nameQuery.trim() && !!collapsedSections[sectionKey];
                                     return (
                                         <button
                                             type="button"
@@ -1187,7 +1200,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             
                                             {/* 동료 목록 */}
                                             {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-400')}
-                                            {!collapsedSections.companions && (
+                                            {(nameQuery.trim() || !collapsedSections.companions) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedAllComps.length > 0 ? (
                                                         sortedAllComps.map(c => renderCompanionButton(c))
@@ -1199,7 +1212,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                                             {/* 현재 인연 */}
                                             {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-400')}
-                                            {!collapsedSections.activeNpcs && (
+                                            {(nameQuery.trim() || !collapsedSections.activeNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedInteractedNpcs.length > 0 ? (
                                                         sortedInteractedNpcs.map(n => renderNpcButton(n))
@@ -1213,7 +1226,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             {sortedPastNpcs.length > 0 && (
                                                 <>
                                                     {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-400')}
-                                                    {!collapsedSections.pastNpcs && (
+                                                    {(nameQuery.trim() || !collapsedSections.pastNpcs) && (
                                                         <div className="space-y-1.5 animate-in fade-in duration-150">
                                                             {sortedPastNpcs.map(n => renderNpcButton(n, true))}
                                                         </div>
@@ -1225,7 +1238,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             {sortedPurgedNpcs.length > 0 && (
                                                 <>
                                                     {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-400')}
-                                                    {!collapsedSections.purgedNpcs && (
+                                                    {(nameQuery.trim() || !collapsedSections.purgedNpcs) && (
                                                         <div className="space-y-1.5 animate-in fade-in duration-150">
                                                             {sortedPurgedNpcs.map(n => renderNpcButton(n, false))}
                                                         </div>
@@ -1241,7 +1254,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         <>
                                             {renderPlayerCard()}
                                             {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-400')}
-                                            {!collapsedSections.companions && (
+                                            {(nameQuery.trim() || !collapsedSections.companions) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedAllComps.length > 0 ? (
                                                         sortedAllComps.map(c => renderCompanionButton(c))
@@ -1258,7 +1271,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     return (
                                         <>
                                             {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-400')}
-                                            {!collapsedSections.activeNpcs && (
+                                            {(nameQuery.trim() || !collapsedSections.activeNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedInteractedNpcs.length > 0 ? (
                                                         sortedInteractedNpcs.map(n => renderNpcButton(n))
@@ -1275,7 +1288,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     return (
                                         <>
                                             {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-400')}
-                                            {!collapsedSections.pastNpcs && (
+                                            {(nameQuery.trim() || !collapsedSections.pastNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedPastNpcs.length > 0 ? (
                                                         sortedPastNpcs.map(n => renderNpcButton(n, true))
@@ -1292,7 +1305,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     return (
                                         <>
                                             {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-400')}
-                                            {!collapsedSections.purgedNpcs && (
+                                            {(nameQuery.trim() || !collapsedSections.purgedNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedPurgedNpcs.length > 0 ? (
                                                         sortedPurgedNpcs.map(n => renderNpcButton(n, false))
@@ -1312,15 +1325,15 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                     <div className={`flex-1 p-3 md:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324] ${showMobileList ? 'hidden md:block' : 'block'}`}>
                         {selectedId ? (
-                            <div className="space-y-8 animate-in slide-in-from-right-4">
+                            <div className="space-y-4 animate-in slide-in-from-right-4">
                                 <button onClick={() => setShowMobileList(true)} className="md:hidden flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white bg-[#16203a]/50 px-3 py-2 rounded-lg mb-4 w-fit">
                                     <ArrowLeft size={14} /> 목록으로 돌아가기
                                 </button>
-                                <div className="border-b border-white/10 pb-6 space-y-4">
+                                <div className="border-b border-white/10 pb-4 space-y-3">
                                     {/* 상단 행: 아바타 + 기본 정보 + 액션 버튼 그룹 */}
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                         <div className="flex items-center gap-4 min-w-0">
-                                            <div className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full border-2 flex items-center justify-center shadow-2xl text-3xl sm:text-4xl overflow-hidden ${isPlayerSelected ? 'bg-amber-900/20 border-amber-500' : 'bg-indigo-900/20 border-indigo-500'} ${activeTarget?.isPurged ? 'grayscale opacity-50 border-amber-200/15' : ''}`}>
+                                            <div className={`${detailTab === 'info' ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12'} shrink-0 rounded-full border-2 flex items-center justify-center shadow-2xl text-3xl sm:text-4xl overflow-hidden ${isPlayerSelected ? 'bg-amber-900/20 border-amber-500' : 'bg-indigo-900/20 border-indigo-500'} ${activeTarget?.isPurged ? 'grayscale opacity-50 border-amber-200/15' : ''}`}>
                                                 {activeTarget?.visualUrl ? (
                                                     <img src={activeTarget.visualUrl} alt={activeTarget.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                 ) : (
@@ -1440,6 +1453,20 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         )}
                                     </div>
 
+                                    <div role="tablist" className="grid grid-cols-3 gap-1 p-1 bg-[#070b16] rounded-xl border border-white/10">
+                                        {([['graph', '관계도'], ['list', '목록'], ['info', '상세 정보']] as const).map(([id, label]) => {
+                                        const active = id === 'info' ? detailTab === 'info' : detailTab === 'graph' && viewMode === id;
+                                        return (
+                                            <button key={id} type="button" role="tab" aria-selected={active}
+                                                onClick={() => { if (id === 'info') setDetailTab('info'); else { setDetailTab('graph'); setViewMode(id); } }}
+                                                className={`py-2 text-sm font-bold rounded-lg transition-all ${active ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}>
+                                                {label}
+                                            </button>
+                                        );
+                                        })}
+                                    </div>
+
+                                    {detailTab === 'info' && (<>
                                     {/* 위치 정보 */}
                                     {!isPlayerSelected && !activeTarget?.isPurged && (() => {
                                         const isCompanion = allComps.some(c => c.id === activeTarget.id);
@@ -1733,35 +1760,11 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             );
                                         })()}
                                     </div>
+                                    </>)}
                                 </div>
 
+                                {detailTab === 'graph' && (
                                 <div className="space-y-4">
-                                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                                        <h4 className="text-xs md:text-sm font-bold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-2">
-                                            <Users size={16} /> {isPlayerSelected ? '전체 인물 목록' : '사회적 관계망'}
-                                        </h4>
-                                        <div className="flex bg-[#070b16] p-1 rounded-xl border border-white/10">
-                                            <button
-                                                onClick={() => setViewMode('graph')}
-                                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                                                    viewMode === 'graph' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-                                                }`}
-                                            >
-                                                <GitBranch size={13} />
-                                                <span>네트워크 그래프</span>
-                                            </button>
-                                            <button
-                                                onClick={() => setViewMode('list')}
-                                                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                                                    viewMode === 'list' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-                                                }`}
-                                            >
-                                                <LayoutGrid size={13} />
-                                                <span>리스트 뷰</span>
-                                            </button>
-                                        </div>
-                                    </div>
-
                                     {viewMode === 'graph' ? (
                                         <div className="space-y-4">
                                             {/* 그래프 제어 툴바: 필터 칩 & 줌 컨트롤 */}
@@ -1791,7 +1794,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 </div>
 
                                                 {/* 범례 및 안내선 */}
-                                                <div className="flex flex-col gap-2 pt-2 border-t border-[#0c1324]/60">
+                                                <div className="hidden sm:flex flex-col gap-2 pt-2 border-t border-[#0c1324]/60">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold">
                                                             <div className="flex items-center gap-1"><span className="w-2 h-1 bg-pink-500 rounded-full"></span><span className="text-slate-400">연인</span></div>
@@ -1803,10 +1806,6 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                             <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-indigo-500/60 bg-indigo-500/10"></span><span>내측 (핵심 인물)</span></div>
                                                             <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-amber-200/15 bg-slate-700/10"></span><span>외측 (2단계 그룹)</span></div>
                                                         </div>
-                                                    </div>
-                                                    <div className="text-[10px] text-slate-500 italic flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                                        <span>💡 드래그로 이동, 휠/버튼으로 확대/축소, 노드를 클릭해 해당 인물 관계 추적</span>
-                                                        <span className="text-indigo-400 font-bold flex items-center gap-1">🎯 이중 클러스터링 모드 상시 활성화 됨</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1843,11 +1842,26 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 // 2단계 서브 세력 (그 외 인연들)
                                                 const secondaryRelations = filteredRelationList.filter(rel => !primaryRelations.some(p => p.targetId === rel.targetId));
 
+                                                // 인물이 많으면 가까운 12명만 먼저 보인다 (연인·배우자 → 핵심 관계 → 호감도 크기 순)
+                                                const CORE_LIMIT = 12;
+                                                const closeness = (rel: CompanionRelation) =>
+                                                    (rel.type === RelationType.SPOUSE || rel.type === RelationType.LOVER ? 2000 : 0)
+                                                    + (primaryRelations.some(p => p.targetId === rel.targetId) ? 1000 : 0)
+                                                    + Math.abs(rel.affection || 0);
+                                                const shownRelations = showAllNodes || filteredRelationList.length <= CORE_LIMIT
+                                                    ? filteredRelationList
+                                                    : [...filteredRelationList].sort((a, b) => closeness(b) - closeness(a)).slice(0, CORE_LIMIT);
+                                                // 적게 보일 때는 한 겹의 타원에 크게 그린다. 좁은 화면은 세로로 긴 틀을 쓴다
+                                                const compact = shownRelations.length <= CORE_LIMIT;
+                                                const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
+                                                const ringX = narrow ? 120 : 190;
+                                                const ringY = narrow ? 160 : 145;
+
                                                 const N_pri = primaryRelations.length;
                                                 const N_sec = secondaryRelations.length;
 
                                                 // 이중 궤도 좌표 계산 및 노드 크기 스케일 조절
-                                                const mappedNodes = filteredRelationList.map(rel => {
+                                                const mappedNodes = shownRelations.map((rel, order) => {
                                                     const isPrimary = primaryRelations.some(p => p.targetId === rel.targetId);
                                                     let orbitR = 180;
                                                     let idx = 0;
@@ -1867,9 +1881,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                     const baseTheta = (idx * (2 * Math.PI) / (totalInOrbit || 1)) - (Math.PI / 2);
                                                     const offsetTheta = isPrimary ? baseTheta : baseTheta + (Math.PI / (totalInOrbit || 1) * 0.35);
                                                     
-                                                    const tx = 250 + orbitR * Math.cos(offsetTheta);
-                                                    const ty = 200 + orbitR * Math.sin(offsetTheta);
-                                                    const nodeRad = isPrimary ? 18 : 13;
+                                                    const compactTheta = (order * 2 * Math.PI) / (shownRelations.length || 1) - Math.PI / 2;
+                                                    const tx = compact ? 250 + ringX * Math.cos(compactTheta) : 250 + orbitR * Math.cos(offsetTheta);
+                                                    const ty = compact ? 200 + ringY * Math.sin(compactTheta) : 200 + orbitR * Math.sin(offsetTheta);
+                                                    const nodeRad = compact ? 24 : isPrimary ? 18 : 13;
                                                     
                                                     return {
                                                         rel,
@@ -1917,9 +1932,16 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 };
 
                                                 return (
-                                                    <div className="relative bg-[#070b16]/40 border border-white/10 rounded-3xl p-4 flex items-center justify-center overflow-hidden shadow-inner group">
+                                                    <div className="relative bg-[#070b16]/40 border border-white/10 rounded-3xl p-1 sm:p-4 flex flex-col sm:flex-row items-center justify-center overflow-hidden shadow-inner group">
+                                                        {filteredRelationList.length > CORE_LIMIT && (
+                                                            <button type="button" onClick={() => { setShowAllNodes(v => !v); setZoomScale(1.0); setPanOffset({ x: 0, y: 0 }); }}
+                                                                className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-lg border border-indigo-500/50 bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 text-xs font-bold shadow-lg">
+                                                                {showAllNodes ? `가까운 ${CORE_LIMIT}명만` : `전체 ${filteredRelationList.length}명 보기`}
+                                                            </button>
+                                                        )}
+
                                                         {/* 줌/이동 콘트롤러 */}
-                                                        <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-1.5 bg-[#0c1324]/90 border border-white/10 p-1.5 rounded-xl shadow-lg">
+                                                        <div className="order-last self-end m-1 sm:m-0 sm:order-none sm:absolute sm:bottom-4 sm:right-4 z-10 flex flex-row sm:flex-col gap-1.5 bg-[#0c1324]/90 border border-white/10 p-1.5 rounded-xl shadow-lg">
                                                             <button
                                                                 onClick={() => setZoomScale(prev => Math.min(prev + 0.15, 3.0))}
                                                                 className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 text-white text-sm font-bold flex items-center justify-center transition-colors border border-amber-200/15"
@@ -1950,8 +1972,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                         </div>
 
                                                         <svg 
-                                                            viewBox="0 0 500 400" 
-                                                            className={`w-full max-w-2xl h-[330px] md:h-[400px] select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                                                            viewBox={compact && narrow ? '85 0 330 400' : '0 0 500 400'} 
+                                                            className={`w-full max-w-2xl h-[380px] md:h-[360px] select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                                                             onMouseDown={handleMouseDown}
                                                             onMouseMove={handleMouseMove}
                                                             onMouseUp={handleMouseUpOrLeave}
@@ -1976,10 +1998,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                             <g transform={`translate(${panOffset.x}, ${panOffset.y}) translate(250, 200) scale(${zoomScale}) translate(-250, -200)`}>
                                                                 
                                                                 {/* 가상 궤도 서클 (이중 구조) */}
-                                                                {N_pri > 0 && (
+                                                                {!compact && N_pri > 0 && (
                                                                     <circle cx="250" cy="200" r="100" fill="none" stroke="#6366f1" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" />
                                                                 )}
-                                                                {N_sec > 0 && (
+                                                                {!compact && N_sec > 0 && (
                                                                     <circle cx="250" cy="200" r="185" fill="none" stroke="#475569" strokeWidth="1" strokeDasharray="3 3" opacity="0.2" />
                                                                 )}
 
@@ -2043,7 +2065,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                                                     x={mx}
                                                                                     y={my + 2.5}
                                                                                     textAnchor="middle"
-                                                                                    fontSize="6.5"
+                                                                                    fontSize={compact ? "9" : "6.5"}
                                                                                     fill={textColor}
                                                                                     fontWeight="bold"
                                                                                     className="font-mono"
@@ -2125,10 +2147,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                                             
                                                                             <g transform={`translate(${tx}, ${ty + nodeRadius + (node.isPrimary ? 9 : 7)})`}>
                                                                                 <rect
-                                                                                    x={node.isPrimary ? "-26" : "-20"}
-                                                                                    y="-5"
-                                                                                    width={node.isPrimary ? "52" : "40"}
-                                                                                    height={node.isPrimary ? "11" : "9"}
+                                                                                    x={compact ? "-32" : node.isPrimary ? "-26" : "-20"}
+                                                                                    y={compact ? "-7" : "-5"}
+                                                                                    width={compact ? "64" : node.isPrimary ? "52" : "40"}
+                                                                                    height={compact ? "15" : node.isPrimary ? "11" : "9"}
                                                                                     rx="3"
                                                                                     fill="#020617"
                                                                                     stroke={color}
@@ -2137,9 +2159,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                                                 />
                                                                                 <text
                                                                                     x="0"
-                                                                                    y={node.isPrimary ? "2" : "1.5"}
+                                                                                    y={compact ? "4" : node.isPrimary ? "2" : "1.5"}
                                                                                     textAnchor="middle"
-                                                                                    fontSize={node.isPrimary ? "6.5" : "5.5"}
+                                                                                    fontSize={compact ? "11" : node.isPrimary ? "6.5" : "5.5"}
                                                                                     fill="#f1f5f9"
                                                                                     fontWeight="bold"
                                                                                 >
@@ -2297,6 +2319,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         </div>
                                     )}
                                 </div>
+                                )}
                             </div>
                         ) : <div className="h-full flex flex-col items-center justify-center text-slate-600 opacity-50 gap-4"><Users size={64} /><p className="text-sm">대상을 선택하십시오.</p></div>}
                     </div>
