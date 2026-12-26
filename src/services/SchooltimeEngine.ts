@@ -235,12 +235,12 @@ export const processSchoolDailyEvents = (currentRef: Character, nextDate: string
             stats: generateEnemyStats(transferLvl),
             affection: 0,
             classNumber: school.classNumber,
-            visualUrl: generateDefaultVisualUrl(generateName(randomNation, genderParam), randomNation, transferRace, npcGender)
+            visualUrl: generateDefaultVisualUrl(generateName(randomNation, genderParam), randomNation, transferRace, npcGender, true)
         };
         // Fix name to match visualUrl generation
         const finalName = generateName(randomNation, genderParam);
         newStudent.name = finalName;
-        newStudent.visualUrl = generateDefaultVisualUrl(finalName, randomNation, transferRace, npcGender);
+        newStudent.visualUrl = generateDefaultVisualUrl(finalName, randomNation, transferRace, npcGender, true);
         school.classmates.push(newStudent);
         allLogs.push(`[학교] 익숙해진 교실에 낯선 기운이 섞여듭니다. ${randomNation}에서 온 전학생 '${newStudent.name}'(이)가 우리 반에 합류했습니다.`);
     }

@@ -321,7 +321,7 @@ export const generateClassmates = (
             isRival: isRival,
             // @ts-ignore
             race: race,
-            visualUrl: generateDefaultVisualUrl(fullName, studentNation, race, gender),
+            visualUrl: generateDefaultVisualUrl(fullName, studentNation, race, gender, true),
             classNumber: playerClassNumber 
         }, true) as any);
     }

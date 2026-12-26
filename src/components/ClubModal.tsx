@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, Companion, ClubType, SimpleStudent, ClassTier, WeaponType, ItemRarity, Item, Stats, JobType } from '../types';
 import { LayoutGrid, Sword, Target, Sparkles, Crown, ShieldAlert, UserPlus, Trophy, Users, Loader2, ArrowRight, RefreshCw, CheckCircle, Info, Star, Zap, Activity, Brain, Box, Heart, MessageCircle, Send, X, PlusCircle, Coffee, Gift, Coins } from 'lucide-react';
-import { generateClassmates, generateName, addMasteryExp, addDays, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, assignRandomCombatStyle } from '../utils';
+import { generateClassmates, generateName, addMasteryExp, addDays, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, getStudentVisualUrl, assignRandomCombatStyle } from '../utils';
 import { MAX_PARTY_SIZE, SHINRYOKU_UI_CONFIG, WEAPON_MASTERY_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 import EventSceneStage from './EventSceneStage';
@@ -803,7 +803,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 <div className="flex items-center gap-4 p-3 bg-[#0c1324]/60 rounded-2xl border border-white/10">
                                     <div className="w-14 h-14 rounded-full bg-[#16203a] border border-indigo-500/50 overflow-hidden shrink-0">
                                         <img 
-                                            src={chatMember.visualUrl || generateDefaultVisualUrl(chatMember.name, chatMember.nation, chatMember.race, chatMember.gender)} 
+                                            src={getStudentVisualUrl(chatMember)} 
                                             alt={chatMember.name} 
                                             className="w-full h-full object-cover" 
                                             referrerPolicy="no-referrer" 
@@ -1181,7 +1181,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
                                 <div key={student.id} className={`bg-[#070b16] p-5 rounded-2xl border transition-all group flex flex-col ${alreadyRecruited ? 'opacity-60 border-white/10' : 'border-white/10 hover:border-cyan-500/30'}`}>
                                     <div className="flex items-center gap-4 mb-4">
                                         <div className="w-12 h-12 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden group-hover:scale-110 transition-transform">
-                                            <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                            <img src={getStudentVisualUrl(student)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="font-bold text-slate-200 truncate">{student.name} <span className="text-xs text-amber-500 font-mono">Lv.{student.level}</span></div>

@@ -19,7 +19,7 @@ import {
 } from '../services/illustratedSchoolMaps';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { MAX_PARTY_SIZE, SCHOOL_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
-import { addMasteryExp, calculateFinalStats, generateClassmates, generateCompanionStats, generateDefaultVisualUrl, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
+import { addMasteryExp, calculateFinalStats, generateClassmates, generateCompanionStats, generateDefaultVisualUrl, isOlderPortrait, generateName, getRaceByNation, getWeaponTypeFromItem } from '../utils';
 import { processTimeSkip } from '../services/timeEngine';
 import { calculateLiveSchoolRank } from '../services/SchooltimeEngine';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -697,8 +697,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 const face = getCachedSpriteFacePortrait(resolveStudentSprite(id, name, gender).url);
                 if (face) return face;
             }
-            if (stored) return stored;
-            return generateDefaultVisualUrl(name, nation, getRaceByNation(nation), gender === 'male' ? '남성' : '여성');
+            if (stored && (isTeacher || !isOlderPortrait(stored))) return stored;
+            return generateDefaultVisualUrl(name, nation, getRaceByNation(nation), gender === 'male' ? '남성' : '여성', !isTeacher);
         },
         [character.schoolData?.homeroomTeacher, character.schoolData?.classmates, character.socialNetwork, character.companions, nation, resolveStudentSprite]
     );

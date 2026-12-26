@@ -450,7 +450,22 @@ const NATION_TO_CONTINENT: Record<string, string> = (() => {
     return map;
 })();
 
-export const generateDefaultVisualUrl = (name: string, nation: string, race: string, gender: string): string => {
+// 학생에게는 배정하지 않는 노인·중년 초상화 (그림을 보고 고른 목록). 같은 그림이 여러 번호에 올라 있어 그림 파일로 비교한다
+const OLDER_PORTRAIT_IDS = new Set(['asia_m45','asia_m106','asia_f302','asia_m109','asia_m110','asia_m112','asia_f309','asia_m116','asia_m118','euro_m27','euro_m35','euro_m122','euro_m49','euro_m52','euro_m53','euro_m54','euro_m55','euro_f38','euro_f39','euro_f40','euro_f41','euro_m124','euro_f54','euro_m125','euro_f55','euro_m126','euro_m129','euro_m130','euro_f59','euro_m131','euro_f60','euro_m134','euro_m135','euro_m137','euro_m138','afri_m32','afri_m33','afri_m34','afri_f35','afri_m37','afri_m38','afri_m40','afri_m42','afri_f44','afri_m45','magye_m9','magye_f10','magye_m12','magye_m15','elf_m13','elf_f15','beast_m9']);
+const portraitKey = (url: string): string => url.match(/i\.ibb\.co\/([A-Za-z0-9]+)\/|portraits\/([\w-]+)\.jpg/)?.slice(1).find(Boolean) || url;
+let olderPortraitKeys: Set<string> | undefined;
+export const isOlderPortrait = (url: string): boolean => {
+    olderPortraitKeys ??= new Set(Object.values(CHARACTER_PRESETS).flat().filter(p => OLDER_PORTRAIT_IDS.has(p.id)).map(p => portraitKey(p.url)));
+    return olderPortraitKeys.has(portraitKey(url));
+};
+
+/** 학생 초상화: 저장된 것이 있으면 쓰고, 없거나 노인·중년 얼굴이면 다시 고른다 */
+export const getStudentVisualUrl = (s: { visualUrl?: string; name: string; nation?: string; race?: string; gender?: string }): string =>
+    s.visualUrl && !isOlderPortrait(s.visualUrl)
+        ? s.visualUrl
+        : generateDefaultVisualUrl(s.name, s.nation || '아시아', s.race || '인간', s.gender || '남성', true);
+
+export const generateDefaultVisualUrl = (name: string, nation: string, race: string, gender: string, young = false): string => {
     let category = NATION_TO_CONTINENT[nation] || nation || '기타';
     if (category === '실바나르') category = '엘프';
     else if (category === '페랄디아') category = '수인';
@@ -469,6 +484,10 @@ export const generateDefaultVisualUrl = (name: string, nation: string, race: str
     let filteredPresets = presets.filter(p => p.id.includes(genderFilter));
     if (filteredPresets.length === 0) {
         filteredPresets = presets;
+    }
+    if (young) {
+        const youngPresets = filteredPresets.filter(p => !isOlderPortrait(p.url));
+        if (youngPresets.length) filteredPresets = youngPresets;
     }
     
     let hash = 0;

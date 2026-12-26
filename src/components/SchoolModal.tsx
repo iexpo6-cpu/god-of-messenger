@@ -5,7 +5,7 @@ import HighSchoolBattleModal from './HighSchoolBattleModal';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, SchoolData, SimpleStudent, WeaponType, Companion, ClassTier, TournamentState, Location, SkillType, Stats, JobType, RelationType, SchoolTier } from '../types';
 import { X, BookOpen, GraduationCap, Users, PenTool, Sword, Trophy, Medal, Star, ChevronRight, Activity, Target, Dumbbell, Brain, MessageCircle, Calendar, User, ArrowUpCircle, School, CalendarClock, Building2, Scroll, BedDouble, AlertTriangle, Shield, Eye, Flame, Lock, Sparkles, CheckCircle, UserPlus, ListOrdered, Shuffle, Heart, ArrowRight, MapPin, Globe, LayoutGrid, Send, Loader2, UserCheck, Crown, Coffee, Utensils, Gift, Smile, PartyPopper, Gamepad2 } from 'lucide-react';
-import { addDays, getYear, generateClassmates, addMasteryExp, generateName, getWeaponTypeFromItem, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, findAvailableBattlePosition, calculateFinalStats } from '../utils';
+import { addDays, getYear, generateClassmates, addMasteryExp, generateName, getWeaponTypeFromItem, getTierByLevel, generateCompanionStats, generateDefaultVisualUrl, getStudentVisualUrl, findAvailableBattlePosition, calculateFinalStats } from '../utils';
 import { WEAPON_TYPE_KOREAN, MAX_PARTY_SIZE, WORLD_GEOGRAPHY, SCHOOL_CONFIG } from '../constants';
 import { chatWithStudent } from '../services/geminiService';
 import { ensureHomeroomTeacher } from '../services/schoolTeacherService';
@@ -619,7 +619,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             maxExp: level * 100, 
             statPoints: 0, 
             classTier: tier, 
-            visualUrl: student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, character.race, student.gender),
+            visualUrl: getStudentVisualUrl({ ...student, race: character.race }),
             skills: [], 
             equipment: {}, 
             inventory: [], 
@@ -1202,7 +1202,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                 id: s.id,
                 isPlayer: false,
                 name: s.name,
-                visualUrl: s.visualUrl || generateDefaultVisualUrl(s.name, s.nation || '아시아', s.race || '인간', s.gender || '남성'),
+                visualUrl: getStudentVisualUrl(s),
                 level: sLvl,
                 gender: s.gender,
                 nation: s.nation,
@@ -1262,7 +1262,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     id: s.id,
                     isPlayer: false,
                     name: s.name,
-                    visualUrl: s.visualUrl || generateDefaultVisualUrl(s.name, s.nation || '아시아', s.race || '인간', s.gender || '남성'),
+                    visualUrl: getStudentVisualUrl(s),
                     level: sLvl,
                     gender: s.gender,
                     nation: s.nation,
@@ -1293,7 +1293,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                     id: `virtual_elite_${i}`,
                     isPlayer: false,
                     name: `${cName} [${(i % 5) + 2}반]`,
-                    visualUrl: generateDefaultVisualUrl(`Elite_${i}`, nat, '인간', i % 2 === 0 ? '남성' : '여성'),
+                    visualUrl: generateDefaultVisualUrl(`Elite_${i}`, nat, '인간', i % 2 === 0 ? '남성' : '여성', true),
                     level: lvl,
                     gender: i % 2 === 0 ? '남성' : '여성',
                     nation: nat,
@@ -1728,7 +1728,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             >
                                                 <div className="flex items-center min-w-0 pr-2">
                                                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden mr-2.5 shrink-0">
-                                                        <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                                        <img src={getStudentVisualUrl(student)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="truncate">
                                                         <div className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5 truncate">
@@ -1811,7 +1811,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             >
                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                     <div className="w-9 h-9 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0">
-                                                        <img src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation, student.race, student.gender)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                                        <img src={getStudentVisualUrl(student)} alt={student.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                     </div>
                                                     <div className="truncate">
                                                         <div className="text-xs font-bold text-slate-200 truncate flex items-center gap-1">
@@ -2005,7 +2005,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                         <div className="p-4 border-b border-cyan-900/50 bg-cyan-950/20 flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-[#16203a] border border-cyan-500 overflow-hidden">
-                                    <img src={chatStudent.visualUrl || generateDefaultVisualUrl(chatStudent.name, chatStudent.nation, chatStudent.race, chatStudent.gender)} alt={chatStudent.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                    <img src={getStudentVisualUrl(chatStudent)} alt={chatStudent.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                 </div>
                                 <div>
                                     <div className="font-bold text-white text-sm">{chatStudent.name}</div>
@@ -2116,7 +2116,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                             <div className="flex items-center overflow-hidden">
                                                 <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center mr-3 shrink-0 overflow-hidden">
                                                     <img 
-                                                        src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation || '아시아', student.race, student.gender)} 
+                                                        src={getStudentVisualUrl(student)} 
                                                         alt={student.name}
                                                         className="w-full h-full object-cover"
                                                         referrerPolicy="no-referrer"
@@ -2143,7 +2143,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
                                                 <div className="flex items-center overflow-hidden">
                                                     <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center mr-3 shrink-0 overflow-hidden">
                                                         <img 
-                                                            src={student.visualUrl || generateDefaultVisualUrl(student.name, student.nation || '아시아', student.race, student.gender)} 
+                                                            src={getStudentVisualUrl(student)} 
                                                             alt={student.name}
                                                             className="w-full h-full object-cover"
                                                             referrerPolicy="no-referrer"

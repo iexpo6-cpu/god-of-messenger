@@ -40,7 +40,7 @@ const PortraitPicker: React.FC<{ value?: string; onChange: (url: string) => void
     const regions = useMemo(() => Object.keys(CHARACTER_PRESETS).filter(r => (CHARACTER_PRESETS as any)[r]?.length), []);
     const [region, setRegion] = useState<string>(regions[0] || '아시아');
     const [busy, setBusy] = useState(false);
-    const list: { id: string; url: string; label: string }[] = ((CHARACTER_PRESETS as any)[region] || []).slice(0, 60);
+    const list: { id: string; url: string; label: string }[] = ((CHARACTER_PRESETS as any)[region] || []);
 
     const upload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
