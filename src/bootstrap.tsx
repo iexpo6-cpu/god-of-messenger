@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import AppErrorBoundary from './components/AppErrorBoundary';
 import { initPerfMode } from './services/perfMode';
 import { initGlobalImageCache } from './services/imageCacheService';
 
@@ -68,10 +69,15 @@ root.render(<SlaveMarketTester />);
   import('./dev/WalkCheckTester').then(({ default: WalkCheckTester }) => {
     root.render(<WalkCheckTester />);
   });
+} else if ((import.meta as any).env.DEV && new URLSearchParams(window.location.search).has('crash')) {
+  const Crash = (): never => { throw new Error('복구 화면 시험용 오류'); };
+  root.render(<AppErrorBoundary><Crash /></AppErrorBoundary>);
 } else {
   root.render(
     <React.StrictMode>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </React.StrictMode>
   );
 }
