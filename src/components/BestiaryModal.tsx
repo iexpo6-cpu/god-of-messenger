@@ -1,3 +1,4 @@
+import { bossArtCodeOf, bossFormArtOf, bossFormPhasesOf } from '../services/bossSheets';
 import React, { useState, useMemo } from 'react';
 import { Character, BestiaryEntry, ItemRarity, Enemy, SkillType, Stats } from '../types';
 import { X, Skull, Eye, Info, Sword, Shield, Zap, Search, BookOpen, Target, Sparkles, ChevronLeft, ChevronRight, Lock, AlertCircle, Package, Crown, Star, Flame, Trophy, Coins, Brain, Heart, Activity, Check, MapPin } from 'lucide-react';
@@ -192,6 +193,7 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
     const [activeTab, setActiveTab] = useState<TabOption>('all');
     const [sortBy, setSortBy] = useState<SortOption>('name_asc');
     const [activeLootTooltip, setActiveLootTooltip] = useState<string | null>(null);
+    const [zoomForm, setZoomForm] = useState<{ src: string; label: string } | null>(null);
 
     const bestiaryData = character.bestiary || {};
 
@@ -801,6 +803,45 @@ const BestiaryModal: React.FC<Props> = ({ character, onClose }) => {
                                             )}
                                         </div>
                                     </div>
+
+                                    {/* 해방 모습: 싸우면서 본 단계만 열린다 */}
+                                    {selectedBossInfo && bossFormPhasesOf(selectedBossInfo.visualUrl).length > 0 && (() => {
+                                        const seen = character.seenBossForms?.[bossArtCodeOf(selectedBossInfo.visualUrl) || ''] || 1;
+                                        const forms = [
+                                            { phase: 1, label: '본래 모습', src: seen > 1 || isDefeated ? selectedBossInfo.visualUrl : undefined },
+                                            ...bossFormPhasesOf(selectedBossInfo.visualUrl).map(p => ({ phase: p, label: `${p}단계 해방`, src: p <= seen ? bossFormArtOf(selectedBossInfo.visualUrl, p) : undefined }))
+                                        ];
+                                        return (
+                                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-lg">
+                                                <h4 className="text-xs font-bold text-amber-500 tracking-wider flex items-center gap-2 border-b border-white/5 pb-2">
+                                                    <Sparkles size={14} /> 해방 모습
+                                                </h4>
+                                                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                                                    {forms.map(f => (
+                                                        <button
+                                                            key={f.phase}
+                                                            type="button"
+                                                            disabled={!f.src}
+                                                            onClick={() => f.src && setZoomForm({ src: f.src, label: `${selectedName} · ${f.label}` })}
+                                                            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-[#0c1324] p-2 enabled:hover:border-amber-400/60 enabled:cursor-pointer"
+                                                        >
+                                                            <span className="w-full aspect-square flex items-center justify-center overflow-hidden rounded-lg bg-black/30">
+                                                                {f.src ? <img src={f.src} alt={f.label} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-contain" /> : <Lock size={22} className="text-slate-600" />}
+                                                            </span>
+                                                            <span className={`text-[10px] font-bold ${f.src ? 'text-slate-200' : 'text-slate-500'}`}>{f.src ? f.label : '아직 못 봄'}</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+
+                                    {zoomForm && (
+                                        <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-3 bg-black/90 p-4 cursor-pointer" onClick={() => setZoomForm(null)}>
+                                            <img src={zoomForm.src} alt={zoomForm.label} referrerPolicy="no-referrer" className="max-w-full max-h-[80vh] object-contain" />
+                                            <p className="text-sm font-black text-amber-200">{zoomForm.label}</p>
+                                        </div>
+                                    )}
 
                                     {isDefeated ? (
                                         <div className="space-y-5 sm:space-y-6">

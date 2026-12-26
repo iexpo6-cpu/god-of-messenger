@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bossPhaseInfo, buildBossTelegraphs, clampBossHp, drawTelegraphShape, isInTelegraph, raiseBossPhase } from '../../services/bg3BossPhase';
+import { drawBossPhaseScars, makeBossPhaseScar, playBossPhaseSound, type Bg3PhaseScar } from '../../services/bg3PhaseFx';
+import { bossFormsSeen } from '../../services/bossFormSeen';
 import CutsceneYouTube from '../CutsceneYouTube';
 import Bg3TutorialOverlay, { clearBg3Tutorial, isBg3TutorialReserved } from './Bg3TutorialOverlay';
 import { bgmManager } from '../../services/bgmManager';
@@ -433,6 +435,8 @@ import {
 } from 'lucide-react';
 
 export interface Bg3BattleResult {
+    /** 이번 전투에서 본 보스 해방 단계 (보스 그림 코드 → 단계) */
+    bossForms?: Record<string, number>;
     isVictory: boolean;
     isRetreat?: boolean;
     turns: number;
@@ -1018,6 +1022,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // 카메라가 멈춰 있을 때 그대로 다시 찍는 배경·바닥 한 장
     const backdropRef = useRef<{ canvas: HTMLCanvasElement | null; key: string; lastKey: string }>({ canvas: null, key: '', lastKey: '' });
     const shakeRef = useRef<{ intensity: number; until: number }>({ intensity: 0, until: 0 });
+    // 보스 해방이 남긴 바닥 균열·색
+    const phaseScarsRef = useRef<Bg3PhaseScar[]>([]);
     // 타격감: 맞는 순간 섬광 · 밀려남 · 아주 짧은 정지 · 치명타 테두리
     const impactFlashesRef = useRef<ImpactFlash[]>([]);
     const knockRef = useRef<Record<string, { dx: number; dy: number; start: number; dur: number }>>({});
@@ -1769,6 +1775,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
                 window.setTimeout(() => {
                     onComplete({
+                        bossForms: bossFormsSeen(nextUnits),
                         isVictory: true,
                         turns: curRound,
                         playerFinalHp: playerUnit ? Math.max(1, playerUnit.hp) : Math.max(1, character.stats.hp || 1),
@@ -1807,6 +1814,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
                 window.setTimeout(() => {
                     onComplete({
+                        bossForms: bossFormsSeen(nextUnits),
                         isVictory: false,
                         turns: curRound,
                         playerFinalHp: 0,
@@ -1938,6 +1946,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
         });
         onComplete({
+            bossForms: bossFormsSeen(unitsRef.current),
             isVictory: false,
             isRetreat: true,
             turns: roundNum,
@@ -3924,6 +3933,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             }
             backdrop.lastKey = backdropKey;
+            drawBossPhaseScars(ctx, phaseScarsRef.current, arenaW, arenaH, now);
 
             // 0. 일반 사냥 전용 '도망 구역 (Escape Zone)' 렌더링 (전장 하단 후방)
             if (canFlee) {
@@ -5377,6 +5387,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         setPhaseCutIn({ name: boss.name, title: info.title, line: info.line, color: info.color, image: bossFormArtOf(boss.visualUrl, next.bossPhase) || boss.visualUrl || boss.spriteUrl, phase: next.bossPhase!, key: Date.now() });
         pushCombatLog(`🔥 [${info.title}] ${boss.name}이(가) ${next.bossPhase}단계에 들어섰습니다! 공격력 +15%, 보호막 생성!`, 'warn', roundNum);
         spawnParticles(boss.x, boss.y - 20, info.color, 60, 6);
+        phaseScarsRef.current.push(makeBossPhaseScar(boss.x, boss.y + 18, info.color, next.bossPhase!));
+        playBossPhaseSound(next.bossPhase!);
         triggerShake(16, 600);
     }, [units]);
     useEffect(() => {

@@ -29,6 +29,11 @@ export const bossSheetOf = (imageUrl?: string): BossSheet | undefined => {
 const imageCode = (imageUrl?: string) => imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
 const visualBase = () => (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/') + 'assets/visuals/';
 
+export const bossArtCodeOf = imageCode;
+
+/** 이 보스에게 그림이 있는 해방 단계들 (없으면 빈 목록) */
+export const bossFormPhasesOf = (imageUrl: string | undefined): number[] => [2, 3].filter(p => !!bossFormArtOf(imageUrl, p));
+
 /** 해방 단계의 그림. 그 단계 그림이 없으면 undefined (원래 그림을 쓴다) */
 export const bossFormArtOf = (imageUrl: string | undefined, phase = 1): string | undefined => {
     const id = imageCode(imageUrl);

@@ -2216,6 +2216,8 @@ export interface Character {
                 availableTitles?: string[]; // [NEW]
   equippedTitleId?: string; // [NEW]
     bestiary?: Record<string, BestiaryEntry>;
+    /** 싸우면서 본 보스 해방 단계 (보스 그림 코드 → 단계) */
+    seenBossForms?: Record<string, number>;
     pendingSchoolQuest?: { questId: string, schoolName: string, tier: string, rewards: { gold: number, exp: number }, statGains: any, studentsToTeach?: SimpleStudent[] }; // [NEW]
     instantDungeons?: InstantDungeon[]; // [NEW]
     trackedQuestIds?: string[]; // [NEW] 퀘스트 추적 UI용 ID 목록

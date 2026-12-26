@@ -2,6 +2,7 @@
  * 게임 본 화면: 상시 퀘스트 트래커, 전투 화면 / 탐험(맵·도시·로그) 화면, 선택지 버튼.
  * App.tsx에서 JSX를 그대로 옮긴 컴포넌트다. 필요한 상태·함수는 같은 이름의 props로 받는다.
  */
+import { mergeSeenBossForms } from '../../services/bossFormSeen';
 import QuestTracker from '../QuestTracker';
 import { retreatToOutskirtsHub } from '../../utils/outskirtsEvents';
 import React, { Suspense } from 'react';
@@ -484,6 +485,7 @@ const AppMainView: React.FC<AppMainViewProps> = (props) => {
                                     }
 
                                     const finalStates = createInitialParticipantStates(updatedChar);
+                                    updatedChar.seenBossForms = mergeSeenBossForms(updatedChar.seenBossForms, srpgResult.bossForms);
                                     handleUpdateCharacter(updatedChar);
 
                                     if (srpgResult.isVictory) {
