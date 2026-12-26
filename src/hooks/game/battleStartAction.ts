@@ -224,17 +224,17 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                 statBonus = isFinalExam ? 0.85 : 0.75;
                 hpBonus = isFinalExam ? 1.0 : 0.85;
             } else if (schoolTier === 'Middle') {
-                targetLevel = scaled(isFinalExam ? 0.9 : 0.8);
+                targetLevel = scaled(isFinalExam ? 0.7 : 0.6);
                 monsterName = isFinalExam ? "중등부 상급 평가 로봇" : "강화 전투 시뮬레이터";
-                statBonus = isFinalExam ? 0.9 : 0.8;
-                hpBonus = isFinalExam ? 1.1 : 0.95;
+                statBonus = isFinalExam ? 0.7 : 0.6;
+                hpBonus = isFinalExam ? 0.85 : 0.7;
             } else {
                 // High (고등부)
                 const isTournamentFinal = actionText.includes('토너먼트') || isFinalExam;
-                targetLevel = scaled(isTournamentFinal ? 1.0 : 0.9);
+                targetLevel = scaled(isTournamentFinal ? 0.8 : 0.7);
                 monsterName = isTournamentFinal ? "고등부 결승 수석 시뮬레이터" : "특급 전투 시뮬레이터 골렘";
-                statBonus = isTournamentFinal ? 0.95 : 0.85;
-                hpBonus = isTournamentFinal ? 1.2 : 1.05;
+                statBonus = isTournamentFinal ? 0.75 : 0.65;
+                hpBonus = isTournamentFinal ? 0.9 : 0.8;
                 if (isTournamentFinal) {
                     isPvP = true;
                     actionText += "\n[System Context: School Tournament Final. Non-lethal duel.]";
@@ -260,8 +260,8 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                     level: Math.max(1, Math.floor(targetLevel / 5)),
                     maxLevel: 10,
                     currentMastery: 0,
-                    effectFormula: isFinalExam ? "STR*1.3" : "STR*1.15",
-                    powerRatio: isFinalExam ? 130 : 115,
+                    effectFormula: schoolTier === 'Elementary' ? (isFinalExam ? "STR*1.3" : "STR*1.15") : "STR*1.0",
+                    powerRatio: schoolTier === 'Elementary' ? (isFinalExam ? 130 : 115) : 100,
                     targetType: 'single' as const,
                     description: "수험생의 방어 태세를 꿰뚫는 시험용 제압 공격입니다."
                 },
@@ -273,8 +273,8 @@ export function runBattleStartAction(ctx: RunBattleStartActionContext): void {
                     level: Math.max(1, Math.floor(targetLevel / 5)),
                     maxLevel: 10,
                     currentMastery: 0,
-                    effectFormula: isFinalExam ? "INT*1.3" : "INT*1.15",
-                    powerRatio: isFinalExam ? 130 : 115,
+                    effectFormula: schoolTier === 'Elementary' ? (isFinalExam ? "INT*1.3" : "INT*1.15") : "INT*1.0",
+                    powerRatio: schoolTier === 'Elementary' ? (isFinalExam ? 130 : 115) : 100,
                     targetType: 'aoe' as const,
                     description: "전장 전체를 압박하는 시험 평가용 파동 공격입니다."
                 },
