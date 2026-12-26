@@ -52,12 +52,8 @@ console.log('[3/4] Syncing src/dist -> project root (all top-level files & folde
 cleanOldAssetBundles(path.join(rootDir, 'assets'));
 copyRecursiveSync(srcDist, rootDir);
 
-const publicAssetsDir = path.join(rootDir, 'public', 'assets');
-if (fs.existsSync(publicAssetsDir)) {
-  console.log('[3.5/4] Syncing public/assets -> dist/assets and root assets...');
-  copyRecursiveSync(publicAssetsDir, path.join(distDir, 'assets'));
-  copyRecursiveSync(publicAssetsDir, path.join(rootDir, 'assets'));
-}
+// 저장소 루트의 public/assets 는 옛 사본이라 복사하지 않는다 (새 그림을 옛 그림으로 덮어썼음).
+// 게임 그림의 원본은 src/public 하나이고, Vite 빌드 결과에 이미 들어 있다.
 
 // GitHub Pages에 올라가는 것은 dist뿐이라 여기만 줄인다. 실패해도 배포는 계속한다.
 console.log('[3.8/4] Shrinking dist images (lossless)...');
