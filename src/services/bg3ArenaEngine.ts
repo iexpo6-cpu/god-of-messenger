@@ -184,6 +184,8 @@ export interface Bg3Unit {
     mp: number;
     maxMp: number;
     shieldHp: number;
+    /** 방어 태세·보스 해방으로 얻은 보호막 (상태 효과에 없는 몫, shieldHp에 포함) */
+    bonusShieldHp?: number;
     maxShieldHp: number;
     breakGauge?: number;
     maxBreakGauge?: number;

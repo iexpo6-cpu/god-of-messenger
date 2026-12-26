@@ -77,6 +77,7 @@ export const raiseBossPhase = (u: Bg3Unit): Bg3Unit => {
         breakGauge: u.maxBreakGauge,
         atk: Math.round(u.atk * 1.15),
         shieldHp: (u.shieldHp || 0) + Math.round(u.maxHp * 0.06),
+        bonusShieldHp: (u.bonusShieldHp || 0) + Math.round(u.maxHp * 0.06),
         maxShieldHp: Math.max(u.maxShieldHp || 0, Math.round(u.maxHp * 0.25)),
     };
 };

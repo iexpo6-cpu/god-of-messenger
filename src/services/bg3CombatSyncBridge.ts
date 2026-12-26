@@ -229,8 +229,8 @@ export const syncUnitFromSourceEntity = (unit: Bg3Unit): Bg3Unit => {
         wis: finalStats?.wis ?? unit.wis,
         def: finalStats?.def ?? unit.def,
         ctrl: finalStats?.ctrl ?? unit.ctrl,
-        shieldHp: totalShield,
-        maxShieldHp: Math.max(unit.maxShieldHp || 0, totalShield),
+        shieldHp: totalShield + (unit.bonusShieldHp || 0),
+        maxShieldHp: Math.max(unit.maxShieldHp || 0, totalShield + (unit.bonusShieldHp || 0)),
         activeBuffs: nextActiveBuffs,
         activeStatuses: nextActiveStatuses
     };
@@ -823,6 +823,17 @@ export const applyBg3DamageWithShieldAndRevival = (
         if (shieldRes.totalLog && shieldRes.totalLog.trim()) {
             shieldRes.totalLog.trim().split('\n').forEach(l => l.trim() && logs.push(l.trim()));
         }
+    }
+
+    // 방어 태세·보스 해방 보호막
+    const bonus = working.bonusShieldHp || 0;
+    if (bonus > 0 && remainingDamage > 0) {
+        const used = Math.min(bonus, remainingDamage);
+        working.bonusShieldHp = bonus - used;
+        working.shieldHp = Math.max(0, (working.shieldHp || 0) - used);
+        remainingDamage -= used;
+        shieldAbsorbed += used;
+        logs.push(`🛡️ ${working.name}의 보호막이 ${formatKoreanNumber(used)} 피해를 막았습니다.`);
     }
 
     // 2. 잔여 피해를 HP에 적용

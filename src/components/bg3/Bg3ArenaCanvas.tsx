@@ -852,6 +852,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const mobileZoom = typeof window !== 'undefined' && window.innerWidth < 768 ? (arenaTheme === 'tournament' ? 1.15 : 1.3) : 1;
     const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.65 : arenaTheme === 'tournament' ? 1.15 : 1.38) * mobileZoom).toFixed(2));
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
+    const defaultZoomRef = useRef(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
     const overviewModeRef = useRef(false);
     overviewModeRef.current = overviewMode;
     const [activeVideo, setActiveVideo] = useState<{ url: string; duration: number } | null>(null);
@@ -1042,6 +1043,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         [initiativeOrder, turnIdx, units]
     );
     const isPlayerTurn = Boolean(activeUnit && activeUnit.team === 'ally' && !battleEnded);
+    // 아래쪽 퀵 슬롯·버튼 줄이 차례마다 사라졌다 나타나지 않게, 적 차례에는 마지막 아군을 (누를 수 없게) 보여 준다
+    const lastAllyIdRef = useRef<string | null>(null);
+    if (activeUnit?.team === 'ally') lastAllyIdRef.current = activeUnit.id;
+    const hudUnit = activeUnit?.team === 'ally'
+        ? activeUnit
+        : units.find(u => u.id === lastAllyIdRef.current) || units.find(u => u.isPlayer) || null;
 
     // 캐릭터 전용 테마곡: 테마곡이 있는 플레이어·커스텀 동료의 차례에는 그 곡, 다른 차례에는 전투 곡
     const activeThemeUrl = useMemo(() => {
@@ -1216,6 +1223,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         return () => ro.disconnect();
     }, []);
 
+    // 전장이 넓어 화면에 다 맞춘 배율로는 인물과 글자가 너무 작다: 화면 크기를 재면 한 번, 읽을 만한 배율까지 올린다
+    const zoomFittedRef = useRef(false);
+    useEffect(() => {
+        const el = containerRef.current;
+        if (zoomFittedRef.current || isTournamentArena || !el) return;
+        const { width, height } = el.getBoundingClientRect();
+        if (width <= 100 || height <= 100) return;
+        zoomFittedRef.current = true;
+        const target = (width < 640 ? 0.4 : 0.55) * (isLargeWar ? 0.85 : 1);
+        const need = target / Math.min(width / arenaW, height / arenaH);
+        const next = +Math.min(4.5, Math.max(zoom, need)).toFixed(2);
+        defaultZoomRef.current = next;
+        setZoom(next);
+    }, [viewportSize, isTournamentArena]);
+
     // Auto-focus camera on active unit turn (unless overview mode is enabled)
     useEffect(() => {
         if (overviewMode) {
@@ -1227,6 +1249,33 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             cameraTargetRef.current = { x: cur.x, y: cur.y };
         }
     }, [activeUnitId, overviewMode, arenaW, arenaH]);
+
+    // 전투를 시작하면(입장 영상·안내가 끝난 뒤) 적 쪽을 한 번 비추고 돌아온다
+    const enemyPeekDoneRef = useRef(false);
+    useEffect(() => {
+        if (enemyPeekDoneRef.current || isTournamentArena || activeVideo || tutorialOpen) return;
+        let back = 0;
+        const go = window.setTimeout(() => {
+            const foes = unitsRef.current.filter(u => u.team === 'enemy' && u.hp > 0);
+            if (foes.length === 0) return;
+            enemyPeekDoneRef.current = true;
+            const focus = foes.filter(u => u.isBoss);
+            const list = focus.length > 0 ? focus : foes;
+            cameraTargetRef.current = { x: list.reduce((s, u) => s + u.x, 0) / list.length, // 보스는 발 위치가 기준이라 몸이 화면에 들어오게 위를 본다
+                y: list.reduce((s, u) => s + u.y, 0) / list.length - (focus.length > 0 ? 130 : 0) };
+            setBannerMsg(`👁️ 적 ${foes.length}명 확인! 바닥을 눌러 이동하거나 스킬을 선택하세요.`);
+            back = window.setTimeout(() => {
+                const cur = unitsRef.current.find(u => u.id === activeUnitIdRef.current && u.hp > 0);
+                if (cur) cameraTargetRef.current = { x: cur.x, y: cur.y };
+            }, 1500);
+        }, 600);
+        return () => {
+            window.clearTimeout(go);
+            if (back) window.clearTimeout(back);
+        };
+    }, [activeVideo, tutorialOpen, isTournamentArena]);
+    const activeUnitIdRef = useRef(activeUnitId);
+    activeUnitIdRef.current = activeUnitId;
 
     // WASD / Arrow keys camera panning on vast battlefield
     useEffect(() => {
@@ -3154,21 +3203,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             hitAllies.forEach(a => {
                                 let dmg = Math.max(120, Math.round(cur.atk * tg.damageMultiplier));
                                 if (a.isDefending) dmg = Math.max(1, Math.floor(dmg * 0.5));
-                                const shield = a.shieldHp || 0;
-                                const absorbed = Math.min(shield, dmg);
-                                const hpDmg = Math.max(0, dmg - absorbed);
-                                cb().addFloatText(a.x, a.y - 28, `☄️ -${formatCompactKorean(dmg)}`, '#f43f5e', 1.25);
-                                nextU = nextU.map(u => {
-                                    if (u.id !== a.id) return u;
-                                    const nextHp = Math.max(0, u.hp - hpDmg);
-                                    const nextShield = Math.max(0, shield - absorbed);
-                                    if (u.sourceEntity && (u.sourceEntity as any).stats) {
-                                        (u.sourceEntity as any).stats.hp = nextHp;
-                                    }
-                                    return { ...u, hp: nextHp, shieldHp: nextShield };
-                                });
+                                const latest = nextU.find(u => u.id === a.id);
+                                if (!latest) return;
+                                const res = applyBg3DamageWithShieldAndRevival(latest, dmg);
+                                nextU = nextU.map(u => (u.id === a.id ? res.unit : u));
+                                cb().addFloatText(a.x, a.y - 28, `☄️ -${formatCompactKorean(res.hpDamage)}`, '#f43f5e', 1.25);
+                                if (res.shieldAbsorbed > 0) cb().addFloatText(a.x, a.y - 44, `🛡️ 보호막 -${formatCompactKorean(res.shieldAbsorbed)}`, '#38bdf8', 1.0);
+                                res.logs.forEach(l => pushCombatLog(l, res.revived ? 'heal' : 'info', roundNum));
+                                if (res.revived) cb().addFloatText(a.x, a.y - 60, '✨ 불사/환생 발동!', '#fde047', 1.25);
                             });
-                            setUnits(nextU);
+                            commitUnits(nextU);
                             if (cb().checkBattleOutcome(nextU, roundNum)) {
                                 setBusySafe(false);
                                 return;
@@ -3606,7 +3650,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                           ...u,
                           hasAction: false,
                           isDefending: true,
-                          shieldHp: (u.shieldHp || 0) + shAdd,
+                          // 방어 보호막은 겹쳐 쌓지 않고 큰 쪽으로 채운다
+                          bonusShieldHp: Math.max(u.bonusShieldHp || 0, shAdd),
+                          shieldHp: (u.shieldHp || 0) - (u.bonusShieldHp || 0) + Math.max(u.bonusShieldHp || 0, shAdd),
                           maxShieldHp: Math.max(u.maxShieldHp || 0, (u.shieldHp || 0) + shAdd),
                           breakGauge: (activeUnit.sourceEntity as any)?.breakGauge ?? u.breakGauge
                       }
@@ -4916,6 +4962,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (!lowSpec && (monArt || bossSize)) drawAttackFx(ctx, ux, drawY + 18, bodySize, now, attackRef.current[u.id]);
                 drawHitFx(ctx, ux, drawY + 18, bodySize, now, hurtRef.current[u.id]);
 
+                // 화면에서 글자가 9px 안팎으로 보이도록 이름표를 통째로 키운다 (아래 ctx.restore까지)
+                const plateK = Math.max(1, Math.min(1.8, 1.05 / scale));
                 // Name + HP Bar (12px, 내부에 HP 수치+% 정렬) + MP Bar (10px, 내부에 MP % 정렬) + Shield Bar
                 const barW = u.isBoss ? 116 : 86;
                 const hpBarH = 12;
@@ -4926,6 +4974,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const barY = Math.max(42, drawY - Math.max(u.isBoss ? 96 : 68, monTop));
                 const hpPct = Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)));
                 const hpPctInt = Math.round(hpPct * 100);
+
+                ctx.save();
+                ctx.translate(ux, barY + 22);
+                ctx.scale(plateK, plateK);
+                ctx.translate(-ux, -(barY + 22));
 
                 // HP 바 배경 & 채움
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
@@ -5043,6 +5096,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.fillStyle = '#fef08a';
                     ctx.fillText(tip, ux, barY - 23);
                 }
+                ctx.restore();
             });
             heldDraws.forEach(draw => draw());
 
@@ -5776,7 +5830,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
-                            setZoom(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
+                            setZoom(defaultZoomRef.current);
                         }}
                         className="min-h-[36px] px-2 rounded-lg bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-xs border border-amber-200/15 flex items-center justify-center"
                         title="기본 배율로 초기화"
@@ -6390,16 +6444,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             </div>
 
             {/* SRPG 숏컷 바 (CombatInterface.tsx와 100% 동일한 CombatQuickSlots + 키보드 단축키!) */}
-            {activeUnit && activeUnit.team === 'ally' && !battleEnded && (
-                <div className="shrink-0 z-20 bg-[#070b16]/95 border-t border-white/10 px-2 py-1">
+            {hudUnit && (
+                <div className={`shrink-0 z-20 bg-[#070b16]/95 border-t border-white/10 px-2 py-1 ${isPlayerTurn ? '' : 'opacity-50 pointer-events-none'}`}>
                     <CombatQuickSlots
-                        currentUnit={activeAllyEntity}
+                        currentUnit={(hudUnit.sourceEntity as Character | Companion) || character}
                         player={character}
-                        availableSkillList={activeUnit.skills}
+                        availableSkillList={hudUnit.skills}
                         shortcuts={activeShortcuts}
                         combatKeybinds={combatKeybinds}
                         isPlayerOrManualCompanionTurn={Boolean(isPlayerTurn && !isBusy)}
-                        isPlayerUnit={Boolean(activeUnit.isPlayer)}
+                        isPlayerUnit={Boolean(hudUnit.isPlayer)}
                         isAutoBattle={autoBattle}
                         isLoading={isBusy}
                         formatKeyDisplay={formatKeyDisplay}
@@ -6413,24 +6467,24 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             <div className="relative shrink-0 z-20 bg-gradient-to-t from-[#070b16] via-[#0c1324] to-[#0f1830] backdrop-blur-md border-t border-amber-200/15 shadow-[0_-12px_30px_rgba(0,0,0,.55)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
                 {/* 좌측: 활성 유닛 & BG3 행동 경제 리소스 */}
-                {activeUnit ? (
-                    <div className="flex items-center gap-2.5">
-                        <div>
+                {hudUnit ? (
+                    <div className="flex items-center gap-2.5 max-sm:flex-col max-sm:items-start max-sm:gap-1">
+                        <div className="min-h-[56px]">
                             <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-black text-white">{activeUnit.name}</span>
-                                <span className="text-[10px] text-slate-400">{activeUnit.jobLabel}</span>
+                                <span className="text-xs font-black text-white">{hudUnit.name}</span>
+                                <span className="text-[10px] text-slate-400">{hudUnit.jobLabel}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-[10px] font-mono mt-0.5 flex-wrap">
-                                <span className="text-emerald-400">HP {formatCompactKorean(activeUnit.hp)}/{formatCompactKorean(activeUnit.maxHp)}</span>
-                                <span className="text-sky-400">MP {formatCompactKorean(activeUnit.mp)}/{formatCompactKorean(activeUnit.maxMp)}</span>
-                                {(activeUnit.shieldHp || 0) > 0 && (
+                            <div className="flex items-center gap-2 text-[10px] font-mono mt-0.5 whitespace-nowrap">
+                                <span className="text-emerald-400">HP {formatCompactKorean(hudUnit.hp)}/{formatCompactKorean(hudUnit.maxHp)}</span>
+                                <span className="text-sky-400">MP {formatCompactKorean(hudUnit.mp)}/{formatCompactKorean(hudUnit.maxMp)}</span>
+                                {(hudUnit.shieldHp || 0) > 0 && (
                                     <span className="text-cyan-300 font-bold bg-cyan-950/70 px-1.5 py-0.2 rounded border border-cyan-500/50">
-                                        🛡️ 마나쉴드 +{formatCompactKorean(activeUnit.shieldHp)}
+                                        🛡️ +{formatCompactKorean(hudUnit.shieldHp)}
                                     </span>
                                 )}
                             </div>
                             {/* 적용 중인 버프 & 상태이상: 모바일에서도 한 줄 요약 + 클릭 펼치기/접기로 깔끔하게! */}
-                            {((activeUnit.activeBuffs || []).length > 0 || (activeUnit.activeStatuses || []).length > 0) && (
+                            {((hudUnit.activeBuffs || []).length > 0 || (hudUnit.activeStatuses || []).length > 0) && (
                                 <div className="mt-1">
                                     <div className="flex items-center gap-1 flex-wrap">
                                         <button
@@ -6438,13 +6492,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                             onClick={() => setBottomBuffsOpen(v => !v)}
                                             className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-950/85 hover:bg-amber-900/90 border border-amber-400/60 text-amber-200 transition-colors"
                                         >
-                                            <span>✨ 버프 {(activeUnit.activeBuffs || []).length}</span>
-                                            {(activeUnit.activeStatuses || []).length > 0 && (
-                                                <span className="text-rose-300">· ⚠️{(activeUnit.activeStatuses || []).length}</span>
+                                            <span>✨ 버프 {(hudUnit.activeBuffs || []).length}</span>
+                                            {(hudUnit.activeStatuses || []).length > 0 && (
+                                                <span className="text-rose-300">· ⚠️{(hudUnit.activeStatuses || []).length}</span>
                                             )}
                                             <span className="text-[9px] text-amber-300/90">{bottomBuffsOpen ? '접기 ▲' : '보기 ▼'}</span>
                                         </button>
-                                        {!bottomBuffsOpen && (activeUnit.activeBuffs || []).slice(0, 2).map(b => (
+                                        {!bottomBuffsOpen && (hudUnit.activeBuffs || []).slice(0, 2).map(b => (
                                             <span
                                                 key={b.name}
                                                 className="hidden sm:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-400/40 text-amber-200 truncate max-w-[140px]"
@@ -6455,12 +6509,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                     </div>
                                     {bottomBuffsOpen && (
                                         <div className="flex items-center gap-1 mt-1 flex-wrap max-h-24 overflow-y-auto pr-1">
-                                            {(activeUnit.activeBuffs || []).map(b => (
+                                            {(hudUnit.activeBuffs || []).map(b => (
                                                 <span key={b.name} className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950/75 border border-amber-400/50 text-amber-200">
                                                     ✨ {b.name} · {b.turns}T
                                                 </span>
                                             ))}
-                                            {(activeUnit.activeStatuses || []).map(s => (
+                                            {(hudUnit.activeStatuses || []).map(s => (
                                                 <span key={s.name} className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-950/75 border border-rose-400/50 text-rose-200">
                                                     ⚠️ {s.name} · {s.turns}T
                                                 </span>
@@ -6473,13 +6527,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         <div className="flex items-center gap-1 text-[10px] font-bold flex-wrap shrink-0">
                             <span
                                 className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-300"
-                                title={`AGI ${formatCompactKorean(activeUnit.agi)} 기반 1턴 이동 거리: 최대 ${activeUnit.moveMeters.toFixed(1)}m`}
+                                title={`AGI ${formatCompactKorean(hudUnit.agi)} 기반 1턴 이동 거리: 최대 ${hudUnit.moveMeters.toFixed(1)}m`}
                             >
-                                🔵 {activeUnit.remainingMeters.toFixed(1)}m (AGI {formatCompactKorean(activeUnit.agi)})
+                                🔵 {hudUnit.remainingMeters.toFixed(1)}m (AGI {formatCompactKorean(hudUnit.agi)})
                             </span>
                             <span
                                 className={`px-1.5 py-0.5 rounded border ${
-                                    activeUnit.hasAction
+                                    hudUnit.hasAction
                                         ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                                         : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
                                 }`}
@@ -6488,7 +6542,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             </span>
                             <span
                                 className={`px-1.5 py-0.5 rounded border ${
-                                    activeUnit.hasBonusAction
+                                    hudUnit.hasBonusAction
                                         ? 'bg-orange-500/20 border-orange-400 text-orange-300'
                                         : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
                                 }`}
@@ -6497,7 +6551,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             </span>
                             <span
                                 className={`px-1.5 py-0.5 rounded border ${
-                                    activeUnit.hasReaction
+                                    hudUnit.hasReaction
                                         ? 'bg-purple-500/20 border-purple-400 text-purple-300'
                                         : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
                                 }`}
@@ -6511,7 +6565,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 )}
 
                 {/* 중앙: BG3 핵심 전투 커맨드 (자유이동 · 전체 스킬창 · 밀치기 · 도약 · 방어 · 아이템) */}
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="grid grid-cols-4 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:flex-wrap [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>button]:px-1 max-sm:[&>button]:text-[11px]">
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy}
@@ -6523,7 +6577,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             actionMode === 'move' ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]' : 'bg-[#0f1830] border-amber-200/15 text-sky-200 hover:border-amber-300/50'
                         }`}
                     >
-                        <Footprints size={13} /> 자유이동 {activeUnit ? `(${activeUnit.remainingMeters.toFixed(1)}m)` : ''}
+                        <Footprints size={13} /> 자유이동 {hudUnit && <span className="hidden sm:inline">({hudUnit.remainingMeters.toFixed(1)}m)</span>}
                     </button>
 
                     {/* CombatInterface와 동일한 전체 스킬창 열기! */}
@@ -6618,6 +6672,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             </button>
                         );
                     })()}
+                    <button
+                        type="button"
+                        disabled={!isPlayerTurn || isBusy}
+                        onClick={advanceTurn}
+                        className="sm:hidden py-1.5 rounded-xl font-black bg-gradient-to-b from-rose-500 to-rose-700 text-white border border-rose-300/60 flex items-center gap-1 disabled:opacity-40"
+                    >
+                        <RotateCcw size={12} /> 턴 종료
+                    </button>
                 </div>
 
                 {/* 우측: 턴 종료 */}
@@ -6625,7 +6687,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     type="button"
                     disabled={!isPlayerTurn || isBusy}
                     onClick={advanceTurn}
-                    className="px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white border border-rose-300/60 shadow-[0_0_14px_rgba(225,29,72,.35)] flex items-center gap-1.5 disabled:opacity-40"
+                    className="max-sm:hidden px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white border border-rose-300/60 shadow-[0_0_14px_rgba(225,29,72,.35)] flex items-center gap-1.5 disabled:opacity-40"
                 >
                     <RotateCcw size={13} /> 턴 종료
                 </button>
