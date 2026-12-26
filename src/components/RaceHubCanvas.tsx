@@ -1,3 +1,5 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
+import { DashButton } from './DashButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -388,7 +390,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
                     const p = playerRef.current;
-                    const speed = 280;
+                    const speed = 280 * dashBoost();
                     let dx = 0;
                     let dy = 0;
                     if (!modalOpenRef.current) {
@@ -397,6 +399,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         if (ks.has('s') || ks.has('arrowdown')) dy += 1;
                         if (ks.has('a') || ks.has('arrowleft')) dx -= 1;
                         if (ks.has('d') || ks.has('arrowright')) dx += 1;
+                        ({ vx: dx, vy: dy } = dashInput(dx, dy, p.targetX !== null));
                         if (dx === 0 && dy === 0 && p.targetX !== null && p.targetY !== null) {
                             const tdx = p.targetX - p.x;
                             const tdy = p.targetY - p.y;
@@ -686,6 +689,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             <MapLoadingOverlay visible={!isMapImageReady} label="종족 거점 맵 불러오는 중..." />
             <canvas ref={canvasRef} onClick={handleCanvasClick} className="w-full h-full block cursor-pointer" />
 
+            <DashButton />
             <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex items-center gap-2 pointer-events-auto">

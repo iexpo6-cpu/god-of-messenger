@@ -601,7 +601,7 @@ const ClubLeagueCanvas: React.FC<Props> = ({ character, partners, bracket, onFin
                 )}
                 {(phase === 'play' || phase === 'countdown') && (
                     <>
-                        <UnifiedCanvasDpad dpadDirRef={dpadDirRef} dpadVectorRef={dpadVectorRef} onInteract={interact} />
+                        <UnifiedCanvasDpad dpadDirRef={dpadDirRef} dpadVectorRef={dpadVectorRef} onInteract={interact} onDash={interact} />
                         <button
                             onPointerDown={e => { e.preventDefault(); triggerSkill(); }}
                             className={`absolute bottom-4 right-4 w-20 h-20 rounded-full border-2 font-black text-xs shadow-lg select-none ${skillReady ? 'animate-pulse text-white' : 'text-slate-400 opacity-70'}`}

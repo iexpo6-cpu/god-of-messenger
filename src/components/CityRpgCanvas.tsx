@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -942,9 +943,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     vx = dpadVectorRef.current.vx;
                     vy = dpadVectorRef.current.vy;
                 }
+({ vx, vy } = dashInput(vx, vy, p.path.length > 0));
 
                 const isRunning = keys.has('shift');
-                const speed = (isRunning ? 225 : 148) * dt;
+                const speed = (isRunning ? 225 : 148) * dashBoost() * dt;
 
                 if (vx !== 0 || vy !== 0) {
                     const len = Math.hypot(vx, vy);

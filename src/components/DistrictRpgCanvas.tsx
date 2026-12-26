@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1394,8 +1395,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
-            const speed = 200;
+            const speed = 200 * dashBoost();
             const maxStep = speed * dt;
             let isClickMoving = false;
             let clickStepDist = maxStep;

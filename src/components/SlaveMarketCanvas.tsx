@@ -1,6 +1,7 @@
 /**
  * 마인 제국 노예 시장 감옥: 통짜 그림 위에 감방 속 노예를 세우고, 앞으로 걸어가 정보를 확인해 산다.
  */
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles, X } from 'lucide-react';
@@ -226,6 +227,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
                 if (ks.has('d') || ks.has('arrowright')) dx += 1;
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
+                ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;
@@ -241,8 +243,8 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
                 const len = Math.hypot(dx, dy);
                 dx /= len;
                 dy /= len;
-                const nx = p.x + dx * 300 * dt;
-                const ny = p.y + dy * 300 * dt;
+                const nx = p.x + dx * 300 * dashBoost() * dt;
+                const ny = p.y + dy * 300 * dashBoost() * dt;
                 if (canStand(nx, p.y)) p.x = nx;
                 if (canStand(p.x, ny)) p.y = ny;
                 if (dy > 0 && p.y / SCALE >= 836 && p.x / SCALE >= 520 && p.x / SCALE <= 634) {

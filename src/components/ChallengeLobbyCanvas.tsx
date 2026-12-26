@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -307,8 +308,9 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
-            const speed = 195;
+            const speed = 195 * dashBoost();
             if (vx !== 0 || vy !== 0) {
                 const len = Math.hypot(vx, vy);
                 vx = (vx / len) * speed * dt;

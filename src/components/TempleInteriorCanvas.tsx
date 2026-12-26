@@ -2,6 +2,7 @@
  * 신전 건물 안쪽: 통짜 그림 위를 걸어 다니며 작업대(station) 앞에서 그 건물의 일을 본다.
  * 작업대를 고르면 부모(TempleRpgCanvas)가 권한·잠금을 확인하고 기존 관리 창을 연다.
  */
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Lock, Sparkles } from 'lucide-react';
 import { Character } from '../types';
@@ -206,6 +207,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
                 if (ks.has('d') || ks.has('arrowright')) dx += 1;
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
+                ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;
@@ -227,8 +229,8 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
                 const len = Math.hypot(dx, dy);
                 dx /= len;
                 dy /= len;
-                const nx = p.x + dx * 300 * dt;
-                const ny = p.y + dy * 300 * dt;
+                const nx = p.x + dx * 300 * dashBoost() * dt;
+                const ny = p.y + dy * 300 * dashBoost() * dt;
                 if (canStand(nx, p.y)) p.x = nx;
                 if (canStand(p.x, ny)) p.y = ny;
                 p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';

@@ -6,6 +6,7 @@
  *
  * 결과는 무대 완성도(0~100)로 돌려주고, 등급(S/A/B)·보상은 학예회 창이 정한다.
  */
+import { dashBoost, dashInput } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
@@ -372,6 +373,7 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
         if (k.has('ArrowUp') || k.has('w') || k.has('W')) vy -= 1;
         if (k.has('ArrowDown') || k.has('s') || k.has('S')) vy += 1;
         if (vx === 0 && vy === 0) { vx = dpadVectorRef.current.vx; vy = dpadVectorRef.current.vy; }
+        ({ vx, vy } = dashInput(vx, vy));
         const len = Math.hypot(vx, vy);
         return len > 0 ? { vx: vx / len, vy: vy / len } : { vx: 0, vy: 0 };
     };
@@ -412,8 +414,8 @@ const FestivalStageCanvas: React.FC<Props> = ({ character, kind, partner, onFini
             const { vx, vy } = moveInput();
             p.moving = vx !== 0 || vy !== 0;
             if (p.moving) p.dir = Math.abs(vx) >= Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : vy < 0 ? 'up' : 'down';
-            p.x = clamp(p.x + vx * 150 * dt, 180, 780);
-            p.y = clamp(p.y + vy * 150 * dt, FLOOR_TOP + 40, FLOOR_BOTTOM - 8);
+            p.x = clamp(p.x + vx * 150 * dashBoost() * dt, 180, 780);
+            p.y = clamp(p.y + vy * 150 * dashBoost() * dt, FLOOR_TOP + 40, FLOOR_BOTTOM - 8);
             const reached = Math.hypot(p.x - sc.mark.x, (p.y - sc.mark.y) * 1.6) < 32;
             if (reached || s.timer <= 0) {
                 const pts = reached ? Math.round(40 * clamp(s.timer / 6 + 0.35, 0, 1)) : 0;

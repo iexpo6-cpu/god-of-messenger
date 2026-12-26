@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -877,6 +878,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
             if (encounterRef.current.openRef.current) {
                 // 이야기하는 동안에는 걷지 않는다
@@ -886,7 +888,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 p.targetX = null;
                 p.targetY = null;
             }
-            const speed = 200;
+            const speed = 200 * dashBoost();
             const maxStep = speed * dt;
             let isClickMoving = false;
             let clickStepDist = maxStep;

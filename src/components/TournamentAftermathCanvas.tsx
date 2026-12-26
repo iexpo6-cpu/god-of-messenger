@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GitBranch, LogOut } from 'lucide-react';
 import { Character, TournamentPostMatchData } from '../types';
@@ -275,6 +276,7 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
                 });
                 if (!vx && !vy) ({ vx, vy } = dpadVectorRef.current);
             }
+            if (!talking && !waiting) ({ vx, vy } = dashInput(vx, vy));
             const len = Math.hypot(vx, vy);
             player.walking = len > 0.1;
             if (player.walking) {
@@ -291,8 +293,8 @@ const TournamentAftermathCanvas: React.FC<Props> = ({ character, data, onTalkOpp
                         return t >= a.delay && d < 58 && d < Math.hypot(a.x - player.x, a.y - player.y);
                     });
                 };
-                const nx = player.x + vx * SPEED * dt;
-                const ny = player.y + vy * SPEED * dt;
+                const nx = player.x + vx * SPEED * dashBoost() * dt;
+                const ny = player.y + vy * SPEED * dashBoost() * dt;
                 if (free(nx, player.y)) player.x = nx;
                 if (free(player.x, ny)) player.y = ny;
             }

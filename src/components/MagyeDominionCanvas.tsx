@@ -1,3 +1,5 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
+import { DashButton } from './DashButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedSacred, drawSacredOcclusion, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
@@ -781,7 +783,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
                     const p = playerRef.current;
-                    const speed = 340;
+                    const speed = 340 * dashBoost();
                     let dx = 0;
                     let dy = 0;
                     if (!modalOpenRef.current) {
@@ -790,6 +792,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         if (ks.has('s') || ks.has('arrowdown')) dy += 1;
                         if (ks.has('a') || ks.has('arrowleft')) dx -= 1;
                         if (ks.has('d') || ks.has('arrowright')) dx += 1;
+                        ({ vx: dx, vy: dy } = dashInput(dx, dy, p.targetX !== null));
                         if (dx === 0 && dy === 0 && p.targetX !== null && p.targetY !== null) {
                             const tdx = p.targetX - p.x;
                             const tdy = p.targetY - p.y;
@@ -1178,6 +1181,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             />
 
             {/* 상단 HUD */}
+            <DashButton />
             <div className="absolute top-[52px] left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
                 <CanvasCharacterHud character={character} />
                 <div className="flex flex-wrap items-center gap-2 pointer-events-auto">

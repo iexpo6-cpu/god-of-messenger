@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../../types';
 import { useStandingEncounter } from '../useRandomEncounter';
@@ -396,8 +397,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                     if (dpadDirRef.current === 'left') vx = -1;
                     if (dpadDirRef.current === 'right') vx = 1;
                 }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
-                const speed = 185;
+                const speed = 185 * dashBoost();
                 if (encounterRef.current.openRef.current) {
                     // 이야기하는 동안에는 걷지 않는다
                     vx = 0;

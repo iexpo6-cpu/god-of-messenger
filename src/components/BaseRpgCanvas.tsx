@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1636,6 +1637,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
             // 기지 소동 연출: 플레이어는 멈추고, 등장 동료들이 곁으로 걸어온다
             const baseScene = baseSceneRef.current;
@@ -1678,7 +1680,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 }
             }
 
-            const speed = mode === 'explore' ? 210 : 320; // 편집 모드에서는 대형 맵을 더 빠르게 탐색!
+            const speed = (mode === 'explore' ? 210 : 320) * dashBoost(); // 편집 모드에서는 대형 맵을 더 빠르게 탐색!
             const maxStep = speed * dt;
             let isClickMoving = false;
             let clickStepDist = maxStep;

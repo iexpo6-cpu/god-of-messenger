@@ -2,6 +2,7 @@
  * 엘프 세계수 비기 전당 · 수인 야성 비기 연무장 내부: 걸어 들어가 사부와 말하고, 비기 석판 앞에서 전수받을 일행을 고른다.
  * (종족 계약소 RaceContractHallCanvas와 같은 틀)
  */
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles } from 'lucide-react';
@@ -242,6 +243,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 if (ks.has('d') || ks.has('arrowright')) dx += 1;
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
+                ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;
@@ -257,8 +259,8 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 const len = Math.hypot(dx, dy);
                 dx /= len;
                 dy /= len;
-                const nx = p.x + dx * 300 * dt;
-                const ny = p.y + dy * 300 * dt;
+                const nx = p.x + dx * 300 * dashBoost() * dt;
+                const ny = p.y + dy * 300 * dashBoost() * dt;
                 if (canStand(nx, p.y)) p.x = nx;
                 if (canStand(p.x, ny)) p.y = ny;
                 p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';

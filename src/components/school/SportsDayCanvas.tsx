@@ -6,6 +6,7 @@
  *
  * 점수 체계는 기존 운동회 창과 같다 (이어달리기·박 40/25/15, 기마전 40/25, 합계 85 이상 우승).
  */
+import { dashBoost, dashInput } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, SimpleStudent } from '../../types';
 import {
@@ -483,6 +484,7 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
         if (k.has('ArrowUp') || k.has('w') || k.has('W')) vy -= 1;
         if (k.has('ArrowDown') || k.has('s') || k.has('S')) vy += 1;
         if (vx === 0 && vy === 0) { vx = dpadVectorRef.current.vx; vy = dpadVectorRef.current.vy; }
+        ({ vx, vy } = dashInput(vx, vy));
         const len = Math.hypot(vx, vy);
         return len > 0 ? { vx: vx / len, vy: vy / len } : { vx: 0, vy: 0 };
     };
@@ -550,8 +552,8 @@ const SportsDayCanvas: React.FC<Props> = ({ character, team, partners, opponents
             const { vx, vy } = moveInput();
             p.moving = vx !== 0 || vy !== 0;
             p.dir = dirOf(vx, vy, p.dir);
-            p.x = clamp(p.x + vx * 135 * dt, G_ARENA.x0, G_ARENA.x1);
-            p.y = clamp(p.y + vy * 135 * dt, G_ARENA.y0 + 40, G_ARENA.y1);
+            p.x = clamp(p.x + vx * 135 * dashBoost() * dt, G_ARENA.x0, G_ARENA.x1);
+            p.y = clamp(p.y + vy * 135 * dashBoost() * dt, G_ARENA.y0 + 40, G_ARENA.y1);
             // 줍기
             if (p.carry < 3) {
                 for (let i = s.bags.length - 1; i >= 0; i--) {

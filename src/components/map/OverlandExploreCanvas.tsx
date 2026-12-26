@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
@@ -1001,6 +1002,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
             const prevX = p.x;
             const prevY = p.y;
@@ -1009,8 +1011,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 p.targetX = null;
                 p.targetY = null;
                 const len = Math.hypot(vx, vy);
-                p.x += (vx / len) * 190 * dt;
-                p.y += (vy / len) * 190 * dt;
+                p.x += (vx / len) * 190 * dashBoost() * dt;
+                p.y += (vy / len) * 190 * dashBoost() * dt;
                 moving = true;
                 if (Math.abs(vx) >= Math.abs(vy)) p.dir = vx < 0 ? 'left' : 'right';
                 else p.dir = vy < 0 ? 'up' : 'down';
@@ -1022,8 +1024,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                     p.targetX = null;
                     p.targetY = null;
                 } else {
-                    p.x += (dx / dist) * 190 * dt;
-                    p.y += (dy / dist) * 190 * dt;
+                    p.x += (dx / dist) * 190 * dashBoost() * dt;
+                    p.y += (dy / dist) * 190 * dashBoost() * dt;
                     moving = true;
                     if (Math.abs(dx) >= Math.abs(dy)) p.dir = dx < 0 ? 'left' : 'right';
                     else p.dir = dy < 0 ? 'up' : 'down';

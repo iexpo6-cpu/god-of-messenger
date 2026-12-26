@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -997,8 +998,9 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;
             }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
-            const speed = 200;
+            const speed = 200 * dashBoost();
             const maxStep = speed * dt;
             let isClickMoving = false;
             let clickStepDist = maxStep;

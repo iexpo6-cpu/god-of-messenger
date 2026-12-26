@@ -1,3 +1,4 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -2329,6 +2330,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     vx = dpadVectorRef.current.vx;
                     vy = dpadVectorRef.current.vy;
                 }
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
                 let moving = false;
                 let stepX = 0;
@@ -2337,8 +2339,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                     p.targetX = null;
                     p.targetY = null;
                     const len = Math.hypot(vx, vy);
-                    stepX = (vx / len) * 200 * dt;
-                    stepY = (vy / len) * 200 * dt;
+                    stepX = (vx / len) * 200 * dashBoost() * dt;
+                    stepY = (vy / len) * 200 * dashBoost() * dt;
                     moving = true;
                     if (Math.abs(vx) >= Math.abs(vy)) p.dir = vx < 0 ? 'left' : 'right';
                     else p.dir = vy < 0 ? 'up' : 'down';
@@ -2350,8 +2352,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                         p.targetX = null;
                         p.targetY = null;
                     } else {
-                        stepX = (dx / d) * 200 * dt;
-                        stepY = (dy / d) * 200 * dt;
+                        stepX = (dx / d) * 200 * dashBoost() * dt;
+                        stepY = (dy / d) * 200 * dashBoost() * dt;
                         moving = true;
                         if (Math.abs(dx) >= Math.abs(dy)) p.dir = dx < 0 ? 'left' : 'right';
                         else p.dir = dy < 0 ? 'up' : 'down';

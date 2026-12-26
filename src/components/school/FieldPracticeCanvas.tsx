@@ -3,6 +3,7 @@
  *  과제 1) 마물 처치  2) 약초 채집  3) 정찰 깃발 꽂기  (제한 90초)
  *  Space / 확인: 바라보는 쪽으로 베기 · 깃발 앞에서는 꽂기
  */
+import { dashBoost, dashInput } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../../types';
 import { loadRpgSpriteImage, resolveEntityRpgSprite, SpriteDirection } from '../../services/rpgSpriteManifest';
@@ -197,6 +198,7 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
         if (k.has('ArrowUp') || k.has('w') || k.has('W')) vy -= 1;
         if (k.has('ArrowDown') || k.has('s') || k.has('S')) vy += 1;
         if (vx === 0 && vy === 0) { vx = dpadVectorRef.current.vx; vy = dpadVectorRef.current.vy; }
+        ({ vx, vy } = dashInput(vx, vy));
         const len = Math.hypot(vx, vy);
         return len > 0 ? { vx: vx / len, vy: vy / len } : { vx: 0, vy: 0 };
     };
@@ -215,8 +217,8 @@ const FieldPracticeCanvas: React.FC<Props> = ({ character, onFinish }) => {
             p.moving = vx !== 0 || vy !== 0;
             p.dir = dirOf(vx, vy, p.dir);
             const sp = 140 + Math.min(40, agi * 0.4);
-            p.x = clamp(p.x + vx * sp * dt, 30, W - 30);
-            p.y = clamp(p.y + vy * sp * dt, 120, H - 20);
+            p.x = clamp(p.x + vx * sp * dashBoost() * dt, 30, W - 30);
+            p.y = clamp(p.y + vy * sp * dashBoost() * dt, 120, H - 20);
         }
         // 약초
         for (const h of s.herbs) {

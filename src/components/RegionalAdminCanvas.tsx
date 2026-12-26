@@ -1,3 +1,5 @@
+import { dashBoost, dashInput } from '../services/canvasDash';
+import { DashButton } from './DashButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { coverZoom, followCamera } from '../utils/canvasFit';
@@ -397,8 +399,9 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
                 if (keys.has('s') || keys.has('arrowdown')) vy += 1;
                 if (keys.has('a') || keys.has('arrowleft')) vx -= 1;
                 if (keys.has('d') || keys.has('arrowright')) vx += 1;
+({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
 
-                const spd = (keys.has('shift') ? 210 : 145) * dt;
+                const spd = (keys.has('shift') ? 210 : 145) * dashBoost() * dt;
                 if (vx !== 0 || vy !== 0) {
                     p.targetX = null;
                     p.targetY = null;
@@ -725,6 +728,7 @@ const RegionalAdminCanvas: React.FC<RegionalAdminCanvasProps> = ({
 
             <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
                 <MapLoadingOverlay visible={!isMapImageReady} label="행정청 맵 불러오는 중..." />
+                <DashButton />
                 <CanvasCharacterHud character={character} className="absolute top-[52px] left-3 z-20" />
                 <canvas
                     ref={canvasRef}
