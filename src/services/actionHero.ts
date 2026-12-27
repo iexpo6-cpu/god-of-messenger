@@ -6,6 +6,9 @@ import { SkillType } from '../types';
 import type { Character, Enemy, Skill } from '../types';
 import { calculateDamage } from '../utils/damageCalculation';
 import { calculateFinalStats } from '../utils/statCalculation';
+import { getEntityAllCombatSkills } from '../utils/combatStyleUtils';
+import { applyConsumableEffect } from '../utils/consumableEffects';
+import { checkSkillWeaponRequirement } from '../utils/weaponRequirements';
 import { generateProceduralEnemy } from '../utils/enemyGeneration';
 import { getSaveSlotKey } from '../utils/npcGeneration';
 import { decompressData } from '../utils/saveDataCompression';
@@ -61,6 +64,56 @@ const pickKit = (skills: Skill[]) => {
     return list;
 };
 
+const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000 })[form];
+
+const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
+    const form: Slot['form'] | null = skill.type === SkillType.PHYSICAL ? (skill.targetType === 'aoe' ? 'spin' : 'rush')
+        : skill.type === SkillType.MAGIC || skill.type === SkillType.DEBUFF ? 'blast'
+            : skill.type === SkillType.HEAL ? 'heal'
+                : skill.type === SkillType.BUFF ? 'buff'
+                    : skill.type === SkillType.TELEPORT ? 'blink' : null;
+    if (!form) return null;
+    return {
+        name: skill.name, form,
+        mp: Math.min(skill.mpCost || 0, Math.floor(maxMp * 0.5)),
+        cooldown: cooldownOf(form),
+        heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined,
+        strikes: form === 'blink' && /STR|INT/i.test(skill.effectFormula || ''),
+        locked: !checkSkillWeaponRequirement(entity, skill).isAllowed
+    };
+};
+
+/** 게임의 전투 퀵슬롯(최대 10칸)을 그대로 옮긴다. 비워 둔 캐릭터는 가진 스킬과 회복약으로 채운다 */
+const quickSlots = (character: Character, maxMp: number) => {
+    const skills = getEntityAllCombatSkills(character).filter(s => s.type !== SkillType.PASSIVE);
+    const potion = (name: string): Slot | null => {
+        const same = (character.inventory || []).filter(i => i.name === name);
+        if (!same.length || same[0].type !== 'Consumable') return null;
+        const effect = applyConsumableEffect(structuredClone(character), structuredClone(same[0]));
+        const restore = { hp: Math.max(0, Math.round(effect.hpGain || 0)), mp: Math.max(0, Math.round(effect.mpGain || 0)) };
+        return restore.hp || restore.mp ? { name, form: 'item', mp: 0, cooldown: cooldownOf('item'), restore, count: same.length } : null;
+    };
+    let names = Array.from({ length: 10 }, (_, i) => character.skillShortcuts?.[i] || '');
+    if (!names.some(Boolean)) {
+        const best = [...skills].sort((a, b) => (b.powerRatio || 0) - (a.powerRatio || 0)).map(s => s.name);
+        const potions = [...new Set((character.inventory || []).filter(i => i.type === 'Consumable').map(i => i.name))].filter(n => potion(n)).slice(0, 2);
+        const list = [...best.slice(0, 10 - potions.length), ...potions.map(n => `[ITEM] ${n}`)];
+        names = Array.from({ length: 10 }, (_, i) => list[i] || '');
+    }
+    const kit: Partial<Record<SkillId, Slot>> = {};
+    const skillOf: Partial<Record<SkillId, Skill>> = {};
+    names.forEach((name, i) => {
+        if (!name) return;
+        const id = `s${i + 1}` as SkillId;
+        const skill = name.startsWith('[ITEM]') ? undefined : skills.find(s => s.name === name || s.id === name);
+        const slot = skill ? skillSlot(character, skill, maxMp) : potion(name.replace(/^\[ITEM\]\s*/, ''));
+        if (!slot) return;
+        kit[id] = slot;
+        if (skill) skillOf[id] = skill;
+    });
+    return { kit, skillOf };
+};
+
 const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | 'companion'): Fighter => {
     const stats = calculateFinalStats(entity).finalStats;
     const weapon = weaponFxKind(entity) || 'knuckle';
@@ -68,9 +121,10 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
     const loc = owner.currentLocation;
     const picked = pickKit(entity.skills || []);
     const maxMp = Math.max(1, stats.maxMp || 1);
-    const kit: Partial<Record<SkillId, Slot>> = {};
-    const skillOf: Partial<Record<SkillId, Skill>> = {};
-    picked.forEach(([skill, form], i) => {
+    const own = role === 'player' ? quickSlots(entity, maxMp) : null;
+    const kit: Partial<Record<SkillId, Slot>> = own?.kit || {};
+    const skillOf: Partial<Record<SkillId, Skill>> = own?.skillOf || {};
+    if (!own) picked.forEach(([skill, form], i) => {
         const slot = `s${i + 1}` as SkillId;
         skillOf[slot] = skill;
         kit[slot] = {

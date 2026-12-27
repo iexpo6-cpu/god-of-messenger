@@ -13,13 +13,25 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { playBattleSfx } from '../../services/battleSfx';
 import { attachMeleeFx, drawHandWeapon, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
 import { Maximize2 } from 'lucide-react';
+import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
 import { handOf } from '../../services/handAnchor';
 
 const VIEW_H = 720;
 /** 바닥의 가장 뒤쪽 줄이 화면에서 놓이는 높이 */
 const FLOOR_TOP = 462;
-const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', KeyK: 's1', KeyL: 's2', KeyI: 's3', Space: 'dodge' };
-const KEY_NAME: Record<SkillId, string> = { attack: 'J', s1: 'K', s2: 'L', s3: 'I', dodge: 'Space' };
+const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', Space: 'dodge' };
+/** 평타 키를 이만큼 누르고 있으면 그때부터 연타 */
+const HOLD_REPEAT = 280;
+const SLOTS = Array.from({ length: 10 }, (_, i) => `s${i + 1}` as SkillId);
+
+/** 눌린 키가 게임에서 정한 퀵슬롯 몇 번인지. 숫자 키는 따로 정하지 않았으면 그 번호의 칸 */
+const slotOfKey = (e: KeyboardEvent, binds: string[]) => {
+    const names = [e.key.toLowerCase(), e.code.replace(/^(Key|Digit|Numpad)/, '').toLowerCase()];
+    const bound = binds.findIndex(k => names.includes(k.toLowerCase()));
+    if (bound >= 0) return SLOTS[bound];
+    const digit = e.code.match(/^(?:Digit|Numpad)(\d)$/)?.[1];
+    return digit === undefined ? undefined : SLOTS[(Number(digit) + 9) % 10];
+};
 const MOVES: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 
 const background = () => `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/action/stage_ruins.webp`;
@@ -254,7 +266,10 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const held = useRef(new Set<string>());
     const pressed = useRef(new Set<SkillId>());
     const pad = useRef({ vx: 0, vy: 0 });
-    const holdingAttack = useRef(false);
+    /** 평타 버튼(화면)과 키를 누르기 시작한 때. 0 이면 안 누름 */
+    const holdingAttack = useRef(0);
+    const holdingKey = useRef(0);
+    const binds = useRef(loadCombatKeybinds());
     const effects = useRef<WeaponFx[]>([]);
     const seen = useRef(new WeakSet<object>());
     const tap = useRef({ code: '', at: 0, running: false });
@@ -262,7 +277,14 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
-            if (KEYS[e.code]) { if (!e.repeat) pressed.current.add(KEYS[e.code]); held.current.add(e.code); e.preventDefault(); }
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            // 이동 키가 먼저, 그다음 게임에서 정한 퀵슬롯 키
+            const slot = MOVES[e.code] ? undefined : slotOfKey(e, binds.current);
+            if (slot) { if (!e.repeat) pressed.current.add(slot); e.preventDefault(); }
+            else if (KEYS[e.code]) {
+                if (!e.repeat) { pressed.current.add(KEYS[e.code]); if (KEYS[e.code] === 'attack') holdingKey.current = performance.now(); }
+                held.current.add(e.code); e.preventDefault();
+            }
             else if (MOVES[e.code]) {
                 // 좌우를 두 번 빠르게 누르면 달린다
                 if (!e.repeat && MOVES[e.code][0]) {
@@ -272,8 +294,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 held.current.add(e.code); e.preventDefault();
             }
         };
-        const up = (e: KeyboardEvent) => { held.current.delete(e.code); if (e.code === tap.current.code) tap.current.running = false; };
-        const blur = () => { held.current.clear(); holdingAttack.current = false; };
+        const up = (e: KeyboardEvent) => { held.current.delete(e.code); if (KEYS[e.code] === 'attack') holdingKey.current = 0; if (e.code === tap.current.code) tap.current.running = false; };
+        const blur = () => { held.current.clear(); holdingAttack.current = 0; holdingKey.current = 0; };
         window.addEventListener('keydown', down);
         window.addEventListener('keyup', up);
         window.addEventListener('blur', blur);
@@ -294,8 +316,9 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             let vx = pad.current.vx;
             let vy = pad.current.vy;
             held.current.forEach(code => { const m = MOVES[code]; if (m) { vx += m[0]; vy += m[1]; } });
-            // 평타는 누르고 있으면 이어서 나간다
-            if (holdingAttack.current || held.current.has('KeyJ') || held.current.has('KeyZ')) pressed.current.add('attack');
+            // 한 번 누르면 한 번만. 계속 누르고 있을 때만 이어서 나간다
+            const since = holdingAttack.current || holdingKey.current;
+            if (since && time - since > HOLD_REPEAT) pressed.current.add('attack');
             if (!w.result) step(w, { vx: Math.max(-1, Math.min(1, vx)), vy: Math.max(-1, Math.min(1, vy)), run: tap.current.running, pressed: pressed.current }, dt, play);
             // 새로 휘두른 동작마다 무기 효과를 붙인다
             for (const f of w.fighters) {
@@ -337,7 +360,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 setHud({
                     me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
                     allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp })),
-                    wait: Object.fromEntries((Object.keys(KEY_NAME) as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
+                    wait: Object.fromEntries((['attack', 'dodge', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
                 });
             }
         };
@@ -348,19 +371,22 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const button = (id: SkillId, big = false) => {
         const cost = costOf(hud.me, id);
         if (!cost) return null;
-        const name = id === 'attack' ? '평타' : id === 'dodge' ? '회피' : hud.me.kit![id]!.name;
+        const slot = hud.me.kit?.[id];
+        const name = id === 'attack' ? '평타' : id === 'dodge' ? '회피' : slot!.name;
+        const index = SLOTS.indexOf(id);
+        const key = id === 'attack' ? 'J' : id === 'dodge' ? 'Space' : formatKeyDisplay(binds.current[index]);
         const wait = hud.wait[id] || 0;
-        const poor = hud.mp < cost.mp;
+        const poor = hud.mp < cost.mp || !!slot?.locked || slot?.count === 0;
         return (
             <button
                 key={id}
-                onPointerDown={e => { e.preventDefault(); pressed.current.add(id); if (id === 'attack') holdingAttack.current = true; }}
-                onPointerUp={() => { holdingAttack.current = false; }}
-                onPointerLeave={() => { if (id === 'attack') holdingAttack.current = false; }}
-                onPointerCancel={() => { holdingAttack.current = false; }}
+                onPointerDown={e => { e.preventDefault(); pressed.current.add(id); if (id === 'attack') holdingAttack.current = performance.now(); }}
+                onPointerUp={() => { holdingAttack.current = 0; }}
+                onPointerLeave={() => { if (id === 'attack') holdingAttack.current = 0; }}
+                onPointerCancel={() => { holdingAttack.current = 0; }}
                 className={`relative overflow-hidden rounded-full border-2 font-black text-white select-none touch-none ${big ? 'w-20 h-20 text-sm border-amber-300 bg-amber-600/80' : 'w-14 h-14 text-[10px] border-sky-300/70 bg-slate-900/80'} ${poor ? 'opacity-40' : ''}`}
             >
-                <span className="relative z-10 leading-tight block px-0.5 line-clamp-3 break-keep">{name}<br /><span className="opacity-60">{wait > 0 && cost.cooldown > 1500 ? Math.ceil(wait / 1000) : KEY_NAME[id]}</span></span>
+                <span className="relative z-10 leading-tight block px-0.5 line-clamp-3 break-keep">{name}<br /><span className="opacity-60">{wait > 0 && cost.cooldown > 1500 ? Math.ceil(wait / 1000) : slot?.locked ? '무기' : key}{slot?.count !== undefined ? ` ×${slot.count}` : ''}</span></span>
                 {wait > 0 && cost.cooldown > 0 && <span className="absolute inset-x-0 bottom-0 bg-black/65" style={{ height: `${wait / cost.cooldown * 100}%` }} />}
             </button>
         );
@@ -394,7 +420,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             </div>
             <UnifiedCanvasDpad dpadVectorRef={pad} onInteract={() => pressed.current.add('attack')} />
             <div className="absolute bottom-4 right-3 flex flex-col items-end gap-2">
-                <div className="flex gap-2">{button('s1')}{button('s2')}{button('s3')}</div>
+                <div className="flex flex-wrap-reverse justify-end gap-1.5 w-[19.5rem] max-w-[60vw]">{SLOTS.map(id => button(id))}</div>
                 <div className="flex gap-2 items-end">{button('dodge')}{button('attack', true)}</div>
             </div>
             {hud.result && (

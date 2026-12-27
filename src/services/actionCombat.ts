@@ -14,9 +14,20 @@ const RUN_AFTER = 650;
 
 export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
-export type SkillId = 'attack' | 's1' | 's2' | 's3' | 'dodge';
-export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal';
-export interface Slot { name: string; form: SkillForm; mp: number; cooldown: number; /** 회복: 최대 HP 의 비율 */ heal?: number }
+export type SkillId = 'attack' | 'dodge' | `s${number}`;
+export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
+export interface Slot {
+    name: string; form: SkillForm; mp: number; cooldown: number;
+    /** 회복: 최대 HP 의 비율 */
+    heal?: number;
+    /** 소모품: 채워 주는 양과 남은 개수 */
+    restore?: { hp: number; mp: number };
+    count?: number;
+    /** 순간이동: 도착한 자리의 적에게 피해 */
+    strikes?: boolean;
+    /** 지금 무기로는 쓸 수 없다 */
+    locked?: boolean;
+}
 
 export const DEFAULT_KIT: Partial<Record<SkillId, Slot>> = {
     s1: { name: '돌진베기', form: 'rush', mp: 8, cooldown: 4000 },
@@ -24,9 +35,9 @@ export const DEFAULT_KIT: Partial<Record<SkillId, Slot>> = {
     s3: { name: '신력폭발', form: 'blast', mp: 25, cooldown: 10000 }
 };
 const BASIC: Record<'attack' | 'dodge', { mp: number; cooldown: number }> = { attack: { mp: 0, cooldown: 0 }, dodge: { mp: 0, cooldown: 1100 } };
-export const costOf = (f: Fighter, id: SkillId) => id === 'attack' || id === 'dodge' ? BASIC[id] : f.kit?.[id];
+export const costOf = (f: Fighter, id: SkillId): { mp: number; cooldown: number } | undefined => id === 'attack' || id === 'dodge' ? BASIC[id] : f.kit?.[id];
 /** 게임 계산식이 없을 때의 배수 */
-const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0 };
+const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0, buff: 0, blink: 2, item: 0 };
 
 export interface Telegraph {
     kind: 'circle' | 'line';
@@ -57,6 +68,8 @@ export interface Fighter {
     kit?: Partial<Record<SkillId, Slot>>;
     /** 게임의 피해 계산. 있으면 power 대신 쓴다 */
     calc?: (target: Fighter, slot: SkillId) => { damage: number; crit?: boolean };
+    /** 버프로 공격력이 오른 상태가 끝나는 때 */
+    buffUntil?: number;
     /** 공중에 뜬 높이와 오르는 속도 */
     z: number;
     vz: number;
@@ -134,15 +147,15 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     const crit = real ? !!real.crit : from.team === 'ally' && Math.random() < 0.18;
     const form = slot === 'attack' || slot === 'dodge' ? undefined : from.kit?.[slot]?.form;
     const base = real ? real.damage * (form ? 1 : mult) : from.power * (form ? FORM_POWER[form] : mult) * (crit ? 1.7 : 1);
-    const damage = Math.max(1, Math.round(base * (0.9 + Math.random() * 0.2)));
+    const damage = Math.max(1, Math.round(base * (0.9 + Math.random() * 0.2) * ((from.buffUntil || 0) > w.now ? 1.3 : 1)));
     to.hp = Math.max(0, to.hp - damage);
     to.hurtAt = w.now;
     // 때리기 직전의 적은 경직되지 않는다 (피해야 한다)
     const armed = to.team === 'enemy' && to.act?.kind === 'windup' && !!to.act.hitAt && w.now > (to.act.start + to.act.hitAt) / 2;
     const boss = to.role === 'boss' || armed;
-    // 보스는 경직되지 않는다. 주인공은 연타에 갇히지 않게 맞은 뒤 잠깐 무적
-    if (!boss) {
-        to.stunUntil = w.now + (to.team === 'enemy' ? 340 : 220);
+    // 보스는 경직되지 않는다. 주인공 쪽은 약한 공격에 동작이 끊기지 않고, 큰 공격에만 잠깐 밀린다
+    if (!boss && (to.team === 'enemy' || push > 200)) {
+        to.stunUntil = w.now + (to.team === 'enemy' ? 340 : 120);
         to.act = undefined;
         to.telegraph = undefined;
         to.push = push * from.face;
@@ -156,7 +169,7 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
         if (crit || push > 200) w.flash = Math.max(w.flash, 0.18);
         w.hits = w.now < w.hitsUntil ? w.hits + 1 : 1;
         w.hitsUntil = w.now + 2000;
-        w.freeze = Math.max(w.freeze, crit || push > 200 ? 110 : 55);
+        w.freeze = Math.max(w.freeze, crit || push > 200 ? 55 : 24);
     }
     if (crit || push > 200 || to.role === 'player') w.shake = Math.max(w.shake, crit ? 9 : 6);
     play(crit ? 'crit' : 'hit');
@@ -164,7 +177,7 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
         to.diedAt = w.now; to.act = undefined; to.telegraph = undefined;
         // 쓰러지며 뒤로 날아간다
         if (to.role !== 'boss') { to.push = 520 * from.face; to.vz = Math.max(to.vz, 420); }
-        else { w.slow = 1400; w.flash = 0.7; w.shake = 22; }
+        else { w.slow = 900; w.flash = 0.7; w.shake = 22; }
         play('down');
     }
     return true;
@@ -179,7 +192,9 @@ const inFront = (a: Fighter, b: Fighter, reach: number, lane = LANE) => {
 
 const usable = (w: World, f: Fighter, id: SkillId) => {
     const cost = costOf(f, id);
-    return !!cost && (f.ready[id] || 0) <= w.now && f.mp >= cost.mp;
+    const slot = f.kit?.[id];
+    const wasted = slot?.form === 'item' && !(slot.restore?.hp && f.hp < f.maxHp) && !(slot.restore?.mp && f.mp < f.maxMp);
+    return !!cost && !wasted && !slot?.locked && slot?.count !== 0 && (f.ready[id] || 0) <= w.now && f.mp >= cost.mp;
 };
 
 const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): boolean => {
@@ -190,7 +205,7 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
     if (skill === 'attack') {
         f.combo = w.now < f.comboUntil ? (f.combo % 3) + 1 : 1;
         const last = f.combo === 3;
-        f.act = { kind: 'attack', start: w.now, hitAt: w.now + 110, until: w.now + (last ? 420 : 260), combo: f.combo };
+        f.act = { kind: 'attack', start: w.now, hitAt: w.now + 80, until: w.now + (last ? 320 : 200), combo: f.combo };
         f.comboUntil = w.now + 620;
         play('slash');
     } else if (skill === 'dodge') {
@@ -198,11 +213,26 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
         f.invulnUntil = w.now + 340;
         play('miss');
     } else {
-        const form = f.kit![skill]!.form;
-        const slow = form === 'blast' || form === 'heal';
-        f.act = { kind: 'skill', skill, form, start: w.now, hitAt: w.now + (slow ? 300 : 120), until: w.now + (slow ? 620 : 460) };
+        const slot = f.kit![skill]!;
+        const form = slot.form;
+        const slow = form === 'blast' || form === 'heal' || form === 'buff';
+        f.act = { kind: 'skill', skill, form, start: w.now, hitAt: w.now + (slow ? 180 : 80), until: w.now + (form === 'item' ? 160 : slow ? 400 : 300) };
         if (form === 'rush') f.invulnUntil = w.now + 300;
-        play(slow ? 'magic' : 'slash');
+        if (form === 'item') {
+            slot.count = (slot.count || 0) - 1;
+            f.hp = Math.min(f.maxHp, f.hp + (slot.restore?.hp || 0));
+            f.mp = Math.min(f.maxMp, f.mp + (slot.restore?.mp || 0));
+            const text = [slot.restore?.hp && `HP +${slot.restore.hp}`, slot.restore?.mp && `MP +${slot.restore.mp}`].filter(Boolean).join(' ');
+            w.popups.push({ x: f.x, y: f.y - f.size * 0.8, text, color: '#86efac', born: w.now });
+            w.rings.push({ x: f.x, y: f.y, r: 70, born: w.now, color: '#4ade80' });
+        }
+        if (form === 'blink') {
+            w.rings.push({ x: f.x, y: f.y, r: 80, born: w.now, color: '#a78bfa' });
+            f.x = clamp(f.x + f.face * 300, 40, ROOM_WIDTH - 40);
+            f.invulnUntil = w.now + 350;
+            w.rings.push({ x: f.x, y: f.y, r: 120, born: w.now, color: '#a78bfa' });
+        }
+        play(slow || form === 'blink' ? 'magic' : 'slash');
     }
     return true;
 };
@@ -227,6 +257,14 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
         w.shake = Math.max(w.shake, 14);
         w.flash = Math.max(w.flash, 0.3);
         foes.filter(t => Math.hypot(t.x - x, (t.y - f.y) * 1.6) < 210 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 420, play, 500));
+    } else if (act.form === 'blink') {
+        if (f.kit![act.skill!]!.strikes) foes.filter(t => Math.hypot(t.x - f.x, (t.y - f.y) * 1.8) < 150 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 240, play, 450));
+    } else if (act.form === 'buff') {
+        for (const a of alive(w, f.team)) {
+            a.buffUntil = w.now + 10000;
+            w.rings.push({ x: a.x, y: a.y, r: 70, born: w.now, color: '#fbbf24' });
+        }
+        w.popups.push({ x: f.x, y: f.y - f.size * 0.8, text: '공격력 상승', color: '#fde047', born: w.now });
     } else if (act.form === 'heal') {
         const rate = f.kit![act.skill!]!.heal || 0.25;
         for (const a of alive(w, f.team)) {
@@ -383,11 +421,14 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
         if (f.role === 'player') {
             // 회피는 다른 동작을 끊을 수 있고, 평타는 앞 타격 뒤에 이어 칠 수 있다
             if (input.pressed.has('dodge') && f.act?.skill !== 'dodge') { if (start(w, f, 'dodge', play)) continue; }
-            const free = !f.act || (f.act.kind === 'attack' && f.act.done);
+            // 타격이 나간 뒤에는 다음 동작이나 이동으로 바로 끊을 수 있다
+            const free = !f.act || (!!f.act.done && f.act.kind !== 'dodge');
             if (free) {
                 if (Math.abs(input.vx) > 0.2) f.face = input.vx > 0 ? 1 : -1;
                 const q = f.queued && f.queued.until > w.now ? f.queued.id : undefined;
-                if (q && usable(w, f, q)) {
+                // 평타끼리는 간격을 둔다. 기술과 회피는 바로 끊고 나간다
+                const tooSoon = q === 'attack' && f.act?.kind === 'attack' && w.now - f.act.start < 180;
+                if (q && !tooSoon && usable(w, f, q)) {
                     if (Math.abs(input.vx) <= 0.2) {
                         // 방향을 누르지 않고 치면 가까운 적 쪽으로 돌아선다
                         const near = nearest(f, alive(w, 'enemy').filter(t => Math.abs(t.x - f.x) < (f.ranged ? 460 : 220) && Math.abs(t.y - f.y) < 70));
@@ -397,12 +438,15 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
                     if (start(w, f, q, play)) { f.walking = false; f.running = false; continue; }
                 }
             }
+            if (f.act?.done && f.act.kind !== 'dodge' && w.now - (f.act.hitAt || 0) > 50 && (input.vx || input.vy)) f.act = undefined;
+            // 휘두르는 중에도 천천히 움직인다
+            if (f.act && f.act.kind !== 'dodge' && f.act.form !== 'rush') move(f, input.vx, input.vy, dt, 0.45);
             if (!f.act) {
                 const dir = Math.abs(input.vx) > 0.5 ? Math.sign(input.vx) : 0;
                 if (dir !== f.runDir) { f.runDir = dir; f.runFrom = w.now; }
                 f.running = !!dir && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
                 move(f, input.vx, input.vy, dt, f.running ? 1.65 : 1);
-            } else { f.walking = false; f.running = false; }
+            } else f.running = false;
         } else if (!f.act) think(w, f, dt, play);
     }
     if (player.hp <= 0) w.result = 'lose';
