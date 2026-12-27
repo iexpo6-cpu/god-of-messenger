@@ -14,7 +14,7 @@ import { getSaveSlotKey } from '../utils/npcGeneration';
 import { decompressData } from '../utils/saveDataCompression';
 import { GameStorage } from '../storage';
 import { resolveEntityRpgSprite } from './rpgSpriteManifest';
-import { isRangedWeaponFx, weaponFxKind } from './weaponFxService';
+import { isRangedWeaponFx, weaponFxKind, weaponGradeOf } from './weaponFxService';
 import { monsterSheetUrl } from './monsterSheets';
 import { makeFighter, type Fighter, type SkillId, type Slot } from './actionCombat';
 
@@ -104,6 +104,7 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
     return makeFighter({
         id, role, name: entity.name, team: 'ally',
         hp: stats.maxHp, maxMp, power: stats.str || 10, ranged, weapon,
+        weaponGrade: weaponGradeOf(entity), weaponArt: (entity as any).customWeaponArt?.[weapon],
         speed: role === 'player' ? 340 : 300, reach: weapon === 'spear' ? 94 : 76, size: role === 'player' ? 86 : 82,
         spriteUrl: resolveEntityRpgSprite(entity, loc?.region, loc?.nation).url,
         kit,

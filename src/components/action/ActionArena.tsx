@@ -11,7 +11,7 @@ import { poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getCachedRpgSpriteImage, loadRpgSpriteImage } from '../../services/rpgSpriteManifest';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { playBattleSfx } from '../../services/battleSfx';
-import { attachMeleeFx, drawHandWeapon, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
+import { attachMeleeFx, drawHandWeapon, drawRestWeapon, restHandOf, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
 import { Maximize2 } from 'lucide-react';
 import { formatCompactKorean } from '../../utils/dateFormat';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
@@ -131,7 +131,7 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
             if (hand) {
                 const at = { x: x + f.face * (hand.x - 0.5) * size * 2, y: foot - f.z - size * 0.92 + hand.y * size };
                 held = () => {
-                    const tip = drawHandWeapon(ctx, { kind: f.weapon!, grade: 3, start: attack!.start, angle: attack!.angle }, at, f.face < 0, pose.progress!, now);
+                    const tip = drawHandWeapon(ctx, { kind: f.weapon!, grade: f.weaponGrade || 3, art: f.weaponArt, start: attack!.start, angle: attack!.angle }, at, f.face < 0, pose.progress!, now);
                     // 근접 효과는 손에 든 무기를 따라간다
                     if (tip) effects.forEach(e => { if (e.owner === f.id && e.flight === 0) attachMeleeFx(e, at, tip, now); });
                 };
@@ -141,6 +141,8 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
             const fh = sheet.height / 4;
             const column = f.walking ? [0, 1, 2, 1][Math.floor(now / (f.running ? 75 : 120)) % 4] : 1;
             ctx.drawImage(sheet, column * fw, (f.face < 0 ? 1 : 2) * fh, fw, fh, -size / 2, -size * 0.92, size, size);
+            const kind = f.weapon;
+            if (kind && !dead) held = () => drawRestWeapon(ctx, kind, f.weaponGrade || 3, f.weaponArt, restHandOf(x - size / 2, foot - f.z - size * 0.92, size, f.face < 0), size, f.face < 0, now);
         }
     }
     ctx.restore();

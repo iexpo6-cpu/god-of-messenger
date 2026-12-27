@@ -488,3 +488,45 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     ctx.restore();
     return tip;
 };
+
+/** 쉬는 자세에서 무기를 기울이는 각도 (0 = 날·총구가 위, 시계 방향이 +) */
+const REST_TURN: Record<WeaponFxKind, number> = {
+    sword: 0.75, axe: 0.55, blunt: 0.55, spear: 0.12, knuckle: 0, bow: 0, crossbow: 1.95,
+    thrown: 0.75, firearm: 1.95, heavy: 1.85, staff: 0.1, energy: 1.9, grimoire: 0
+};
+
+/**
+ * 옆을 보는 걷기 그림에서 손이 있는 곳 (칸 왼쪽 위 기준, size = 칸 크기).
+ * 걷기 그림은 모두 같은 비율의 도트라 자리를 하나로 둔다.
+ */
+export const restHandOf = (left: number, top: number, size: number, faceLeft: boolean) =>
+    ({ x: left + size * (faceLeft ? 0.43 : 0.57), y: top + size * 0.7 });
+
+/** 걷기 그림의 손에 무기를 쥐여 그린다. 맨손(너클)은 그릴 것이 없다 */
+export const drawRestWeapon = (
+    ctx: CanvasRenderingContext2D, kind: WeaponFxKind, grade: number, art: WeaponArt | undefined,
+    hand: { x: number; y: number }, size: number, faceLeft: boolean, now: number
+) => {
+    if (kind === 'knuckle') return;
+    const image = getStageArt(art?.url || heldUrl(kind, grade));
+    if (!image) return;
+    // 걷기 그림이 작으면 무기도 함께 줄인다
+    const length = HELD[kind].length * HAND_SCALE * Math.min(1, size / 80);
+    const frames = art?.frames || 1;
+    const fw = image.width / frames;
+    const cell = Math.floor(now / FRAME_MS) % frames;
+    const w = Math.min(length * 1.6, length * fw / image.height);
+    const grip = art ? art.grip || autoGrip(image, frames, kind) : { x: 0.5, y: 1 - GRIP[kind] };
+    ctx.save();
+    ctx.translate(hand.x, hand.y);
+    if (faceLeft) ctx.scale(-1, 1);
+    if (kind === 'grimoire') {
+        // 책은 손 앞에 띄운다
+        ctx.drawImage(image, cell * fw, 0, fw, image.height, 4, -length * 0.8 - 2 * Math.sin(now / 320), w, length);
+    } else {
+        ctx.rotate(REST_TURN[kind]);
+        if (kind === 'bow') ctx.scale(-1, 1);
+        ctx.drawImage(image, cell * fw, 0, fw, image.height, -w * grip.x, -length * grip.y, w, length);
+    }
+    ctx.restore();
+};

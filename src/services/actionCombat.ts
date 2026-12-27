@@ -3,6 +3,7 @@
  * x 는 가로, y 는 바닥의 깊이(0 = 뒤, DEPTH = 앞).
  */
 import type { WeaponFxKind } from './weaponFxService';
+import type { WeaponArt } from './weaponArtImport';
 
 export const ROOM_WIDTH = 2600;
 export const DEPTH = 280;
@@ -97,6 +98,9 @@ export interface Fighter {
     spriteUrl?: string;
     /** 손에 든 무기 */
     weapon?: WeaponFxKind;
+    /** 장착 무기의 등급 그림과 올린 그림 */
+    weaponGrade?: number;
+    weaponArt?: WeaponArt;
     walking: boolean;
     /** 지금 하는 동작. until 까지는 다른 행동을 못 한다 */
     act?: { kind: 'attack' | 'skill' | 'windup' | 'dodge'; skill?: SkillId; form?: SkillForm; start: number; until: number; hitAt?: number; done?: boolean; combo?: number };
