@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { craftPotionArt } from '../services/craftArt';
 import { Character, Companion, Item, ItemRarity, BaseResources, ActiveStatus, WeaponType, DispatchMission, MonsterStage } from '../types';
 import { X, TestTube, Users, ArrowRight, Clock,Zap, RefreshCw, Sparkles, Gem, Layers, FlaskConical, Atom, Droplets, CheckCircle, Flame, Snowflake, Mountain, Box, Eclipse, Sun, Moon, Wind, Shield, Sword, Hammer, Leaf, Activity, User, AlertCircle, AlertTriangle, Lock, Scissors, ArrowUpCircle, TrendingUp, Coins, Music, Volume2, VolumeX, Play, Pause, Upload, Link, Trash2, Disc, Search, Filter, ArrowUpDown, Cpu } from 'lucide-react';
 import AlchemyArtificialPanel from './AlchemyArtificialPanel';
@@ -1024,6 +1025,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                   else if (meta.specialScrollType === 'STAT_RESET') newItem.secondaryOptions = [`[스탯 포인트 초기화]`];
               }
 
+              newItem.imageUrl = craftPotionArt(meta.potionType, pRarity as ItemRarity) || newItem.imageUrl;
               newChar.inventory.push(newItem);
               successCount++;
 

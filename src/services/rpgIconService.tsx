@@ -2,6 +2,7 @@ import React from 'react';
 import { Item, ItemRarity } from '../types';
 import { getRegisteredItemImage, isFallbackVisualUrl } from './visualRegistry';
 import { ITEM_IMAGE_MAP } from '../ItemData';
+import { craftGearArt } from './craftArt';
 
 // ============================================================================
 // 1. CUSTOM SVG RPG SKILL VECTOR ICONS (Lucide-compatible React Components)
@@ -1326,6 +1327,10 @@ export function getItemImage(item: Partial<Item> | any): string {
   ) {
     return item.imageUrl.trim();
   }
+
+  // 3순위: 제작 장비는 세부 종류의 그림
+  const gearArt = craftGearArt(item);
+  if (gearArt) return gearArt;
 
   const rarity = item.rarity || ItemRarity.NORMAL;
   const kind = classifyRpgItemKind(item);

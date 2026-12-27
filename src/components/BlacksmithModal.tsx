@@ -558,7 +558,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                 name: finalName,
                 type: finalType,
                 rarity: meta.rarity,
-                description: materialText ? `대장장이 ${comp.name}의 역작. 재료: ${materialText}` : `대장장이 ${comp.name}의 역작.`,
+                description: materialText ? `대장장이 ${comp.name}의 역작. 제작된 ${meta.subType}. 재료: ${materialText}` : `대장장이 ${comp.name}의 역작. 제작된 ${meta.subType}.`,
                 enhancement: 0,
                 stats: baseStats as Stats,
                 optionLevels: new Array(options.length).fill(1),

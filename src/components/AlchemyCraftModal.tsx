@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { craftPotionArt } from '../services/craftArt';
 import { Character, Companion, Item, ItemRarity, JobType, DispatchMission, AlchemistRank } from '../types';
 import { X, FlaskConical, Users, Clock, CheckCircle, ArrowRight, Package, Coins, Sparkles, AlertCircle, PlusCircle, TrendingUp, Heart, Zap, Shield, Sparkle, RefreshCw, Lock } from 'lucide-react';
 import { addDays, calculateTotalAlchemyProduction, getAlchemistRankFromLevel, getAlchemyRankLabel, calculateFinalStats } from '../utils';
@@ -838,7 +839,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                 stats: { hp: 0, mp: 0 },
                 duration: itemDuration,
                 secondaryOptions: isTeleportScroll ? scrollSecondary : isNet ? [`몬스터 포획(${netCfg.val})`] : (meta.desc ? [meta.desc] : []),
-                imageUrl: isAnyScroll 
+                imageUrl: craftPotionArt(meta.potionCategory, meta.rarity) || (isAnyScroll 
                     ? "https://i.ibb.co/Zp1VCkcQ/Gemini-Generated-Image-o35is9o35is9o35i.png" 
                     : isNet 
                         ? (netCfg.img || "https://i.ibb.co/FPjZgNK/Gemini-Generated-Image-av5eb8av5eb8av5e.png")
@@ -854,7 +855,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                 '강력한 피로회복제': 'https://i.ibb.co/cSZMwD69/5.png',
                                 '피로회복제': 'https://i.ibb.co/FThpY9q/Gemini-Generated-Image-8o5ck98o5ck98o5c.png',
                             }[meta.finalName] || 'https://i.ibb.co/FThpY9q/Gemini-Generated-Image-8o5ck98o5ck98o5c.png')
-                            : "https://i.ibb.co/Kz56VGDS/image.png"
+                            : "https://i.ibb.co/Kz56VGDS/image.png")
             };
 
             // 인벤토리 시스템 규격(개별 아이템 배열)에 맞게 qty만큼 개별적으로 푸시
