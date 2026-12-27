@@ -1,8 +1,8 @@
 /**
- * 돌진·순간이동 효과음 (WebAudio 합성, 배경 음악 음량을 따른다).
+ * 돌진·순간이동 효과음 (WebAudio 합성, 효과음 음량을 따른다).
  * 소리 모양은 scheduleMoveSound 하나에 모여 있어 오프라인 렌더링으로도 그대로 들어 볼 수 있다.
  */
-import { getStoredBgmVolume } from './bgmManager';
+import { getStoredSfxVolume } from './sfxVolume';
 
 export type MoveSoundKind = 'dash' | 'blinkOut' | 'blinkIn';
 
@@ -94,7 +94,7 @@ let audioCtx: AudioContext | null = null;
 
 export const playMoveSound = (kind: MoveSoundKind, delay = 0) => {
     try {
-        const volume = getStoredBgmVolume() / 100;
+        const volume = getStoredSfxVolume() / 100;
         if (volume <= 0) return;
         if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
         void audioCtx.resume();

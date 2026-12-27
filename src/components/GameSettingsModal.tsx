@@ -1,4 +1,6 @@
 import AuraSettingRow from './AuraSettingRow';
+import { getStoredSfxVolume, setStoredSfxVolume } from '../services/sfxVolume';
+import { playBattleSfx } from '../services/battleSfx';
 import { PerfSettingRows } from './PerfSettingRows';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -301,6 +303,9 @@ const GameSettingsModalComponent: React.FC<Props> = ({
     return () => window.removeEventListener(BGM_VOLUME_CHANGED_EVENT, syncExternalVolume);
   }, []);
 
+  const [sfxVolume, setSfxVolume] = useState<number>(() => getStoredSfxVolume());
+  const handleSfxChange = (newVol: number) => setSfxVolume(setStoredSfxVolume(newVol));
+
   const handleVolumeChange = (newVol: number) => {
     const clamped = setStoredBgmVolume(newVol);
     setBgmVolume(clamped);
@@ -569,6 +574,24 @@ const GameSettingsModalComponent: React.FC<Props> = ({
                     </button>
                   ))}
                 </div>
+              </section>
+
+              {/* 효과음 음량 (배경 음악과 따로) */}
+              <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Volume2 size={16} className="text-emerald-400" />
+                    <span className="text-sm font-bold text-slate-100">효과음 음량</span>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-300">{sfxVolume === 0 ? '음소거' : `${sfxVolume}%`}</span>
+                </div>
+                <p className="text-xs text-slate-400">전투 타격, 돌진·순간이동, 보스 해방 소리의 크기입니다.</p>
+                <input
+                  type="range" min={0} max={100} step={5} value={sfxVolume} aria-label="효과음 음량"
+                  onChange={(e) => handleSfxChange(Number(e.target.value))}
+                  onPointerUp={() => playBattleSfx('hit')}
+                  className="w-full accent-emerald-400"
+                />
               </section>
 
               {/* 2. 전투 속도 및 전환 템포 */}

@@ -27,6 +27,7 @@ import { drawBlinkFlash, getLastBlinkJump } from '../services/canvasDash';
 import { getMoveSkillColor } from '../services/bg3ElementCombos';
 import { isMoveSkill } from '../services/skillZoneService';
 import { SkillType } from '../types';
+import { findWalkPath } from './followPath';
 
 /** 파티 동료는 최대 5명(MAX_PARTY_SIZE) → 플레이어까지 6명이 줄줄이 따라온다 */
 export const MAX_PARTY_FOLLOWERS = 5;
@@ -78,7 +79,7 @@ export class PartyTrail {
     /** 발자취를 새로 깐 횟수 (장소 이동 감지용) */
     resets = 0;
     /** 순간이동 뒤 동료별 현재 자리. 없으면 발자취를 그대로 따른다 */
-    shown: ({ x: number; y: number; dir: SpriteDirection; mode: 'walk' | 'beside' } | null)[] = [];
+    shown: ({ x: number; y: number; dir: SpriteDirection; mode: 'walk' | 'beside'; path?: { x: number; y: number }[] } | null)[] = [];
     drawn: TrailPoint[] = [];
     flashes: { x: number; y: number; kind: 0 | 1; at: number; color: string | null }[] = [];
     seenBlink = 0;
@@ -121,7 +122,8 @@ export class PartyTrail {
         const now = performance.now();
         this.flashes = [];
         this.shown = followers.map((f, i) => {
-            if (!f.canBlink) return { ...from[i], mode: 'walk' as const };
+            // 안 배운 동료는 벽을 돌아서 온다 (길이 없으면 곧장)
+            if (!f.canBlink) return { ...from[i], mode: 'walk' as const, path: findWalkPath(from[i], { x: jump.toX, y: jump.toY }, jump.blocked) };
             const side = (i % 2 === 0 ? -1 : 1) * 26 * (Math.floor(i / 2) + 1);
             const to = { x: jump.toX + side, y: jump.toY + 2, dir: head.dir };
             this.flashes.push({ x: from[i].x, y: from[i].y, kind: 0, at: now, color: f.fxColor });
@@ -143,13 +145,17 @@ export class PartyTrail {
                 place = { x: s.x, y: s.y, dir: s.dir, walking: false };
             } else {
                 s.mode = 'walk';
-                const dx = goal.x - s.x, dy = goal.y - s.y;
+                // 길이 남아 있으면 길의 다음 지점으로, 다 걸었으면 발자취로
+                while (s.path?.length && Math.hypot(s.path[0].x - s.x, s.path[0].y - s.y) < 4) s.path.shift();
+                const next = s.path?.[0] ?? goal;
+                const dx = next.x - s.x, dy = next.y - s.y;
                 const d = Math.hypot(dx, dy);
-                const step = 190 * dt;
-                if (d <= step + 2) this.shown[index] = null;
+                const step = 230 * dt;
+                if (!s.path?.length && d <= step + 2) this.shown[index] = null;
                 else {
-                    s.x += (dx / d) * step;
-                    s.y += (dy / d) * step;
+                    const move = Math.min(step, d);
+                    s.x += (dx / (d || 1)) * move;
+                    s.y += (dy / (d || 1)) * move;
                     s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
                     place = { x: s.x, y: s.y, dir: s.dir, walking: true };
                 }

@@ -83,7 +83,7 @@ export const dashBoost = (): number => {
 let blinkSeq = 0;
 let blinkAt = 0;
 let jumpedUntil = 0;
-export type BlinkJump = { seq: number; at: number; fromX: number; fromY: number; toX: number; toY: number };
+export type BlinkJump = { seq: number; at: number; fromX: number; fromY: number; toX: number; toY: number; blocked: (x: number, y: number) => boolean };
 let lastJump: BlinkJump | null = null;
 export const getLastBlinkJump = (): BlinkJump | null => lastJump;
 
@@ -120,7 +120,7 @@ export const blinkJump = (p: Walker, vx: number, vy: number, blocked: (x: number
         const x = p.x + (dx / len) * d;
         const y = p.y + (dy / len) * d;
         if (blocked(x, y)) continue;
-        lastJump = { seq: blinkSeq, at: performance.now(), fromX: p.x, fromY: p.y, toX: x, toY: y };
+        lastJump = { seq: blinkSeq, at: performance.now(), fromX: p.x, fromY: p.y, toX: x, toY: y, blocked };
         p.x = x;
         p.y = y;
         jumpedUntil = until;

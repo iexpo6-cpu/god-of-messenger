@@ -137,6 +137,7 @@ import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
+import { attackSoundOf, playBattleSfx, playFloatSfx } from '../../services/battleSfx';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -1350,6 +1351,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const addFloatText = useCallback((x: number, y: number, text: string, color: string, scale = 1, amount?: number, targetKey?: string) => {
         const nowTs = performance.now();
         const kind = inferFloatKind(text);
+        playFloatSfx(kind, text);
         if (amount != null && targetKey && (kind === 'dmg' || kind === 'crit')) {
             const prev = floatsRef.current.find(
                 f => f.targetKey === targetKey && f.amount != null && (f.kind === 'dmg' || f.kind === 'crit') && nowTs - f.startTime < 420
@@ -1641,6 +1643,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 아군의 주무기 연출: 근접 무기는 근접 기술에, 원거리 무기는 원거리 기술에만
             const fxKind = caster.team === 'ally' && !caster.isSummon && !combinedFx ? weaponFxKind(caster.sourceEntity) : null;
             const weaponKind = fxKind && isRangedWeaponFx(fxKind) === !!targeting.isRanged && (targeting.isRanged || targets[0]) ? fxKind : null;
+            // 휘두르고 쏘는 소리 (보조 기술은 회복·보호막 숫자 소리만 낸다)
+            if (!targeting.isSupport) playBattleSfx(attackSoundOf(weaponKind, !!skill, !!targeting.isRanged));
             // 무기를 손에 든 동작이 있으면 효과를 휘두르고 쏘는 순간에 맞춰 늦춘다
             let armedRanged = false;
             let armedMelee = false;

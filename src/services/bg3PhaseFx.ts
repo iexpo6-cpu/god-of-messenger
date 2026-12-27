@@ -1,8 +1,8 @@
 /**
- * 보스 해방 순간의 전장 연출: 바닥 균열·충격파·색 물듦(캔버스)과 효과음(WebAudio 합성, 배경 음악 음량을 따른다).
+ * 보스 해방 순간의 전장 연출: 바닥 균열·충격파·색 물듦(캔버스)과 효과음(WebAudio 합성, 효과음 음량을 따른다).
  * 균열과 색은 전투가 끝날 때까지 남는다.
  */
-import { getStoredBgmVolume } from './bgmManager';
+import { getStoredSfxVolume } from './sfxVolume';
 
 type Line = { x: number; y: number }[];
 
@@ -97,7 +97,7 @@ let audioCtx: AudioContext | null = null;
 
 /** 낮게 울리는 굉음 + 치솟는 소리 + 갈라지는 파열음 */
 export const playBossPhaseSound = (phase: number) => {
-    const volume = getStoredBgmVolume() / 100;
+    const volume = getStoredSfxVolume() / 100;
     if (volume <= 0) return;
     try {
         if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
