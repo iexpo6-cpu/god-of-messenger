@@ -108,7 +108,23 @@ export const canTeleportAttack = (tier?: ClassTier | string): boolean => {
     return key === ClassTier.LAST || key === ClassTier.FINAL;
 };
 
-export const getTeleportRangeByTier = (tier?: ClassTier | string): number => {
+/** 이동 → 텔레포트 → 텔레포트 공격 순서로만 배운다. 먼저 배울 게 있으면 안내 문구를 돌려준다 */
+export const getMoveSkillRequirement = (
+    skills: Skill[] | undefined,
+    draft: { type?: SkillType; tier?: ClassTier | string; movementMode?: string }
+): string | null => {
+    const owned = skills || [];
+    if (draft.type === SkillType.TELEPORT) {
+        if (isDashMoveTier(draft.tier) || owned.some(s => s.type === SkillType.TELEPORT)) return null;
+        return '텔레포트 스킬은 이동 스킬을 먼저 배워야 합니다. (퍼스트 클래스 탭에서 배울 수 있습니다)';
+    }
+    const isAttack = draft.type === SkillType.PHYSICAL || draft.type === SkillType.MAGIC;
+    if (!isAttack || draft.movementMode !== 'teleport') return null;
+    if (owned.some(s => s.type === SkillType.TELEPORT && !isMoveSkill(s))) return null;
+    return '텔레포트 공격은 텔레포트 스킬을 먼저 배워야 합니다. (세컨드 클래스 이상)';
+};
+
+export const getTeleportRangeByTier =  (tier?: ClassTier | string): number => {
     const key = normalizeSkillTierKey(tier);
     return TELEPORT_RANGE_BY_TIER[key] ?? 6;
 };

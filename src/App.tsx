@@ -1,7 +1,7 @@
 
 import { setDashUnlocked, setBlinkUnlocked, setMoveFxColor } from './services/canvasDash';
 import { getMoveSkillColor } from './services/bg3ElementCombos';
-import { isMoveSkill } from './services/skillZoneService';
+import { isMoveSkill, getMoveSkillRequirement } from './services/skillZoneService';
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import ClassLiberationPrompt from './components/ClassLiberationPrompt';
 import { reserveBg3Tutorial } from './components/bg3/Bg3TutorialOverlay';
@@ -3200,6 +3200,12 @@ useEffect(() => {
               return;
           }
 
+          // 이동 → 텔레포트 → 텔레포트 공격 순서
+          const needFirst = getMoveSkillRequirement(targetEntity.skills, { type: newSkill.type, tier: nextTier, movementMode: skillData.zoneConfig?.movementMode });
+          if (needFirst) {
+              setResultModalData({ type: 'warning', title: '스킬 습득 불가', message: needFirst, items: [] });
+              return;
+          }
           // [NEW] 패시브 스킬 개수 제한 검증
           if (newSkill.type === SkillType.PASSIVE) {
               const currentTierPassives = (targetEntity.skills || []).filter(s => {

@@ -14,7 +14,7 @@ import { checkNinjaCombatStyleOwnership } from '../services/ninjaCloneService';
 import { isLegacySkillFormat } from '../services/skillReconfigureService';
 import { getTierBuffScale, getTierAttackScale } from '../services/skillBuffScaleService';
 import { getAuraDisplayLabel, getShinryokuAuraType } from '../services/buffDiminishingManager';
-import { calculateZonePowerMultiplier, getDefaultZoneConfig, getZoneCapsForTier, getTeleportRangeByTier, getEffectiveTeleportRange, isDashMoveTier, isMoveSkill, canTeleportAttack } from '../services/skillZoneService';
+import { calculateZonePowerMultiplier, getDefaultZoneConfig, getZoneCapsForTier, getTeleportRangeByTier, getEffectiveTeleportRange, isDashMoveTier, isMoveSkill, canTeleportAttack, getMoveSkillRequirement } from '../services/skillZoneService';
 import { SkillZoneConfig, SkillZoneType } from '../types';
 
 import {
@@ -478,9 +478,10 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
   // 텔레포트 공격은 라스트 클래스부터 — 아래 클래스 탭으로 옮기면 선택을 푼다
   useEffect(() => {
-      if (canTeleportAttack(activeTab) || customSkillType === SkillType.TELEPORT) return;
+      const hasBase = !getMoveSkillRequirement(character.skills, { type: SkillType.PHYSICAL, movementMode: 'teleport' });
+      if ((canTeleportAttack(activeTab) && hasBase) || customSkillType === SkillType.TELEPORT) return;
       setCustomZoneConfig(prev => (prev.movementMode === 'teleport' ? { ...prev, movementMode: 'none' } : prev));
-  }, [activeTab, customSkillType]);
+  }, [activeTab, customSkillType, character.skills]);
 
   // Clamping logic for all skill types
   useEffect(() => {
@@ -1150,6 +1151,11 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
   const handleLearn = (skill: any) => {
       if (isSubmitting) return;
+      const needFirst = getMoveSkillRequirement(character.skills, { type: skill.type, tier: activeTab, movementMode: (skill.zoneConfig || customZoneConfig)?.movementMode });
+      if (needFirst) {
+          alert(needFirst);
+          return;
+      }
       setIsSubmitting(true);
 
       const requiredShardCount = getRequiredShardCountForTier(activeTab);
@@ -3226,8 +3232,9 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                 })
                                                 .map((t, tIdx) => {
                                                     const isPassiveOpt = t === SkillType.PASSIVE;
-                                                    const disabled = isPassiveOpt && isPassiveLimitReached;
-                                                    let labelSuffix = '';
+                                                    const needsMove = t === SkillType.TELEPORT && !!getMoveSkillRequirement(character.skills, { type: t, tier: activeTab });
+                                                    const disabled = (isPassiveOpt && isPassiveLimitReached) || needsMove;
+                                                    let labelSuffix = needsMove ? ' (이동 스킬 필요)' : '';
                                                     if (isPassiveOpt) {
                                                         labelSuffix = maxPassivesForTier !== null 
                                                             ? ` (최대 ${maxPassivesForTier}개 - 현재 ${currentTierPassiveCount}/${maxPassivesForTier}${isPassiveLimitReached ? ' [한도 도달]' : ''})`
@@ -3490,9 +3497,11 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         {([
                                                             { id: 'none', label: '기본 (이동 없음)', sub: '+0% MP' },
                                                             { id: 'dash', label: '💨 돌진 공격', sub: 'MP +25%' },
-                                                            { id: 'teleport', label: '⚡ 텔레포트 공격', sub: canTeleportAttack(activeTab) ? 'MP +45%' : '라스트 클래스부터' }
+                                                            { id: 'teleport', label: '⚡ 텔레포트 공격', sub: !canTeleportAttack(activeTab) ? '라스트 클래스부터'
+                                                                                                                    : getMoveSkillRequirement(character.skills, { type: SkillType.PHYSICAL, movementMode: 'teleport' }) ? '텔레포트 스킬 필요' : 'MP +45%' }
                                                         ] as const).map(opt => {
-                                                            const locked = opt.id === 'teleport' && !canTeleportAttack(activeTab);
+                                                            const locked = opt.id === 'teleport' && (!canTeleportAttack(activeTab)
+                                                                                                                    || !!getMoveSkillRequirement(character.skills, { type: SkillType.PHYSICAL, movementMode: 'teleport' }));
                                                             const active = (customZoneConfig.movementMode || 'none') === opt.id;
                                                             return (
                                                                 <button
