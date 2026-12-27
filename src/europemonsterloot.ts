@@ -148,7 +148,12 @@ const EUROPE_REGION_LOOT: Record<string, EuropeLootEntry[]> = {
     "그리스": MEDITERRANEAN_LOOT
 };
 
-// 새 몬스터 전리품은 droppedBy로 걸러지므로 모든 유럽 국가의 표에 함께 넣는다
+// 사냥터를 12묶음으로 다시 나눠 몬스터가 다른 지역으로 옮겨 갔다.
+// 몬스터를 정한 전리품(droppedBy)은 그 몬스터에게서만 떨어지므로 모든 유럽 국가의 표에 함께 넣는다
+const SHARED_DROPS: EuropeLootEntry[] = [...new Set([
+    ...Object.values(EUROPE_REGION_LOOT).flat().filter(e => e.droppedBy?.length),
+    ...EUROPE_NEW_MONSTER_LOOT
+])];
 export const EUROPE_MONSTER_LOOT: Record<string, EuropeLootEntry[]> = Object.fromEntries(
-    Object.entries(EUROPE_REGION_LOOT).map(([nation, loot]) => [nation, [...loot, ...EUROPE_NEW_MONSTER_LOOT]])
+    Object.entries(EUROPE_REGION_LOOT).map(([nation, loot]) => [nation, [...loot, ...SHARED_DROPS.filter(e => !loot.includes(e))]])
 );

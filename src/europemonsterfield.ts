@@ -4,6 +4,92 @@ export type { EuropeLootEntry };
 export { EUROPE_MONSTER_LOOT };
 
 export const EUROPE_MONSTER_IMAGE_MAP: Record<string, string> = {
+    "도깨비불 윌오위스프": "https://i.ibb.co/EUM0001/generated.png",
+    "셀키 여왕": "https://i.ibb.co/EUM0002/generated.png",
+    "거인왕 발로르의 마안": "https://i.ibb.co/EUM0003/generated.png",
+    "광산 코볼트": "https://i.ibb.co/EUM0004/generated.png",
+    "로렐라이의 망령": "https://i.ibb.co/EUM0005/generated.png",
+    "하멜른의 피리꾼": "https://i.ibb.co/EUM0006/generated.png",
+    "마왕 에를쾨니히": "https://i.ibb.co/EUM0007/generated.png",
+    "파프니르의 탐욕": "https://i.ibb.co/EUM0008/generated.png",
+    "난쟁이 왕 알베리히": "https://i.ibb.co/EUM0009/generated.png",
+    "라인의 황금 수호자": "https://i.ibb.co/EUM0010/generated.png",
+    "발푸르기스의 대마녀": "https://i.ibb.co/EUM0011/generated.png",
+    "종탑의 까마귀 떼": "https://i.ibb.co/EUM0012/generated.png",
+    "장미덩굴 요정": "https://i.ibb.co/EUM0013/generated.png",
+    "늪지의 장난꾼 뤼탱": "https://i.ibb.co/EUM0014/generated.png",
+    "달밤의 빨래꾼 유령": "https://i.ibb.co/EUM0015/generated.png",
+    "저주받은 갑옷 시종": "https://i.ibb.co/EUM0016/generated.png",
+    "가면의 결투가": "https://i.ibb.co/EUM0017/generated.png",
+    "제보당의 야수": "https://i.ibb.co/EUM0018/generated.png",
+    "괴룡 타라스크": "https://i.ibb.co/EUM0019/generated.png",
+    "대식가 거인 가르강튀아": "https://i.ibb.co/EUM0020/generated.png",
+    "뱀의 요정 멜뤼진": "https://i.ibb.co/EUM0021/generated.png",
+    "단두대의 망령 군주": "https://i.ibb.co/EUM0022/generated.png",
+    "거울 궁전의 지배자": "https://i.ibb.co/EUM0023/generated.png",
+    "수몰 도시 이스의 왕": "https://i.ibb.co/EUM0024/generated.png",
+    "뿔피리의 기사 롤랑": "https://i.ibb.co/EUM0025/generated.png",
+    "샤를마뉴 대제의 환영": "https://i.ibb.co/EUM0026/generated.png",
+    "난파선 갈매기 마수": "https://i.ibb.co/EUM0027/generated.png",
+    "미친 방랑 기사": "https://i.ibb.co/EUM0028/generated.png",
+    "플라멩코 그림자 무희": "https://i.ibb.co/EUM0029/generated.png",
+    "바다 괴물 쿠엘레브레": "https://i.ibb.co/EUM0030/generated.png",
+    "투우장의 철갑 기수": "https://i.ibb.co/EUM0031/generated.png",
+    "용골을 삼키는 바다뱀": "https://i.ibb.co/EUM0032/generated.png",
+    "황금에 저주받은 정복자": "https://i.ibb.co/EUM0033/generated.png",
+    "바다왕 엔히크의 환영": "https://i.ibb.co/EUM0034/generated.png",
+    "용사냥꾼 성 호르헤": "https://i.ibb.co/EUM0035/generated.png",
+    "세상 끝의 소용돌이 군주": "https://i.ibb.co/EUM0036/generated.png",
+    "바위굴 모래 두더지": "https://i.ibb.co/EUM0037/generated.png",
+    "밤의 악령 알바스티": "https://i.ibb.co/EUM0038/generated.png",
+    "저주받은 친위대 북꾼": "https://i.ibb.co/EUM0039/generated.png",
+    "춤추는 모래 수도승": "https://i.ibb.co/EUM0040/generated.png",
+    "뱀의 여왕 샤흐마란": "https://i.ibb.co/EUM0041/generated.png",
+    "청동 낙타 거상": "https://i.ibb.co/EUM0042/generated.png",
+    "트로이 목마 거신": "https://i.ibb.co/EUM0043/generated.png",
+    "황금의 손 미다스 왕": "https://i.ibb.co/EUM0044/generated.png",
+    "일곱 머리 거인 데브": "https://i.ibb.co/EUM0045/generated.png",
+    "모래폭풍의 재상": "https://i.ibb.co/EUM0046/generated.png",
+    "대지모신 키벨레": "https://i.ibb.co/EUM0047/generated.png",
+    "영웅왕 길가메시의 환영": "https://i.ibb.co/EUM0048/generated.png",
+    "불멸초를 지키는 뱀": "https://i.ibb.co/EUM0049/generated.png",
+    "호수의 처녀 넥키": "https://i.ibb.co/EUM0050/generated.png",
+    "순록 주술사": "https://i.ibb.co/EUM0051/generated.png",
+    "신성한 곰 오트소": "https://i.ibb.co/EUM0052/generated.png",
+    "자작나무 망령": "https://i.ibb.co/EUM0053/generated.png",
+    "북녘의 마녀 로우히": "https://i.ibb.co/EUM0054/generated.png",
+    "거인 현자 비푸넨": "https://i.ibb.co/EUM0055/generated.png",
+    "투오넬라의 검은 백조": "https://i.ibb.co/EUM0056/generated.png",
+    "노래하는 현자 배이내뫼이넨": "https://i.ibb.co/EUM0057/generated.png",
+    "하늘 대장장이 일마리넨": "https://i.ibb.co/EUM0058/generated.png",
+    "풍요의 맷돌 삼포": "https://i.ibb.co/EUM0059/generated.png",
+    "집요정 도모보이": "https://i.ibb.co/EUM0060/generated.png",
+    "물귀신 루살카": "https://i.ibb.co/EUM0061/generated.png",
+    "숲의 주인 레시": "https://i.ibb.co/EUM0062/generated.png",
+    "황금 깃털 자르프티차": "https://i.ibb.co/EUM0063/generated.png",
+    "광산의 수호령 스카르브니크": "https://i.ibb.co/EUM0064/generated.png",
+    "불사의 코셰이": "https://i.ibb.co/EUM0065/generated.png",
+    "세 머리 용 즈메이": "https://i.ibb.co/EUM0066/generated.png",
+    "대지의 어머니 모코시": "https://i.ibb.co/EUM0067/generated.png",
+    "태양새의 화신": "https://i.ibb.co/EUM0068/generated.png",
+    "뿔 굽은 산양": "https://i.ibb.co/EUM0069/generated.png",
+    "연금술 플라스크 슬라임": "https://i.ibb.co/EUM0070/generated.png",
+    "알프스 마멋 괴수": "https://i.ibb.co/EUM0071/generated.png",
+    "방울 가면귀": "https://i.ibb.co/EUM0072/generated.png",
+    "이끼 수염 난쟁이": "https://i.ibb.co/EUM0073/generated.png",
+    "우물 도깨비 보드니크": "https://i.ibb.co/EUM0074/generated.png",
+    "연금술 호문쿨루스": "https://i.ibb.co/EUM0075/generated.png",
+    "타첼부름": "https://i.ibb.co/EUM0076/generated.png",
+    "겨울 악마 크람푸스": "https://i.ibb.co/EUM0077/generated.png",
+    "자정의 해골 악사": "https://i.ibb.co/EUM0078/generated.png",
+    "카를교의 석상 기사": "https://i.ibb.co/EUM0079/generated.png",
+    "설산의 백룡": "https://i.ibb.co/EUM0080/generated.png",
+    "산의 왕 뤼베찰": "https://i.ibb.co/EUM0081/generated.png",
+    "피의 다리 악령": "https://i.ibb.co/EUM0082/generated.png",
+    "현자의 돌 폭주체": "https://i.ibb.co/EUM0083/generated.png",
+    "얼음 동굴의 눈먼 파수꾼": "https://i.ibb.co/EUM0084/generated.png",
+    "겨울 사냥단의 수장": "https://i.ibb.co/EUM0085/generated.png",
+    "겨울 여신 페르히타": "https://i.ibb.co/EUM0086/generated.png",
     "골목길 들쥐": "https://i.ibb.co/7JYHBZ1K/Gemini-Generated-Image-peq80ppeq80ppeq8.png",
     "낡은 태엽 인형": "https://i.ibb.co/60kTXnDp/Gemini-Generated-Image-1nf4xt1nf4xt1nf4.png",
     "정원의 픽시": "https://i.ibb.co/tPqQr6kD/Gemini-Generated-Image-z460rtz460rtz460.png",
@@ -243,85 +329,193 @@ export const EUROPE_MONSTER_IMAGE_MAP: Record<string, string> = {
 };
 
 export const EUROPE_HUNT_THEMES: Record<string, { fieldSuffix: string, monsters: Record<string, string[]> }> = {
-    "WEST_EUROPE_THEME": {
-        fieldSuffix: "안개 자욱한 고성과 증기 공장",
+    // 켈트: 영국, 스코틀랜드, 아일랜드
+    "CELTIC_THEME": {
+        fieldSuffix: "안개 낀 황야와 요정의 언덕",
         monsters: {
-            beginner: ["골목길 들쥐", "낡은 태엽 인형", "정원의 픽시", "굶주린 길고양이", "녹슨 톱니 슬라임", "버려진 장난감 병정", "굴뚝새 정령"],
-            lower: ["안개 속 부랑자", "스코틀랜드 사냥개", "버려진 농가의 레드캡", "하수구 슬라임", "블랙 셕(검은 개)", "안개 덩어리", "버려진 광산의 박쥐"],
-            intermediate: ["하이랜드 암석 골렘", "스팀 펑크 가고일", "운하의 수룡 파편", "태엽 경비병", "증기 압축기", "스코틀랜드의 켈피", "강철 가시 멧돼지"],
-            advanced: ["그림자 밴시", "원탁의 탈락 전사", "숲의 보가트", "스위스 산맥 늑대", "태엽 저격수", "머리 없는 기사"],
-            elite: ["무너진 원탁의 기사", "증기 핵 거신", "타락한 대주교의 망령", "알프스의 얼음 트롤", "가고일 로드", "강철 심장 처형자", "고대의 드루이드"],
-            disaster: ["지옥의 켈피", "검은 숲의 듀라한", "대륙을 덮는 스모그 정령", "폭주하는 증기룡",  "고성 수호령","심연의 레프리콘 킹" ],
-            abyss: ["공허의 레프리콘 킹", "심연의 원탁 로드", "무너진 시계탑의 지배자", "차원 균열의 기계공", "그림자 항해사","화이트 챠펠의 악몽"],
-            mythic: ["아서왕의 환영","성검의 수호자", "대현자 멀린의 투영", "태초의 호수 요정 비비안", "성배의 수호룡", "지혜의 왕 솔로몬의 환영"]
+            beginner: ["정원의 픽시", "골목길 들쥐", "굴뚝새 정령"],
+            lower: ["스코틀랜드 사냥개", "블랙 셕(검은 개)", "버려진 농가의 레드캡", "안개 속 부랑자", "안개 덩어리"],
+            intermediate: ["스코틀랜드의 켈피", "하이랜드 암석 골렘", "도깨비불 윌오위스프"],
+            advanced: ["원탁의 탈락 전사", "숲의 보가트", "머리 없는 기사", "그림자 밴시"],
+            elite: ["무너진 원탁의 기사", "고대의 드루이드", "셀키 여왕"],
+            disaster: ["지옥의 켈피", "심연의 레프리콘 킹", "거인왕 발로르의 마안"],
+            abyss: ["공허의 레프리콘 킹", "심연의 원탁 로드", "화이트 챠펠의 악몽"],
+            mythic: ["아서왕의 환영", "성검의 수호자", "대현자 멀린의 투영", "태초의 호수 요정 비비안"],
         }
     },
-    "LATIN_EUROPE_THEME": {
-        fieldSuffix: "찬란한 태양의 평원과 대성당",
+    // 게르만: 독일, 네덜란드
+    "GERMANIC_THEME": {
+        fieldSuffix: "검은 숲과 증기 공장",
         monsters: {
-            beginner: ["평원 멧돼지", "야생 올리브 나무 정령", "포도밭 박쥐", "해변 슬라임", "태양 아래 도마뱀", "투우장의 쥐", "작은 가고일"],
-            lower: ["로마 보병의 원혼", "포도밭 약탈자", "떠돌이 투우 소", "성당의 가고일 조각", "검투사 견습생", "수로의 물귀신", "햇살의 정령"],
-            intermediate: ["성당 수호 사자", "르네상스 화폭의 마수", "레오나르도의 기계 거미", "심판의 종지기", "대리석 가디언", "포도주 슬라임", "심판의 전령"],
-            advanced: ["심판의 천사 파편", "피렌체의 암살자 원혼", "황금 기사단의 유령", "콜로세움의 포식자", "성역의 수호 조각상", "투우 기사", "타락한 신부"],
-            elite: ["성기사 단장", "태양의 투우 마수", "베네치아의 심해 히드라", "광휘의 팔라딘 나이트", "심판의 대행자", "피의 추기경", "무적 함대의 함장"],
-            disaster: ["나폴레옹의 유령 기병대", "바실리스크의 눈", "태양을 삼킨 사자", "무적 함대의 망령", "바티칸의 타락 가디언", "홍련의 잔 다르크", "베수비오의 폭주 정령"],
-            abyss: ["공허의 종교재판관", "심연의 팔라딘 로드", "지중해의 거대 크라켄의 중심 핵", "그림자 성기사", "차원의 카타콤 지배자"],
-            mythic: ["성처녀 잔 다르크의 성령", "태양신 아폴론의 사도", "로마 건국 신수 루파", "빛의 군주 루시퍼(타락 전)", "성궤의 수호 천사"]
+            beginner: ["낡은 태엽 인형", "녹슨 톱니 슬라임", "버려진 장난감 병정"],
+            lower: ["하수구 슬라임", "버려진 광산의 박쥐", "광산 코볼트"],
+            intermediate: ["태엽 경비병", "증기 압축기", "스팀 펑크 가고일", "강철 가시 멧돼지", "운하의 수룡 파편"],
+            advanced: ["태엽 저격수", "로렐라이의 망령", "하멜른의 피리꾼"],
+            elite: ["증기 핵 거신", "강철 심장 처형자", "가고일 로드"],
+            disaster: ["폭주하는 증기룡", "대륙을 덮는 스모그 정령", "마왕 에를쾨니히"],
+            abyss: ["무너진 시계탑의 지배자", "차원 균열의 기계공", "파프니르의 탐욕"],
+            mythic: ["난쟁이 왕 알베리히", "라인의 황금 수호자", "발푸르기스의 대마녀"],
         }
     },
-
-
-    "NORTH_EUROPE_THEME": {
-        fieldSuffix: "서리 낀 협곡과 세계수의 뿌리",
+    // 프랑스: 프랑스, 벨기에
+    "FRANKISH_THEME": {
+        fieldSuffix: "대성당과 장미 정원",
         monsters: {
-            beginner: ["눈토끼", "서리 슬라임", "작은 얼음새", "흰 들쥐", "얼어붙은 나뭇가지 정령", "눈사태 조각"],
-            lower: ["겨울 늑대", "산악 오우거", "서리 정령", "빙결된 보병", "툰드라 가고일", "얼음 계곡의 박쥐"],
-            intermediate: ["얼음 트롤", "발키리의 환영", "숲의 대장 트롤", "서리 거인 새끼", "룬 문자가 새겨진 바위", "만년설 멧돼지"],
-            advanced: ["고대 서리 거인", "요르문간드의 분신", "룬 수호령", "빙결의 발키리", "설원의 암살자", "유그드라실의 수호 벌레"],
-            elite: ["빙결의 발키리", "툰드라의 군주", "만년설의 드래곤", "서리 서린 늑대왕", "빙하의 집행자", "타락한 바이킹 전사"],
-            disaster: ["천둥신 토르의 분신", "세계를 덮는 한기", "무너진 유그드라실 가디언", "혹한의 절대자", "요르문간드의 아가리", "폭풍우 속의 펜리르"],
-            abyss: ["공허의 서리 거인", "심연의 니드호그 파편", "절대영도의 핵", "차원 너머의 서리 웜", "그림자 룬 술사"],
-            mythic: ["주신 오딘의 투영", "요르문간드의 환영", "태초의 거인 이미르", "종말의 펜리르", "세계수 유그드라실의 화신"]
+            beginner: ["작은 가고일", "종탑의 까마귀 떼", "장미덩굴 요정"],
+            lower: ["성당의 가고일 조각", "늪지의 장난꾼 뤼탱", "달밤의 빨래꾼 유령"],
+            intermediate: ["성당 수호 사자", "심판의 종지기", "저주받은 갑옷 시종"],
+            advanced: ["타락한 신부", "가면의 결투가", "제보당의 야수"],
+            elite: ["타락한 대주교의 망령", "괴룡 타라스크", "대식가 거인 가르강튀아"],
+            disaster: ["홍련의 잔 다르크", "나폴레옹의 유령 기병대", "뱀의 요정 멜뤼진"],
+            abyss: ["단두대의 망령 군주", "거울 궁전의 지배자", "수몰 도시 이스의 왕"],
+            mythic: ["성처녀 잔 다르크의 성령", "뿔피리의 기사 롤랑", "샤를마뉴 대제의 환영"],
         }
     },
-    "EAST_EUROPE_THEME": {
-        fieldSuffix: "안개 자욱한 그림자 숲과 고성",
+    // 이베리아: 스페인, 포르투갈
+    "IBERIAN_THEME": {
+        fieldSuffix: "붉은 평원과 무적함대의 바다",
         monsters: {
-            beginner: ["무덤 쥐", "박쥐 소굴", "오염된 들개", "그림자 슬라임", "오래된 묘비령", "숲의 픽시(오염)"],
-            lower: ["길 잃은 좀비", "묘지기 유령", "그림자 추적자", "구울", "숲의 늑대", "버려진 마을의 원혼"],
-            intermediate: ["하급 뱀파이어", "숲의 워웨울프", "고성의 가고일", "사령술 견습생", "안개 속의 바바야가", "그림자 마녀"],
-            advanced: ["뱀파이어 나이트", "그림자 밴시", "검은 숲의 듀라한", "백골 기사", "타락한 보야르(귀족)", "영혼 갈취자"],
-            elite: ["진조의 뱀파이어", "타락한 차르의 친위대", "심연의 사령술사", "데스 나이트", "고성의 성주 유령", "심연의 거대 거미"],
-            disaster: ["피의 성주 드라큘라", "폭풍의 차르 유령", "멸망의 좀비 드래곤", "영겁의 굶주림 윈디고의 팔", "슬라브의 흑신 체르노보그의 심장", "카르파티아의 악몽"],
-            abyss: ["공허의 흡혈귀 로드", "심연의 듀라한 킹", "그림자 군단장", "차원을 찢는 리치", "망자의 왕국 문지기"],
-            mythic: ["태초의 어둠 카오스", "진조의 시조", "슬라브의 파괴신", "지옥의 가디언", "영원한 밤의 주인"]
+            beginner: ["투우장의 쥐", "태양 아래 도마뱀", "해변 슬라임"],
+            lower: ["떠돌이 투우 소", "햇살의 정령", "난파선 갈매기 마수"],
+            intermediate: ["포도주 슬라임", "미친 방랑 기사", "플라멩코 그림자 무희"],
+            advanced: ["투우 기사", "황금 기사단의 유령", "바다 괴물 쿠엘레브레"],
+            elite: ["무적 함대의 함장", "태양의 투우 마수", "투우장의 철갑 기수"],
+            disaster: ["무적 함대의 망령", "용골을 삼키는 바다뱀", "황금에 저주받은 정복자"],
+            abyss: ["공허의 종교재판관", "지중해의 거대 크라켄의 중심 핵", "그림자 항해사"],
+            mythic: ["바다왕 엔히크의 환영", "용사냥꾼 성 호르헤", "세상 끝의 소용돌이 군주"],
         }
     },
-    "OTHER_EUROPE_THEME": {
-        fieldSuffix: "신들이 잠든 유적과 신화의 바다",
+    // 로마: 이탈리아
+    "ROMAN_THEME": {
+        fieldSuffix: "콜로세움과 화산",
         monsters: {
-            beginner: ["유적 전갈", "야생 염소", "해안가 픽시", "작은 사티로스", "바다 슬라임", "부서진 조각상"],
-            lower: ["유적 약탈자", "미노타우로스 새끼", "메두사의 후예", "켄타우로스 궁수", "해안가 하피", "유령 병사"],
-            intermediate: ["켄타우로스 전사", "하피 퀸", "사이클롭스", "미노타우로스", "메두사 가디언", "유적의 수호 골렘"],
-            advanced: ["메두사의 환영", "키메라", "유적의 가디언", "스핑크스(유럽지부)", "히드라 새끼", "라미아"],
-            elite: ["미노타우로스 로드", "아나톨리아 피닉스", "심연의 고르곤", "거대 사이클롭스 킹", "유적의 성역 수호자"],
-            disaster: ["주신 제우스의 투영", "태양신 아폴론의 사도", "지중해의 거대 히드라", "폭주하는 기가스", "바다의 재앙 카리브디스"],
-            abyss: ["공허의 올림포스 수호자", "심연의 타이탄 파편", "차원 침략자", "그림자 신들의 잔영", "무형의 타르타로스"],
-            mythic: ["제우스의 분노의 형상", "태초의 바다 포세이돈의 분신", "신화의 창조주 크로노스의 분신", "명계의 신 하데스의 투영", "판도라의 상자"]
+            beginner: ["평원 멧돼지", "야생 올리브 나무 정령", "포도밭 박쥐"],
+            lower: ["로마 보병의 원혼", "검투사 견습생", "수로의 물귀신", "포도밭 약탈자"],
+            intermediate: ["르네상스 화폭의 마수", "레오나르도의 기계 거미", "대리석 가디언", "심판의 전령"],
+            advanced: ["콜로세움의 포식자", "피렌체의 암살자 원혼", "성역의 수호 조각상", "심판의 천사 파편"],
+            elite: ["성기사 단장", "베네치아의 심해 히드라", "광휘의 팔라딘 나이트", "심판의 대행자", "피의 추기경"],
+            disaster: ["베수비오의 폭주 정령", "태양을 삼킨 사자", "바티칸의 타락 가디언", "바실리스크의 눈"],
+            abyss: ["심연의 팔라딘 로드", "그림자 성기사", "차원의 카타콤 지배자"],
+            mythic: ["로마 건국 신수 루파", "빛의 군주 루시퍼(타락 전)", "성궤의 수호 천사"],
         }
-    }
+    },
+    // 올림포스: 그리스
+    "OLYMPUS_THEME": {
+        fieldSuffix: "신들이 잠든 유적과 에게해",
+        monsters: {
+            beginner: ["작은 사티로스", "바다 슬라임", "해안가 픽시", "야생 염소"],
+            lower: ["미노타우로스 새끼", "메두사의 후예", "켄타우로스 궁수", "해안가 하피"],
+            intermediate: ["켄타우로스 전사", "하피 퀸", "사이클롭스", "미노타우로스", "메두사 가디언"],
+            advanced: ["메두사의 환영", "키메라", "라미아", "히드라 새끼"],
+            elite: ["미노타우로스 로드", "심연의 고르곤", "거대 사이클롭스 킹"],
+            disaster: ["주신 제우스의 투영", "태양신 아폴론의 사도", "바다의 재앙 카리브디스", "폭주하는 기가스", "지중해의 거대 히드라"],
+            abyss: ["공허의 올림포스 수호자", "심연의 타이탄 파편", "무형의 타르타로스"],
+            mythic: ["제우스의 분노의 형상", "태초의 바다 포세이돈의 분신", "신화의 창조주 크로노스의 분신", "명계의 신 하데스의 투영", "판도라의 상자"],
+        }
+    },
+    // 아나톨리아: 터키
+    "ANATOLIA_THEME": {
+        fieldSuffix: "바위 첨탑과 사막 유적",
+        monsters: {
+            beginner: ["유적 전갈", "부서진 조각상", "바위굴 모래 두더지"],
+            lower: ["유적 약탈자", "유령 병사", "밤의 악령 알바스티"],
+            intermediate: ["유적의 수호 골렘", "저주받은 친위대 북꾼", "춤추는 모래 수도승"],
+            advanced: ["스핑크스(유럽지부)", "유적의 가디언", "뱀의 여왕 샤흐마란"],
+            elite: ["아나톨리아 피닉스", "유적의 성역 수호자", "청동 낙타 거상"],
+            disaster: ["트로이 목마 거신", "황금의 손 미다스 왕", "일곱 머리 거인 데브"],
+            abyss: ["차원 침략자", "그림자 신들의 잔영", "모래폭풍의 재상"],
+            mythic: ["대지모신 키벨레", "영웅왕 길가메시의 환영", "불멸초를 지키는 뱀"],
+        }
+    },
+    // 바이킹: 노르웨이, 스웨덴, 덴마크
+    "VIKING_THEME": {
+        fieldSuffix: "피오르드와 세계수의 뿌리",
+        monsters: {
+            beginner: ["서리 슬라임", "흰 들쥐", "눈사태 조각"],
+            lower: ["겨울 늑대", "산악 오우거", "빙결된 보병"],
+            intermediate: ["얼음 트롤", "발키리의 환영", "서리 거인 새끼", "룬 문자가 새겨진 바위", "숲의 대장 트롤"],
+            advanced: ["고대 서리 거인", "요르문간드의 분신", "룬 수호령", "빙결의 발키리", "유그드라실의 수호 벌레"],
+            elite: ["타락한 바이킹 전사", "서리 서린 늑대왕", "빙하의 집행자"],
+            disaster: ["천둥신 토르의 분신", "요르문간드의 아가리", "폭풍우 속의 펜리르", "무너진 유그드라실 가디언"],
+            abyss: ["심연의 니드호그 파편", "공허의 서리 거인", "그림자 룬 술사"],
+            mythic: ["주신 오딘의 투영", "요르문간드의 환영", "태초의 거인 이미르", "종말의 펜리르", "세계수 유그드라실의 화신"],
+        }
+    },
+    // 칼레발라: 핀란드
+    "KALEVALA_THEME": {
+        fieldSuffix: "천 개의 호수와 주술의 숲",
+        monsters: {
+            beginner: ["눈토끼", "작은 얼음새", "얼어붙은 나뭇가지 정령"],
+            lower: ["서리 정령", "툰드라 가고일", "얼음 계곡의 박쥐"],
+            intermediate: ["만년설 멧돼지", "호수의 처녀 넥키", "순록 주술사"],
+            advanced: ["설원의 암살자", "신성한 곰 오트소", "자작나무 망령"],
+            elite: ["툰드라의 군주", "만년설의 드래곤", "북녘의 마녀 로우히"],
+            disaster: ["세계를 덮는 한기", "혹한의 절대자", "거인 현자 비푸넨"],
+            abyss: ["절대영도의 핵", "차원 너머의 서리 웜", "투오넬라의 검은 백조"],
+            mythic: ["노래하는 현자 배이내뫼이넨", "하늘 대장장이 일마리넨", "풍요의 맷돌 삼포"],
+        }
+    },
+    // 슬라브: 러시아, 우크라이나, 폴란드
+    "SLAVIC_THEME": {
+        fieldSuffix: "설원의 자작나무 숲",
+        monsters: {
+            beginner: ["오염된 들개", "숲의 픽시(오염)", "집요정 도모보이"],
+            lower: ["버려진 마을의 원혼", "숲의 늑대", "그림자 추적자"],
+            intermediate: ["안개 속의 바바야가", "그림자 마녀", "물귀신 루살카"],
+            advanced: ["타락한 보야르(귀족)", "영혼 갈취자", "숲의 주인 레시"],
+            elite: ["타락한 차르의 친위대", "황금 깃털 자르프티차", "광산의 수호령 스카르브니크"],
+            disaster: ["폭풍의 차르 유령", "슬라브의 흑신 체르노보그의 심장", "영겁의 굶주림 윈디고의 팔"],
+            abyss: ["그림자 군단장", "불사의 코셰이", "세 머리 용 즈메이"],
+            mythic: ["슬라브의 파괴신", "대지의 어머니 모코시", "태양새의 화신"],
+        }
+    },
+    // 카르파티아: 루마니아, 헝가리
+    "CARPATHIAN_THEME": {
+        fieldSuffix: "그림자 고성과 묘지",
+        monsters: {
+            beginner: ["무덤 쥐", "박쥐 소굴", "그림자 슬라임", "오래된 묘비령"],
+            lower: ["길 잃은 좀비", "묘지기 유령", "구울"],
+            intermediate: ["하급 뱀파이어", "숲의 워웨울프", "고성의 가고일", "사령술 견습생"],
+            advanced: ["뱀파이어 나이트", "검은 숲의 듀라한", "백골 기사"],
+            elite: ["진조의 뱀파이어", "고성의 성주 유령", "심연의 사령술사", "데스 나이트", "심연의 거대 거미"],
+            disaster: ["피의 성주 드라큘라", "카르파티아의 악몽", "멸망의 좀비 드래곤"],
+            abyss: ["공허의 흡혈귀 로드", "심연의 듀라한 킹", "차원을 찢는 리치", "망자의 왕국 문지기"],
+            mythic: ["태초의 어둠 카오스", "진조의 시조", "지옥의 가디언", "영원한 밤의 주인"],
+        }
+    },
+    // 알프스: 스위스, 오스트리아, 체코
+    "ALPINE_THEME": {
+        fieldSuffix: "만년설 봉우리와 연금술사의 거리",
+        monsters: {
+            beginner: ["굶주린 길고양이", "뿔 굽은 산양", "연금술 플라스크 슬라임"],
+            lower: ["알프스 마멋 괴수", "방울 가면귀", "이끼 수염 난쟁이"],
+            intermediate: ["우물 도깨비 보드니크", "연금술 호문쿨루스", "타첼부름"],
+            advanced: ["스위스 산맥 늑대", "겨울 악마 크람푸스", "자정의 해골 악사"],
+            elite: ["알프스의 얼음 트롤", "고성 수호령", "카를교의 석상 기사"],
+            disaster: ["설산의 백룡", "산의 왕 뤼베찰", "피의 다리 악령"],
+            abyss: ["현자의 돌 폭주체", "얼음 동굴의 눈먼 파수꾼", "겨울 사냥단의 수장"],
+            mythic: ["지혜의 왕 솔로몬의 환영", "성배의 수호룡", "겨울 여신 페르히타"],
+        }
+    },
 };
 
-const WEST_NATIONS = ["영국", "스코틀랜드", "아일랜드", "네덜란드", "스위스","독일"];
-const LATIN_NATIONS = ["스페인", "프랑스", "포르투갈", "이탈리아", "벨기에"];
-const NORTH_NATIONS = ["핀란드", "스웨덴", "노르웨이", "덴마크", "폴란드"];
-const EAST_NATIONS = ["러시아", "우크라이나", "헝가리", "체코", "루마니아", "오스트리아"];
-const OTHER_NATIONS = ["터키", "그리스"];
+const EUROPE_THEME_NATIONS: Record<string, string[]> = {
+    "CELTIC_THEME": ["영국", "스코틀랜드", "아일랜드"],
+    "GERMANIC_THEME": ["독일", "네덜란드"],
+    "FRANKISH_THEME": ["프랑스", "벨기에"],
+    "IBERIAN_THEME": ["스페인", "포르투갈"],
+    "ROMAN_THEME": ["이탈리아"],
+    "OLYMPUS_THEME": ["그리스"],
+    "ANATOLIA_THEME": ["터키"],
+    "VIKING_THEME": ["노르웨이", "스웨덴", "덴마크"],
+    "KALEVALA_THEME": ["핀란드"],
+    "SLAVIC_THEME": ["러시아", "우크라이나", "폴란드"],
+    "CARPATHIAN_THEME": ["루마니아", "헝가리"],
+    "ALPINE_THEME": ["스위스", "오스트리아", "체코"],
+};
 
 export const EUROPE_HUNT_THEMES_MAPPED: Record<string, any> = {};
 
-WEST_NATIONS.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES.WEST_EUROPE_THEME; });
-LATIN_NATIONS.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES.LATIN_EUROPE_THEME; });
-NORTH_NATIONS.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES.NORTH_EUROPE_THEME; });
-EAST_NATIONS.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES.EAST_EUROPE_THEME; });
-OTHER_NATIONS.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES.OTHER_EUROPE_THEME; });
+Object.entries(EUROPE_THEME_NATIONS).forEach(([theme, nations]) => {
+    nations.forEach(n => { EUROPE_HUNT_THEMES_MAPPED[n] = EUROPE_HUNT_THEMES[theme]; });
+});
