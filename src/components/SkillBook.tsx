@@ -2559,7 +2559,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                 <div className="text-[10px] text-slate-400 truncate mt-0.5">
                                                                     {isEnhance 
                                                                         ? `누적 강화 ${assignedSkill.finalEnhanceData?.totalEnhanceCount || 1}회 적용`
-                                                                        : (assignedSkill.type || '액티브')
+                                                                        : (isMoveSkill(assignedSkill) ? '이동' : assignedSkill.type || '액티브')
                                                                     }
                                                                 </div>
                                                             </div>
@@ -2760,7 +2760,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                                         isDebuff ? 'bg-purple-950/60 text-purple-400 border-purple-800/60' :
                                                                         'bg-blue-950/60 text-blue-400 border-blue-800/60'
                                                                     }`}>
-                                                                        {skill.type}
+                                                                        {isMoveSkill(skill) ? '이동' : skill.type}
                                                                     </span>
                                                                     {isLegacySkillFormat(skill) && (
                                                                         <span className="text-[10px] bg-amber-950/90 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-500/70 flex items-center gap-1 shadow-sm animate-pulse">
