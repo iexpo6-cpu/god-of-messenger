@@ -1,4 +1,5 @@
 import { ItemRarity, Stats, WeaponType } from './types';
+import { EUROPE_NEW_MONSTER_LOOT } from './europeNewMonsterLoot';
 
 export interface EuropeLootEntry {
     item: string;
@@ -120,7 +121,7 @@ const MEDITERRANEAN_LOOT: EuropeLootEntry[] = [
     { item: "오스만 예도(Yatagan)", type: 'Weapon', weaponType: 'Sword', droppedBy: ["아나톨리아 피닉스"], chance: 0.01, minLvl: 150, rarity: ItemRarity.UNIQUE, stats: { str: 90, agi: 60 }, options: ["물리 공격력 +25%", "화염계 속성 부여"], description: "아나톨리아 전사들이 사용하던 휘어진 칼날의 예리한 도검입니다.",imageUrl:"https://i.ibb.co/vvJDz3F5/Gemini-Generated-Image-s0i3nns0i3nns0i3.png" }
 ];
 
-export const EUROPE_MONSTER_LOOT: Record<string, EuropeLootEntry[]> = {
+const EUROPE_REGION_LOOT: Record<string, EuropeLootEntry[]> = {
     "영국": WEST_EUROPE_LOOT,
     "스코틀랜드": WEST_EUROPE_LOOT,
     "아일랜드": WEST_EUROPE_LOOT,
@@ -146,3 +147,8 @@ export const EUROPE_MONSTER_LOOT: Record<string, EuropeLootEntry[]> = {
     "터키": MEDITERRANEAN_LOOT,
     "그리스": MEDITERRANEAN_LOOT
 };
+
+// 새 몬스터 전리품은 droppedBy로 걸러지므로 모든 유럽 국가의 표에 함께 넣는다
+export const EUROPE_MONSTER_LOOT: Record<string, EuropeLootEntry[]> = Object.fromEntries(
+    Object.entries(EUROPE_REGION_LOOT).map(([nation, loot]) => [nation, [...loot, ...EUROPE_NEW_MONSTER_LOOT]])
+);
