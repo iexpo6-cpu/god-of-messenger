@@ -57,6 +57,8 @@ export interface Bg3AiPlan {
 }
 
 interface PlannerInput {
+    /** 전술상 기술만 쓸 때 기본 공격을 후보에서 뺀다 */
+    skipBasic?: boolean;
     cur: Bg3Unit;
     units: Bg3Unit[];
     obstacles: Bg3Obstacle[];
@@ -98,7 +100,7 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
 
     // 1) 쓸 수 있는 공격 수단: 기본 공격 + MP가 되는 공격·약화 스킬 (회복·버프·순간이동·소환 제외)
     const skillOptions: Array<Skill | null> = [
-        null,
+        ...(input.skipBasic ? [] : [null]),
         ...cur.skills.filter(
             sk =>
                 (sk.mpCost || 0) <= cur.mp &&

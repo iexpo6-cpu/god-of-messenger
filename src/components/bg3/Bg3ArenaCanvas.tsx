@@ -137,6 +137,7 @@ import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
+import { planBg3Tactic, type Bg3TacticPlan } from '../../services/bg3Tactics';
 import { attackSoundOf, playBattleSfx, playFloatSfx } from '../../services/battleSfx';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
@@ -826,6 +827,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         };
     }, []);
     const [autoBattle, setAutoBattle] = useState<boolean>(false);
+    // 동료(와 소환수)만 전술대로 자동. 다음 전투에도 유지한다
+    const [companionAuto, setCompanionAuto] = useState<boolean>(() => {
+        try { return localStorage.getItem('rpg_bg3_companion_auto') === '1'; } catch { return false; }
+    });
+    const toggleCompanionAuto = () => setCompanionAuto(v => {
+        try { localStorage.setItem('rpg_bg3_companion_auto', v ? '0' : '1'); } catch { /* 저장 못 해도 이번 전투엔 적용 */ }
+        return !v;
+    });
+    const tacticBuffedRef = useRef<Set<string>>(new Set());
     // 첫 전투 안내. 읽는 동안에는 적도 움직이지 않는다
     const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => !isLargeWar && isBg3TutorialReserved(character.name));
     const closeTutorial = useCallback(() => setTutorialOpen(false), []);
@@ -2152,12 +2162,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // Ask BG3 Reaction (Parry + Counter)
     const askReactionParry = useCallback(
         (defender: Bg3Unit, attacker: Bg3Unit, incomingDamage: number): Promise<boolean> => {
-            if (autoBattle) return Promise.resolve(true);
+            if (autoBattle || (companionAuto && !defender.isPlayer)) return Promise.resolve(true);
             return new Promise<boolean>(resolve => {
                 setReactionPrompt({ defender, attacker, incomingDamage, resolve });
             });
         },
-        [autoBattle]
+        [autoBattle, companionAuto]
     );
 
     // Execute attack or skill at world point (or target unit)
@@ -3182,10 +3192,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (battleEnded || tutorialOpen) return;
         const curAtStart = unitsRef.current.find(u => u.id === activeUnitId && u.hp > 0);
         if (!curAtStart) return;
-        const shouldRunAi = curAtStart.team === 'enemy' || (curAtStart.team === 'ally' && autoBattle);
+        const autoAlly = curAtStart.team === 'ally' && (autoBattle || (companionAuto && !curAtStart.isPlayer));
+        const shouldRunAi = curAtStart.team === 'enemy' || autoAlly;
         if (!shouldRunAi) return;
 
-        const turnKey = `${roundNum}:${turnIdx}:${activeUnitId}:${autoBattle ? 'auto' : 'manual'}`;
+        const turnKey = `${roundNum}:${turnIdx}:${activeUnitId}:${autoAlly ? 'auto' : 'manual'}`;
         if (aiTurnLockRef.current === turnKey) return;
         aiTurnLockRef.current = turnKey;
 
@@ -3297,34 +3308,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
 
                 // 아군 자동전투 AI: 사망 동료 부활 최우선 -> 빈사 아군 회복 우선!
+                // 아군은 전술 창 설정대로: 지원 먼저, 없으면 공격에 쓸 기술을 추린다
+                let tactic: Bg3TacticPlan | null = null;
                 if (cur.team === 'ally') {
-                    const deadAlly = unitsRef.current.find(u => u.team === 'ally' && !u.isSummon && u.hp <= 0);
-                    const resSkill = deadAlly
-                        ? cur.skills.find(s => isBg3ResurrectionSkill(s) && (s.mpCost || 0) <= cur.mp)
-                        : undefined;
-                    if (deadAlly && resSkill) {
-                        await cb().executeCombatAction(cur, deadAlly.x, deadAlly.y, resSkill, deadAlly, true);
-                        return;
-                    }
-                    const lowHpAlly = unitsRef.current
-                        .filter(u => u.team === 'ally' && u.hp > 0 && u.hp / Math.max(1, u.maxHp) < 0.55)
-                        .sort((a, b) => a.hp / Math.max(1, a.maxHp) - b.hp / Math.max(1, b.maxHp))[0];
-                    const healSkill = lowHpAlly
-                        ? cur.skills.find(
-                              s =>
-                                  (s.mpCost || 0) <= cur.mp &&
-                                  !isBg3ResurrectionSkill(s) &&
-                                  (s.type === SkillType.HEAL ||
-                                      (Array.isArray(s.buffEffects) && s.buffEffects.some(ef => ef.type === 'HP_RECOV')))
-                          )
-                        : undefined;
-                    if (lowHpAlly && healSkill) {
-                        await cb().executeCombatAction(cur, lowHpAlly.x, lowHpAlly.y, healSkill, lowHpAlly, true);
+                    const settings: any = cur.isPlayer ? character
+                        : character.companions?.find(x => x.id === cur.sourceCompanionId) || cur.sourceEntity || {};
+                    tactic = planBg3Tactic(cur, unitsRef.current, settings, tacticBuffedRef.current);
+                    if (tactic.support) {
+                        const { skill, target: ally } = tactic.support;
+                        await cb().executeCombatAction(cur, ally.x, ally.y, skill, ally, true);
                         return;
                     }
                 }
 
-                // 적군 전술 AI (아군 치유·버프 / 전술 요새 활용 / 약점 타겟팅)
                 if (cur.team === 'enemy') {
                     // 1) 부상당한 아군(또는 자기 자신) 회복 스킬 사용
                     const injuredComrade = unitsRef.current
@@ -3372,7 +3368,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 행동 점수화 AI — WIS가 높을수록 범위기 최적 위치·마무리 우선·원거리 거리 벌리기를 하고, 낮을수록 실수가 많다
                 const smartness = getBg3AiSmartness(cur);
                 const aiPlan = planBg3AiAction({
-                    cur,
+                    // 방어 유지는 제자리에서 닿는 것만 때린다
+                    cur: tactic ? { ...cur, skills: tactic.skills, remainingMeters: tactic.hold ? 0 : cur.remainingMeters } : cur,
+                    skipBasic: tactic?.skipBasic && tactic.skills.length > 0,
                     units: unitsRef.current,
                     obstacles: arena.obstacles,
                     surfaces: surfacesRef.current,
@@ -3428,7 +3426,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             .sort((a, b) => distPx(refreshedCur.x, refreshedCur.y, a.x, a.y) - distPx(refreshedCur.x, refreshedCur.y, b.x, b.y));
                         const fallbackSkills: Array<Skill | null> = [
                             null,
-                            ...refreshedCur.skills.filter(
+                            ...(tactic ? tactic.skills : refreshedCur.skills).filter(
                                 sk =>
                                     (sk.mpCost || 0) <= refreshedCur.mp &&
                                     sk.type !== SkillType.HEAL &&
@@ -3461,9 +3459,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         }
                     }
 
-                    if (!attackExecuted) {
-                        setBannerMsg(`🏃 ${refreshedCur.name}이(가) 전선을 향해 진격했습니다!`);
-                    }
+                if (!attackExecuted && tactic?.hold) {
+                    commitUnits(unitsRef.current.map(u => (u.id === refreshedCur.id ? { ...u, isDefending: true } : u)));
+                    cb().addFloatText(refreshedCur.x, refreshedCur.y - 30, '🛡️ 방어', '#38bdf8', 1.1);
+                    setBannerMsg(`🛡️ ${refreshedCur.name}이(가) 자리를 지키며 방어합니다.`);
+                } else if (!attackExecuted) {
+                    setBannerMsg(`🏃 ${refreshedCur.name}이(가) 전선을 향해 진격했습니다!`);
+                }
                     // Boss telegraphs an AoE for next round!
                     const telegraphTarget =
                         refreshedTarget && refreshedTarget.hp > 0
@@ -3489,7 +3491,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         };
 
         runAi();
-    }, [activeUnitId, turnIdx, roundNum, autoBattle, battleEnded, arena.obstacles, setBusySafe, tutorialOpen]);
+    }, [activeUnitId, turnIdx, roundNum, autoBattle, companionAuto, battleEnded, arena.obstacles, setBusySafe, tutorialOpen]);
 
     // Canvas Click / Touch-Release World Point Handler (Move / Attack / Skill / Shove / Jump / Item)
     const handleCanvasClick = async (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -5674,6 +5676,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         title="공격 스킬 시전 시 JUST IMPACT 타이밍 바 (1.25배 피해 + 브레이크 추가)"
                     >
                         ⚡ QTE
+                    </button>
+                    <button
+                        type="button"
+                        onClick={toggleCompanionAuto}
+                        aria-pressed={companionAuto}
+                        title="동료와 소환수만 전술 창 설정대로 자동 행동 (주인공은 직접)"
+                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 whitespace-nowrap ${
+                            companionAuto ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
+                        }`}
+                    >
+                        <span>동료 자동</span>
                     </button>
                     <button
                         type="button"
