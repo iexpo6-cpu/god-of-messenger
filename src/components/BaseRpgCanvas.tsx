@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1638,6 +1638,7 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.current, x, y));
 
             // 기지 소동 연출: 플레이어는 멈추고, 등장 동료들이 곁으로 걸어온다
             const baseScene = baseSceneRef.current;

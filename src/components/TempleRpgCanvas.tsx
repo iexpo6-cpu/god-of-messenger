@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
@@ -1083,6 +1083,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             p.targetY = null;
                         }
                         ({ vx: dx, vy: dy } = dashInput(dx, dy, p.targetX !== null));
+                        blinkJump(p, dx, dy, isBlocked);
                         if (dx === 0 && dy === 0 && p.targetX !== null && p.targetY !== null) {
                             const tdx = p.targetX - p.x;
                             const tdy = p.targetY - p.y;

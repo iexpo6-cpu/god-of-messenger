@@ -1,7 +1,7 @@
 /**
  * 마인 제국 노예 시장 감옥: 통짜 그림 위에 감방 속 노예를 세우고, 앞으로 걸어가 정보를 확인해 산다.
  */
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles, X } from 'lucide-react';
@@ -228,6 +228,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
                 ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
+                blinkJump(p, dx, dy, (x, y) => !canStand(x, y), 270);
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;

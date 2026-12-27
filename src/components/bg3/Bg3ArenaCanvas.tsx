@@ -136,6 +136,7 @@ import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEf
 import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
+import { playMoveSound } from '../../services/moveSfx';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -2255,6 +2256,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     return true;
                 }
                 spawnParticles(caster.x, caster.y, targeting.vfxColor, 26, 4.0);
+                playMoveSound('blinkOut');
+                playMoveSound('blinkIn', 0.17);
                 addFloatText(caster.x, caster.y - 32, '⚡ 순간이동!', '#c084fc', 1.2);
                 setUnits(prev =>
                     prev.map(u => {
@@ -2487,6 +2490,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 } else {
                     // 텔레포트: 장애물·기회공격 무시하고 즉시 순간이동!
                     spawnParticles(liveCasterInit.x, liveCasterInit.y, getMoveSkillColor(skill, liveCasterInit.element) || '#c084fc', 24, 4.0);
+                    playMoveSound('blinkOut');
+                    playMoveSound('blinkIn', 0.17);
                     addFloatText(liveCasterInit.x, liveCasterInit.y - 32, '⚡ 순간이동!', '#c084fc', 1.15);
                     // 한 칸에 바로 옮기지 않고 아주 빠르게 미끄러져 가서(이동력은 쓰지 않음) 갑자기 사라졌다 나타나는 어색함을 줄인다
                     await animateMove(liveCasterInit.id, landX, landY, false, undefined, { ms: fastMode ? 110 : 180, free: true });

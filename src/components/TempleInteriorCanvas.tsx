@@ -2,7 +2,7 @@
  * 신전 건물 안쪽: 통짜 그림 위를 걸어 다니며 작업대(station) 앞에서 그 건물의 일을 본다.
  * 작업대를 고르면 부모(TempleRpgCanvas)가 권한·잠금을 확인하고 기존 관리 창을 연다.
  */
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Lock, Sparkles } from 'lucide-react';
 import { Character } from '../types';
@@ -208,6 +208,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
                 ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
+                blinkJump(p, dx, dy, (x, y) => !canStand(x, y), 270);
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;

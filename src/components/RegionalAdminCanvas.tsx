@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
@@ -408,6 +408,8 @@ if (pad.vx !== 0 || pad.vy !== 0) {
     p.targetY = null;
 }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, (x, y) => illus ? isAreaPointBlocked(illus, CITY_TILE_SIZE, x, y)
+    : x < CITY_TILE_SIZE * 1.4 || x > (cols - 1.4) * CITY_TILE_SIZE || y < CITY_TILE_SIZE * 1.6 || y > (rows - 1.2) * CITY_TILE_SIZE);
 
                 const spd = (keys.has('shift') ? 210 : 145) * dashBoost() * dt;
                 if (vx !== 0 || vy !== 0) {

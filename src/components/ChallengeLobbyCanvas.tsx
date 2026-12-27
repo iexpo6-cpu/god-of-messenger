@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -309,6 +309,7 @@ export const ChallengeLobbyCanvas: React.FC<ChallengeLobbyCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, isBlocked);
 
             const speed = 195 * dashBoost();
             if (vx !== 0 || vy !== 0) {

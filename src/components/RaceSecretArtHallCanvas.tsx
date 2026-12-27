@@ -2,7 +2,7 @@
  * 엘프 세계수 비기 전당 · 수인 야성 비기 연무장 내부: 걸어 들어가 사부와 말하고, 비기 석판 앞에서 전수받을 일행을 고른다.
  * (종족 계약소 RaceContractHallCanvas와 같은 틀)
  */
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { DoorOpen, Sparkles } from 'lucide-react';
@@ -244,6 +244,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 dx += dpadRef.current.vx;
                 dy += dpadRef.current.vy;
                 ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
+                blinkJump(p, dx, dy, (x, y) => !canStand(x, y), 270);
                 if (dx === 0 && dy === 0 && p.target) {
                     const tx = p.target[0] - p.x;
                     const ty = p.target[1] - p.y;

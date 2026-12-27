@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -879,6 +879,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
 
             if (encounterRef.current.openRef.current) {
                 // 이야기하는 동안에는 걷지 않는다

@@ -2,7 +2,7 @@
  * 인간 세계 관아 지하 감옥: 붙잡은 수배범이 감방에 묶여 있고, 걸어가 말을 걸면 처분(취조·인계·처단) 창이 열린다.
  * 노예 시장 감옥(SlaveMarketCanvas)과 같은 틀의 통짜 그림 맵이다. 그림 크기 1152x864, 1.25배로 놓는다.
  */
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gavel, Sparkles } from 'lucide-react';
 import { Character, Criminal } from '../types';
@@ -174,6 +174,7 @@ const CriminalPrisonCanvas: React.FC<Props> = ({ character, criminal, onApproach
             dx += dpadRef.current.vx;
             dy += dpadRef.current.vy;
             ({ vx: dx, vy: dy } = dashInput(dx, dy, !!p.target));
+            blinkJump(p, dx, dy, (x, y) => !canStand(x, y), 270);
             if (dx === 0 && dy === 0 && p.target) {
                 const tx = p.target[0] - p.x;
                 const ty = p.target[1] - p.y;

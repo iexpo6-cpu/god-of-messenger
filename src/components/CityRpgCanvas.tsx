@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -944,6 +944,14 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                     vy = dpadVectorRef.current.vy;
                 }
 ({ vx, vy } = dashInput(vx, vy, p.path.length > 0));
+if (vx === 0 && vy === 0 && p.path.length > 0) {
+    const at = Math.min(p.path.length, Math.floor(190 / CITY_TILE_SIZE)) - 1;
+    const tile = p.path[at];
+    if (tile && blinkJump(p, tile.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2 - p.x, tile.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2 - p.y, isSolidPixel,
+        Math.hypot(tile.x * CITY_TILE_SIZE + CITY_TILE_SIZE / 2 - p.x, tile.y * CITY_TILE_SIZE + CITY_TILE_SIZE / 2 - p.y))) p.path = p.path.slice(at + 1);
+} else if (blinkJump(p, vx, vy, isSolidPixel)) {
+    p.path = [];
+}
 
                 const isRunning = keys.has('shift');
                 const speed = (isRunning ? 225 : 148) * dashBoost() * dt;

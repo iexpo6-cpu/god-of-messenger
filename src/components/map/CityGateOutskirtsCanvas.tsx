@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../../types';
 import { useStandingEncounter } from '../useRandomEncounter';
@@ -398,6 +398,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                     if (dpadDirRef.current === 'right') vx = 1;
                 }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
 
                 const speed = 185 * dashBoost();
                 if (encounterRef.current.openRef.current) {

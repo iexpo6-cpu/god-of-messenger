@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Loader2, MapPinned } from 'lucide-react';
 import { Character } from '../types';
@@ -535,6 +535,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
                 }
             }
             if (!locked) ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+            if (!locked) blinkJump(p, vx, vy, isBlocked);
             const maxStep = PLAYER_SPEED * dashBoost() * dt;
             let step = maxStep;
             if (!locked && vx === 0 && vy === 0 && p.targetX !== null && p.targetY !== null) {

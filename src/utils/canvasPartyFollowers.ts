@@ -10,6 +10,7 @@
  *   drawPartyFollowers(ctx, followers, trailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 14 });
  *
  * 장소가 바뀌어 플레이어가 순간 이동하면(한 번에 80px 이상) 발자취를 새로 깐다.
+ * 순간이동 스킬로 건너뛴 경우에는 텔레포트를 배운 동료만 따라 건너뛰고, 나머지는 걸어온다.
  */
 import { useEffect, useMemo } from 'react';
 import {
@@ -22,6 +23,10 @@ import {
     RpgSpriteRegionKey,
     SpriteDirection
 } from '../services/rpgSpriteManifest';
+import { drawBlinkFlash, getLastBlinkJump } from '../services/canvasDash';
+import { getMoveSkillColor } from '../services/bg3ElementCombos';
+import { isMoveSkill } from '../services/skillZoneService';
+import { SkillType } from '../types';
 
 /** 파티 동료는 최대 5명(MAX_PARTY_SIZE) → 플레이어까지 6명이 줄줄이 따라온다 */
 export const MAX_PARTY_FOLLOWERS = 5;
@@ -32,6 +37,9 @@ export interface PartyFollower {
     spriteUrl: string;
     regionKey: RpgSpriteRegionKey;
     genderKey: RpgSpriteGenderKey;
+    /** 텔레포트를 배웠는지와 그 효과 색 */
+    canBlink: boolean;
+    fxColor: string | null;
 }
 
 type CompanionLike = { id?: string; name: string } & Record<string, any>;
@@ -39,7 +47,10 @@ type CompanionLike = { id?: string; name: string } & Record<string, any>;
 export const buildPartyFollowers = (companions: CompanionLike[] | undefined, region?: string, nation?: string): PartyFollower[] =>
     (companions || []).slice(0, MAX_PARTY_FOLLOWERS).map((c, idx) => {
         const resolved = resolveEntityRpgSprite(c as any, region, nation);
+        const teleport = (c.skills || []).find((s: any) => s.type === SkillType.TELEPORT && !isMoveSkill(s));
         return {
+            canBlink: !!teleport,
+            fxColor: teleport ? getMoveSkillColor(teleport, c.shinryokuType) : null,
             id: c.id || `comp_${idx}`,
             name: c.name,
             spriteUrl: resolved.url,
@@ -64,6 +75,14 @@ export class PartyTrail {
     lastMoveAt = 0;
     /** 동료 사이 간격 (발자취 점 개수, 점 하나 ≈ 4px) */
     spacing = 10;
+    /** 발자취를 새로 깐 횟수 (장소 이동 감지용) */
+    resets = 0;
+    /** 순간이동 뒤 동료별 현재 자리. 없으면 발자취를 그대로 따른다 */
+    shown: ({ x: number; y: number; dir: SpriteDirection; mode: 'walk' | 'beside' } | null)[] = [];
+    drawn: TrailPoint[] = [];
+    flashes: { x: number; y: number; kind: 0 | 1; at: number; color: string | null }[] = [];
+    seenBlink = 0;
+    frameAt = 0;
 
     reset(x: number, y: number, dir: SpriteDirection = 'down') {
         this.points = Array.from({ length: 64 }, () => ({ x, y, dir }));
@@ -73,6 +92,9 @@ export class PartyTrail {
         const head = this.points[0];
         if (!head || Math.hypot(head.x - x, head.y - y) > 80) {
             this.reset(x, y, dir);
+            this.resets += 1;
+            this.shown = [];
+            this.flashes = [];
             return;
         }
         if (Math.hypot(head.x - x, head.y - y) >= 4) {
@@ -84,6 +106,57 @@ export class PartyTrail {
 
     get moving() {
         return performance.now() - this.lastMoveAt < 160;
+    }
+
+    /** 플레이어가 순간이동한 직후: 동료별로 걸어올지 건너뛸지 정한다 */
+    applyBlink(followers: PartyFollower[]) {
+        const jump = getLastBlinkJump();
+        const head = this.points[0];
+        if (!jump || !head || jump.seq === this.seenBlink) return;
+        this.seenBlink = jump.seq;
+        if (performance.now() - jump.at > 200 || Math.hypot(head.x - jump.toX, head.y - jump.toY) > 40) return;
+        // 건너뛰기 직전에 서 있던 자리에서 출발한다
+        const from = followers.map((_, i) => this.drawn[i] || { x: jump.fromX, y: jump.fromY, dir: head.dir });
+        this.reset(jump.toX, jump.toY, head.dir);
+        const now = performance.now();
+        this.flashes = [];
+        this.shown = followers.map((f, i) => {
+            if (!f.canBlink) return { ...from[i], mode: 'walk' as const };
+            const side = (i % 2 === 0 ? -1 : 1) * 26 * (Math.floor(i / 2) + 1);
+            const to = { x: jump.toX + side, y: jump.toY + 2, dir: head.dir };
+            this.flashes.push({ x: from[i].x, y: from[i].y, kind: 0, at: now, color: f.fxColor });
+            this.flashes.push({ x: to.x, y: to.y, kind: 1, at: now + 170, color: f.fxColor });
+            return { ...to, mode: 'beside' as const };
+        });
+    }
+
+    /** 이번 프레임에 동료를 그릴 자리 */
+    placeFor(index: number, dt: number): (TrailPoint & { walking: boolean }) | undefined {
+        const goal = this.pointFor(index);
+        if (!goal) return undefined;
+        const s = this.shown[index];
+        let place = { ...goal, walking: this.moving };
+        if (s) {
+            const head = this.points[0];
+            // 곁에 나타난 동료는 플레이어가 다시 걸을 때까지 그 자리에 서 있는다
+            if (s.mode === 'beside' && Math.hypot(goal.x - head.x, goal.y - head.y) < 1 && !this.moving) {
+                place = { x: s.x, y: s.y, dir: s.dir, walking: false };
+            } else {
+                s.mode = 'walk';
+                const dx = goal.x - s.x, dy = goal.y - s.y;
+                const d = Math.hypot(dx, dy);
+                const step = 190 * dt;
+                if (d <= step + 2) this.shown[index] = null;
+                else {
+                    s.x += (dx / d) * step;
+                    s.y += (dy / d) * step;
+                    s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+                    place = { x: s.x, y: s.y, dir: s.dir, walking: true };
+                }
+            }
+        }
+        this.drawn[index] = { x: place.x, y: place.y, dir: place.dir };
+        return place;
     }
 
     pointFor(index: number): TrailPoint | undefined {
@@ -127,12 +200,18 @@ export const drawPartyFollowers = (
     spec: FollowerDrawSpec
 ) => {
     if (followers.length === 0) return;
-    const moving = trail.moving;
-    const frame = moving ? [0, 1, 2, 1][Math.floor(performance.now() / 150) % 4] : 1;
+    trail.applyBlink(followers);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - (trail.frameAt || now)) / 1000);
+    trail.frameAt = now;
+    const step = [0, 1, 2, 1][Math.floor(now / 150) % 4];
     for (let i = followers.length - 1; i >= 0; i--) {
         const f = followers[i];
-        const pt = trail.pointFor(i);
+        const pt = trail.placeFor(i, dt);
         if (!pt) continue;
+        const frame = pt.walking ? step : 1;
+        // 순간이동 중인 동료는 도착 섬광이 터질 때 나타난다
+        if (f.canBlink && trail.shown[i]?.mode === 'beside' && trail.flashes.some(q => q.at > now)) continue;
         const x = Math.round(pt.x);
         const y = Math.round(pt.y);
         ctx.save();
@@ -162,4 +241,5 @@ export const drawPartyFollowers = (
         }
         ctx.restore();
     }
+    trail.flashes = trail.flashes.filter(q => drawBlinkFlash(ctx, q.x, q.y, q.kind, q.color, q.at));
 };

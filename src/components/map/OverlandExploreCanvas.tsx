@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy, Location } from '../../types';
 import { WORLD_GEOGRAPHY } from '../../constants';
@@ -1003,6 +1003,8 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 1.2 || x > (COLS - 1.2) * CITY_TILE_SIZE || y > (ROWS - 1.2) * CITY_TILE_SIZE
+    || (x > SEA_C0 * CITY_TILE_SIZE - 10 && y > SEA_R0 * CITY_TILE_SIZE - 4));
 
             const prevX = p.x;
             const prevY = p.y;

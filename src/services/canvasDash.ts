@@ -1,11 +1,14 @@
 /**
  * 모든 이동 캔버스 공통 돌진. Shift 키나 D패드의 "돌진" 버튼을 누르면 잠깐 빠르게 내닫는다.
  * 캔버스는 이동 속도에 dashBoost() 를 곱하고, 방향 입력을 dashInput() 에 한 번 통과시키면 된다.
+ * blinkJump() 까지 부르면 순간이동이 벽 너머의 빈자리로 건너뛴다.
  */
+import { playMoveSound } from './moveSfx';
+
 const DURATION_MS = 220;
 const COOLDOWN_MS = 600;
 const BOOST = 3;
-// 순간이동: 아주 짧게 훨씬 빠르게 옮기고, 그동안 캐릭터를 감춰 건너뛴 것처럼 보이게 한다. 벽 충돌은 그대로 적용된다.
+// 순간이동: 잠깐 캐릭터를 감추고 착지 지점으로 건너뛴다. blinkJump 를 안 부르는 화면에서는 아주 빠르게 옮기는 것으로 대신한다.
 const BLINK_MS = 170;
 const BLINK_BOOST = 7;
 const BLINK_COOLDOWN_MS = 900;
@@ -23,6 +26,14 @@ export const triggerDash = (): void => {
     blinking = blinkUnlocked;
     battleColor = undefined;
     until = now + (blinking ? BLINK_MS : DURATION_MS);
+    if (blinking) {
+        blinkSeq += 1;
+        blinkAt = now;
+        playMoveSound('blinkOut');
+        playMoveSound('blinkIn', BLINK_MS / 1000);
+    } else {
+        playMoveSound('dash');
+    }
     readyAt = now + (blinking ? BLINK_COOLDOWN_MS : COOLDOWN_MS);
 };
 
@@ -37,6 +48,7 @@ export const playDashFx = (color: string | null = null): (() => void) => {
     const end = performance.now() + 2000;
     blinking = false;
     until = end;
+    playMoveSound('dash');
     return () => { if (until === end) until = 0; };
 };
 
@@ -62,7 +74,65 @@ export const subscribeDashUnlock = (fn: () => void): (() => void) => {
     return () => { listeners.delete(fn); };
 };
 
-export const dashBoost = (): number => (performance.now() < until ? (blinking ? BLINK_BOOST : BOOST) : 1);
+export const dashBoost = (): number => {
+    if (performance.now() >= until) return 1;
+    if (!blinking) return BOOST;
+    return jumpedUntil === until ? 1 : BLINK_BOOST;
+};
+
+let blinkSeq = 0;
+let blinkAt = 0;
+let jumpedUntil = 0;
+export type BlinkJump = { seq: number; at: number; fromX: number; fromY: number; toX: number; toY: number };
+let lastJump: BlinkJump | null = null;
+export const getLastBlinkJump = (): BlinkJump | null => lastJump;
+
+type Walker = {
+    x: number; y: number; blinkSeq?: number;
+    targetX?: number | null; targetY?: number | null;
+    target?: [number, number] | null;
+};
+
+/**
+ * 순간이동을 눌렀으면 진행 방향의 가장 먼 빈자리(최대 reach)로 옮긴다. 사이의 벽은 건너뛴다.
+ * 방향 입력이 없으면 눌러 둔 목적지 쪽(목적지를 넘지 않음), 그것도 없으면 마지막 방향이다.
+ */
+export const blinkJump = (p: Walker, vx: number, vy: number, blocked: (x: number, y: number) => boolean, reach = 190): boolean => {
+    if (p.blinkSeq === blinkSeq) return false;
+    p.blinkSeq = blinkSeq;
+    if (!blinking || performance.now() - blinkAt > 120) return false;
+    let dx = vx, dy = vy, max = reach;
+    const steering = dx !== 0 || dy !== 0;
+    if (!steering) {
+        const goal = p.target ?? (p.targetX != null && p.targetY != null ? [p.targetX, p.targetY] : null);
+        if (goal) {
+            dx = goal[0] - p.x;
+            dy = goal[1] - p.y;
+            max = Math.min(reach, Math.hypot(dx, dy));
+        } else {
+            dx = last.vx;
+            dy = last.vy;
+        }
+    }
+    const len = Math.hypot(dx, dy);
+    if (!len) return false;
+    for (let d = max; d >= 24; d -= 8) {
+        const x = p.x + (dx / len) * d;
+        const y = p.y + (dy / len) * d;
+        if (blocked(x, y)) continue;
+        lastJump = { seq: blinkSeq, at: performance.now(), fromX: p.x, fromY: p.y, toX: x, toY: y };
+        p.x = x;
+        p.y = y;
+        jumpedUntil = until;
+        // 방향키로 건너뛰었으면 예전 목적지는 버린다
+        if (steering) {
+            if (p.target !== undefined) p.target = null;
+            if (p.targetX !== undefined) { p.targetX = null; p.targetY = null; }
+        }
+        return true;
+    }
+    return false;
+};
 
 /** 방향 입력이 없어도 돌진 중이면 마지막 방향을 돌려준다. 눌러 둔 목적지로 걷는 중(hasTarget)이면 그 길로 돌진한다. */
 export const dashInput = (vx: number, vy: number, hasTarget = false): { vx: number; vy: number } => {
@@ -138,6 +208,19 @@ const paint = (img: HTMLImageElement | null, color: string | null): CanvasImageS
         tinted.set(key, out);
     }
     return out;
+};
+
+/** 동료가 순간이동할 때의 섬광. since 부터 지난 시간으로 그리고, 끝나면 false */
+export const drawBlinkFlash = (ctx: CanvasRenderingContext2D, x: number, y: number, kind: 0 | 1, color: string | null, since: number): boolean => {
+    const age = performance.now() - since;
+    if (age >= FLASH_MS) return false;
+    const img = paint(teleportSheet(), color);
+    if (img && age >= 0) {
+        const k = Math.min(3, Math.floor((age / FLASH_MS) * 4));
+        stamp(ctx, img, k, 2, x, y + 2, 58, 0.55);
+        stamp(ctx, img, k, kind, x, y - 16, 76, 0.55);
+    }
+    return true;
 };
 
 const stamp = (ctx: CanvasRenderingContext2D, img: CanvasImageSource, col: number, row: number, x: number, y: number, size: number, anchorY: number, angle = 0) => {

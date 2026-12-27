@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -999,6 +999,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, isBlocked);
 
             const speed = 200 * dashBoost();
             const maxStep = speed * dt;

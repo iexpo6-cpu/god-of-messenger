@@ -1,4 +1,4 @@
-import { dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
+import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Companion, JobType, MilitaryRank } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -1382,6 +1382,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
                 vy = dpadVectorRef.current.vy;
             }
 ({ vx, vy } = dashInput(vx, vy, p.targetX !== null));
+blinkJump(p, vx, vy, isBlocked);
 
             const speed = 200 * dashBoost();
             const maxStep = speed * dt;
