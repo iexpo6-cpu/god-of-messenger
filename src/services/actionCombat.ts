@@ -14,6 +14,8 @@ const RUN_AFTER = 650;
 
 export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
+import type { Item, Skill } from '../types';
+
 export type SkillId = 'attack' | 'dodge' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
 export interface Slot {
@@ -27,6 +29,8 @@ export interface Slot {
     strikes?: boolean;
     /** 지금 무기로는 쓸 수 없다 */
     locked?: boolean;
+    /** 버튼 그림을 고를 원래 스킬이나 아이템 */
+    source?: { skill?: Skill; item?: Item };
 }
 
 export const DEFAULT_KIT: Partial<Record<SkillId, Slot>> = {

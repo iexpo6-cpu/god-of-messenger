@@ -14,6 +14,8 @@ import { playBattleSfx } from '../../services/battleSfx';
 import { attachMeleeFx, drawHandWeapon, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
 import { Maximize2 } from 'lucide-react';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
+import { getItemImage, getSkillIconComponent } from '../../services/rpgIconService';
+import { getRegisteredSkillImage } from '../../services/visualManager';
 import { handOf } from '../../services/handAnchor';
 
 const VIEW_H = 720;
@@ -188,7 +190,11 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     }
     [...w.fighters].sort((a, b) => a.y - b.y).forEach(f => drawFighter(ctx, f, w.now, effects));
     // 게임의 무기 효과 그림 (베기·찌르기·발사)
-    for (let i = effects.length - 1; i >= 0; i--) if (!drawWeaponFx(ctx, effects[i], w.now)) effects.splice(i, 1);
+    // 근접 효과는 동작이 짧아진 만큼 두 배로 빨리 보여 준다
+    for (let i = effects.length - 1; i >= 0; i--) {
+        const fx = effects[i];
+        if (!drawWeaponFx(ctx, fx, fx.flight ? w.now : fx.start + (w.now - fx.start) * 2)) effects.splice(i, 1);
+    }
     ctx.globalCompositeOperation = 'lighter';
     for (const s of w.sparks) {
         const p = (w.now - s.born) / 220;
@@ -324,10 +330,13 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             for (const f of w.fighters) {
                 const a = f.act;
                 if (!a || !f.weapon || (a.kind !== 'attack' && a.form !== 'rush') || seen.current.has(a)) continue;
+                // 근접 효과는 타격이 나가는 순간에 손 앞에서 한 번만. 미리 띄우면 두 번 친 것처럼 보인다
+                if (!f.ranged && !a.done) continue;
                 seen.current.add(a);
                 const from = { x: f.x + f.face * 20, y: FLOOR_TOP + f.y - f.size * 0.42 };
                 const to = { x: f.x + f.face * (f.ranged ? 440 : f.reach), y: from.y };
-                effects.current.push({ kind: f.weapon, owner: f.id, start: w.now, flight: f.ranged ? 150 : 0, from, to });
+                const at = f.ranged ? undefined : { x: f.x + f.face * f.size * 0.4, y: FLOOR_TOP + f.y - f.size * 0.36, angle: f.face > 0 ? 0 : Math.PI };
+                effects.current.push({ kind: f.weapon, owner: f.id, start: w.now, flight: f.ranged ? 150 : 0, from, to, at });
             }
             pressed.current.clear();
             const player = w.fighters.find(f => f.role === 'player')!;
@@ -377,17 +386,38 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
         const key = id === 'attack' ? 'J' : id === 'dodge' ? 'Space' : formatKeyDisplay(binds.current[index]);
         const wait = hud.wait[id] || 0;
         const poor = hud.mp < cost.mp || !!slot?.locked || slot?.count === 0;
+        const skill = slot?.source?.skill;
+        const item = slot?.source?.item;
+        const art: string | undefined = skill ? skill.imageUrl || getRegisteredSkillImage(skill.id) || getRegisteredSkillImage(skill.name) : item ? getItemImage(item) : undefined;
+        const Icon = skill && !art ? getSkillIconComponent(skill) : undefined;
+        const cooling = wait > 0 && cost.cooldown > 1500;
+        const tag = slot?.locked ? '무기' : key;
         return (
             <button
                 key={id}
+                title={name}
                 onPointerDown={e => { e.preventDefault(); pressed.current.add(id); if (id === 'attack') holdingAttack.current = performance.now(); }}
                 onPointerUp={() => { holdingAttack.current = 0; }}
                 onPointerLeave={() => { if (id === 'attack') holdingAttack.current = 0; }}
                 onPointerCancel={() => { holdingAttack.current = 0; }}
                 className={`relative overflow-hidden rounded-full border-2 font-black text-white select-none touch-none ${big ? 'w-20 h-20 text-sm border-amber-300 bg-amber-600/80' : 'w-14 h-14 text-[10px] border-sky-300/70 bg-slate-900/80'} ${poor ? 'opacity-40' : ''}`}
             >
-                <span className="relative z-10 leading-tight block px-0.5 line-clamp-3 break-keep">{name}<br /><span className="opacity-60">{wait > 0 && cost.cooldown > 1500 ? Math.ceil(wait / 1000) : slot?.locked ? '무기' : key}{slot?.count !== undefined ? ` ×${slot.count}` : ''}</span></span>
-                {wait > 0 && cost.cooldown > 0 && <span className="absolute inset-x-0 bottom-0 bg-black/65" style={{ height: `${wait / cost.cooldown * 100}%` }} />}
+                {art || Icon ? (
+                    <>
+                        {art
+                            ? <img src={art} alt={name} draggable={false} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+                            : Icon && <Icon size={24} className="mx-auto text-amber-200 pointer-events-none" />}
+                        {wait > 0 && cost.cooldown > 0 && <span className="absolute inset-x-0 bottom-0 bg-black/70" style={{ height: `${wait / cost.cooldown * 100}%` }} />}
+                        <span className="absolute inset-x-0 top-0 z-10 text-[9px] leading-[13px] bg-black/55">{tag}</span>
+                        {cooling && <span className="absolute inset-0 z-10 flex items-center justify-center text-lg drop-shadow-[0_0_3px_#000]">{Math.ceil(wait / 1000)}</span>}
+                        <span className="absolute inset-x-0 bottom-0 z-10 text-[9px] leading-[13px] bg-black/65 truncate px-1">{slot?.count !== undefined ? `×${slot.count}` : name}</span>
+                    </>
+                ) : (
+                    <>
+                        <span className="relative z-10 leading-tight block px-0.5 line-clamp-3 break-keep">{name}<br /><span className="opacity-60">{cooling ? Math.ceil(wait / 1000) : tag}{slot?.count !== undefined ? ` ×${slot.count}` : ''}</span></span>
+                        {wait > 0 && cost.cooldown > 0 && <span className="absolute inset-x-0 bottom-0 bg-black/65" style={{ height: `${wait / cost.cooldown * 100}%` }} />}
+                    </>
+                )}
             </button>
         );
     };

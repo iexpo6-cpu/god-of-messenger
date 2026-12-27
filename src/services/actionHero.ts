@@ -79,7 +79,8 @@ const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
         cooldown: cooldownOf(form),
         heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined,
         strikes: form === 'blink' && /STR|INT/i.test(skill.effectFormula || ''),
-        locked: !checkSkillWeaponRequirement(entity, skill).isAllowed
+        locked: !checkSkillWeaponRequirement(entity, skill).isAllowed,
+        source: { skill }
     };
 };
 
@@ -91,7 +92,7 @@ const quickSlots = (character: Character, maxMp: number) => {
         if (!same.length || same[0].type !== 'Consumable') return null;
         const effect = applyConsumableEffect(structuredClone(character), structuredClone(same[0]));
         const restore = { hp: Math.max(0, Math.round(effect.hpGain || 0)), mp: Math.max(0, Math.round(effect.mpGain || 0)) };
-        return restore.hp || restore.mp ? { name, form: 'item', mp: 0, cooldown: cooldownOf('item'), restore, count: same.length } : null;
+        return restore.hp || restore.mp ? { name, form: 'item', mp: 0, cooldown: cooldownOf('item'), restore, count: same.length, source: { item: same[0] } } : null;
     };
     let names = Array.from({ length: 10 }, (_, i) => character.skillShortcuts?.[i] || '');
     if (!names.some(Boolean)) {
