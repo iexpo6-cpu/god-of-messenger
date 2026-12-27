@@ -1,4 +1,5 @@
 
+import { gameConfirm } from './services/gameDialog';
 import { setDashUnlocked, setBlinkUnlocked, setMoveFxColor } from './services/canvasDash';
 import { getMoveSkillColor } from './services/bg3ElementCombos';
 import { isMoveSkill, getMoveSkillRequirement } from './services/skillZoneService';
@@ -3633,7 +3634,7 @@ useEffect(() => {
       setQuantityModal({ ...quantityModal, isOpen: false });
   };
 
-   const handleItemAction = (actionType: 'use' | 'sell' | 'discard' | 'equip' | 'sell_all' | 'deposit' | 'withdraw', item: Item, index: number | number[]) => {
+   const handleItemAction = async (actionType: 'use' | 'sell' | 'discard' | 'equip' | 'sell_all' | 'deposit' | 'withdraw', item: Item, index: number | number[]) => {
        const indices = Array.isArray(index) ? index : [index];
        const primaryIndex = indices[0];
        const hasLocked = indices.some(idx => character.inventory[idx]?.locked);
@@ -3650,7 +3651,7 @@ useEffect(() => {
        } 
        else if (actionType === 'equip') { handleEquipItem(primaryIndex); } 
        else if (actionType === 'sell') { if (indices.length > 1) { setQuantityModal({ isOpen: true, item, indices, actionType: 'sell' }); } else { executeBatchItemAction('sell', item, indices); } } 
-       else if (actionType === 'sell_all') { if (confirm(`${item.name} ${indices.length}개를 모두 판매하시겠습니까?`)) { executeBatchItemAction('sell', item, indices); } } 
+       else if (actionType === 'sell_all') { if (await gameConfirm(`${item.name} ${indices.length}개를 모두 판매하시겠습니까?`)) { executeBatchItemAction('sell', item, indices); } } 
        else if (actionType === 'discard') { if (indices.length > 1) { setQuantityModal({ isOpen: true, item, indices, actionType: 'discard' }); } else { executeBatchItemAction('discard', item, indices); } }
        else if (actionType === 'deposit') { if (indices.length > 1) { setQuantityModal({ isOpen: true, item, indices, actionType: 'deposit' }); } else { executeBatchItemAction('deposit', item, indices); } }
        else if (actionType === 'withdraw') { if (indices.length > 1) { setQuantityModal({ isOpen: true, item, indices, actionType: 'withdraw' }); } else { executeBatchItemAction('withdraw', item, indices); } }

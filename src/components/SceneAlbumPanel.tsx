@@ -2,6 +2,7 @@
  * 추억 앨범 — 지금까지 본 큰 장면(결혼·탄생·죽음·항복·성인식 등)을 다시 본다.
  * 장면은 캐릭터별로 브라우저에 저장된다 (scenePreferences).
  */
+import { gameConfirm } from '../services/gameDialog';
 import React, { useMemo, useState } from 'react';
 import { Character } from '../types';
 import EventSceneStage from './EventSceneStage';
@@ -56,9 +57,9 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                             </div>
                             <button
                                 type="button"
-                                onClick={ev => {
+                                onClick={async ev => {
                                     ev.stopPropagation();
-                                    if (!window.confirm(`'${e.script.title}' 장면을 앨범에서 지울까요?`)) return;
+                                    if (!(await gameConfirm(`'${e.script.title}' 장면을 앨범에서 지울까요?`))) return;
                                     removeSceneFromAlbum(charId, e.id);
                                     setVersion(v => v + 1);
                                 }}

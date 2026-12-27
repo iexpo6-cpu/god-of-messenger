@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect } from 'react';
 import { User } from 'firebase/auth';
 import { Chrome, CloudLightning, Loader2, LogOut, Check, Smartphone } from 'lucide-react';
@@ -70,7 +71,7 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
   };
 
   const handleLogout = async () => {
-    if (window.confirm('구글 드라이브 연결을 해제하시겠습니까?')) {
+    if (await gameConfirm('구글 드라이브 연결을 해제하시겠습니까?')) {
       await logoutDrive();
       setUser(null);
       setAccessToken(null);

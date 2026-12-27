@@ -1,4 +1,5 @@
 
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, Companion, ClubType, SimpleStudent, ClassTier, WeaponType, ItemRarity, Item, Stats, JobType } from '../types';
 import { LayoutGrid, Sword, Target, Sparkles, Crown, ShieldAlert, UserPlus, Trophy, Users, Loader2, ArrowRight, RefreshCw, CheckCircle, Info, Star, Zap, Activity, Brain, Box, Heart, MessageCircle, Send, X, PlusCircle, Coffee, Gift, Coins } from 'lucide-react';
@@ -350,9 +351,9 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
         }
     }, [activeTab, characterClub]);
 
-    const handleJoinClub = (club: ClubType) => {
+    const handleJoinClub = async (club: ClubType) => {
         if (characterClub !== ClubType.NONE) {
-            if (!window.confirm("이미 가입된 동아리가 있습니다. 탈퇴하고 새로 가입하시겠습니까? (기존 동아리원과의 인연 및 데이터가 초기화됩니다)")) return;
+            if (!(await gameConfirm("이미 가입된 동아리가 있습니다. 탈퇴하고 새로 가입하시겠습니까? (기존 동아리원과의 인연 및 데이터가 초기화됩니다)"))) return;
         }
 
         const newChar = { ...character };

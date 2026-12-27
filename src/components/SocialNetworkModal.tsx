@@ -1,4 +1,5 @@
 
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState } from 'react';
 import { Character, Companion, RelationType, CompanionRelation, SimpleStudent, SkillType, ClassTier, TempleVisitor, Enemy, Stats, JobType, CombatStyle, GameLocation } from '../types';
 import { COMBAT_STYLE_CONFIG } from '../constants';
@@ -624,10 +625,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         }, 1500);
     };
 
-    const handleSeverTies = () => {
+    const handleSeverTies = async () => {
         if (!activeTarget || isPlayerSelected) return;
         
-        if (window.confirm(`${activeTarget.name}와(과)의 모든 인연을 끊으시겠습니까? 이 인물은 더 이상 명단에 나타나지 않으며, 모든 과거가 말소됩니다.`)) {
+        if (await gameConfirm(`${activeTarget.name}와(과)의 모든 인연을 끊으시겠습니까? 이 인물은 더 이상 명단에 나타나지 않으며, 모든 과거가 말소됩니다.`)) {
             const newChar = { ...character };
             if (!newChar.severedRelations) newChar.severedRelations = [];
             newChar.severedRelations.push(activeTarget.id);

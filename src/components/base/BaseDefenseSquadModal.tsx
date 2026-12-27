@@ -1,3 +1,4 @@
+import { gameConfirm } from '../../services/gameDialog';
 import React, { useState, useMemo } from 'react';
 import { Character, Companion } from '../../types';
 import { 
@@ -129,15 +130,15 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
         setIsAssigningModalOpen(false);
     };
 
-    const handleAutoAssign = () => {
-        if (confirm('모든 방어 분대에 보유한 동료들을 전투력 순으로 자동 배치하시겠습니까? (파견 중인 동료 제외)')) {
+    const handleAutoAssign = async () => {
+        if (await gameConfirm('모든 방어 분대에 보유한 동료들을 전투력 순으로 자동 배치하시겠습니까? (파견 중인 동료 제외)')) {
             const updatedChar = autoAssignAllDefenseSquads(character);
             onUpdateCharacter(updatedChar, `[기지 방어소] 모든 기지 방어 분대에 동료들을 최적 자동 배치했습니다.`);
         }
     };
 
-    const handleClearAll = () => {
-        if (confirm('모든 방어 분대 배치를 초기화하시겠습니까?')) {
+    const handleClearAll = async () => {
+        if (await gameConfirm('모든 방어 분대 배치를 초기화하시겠습니까?')) {
             const updatedChar = clearAllDefenseSquads(character);
             onUpdateCharacter(updatedChar, `[기지 방어소] 모든 기지 방어 분대 배치를 초기화했습니다.`);
         }

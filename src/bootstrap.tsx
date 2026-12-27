@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import AppErrorBoundary from './components/AppErrorBoundary';
+import { installGameDialog } from './components/GameDialogHost';
 import { initPerfMode } from './services/perfMode';
 import { initGlobalImageCache } from './services/imageCacheService';
 
@@ -38,6 +39,7 @@ if (!rootElement) {
 
 const root = ReactDOM.createRoot(rootElement);
 initPerfMode();
+installGameDialog();
 
 // 개발 서버 전용 테스터 (?tester=school / ?tester=bg3) — 배포 빌드에서는 이 분기가 통째로 빠진다
 const devTester = (import.meta as any).env.DEV ? new URLSearchParams(window.location.search).get('tester') : null;

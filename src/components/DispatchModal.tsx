@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Character, Companion, BaseResources, DispatchMission, Item, Location, ItemRarity, ExpeditionTeamMember, BattleRole, SecondaryBattleRole, JobType, CombatStyle, ClassTier, WeaponType } from '../types';
 import { WORLD_GEOGRAPHY, SHINRYOKU_TYPES_LIST, WEAPON_TYPE_KOREAN, SHINRYOKU_AFFINITY } from '../constants';
@@ -1051,8 +1052,8 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
     };
 
     // 파견 중도 복귀
-    const handleRecall = (mission: DispatchMission) => {
-        if (!confirm("중도 복귀 시 보상을 획득할 수 없습니다. 정말 복귀시키겠습니까?")) return;
+    const handleRecall = async (mission: DispatchMission) => {
+        if (!(await gameConfirm("중도 복귀 시 보상을 획득할 수 없습니다. 정말 복귀시키겠습니까?"))) return;
         
         const newChar = { ...character };
         if (newChar.base) {

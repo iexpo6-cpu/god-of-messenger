@@ -1,4 +1,5 @@
 
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect } from 'react';
 import { Character, Companion, DominionData, Stats, JobType, Item, ItemRarity, CapturedMonster } from '../types';
 import { X, Skull, Flame, TowerControl, ShieldAlert, Zap, TrendingUp,Info,Coins, Sparkles,ChevronRight,CheckCircle, Hammer, Ghost, AlertTriangle, Gavel, Users, UserMinus, ShieldCheck, Gem, Package, Heart, RefreshCw, Loader2, Crown, ScrollText, Utensils, Mountain, Leaf, Sword } from 'lucide-react';
@@ -294,7 +295,7 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
     const [transformSort, setTransformSort] = useState<'levelDesc' | 'levelAsc' | 'nameAsc' | 'powerDesc' | 'element'>('levelDesc');
 
-    const handleTransformToMonster = (comp: Companion) => {
+    const handleTransformToMonster = async (comp: Companion) => {
         const crystalCost = 50;
         const fearCost = 20;
         const fragmentCost = 1;
@@ -325,7 +326,7 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
             return;
         }
 
-        if (!confirm(`정말로 '${comp.name}' 대원을 마물로 개조하시겠습니까?\n동료 신분이 해제되고 마계 사육소의 수호 마수로 귀속됩니다.`)) {
+        if (!(await gameConfirm(`정말로 '${comp.name}' 대원을 마물로 개조하시겠습니까?\n동료 신분이 해제되고 마계 사육소의 수호 마수로 귀속됩니다.`))) {
             return;
         }
 

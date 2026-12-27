@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect } from 'react';
 import { Character, ClassTier, ItemRarity, CombatStyle, MythicOptionType,MagyeOptionType, Item, Companion, Skill, SkillType, SkillTarget, WeaponType, JobType, MercenaryRank, MilitaryRank, BlacksmithRank, HousekeeperRank, DiplomaticStatus, NationRelation, DominionData, RelationType } from '../types';
 import { X, Save, Plus, Trash, ShieldAlert, Zap, User, Calendar, Users, Settings, Home, Package, Edit, Check, Heart, Shield, Sword, Gem, Leaf, Layers, Egg, Briefcase, Award, Medal, TrendingUp, Sparkles, Hammer, Trees, PawPrint, Gavel, Landmark, Globe, ShieldQuestion, Loader2, Moon, Skull, Flame, Crown, BookOpen, Pickaxe, FlaskConical, ChefHat, CheckSquare, Square, RefreshCw, Star, Sliders, Search, Filter, Lock, Unlock, GitFork, UserCheck, UserX } from 'lucide-react';
@@ -436,9 +437,9 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
       setSelectedCompIndex(localChar.companions.length);
   };
   
-  const handleDeleteCurrentCompanion = () => {
+  const handleDeleteCurrentCompanion = async () => {
       if (!localChar.companions[selectedCompIndex]) return;
-      if (confirm(`Delete companion ${localChar.companions[selectedCompIndex].name}? This action inside DevTools is local until saved.`)) {
+      if (await gameConfirm(`Delete companion ${localChar.companions[selectedCompIndex].name}? This action inside DevTools is local until saved.`)) {
           const newComps = [...localChar.companions];
           newComps.splice(selectedCompIndex, 1);
           setLocalChar(prev => ({ ...prev, companions: newComps }));

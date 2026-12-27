@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { Character, Companion, Item, Skill, SkillType, ItemRarity, WeaponType, Stats, BaseResources, ClassTier, MonsterStage, JobType, CombatStyle, TrainerRank, TRAINER_RANK_CONFIG, BaseDefenseReportData, FacilityInstance } from '../types';
 import { BASE_LEVEL_CONFIG, FACILITIES_INFO, ENHANCEMENT_CAPS, MAX_STORAGE_SIZE, FACILITY_UPGRADE_CONFIG, BASE_UPGRADE_COSTS, SHINRYOKU_TYPES_LIST, FACILITY_CONSTRUCTION_COSTS, BASE_GRID_EXPANSION_COSTS, COMBAT_STYLE_CONFIG, COMBAT_STYLE_CHANGE_COST, WEAPON_TYPE_KOREAN, TRANSCENDENCE_SANCTUARY_UNLOCK_STEP } from '../constants';
@@ -550,7 +551,7 @@ const BaseModal: React.FC<Props> = ({
         }
     };
 
-    const handleUnassignAll = () => {
+    const handleUnassignAll = async () => {
         const hasSingle = character.base?.assignments && Object.keys(character.base.assignments).length > 0;
         const hasMulti = character.base?.multiAssignments && Object.values(character.base.multiAssignments).some(arr => Array.isArray(arr) && arr.length > 0);
         if (!hasSingle && !hasMulti) {
@@ -558,7 +559,7 @@ const BaseModal: React.FC<Props> = ({
             return;
         }
 
-        if (!confirm("현재 기지 시설에 배치된 모든 담당자들을 일괄 해제하시겠습니까?")) return;
+        if (!(await gameConfirm("현재 기지 시설에 배치된 모든 담당자들을 일괄 해제하시겠습니까?"))) return;
 
         const newChar = JSON.parse(JSON.stringify(character)) as Character;
         if (newChar.base) {

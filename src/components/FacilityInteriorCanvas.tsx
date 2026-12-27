@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, HouseInteriorItem, HouseInteriorLayout } from '../types';
@@ -1602,8 +1603,8 @@ blinkJump(p, vx, vy, isBlocked);
                         <span className="text-[10px] text-slate-400 flex-1 min-w-[160px] truncate">{decorMsg}</span>
                         <button
                             type="button"
-                            onClick={() => {
-                                if (!window.confirm('직접 꾸민 배치를 지우고 기본 배치로 되돌릴까요?')) return;
+                            onClick={async () => {
+                                if (!(await gameConfirm('직접 꾸민 배치를 지우고 기본 배치로 되돌릴까요?'))) return;
                                 saveHouseLayout(undefined, `[숙소 꾸미기] '${decorHouse.name}'을(를) 기본 배치로 되돌렸습니다.`);
                                 setDecorMode(false);
                             }}

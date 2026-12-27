@@ -1,4 +1,5 @@
 
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState } from 'react';
 import { Character, Enemy, CombatState } from '../types';
 import { X, Flame, Skull, Sparkles, Sword, Coins, ShieldAlert, Crown, AlertTriangle, Loader2, Gift, Gem } from 'lucide-react';
@@ -134,9 +135,9 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
     // 신계의 길: 계승 시련 (엘라의 신뢰를 얻은 사자만)
     const trialStatus = getSuccessionTrialStatus(character);
     const isSucceeded = character.guide?.ending === 'succession';
-    const handleStartSuccessionTrial = () => {
+    const handleStartSuccessionTrial = async () => {
         if (!trialStatus.available) return;
-        if (!window.confirm('절대신 엘라의 계승 시련에 도전합니다.\n이기면 엘라가 신좌를 넘겨주며 신계의 길이 끝납니다(계승 엔딩). 지면 언제든 다시 도전할 수 있습니다.')) return;
+        if (!(await gameConfirm('절대신 엘라의 계승 시련에 도전합니다.\n이기면 엘라가 신좌를 넘겨주며 신계의 길이 끝납니다(계승 엔딩). 지면 언제든 다시 도전할 수 있습니다.'))) return;
         const enemies = generateSuccessionTrialEnemies();
         setScene({
             place: '신의 거처',

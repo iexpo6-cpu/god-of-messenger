@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useEffect } from 'react';
 import { Character, Enemy } from '../types';
 import { X, Sword, Copy, ClipboardPaste, ShieldAlert, Loader2, Zap, CheckCircle, Coins, Sparkles, FileText, ChevronDown, ChevronUp, Link, Users, RefreshCw, Trophy, AlertTriangle } from 'lucide-react';
@@ -245,7 +246,7 @@ const CommunicationBattleModal: React.FC<Props> = ({ isOpen, onClose, character,
                 if (!driveToken) {
                     // 구글 드라이브 공유 파일 다운로드 시 로그인이 되어 있으면 더 정확합니다.
                     // 만약 로그인이 없어도 퍼블릭 API 등으로 시도할 수는 있지만, 드라이브 연동을 통해 토큰을 획득하는 것을 안내합니다.
-                    const confirmLogin = window.confirm('입력하신 링크는 구글 드라이브 파일입니다.\n구글 드라이브 연동 데이터 다운로드를 위해 먼저 구글 계정 연결을 진행하시겠습니까?');
+                    const confirmLogin = await gameConfirm('입력하신 링크는 구글 드라이브 파일입니다.\n구글 드라이브 연동 데이터 다운로드를 위해 먼저 구글 계정 연결을 진행하시겠습니까?');
                     if (confirmLogin) {
                         setIsProcessing(false);
                         return;

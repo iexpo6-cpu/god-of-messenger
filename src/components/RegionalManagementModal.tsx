@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Character, RegionalStats, Companion, JobType, DispatchMission, MilitaryRank, SimpleStudent } from '../types';
 import { 
@@ -516,7 +517,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
     };
 
     // 비상 요격 작전 (출동 시 즉시 해결이 아니라 주둔군이 수일간 전방 파견 상태가 됨 - 권장 전투력 미달 시 실패 및 전사 위험)
-    const handleEmergencySortie = () => {
+    const handleEmergencySortie = async () => {
         if (!defenseAuthority.canCommand) return;
         if (defenseData.activeDispatch) {
             alert('이미 주둔 방어군이 전방 비상 요격 작전에 파견 중입니다. 복귀 완료 후 다음 출동이 가능합니다.');
@@ -537,7 +538,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
         const failChance = calculateDispatchFailChance(actualPower, recPower);
 
         if (failChance > 0) {
-            const confirmed = window.confirm(
+            const confirmed = await gameConfirm(
                 `[작전 경고] 현재 주둔 방어군 전력(${actualPower.toLocaleString()})이 권장 전투력(${recPower.toLocaleString()})보다 낮습니다!\n\n` +
                 `작전 실패 확률이 ${failChance}% 존재하며, 작전 실패 시 출동한 주둔 방어군 대원은 전원 전사(사망) 처리됩니다.\n\n` +
                 `정말로 비상 요격 출동 명령을 내리시겠습니까?`

@@ -1,3 +1,4 @@
+import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, ClassTier, ClubType, CombatStyle, Companion, JobType, SchoolTier, SimpleStudent, WeaponType } from '../types';
@@ -4634,14 +4635,14 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                             <div className="flex gap-2">
                                 <button onClick={() => setActiveClubApply(null)} className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
                                 <button
-                                    onClick={() => {
+                                    onClick={async () => {
                                         const cur = character.clubData?.joinedClub || ClubType.NONE;
                                         if (cur === activeClubApply.club) {
                                             setCampusToast(`이미 ${activeClubApply.club} 소속입니다.`);
                                             setTimeout(() => setCampusToast(null), 2500);
                                             return;
                                         }
-                                        if (cur !== ClubType.NONE && !window.confirm(`현재 '${cur}' 소속입니다. '${activeClubApply.club}'로 변경하시겠습니까?`)) return;
+                                        if (cur !== ClubType.NONE && !(await gameConfirm(`현재 '${cur}' 소속입니다. '${activeClubApply.club}'로 변경하시겠습니까?`))) return;
                                         const newChar = JSON.parse(JSON.stringify(character)) as Character;
                                         newChar.clubData = {
                                             joinedClub: activeClubApply.club,

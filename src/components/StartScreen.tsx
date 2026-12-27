@@ -1,4 +1,5 @@
 
+import { gameConfirm } from '../services/gameDialog';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Key, AlertCircle, ExternalLink, CheckCircle, Eye, EyeOff, Loader2, Trash2, Save as SaveIcon, User as UserIcon, LogOut, ChevronRight, X, Music, Cloud, Settings } from 'lucide-react';
 import { getSaveSlotKey, getSavePrefix } from '../utils';
@@ -151,8 +152,8 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
       alert("API 키가 브라우저에 안전하게 저장되었습니다.");
   };
 
-  const handleClearKey = () => {
-      if (confirm("저장된 API 키를 삭제하시겠습니까?")) {
+  const handleClearKey = async () => {
+      if (await gameConfirm("저장된 API 키를 삭제하시겠습니까?")) {
           localStorage.removeItem('shinryoku_manual_api_key');
           setManualKey('');
           setIsKeySelected(false);
