@@ -20,9 +20,9 @@ import { CombatVFXOverlay, combatVfxBus } from '../CombatVFX';
 import { castSkillFx, drawSkillFx, newSkillFx, preloadFighterFx, type SkillFxState } from './skillFx';
 import { handOf } from '../../services/handAnchor';
 
-const VIEW_H = 720;
+const VIEW_H = 900;
 /** 바닥의 가장 뒤쪽 줄이 화면에서 놓이는 높이 */
-const FLOOR_TOP = 462;
+const FLOOR_TOP = 576;
 const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', Space: 'dodge' };
 /** 평타 키를 이만큼 누르고 있으면 그때부터 연타 */
 const HOLD_REPEAT = 280;
@@ -137,8 +137,8 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
     }
 };
 
-/** 방 끝에서는 주인공이 오른쪽 버튼에 가리지 않게 조금 더 넘어간다 */
-const cameraOf = (w: World, width: number) => Math.max(0, Math.min(ROOM_WIDTH - width + 220, w.fighters.find(f => f.role === 'player')!.x - width * 0.42));
+/** 방 양 끝에서는 주인공이 방향·공격 버튼에 가리지 않게 조금 더 넘어간다 */
+const cameraOf = (w: World, width: number) => Math.max(-300, Math.min(ROOM_WIDTH - width + 220, w.fighters.find(f => f.role === 'player')!.x - width * 0.42));
 
 const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effects: WeaponFx[], skillFx: SkillFxState) => {
     const camera = cameraOf(w, width);
@@ -217,7 +217,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     ctx.textAlign = 'center';
     for (const p of w.popups) {
         const t = (w.now - p.born) / 750;
-        ctx.font = `900 ${p.big ? 40 : 28}px sans-serif`;
+        ctx.font = `900 ${p.big ? 44 : 30}px sans-serif`;
         ctx.globalAlpha = 1 - t * t;
         ctx.lineWidth = 4;
         ctx.strokeStyle = 'rgba(0,0,0,0.85)';
@@ -241,19 +241,19 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     // 화면 고정 표시
     const boss = w.fighters.find(f => f.role === 'boss' && f.hp > 0);
     if (boss) {
-        const bw = Math.min(720, width - 60);
+        const bw = Math.min(900, width - 60);
         const x = (width - bw) / 2;
         ctx.fillStyle = 'rgba(0,0,0,0.7)';
         ctx.fillRect(x, 66, bw, 20);
         ctx.fillStyle = boss.phase > 1 ? '#c084fc' : '#ef4444';
         ctx.fillRect(x + 2, 68, (bw - 4) * boss.hp / boss.maxHp, 16);
-        ctx.font = '800 19px sans-serif';
+        ctx.font = '800 24px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
         ctx.fillText(`${boss.name}${boss.phase > 1 ? ' (각성)' : ''}`, width / 2, 58);
     }
     if (w.now < w.hitsUntil && w.hits > 1) {
-        ctx.font = 'italic 900 46px sans-serif';
+        ctx.font = 'italic 900 56px sans-serif';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fbbf24';
         ctx.strokeStyle = '#000';
@@ -361,7 +361,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             const box = boxRef.current;
             if (!canvas || !box) return;
             // 높이를 고정하고 화면 비율만큼 넓게 본다. 좁은 화면은 가로 640 까지 보이게 줄인다
-            const scale = Math.min(box.clientHeight / VIEW_H, box.clientWidth / 640);
+            const scale = Math.min(box.clientHeight / VIEW_H, box.clientWidth / 760);
             const width = Math.min(ROOM_WIDTH, Math.round(box.clientWidth / scale));
             const ratio = Math.min(2, window.devicePixelRatio || 1);
             const cw = Math.round(width * scale * ratio);

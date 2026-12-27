@@ -4,8 +4,8 @@
  */
 import type { WeaponFxKind } from './weaponFxService';
 
-export const ROOM_WIDTH = 2000;
-export const DEPTH = 225;
+export const ROOM_WIDTH = 2600;
+export const DEPTH = 280;
 /** 같은 줄에 있다고 보는 깊이 차 */
 const LANE = 40;
 const GRAVITY = 1700;
@@ -138,7 +138,7 @@ export interface Input { vx: number; vy: number; run?: boolean; pressed: Set<Ski
 export type Sound = 'slash' | 'hit' | 'crit' | 'blunt' | 'magic' | 'down' | 'miss';
 
 export const makeFighter = (f: Partial<Fighter> & Pick<Fighter, 'id' | 'name' | 'team' | 'role' | 'hp' | 'power'>): Fighter => ({
-    x: 200, y: DEPTH / 2, z: 0, vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 210, reach: 80, size: 104,
+    x: 200, y: DEPTH / 2, z: 0, vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 240, reach: 72, size: 84,
     walking: false, stunUntil: 0, invulnUntil: 0, ready: {}, combo: 0, comboUntil: 0, push: 0, nextThink: 0, phase: 1,
     ...f, maxHp: f.maxHp ?? f.hp
 });

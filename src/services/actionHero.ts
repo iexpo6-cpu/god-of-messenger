@@ -138,7 +138,7 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
     return makeFighter({
         id, role, name: entity.name, team: 'ally',
         hp: stats.maxHp, maxMp, power: stats.str || 10, ranged, weapon,
-        speed: role === 'player' ? 290 : 250, reach: weapon === 'spear' ? 112 : 90, size: role === 'player' ? 112 : 106,
+        speed: role === 'player' ? 340 : 300, reach: weapon === 'spear' ? 94 : 76, size: role === 'player' ? 86 : 82,
         spriteUrl: resolveEntityRpgSprite(entity, loc?.region, loc?.nation).url,
         kit,
         fxOwner: { shinryokuType: entity.shinryokuType, classTier: entity.classTier, weaponFxColor: entity.weaponFxColor, customElementFx: entity.customElementFx },

@@ -16,8 +16,8 @@ const look = (new URLSearchParams(window.location.search).get('look') || '').spl
 const spriteOf = (i: number) => getRpgSpriteUrlByKey(look[i] || (RPG_SPRITE_CATALOG[i] as any)?.key || (RPG_SPRITE_CATALOG[i] as any)?.id);
 
 const testParty = (): Fighter[] => [
-    makeFighter({ id: 'me', name: '테스터', team: 'ally', role: 'player', hp: 600, power: 26, speed: 290, reach: 90, size: 112, spriteUrl: spriteOf(0), weapon: 'sword', kit: DEFAULT_KIT }),
-    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 250, size: 106, spriteUrl: spriteOf(1), weapon: 'spear' })
+    makeFighter({ id: 'me', name: '테스터', team: 'ally', role: 'player', hp: 600, power: 26, speed: 340, reach: 76, size: 86, spriteUrl: spriteOf(0), weapon: 'sword', kit: DEFAULT_KIT }),
+    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 300, size: 82, spriteUrl: spriteOf(1), weapon: 'spear' })
 ];
 
 const ActionTester: React.FC = () => {
@@ -35,18 +35,18 @@ const ActionTester: React.FC = () => {
         const pool = enemyPool(character?.level || 8);
         const enemy = (i: number, role: 'monster' | 'boss', over: Omit<Partial<Fighter>, 'role'> = {}) => {
             const data = pool[i % pool.length];
-            const base = { id: `${role}${room}_${i}`, role, speed: 110 + (i % 3) * 20, reach: 70, size: 106, y: DEPTH * ((i * 0.37 + 0.15) % 1), nextThink: 700 + i * 240, ...over };
+            const base = { id: `${role}${room}_${i}`, role, speed: 135 + (i % 3) * 25, reach: 60, size: 84, y: DEPTH * ((i * 0.37 + 0.15) % 1), nextThink: 700 + i * 240, ...over };
             if (character) return enemyFighter(party, data, base);
             return makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp: role === 'boss' ? 6500 : 230 + room * 50, power: role === 'boss' ? 34 : 16 + room * 3, ...base });
         };
         const enemies = room === 0
-            ? [0, 1, 2, 3].map(i => enemy(i, 'monster', { x: 820 + i * 170 }))
+            ? [0, 1, 2, 3].map(i => enemy(i, 'monster', { x: 900 + i * 220 }))
             : room === 1
-                ? [0, 1, 2, 3, 4, 5].map(i => enemy(i, 'monster', { x: 760 + i * 180 }))
-                : [enemy(2, 'monster', { x: 900 }), enemy(3, 'monster', { x: 1060 })];
+                ? [0, 1, 2, 3, 4, 5].map(i => enemy(i, 'monster', { x: 860 + i * 230 }))
+                : [enemy(2, 'monster', { x: 1050 }), enemy(3, 'monster', { x: 1300 })];
         if (room === 2) {
             const data = Object.values(SEASONAL_BOSSES).find(b => bossSheetOf((b as any).visualUrl)) as any;
-            const boss = enemy(0, 'boss', { speed: 105, reach: 130, size: 250, x: 1400, y: DEPTH / 2, nextThink: 1800 });
+            const boss = enemy(0, 'boss', { speed: 130, reach: 115, size: 220, x: 1800, y: DEPTH / 2, nextThink: 1800 });
             if (data) Object.assign(boss, { name: data.name, visualUrl: data.visualUrl });
             enemies.push(boss);
         }
