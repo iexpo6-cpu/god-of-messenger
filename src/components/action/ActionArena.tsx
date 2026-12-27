@@ -16,6 +16,8 @@ import { Maximize2 } from 'lucide-react';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
 import { getItemImage, getSkillIconComponent } from '../../services/rpgIconService';
 import { getRegisteredSkillImage } from '../../services/visualManager';
+import { CombatVFXOverlay, combatVfxBus } from '../CombatVFX';
+import { castSkillFx, drawSkillFx, newSkillFx, preloadFighterFx, type SkillFxState } from './skillFx';
 import { handOf } from '../../services/handAnchor';
 
 const VIEW_H = 720;
@@ -135,10 +137,11 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
     }
 };
 
-const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effects: WeaponFx[]) => {
-    const player = w.fighters.find(f => f.role === 'player')!;
-    // 방 끝에서는 주인공이 오른쪽 버튼에 가리지 않게 조금 더 넘어간다
-    const camera = Math.max(0, Math.min(ROOM_WIDTH - width + 220, player.x - width * 0.42));
+/** 방 끝에서는 주인공이 오른쪽 버튼에 가리지 않게 조금 더 넘어간다 */
+const cameraOf = (w: World, width: number) => Math.max(0, Math.min(ROOM_WIDTH - width + 220, w.fighters.find(f => f.role === 'player')!.x - width * 0.42));
+
+const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effects: WeaponFx[], skillFx: SkillFxState) => {
+    const camera = cameraOf(w, width);
     ctx.clearRect(0, 0, width, VIEW_H);
     ctx.save();
     if (w.shake > 0.5) ctx.translate((Math.random() - 0.5) * w.shake, (Math.random() - 0.5) * w.shake);
@@ -189,6 +192,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.globalAlpha = 1;
     }
     [...w.fighters].sort((a, b) => a.y - b.y).forEach(f => drawFighter(ctx, f, w.now, effects));
+    drawSkillFx(ctx, skillFx, performance.now());
     // 게임의 무기 효과 그림 (베기·찌르기·발사)
     // 근접 효과는 동작이 짧아진 만큼 두 배로 빨리 보여 준다
     for (let i = effects.length - 1; i >= 0; i--) {
@@ -278,6 +282,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const binds = useRef(loadCombatKeybinds());
     const effects = useRef<WeaponFx[]>([]);
     const seen = useRef(new WeakSet<object>());
+    const skillFx = useRef(newSkillFx());
+    const cast = useRef(new WeakSet<object>());
     const tap = useRef({ code: '', at: 0, running: false });
     const [hud, setHud] = useState(() => ({ me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
 
@@ -308,8 +314,12 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
         return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
     }, []);
 
+    // 화면을 나갈 때 남은 연출을 지운다
+    useEffect(() => () => combatVfxBus.emit(null), []);
+
     useEffect(() => {
         let frame = 0;
+        preloadFighterFx(worldRef.current.fighters);
         let last = performance.now();
         let shown = 0;
         worldRef.current.fighters.forEach(f => { if (f.spriteUrl) loadRpgSpriteImage(f.spriteUrl); if (f.role === 'boss') preloadBossSheet(f.visualUrl); if (f.weapon) loadWeaponFx(f.weapon, 3); });
@@ -343,6 +353,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             if (cleared(w) && !w.result && w.room < w.rooms - 1 && player.x > ROOM_WIDTH - 90) {
                 w = worldRef.current = createRoom(w.room + 1, w.fighters.filter(f => f.team === 'ally'));
                 effects.current = [];
+                skillFx.current = newSkillFx();
+                combatVfxBus.emit(null);
                 w.fighters.forEach(f => { if (f.role === 'boss') preloadBossSheet(f.visualUrl); });
             }
             const canvas = canvasRef.current;
@@ -362,7 +374,19 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             }
             const ctx = canvas.getContext('2d')!;
             ctx.setTransform(scale * ratio, 0, 0, scale * ratio, 0, 0);
-            drawWorld(ctx, w, width, effects.current);
+            drawWorld(ctx, w, width, effects.current, skillFx.current);
+            // 스킬 타격이 나가는 순간 게임에서 정한 이펙트를 튼다
+            for (const f of w.fighters) {
+                const a = f.act;
+                if (!a || a.kind !== 'skill' || !a.done || cast.current.has(a)) continue;
+                cast.current.add(a);
+                const camera = cameraOf(w, width);
+                castSkillFx(skillFx.current, w, f, performance.now(), {
+                    at: (x, y) => ({ x: canvas.offsetLeft + (x - camera) * scale, y: canvas.offsetTop + y * scale }),
+                    scale,
+                    floorTop: FLOOR_TOP
+                });
+            }
             if (time - shown > 90) {
                 shown = time;
                 const me = w.fighters.find(f => f.role === 'player')!;
@@ -425,6 +449,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     return (
         <div ref={boxRef} className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center select-none">
             <canvas ref={canvasRef} />
+            <div className="absolute inset-0 pointer-events-none overflow-hidden"><CombatVFXOverlay /></div>
             <div className="absolute top-2 left-2 w-52 max-w-[45%] space-y-1 pointer-events-none">
                 <div className="h-4 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-rose-500" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} /></div>
                 <div className="h-2.5 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-sky-400" style={{ width: `${hud.mp / hud.me.maxMp * 100}%` }} /></div>

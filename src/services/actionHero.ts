@@ -141,6 +141,7 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
         speed: role === 'player' ? 290 : 250, reach: weapon === 'spear' ? 112 : 90, size: role === 'player' ? 112 : 106,
         spriteUrl: resolveEntityRpgSprite(entity, loc?.region, loc?.nation).url,
         kit,
+        fxOwner: { shinryokuType: entity.shinryokuType, classTier: entity.classTier, weaponFxColor: entity.weaponFxColor, customElementFx: entity.customElementFx },
         calc: (target, slot) => {
             const enemy = (target as Fighter & { data?: Enemy }).data;
             if (!enemy) return { damage: stats.str };

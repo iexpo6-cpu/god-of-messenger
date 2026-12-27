@@ -14,7 +14,7 @@ const RUN_AFTER = 650;
 
 export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
-import type { Item, Skill } from '../types';
+import type { ClassTier, Item, Skill } from '../types';
 
 export type SkillId = 'attack' | 'dodge' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
@@ -67,6 +67,8 @@ export interface Fighter {
     mp: number;
     maxMp: number;
     power: number;
+    /** 스킬 연출에 쓰는 원래 인물의 설정 */
+    fxOwner?: { shinryokuType?: string; classTier?: ClassTier; weaponFxColor?: string; customElementFx?: any };
     /** 원거리 무기 (평타가 멀리 닿는다) */
     ranged?: boolean;
     kit?: Partial<Record<SkillId, Slot>>;
