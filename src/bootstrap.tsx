@@ -67,6 +67,10 @@ root.render(<SlaveMarketTester />);
   import('./dev/Bg3Tester').then(({ default: Bg3Tester }) => {
     root.render(<Bg3Tester />);
   });
+} else if (devTester === 'action') {
+  import('./dev/ActionTester').then(({ default: ActionTester }) => {
+    root.render(<ActionTester />);
+  });
 } else if (devTester === 'walkcheck') {
   import('./dev/WalkCheckTester').then(({ default: WalkCheckTester }) => {
     root.render(<WalkCheckTester />);
