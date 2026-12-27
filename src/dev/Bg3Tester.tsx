@@ -17,7 +17,9 @@ import { FX_PRESETS, buildPresetAnimation } from '../services/skillFxPresets';
 const bossQuery = new URLSearchParams(window.location.search);
 const makeEnemies = (count: number, level: number): Enemy[] =>
     Array.from({ length: count }, (_, i) => {
-        const e: any = { ...generateProceduralEnemy(level), id: `tester_enemy_${Date.now()}_${i}` };
+        // ?tester=bg3&monster=겨울 여신 페르히타,광산 코볼트 → 그 이름의 몬스터를 차례로 내보낸다
+        const named = (bossQuery.get('monster') || '').split(',').filter(Boolean);
+        const e: any = { ...generateProceduralEnemy(level, named[i % named.length]), id: `tester_enemy_${Date.now()}_${i}` };
         const boss = bossQuery.get('boss');
         if (i > 0 || !boss) return e as Enemy;
         const hp = Number(bossQuery.get('bosshp')) || 600;
