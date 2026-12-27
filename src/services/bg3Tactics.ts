@@ -87,7 +87,8 @@ export const planBg3Tactic = (cur: Bg3Unit, units: Bg3Unit[], settings: Bg3Tacti
         return skill ? { skill, target: weakest } : undefined;
     };
     const freshBuff = () => {
-        const skill = usable.find(s => s.type === SkillType.BUFF && !buffed.has(`${cur.id}:${s.name}`));
+        // 회복용 기술은 강화가 아니다 (필요할 때만 위에서 고른다)
+        const skill = usable.find(s => s.type === SkillType.BUFF && !isHpHeal(s) && !isMpHeal(s) && !buffed.has(`${cur.id}:${s.name}`));
         if (!skill) return undefined;
         buffed.add(`${cur.id}:${skill.name}`);
         return { skill, target: cur };

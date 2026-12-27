@@ -28,7 +28,7 @@ const makeEnemies = (count: number, level: number): Enemy[] =>
 
 const makeCharacter = (): Character => {
     const base = INITIAL_CHARACTER as Character;
-    const skills = fxSkills.length > 0 ? fxSkills : base.skills;
+    const skills = fxSkills.length > 0 ? fxSkills : kit.length > 0 ? kit : base.skills;
     // 보스 시험에서는 버틸 수 있게 능력치를 올린다
     const stats: any = new URLSearchParams(window.location.search).get('boss')
         ? { ...base.stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 }
@@ -65,12 +65,24 @@ const fxSkills: Skill[] = (query.get('fx') || '').split(',').filter(Boolean).map
         frameAnimation: buildPresetAnimation(preset)
     } as Skill;
 }).filter((s): s is Skill => !!s);
+// &kit=1 → 모두에게 전술 시험용 기술(단일·범위·약화·회복·강화·MP회복)을 준다
+const kit: Skill[] = !query.get('kit') ? [] : ([
+    ['강타', SkillType.PHYSICAL, 5], ['폭발', SkillType.MAGIC, 20, { targetType: 'aoe' }], ['약화', SkillType.DEBUFF, 8],
+    ['치유', SkillType.HEAL, 10], ['강화', SkillType.BUFF, 10], ['정신회복', SkillType.BUFF, 6, { buffEffects: [{ type: 'MP_RECOV', value: 30 }] }]
+] as Array<[string, SkillType, number, Partial<Skill>?]>).map(([name, type, mpCost, extra], i) => ({
+    id: `tester_kit_${i}`, name, description: name, tier: ClassTier.FIRST, type, mpCost, level: 1, maxLevel: 1, currentMastery: 0,
+    effectFormula: type === SkillType.HEAL ? 'MaxHP 20% 회복' : 'INT*1.0', powerRatio: 100, ...extra
+} as Skill));
+// &tactics=움직임:노릴 적:전술:스킬 방식 (동료 순서대로, 비우면 기본값)
+const tacticOf = (i: number) => {
+    const [tacticsMovement, tacticsTarget, currentTactics, tacticsSkillFocus] = (query.get('tactics') || '').split(',')[i]?.split(':') || [];
+    return { tacticsMovement: tacticsMovement || undefined, tacticsTarget: tacticsTarget || undefined, currentTactics: currentTactics || undefined, tacticsSkillFocus: tacticsSkillFocus || undefined };
+};
 const allies = look.slice(1).map((key, i) => ({
     ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: key, companions: [],
     equipment: armed(INITIAL_CHARACTER, i + 1),
-    // &tactics=GUARD:BOSS,KEEP:WEAK → 동료 순서대로 움직임:노릴 적
-    tacticsMovement: (query.get('tactics') || '').split(',')[i]?.split(':')[0] || undefined,
-    tacticsTarget: (query.get('tactics') || '').split(',')[i]?.split(':')[1] || undefined,
+    ...tacticOf(i),
+    ...(kit.length ? { skills: kit } : {}),
     // 보스 시험에서는 동료도 버틸 수 있게
     ...(query.get('boss') ? { stats: { ...(INITIAL_CHARACTER as any).stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 } } : {})
 }));
