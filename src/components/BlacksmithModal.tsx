@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Character, Companion, Item, ItemRarity, JobType, DispatchMission, Stats, BlacksmithRank } from '../types';
 import { X, Hammer, Users, Clock, CheckCircle, ArrowRight, Shield, Sword, Package, Coins, Zap, Loader2, Sparkles, AlertCircle, AlertTriangle, PlusCircle, Utensils, Leaf, Gem, ArrowUpCircle, TrendingUp} from 'lucide-react';
+import { craftLevel } from '../services/craftSmith';
 import { WEAPON_TYPES, ARMOR_TYPES, SUB_WEAPON_TYPES, ACCESSORY_TYPES, RARITY_CONFIG, getCrystalKey } from './WorkshopModal';
 import { addDays, getWeaponTypeFromItem, generateLocalItemName, generateLocalOptions, generateLocalBaseStats, extractElementalType, getRandomMythicOption, calculateTotalWorkshopCapacity } from '../utils';
 import { SHINRYOKU_TYPES_LIST, MAX_PARTY_SIZE } from '../constants';
@@ -521,7 +522,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             let finalName = meta.customName || generateLocalItemName(meta.category, meta.subType, meta.rarity as ItemRarity);
             const smithRank = comp.blacksmithRank || BlacksmithRank.BEGINNER;
             const smithCoef = BS_RANK_CONFIG[smithRank].coef;
-            const smithMasteryLevel = Math.max(1, Math.floor((comp.blacksmithMastery || 0) / 50 + smithCoef * 5));
+            const smithMasteryLevel = craftLevel(character, comp);
             const rawOptions = generateLocalOptions(meta.rarity as ItemRarity, optionCount, meta.category);
             const materials: Item[] = meta.materials || [];
             const bonus = materialBonus(materials);
@@ -590,7 +591,9 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             result = {
                 type: 'failure',
                 title: '제작 실패',
-                message: `${comp.name} 대장장이가 제작 도중 재료를 소실했습니다.`,
+                message: ((meta.materials || []) as Item[]).some(m => isBossLoot(m.name))
+                    ? `${comp.name} 대장장이가 제작에 실패했습니다. 보스 전리품은 남았고 다른 재료만 소모되었습니다.`
+                    : `${comp.name} 대장장이가 제작 도중 재료를 소실했습니다.`,
                 items: [{ label: '결과', after: '실패' }]
             };
         }
@@ -942,7 +945,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                             </div>
                                         </div>
 
-                                        <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다." />
+                                        <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} rarity={selectedRarity} level={craftLevel(character, blacksmiths.find(c => c.id === selectedBlacksmithId))} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다." />
                                         <button onClick={handleStartCraft} className="w-full py-5 bg-amber-700 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3">
                                             <Hammer size={20}/>
                                             의뢰 개시 (Commission)

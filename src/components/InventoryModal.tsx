@@ -7,6 +7,7 @@ import { ItemTooltip } from './CharacterSheet';
 import { X, Backpack, Search, Box, Trash2, Coins, Shield, Sparkles, Filter, CheckCircle2, Lock, Unlock, Star, BarChart2, User, Zap, Sword, Info } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
 import ShortcutAssignModal from './ShortcutAssignModal';
+import { LootSourceList } from './LootSourceList';
 
 interface Props {
   character: Character;
@@ -930,6 +931,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         )}
                         <span className="text-[9px] text-slate-500 italic hidden sm:inline">(더블클릭 시 즉시 사용/장착)</span>
                       </div>
+                      <LootSourceList key={item.name} name={item.name} compact />
                     </div>
                   </div>
 
@@ -1123,6 +1125,8 @@ export const InventoryModal: React.FC<Props> = memo(({
                   {mobileDetailItem.item.description}
                 </div>
               )}
+
+              <LootSourceList key={mobileDetailItem.item.name} name={mobileDetailItem.item.name} />
 
               {/* Stats Breakdown */}
               {mobileDetailItem.item.stats && Object.keys(mobileDetailItem.item.stats).length > 0 && (

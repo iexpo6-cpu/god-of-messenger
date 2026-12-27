@@ -13,6 +13,7 @@ import { ItemTooltip } from './CharacterSheet';
 import { executeBatchItemEnhanceUntilSuccess, executeBatchOptionEnhanceUntilSuccess, getItemEnhanceCost, getOptionRarityMultiplier, getOptionRerollCost, getOptionEnhanceCost, applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
 import CraftMaterialSlots from './CraftMaterialSlots';
+import { craftLevel, smithLevelOf } from '../services/craftSmith';
 import { gearMaterials, recipeOptions, mergeOptions, missingMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, isBossLoot, enhanceMaterials, promoteMaterials } from '../services/craftMaterials';
 
 interface Props {
@@ -172,24 +173,9 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
       return (smith.blacksmithMastery || 0) > (best.blacksmithMastery || 0) ? smith : best;
   }, assignee || null);
 
-  const companionEffectiveLevel = bestCompanionSmith ? (() => {
-      const rank = bestCompanionSmith.blacksmithRank || BlacksmithRank.BEGINNER;
-      const mastery = bestCompanionSmith.blacksmithMastery || 0;
-      if (rank === BlacksmithRank.GRANDMASTER) {
-          return 100 + Math.min(50, Math.floor(mastery / 1000));
-      } else if (rank === BlacksmithRank.MASTER) {
-          return 80 + Math.min(19, Math.floor((mastery / 50000) * 19));
-      } else if (rank === BlacksmithRank.ADVANCED) {
-          return 50 + Math.min(29, Math.floor((mastery / 5000) * 29));
-      } else if (rank === BlacksmithRank.INTERMEDIATE) {
-          return 20 + Math.min(29, Math.floor((mastery / 1000) * 29));
-      } else {
-          return 1 + Math.min(18, Math.floor((mastery / 50) * 18));
-      }
-  })() : 1;
-
-  // 플레이어 제작 레벨과 배치된 최고 대장장이 레벨 중 더 높은 수치를 숙련도 기준으로 활용
-  const effectiveSmithLevel = Math.max(craftingLevel, companionEffectiveLevel);
+  // 대장장이 의뢰 창과 같은 식을 쓴다 (플레이어 제작 레벨과 대장장이 레벨 중 높은 쪽)
+  const companionEffectiveLevel = smithLevelOf(bestCompanionSmith);
+  const effectiveSmithLevel = craftLevel(character, bestCompanionSmith);
 
   const masterySuccessBonus = (effectiveSmithLevel - 1) * 1.5; // 1.5% bonus per level
   
@@ -2290,7 +2276,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
        <div className="mt-auto">
-                            <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.' : '잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.'} />
+                            <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} rarity={selectedRarity} level={effectiveSmithLevel} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.' : '잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.'} />
                             <button 
                                 onClick={handleCraft} 
                                 disabled={isCrafting || !assignee || assignee.job !== JobType.BLACKSMITH}
