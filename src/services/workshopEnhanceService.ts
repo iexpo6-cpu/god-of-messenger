@@ -6,6 +6,8 @@ import { calculateItemCPDelta, gainProfessionExp } from '../utils';
  * 대장장이 숙련도에 따라 장비 옵션 퍼센트 수치를 보정하는 함수
  * 신화 장비의 경우 숙련도의 가중치를 더욱 크게 반영합니다.
  */
+import { enhanceMaterials, missingMaterials, consumeMaterials } from './craftMaterials';
+
 export const applyBlacksmithMasteryToOptions = (
     options: string[],
     rarity: ItemRarity | string,
@@ -33,6 +35,8 @@ export const applyBlacksmithMasteryToOptions = (
 
 
 export interface BatchItemEnhanceResult {
+    /** 재료를 써서 칸이 당겨졌을 때의 장비 위치 */
+    itemIndex?: number;
     success: boolean;
     destroyed: boolean;
     attempts: number;
@@ -202,10 +206,11 @@ const SECONDARY_OPTION_POOL: Record<number, string[]> = {
  */
 export const executeBatchItemEnhanceUntilSuccess = (
     character: Character,
-    itemIndex: number,
+    startIndex: number,
     masterySuccessBonus: number = 0,
     maxAllowedAttempts: number = 100
 ): BatchItemEnhanceResult => {
+    let itemIndex = startIndex;
     let currentChar = JSON.parse(JSON.stringify(character)) as Character;
     const initialItem = currentChar.inventory[itemIndex];
 
@@ -219,6 +224,7 @@ export const executeBatchItemEnhanceUntilSuccess = (
             goldSpent: 0,
             ironSpent: 0,
             manaSpent: 0,
+            itemIndex,
             updatedCharacter: currentChar,
             message: '대상을 찾을 수 없습니다.',
             oldCP: 0,
@@ -262,12 +268,16 @@ export const executeBatchItemEnhanceUntilSuccess = (
         const hasGold = currentChar.money >= cost.gold;
         const hasMana = (currentRes?.manaCrystal || 0) >= cost.mana;
 
-        if (!hasIron || !hasGold || !hasMana) {
+        const upgradeLoot = enhanceMaterials(currentItem);
+        if (!hasIron || !hasGold || !hasMana || missingMaterials(currentChar.inventory, upgradeLoot).length > 0) {
             stopReason = 'no_resources';
             break;
         }
 
         // 자원 차감
+        const spent = consumeMaterials(currentChar.inventory, upgradeLoot, itemIndex);
+        currentChar.inventory = spent.inventory;
+        itemIndex = spent.target;
         attempts++;
         totalGold += cost.gold;
         totalIron += cost.iron;
@@ -384,6 +394,7 @@ export const executeBatchItemEnhanceUntilSuccess = (
         manaSpent: totalMana,
         unlockedOption: unlockedOpt,
         lostOption: lostOpt,
+        itemIndex,
         updatedCharacter: currentChar,
         message,
         oldCP: initialCP,

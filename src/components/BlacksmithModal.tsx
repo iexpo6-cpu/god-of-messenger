@@ -12,7 +12,7 @@ import { buildPromotionScene } from '../services/companionStageScenes';
 import { applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
 import CraftMaterialSlots from './CraftMaterialSlots';
-import { workshopSlots, planMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, slotLabel } from '../services/craftMaterials';
+import { gearMaterials, recipeOptions, mergeOptions, missingMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, isBossLoot } from '../services/craftMaterials';
 
 // [ADDED] Props interface for BlacksmithModal
 interface Props {
@@ -262,9 +262,6 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
     };
   
   
-    const [chosenMaterials, setChosenMaterials] = useState<(number | null)[]>([]);
-    useEffect(() => { setChosenMaterials([]); }, [selectedRarity, selectedCategory, character.inventory]);
-
     const handleStartCraft = () => {
         if (!selectedBlacksmithId) return;
         
@@ -328,9 +325,8 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
         if (((res as any)?.shinryoku_flower || 0) < cost.shinryokuFlower) missing.push(`신력 꽃 ${cost.shinryokuFlower - ((res as any)?.shinryoku_flower || 0)}개`);
         if (((res as any)?.world_tree_branch || 0) < cost.worldTreeBranch) missing.push(`세계수의 가지 ${cost.worldTreeBranch - ((res as any)?.world_tree_branch || 0)}개`);
 
-        const materialSlots = workshopSlots(selectedRarity);
-        const materialPlan = planMaterials(character.inventory, materialSlots, chosenMaterials);
-        materialPlan.picks.forEach((pick, i) => { if (pick == null) missing.push(slotLabel(materialSlots[i])); });
+        const materials = gearMaterials(selectedRarity, selectedCategory);
+        missing.push(...missingMaterials(character.inventory, materials));
 
         if (missing.length > 0) {
             setResultData({
@@ -390,7 +386,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             shinryokuFlowerCost: cost.shinryokuFlower,
             worldTreeBranchCost: cost.worldTreeBranch,
             customName: customName.trim(),
-            materials: materialPlan.picks.map(pick => ({ ...character.inventory[pick!], quantity: 1 }))
+            materials: consumeMaterials(character.inventory, materials).taken
         };
 
         const newChar = { ...character };
@@ -406,8 +402,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
         let divineCrownRemoved = 0;
         let divineWingRemoved = 0;
 
-        const usedMaterials = materialPlan.picks.filter((pick): pick is number => pick != null);
-        newChar.inventory = consumeMaterials(character.inventory, usedMaterials).filter(item => {
+        newChar.inventory = consumeMaterials(character.inventory, materials).inventory.filter(item => {
             if (item.name === '마력의 정수' && essenceRemoved < cost.essence) {
                 essenceRemoved++;
                 return false;
@@ -529,9 +524,10 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             const smithMasteryLevel = Math.max(1, Math.floor((comp.blacksmithMastery || 0) / 50 + smithCoef * 5));
             const rawOptions = generateLocalOptions(meta.rarity as ItemRarity, optionCount, meta.category);
             const materials: Item[] = meta.materials || [];
-            const bonus = materialBonus(materials, workshopSlots(meta.rarity as ItemRarity));
-            const materialText = materialNames(materials, materials.map((_, i) => i));
-            const options = [...new Set([...applyBlacksmithMasteryToOptions(rawOptions, meta.rarity as ItemRarity, smithMasteryLevel), ...bonus.options])];
+            const bonus = materialBonus(materials);
+            const materialText = materialNames(materials.map(m => ({ name: m.name, count: m.quantity || 1 })));
+            const merged = mergeOptions(recipeOptions(meta.rarity as ItemRarity, meta.category), rawOptions, optionCount);
+            const options = [...new Set([...applyBlacksmithMasteryToOptions(merged, meta.rarity as ItemRarity, smithMasteryLevel), ...bonus.options])];
 
             let finalType: Item['type'] = 'Etc';
             if (meta.category === 'Weapon') finalType = 'Weapon'; 
@@ -588,8 +584,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             };
         } else {
             // 보스·신화 재료는 돌려받는다
-            const slots = workshopSlots(meta.rarity as ItemRarity);
-            newChar.inventory = [...newChar.inventory, ...((meta.materials || []) as Item[]).filter((_, i) => slots[i] && slots[i].kind !== 'region')];
+            newChar.inventory = [...newChar.inventory, ...((meta.materials || []) as Item[]).filter(m => isBossLoot(m.name))];
             // [MODIFIED] 실패 시 숙련도 상승 없음
             logMsg = `[제작 실패] ${comp.name} 대장장이가 제작에 실패했습니다. (숙련도 상승 없음)`;
             result = {
@@ -947,7 +942,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                             </div>
                                         </div>
 
-                                        <CraftMaterialSlots inventory={character.inventory} slots={workshopSlots(selectedRarity)} chosen={chosenMaterials} onChoose={setChosenMaterials} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기한 물건은 재료에서 빠집니다." />
+                                        <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory)} options={recipeOptions(selectedRarity, selectedCategory)} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다." />
                                         <button onClick={handleStartCraft} className="w-full py-5 bg-amber-700 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3">
                                             <Hammer size={20}/>
                                             의뢰 개시 (Commission)

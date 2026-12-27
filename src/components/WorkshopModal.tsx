@@ -13,7 +13,7 @@ import { ItemTooltip } from './CharacterSheet';
 import { executeBatchItemEnhanceUntilSuccess, executeBatchOptionEnhanceUntilSuccess, getItemEnhanceCost, getOptionRarityMultiplier, getOptionRerollCost, getOptionEnhanceCost, applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
 import CraftMaterialSlots from './CraftMaterialSlots';
-import { workshopSlots, planMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, slotLabel } from '../services/craftMaterials';
+import { gearMaterials, recipeOptions, mergeOptions, missingMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, isBossLoot, enhanceMaterials, promoteMaterials } from '../services/craftMaterials';
 
 interface Props {
   character: Character;
@@ -108,8 +108,6 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
   const [selectedRarity, setSelectedRarity] = useState<ItemRarity>(ItemRarity.NORMAL);
   const [customName, setCustomName] = useState('');
   const [isCrafting, setIsCrafting] = useState(false);
-  const [chosenMaterials, setChosenMaterials] = useState<(number | null)[]>([]);
-  useEffect(() => { setChosenMaterials([]); }, [selectedRarity, selectedCategory, character.inventory]);
 
   // Refinement State
   const [selectedItemIdx, setSelectedItemIdx] = useState<number | null>(null);
@@ -538,9 +536,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           if (cost.divineWing > 0 && divineWingOwned < cost.divineWing) missing.push(`천사의 날개깃 ${cost.divineWing - divineWingOwned}개`);
       }
 
-      const materialSlots = workshopSlots(selectedRarity);
-      const materialPlan = planMaterials(character.inventory, materialSlots, chosenMaterials);
-      materialPlan.picks.forEach((pick, i) => { if (pick == null) missing.push(slotLabel(materialSlots[i])); });
+      const materials = gearMaterials(selectedRarity, selectedCategory);
+      missing.push(...missingMaterials(character.inventory, materials));
 
       if (missing.length > 0) {
           setResultOverlay({
@@ -594,12 +591,13 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
       let divineCrownRemoved = 0;
       let divineWingRemoved = 0;
 
-      // 실패하면 보스·신화 재료는 남는다
-      const usedMaterials = materialPlan.picks.filter((pick, i): pick is number => pick != null && (success || materialSlots[i].kind === 'region'));
-      const bonus = materialBonus(materialPlan.picks.map(pick => character.inventory[pick!]), materialSlots);
-      const usedMaterialNames = materialNames(character.inventory, usedMaterials);
+      // 실패하면 보스·신화 전리품은 남는다
+      const usedMaterials = materials.filter(m => success || !isBossLoot(m.name));
+      const consumed = consumeMaterials(character.inventory, usedMaterials);
+      const bonus = materialBonus(consumed.taken);
+      const usedMaterialNames = materialNames(usedMaterials);
 
-      newChar.inventory = consumeMaterials(character.inventory, usedMaterials).filter(item => {
+      newChar.inventory = consumed.inventory.filter(item => {
           if (item.name === '마력의 정수' && essenceRemoved < cost.essence) {
               essenceRemoved++;
               return false;
@@ -666,7 +664,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               // [MODIFIED] 로컬 알고리즘을 사용한 이름 및 옵션 생성
           let finalName = customName.trim() || generateLocalItemName(selectedCategory, selectedSubType, selectedRarity);
           const rawOptions = generateLocalOptions(selectedRarity, optionCount, selectedCategory);
-          const options = [...new Set([...applyBlacksmithMasteryToOptions(rawOptions, selectedRarity, effectiveSmithLevel), ...bonus.options])];
+          const merged = mergeOptions(recipeOptions(selectedRarity, selectedCategory), rawOptions, optionCount);
+          const options = [...new Set([...applyBlacksmithMasteryToOptions(merged, selectedRarity, effectiveSmithLevel), ...bonus.options])];
 
           let finalType: Item['type'] = 'Etc';
           if (selectedCategory === 'Weapon') finalType = 'Weapon'; 
@@ -732,7 +731,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               data: {
                   type: 'failure',
                   title: '장비 제작 실패...',
-                  message: materialSlots.some(slot => slot.kind !== 'region')
+                  message: materials.some(m => isBossLoot(m.name))
                     ? '제작에 실패했습니다. 보스 전리품은 남았고 다른 재료만 소모되었습니다.'
                     : '제작에 실패하여 자원만 소모되었습니다.',
                   items: [{ label: '소요 시간', after: `${craftingTime}일` }],
@@ -896,6 +895,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
       if ((res?.iron || 0) < cost.iron) missing.push(`철광석 ${cost.iron - (res?.iron || 0)}개`);
       if (character.money < cost.gold) missing.push(`골드 ${(cost.gold - character.money).toLocaleString()}G`);
       if ((res?.manaCrystal || 0) < cost.mana) missing.push(`마정석 ${cost.mana - (res?.manaCrystal || 0)}개`);
+      const upgradeLoot = enhanceMaterials(item);
+      missing.push(...missingMaterials(character.inventory, upgradeLoot));
 
       if (missing.length > 0) {
           setResultOverlay({
@@ -932,6 +933,10 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               }
           };
 
+          const spent = consumeMaterials(newChar.inventory, upgradeLoot, selectedItemIdx);
+          newChar.inventory = spent.inventory;
+          const targetIdx = spent.target;
+          if (targetIdx !== selectedItemIdx) setSelectedItemIdx(targetIdx);
           const newInventory = [...newChar.inventory];
           let msg = "";
 
@@ -969,7 +974,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               }
               
               updatedItem.secondaryOptions = newSecondaryOptions;
-              newInventory[selectedItemIdx] = updatedItem;
+              newInventory[targetIdx] = updatedItem;
               msg = `[시스템] ${item.name} 강화 성공! (+${nextLevel})`;
               
               const cpDelta = calculateItemCPDelta(item, updatedItem, character);
@@ -1034,21 +1039,21 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                          secondaryOptions: nextInventoryOptions,
                          failureCount: (item.failureCount || 0) + 1 
                      };
-                     newInventory[selectedItemIdx] = downgradedItem;
+                     newInventory[targetIdx] = downgradedItem;
                      cpFailDelta = calculateItemCPDelta(item, downgradedItem, character);
                      msg = `[시스템] 강화 실패... 수치 하락 (+${currentEnh} -> +${newLevel})`;
                      detailMessage = "강화에 실패하여 수치가 떨어졌습니다.";
                      if (lostOpt) detailMessage += `\n옵션 [${lostOpt}]이 소실되었습니다.`;
                      after = `+${newLevel}`;
                  } else {
-                     newInventory[selectedItemIdx] = { ...item, failureCount: (item.failureCount || 0) + 1 };
+                     newInventory[targetIdx] = { ...item, failureCount: (item.failureCount || 0) + 1 };
                      msg = `[시스템] 강화 실패... (안전 구간 유지)`;
                  }
               }
 
               if (resultType === "destroy") {
                   const destroyCPDelta = calculateItemCPDelta(item, null, character);
-                  newInventory.splice(selectedItemIdx, 1);
+                  newInventory.splice(targetIdx, 1);
                   msg = `[시스템] 대실패! ${item.name}이(가) 파괴되었습니다...`;
                   newChar.inventory = newInventory;
                   onUpdateCharacter(newChar, msg);
@@ -1120,6 +1125,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
       setTimeout(() => {
           setIsEnhancing(false);
           const result = executeBatchItemEnhanceUntilSuccess(character, selectedItemIdx, masterySuccessBonus);
+          if (!result.destroyed) setSelectedItemIdx(result.itemIndex);
 
           if (result.destroyed) {
               setEnhanceFx('failure');
@@ -1682,6 +1688,21 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
           const promoConfig = PROMOTION_RULES[item.rarity];
           if (!promoConfig) return;
+
+          const promoLoot = promoteMaterials(item, promoConfig.next);
+          const lootShort = missingMaterials(character.inventory, promoLoot);
+          if (lootShort.length > 0) {
+              setResultOverlay({
+                  show: true,
+                  data: {
+                      type: 'warning',
+                      title: '승급 재료 부족',
+                      message: '승급에 필요한 전리품이 부족합니다.',
+                      items: lootShort.map(m => ({ label: '부족', after: m }))
+                  }
+              });
+              return;
+          }
 
           const currentRes = res?.[promoConfig.resKey] || 0;
           if (currentRes < promoConfig.cost) {
@@ -2269,7 +2290,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
        <div className="mt-auto">
-                            <CraftMaterialSlots inventory={character.inventory} slots={workshopSlots(selectedRarity)} chosen={chosenMaterials} onChoose={setChosenMaterials} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기한 물건은 재료에서 빠집니다.' : '잠금·즐겨찾기한 물건은 재료에서 빠집니다.'} />
+                            <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory)} options={recipeOptions(selectedRarity, selectedCategory)} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.' : '잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.'} />
                             <button 
                                 onClick={handleCraft} 
                                 disabled={isCrafting || !assignee || assignee.job !== JobType.BLACKSMITH}
@@ -2585,6 +2606,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                                     {/* ACTION BUTTONS */}
                                                     <div className="flex flex-col sm:flex-row gap-2.5">
+                                                        <CraftMaterialSlots inventory={character.inventory} materials={enhanceMaterials(item)} title="강화에 드는 전리품 (+6부터)" />
                                                         <button 
                                                             onClick={handleItemEnhanceLocal}
                                                             disabled={isEnhancing || isMax}
@@ -3030,6 +3052,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                                                 return null;
                                                             })()}
 
+                                                            {promoConfig && <CraftMaterialSlots inventory={character.inventory} materials={promoteMaterials(item, promoConfig.next)} title="승급에 드는 전리품" />}
                                                             <button 
                                                                 onClick={() => handleRefine('promote')}
                                                                 disabled={item.isPromoted || isRefining || !hasEnhancementReq || !hasMaxOptionsReq || !hasResReq}
