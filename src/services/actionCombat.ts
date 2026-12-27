@@ -14,6 +14,7 @@ const RUN_AFTER = 650;
 
 export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
+import { formatCompactKorean as unit } from '../utils/dateFormat';
 import type { ClassTier, Item, Skill } from '../types';
 
 export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
@@ -175,7 +176,7 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
         if (to.team === 'enemy') to.vz = to.z > 0 ? Math.max(to.vz, 260) : lift || to.vz;
     }
     if (to.team === 'ally') to.invulnUntil = w.now + 450;
-    w.popups.push({ x: to.x, y: to.y - to.size * 0.75, text: String(damage), color: to.team === 'ally' ? '#fca5a5' : crit ? '#fde047' : '#ffffff', born: w.now, big: crit });
+    w.popups.push({ x: to.x, y: to.y - to.size * 0.75, text: unit(damage), color: to.team === 'ally' ? '#fca5a5' : crit ? '#fde047' : '#ffffff', born: w.now, big: crit });
     w.sparks.push({ x: to.x, y: to.y - to.size * 0.35, born: w.now, big: crit || push > 200 });
     if (from.role === 'player') {
         if (crit || push > 200) w.flash = Math.max(w.flash, 0.18);
@@ -234,7 +235,7 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
             slot.count = (slot.count || 0) - 1;
             f.hp = Math.min(f.maxHp, f.hp + (slot.restore?.hp || 0));
             f.mp = Math.min(f.maxMp, f.mp + (slot.restore?.mp || 0));
-            const text = [slot.restore?.hp && `HP +${slot.restore.hp}`, slot.restore?.mp && `MP +${slot.restore.mp}`].filter(Boolean).join(' ');
+            const text = [slot.restore?.hp && `HP +${unit(slot.restore.hp)}`, slot.restore?.mp && `MP +${unit(slot.restore.mp)}`].filter(Boolean).join(' ');
             w.popups.push({ x: f.x, y: f.y - f.size * 0.8, text, color: '#86efac', born: w.now });
             w.rings.push({ x: f.x, y: f.y, r: 70, born: w.now, color: '#4ade80' });
         }
@@ -282,7 +283,7 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
         for (const a of alive(w, f.team)) {
             const up = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * rate));
             a.hp += up;
-            w.popups.push({ x: a.x, y: a.y - a.size * 0.8, text: `+${up}`, color: '#86efac', born: w.now });
+            w.popups.push({ x: a.x, y: a.y - a.size * 0.8, text: `+${unit(up)}`, color: '#86efac', born: w.now });
             w.rings.push({ x: a.x, y: a.y, r: 70, born: w.now, color: '#4ade80' });
         }
     }

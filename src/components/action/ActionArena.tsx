@@ -13,6 +13,7 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { playBattleSfx } from '../../services/battleSfx';
 import { attachMeleeFx, drawHandWeapon, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
 import { Maximize2 } from 'lucide-react';
+import { formatCompactKorean } from '../../utils/dateFormat';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
 import { getItemImage, getSkillIconComponent } from '../../services/rpgIconService';
 import { getRegisteredSkillImage } from '../../services/visualManager';
@@ -126,21 +127,53 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
     }
     ctx.restore();
     held?.();
+};
 
-    if (!dead && f.role !== 'boss') {
-        const w = 56;
-        const top = foot - f.z - f.size * (f.team === 'ally' ? 0.95 : 0.9) - 8;
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(x - w / 2, top, w, 6);
-        ctx.fillStyle = f.team === 'ally' ? '#4ade80' : '#f87171';
-        ctx.fillRect(x - w / 2 + 1, top + 1, (w - 2) * f.hp / f.maxHp, 4);
-    }
+/** 값 (비율%) — 턴제 전투의 체력 표기와 같다 */
+const gauge = (v: number, max: number) => `${formatCompactKorean(Math.max(0, Math.ceil(v)))} (${Math.max(0, Math.min(100, Math.ceil(v / Math.max(1, max) * 100)))}%)`;
+
+/** 머리 위 이름·HP 바, 아군은 MP 바까지. k 는 작은 화면에서 글자를 키우는 배율 */
+const drawPlate = (ctx: CanvasRenderingContext2D, f: Fighter, k: number, placed: { x: number; top: number; bottom: number }[]) => {
+    const ally = f.team === 'ally';
+    const w = 76;
+    const h = ally ? 20 : 11;
+    const bar = (y: number, height: number, rate: number, color: string, text: string, size: number) => {
+        ctx.fillStyle = 'rgba(15,23,42,0.92)';
+        ctx.fillRect(-w / 2, y, w, height);
+        ctx.fillStyle = color;
+        ctx.fillRect(-w / 2, y, w * Math.max(0, Math.min(1, rate)), height);
+        ctx.font = `bold ${size}px sans-serif`;
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(2,6,23,0.9)';
+        ctx.strokeText(text, 0, y + height / 2 + 0.5);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(text, 0, y + height / 2 + 0.5);
+    };
+    // 뭉쳐 있으면 이미 놓인 이름표 위로 쌓는다
+    let bottom = FLOOR_TOP + f.y - f.z - f.size * (ally ? 0.95 : 0.9) - 6;
+    const height = (h + 12) * k;
+    for (let hit; (hit = placed.find(o => Math.abs(o.x - f.x) < w * k && bottom > o.top && bottom - height < o.bottom));) bottom = hit.top - 1;
+    placed.push({ x: f.x, top: bottom - height, bottom });
+    ctx.save();
+    ctx.translate(f.x, bottom);
+    ctx.scale(k, k);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    bar(-h, 11, f.hp / f.maxHp, ally ? '#16a34a' : '#dc2626', gauge(f.hp, f.maxHp), 9);
+    if (ally) bar(-h + 12, 8, f.mp / Math.max(1, f.maxMp), '#2563eb', `MP ${formatCompactKorean(Math.floor(f.mp))}`, 7.5);
+    ctx.font = 'bold 9px sans-serif';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(2,6,23,0.9)';
+    ctx.strokeText(f.name, 0, -h - 6);
+    ctx.fillStyle = f.role === 'player' ? '#fde047' : '#f8fafc';
+    ctx.fillText(f.name, 0, -h - 6);
+    ctx.restore();
 };
 
 /** 방 양 끝에서는 주인공이 방향·공격 버튼에 가리지 않게 조금 더 넘어간다 */
 const cameraOf = (w: World, width: number) => Math.max(-300, Math.min(ROOM_WIDTH - width + 220, w.fighters.find(f => f.role === 'player')!.x - width * 0.42));
 
-const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effects: WeaponFx[], skillFx: SkillFxState) => {
+const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effects: WeaponFx[], skillFx: SkillFxState, plateK: number) => {
     const camera = cameraOf(w, width);
     ctx.clearRect(0, 0, width, VIEW_H);
     ctx.save();
@@ -214,6 +247,9 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         }
     }
     ctx.globalCompositeOperation = 'source-over';
+    const plates: { x: number; top: number; bottom: number }[] = [];
+    // 조종 중인 인물의 이름표를 먼저 제자리에 둔다
+    for (const f of [...w.fighters].sort((a, b) => Number(b.role === 'player') - Number(a.role === 'player') || b.y - a.y)) if (f.hp > 0 && f.role !== 'boss') drawPlate(ctx, f, plateK, plates);
     ctx.textAlign = 'center';
     for (const p of w.popups) {
         const t = (w.now - p.born) / 750;
@@ -244,9 +280,16 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         const bw = Math.min(900, width - 60);
         const x = (width - bw) / 2;
         ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(x, 66, bw, 20);
+        ctx.fillRect(x, 66, bw, 26);
         ctx.fillStyle = boss.phase > 1 ? '#c084fc' : '#ef4444';
-        ctx.fillRect(x + 2, 68, (bw - 4) * boss.hp / boss.maxHp, 16);
+        ctx.fillRect(x + 2, 68, (bw - 4) * boss.hp / boss.maxHp, 22);
+        ctx.font = '800 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(gauge(boss.hp, boss.maxHp), width / 2, 85);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(gauge(boss.hp, boss.maxHp), width / 2, 85);
         ctx.font = '800 24px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
@@ -383,7 +426,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             }
             const ctx = canvas.getContext('2d')!;
             ctx.setTransform(scale * ratio, 0, 0, scale * ratio, 0, 0);
-            drawWorld(ctx, w, width, effects.current, skillFx.current);
+            drawWorld(ctx, w, width, effects.current, skillFx.current, Math.max(1.25, Math.min(2, 1.05 / scale)));
             // 스킬 타격이 나가는 순간 게임에서 정한 이펙트를 튼다
             for (const f of w.fighters) {
                 const a = f.act;
@@ -460,9 +503,15 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             <canvas ref={canvasRef} />
             {vfxList.map(v => <div key={v.vfx.id} className="absolute inset-0 pointer-events-none overflow-hidden"><CombatVFXOverlay vfx={v.vfx} /></div>)}
             <div className="absolute top-2 left-2 w-52 max-w-[45%] space-y-1 pointer-events-none">
-                <div className="h-4 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-rose-500" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} /></div>
-                <div className="h-2.5 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-sky-400" style={{ width: `${hud.mp / hud.me.maxMp * 100}%` }} /></div>
-                <div className="text-[11px] font-bold text-white drop-shadow">{hud.me.name} · HP {Math.ceil(hud.hp).toLocaleString()} · 방 {hud.room}/{hud.rooms}</div>
+                <div className="relative h-4 rounded bg-black/70 border border-white/20 overflow-hidden">
+                    <div className="h-full bg-rose-600" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} />
+                    <span className="absolute inset-0 flex items-center justify-center text-[10px] leading-none font-black text-white [text-shadow:0_0_3px_#000]">HP {formatCompactKorean(Math.ceil(hud.hp))} / {formatCompactKorean(hud.me.maxHp)} ({Math.ceil(hud.hp / hud.me.maxHp * 100)}%)</span>
+                </div>
+                <div className="relative h-3.5 rounded bg-black/70 border border-white/20 overflow-hidden">
+                    <div className="h-full bg-blue-600" style={{ width: `${hud.mp / hud.me.maxMp * 100}%` }} />
+                    <span className="absolute inset-0 flex items-center justify-center text-[9px] leading-none font-black text-white [text-shadow:0_0_3px_#000]">MP {formatCompactKorean(Math.floor(hud.mp))} / {formatCompactKorean(hud.me.maxMp)}</span>
+                </div>
+                <div className="text-[11px] font-bold text-white drop-shadow">{hud.me.name} · 방 {hud.room}/{hud.rooms}</div>
                 {hud.allies.map((a, i) => (
                     <button
                         key={a.id}
