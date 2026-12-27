@@ -5,22 +5,30 @@
 const DURATION_MS = 220;
 const COOLDOWN_MS = 600;
 const BOOST = 3;
+// 순간이동: 아주 짧게 훨씬 빠르게 옮기고, 그동안 캐릭터를 감춰 건너뛴 것처럼 보이게 한다. 벽 충돌은 그대로 적용된다.
+const BLINK_MS = 170;
+const BLINK_BOOST = 7;
+const BLINK_COOLDOWN_MS = 900;
 
 let until = 0;
 let readyAt = 0;
+/** 지금 진행 중인 이동이 순간이동인지 */
+let blinking = false;
 /** 마지막으로 누른 방향: 손을 뗀 채 돌진하면 이쪽으로 내닫는다 */
 let last = { vx: 0, vy: 1 };
 
 export const triggerDash = (): void => {
     const now = performance.now();
     if (!unlocked || now < readyAt) return;
-    until = now + DURATION_MS;
-    readyAt = now + COOLDOWN_MS;
+    blinking = blinkUnlocked;
+    until = now + (blinking ? BLINK_MS : DURATION_MS);
+    readyAt = now + (blinking ? BLINK_COOLDOWN_MS : COOLDOWN_MS);
 };
 
 /** 전투처럼 따로 움직이는 화면에서 돌진 연출만 켠다. 돌려받은 함수를 부르면 끈다. */
 export const playDashFx = (): (() => void) => {
     const end = performance.now() + 2000;
+    blinking = false;
     until = end;
     return () => { if (until === end) until = 0; };
 };
@@ -34,12 +42,20 @@ export const setDashUnlocked = (value: boolean): void => {
     listeners.forEach(fn => fn());
 };
 export const isDashUnlocked = (): boolean => unlocked;
+/** 텔레포트를 배운 캐릭터는 돌진 대신 순간이동한다 */
+let blinkUnlocked = false;
+export const setBlinkUnlocked = (value: boolean): void => {
+    if (blinkUnlocked === value) return;
+    blinkUnlocked = value;
+    listeners.forEach(fn => fn());
+};
+export const isBlinkUnlocked = (): boolean => blinkUnlocked;
 export const subscribeDashUnlock = (fn: () => void): (() => void) => {
     listeners.add(fn);
     return () => { listeners.delete(fn); };
 };
 
-export const dashBoost = (): number => (performance.now() < until ? BOOST : 1);
+export const dashBoost = (): number => (performance.now() < until ? (blinking ? BLINK_BOOST : BOOST) : 1);
 
 /** 방향 입력이 없어도 돌진 중이면 마지막 방향을 돌려준다. 눌러 둔 목적지로 걷는 중(hasTarget)이면 그 길로 돌진한다. */
 export const dashInput = (vx: number, vy: number, hasTarget = false): { vx: number; vy: number } => {
@@ -68,7 +84,9 @@ const GHOST_MS = 200;
 const BURST_MS = 260;
 
 type Point = { x: number; y: number; t: number };
-type Trail = { x: number; y: number; angle: number; puffs: Point[]; ghosts: Point[]; burst: (Point & { angle: number }) | null; dash: number; seen: number };
+type Flash = Point & { kind: 0 | 1 };
+const FLASH_MS = 320;
+type Trail = { flashes: Flash[]; hidden: number; x: number; y: number; angle: number; puffs: Point[]; ghosts: Point[]; burst: (Point & { angle: number }) | null; dash: number; seen: number };
 
 const trails = new WeakMap<HTMLCanvasElement, Trail>();
 let sheet: HTMLImageElement | null = null;
@@ -78,6 +96,15 @@ const fxSheet = (): HTMLImageElement | null => {
         sheet.src = 'assets/visuals/fx/dash_fx.webp';
     }
     return sheet.complete && sheet.naturalWidth > 0 ? sheet : null;
+};
+
+let tpSheet: HTMLImageElement | null = null;
+const teleportSheet = (): HTMLImageElement | null => {
+    if (!tpSheet) {
+        tpSheet = new Image();
+        tpSheet.src = 'assets/visuals/fx/teleport_fx.webp';
+    }
+    return tpSheet.complete && tpSheet.naturalWidth > 0 ? tpSheet : null;
 };
 
 const stamp = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, col: number, row: number, x: number, y: number, size: number, anchorY: number, angle = 0) => {
@@ -100,7 +127,7 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
     const now = performance.now();
     let tr = trails.get(ctx.canvas);
     if (!tr) {
-        tr = { x: footX, y: footY, angle: 0, puffs: [], ghosts: [], burst: null, dash: 0, seen: now };
+        tr = { flashes: [], hidden: 0, x: footX, y: footY, angle: 0, puffs: [], ghosts: [], burst: null, dash: 0, seen: now };
         trails.set(ctx.canvas, tr);
     }
     if (now - tr.seen > 120) {
@@ -118,7 +145,36 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
     } else if (step > 0.5) {
         tr.angle = Math.atan2(footY - tr.y, footX - tr.x);
     }
-    const dashing = now < until;
+    // 순간이동: 떠난 자리와 나타난 자리에 섬광을 남기고, 옮기는 동안은 캐릭터를 그리지 않는다
+    const tpImg = teleportSheet();
+    if (blinking && now < until) {
+        if (tr.hidden !== until) {
+            tr.hidden = until;
+            tr.flashes.push({ x: tr.x, y: tr.y, t: now, kind: 0 });
+        }
+        tr.x = footX;
+        tr.y = footY;
+    } else if (tr.hidden) {
+        tr.hidden = 0;
+        tr.flashes.push({ x: footX, y: footY, t: now, kind: 1 });
+    }
+    tr.flashes = tr.flashes.filter(q => now - q.t < FLASH_MS);
+    const flash = () => {
+        if (!tpImg) return;
+        for (const q of tr.flashes) {
+            const k = Math.min(3, Math.floor(((now - q.t) / FLASH_MS) * 4));
+            stamp(ctx, tpImg, k, 2, q.x, q.y + 2, 58, 0.55);
+            stamp(ctx, tpImg, k, q.kind, q.x, q.y - 16, 76, 0.55);
+        }
+    };
+    if (tr.hidden) {
+        tr.puffs = [];
+        tr.ghosts = [];
+        tr.burst = null;
+        flash();
+        return;
+    }
+    const dashing = !blinking && now < until;
     const moving = step > 0.5 && step <= 120;
     if (dashing && moving) {
         if (tr.dash !== until) {
@@ -165,4 +221,5 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
         }
     }
     draw();
+    flash();
 };

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { SpriteDirection } from '../services/rpgSpriteManifest';
-import { isDashUnlocked, subscribeDashUnlock, triggerDash } from '../services/canvasDash';
+import { isBlinkUnlocked, isDashUnlocked, subscribeDashUnlock, triggerDash } from '../services/canvasDash';
 
 export interface DpadVector {
     vx: number;
@@ -51,6 +51,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
     const draggingRef = useRef(false);
     const pointerRef = useRef<number | null>(null);
     const canDash = useSyncExternalStore(subscribeDashUnlock, isDashUnlocked);
+    const canBlink = useSyncExternalStore(subscribeDashUnlock, isBlinkUnlocked);
 
     useEffect(() => {
         const sync = () => setSettings(readDpadSettings());
@@ -206,11 +207,11 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
             {canDash && <button
                 type="button"
                 data-dpad-confirm="true"
-                aria-label="돌진"
+                aria-label={canBlink ? '순간이동' : '돌진'}
                 onPointerDown={e => { e.preventDefault(); e.stopPropagation(); triggerDash(); }}
-                className="bg-rose-600/90 active:bg-rose-500 active:scale-95 border border-rose-300 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg cursor-pointer"
+                className={`${canBlink ? 'bg-sky-600/90 active:bg-sky-500 border-sky-300 leading-tight' : 'bg-rose-600/90 active:bg-rose-500 border-rose-300'} active:scale-95 border rounded-xl flex items-center justify-center text-center text-white text-xs font-black shadow-lg cursor-pointer`}
             >
-                돌진
+                {canBlink ? <span>순간<br />이동</span> : '돌진'}
             </button>}
         </div>
     );
