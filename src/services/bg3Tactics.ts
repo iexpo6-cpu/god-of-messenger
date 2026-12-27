@@ -12,6 +12,39 @@ export interface Bg3TacticSettings {
     preferredSkillName?: string;
     tacticsHpThreshold?: number;
     tacticsMpThreshold?: number;
+    tacticsMovement?: string;
+    tacticsTarget?: string;
+    tacticsAvoidDanger?: boolean;
+}
+
+export const BG3_TACTIC_MOVES = [
+    { id: 'AUTO', label: '알아서', desc: '때리기 좋은 자리로 움직입니다' },
+    { id: 'CHARGE', label: '돌격', desc: '노리는 적에게 바짝 붙습니다' },
+    { id: 'KEEP', label: '거리 유지', desc: '닿는 한도에서 적과 멀리 섭니다' },
+    { id: 'GUARD', label: '주인공 곁', desc: '주인공에게서 4m 안에 머뭅니다' },
+    { id: 'HOLD', label: '자리 사수', desc: '제자리에서 닿는 적만 공격합니다' }
+];
+
+export const BG3_TACTIC_TARGETS = [
+    { id: 'AUTO', label: '알아서', desc: '피해를 가장 많이 주는 상대' },
+    { id: 'NEAR', label: '가까운 적', desc: '가장 가까운 적부터' },
+    { id: 'WEAK', label: '약한 적 마무리', desc: '남은 체력이 가장 적은 적부터' },
+    { id: 'BOSS', label: '보스 우선', desc: '보스를 먼저' },
+    { id: 'FOCUS', label: '주인공 따라', desc: '주인공이 마지막으로 때린 적' }
+];
+
+/** 노리기로 한 적에게 큰 가중치를 준다 (없으면 AI 판단 그대로) */
+export const getBg3TargetBias = (cur: Bg3Unit, units: Bg3Unit[], rule: string | undefined, playerTargetId: string | null) => {
+    const foes = units.filter(u => u.team !== cur.team && u.hp > 0);
+    const near = (a: Bg3Unit, b: Bg3Unit) => Math.hypot(a.x - cur.x, a.y - cur.y) - Math.hypot(b.x - cur.x, b.y - cur.y);
+    let pick: Bg3Unit | undefined;
+    if (rule === 'NEAR') pick = [...foes].sort(near)[0];
+    else if (rule === 'WEAK') pick = [...foes].sort((a, b) => a.hp - b.hp || near(a, b))[0];
+    else if (rule === 'BOSS') pick = foes.filter(u => u.isBoss).sort(near)[0];
+    else if (rule === 'FOCUS') pick = foes.find(u => u.id === playerTargetId);
+    if (!pick) return undefined;
+    const id = pick.id;
+    return (u: Bg3Unit) => (u.id === id ? 4 : 1);
 }
 
 export interface Bg3TacticPlan {

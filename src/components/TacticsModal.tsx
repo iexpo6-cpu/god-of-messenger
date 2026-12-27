@@ -1,6 +1,7 @@
 import React, { useState, useEffect, memo } from 'react';
 import { X, ChevronDown, ChevronUp, Shield, Sword, Heart, Grid3X3, Users, User, AlertTriangle, Lock, Ban, Save, Download, Edit2, Zap, BarChart2 } from 'lucide-react';
 import { Character, Companion, BattleRole, SecondaryBattleRole, BattlePosition, TacticalPreset, SkillType } from '../types';
+import { BG3_TACTIC_MOVES, BG3_TACTIC_TARGETS } from '../services/bg3Tactics';
 import { getEffectiveBattleRole, getEffectiveSecondaryBattleRole, getEntityAllCombatSkills } from '../utils';
 import { ensurePartyBattlePositions } from '../services/tacticsPositionService';
 import { SECONDARY_ROLE_INFOS, SECONDARY_ROLES_BY_PARENT, isAllRounderUnlocked, getSecondaryRoleProficiency, getPrimaryRoleProficiency } from '../services/roleBonusService';
@@ -212,6 +213,14 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
     }
   };
 
+  const updateBattleRule = (memberId: string, patch: { tacticsMovement?: string; tacticsTarget?: string; tacticsAvoidDanger?: boolean }) => {
+    if (memberId === 'player') {
+      setLocalCharacter({ ...localCharacter, ...patch });
+    } else {
+      setLocalCharacter({ ...localCharacter, companions: localCharacter.companions.map(c => (c.id === memberId ? { ...c, ...patch } : c)) });
+    }
+  };
+
   const updateSkillFocus = (memberId: string, focusMode: string) => {
     if (memberId === 'player') {
       setLocalCharacter({ ...localCharacter, tacticsSkillFocus: focusMode });
@@ -294,7 +303,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
       tacticsSkillFocus: localCharacter.tacticsSkillFocus || "POWER",
       preferredSkillName: localCharacter.preferredSkillName || "",
       tacticsHpThreshold: localCharacter.tacticsHpThreshold ?? 80,
-      tacticsMpThreshold: localCharacter.tacticsMpThreshold ?? 50
+      tacticsMpThreshold: localCharacter.tacticsMpThreshold ?? 50,
+      tacticsMovement: localCharacter.tacticsMovement || "AUTO",
+      tacticsTarget: localCharacter.tacticsTarget || "AUTO",
+      tacticsAvoidDanger: localCharacter.tacticsAvoidDanger !== false
     };
 
     const companionSetups = localCharacter.companions.map(c => ({
@@ -307,7 +319,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
       tacticsSkillFocus: c.tacticsSkillFocus || "POWER",
       preferredSkillName: c.preferredSkillName || "",
       tacticsHpThreshold: c.tacticsHpThreshold ?? 80,
-      tacticsMpThreshold: c.tacticsMpThreshold ?? 50
+      tacticsMpThreshold: c.tacticsMpThreshold ?? 50,
+      tacticsMovement: c.tacticsMovement || "AUTO",
+      tacticsTarget: c.tacticsTarget || "AUTO",
+      tacticsAvoidDanger: c.tacticsAvoidDanger !== false
     }));
 
     const defaultName = `${slotId}전술`;
@@ -381,7 +396,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
         tacticsSkillFocus: pComp.tacticsSkillFocus || "POWER",
         preferredSkillName: pComp.preferredSkillName || "",
         tacticsHpThreshold: pComp.tacticsHpThreshold ?? 80,
-        tacticsMpThreshold: pComp.tacticsMpThreshold ?? 50
+        tacticsMpThreshold: pComp.tacticsMpThreshold ?? 50,
+        tacticsMovement: pComp.tacticsMovement || "AUTO",
+        tacticsTarget: pComp.tacticsTarget || "AUTO",
+        tacticsAvoidDanger: pComp.tacticsAvoidDanger !== false
       });
     }
 
@@ -401,6 +419,9 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
       updatedCharacter.preferredSkillName = preset.player.preferredSkillName || "";
       updatedCharacter.tacticsHpThreshold = preset.player.tacticsHpThreshold ?? 80;
       updatedCharacter.tacticsMpThreshold = preset.player.tacticsMpThreshold ?? 50;
+      updatedCharacter.tacticsMovement = preset.player.tacticsMovement || "AUTO";
+      updatedCharacter.tacticsTarget = preset.player.tacticsTarget || "AUTO";
+      updatedCharacter.tacticsAvoidDanger = preset.player.tacticsAvoidDanger !== false;
     }
 
     updatedCharacter.companions = newCompanions;
@@ -434,7 +455,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
           tacticsSkillFocus: localCharacter.tacticsSkillFocus || "POWER",
           preferredSkillName: localCharacter.preferredSkillName || "",
           tacticsHpThreshold: localCharacter.tacticsHpThreshold ?? 80,
-          tacticsMpThreshold: localCharacter.tacticsMpThreshold ?? 50
+          tacticsMpThreshold: localCharacter.tacticsMpThreshold ?? 50,
+          tacticsMovement: localCharacter.tacticsMovement || "AUTO",
+          tacticsTarget: localCharacter.tacticsTarget || "AUTO",
+          tacticsAvoidDanger: localCharacter.tacticsAvoidDanger !== false
         },
         companions: localCharacter.companions.map(c => ({
           id: c.id,
@@ -446,7 +470,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
           tacticsSkillFocus: c.tacticsSkillFocus || "POWER",
           preferredSkillName: c.preferredSkillName || "",
           tacticsHpThreshold: c.tacticsHpThreshold ?? 80,
-          tacticsMpThreshold: c.tacticsMpThreshold ?? 50
+          tacticsMpThreshold: c.tacticsMpThreshold ?? 50,
+          tacticsMovement: c.tacticsMovement || "AUTO",
+          tacticsTarget: c.tacticsTarget || "AUTO",
+          tacticsAvoidDanger: c.tacticsAvoidDanger !== false
         }))
       };
       currentPresets.push(emptyPreset);
@@ -640,12 +667,6 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                         <span className="font-bold text-slate-100 text-sm sm:text-lg">{member.name}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] sm:text-[10px] text-slate-500 font-mono">POSITION</span>
-                          <span className="text-[11px] sm:text-xs font-bold text-indigo-400">
-                            {member.position.row === 0 ? '전열' : member.position.row === 1 ? '중열' : '후열'} - {member.position.col + 1}번 구역
-                          </span>
-                        </div>
                         <button
                           type="button"
                           onClick={() => toggleCollapse(member.id)}
@@ -787,6 +808,49 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                           </div>
                         </div>
                       )}
+
+                      {/* BG3 전장: 움직임·노릴 적·예고 공격 */}
+                      <div className="space-y-2">
+                        {([
+                          { key: 'tacticsMovement' as const, title: '움직임', options: BG3_TACTIC_MOVES },
+                          { key: 'tacticsTarget' as const, title: '노릴 적', options: BG3_TACTIC_TARGETS }
+                        ]).map(group => {
+                          const value = (memberEntity as any)?.[group.key] || 'AUTO';
+                          return (
+                            <div key={group.key}>
+                              <div className="flex items-baseline justify-between gap-2 mb-1">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase shrink-0">{group.title}</label>
+                                <span className="text-[10px] text-slate-400 text-right">{group.options.find(o => o.id === value)?.desc}</span>
+                              </div>
+                              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                                {group.options.filter(o => !member.isPlayer || (o.id !== 'GUARD' && o.id !== 'FOCUS')).map(o => (
+                                  <button
+                                    key={o.id}
+                                    type="button"
+                                    aria-pressed={value === o.id}
+                                    onClick={() => updateBattleRule(member.id, { [group.key]: o.id })}
+                                    className={`text-[10px] py-1.5 px-1 rounded-lg border font-bold whitespace-nowrap ${
+                                      value === o.id
+                                        ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100'
+                                        : 'bg-[#070b16] text-slate-400 border-white/10 hover:border-amber-200/25 hover:text-slate-200'
+                                    }`}
+                                  >
+                                    {o.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={(memberEntity as any)?.tacticsAvoidDanger !== false}
+                            onChange={e => updateBattleRule(member.id, { tacticsAvoidDanger: e.target.checked })}
+                          />
+                          보스의 예고 공격(붉은 구역) 피하기
+                        </label>
+                      </div>
 
                       {/* Tactical Instructions */}
                       <div>
@@ -1045,7 +1109,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                    </div>
                    <div className="text-[9px] sm:text-[10px] text-slate-400 leading-relaxed">
                      <strong className="text-indigo-300 block mb-0.5 underline">타겟팅 시스템 안내</strong>
-                     적들은 <span className="text-slate-200">역할(탱커 우선)</span>과 <span className="text-slate-200">위치(전열 우선)</span>를 종합적으로 판단하여 공격 대상을 결정합니다. 전략적인 배치가 파티의 생존력을 결정합니다.
+                     적들은 <span className="text-slate-200">탱커를 먼저</span> 노리고 서포터는 덜 노립니다. 아군의 자동 행동은 위의 움직임·노릴 적 설정을 따르며, 직접 조작할 때는 적용되지 않습니다.
                    </div>
                 </div>
               </div>

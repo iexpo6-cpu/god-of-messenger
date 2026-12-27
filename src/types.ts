@@ -1359,6 +1359,10 @@ export interface Companion {
   preferredSkillName?: string; // [NEW] 지정 스킬명
   tacticsHpThreshold?: number; // [NEW] 힐/지원 집중 시 HP 회복 스킬 발동 기준 체력 % (기본: 80)
   tacticsMpThreshold?: number; // [NEW] 힐/지원 집중 시 MP 회복 스킬 발동 기준 마나 % (기본: 50)
+  /** BG3 전장: 움직임 / 노릴 적 / 예고 공격 피하기 */
+  tacticsMovement?: string;
+  tacticsTarget?: string;
+  tacticsAvoidDanger?: boolean;
   battlePosition?: BattlePosition;
   battleRole?: BattleRole;
   secondaryBattleRole?: SecondaryBattleRole;
@@ -1936,6 +1940,10 @@ export interface TacticalPreset {
     preferredSkillName?: string;
     tacticsHpThreshold?: number;
     tacticsMpThreshold?: number;
+    /** BG3 전장: 움직임 / 노릴 적 / 예고 공격 피하기 */
+    tacticsMovement?: string;
+    tacticsTarget?: string;
+    tacticsAvoidDanger?: boolean;
   };
   companions: {
     id: string;
@@ -1948,6 +1956,10 @@ export interface TacticalPreset {
     preferredSkillName?: string;
     tacticsHpThreshold?: number;
     tacticsMpThreshold?: number;
+    /** BG3 전장: 움직임 / 노릴 적 / 예고 공격 피하기 */
+    tacticsMovement?: string;
+    tacticsTarget?: string;
+    tacticsAvoidDanger?: boolean;
   }[];
 }
 
@@ -2069,6 +2081,10 @@ export interface Character {
   preferredSkillName?: string; // [NEW] 지정 스킬명
   tacticsHpThreshold?: number; // [NEW] 힐/지원 집중 시 HP 회복 스킬 발동 기준 체력 % (기본: 80)
   tacticsMpThreshold?: number; // [NEW] 힐/지원 집중 시 MP 회복 스킬 발동 기준 마나 % (기본: 50)
+  /** BG3 전장: 움직임 / 노릴 적 / 예고 공격 피하기 */
+  tacticsMovement?: string;
+  tacticsTarget?: string;
+  tacticsAvoidDanger?: boolean;
   lastHuntingBandId?: string; // [NEW] 마지막으로 탐색/전투를 진행한 사냥터 밴드 ID
   mountedMonsterId?: string; // [NEW] 탈것으로 장착한 몬스터 ID
   mountedMonster?: Companion; // [NEW] 탈것으로 장착한 몬스터 동료

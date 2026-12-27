@@ -59,6 +59,14 @@ export interface Bg3AiPlan {
 interface PlannerInput {
     /** 전술상 기술만 쓸 때 기본 공격을 후보에서 뺀다 */
     skipBasic?: boolean;
+    /** 전술상 노릴 적 가중치 */
+    bias?: (focus: Bg3Unit) => number;
+    /** 전술상 설 자리 (움직임 방식, 피해야 할 예고 구역) */
+    stance?: {
+        movement?: string;
+        anchor?: { x: number; y: number };
+        danger?: (p: { x: number; y: number }) => boolean;
+    };
     cur: Bg3Unit;
     units: Bg3Unit[];
     obstacles: Bg3Obstacle[];
@@ -205,6 +213,7 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
             }
             // 판단 흔들림 (지능이 낮을수록 큼)
             value *= 1 + (rng() - 0.5) * 1.6 * (1 - s);
+            if (input.bias) value *= input.bias(focus);
 
             if (!best || value > best.score) {
                 best = { skill: sk, targeting: t, aim, focus, move, canAttack, expectedHits: hitList.length, score: value, blunder: isBlunder };
@@ -212,6 +221,56 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
         }
     }
     if (!best) return null;
+
+    const stance = input.stance;
+    const movement = stance?.movement && stance.movement !== 'AUTO' ? stance.movement : undefined;
+    const plannedEnd = best.move ? best.move.end : { x: cur.x, y: cur.y };
+    if (stance && (movement || stance.danger?.(plannedEnd))) {
+        const planned = best;
+        const gapTo = (p: { x: number; y: number }) => Math.min(...opponents.map(o => distPx(p.x, p.y, o.x, o.y)));
+        const rate = (p: { x: number; y: number }) => {
+            const hits = canHitFrom(p, planned.aim, planned.targeting, obstacles);
+            const toFocus = distPx(p.x, p.y, planned.focus.x, planned.focus.y);
+            let v = (stance.danger?.(p) ? -1e7 : 0) + (planned.canAttack && !hits ? -1e5 : 0);
+            v -= distPx(p.x, p.y, plannedEnd.x, plannedEnd.y) * 0.05;
+            if (movement === 'CHARGE') v -= toFocus;
+            else if (movement === 'KEEP') v += Math.min(gapTo(p), metersToPx(9)) - (planned.canAttack ? 0 : toFocus * 2);
+            else if (movement === 'GUARD' && stance.anchor) {
+                const stray = distPx(p.x, p.y, stance.anchor.x, stance.anchor.y) - metersToPx(4);
+                // 곁을 벗어나느니 공격을 포기한다
+                if (stray > 0) v -= 2e5 + stray * 1000;
+                if (!planned.canAttack) v -= toFocus * 0.5;
+            } else v -= distPx(p.x, p.y, plannedEnd.x, plannedEnd.y);
+            return { v, hits };
+        };
+        let pick: { move: Bg3AiPlan['move']; v: number; hits: boolean } = { move: null, ...rate(cur) };
+        const consider = (move: NonNullable<Bg3AiPlan['move']>) => {
+            const r = rate(move.end);
+            if (r.v > pick.v) pick = { move, ...r };
+        };
+        if (planned.move) consider(planned.move);
+        // 조준점 둘레(사거리 안)도 후보로: 예고 구역 바깥에서 때릴 자리를 놓치지 않게
+        if (cur.remainingMeters > 0.5) {
+            const reach = Math.min(metersToPx(Math.max(0.8, planned.targeting.rangeMeters - 0.3)), distPx(cur.x, cur.y, planned.aim.x, planned.aim.y));
+            for (let k = 0; k < 12; k++) {
+                const ang = (k / 12) * Math.PI * 2;
+                const plan = planBg3Move(cur, planned.aim.x + Math.cos(ang) * reach, planned.aim.y + Math.sin(ang) * reach, cur.remainingMeters, obstacles, units, arenaW, arenaH);
+                if (plan) consider({ end: plan.end, points: plan.path.points });
+            }
+        }
+        if (cur.remainingMeters > 0.5) {
+            for (let k = 0; k < 12; k++) {
+                const ang = (k / 12) * Math.PI * 2;
+                for (const frac of [0.35, 0.7, 1]) {
+                    const d = metersToPx(cur.remainingMeters * frac);
+                    const plan = planBg3Move(cur, cur.x + Math.cos(ang) * d, cur.y + Math.sin(ang) * d, cur.remainingMeters, obstacles, units, arenaW, arenaH);
+                    if (plan) consider({ end: plan.end, points: plan.path.points });
+                }
+            }
+        }
+        best = { ...planned, move: pick.move, canAttack: pick.hits };
+    }
+    if (movement) return best;
 
     // 4) 원거리 거리 벌리기 (지능 0.5 이상): 근처에 적이 붙어 있으면, 공격 가능한 범위 안에서 가장 먼 자리로
     if (best.canAttack && s >= 0.5 && best.targeting.isRanged && best.targeting.rangeMeters >= 6 && cur.remainingMeters > 1) {

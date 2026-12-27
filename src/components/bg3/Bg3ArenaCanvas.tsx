@@ -137,7 +137,7 @@ import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
-import { planBg3Tactic, type Bg3TacticPlan } from '../../services/bg3Tactics';
+import { planBg3Tactic, getBg3TargetBias, type Bg3TacticPlan, type Bg3TacticSettings } from '../../services/bg3Tactics';
 import { attackSoundOf, playBattleSfx, playFloatSfx } from '../../services/battleSfx';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
@@ -836,6 +836,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         return !v;
     });
     const tacticBuffedRef = useRef<Set<string>>(new Set());
+    const playerTargetRef = useRef<string | null>(null);
     // 첫 전투 안내. 읽는 동안에는 적도 움직이지 않는다
     const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => !isLargeWar && isBg3TutorialReserved(character.name));
     const closeTutorial = useCallback(() => setTutorialOpen(false), []);
@@ -2180,6 +2181,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             explicitTarget?: Bg3Unit,
             fromAi = false
         ) => {
+            if (caster.isPlayer) {
+                const struck = explicitTarget?.team === 'enemy' ? explicitTarget
+                    : unitsRef.current.filter(u => u.team === 'enemy' && u.hp > 0 && distPx(u.x, u.y, targetX, targetY) < metersToPx(3))[0];
+                if (struck) playerTargetRef.current = struck.id;
+            }
             if ((!fromAi && isBusyRef.current) || battleEnded) return false;
             const targeting = getBg3SkillTargeting(caster, skill);
             const mpCost = skill?.mpCost || 0;
@@ -3310,9 +3316,30 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 아군 자동전투 AI: 사망 동료 부활 최우선 -> 빈사 아군 회복 우선!
                 // 아군은 전술 창 설정대로: 지원 먼저, 없으면 공격에 쓸 기술을 추린다
                 let tactic: Bg3TacticPlan | null = null;
+                let settings: Bg3TacticSettings = {};
+                const inDanger = (p: { x: number; y: number }) => telegraphsRef.current.some(t => isInTelegraph(t, p.x, p.y, cur.radius));
                 if (cur.team === 'ally') {
-                    const settings: any = cur.isPlayer ? character
-                        : character.companions?.find(x => x.id === cur.sourceCompanionId) || cur.sourceEntity || {};
+                    settings = cur.isPlayer ? character
+                        : character.companions?.find(x => x.id === cur.sourceCompanionId) || (cur.sourceEntity as Bg3TacticSettings | undefined) || {};
+                    // 예고 구역 안이면 가장 가까운 안전한 곳으로 먼저 빠진다
+                    if (settings.tacticsAvoidDanger !== false && cur.remainingMeters > 0.5 && inDanger(cur)) {
+                        let escape: ReturnType<typeof planBg3Move> | null = null;
+                        for (const frac of [0.3, 0.55, 0.8, 1]) {
+                            for (let k = 0; k < 16 && !escape; k++) {
+                                const d = metersToPx(cur.remainingMeters * frac);
+                                const ang = (k / 16) * Math.PI * 2;
+                                const way = planBg3Move(cur, cur.x + Math.cos(ang) * d, cur.y + Math.sin(ang) * d, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                                if (way && !inDanger(way.end)) escape = way;
+                            }
+                            if (escape) break;
+                        }
+                        if (escape) {
+                            cb().addFloatText(cur.x, cur.y - 30, '💨 회피!', '#fca5a5', 1.1);
+                            await cb().animateMove(cur.id, escape.end.x, escape.end.y, false, escape.path.points);
+                            if (!mountedRef.current) return;
+                            cur = unitsRef.current.find(u => u.id === cur.id) || cur;
+                        }
+                    }
                     tactic = planBg3Tactic(cur, unitsRef.current, settings, tacticBuffedRef.current);
                     if (tactic.support) {
                         const { skill, target: ally } = tactic.support;
@@ -3368,8 +3395,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 행동 점수화 AI — WIS가 높을수록 범위기 최적 위치·마무리 우선·원거리 거리 벌리기를 하고, 낮을수록 실수가 많다
                 const smartness = getBg3AiSmartness(cur);
                 const aiPlan = planBg3AiAction({
+                    bias: cur.team === 'ally' ? getBg3TargetBias(cur, unitsRef.current, settings.tacticsTarget, playerTargetRef.current) : undefined,
+                    stance: cur.team === 'ally' ? {
+                        movement: settings.tacticsMovement,
+                        anchor: cur.isPlayer ? undefined : unitsRef.current.find(u => u.isPlayer && u.hp > 0),
+                        danger: settings.tacticsAvoidDanger !== false ? inDanger : undefined
+                    } : undefined,
                     // 방어 유지는 제자리에서 닿는 것만 때린다
-                    cur: tactic ? { ...cur, skills: tactic.skills, remainingMeters: tactic.hold ? 0 : cur.remainingMeters } : cur,
+                    cur: tactic ? { ...cur, skills: tactic.skills, remainingMeters: tactic.hold || settings.tacticsMovement === 'HOLD' ? 0 : cur.remainingMeters } : cur,
                     skipBasic: tactic?.skipBasic && tactic.skills.length > 0,
                     units: unitsRef.current,
                     obstacles: arena.obstacles,
