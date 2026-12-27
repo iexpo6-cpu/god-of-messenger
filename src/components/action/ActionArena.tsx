@@ -41,9 +41,27 @@ const MOVES: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1,
 
 const background = () => `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/action/stage_ruins.webp`;
 
+/**
+ * 판정은 짧게 두고 보이는 동작만 길게 끈다. 동작이 0.2초에 끝나면 무기가 번쩍했다 사라진다.
+ * 내려치는 칸이 타격 순간에 오도록 시작 시각을 맞춘다.
+ */
+const SWING_MS = 420;
+const STRIKE_AT = 0.33;
+const swings = new WeakMap<Fighter, number>();
+
 const motionOf = (f: Fighter, now: number): AttackMotion | undefined => {
     const a = f.act;
-    if (!a || a.kind === 'dodge') return undefined;
+    if (a?.kind === 'dodge') return undefined;
+    if (f.team === 'ally') {
+        if (a && (a.kind === 'attack' || a.kind === 'skill')) swings.set(f, a.hitAt ?? a.start + 80);
+        const hit = swings.get(f);
+        if (hit === undefined) return undefined;
+        const start = Math.min(now, hit - SWING_MS * STRIKE_AT);
+        // 걷거나 뛰어오르면 남은 동작은 접는다
+        if (now - start >= SWING_MS || (!a && (f.walking || f.z > 0))) { if (!a) swings.delete(f); return undefined; }
+        return { start, angle: f.face > 0 ? 0 : Math.PI, ranged: false, ms: SWING_MS };
+    }
+    if (!a) return undefined;
     // 예고 중에는 공격 첫 칸에서 버티다가 때리는 순간 넘어간다
     if (a.kind === 'windup') {
         if (!a.hitAt || now < a.hitAt) return { start: now - 1, angle: f.face > 0 ? 0 : Math.PI, ranged: false, ms: 1000 };
@@ -230,7 +248,11 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     // 근접 효과는 동작이 짧아진 만큼 두 배로 빨리 보여 준다
     for (let i = effects.length - 1; i >= 0; i--) {
         const fx = effects[i];
+        // 인물이 작아진 만큼 근접 효과도 줄여 손의 무기가 가려지지 않게 한다
+        ctx.save();
+        if (!fx.flight && fx.at) { ctx.translate(fx.at.x, fx.at.y); ctx.scale(0.7, 0.7); ctx.translate(-fx.at.x, -fx.at.y); }
         if (!drawWeaponFx(ctx, fx, fx.flight ? w.now : fx.start + (w.now - fx.start) * 2)) effects.splice(i, 1);
+        ctx.restore();
     }
     ctx.globalCompositeOperation = 'lighter';
     for (const s of w.sparks) {
