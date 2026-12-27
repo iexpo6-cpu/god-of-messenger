@@ -325,7 +325,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
         if (((res as any)?.shinryoku_flower || 0) < cost.shinryokuFlower) missing.push(`신력 꽃 ${cost.shinryokuFlower - ((res as any)?.shinryoku_flower || 0)}개`);
         if (((res as any)?.world_tree_branch || 0) < cost.worldTreeBranch) missing.push(`세계수의 가지 ${cost.worldTreeBranch - ((res as any)?.world_tree_branch || 0)}개`);
 
-        const materials = gearMaterials(selectedRarity, selectedCategory);
+        const materials = gearMaterials(selectedRarity, selectedCategory, selectedSubType);
         missing.push(...missingMaterials(character.inventory, materials));
 
         if (missing.length > 0) {
@@ -526,7 +526,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
             const materials: Item[] = meta.materials || [];
             const bonus = materialBonus(materials);
             const materialText = materialNames(materials.map(m => ({ name: m.name, count: m.quantity || 1 })));
-            const merged = mergeOptions(recipeOptions(meta.rarity as ItemRarity, meta.category), rawOptions, optionCount);
+            const merged = mergeOptions(recipeOptions(meta.rarity as ItemRarity, meta.category, meta.subType), rawOptions, optionCount);
             const options = [...new Set([...applyBlacksmithMasteryToOptions(merged, meta.rarity as ItemRarity, smithMasteryLevel), ...bonus.options])];
 
             let finalType: Item['type'] = 'Etc';
@@ -942,7 +942,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
                                             </div>
                                         </div>
 
-                                        <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory)} options={recipeOptions(selectedRarity, selectedCategory)} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다." />
+                                        <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} note="실패하면 보스 전리품은 돌려받습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다." />
                                         <button onClick={handleStartCraft} className="w-full py-5 bg-amber-700 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3">
                                             <Hammer size={20}/>
                                             의뢰 개시 (Commission)

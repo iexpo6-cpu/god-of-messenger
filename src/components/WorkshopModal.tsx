@@ -536,7 +536,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           if (cost.divineWing > 0 && divineWingOwned < cost.divineWing) missing.push(`천사의 날개깃 ${cost.divineWing - divineWingOwned}개`);
       }
 
-      const materials = gearMaterials(selectedRarity, selectedCategory);
+      const materials = gearMaterials(selectedRarity, selectedCategory, selectedSubType);
       missing.push(...missingMaterials(character.inventory, materials));
 
       if (missing.length > 0) {
@@ -664,7 +664,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               // [MODIFIED] 로컬 알고리즘을 사용한 이름 및 옵션 생성
           let finalName = customName.trim() || generateLocalItemName(selectedCategory, selectedSubType, selectedRarity);
           const rawOptions = generateLocalOptions(selectedRarity, optionCount, selectedCategory);
-          const merged = mergeOptions(recipeOptions(selectedRarity, selectedCategory), rawOptions, optionCount);
+          const merged = mergeOptions(recipeOptions(selectedRarity, selectedCategory, selectedSubType), rawOptions, optionCount);
           const options = [...new Set([...applyBlacksmithMasteryToOptions(merged, selectedRarity, effectiveSmithLevel), ...bonus.options])];
 
           let finalType: Item['type'] = 'Etc';
@@ -2290,7 +2290,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
        <div className="mt-auto">
-                            <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory)} options={recipeOptions(selectedRarity, selectedCategory)} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.' : '잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.'} />
+                            <CraftMaterialSlots inventory={character.inventory} materials={gearMaterials(selectedRarity, selectedCategory, selectedSubType)} options={recipeOptions(selectedRarity, selectedCategory, selectedSubType)} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.' : '잠금·즐겨찾기·강화한 물건은 재료로 쓰지 않습니다.'} />
                             <button 
                                 onClick={handleCraft} 
                                 disabled={isCrafting || !assignee || assignee.job !== JobType.BLACKSMITH}
