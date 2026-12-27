@@ -140,7 +140,8 @@ export const planBg3AiAction = (input: PlannerInput): Bg3AiPlan | null => {
 
     let best: Bg3AiPlan | null = null;
     for (const sk of skillOptions) {
-        if (isBlunder && sk !== null && rng() < 0.6) continue; // 멍청할수록 스킬을 덜 쓰고 평타
+        // 평타를 뺀 전술에서는 건너뛰지 않는다 (후보가 하나도 안 남아 턴을 버리게 된다)
+        if (isBlunder && !input.skipBasic && sk !== null && rng() < 0.6) continue; // 멍청할수록 스킬을 덜 쓰고 평타
         const t = getBg3SkillTargeting(cur, sk);
         // 조준 후보: 각 상대 위치 + (지능이 충분하면) 범위기의 두 상대 사이 중점
         const aims: Array<{ aim: { x: number; y: number }; focus: Bg3Unit }> = opponents.map(o => ({ aim: { x: o.x, y: o.y }, focus: o }));

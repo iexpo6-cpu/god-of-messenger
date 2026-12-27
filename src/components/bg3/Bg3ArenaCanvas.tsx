@@ -3245,8 +3245,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     if (cur && cur.stunnedTurns > 0) {
                         cb().addFloatText(cur.x, cur.y - 26, '⚡ 기절! 행동 불가', '#38bdf8', 1.1);
                     }
-                    setBusySafe(false);
-                    cb().advanceTurn();
+                    // 차례 넘김은 아래 finally가 한다 (여기서도 부르면 두 번 넘어가 턴이 겹친다)
                     return;
                 }
 
@@ -3327,14 +3326,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         // 가장 짧게 빠지되, 안전한 곳이 여럿이면 적에게 가까운 쪽 (빠진 뒤에 바로 칠 수 있게)
                         const foes = unitsRef.current.filter(u => u.team === 'enemy' && u.hp > 0);
                         const gap = (q: { x: number; y: number }) => Math.min(...foes.map(f => distPx(q.x, q.y, f.x, f.y)));
+                        // 주인공 곁: 피하더라도 주인공에게서 4m 안인 곳을 먼저 (없으면 가장 가까운 쪽)
+                        const lead = settings.tacticsMovement === 'GUARD' && !cur.isPlayer
+                            ? unitsRef.current.find(u => u.isPlayer && u.hp > 0) : undefined;
+                        const stray = (q: { x: number; y: number }) => lead ? Math.max(0, distPx(q.x, q.y, lead.x, lead.y) - metersToPx(4)) : 0;
+                        const better = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+                            stray(a) !== stray(b) ? stray(a) < stray(b) : gap(a) < gap(b);
                         for (const frac of [0.25, 0.4, 0.55, 0.7, 0.85, 1]) {
                             for (let k = 0; k < 16; k++) {
                                 const d = metersToPx(cur.remainingMeters * frac);
                                 const ang = (k / 16) * Math.PI * 2;
                                 const way = planBg3Move(cur, cur.x + Math.cos(ang) * d, cur.y + Math.sin(ang) * d, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
-                                if (way && !inDanger(way.end) && (!escape || gap(way.end) < gap(escape.end))) escape = way;
+                                if (way && !inDanger(way.end) && (!escape || better(way.end, escape.end))) escape = way;
                             }
-                            if (escape) break;
+                            if (escape && stray(escape.end) === 0) break;
                         }
                         if (escape) {
                             cb().addFloatText(cur.x, cur.y - 30, '💨 회피!', '#fca5a5', 1.1);
