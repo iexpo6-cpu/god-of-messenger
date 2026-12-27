@@ -3324,12 +3324,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 예고 구역 안이면 가장 가까운 안전한 곳으로 먼저 빠진다
                     if (settings.tacticsAvoidDanger !== false && cur.remainingMeters > 0.5 && inDanger(cur)) {
                         let escape: ReturnType<typeof planBg3Move> | null = null;
-                        for (const frac of [0.3, 0.55, 0.8, 1]) {
-                            for (let k = 0; k < 16 && !escape; k++) {
+                        // 가장 짧게 빠지되, 안전한 곳이 여럿이면 적에게 가까운 쪽 (빠진 뒤에 바로 칠 수 있게)
+                        const foes = unitsRef.current.filter(u => u.team === 'enemy' && u.hp > 0);
+                        const gap = (q: { x: number; y: number }) => Math.min(...foes.map(f => distPx(q.x, q.y, f.x, f.y)));
+                        for (const frac of [0.25, 0.4, 0.55, 0.7, 0.85, 1]) {
+                            for (let k = 0; k < 16; k++) {
                                 const d = metersToPx(cur.remainingMeters * frac);
                                 const ang = (k / 16) * Math.PI * 2;
                                 const way = planBg3Move(cur, cur.x + Math.cos(ang) * d, cur.y + Math.sin(ang) * d, cur.remainingMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
-                                if (way && !inDanger(way.end)) escape = way;
+                                if (way && !inDanger(way.end) && (!escape || gap(way.end) < gap(escape.end))) escape = way;
                             }
                             if (escape) break;
                         }

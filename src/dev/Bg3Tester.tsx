@@ -67,7 +67,12 @@ const fxSkills: Skill[] = (query.get('fx') || '').split(',').filter(Boolean).map
 }).filter((s): s is Skill => !!s);
 const allies = look.slice(1).map((key, i) => ({
     ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: key, companions: [],
-    equipment: armed(INITIAL_CHARACTER, i + 1)
+    equipment: armed(INITIAL_CHARACTER, i + 1),
+    // &tactics=GUARD:BOSS,KEEP:WEAK → 동료 순서대로 움직임:노릴 적
+    tacticsMovement: (query.get('tactics') || '').split(',')[i]?.split(':')[0] || undefined,
+    tacticsTarget: (query.get('tactics') || '').split(',')[i]?.split(':')[1] || undefined,
+    // 보스 시험에서는 동료도 버틸 수 있게
+    ...(query.get('boss') ? { stats: { ...(INITIAL_CHARACTER as any).stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 } } : {})
 }));
 
 const Bg3Tester: React.FC = () => {
