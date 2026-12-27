@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { SpriteDirection } from '../services/rpgSpriteManifest';
-import { triggerDash } from '../services/canvasDash';
+import { isDashUnlocked, subscribeDashUnlock, triggerDash } from '../services/canvasDash';
 
 export interface DpadVector {
     vx: number;
@@ -50,6 +50,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const draggingRef = useRef(false);
     const pointerRef = useRef<number | null>(null);
+    const canDash = useSyncExternalStore(subscribeDashUnlock, isDashUnlocked);
 
     useEffect(() => {
         const sync = () => setSettings(readDpadSettings());
@@ -202,7 +203,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
                 <ArrowDown size={iconSize} />
             </button>
             {/* 방향키를 누른 채 다른 손가락으로 눌러도 되도록 click 이 아니라 pointerdown 에서 발동 */}
-            <button
+            {canDash && <button
                 type="button"
                 data-dpad-confirm="true"
                 aria-label="돌진"
@@ -210,7 +211,7 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
                 className="bg-rose-600/90 active:bg-rose-500 active:scale-95 border border-rose-300 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg cursor-pointer"
             >
                 돌진
-            </button>
+            </button>}
         </div>
     );
 };

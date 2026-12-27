@@ -184,7 +184,7 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
                     ? `사거리 초과 (${dM.toFixed(1)}m / ${targeting.rangeMeters.toFixed(1)}m)`
                     : !walkable
                         ? '이동 불가 위치'
-                        : `⚡ 순간이동 ${dM.toFixed(1)}m`
+                        : targeting.isDashMove ? `💨 이동 ${dM.toFixed(1)}m` : `⚡ 순간이동 ${dM.toFixed(1)}m`
             };
         }
 

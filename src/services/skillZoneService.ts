@@ -89,9 +89,23 @@ export const getZoneCapsForTier = (tier?: ClassTier | string): TierZoneCap => {
 export const TELEPORT_RANGE_BY_TIER: Record<string, number> = {
     [ClassTier.NONE]: 4,
     [ClassTier.FIRST]: 6,
-    [ClassTier.SECOND]: 10,
-    [ClassTier.LAST]: 15,
-    [ClassTier.FINAL]: 22
+    [ClassTier.SECOND]: 14,
+    [ClassTier.LAST]: 20,
+    [ClassTier.FINAL]: 30
+};
+
+/** 퍼스트 클래스 이하의 '텔레포트' 스킬은 순간이동이 아니라 달려서 옮기는 '이동' 스킬이다 */
+export const isDashMoveTier = (tier?: ClassTier | string): boolean => {
+    const key = normalizeSkillTierKey(tier);
+    return key === ClassTier.FIRST || key === ClassTier.NONE;
+};
+
+export const isMoveSkill = (skill: Skill): boolean => skill.type === SkillType.TELEPORT && isDashMoveTier(skill.tier);
+
+/** 순간이동하며 때리는 공격은 라스트 클래스부터 (그 아래는 돌진 공격으로 처리) */
+export const canTeleportAttack = (tier?: ClassTier | string): boolean => {
+    const key = normalizeSkillTierKey(tier);
+    return key === ClassTier.LAST || key === ClassTier.FINAL;
 };
 
 export const getTeleportRangeByTier = (tier?: ClassTier | string): number => {

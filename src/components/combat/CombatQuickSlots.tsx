@@ -1,3 +1,4 @@
+import { isMoveSkill } from '../../services/skillZoneService';
 import React, { memo, useMemo, useState } from 'react';
 import { Character, Companion, Item, Skill, SkillType } from '../../types';
 import { SHINRYOKU_UI_CONFIG } from '../../constants';
@@ -125,7 +126,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         return (
                                             <>
                                                 <div className="text-[7.5px] font-mono mb-0.5 flex items-center justify-between">
-                                                    <span className="text-slate-400">종류: {skill.type}</span>
+                                                    <span className="text-slate-400">종류: {isMoveSkill(skill) ? '이동' : skill.type}</span>
                                                     {skill.type !== SkillType.BUFF && skill.type !== SkillType.DEBUFF && skill.type !== SkillType.PASSIVE && (
                                                         <span className={`px-1 py-0.2 rounded border font-bold ${sElemCfg.bg} ${sElemCfg.text} ${sElemCfg.border}`}>
                                                             속성: {sElem}

@@ -13,9 +13,30 @@ let last = { vx: 0, vy: 1 };
 
 export const triggerDash = (): void => {
     const now = performance.now();
-    if (now < readyAt) return;
+    if (!unlocked || now < readyAt) return;
     until = now + DURATION_MS;
     readyAt = now + COOLDOWN_MS;
+};
+
+/** 전투처럼 따로 움직이는 화면에서 돌진 연출만 켠다. 돌려받은 함수를 부르면 끈다. */
+export const playDashFx = (): (() => void) => {
+    const end = performance.now() + 2000;
+    until = end;
+    return () => { if (until === end) until = 0; };
+};
+
+/** 이동 스킬을 배운 캐릭터만 지도에서 돌진할 수 있다 */
+let unlocked = false;
+const listeners = new Set<() => void>();
+export const setDashUnlocked = (value: boolean): void => {
+    if (unlocked === value) return;
+    unlocked = value;
+    listeners.forEach(fn => fn());
+};
+export const isDashUnlocked = (): boolean => unlocked;
+export const subscribeDashUnlock = (fn: () => void): (() => void) => {
+    listeners.add(fn);
+    return () => { listeners.delete(fn); };
 };
 
 export const dashBoost = (): number => (performance.now() < until ? BOOST : 1);
@@ -47,7 +68,7 @@ const GHOST_MS = 200;
 const BURST_MS = 260;
 
 type Point = { x: number; y: number; t: number };
-type Trail = { x: number; y: number; angle: number; puffs: Point[]; ghosts: Point[]; burst: (Point & { angle: number }) | null; dash: number };
+type Trail = { x: number; y: number; angle: number; puffs: Point[]; ghosts: Point[]; burst: (Point & { angle: number }) | null; dash: number; seen: number };
 
 const trails = new WeakMap<HTMLCanvasElement, Trail>();
 let sheet: HTMLImageElement | null = null;
@@ -79,9 +100,14 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
     const now = performance.now();
     let tr = trails.get(ctx.canvas);
     if (!tr) {
-        tr = { x: footX, y: footY, angle: 0, puffs: [], ghosts: [], burst: null, dash: 0 };
+        tr = { x: footX, y: footY, angle: 0, puffs: [], ghosts: [], burst: null, dash: 0, seen: now };
         trails.set(ctx.canvas, tr);
     }
+    if (now - tr.seen > 120) {
+        tr.x = footX;
+        tr.y = footY;
+    }
+    tr.seen = now;
     const img = fxSheet();
     const step = Math.hypot(footX - tr.x, footY - tr.y);
     // 순간 이동(맵 전환 등)은 흔적을 남기지 않는다

@@ -1,4 +1,5 @@
 
+import { setDashUnlocked } from './services/canvasDash';
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import ClassLiberationPrompt from './components/ClassLiberationPrompt';
 import { reserveBg3Tutorial } from './components/bg3/Bg3TutorialOverlay';
@@ -157,6 +158,10 @@ const App: React.FC = () => {
   } = actions;
 
   useElixirTimer(setCharacter, addToLog, view);
+  // 이동·텔레포트 스킬을 배워야 지도에서 돌진할 수 있다
+  useEffect(() => {
+    setDashUnlocked(!!character?.skills?.some(s => s.type === SkillType.TELEPORT));
+  }, [character?.skills]);
   useMonthlyWorldNews(character, view, setCharacter, setWorldNewsList);
   useConnectionNewsStage(messages, character, view);
 

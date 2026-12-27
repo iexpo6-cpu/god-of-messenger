@@ -14,7 +14,7 @@ import { checkNinjaCombatStyleOwnership } from '../services/ninjaCloneService';
 import { isLegacySkillFormat } from '../services/skillReconfigureService';
 import { getTierBuffScale, getTierAttackScale } from '../services/skillBuffScaleService';
 import { getAuraDisplayLabel, getShinryokuAuraType } from '../services/buffDiminishingManager';
-import { calculateZonePowerMultiplier, getDefaultZoneConfig, getZoneCapsForTier, getTeleportRangeByTier, getEffectiveTeleportRange } from '../services/skillZoneService';
+import { calculateZonePowerMultiplier, getDefaultZoneConfig, getZoneCapsForTier, getTeleportRangeByTier, getEffectiveTeleportRange, isDashMoveTier, isMoveSkill, canTeleportAttack } from '../services/skillZoneService';
 import { SkillZoneConfig, SkillZoneType } from '../types';
 
 import {
@@ -475,6 +475,12 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
           };
       });
   }, [activeTab, customSkillType, customTargetType, buffTargetType]);
+
+  // 텔레포트 공격은 라스트 클래스부터 — 아래 클래스 탭으로 옮기면 선택을 푼다
+  useEffect(() => {
+      if (canTeleportAttack(activeTab) || customSkillType === SkillType.TELEPORT) return;
+      setCustomZoneConfig(prev => (prev.movementMode === 'teleport' ? { ...prev, movementMode: 'none' } : prev));
+  }, [activeTab, customSkillType]);
 
   // Clamping logic for all skill types
   useEffect(() => {
@@ -1277,7 +1283,9 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
       if (customSkillType === SkillType.TELEPORT) {
           const maxDist = customZoneConfig.targetRadius ?? getTeleportRangeByTier(activeTab);
-          return `TELEPORT: 최대 ${maxDist}m 자유 순간이동 (장애물 무시)`;
+          return isDashMoveTier(activeTab)
+              ? `MOVE: 최대 ${maxDist}m 달려서 이동`
+              : `TELEPORT: 최대 ${maxDist}m 자유 순간이동 (장애물 무시)`;
       }
       
       if (customSkillType === SkillType.DEBUFF) {
@@ -2936,10 +2944,10 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     <div className="flex items-center justify-between px-3 py-2 rounded-lg border text-xs bg-purple-950/20 border-purple-900/30">
                                                         <span className="text-slate-400 flex items-center gap-1.5 font-medium">
                                                             <Wind size={13} className="text-purple-400" />
-                                                            <span>순간이동 사거리:</span>
+                                                            <span>{isMoveSkill(skill) ? '이동 거리:' : '순간이동 사거리:'}</span>
                                                         </span>
                                                         <div className="font-mono font-bold text-purple-300">
-                                                            최대 {getEffectiveTeleportRange(skill)}m (장애물 무시)
+                                                            최대 {getEffectiveTeleportRange(skill)}m {isMoveSkill(skill) ? '(달려서 이동)' : '(장애물 무시)'}
                                                         </div>
                                                     </div>
                                                 )}
@@ -3227,7 +3235,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                     }
                                                     return (
                                                         <option key={`${t}-${tIdx}`} value={t} disabled={disabled}>
-                                                            {t}{labelSuffix}
+                                                            {t === SkillType.TELEPORT && isDashMoveTier(activeTab) ? '이동' : t}{labelSuffix}
                                                         </option>
                                                     );
                                                 })
@@ -3482,15 +3490,17 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                                         {([
                                                             { id: 'none', label: '기본 (이동 없음)', sub: '+0% MP' },
                                                             { id: 'dash', label: '💨 돌진 공격', sub: 'MP +25%' },
-                                                            { id: 'teleport', label: '⚡ 텔레포트 공격', sub: 'MP +45%' }
+                                                            { id: 'teleport', label: '⚡ 텔레포트 공격', sub: canTeleportAttack(activeTab) ? 'MP +45%' : '라스트 클래스부터' }
                                                         ] as const).map(opt => {
+                                                            const locked = opt.id === 'teleport' && !canTeleportAttack(activeTab);
                                                             const active = (customZoneConfig.movementMode || 'none') === opt.id;
                                                             return (
                                                                 <button
                                                                     key={opt.id}
                                                                     type="button"
+                                                                    disabled={locked}
                                                                     onClick={() => setCustomZoneConfig(prev => ({ ...prev, movementMode: opt.id }))}
-                                                                    className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border transition-all flex flex-col items-center ${
+                                                                    className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border transition-all flex flex-col items-center disabled:opacity-40 disabled:cursor-not-allowed ${
                                                                         active
                                                                             ? opt.id === 'teleport'
                                                                                 ? 'bg-purple-600/80 border-purple-300 text-white shadow'
@@ -4753,7 +4763,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         <div className="flex items-center justify-between">
                                             <span className="text-xs font-bold text-purple-200 flex items-center gap-1.5">
                                                 <Wind size={14} className="text-purple-400" />
-                                                공간 이동(텔레포트) 거리 설정
+                                                {isDashMoveTier(activeTab) ? '이동 거리 설정 (배우면 지도에서 돌진 가능)' : '공간 이동(텔레포트) 거리 설정'}
                                             </span>
                                             <span className="text-[10px] font-mono font-bold text-purple-300 bg-purple-900/50 px-2 py-0.5 rounded border border-purple-500/40">
                                                 {currentTierConfig.label} 상한: {getTeleportRangeByTier(activeTab)}m
@@ -4761,7 +4771,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                                         </div>
                                         <div>
                                             <div className="flex justify-between text-[10px] text-slate-300 mb-1">
-                                                <span>최대 순간이동 거리</span>
+                                                <span>{isDashMoveTier(activeTab) ? '최대 이동 거리' : '최대 순간이동 거리'}</span>
                                                 <span className="font-mono text-purple-300 font-bold">{customZoneConfig.targetRadius ?? getTeleportRangeByTier(activeTab)}m / {getTeleportRangeByTier(activeTab)}m</span>
                                             </div>
                                             <input

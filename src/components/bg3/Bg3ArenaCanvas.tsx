@@ -133,6 +133,8 @@ import {
     resolveTournamentOpponentSprite
 } from '../../utils/tournamentArenaView';
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
+import { drawWithDash, playDashFx } from '../../services/canvasDash';
+import { canTeleportAttack } from '../../services/skillZoneService';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -1005,6 +1007,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const particlesRef = useRef<ParticleFx[]>([]);
     const floatsRef = useRef<FloatTextFx[]>([]);
     const walkAnimRef = useRef<WalkAnim | null>(null);
+    const dashUnitRef = useRef<string | null>(null);
     // 전쟁에서 적 병사가 한꺼번에 진군할 때의 걷기 (유닛마다 따로)
     const groupWalkRef = useRef<Record<string, WalkAnim>>({});
     const lungeMapRef = useRef<Record<string, { dx: number; dy: number; until: number }>>({});
@@ -2128,6 +2131,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         [fastMode, spawnParticles]
     );
 
+    /** 달려서 옮기기: 이동력은 쓰지 않고, 지도 돌진과 같은 먼지·속도선·잔상을 붙인다 */
+    const dashTo = async (unitId: string, x: number, y: number, path?: Array<{ x: number; y: number }>, free = false) => {
+        const stopFx = playDashFx();
+        dashUnitRef.current = unitId;
+        try {
+            await animateMove(unitId, x, y, false, path, { ms: fastMode ? 160 : 300, free });
+        } finally {
+            dashUnitRef.current = null;
+            stopFx();
+        }
+    };
+
     // Ask BG3 Reaction (Parry + Counter)
     const askReactionParry = useCallback(
         (defender: Bg3Unit, attacker: Bg3Unit, incomingDamage: number): Promise<boolean> => {
@@ -2210,6 +2225,34 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 setBusySafe(true);
                 const faceDir: Bg3Unit['dir'] = targetX >= caster.x ? 'right' : 'left';
+                // 퍼스트 클래스 이동 스킬: 장애물을 돌아 빠르게 달려간다 (지도 돌진과 같은 연출)
+                if (targeting.isDashMove) {
+                    const movePlan = planBg3Move(caster, targetX, targetY, targeting.rangeMeters, arena.obstacles, unitsRef.current, arenaW, arenaH);
+                    if (!movePlan) {
+                        if (!fromAi) { setBannerMsg('그곳까지 달려갈 길이 없습니다!'); setBusySafe(false); }
+                        return false;
+                    }
+                    addFloatText(caster.x, caster.y - 32, '💨 이동!', '#38bdf8', 1.2);
+                    await dashTo(caster.id, movePlan.end.x, movePlan.end.y, movePlan.path.points, true);
+                    setUnits(prev =>
+                        prev.map(u => {
+                            if (u.id !== caster.id) return u;
+                            const nextMp = Math.max(0, u.mp - mpCost);
+                            if (u.sourceEntity && (u.sourceEntity as any).stats) {
+                                (u.sourceEntity as any).stats.mp = nextMp;
+                            }
+                            return { ...u, x: movePlan.end.x, y: movePlan.end.y, dir: faceDir, mp: nextMp, hasAction: false };
+                        })
+                    );
+                    cameraTargetRef.current = { x: movePlan.end.x, y: movePlan.end.y };
+                    const moveMsg = `💨 ${caster.name}이(가) [${skill.name}] 발동! 빠르게 내달립니다.`;
+                    setBannerMsg(moveMsg);
+                    pushCombatLog(moveMsg, 'info', roundNum);
+                    setActionMode('move');
+                    setSelectedSkill(null);
+                    if (!fromAi) setBusySafe(false);
+                    return true;
+                }
                 spawnParticles(caster.x, caster.y, '#c084fc', 26, 4.0);
                 addFloatText(caster.x, caster.y - 32, '⚡ 순간이동!', '#c084fc', 1.2);
                 setUnits(prev =>
@@ -2412,7 +2455,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // [돌진(Dash) / 텔레포트(Teleport) 이동 연계 공격!]
             const liveCasterInit = unitsRef.current.find(u => u.id === caster.id) || caster;
-            const skillMoveMode = skill?.zoneConfig?.movementMode;
+            const rawMoveMode = skill?.zoneConfig?.movementMode;
+            const skillMoveMode = rawMoveMode === 'teleport' && !canTeleportAttack(skill?.tier) ? 'dash' : rawMoveMode;
             let casterAfterMoveX = liveCasterInit.x;
             let casterAfterMoveY = liveCasterInit.y;
             if ((skillMoveMode === 'dash' || skillMoveMode === 'teleport') && !isPureDebuffSkill) {
@@ -2429,11 +2473,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 돌진도 장애물을 뚫지 않고 돌아서 간다
                     const dashPlan = planBg3Move(liveCasterInit, landX, landY, 999, arena.obstacles, unitsRef.current, arenaW, arenaH);
                     if (dashPlan) {
-                        await animateMove(liveCasterInit.id, dashPlan.end.x, dashPlan.end.y, false, dashPlan.path.points);
+                        await dashTo(liveCasterInit.id, dashPlan.end.x, dashPlan.end.y, dashPlan.path.points);
                         casterAfterMoveX = dashPlan.end.x;
                         casterAfterMoveY = dashPlan.end.y;
                     } else {
-                        await animateMove(liveCasterInit.id, landX, landY, false);
+                        await dashTo(liveCasterInit.id, landX, landY);
                         casterAfterMoveX = landX;
                         casterAfterMoveY = landY;
                     }
@@ -4785,7 +4829,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const fw = enemySheet.width / 3;
                         const fh = enemySheet.height / 4;
                         const row = DIRECTION_ROW_MAP[u.dir] ?? 0;
-                        ctx.drawImage(tint(enemySheet), walkFrame * fw, row * fh, fw, fh, ux - charSz / 2, drawY - charSz * 0.78, charSz, charSz);
+                        drawWithDash(ctx, ux, drawY + 14, () => ctx.drawImage(tint(enemySheet), walkFrame * fw, row * fh, fw, fh, ux - charSz / 2, drawY - charSz * 0.78, charSz, charSz), dashUnitRef.current === u.id);
                     } else if (realMonster) {
                         if (realMonster.isCutout) {
                             // 투명화 처리된 실제 몬스터 스프라이트! (비율 유지 + 은은한 그림자)
@@ -4877,7 +4921,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const fw = sheet.width / 3;
                         const fh = sheet.height / 4;
                         const row = DIRECTION_ROW_MAP[u.dir] ?? 0;
-                        ctx.drawImage(tint(sheet), walkFrame * fw, row * fh, fw, fh, ux - sz / 2, drawY - sz * 0.78, sz, sz);
+                        drawWithDash(ctx, ux, drawY + 14, () => ctx.drawImage(tint(sheet), walkFrame * fw, row * fh, fw, fh, ux - sz / 2, drawY - sz * 0.78, sz, sz), dashUnitRef.current === u.id);
                     } else {
                         drawChibi();
                     }

@@ -11,7 +11,7 @@
 import { Character, Companion, Enemy, Skill, SkillType } from '../types';
 import { PRESET_ENEMIES } from '../constants';
 import { calculateDamage, calculateFinalStats, getEntityAllCombatSkills } from '../utils';
-import { resolveEffectiveSkillZone, resolveWeaponBasicAttackZone, getTeleportRangeByTier, getEffectiveTeleportRange, getSummonLevelStatMultiplier } from './skillZoneService';
+import { resolveEffectiveSkillZone, resolveWeaponBasicAttackZone, getTeleportRangeByTier, getEffectiveTeleportRange, isDashMoveTier, getSummonLevelStatMultiplier } from './skillZoneService';
 import { MountCombatService } from './mountCombatService';
 import { getAllyMaxBreakGauge, getEnemyMaxBreakGauge } from './shinryokuBreakService';
 import { CityCultureKey, resolveCityCultureKey } from './cityAssetManifest';
@@ -260,6 +260,8 @@ export interface Bg3SkillTargeting {
     isSummon: boolean;
     isDebuff: boolean;
     isTeleport?: boolean;
+    /** 순간이동이 아니라 달려서 옮기는 이동 스킬 */
+    isDashMove?: boolean;
     isRanged: boolean;
     shinryokuType: string;
     vfxColor: string;
@@ -859,6 +861,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
             isSummon: false,
             isDebuff: false,
             isTeleport: true,
+            isDashMove: isDashMoveTier(skill.tier),
             isRanged: true,
             shinryokuType,
             vfxColor: skill.vfxColor || '#c084fc'
