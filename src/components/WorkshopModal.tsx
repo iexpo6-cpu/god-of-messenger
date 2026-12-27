@@ -12,6 +12,9 @@ import { RerollOptionPoolModal } from './RerollOptionPoolModal';
 import { ItemTooltip } from './CharacterSheet';
 import { executeBatchItemEnhanceUntilSuccess, executeBatchOptionEnhanceUntilSuccess, getItemEnhanceCost, getOptionRarityMultiplier, getOptionRerollCost, getOptionEnhanceCost, applyBlacksmithMasteryToOptions } from '../services/workshopEnhanceService';
 
+import CraftMaterialSlots from './CraftMaterialSlots';
+import { workshopSlots, planMaterials, consumeMaterials, materialBonus, materialNames, craftedStats, slotLabel } from '../services/craftMaterials';
+
 interface Props {
   character: Character;
   instanceId?: string;
@@ -105,6 +108,8 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
   const [selectedRarity, setSelectedRarity] = useState<ItemRarity>(ItemRarity.NORMAL);
   const [customName, setCustomName] = useState('');
   const [isCrafting, setIsCrafting] = useState(false);
+  const [chosenMaterials, setChosenMaterials] = useState<(number | null)[]>([]);
+  useEffect(() => { setChosenMaterials([]); }, [selectedRarity, selectedCategory, character.inventory]);
 
   // Refinement State
   const [selectedItemIdx, setSelectedItemIdx] = useState<number | null>(null);
@@ -533,6 +538,10 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           if (cost.divineWing > 0 && divineWingOwned < cost.divineWing) missing.push(`천사의 날개깃 ${cost.divineWing - divineWingOwned}개`);
       }
 
+      const materialSlots = workshopSlots(selectedRarity);
+      const materialPlan = planMaterials(character.inventory, materialSlots, chosenMaterials);
+      materialPlan.picks.forEach((pick, i) => { if (pick == null) missing.push(slotLabel(materialSlots[i])); });
+
       if (missing.length > 0) {
           setResultOverlay({
               show: true,
@@ -585,7 +594,12 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
       let divineCrownRemoved = 0;
       let divineWingRemoved = 0;
 
-      newChar.inventory = character.inventory.filter(item => {
+      // 실패하면 보스·신화 재료는 남는다
+      const usedMaterials = materialPlan.picks.filter((pick, i): pick is number => pick != null && (success || materialSlots[i].kind === 'region'));
+      const bonus = materialBonus(materialPlan.picks.map(pick => character.inventory[pick!]), materialSlots);
+      const usedMaterialNames = materialNames(character.inventory, usedMaterials);
+
+      newChar.inventory = consumeMaterials(character.inventory, usedMaterials).filter(item => {
           if (item.name === '마력의 정수' && essenceRemoved < cost.essence) {
               essenceRemoved++;
               return false;
@@ -652,7 +666,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               // [MODIFIED] 로컬 알고리즘을 사용한 이름 및 옵션 생성
           let finalName = customName.trim() || generateLocalItemName(selectedCategory, selectedSubType, selectedRarity);
           const rawOptions = generateLocalOptions(selectedRarity, optionCount, selectedCategory);
-          const options = applyBlacksmithMasteryToOptions(rawOptions, selectedRarity, effectiveSmithLevel);
+          const options = [...new Set([...applyBlacksmithMasteryToOptions(rawOptions, selectedRarity, effectiveSmithLevel), ...bonus.options])];
 
           let finalType: Item['type'] = 'Etc';
           if (selectedCategory === 'Weapon') finalType = 'Weapon'; 
@@ -665,10 +679,11 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
           }
           if (selectedCategory === 'Accessory') finalType = 'Accessory';
 
-          const elementalType = extractElementalType(options);
+          const elementalType = bonus.elementalType || extractElementalType(options);
           
           // [MODIFIED] 로컬 알고리즘을 사용한 기본 스탯 생성
-          const baseStats = generateLocalBaseStats(selectedCategory, selectedSubType, selectedRarity, 1);
+          const shape = generateLocalBaseStats(selectedCategory, selectedSubType, selectedRarity, 1);
+          const baseStats = craftedStats(shape, selectedCategory, selectedRarity, effectiveSmithLevel, bonus.power);
 
           let defaultImg = "https://i.ibb.co/6RsrXBZW/image.png";
           if (selectedCategory === 'Weapon' || selectedCategory === 'SubWeapon') {
@@ -681,7 +696,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               name: finalName,
               type: finalType,
               rarity: selectedRarity,
-              description: `제작된 ${selectedSubType}.`,
+              description: usedMaterialNames ? `제작된 ${selectedSubType}. 재료: ${usedMaterialNames}` : `제작된 ${selectedSubType}.`,
               enhancement: 0,
               secondaryOptions: options,
               optionLevels: new Array(options.length).fill(1),
@@ -689,7 +704,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               elementalType: elementalType,
               stats: baseStats as Stats,
               imageUrl: defaultImg,
-              mythicOption: selectedRarity === ItemRarity.MYTHTIC ? getRandomMythicOption() : undefined
+              mythicOption: selectedRarity === ItemRarity.MYTHTIC ? (bonus.mythicOption || getRandomMythicOption()) : undefined
           };
 
           newChar.inventory.push(newItem);
@@ -717,7 +732,9 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
               data: {
                   type: 'failure',
                   title: '장비 제작 실패...',
-                  message: '제작에 실패하여 자원만 소모되었습니다.',
+                  message: materialSlots.some(slot => slot.kind !== 'region')
+                    ? '제작에 실패했습니다. 보스 전리품은 남았고 다른 재료만 소모되었습니다.'
+                    : '제작에 실패하여 자원만 소모되었습니다.',
                   items: [{ label: '소요 시간', after: `${craftingTime}일` }],
                   stage: buildCraftScene(character, assignee || null, 'workshop', 'fail', `${selectedRarity} 장비`),
               }
@@ -2252,6 +2269,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                             </div>
                         </div>
        <div className="mt-auto">
+                            <CraftMaterialSlots inventory={character.inventory} slots={workshopSlots(selectedRarity)} chosen={chosenMaterials} onChoose={setChosenMaterials} note={selectedRarity === ItemRarity.LEGENDARY || selectedRarity === ItemRarity.MYTHTIC ? '실패해도 보스 전리품은 사라지지 않습니다. 잠금·즐겨찾기한 물건은 재료에서 빠집니다.' : '잠금·즐겨찾기한 물건은 재료에서 빠집니다.'} />
                             <button 
                                 onClick={handleCraft} 
                                 disabled={isCrafting || !assignee || assignee.job !== JobType.BLACKSMITH}

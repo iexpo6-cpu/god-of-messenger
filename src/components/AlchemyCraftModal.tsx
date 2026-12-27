@@ -5,6 +5,9 @@ import { addDays, calculateTotalAlchemyProduction, getAlchemistRankFromLevel, ge
 import { buildCraftScene } from '../services/companionStageScenes';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 
+import CraftMaterialSlots from './CraftMaterialSlots';
+import { potionSlots, potionSets, planSets, consumeMaterials, slotLabel } from '../services/craftMaterials';
+
 interface Props {
   character: Character;
   onClose: () => void;
@@ -352,7 +355,10 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
         if (recipe.silverOre > 0) limits.push(Math.floor((res.silver_ore || 0) / recipe.silverOre));
         if (recipe.goldOre > 0) limits.push(Math.floor((res.gold_ore || 0) / recipe.goldOre));
 
-        return Math.max(0, Math.min(...limits));
+        let max = Math.max(0, Math.min(...limits));
+        const slots = potionSlots(effectiveRarity);
+        while (max > 0 && !planSets(character.inventory, slots, potionSets(max)).complete) max = (potionSets(max) - 1) * 5;
+        return max;
     };
 
     // 수량 적용 총 제작 비용 및 레시피 계산
@@ -655,6 +661,10 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
         if (recipe.silverOre > 0 && (res.silver_ore || 0) < recipe.silverOre) missing.push(`은광석 ${recipe.silverOre - (res.silver_ore || 0)}개`);
         if (recipe.goldOre > 0 && (res.gold_ore || 0) < recipe.goldOre) missing.push(`금광석 ${recipe.goldOre - (res.gold_ore || 0)}개`);
 
+        const materialSlots = potionSlots(targetRarity);
+        const materials = planSets(character.inventory, materialSlots, potionSets(validQuantity));
+        if (!materials.complete) materialSlots.forEach(slot => missing.push(`${slotLabel(slot)} ${potionSets(validQuantity)}개`));
+
         if (missing.length > 0) {
             setResultData({
                 type: 'warning',
@@ -704,11 +714,13 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
             costGold: gold,
             recipe,
             days,
-            quantity: validQuantity
+            quantity: validQuantity,
+            coreMaterials: materials.core.map(i => ({ ...character.inventory[i], quantity: 1 }))
         };
 
         const newChar = { ...character };
         newChar.money -= gold;
+        newChar.inventory = consumeMaterials(character.inventory, materials.used);
 
         if (newChar.base) {
             const currentRes = { ...newChar.base.resources } as any;
@@ -871,6 +883,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                 stage: isGreatSuccess ? buildCraftScene(character, comp, 'alchemy', 'great', newItem.name) : null,
             };
         } else {
+            // 보스·신화 재료는 돌려받는다
+            newChar.inventory = [...newChar.inventory, ...(meta.coreMaterials || [])];
             logMsg = `[조제 실패] ${comp.name} 연금술사가 포션 제조에 실패했습니다. (약초 폭발)`;
             result = {
                 type: 'failure',
@@ -1605,6 +1619,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     </div>
 
                                     {/* Action Button */}
+                                    <CraftMaterialSlots inventory={character.inventory} slots={potionSlots(effectiveRarity)} note="포션 5개마다 재료 한 벌을 씁니다. 실패하면 보스 전리품은 돌려받습니다." />
                                     {(() => {
                                         const targetRarity = potionCategory === 'MIX' 
                                             ? (mixType === 'POWER_ELIXIR' ? ItemRarity.UNIQUE : ItemRarity.RARE)

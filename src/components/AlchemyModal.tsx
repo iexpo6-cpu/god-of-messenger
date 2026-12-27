@@ -179,6 +179,9 @@ const getAllTransmuteCompanions = (char: Character): any[] => {
     return list;
 };
 
+import CraftMaterialSlots from './CraftMaterialSlots';
+import { potionSlots, potionSets, planSets, consumeMaterials, slotLabel } from '../services/craftMaterials';
+
 interface Props {
   character: Character;
   instanceId?: string;
@@ -815,6 +818,10 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
       if ((recipe as any).goldOre > 0 && (res as any).gold_ore < (recipe as any).goldOre * craftQuantity) missing.push(`금광석 ${(recipe as any).goldOre * craftQuantity - ((res as any).gold_ore || 0)}개`);
       if ((recipe as any).diamond > 0 && (res as any).diamond < (recipe as any).diamond * craftQuantity) missing.push(`다이아몬드 ${(recipe as any).diamond * craftQuantity - ((res as any).diamond || 0)}개`);
 
+      const materialSlots = potionSlots(recipe.rarity);
+      const materials = planSets(character.inventory, materialSlots, potionSets(craftQuantity));
+      if (!materials.complete) materialSlots.forEach(slot => missing.push(`${slotLabel(slot)} ${potionSets(craftQuantity)}개`));
+
       if (missing.length > 0) {
           setResultOverlay({ show: true, data: { type: 'warning', title: '재료 부족', message: '포션 제작에 필요한 재료가 부족합니다.', items: missing.map(m => ({ label: '부족', after: m })) } });
           return;
@@ -840,6 +847,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
       newChar.base!.resources.wood -= totalCost.wood;
       newChar.base!.resources.manaCrystal -= totalCost.mana;
       newChar.base!.resources[crystalKey] -= totalCost.crystal;
+      newChar.inventory = consumeMaterials(newChar.inventory, materials.used);
 
       // [NEW] 추가 재료 소모
       if ((recipe as any).silverOre > 0) (newChar.base!.resources as any).silver_ore -= (recipe as any).silverOre * craftQuantity;
@@ -902,7 +910,8 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
           potionDuration: resolvedPotionDuration,
           mixType,
           days: craftDays,
-          recipeRarity: recipe.rarity
+          recipeRarity: recipe.rarity,
+          coreMaterials: materials.core.map(i => ({ ...character.inventory[i], quantity: 1 }))
       };
 
       if (!newChar.base) {
@@ -1029,6 +1038,9 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
       const isGreatSuccess = Math.random() < 0.1;
       let baseExp = (20 + getRarityCoef(pRarity) * 10);
       if (isGreatSuccess) baseExp *= 2;
+
+      // 하나도 못 만들었으면 보스·신화 재료는 돌려받는다
+      if (successCount === 0) newChar.inventory.push(...(meta.coreMaterials || []));
 
       const expResult = applyAlchemyExp(newChar, successCount * baseExp);
       const updatedChar = expResult.newChar;
@@ -2942,6 +2954,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
                         </div>
                     </div>
 
+                    <CraftMaterialSlots inventory={character.inventory} slots={potionSlots(getPotionRecipe().rarity)} note="포션 5개마다 재료 한 벌을 씁니다. 하나도 못 만들면 보스 전리품은 돌려받습니다." />
                     <button 
                         onClick={handleCraft} 
                         disabled={potionType === 'MIX' && facilityLevel < 5}
