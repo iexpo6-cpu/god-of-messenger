@@ -20,6 +20,7 @@ import { getRegisteredSkillImage } from '../../services/visualManager';
 import { CombatVFXOverlay, type CombatVFXData } from '../CombatVFX';
 import { castSkillFx, drawSkillFx, newSkillFx, preloadFighterFx, type SkillFxState } from './skillFx';
 import { handOf } from '../../services/handAnchor';
+import { armedArtOf, drawArmed } from '../../services/armedSprites';
 
 const VIEW_H = 900;
 /** 바닥의 가장 뒤쪽 줄이 화면에서 놓이는 높이 */
@@ -122,7 +123,15 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
         const sheet = f.spriteUrl ? getCachedRpgSpriteImage(f.spriteUrl) : null;
         const pose = dead ? null : poseFrameOf(f.spriteUrl, now, attack, hurt ? { start: hurt.start, angle: f.face > 0 ? Math.PI : 0 } : undefined);
         const art = pose ? getStageArt(pose.url) : null;
-        if (pose && art) {
+        const armed = dead ? null : armedArtOf(f.spriteUrl, f.weapon);
+        if (armed) {
+            // 무기까지 그려 둔 인물: 덧그리지 않는다. 띠는 발이 원점 기준
+            const a = attack ? (now - attack.start) / (attack.ms || 420) : -1;
+            const state = a >= 0 && a < 1 ? { kind: 'attack' as const, progress: a }
+                : f.walking ? { kind: 'walk' as const, step: Math.floor(now / (f.running ? 75 : 120)) }
+                    : { kind: 'idle' as const };
+            drawArmed(ctx, armed, state, 0, -size * 0.92, size, f.face < 0);
+        } else if (pose && art) {
             const pw = art.width / pose.count;
             // 띠는 오른쪽을 보는 그림
             if (f.face < 0) ctx.scale(-1, 1);

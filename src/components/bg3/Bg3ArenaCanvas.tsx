@@ -79,6 +79,7 @@ import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, draw
 import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
 import { drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { armedArtOf, drawArmed } from '../../services/armedSprites';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
@@ -4959,6 +4960,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 } else {
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                     const sz = u.isPlayer ? 62 : 54;
+                    const armed = u.team === 'ally' && !u.isSummon && !monArt && sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity)) : null;
                     if (monArt) {
                         const size = sz * 1.3;
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
@@ -4968,6 +4970,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + 14 - size * 0.97, size, size);
                         ctx.restore();
                         delete swingMapRef.current[u.id]; // 몬스터 그림은 제 무기를 들고 있다
+                    } else if (armed) {
+                        // 무기까지 그려 둔 인물. 옆모습만 있어 위아래로는 마지막으로 본 좌우를 따른다
+                        const faceL = pose ? pose.flip : faceLeft;
+                        const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
+                            : walkFrame !== 1 ? { kind: 'walk' as const, step: Math.floor(now / 120) }
+                                : { kind: 'idle' as const };
+                        drawWithDash(ctx, ux, drawY + 14, () => drawArmed(ctx, tint(armed), state, ux, drawY - sz * 0.78, sz, faceL), dashUnitRef.current === u.id);
+                        delete swingMapRef.current[u.id];
                     } else if (sheet && pose && poseArt) {
                         drawPose(sz);
                     } else if (sheet) {
@@ -4982,7 +4992,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
                     const swing = swingMapRef.current[u.id];
                     // 쉬거나 걸을 때도 장착 무기를 들고 있다 (옆을 볼 때만)
-                    const restKind = !swing && !pose && sheet && !monArt && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
+                    const restKind = !armed && !swing && !pose && sheet && !monArt && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
                         ? weaponFxKind(u.sourceEntity) : null;
                     if (restKind) {
                         const faceL = u.dir === 'left';
