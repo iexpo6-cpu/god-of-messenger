@@ -43,27 +43,6 @@ const dealt = (attacker: any, target: any, skill: Skill | undefined, owner: Char
     return { damage: r.isNullified ? 1 : r.damage + (r.additionalDamage || []).reduce((s, a) => s + a.damage, 0), crit: r.isCrit };
 };
 
-/** 스킬 목록에서 세 칸을 고른다: 센 것 위주로, 회복이 있으면 한 칸 */
-const pickKit = (skills: Skill[]) => {
-    const power = (s: Skill) => (s.powerRatio || 100) + (s.level || 1);
-    const attacks = skills.filter(s => s.type === SkillType.PHYSICAL || s.type === SkillType.MAGIC).sort((a, b) => power(b) - power(a));
-    const heal = skills.find(s => s.type === SkillType.HEAL);
-    const area = attacks.find(s => s.targetType === 'aoe' && s.type === SkillType.PHYSICAL);
-    const magic = attacks.find(s => s.type === SkillType.MAGIC && s !== area);
-    const rush = attacks.find(s => s !== area && s !== magic);
-    const chosen: Array<[Skill, Slot['form']]> = [];
-    if (rush) chosen.push([rush, rush.type === SkillType.MAGIC ? 'blast' : 'rush']);
-    if (area) chosen.push([area, 'spin']);
-    if (magic) chosen.push([magic, 'blast']);
-    for (const s of attacks) {
-        if (chosen.length >= (heal ? 2 : 3)) break;
-        if (!chosen.some(c => c[0] === s)) chosen.push([s, s.type === SkillType.MAGIC ? 'blast' : s.targetType === 'aoe' ? 'spin' : 'rush']);
-    }
-    const list = chosen.slice(0, heal ? 2 : 3);
-    if (heal) list.push([heal, 'heal']);
-    return list;
-};
-
 const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000 })[form];
 
 const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
@@ -120,22 +99,8 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
     const weapon = weaponFxKind(entity) || 'knuckle';
     const ranged = isRangedWeaponFx(weapon);
     const loc = owner.currentLocation;
-    const picked = pickKit(entity.skills || []);
     const maxMp = Math.max(1, stats.maxMp || 1);
-    const own = role === 'player' ? quickSlots(entity, maxMp) : null;
-    const kit: Partial<Record<SkillId, Slot>> = own?.kit || {};
-    const skillOf: Partial<Record<SkillId, Skill>> = own?.skillOf || {};
-    if (!own) picked.forEach(([skill, form], i) => {
-        const slot = `s${i + 1}` as SkillId;
-        skillOf[slot] = skill;
-        kit[slot] = {
-            name: skill.name, form,
-            mp: Math.min(skill.mpCost || 0, Math.floor(maxMp * 0.5)),
-            cooldown: form === 'rush' ? 4000 : form === 'spin' ? 6000 : form === 'blast' ? 9000 : 14000,
-            heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined,
-            source: { skill }
-        };
-    });
+    const { kit, skillOf } = quickSlots(entity, maxMp);
     return makeFighter({
         id, role, name: entity.name, team: 'ally',
         hp: stats.maxHp, maxMp, power: stats.str || 10, ranged, weapon,
@@ -158,18 +123,21 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
     });
 };
 
-/** 동료가 혼자 다 쓸어버리지 않게 주인공보다 약하게 친다 */
+/** 알아서 싸우는 동료가 혼자 다 쓸어버리지 않게 약하게 친다. 태그로 직접 조종하면 제 힘을 낸다 */
 const COMPANION_POWER = 0.55;
 
-const asCompanion = (f: Fighter): Fighter => {
+const byRole = (f: Fighter): Fighter => {
     const calc = f.calc!;
-    f.calc = (target, slot) => { const r = calc(target, slot); return { damage: r.damage * COMPANION_POWER, crit: r.crit }; };
+    f.calc = (target, slot) => {
+        const r = calc(target, slot);
+        return { damage: r.damage * (f.role === 'companion' ? COMPANION_POWER : 1), crit: r.crit };
+    };
     return f;
 };
 
 export const heroParty = (character: Character): Fighter[] => [
-    fighterOf(character, character, 'me', 'player'),
-    ...(character.companions || []).slice(0, 2).map((c, i) => asCompanion(fighterOf(c, character, `ally_${i}`, 'companion')))
+    byRole(fighterOf(character, character, 'me', 'player')),
+    ...(character.companions || []).slice(0, 2).map((c, i) => byRole(fighterOf(c, character, `ally_${i}`, 'companion')))
 ];
 
 /** 동작 시트가 있는 몬스터를 내 레벨로 만든다 */
@@ -187,7 +155,7 @@ export const enemyFighter = (party: Fighter[], data: Enemy, f: Partial<Fighter> 
     const me = party[0];
     const boss = f.role === 'boss';
     const enemy = { ...data, stats: { ...data.stats } } as Enemy;
-    const probe = me.calc!({ data: enemy } as any, 'attack').damage;
+    const probe = me.calc!({ data: enemy } as any, 'attack').damage / (me.role === 'companion' ? COMPANION_POWER : 1);
     const own = enemy.maxHp || enemy.stats.maxHp || enemy.stats.hp || probe * 8;
     const hp = Math.round(boss ? probe * 170 : Math.max(probe * 6, Math.min(probe * 13, own)));
     const fighter = makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp, power: 1, ...f }) as Fighter & { data?: Enemy };

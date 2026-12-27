@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { cleared, costOf, ROOM_WIDTH, step, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
+import { cleared, costOf, ROOM_WIDTH, step, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
 import { poseFrameOf, type AttackMotion } from '../../services/unitMotion';
@@ -279,17 +279,20 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     /** 평타 버튼(화면)과 키를 누르기 시작한 때. 0 이면 안 누름 */
     const holdingAttack = useRef(0);
     const holdingKey = useRef(0);
+    /** 태그 요청: 'next' 는 다음 동료 */
+    const tagTo = useRef('');
     const binds = useRef(loadCombatKeybinds());
     const effects = useRef<WeaponFx[]>([]);
     const seen = useRef(new WeakSet<object>());
     const skillFx = useRef(newSkillFx());
     const cast = useRef(new WeakSet<object>());
     const tap = useRef({ code: '', at: 0, running: false });
-    const [hud, setHud] = useState(() => ({ me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
+    const [hud, setHud] = useState(() => ({ me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number; sprite?: string }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
             if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (e.code === 'Tab') { e.preventDefault(); if (!e.repeat) tagTo.current = 'next'; return; }
             // 이동 키가 먼저, 그다음 게임에서 정한 퀵슬롯 키
             const slot = MOVES[e.code] ? undefined : slotOfKey(e, binds.current);
             if (slot) { if (!e.repeat) pressed.current.add(slot); e.preventDefault(); }
@@ -339,6 +342,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             // 한 번 누르면 한 번만. 계속 누르고 있을 때만 이어서 나간다
             const since = holdingAttack.current || holdingKey.current;
             if (since && time - since > HOLD_REPEAT) pressed.current.add('attack');
+            if (tagTo.current && !w.result) tag(w, tagTo.current === 'next' ? undefined : tagTo.current, play);
+            tagTo.current = '';
             if (!w.result) step(w, { vx: Math.max(-1, Math.min(1, vx)), vy: Math.max(-1, Math.min(1, vy)), run: tap.current.running, pressed: pressed.current }, dt, play);
             // 새로 휘두른 동작마다 무기 효과를 붙인다
             for (const f of w.fighters) {
@@ -396,7 +401,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 const me = w.fighters.find(f => f.role === 'player')!;
                 setHud({
                     me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
-                    allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp })),
+                    allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp, sprite: f.spriteUrl })),
                     wait: Object.fromEntries((['attack', 'dodge', 'jump', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
                 });
             }
@@ -458,11 +463,18 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 <div className="h-4 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-rose-500" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} /></div>
                 <div className="h-2.5 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-sky-400" style={{ width: `${hud.mp / hud.me.maxMp * 100}%` }} /></div>
                 <div className="text-[11px] font-bold text-white drop-shadow">{hud.me.name} · HP {Math.ceil(hud.hp).toLocaleString()} · 방 {hud.room}/{hud.rooms}</div>
-                {hud.allies.map(a => (
-                    <div key={a.id} className="flex items-center gap-1 text-[10px] text-slate-200">
-                        <span className="w-14 truncate">{a.name}</span>
+                {hud.allies.map((a, i) => (
+                    <button
+                        key={a.id}
+                        onPointerDown={e => { e.preventDefault(); tagTo.current = a.id; }}
+                        disabled={a.rate <= 0}
+                        aria-label={`${a.name}(으)로 태그`}
+                        className="pointer-events-auto w-full flex items-center gap-1.5 text-[10px] text-slate-200 rounded-lg border border-sky-400/40 bg-black/60 px-1.5 py-1 disabled:opacity-40 select-none touch-none"
+                    >
+                        <span className="w-14 truncate text-left font-bold">{a.name}</span>
                         <span className="flex-1 h-1.5 rounded bg-black/70 overflow-hidden"><span className="block h-full bg-emerald-400" style={{ width: `${a.rate * 100}%` }} /></span>
-                    </div>
+                        <span className="text-sky-300 font-black">{i === 0 ? 'Tab' : '태그'}</span>
+                    </button>
                 ))}
             </div>
             <div className="absolute top-2 right-2 flex gap-2">

@@ -17,7 +17,7 @@ const spriteOf = (i: number) => getRpgSpriteUrlByKey(look[i] || (RPG_SPRITE_CATA
 
 const testParty = (): Fighter[] => [
     makeFighter({ id: 'me', name: '테스터', team: 'ally', role: 'player', hp: 600, power: 26, speed: 340, reach: 76, size: 86, spriteUrl: spriteOf(0), weapon: 'sword', kit: DEFAULT_KIT }),
-    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 300, size: 82, spriteUrl: spriteOf(1), weapon: 'spear' })
+    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 300, size: 82, kit: DEFAULT_KIT, spriteUrl: spriteOf(1), weapon: 'spear' })
 ];
 
 const ActionTester: React.FC = () => {

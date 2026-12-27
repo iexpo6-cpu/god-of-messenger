@@ -132,6 +132,8 @@ export interface World {
     slow: number;
     flash: number;
     hits: number;
+    /** 다음 태그를 할 수 있는 때 */
+    tagReady?: number;
     hitsUntil: number;
     result?: 'win' | 'lose';
 }
@@ -354,7 +356,10 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
             if (w.now >= f.nextThink) {
                 // 쓸 수 있는 기술을 먼저, 회복은 누가 절반 아래일 때만
                 const hurtAlly = alive(w, 'ally').some(a => a.hp < a.maxHp * 0.5);
-                const skill = (['s1', 's2', 's3'] as SkillId[]).find(s => usable(w, f, s) && (f.kit![s]!.form !== 'heal' || hurtAlly));
+                const skill = (Object.keys(f.kit || {}) as SkillId[]).find(s => {
+                    const form = f.kit![s]!.form;
+                    return form !== 'item' && usable(w, f, s) && (form !== 'heal' || hurtAlly) && (form !== 'buff' || (f.buffUntil || 0) < w.now);
+                });
                 start(w, f, skill || 'attack', play);
                 f.nextThink = w.now + 420;
             }
@@ -371,6 +376,29 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     const gx = target.x + side * gap - f.x;
     move(f, Math.abs(gx) < 6 ? 0 : clamp(gx / 40, -1, 1), Math.abs(dy) < 6 ? 0 : clamp(dy / 30, -1, 1), dt);
     f.face = dx >= 0 ? 1 : -1;
+};
+
+/**
+ * 조종하는 인물을 동료와 바꾼다. 바뀐 쪽은 알아서 싸운다.
+ * id 를 안 주면 다음 차례의 살아 있는 동료.
+ */
+export const tag = (w: World, id: string | undefined, play: (s: Sound) => void): boolean => {
+    const allies = w.fighters.filter(f => f.team === 'ally');
+    const at = allies.findIndex(f => f.role === 'player');
+    const cur = allies[at];
+    const order = allies.map((_, i) => allies[(at + i + 1) % allies.length]).filter(f => f !== cur && f.hp > 0);
+    const next = id ? order.find(f => f.id === id) : order[0];
+    // 쓰러져서 바꾸는 것은 기다리지 않는다
+    if (!next || (cur.hp > 0 && (w.tagReady || 0) > w.now)) return false;
+    cur.role = 'companion';
+    next.role = 'player';
+    for (const f of [cur, next]) Object.assign(f, { queued: undefined, running: false, runDir: 0, nextThink: w.now + 300 });
+    next.invulnUntil = Math.max(next.invulnUntil, w.now + 500);
+    w.tagReady = w.now + 1200;
+    w.rings.push({ x: next.x, y: next.y, r: 90, born: w.now, color: '#38bdf8' });
+    w.popups.push({ x: next.x, y: next.y - next.size, text: '태그!', color: '#7dd3fc', born: w.now });
+    play('magic');
+    return true;
 };
 
 export const step = (w: World, input: Input, realDt: number, play: (s: Sound) => void) => {
@@ -462,6 +490,8 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             } else f.running = false;
         } else if (!f.act) think(w, f, dt, play);
     }
-    if (player.hp <= 0) w.result = 'lose';
+    // 조종하던 인물이 쓰러지면 남은 동료로 넘어가고, 모두 쓰러지면 끝
+    const lead = w.fighters.find(f => f.role === 'player')!;
+    if (lead.hp <= 0 && !tag(w, undefined, play)) w.result = 'lose';
     else if (cleared(w) && w.room === w.rooms - 1 && w.slow <= 0) w.result = 'win';
 };
