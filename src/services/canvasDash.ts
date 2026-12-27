@@ -21,12 +21,19 @@ export const triggerDash = (): void => {
     const now = performance.now();
     if (!unlocked || now < readyAt) return;
     blinking = blinkUnlocked;
+    battleColor = undefined;
     until = now + (blinking ? BLINK_MS : DURATION_MS);
     readyAt = now + (blinking ? BLINK_COOLDOWN_MS : COOLDOWN_MS);
 };
 
+/** 효과 색: 지도는 배운 이동 스킬의 색, 전투는 지금 쓰는 스킬의 색 */
+let mapColor: string | null = null;
+let battleColor: string | null | undefined;
+export const setMoveFxColor = (color: string | null): void => { mapColor = color; };
+
 /** 전투처럼 따로 움직이는 화면에서 돌진 연출만 켠다. 돌려받은 함수를 부르면 끈다. */
-export const playDashFx = (): (() => void) => {
+export const playDashFx = (color: string | null = null): (() => void) => {
+    battleColor = color;
     const end = performance.now() + 2000;
     blinking = false;
     until = end;
@@ -107,7 +114,33 @@ const teleportSheet = (): HTMLImageElement | null => {
     return tpSheet.complete && tpSheet.naturalWidth > 0 ? tpSheet : null;
 };
 
-const stamp = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, col: number, row: number, x: number, y: number, size: number, anchorY: number, angle = 0) => {
+const tinted = new Map<string, HTMLCanvasElement>();
+/** 효과 그림을 색으로 물들인다. 밝은 심지는 살려 두고, 한 번 만든 것은 다시 쓴다. */
+const paint = (img: HTMLImageElement | null, color: string | null): CanvasImageSource | null => {
+    if (!img || !color) return img;
+    const key = `${img.src}|${color}`;
+    let out = tinted.get(key);
+    if (!out) {
+        out = document.createElement('canvas');
+        out.width = img.naturalWidth;
+        out.height = img.naturalHeight;
+        const c = out.getContext('2d');
+        if (!c) return img;
+        c.drawImage(img, 0, 0);
+        c.globalCompositeOperation = 'multiply';
+        c.fillStyle = color;
+        c.fillRect(0, 0, out.width, out.height);
+        c.globalCompositeOperation = 'destination-in';
+        c.drawImage(img, 0, 0);
+        c.globalCompositeOperation = 'source-atop';
+        c.globalAlpha = 0.25;
+        c.drawImage(img, 0, 0);
+        tinted.set(key, out);
+    }
+    return out;
+};
+
+const stamp = (ctx: CanvasRenderingContext2D, img: CanvasImageSource, col: number, row: number, x: number, y: number, size: number, anchorY: number, angle = 0) => {
     ctx.save();
     ctx.translate(x, y);
     if (angle) ctx.rotate(angle);
@@ -135,7 +168,8 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
         tr.y = footY;
     }
     tr.seen = now;
-    const img = fxSheet();
+    const color = battleColor !== undefined ? battleColor : mapColor;
+    const img = paint(fxSheet(), color);
     const step = Math.hypot(footX - tr.x, footY - tr.y);
     // 순간 이동(맵 전환 등)은 흔적을 남기지 않는다
     if (step > 120) {
@@ -146,7 +180,7 @@ export const drawWithDash = (ctx: CanvasRenderingContext2D, footX: number, footY
         tr.angle = Math.atan2(footY - tr.y, footX - tr.x);
     }
     // 순간이동: 떠난 자리와 나타난 자리에 섬광을 남기고, 옮기는 동안은 캐릭터를 그리지 않는다
-    const tpImg = teleportSheet();
+    const tpImg = paint(teleportSheet(), color);
     if (blinking && now < until) {
         if (tr.hidden !== until) {
             tr.hidden = until;

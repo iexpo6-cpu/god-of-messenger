@@ -63,6 +63,13 @@ export const resolveBg3AttackShinryoku = (unitElement: string | undefined, skill
     return isKnownShinryoku(unitElement) ? unitElement : '무속성';
 };
 
+/** 돌진·순간이동 효과 색: 연구소에서 정한 색 → 신력 계통 색 → 없으면 원래 그림 색(null) */
+export const getMoveSkillColor = (skill: Skill | null | undefined, element?: string): string | null => {
+    // 그라데이션은 첫 색을 쓴다
+    const custom = (skill as any)?.vfxColor?.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})/)?.[0];
+    return custom || BG3_SHINRYOKU_COLORS[resolveBg3AttackShinryoku(element, skill || null)] || null;
+};
+
 /** 계통 → 공격 지점에 남는 지면 (무기강화·신체강화는 지면을 남기지 않는 순수 물리 계통) */
 export const SHINRYOKU_TO_SURFACE: Record<string, Bg3SurfaceType> = {
     화염계: 'fire',

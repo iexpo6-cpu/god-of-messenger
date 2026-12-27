@@ -30,7 +30,7 @@ import {
     getBg3ComboSurfaceOp,
     getBg3SurfaceDuration,
     getBg3SurfaceEvasionBonus,
-    resolveBg3AttackShinryoku
+    resolveBg3AttackShinryoku, getMoveSkillColor
 } from './bg3ElementCombos';
 
 export type Bg3ArenaTier = 'skirmish' | 'boss' | 'mythic_boss' | 'war';
@@ -864,7 +864,7 @@ export const getBg3SkillTargeting = (unit: Bg3Unit, skill: Skill | null): Bg3Ski
             isDashMove: isDashMoveTier(skill.tier),
             isRanged: true,
             shinryokuType,
-            vfxColor: skill.vfxColor || '#c084fc'
+            vfxColor: getMoveSkillColor(skill, unit.element) || '#c084fc'
         };
     }
 

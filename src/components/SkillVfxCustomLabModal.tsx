@@ -2396,6 +2396,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     </h5>
                                                     <p className="text-xs text-slate-400">
                                                         단색 타격 오라 또는 다채로운 그라데이션 오라를 직접 지정합니다.
+                                                        {currentSelectedSkill?.type === SkillType.TELEPORT && <span className="block text-cyan-300 mt-0.5">이 색은 지도와 전투의 돌진·순간이동 효과에도 적용됩니다. 비워 두면 신력 계통 색을 씁니다.</span>}
                                                     </p>
                                                 </div>
 

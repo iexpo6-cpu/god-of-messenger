@@ -1,5 +1,6 @@
 
-import { setDashUnlocked, setBlinkUnlocked } from './services/canvasDash';
+import { setDashUnlocked, setBlinkUnlocked, setMoveFxColor } from './services/canvasDash';
+import { getMoveSkillColor } from './services/bg3ElementCombos';
 import { isMoveSkill } from './services/skillZoneService';
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import ClassLiberationPrompt from './components/ClassLiberationPrompt';
@@ -164,7 +165,11 @@ const App: React.FC = () => {
     setDashUnlocked(!!character?.skills?.some(s => s.type === SkillType.TELEPORT));
     // 세컨드 클래스 이상의 텔레포트를 배웠으면 지도에서도 순간이동
     setBlinkUnlocked(!!character?.skills?.some(s => s.type === SkillType.TELEPORT && !isMoveSkill(s)));
-  }, [character?.skills]);
+    // 효과 색은 순간이동 스킬(없으면 이동 스킬)을 따른다
+    const moveSkills = character?.skills?.filter(s => s.type === SkillType.TELEPORT) || [];
+    const main = moveSkills.filter(s => !isMoveSkill(s)).pop() || moveSkills[moveSkills.length - 1];
+    setMoveFxColor(main ? getMoveSkillColor(main, character?.shinryokuType) : null);
+  }, [character?.skills, character?.shinryokuType]);
   useMonthlyWorldNews(character, view, setCharacter, setWorldNewsList);
   useConnectionNewsStage(messages, character, view);
 

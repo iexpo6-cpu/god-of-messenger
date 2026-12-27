@@ -135,6 +135,7 @@ import {
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
+import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -2132,8 +2133,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     );
 
     /** 달려서 옮기기: 이동력은 쓰지 않고, 지도 돌진과 같은 먼지·속도선·잔상을 붙인다 */
-    const dashTo = async (unitId: string, x: number, y: number, path?: Array<{ x: number; y: number }>, free = false) => {
-        const stopFx = playDashFx();
+    const dashTo = async (unitId: string, x: number, y: number, path?: Array<{ x: number; y: number }>, free = false, color: string | null = null) => {
+        const stopFx = playDashFx(color);
         dashUnitRef.current = unitId;
         try {
             await animateMove(unitId, x, y, false, path, { ms: fastMode ? 160 : 300, free });
@@ -2233,7 +2234,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         return false;
                     }
                     addFloatText(caster.x, caster.y - 32, '💨 이동!', '#38bdf8', 1.2);
-                    await dashTo(caster.id, movePlan.end.x, movePlan.end.y, movePlan.path.points, true);
+                    await dashTo(caster.id, movePlan.end.x, movePlan.end.y, movePlan.path.points, true, getMoveSkillColor(skill, caster.element));
                     setUnits(prev =>
                         prev.map(u => {
                             if (u.id !== caster.id) return u;
@@ -2253,7 +2254,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     if (!fromAi) setBusySafe(false);
                     return true;
                 }
-                spawnParticles(caster.x, caster.y, '#c084fc', 26, 4.0);
+                spawnParticles(caster.x, caster.y, targeting.vfxColor, 26, 4.0);
                 addFloatText(caster.x, caster.y - 32, '⚡ 순간이동!', '#c084fc', 1.2);
                 setUnits(prev =>
                     prev.map(u => {
@@ -2473,11 +2474,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 돌진도 장애물을 뚫지 않고 돌아서 간다
                     const dashPlan = planBg3Move(liveCasterInit, landX, landY, 999, arena.obstacles, unitsRef.current, arenaW, arenaH);
                     if (dashPlan) {
-                        await dashTo(liveCasterInit.id, dashPlan.end.x, dashPlan.end.y, dashPlan.path.points);
+                        await dashTo(liveCasterInit.id, dashPlan.end.x, dashPlan.end.y, dashPlan.path.points, false, getMoveSkillColor(skill, liveCasterInit.element));
                         casterAfterMoveX = dashPlan.end.x;
                         casterAfterMoveY = dashPlan.end.y;
                     } else {
-                        await dashTo(liveCasterInit.id, landX, landY);
+                        await dashTo(liveCasterInit.id, landX, landY, undefined, false, getMoveSkillColor(skill, liveCasterInit.element));
                         casterAfterMoveX = landX;
                         casterAfterMoveY = landY;
                     }
@@ -2485,7 +2486,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     pushCombatLog(`💨 ${liveCasterInit.name}이(가) [${skill?.name}] 돌진 이동 공격!`, 'info', roundNum);
                 } else {
                     // 텔레포트: 장애물·기회공격 무시하고 즉시 순간이동!
-                    spawnParticles(liveCasterInit.x, liveCasterInit.y, '#c084fc', 24, 4.0);
+                    spawnParticles(liveCasterInit.x, liveCasterInit.y, getMoveSkillColor(skill, liveCasterInit.element) || '#c084fc', 24, 4.0);
                     addFloatText(liveCasterInit.x, liveCasterInit.y - 32, '⚡ 순간이동!', '#c084fc', 1.15);
                     // 한 칸에 바로 옮기지 않고 아주 빠르게 미끄러져 가서(이동력은 쓰지 않음) 갑자기 사라졌다 나타나는 어색함을 줄인다
                     await animateMove(liveCasterInit.id, landX, landY, false, undefined, { ms: fastMode ? 110 : 180, free: true });
