@@ -16,7 +16,7 @@ export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
 import type { ClassTier, Item, Skill } from '../types';
 
-export type SkillId = 'attack' | 'dodge' | `s${number}`;
+export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
 export interface Slot {
     name: string; form: SkillForm; mp: number; cooldown: number;
@@ -38,8 +38,11 @@ export const DEFAULT_KIT: Partial<Record<SkillId, Slot>> = {
     s2: { name: '회전베기', form: 'spin', mp: 12, cooldown: 6000 },
     s3: { name: '신력폭발', form: 'blast', mp: 25, cooldown: 10000 }
 };
-const BASIC: Record<'attack' | 'dodge', { mp: number; cooldown: number }> = { attack: { mp: 0, cooldown: 0 }, dodge: { mp: 0, cooldown: 1100 } };
-export const costOf = (f: Fighter, id: SkillId): { mp: number; cooldown: number } | undefined => id === 'attack' || id === 'dodge' ? BASIC[id] : f.kit?.[id];
+const BASIC: Record<'attack' | 'dodge' | 'jump', { mp: number; cooldown: number }> = { attack: { mp: 0, cooldown: 0 }, dodge: { mp: 0, cooldown: 1100 }, jump: { mp: 0, cooldown: 0 } };
+const JUMP_SPEED = 620;
+/** 이 높이 위로 뜨면 바닥을 치는 공격은 닿지 않는다 */
+const CLEAR_HEIGHT = 40;
+export const costOf = (f: Fighter, id: SkillId): { mp: number; cooldown: number } | undefined => id === 'attack' || id === 'dodge' || id === 'jump' ? BASIC[id] : f.kit?.[id];
 /** 게임 계산식이 없을 때의 배수 */
 const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0, buff: 0, blink: 2, item: 0 };
 
@@ -149,9 +152,10 @@ export const cleared = (w: World) => alive(w, 'enemy').length === 0;
 
 const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number, push: number, play: (s: Sound) => void, lift = 0) => {
     if (to.hp <= 0 || w.now < to.invulnUntil) return false;
+    if (from.team === 'enemy' && to.z > CLEAR_HEIGHT) return false;
     const real = from.calc?.(to, slot);
     const crit = real ? !!real.crit : from.team === 'ally' && Math.random() < 0.18;
-    const form = slot === 'attack' || slot === 'dodge' ? undefined : from.kit?.[slot]?.form;
+    const form = slot === 'attack' || slot === 'dodge' || slot === 'jump' ? undefined : from.kit?.[slot]?.form;
     const base = real ? real.damage * (form ? 1 : mult) : from.power * (form ? FORM_POWER[form] : mult) * (crit ? 1.7 : 1);
     const damage = Math.max(1, Math.round(base * (0.9 + Math.random() * 0.2) * ((from.buffUntil || 0) > w.now ? 1.3 : 1)));
     to.hp = Math.max(0, to.hp - damage);
@@ -371,7 +375,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
 
 export const step = (w: World, input: Input, realDt: number, play: (s: Sound) => void) => {
     const player = w.fighters.find(f => f.role === 'player')!;
-    for (const id of input.pressed) if (id !== 'dodge') player.queued = { id: player.queued && id === 'attack' && player.queued.id !== 'attack' && player.queued.until > w.now ? player.queued.id : id, until: w.now + 240 };
+    for (const id of input.pressed) if (id !== 'dodge' && id !== 'jump') player.queued = { id: player.queued && id === 'attack' && player.queued.id !== 'attack' && player.queued.until > w.now ? player.queued.id : id, until: w.now + 240 };
     if (w.freeze > 0) { w.freeze -= realDt; return; }
     let dt = realDt;
     if (w.slow > 0) { w.slow -= realDt; dt *= 0.28; }
@@ -386,7 +390,8 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
         if (f.vz || f.z > 0) {
             f.vz -= GRAVITY * dt / 1000;
             f.z = Math.max(0, f.z + f.vz * dt / 1000);
-            if (f.z === 0 && f.vz < 0) { f.vz = 0; if (f.hp > 0) f.stunUntil = w.now + 320; }
+            // 띄워진 적만 착지 뒤에 잠깐 굳는다
+            if (f.z === 0 && f.vz < 0) { f.vz = 0; if (f.hp > 0 && f.team === 'enemy') f.stunUntil = w.now + 320; }
         }
         if (f.push) {
             f.x = clamp(f.x + f.push * dt / 1000, 40, ROOM_WIDTH - 40);
@@ -406,7 +411,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             play('magic');
         }
         if (f.telegraph && w.now - f.telegraph.start >= f.telegraph.ms) land(w, f, play);
-        if (w.now < f.stunUntil || f.z > 0) { f.walking = false; f.running = false; continue; }
+        if (w.now < f.stunUntil || (f.z > 0 && f.team === 'enemy')) { f.walking = false; f.running = false; continue; }
         const act = f.act;
         if (act) {
             if (act.hitAt && !act.done && w.now >= act.hitAt) {
@@ -425,6 +430,8 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             if (w.now >= act.until) f.act = undefined;
         }
         if (f.role === 'player') {
+            // 점프: 뛴 채로 움직이고 때릴 수 있고, 바닥을 치는 공격을 넘는다
+            if (input.pressed.has('jump') && f.z === 0 && f.act?.skill !== 'dodge') { f.vz = JUMP_SPEED; f.z = 1; play('miss'); }
             // 회피는 다른 동작을 끊을 수 있고, 평타는 앞 타격 뒤에 이어 칠 수 있다
             if (input.pressed.has('dodge') && f.act?.skill !== 'dodge') { if (start(w, f, 'dodge', play)) continue; }
             // 타격이 나간 뒤에는 다음 동작이나 이동으로 바로 끊을 수 있다
@@ -450,7 +457,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             if (!f.act) {
                 const dir = Math.abs(input.vx) > 0.5 ? Math.sign(input.vx) : 0;
                 if (dir !== f.runDir) { f.runDir = dir; f.runFrom = w.now; }
-                f.running = !!dir && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
+                f.running = !!dir && f.z === 0 && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
                 move(f, input.vx, input.vy, dt, f.running ? 1.65 : 1);
             } else f.running = false;
         } else if (!f.act) think(w, f, dt, play);

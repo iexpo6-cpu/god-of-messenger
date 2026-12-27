@@ -1,8 +1,8 @@
 /**
  * 실시간 벨트스크롤 전투(시험판) 화면과 조작.
- * 이동: 방향키/WASD, D패드 · 평타 J(Z) · 스킬 K, L, I · 회피 Space
+ * 이동: 방향키/WASD, D패드 · 평타 J(Z) · 스킬 K, L, I · 회피 Space · 점프 K(Shift)
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
 import { cleared, costOf, ROOM_WIDTH, step, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
@@ -16,14 +16,14 @@ import { Maximize2 } from 'lucide-react';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
 import { getItemImage, getSkillIconComponent } from '../../services/rpgIconService';
 import { getRegisteredSkillImage } from '../../services/visualManager';
-import { CombatVFXOverlay, combatVfxBus } from '../CombatVFX';
+import { CombatVFXOverlay, type CombatVFXData } from '../CombatVFX';
 import { castSkillFx, drawSkillFx, newSkillFx, preloadFighterFx, type SkillFxState } from './skillFx';
 import { handOf } from '../../services/handAnchor';
 
 const VIEW_H = 900;
 /** 바닥의 가장 뒤쪽 줄이 화면에서 놓이는 높이 */
 const FLOOR_TOP = 576;
-const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', Space: 'dodge' };
+const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', Space: 'dodge', KeyK: 'jump', ShiftLeft: 'jump', ShiftRight: 'jump' };
 /** 평타 키를 이만큼 누르고 있으면 그때부터 연타 */
 const HOLD_REPEAT = 280;
 const SLOTS = Array.from({ length: 10 }, (_, i) => `s${i + 1}` as SkillId);
@@ -314,8 +314,12 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
         return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
     }, []);
 
-    // 화면을 나갈 때 남은 연출을 지운다
-    useEffect(() => () => combatVfxBus.emit(null), []);
+    // 지금 재생 중인 스킬 애니메이션. 인물마다 하나씩 겹쳐 보여 준다
+    const [vfxList, setVfxList] = useState<{ owner: string; vfx: CombatVFXData }[]>([]);
+    const showVfx = useCallback((owner: string, vfx: CombatVFXData) => {
+        setVfxList(list => [...list.filter(v => v.owner !== owner), { owner, vfx }]);
+        window.setTimeout(() => setVfxList(list => list.filter(v => v.vfx.id !== vfx.id)), vfx.duration || 650);
+    }, []);
 
     useEffect(() => {
         let frame = 0;
@@ -354,7 +358,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 w = worldRef.current = createRoom(w.room + 1, w.fighters.filter(f => f.team === 'ally'));
                 effects.current = [];
                 skillFx.current = newSkillFx();
-                combatVfxBus.emit(null);
+                setVfxList([]);
                 w.fighters.forEach(f => { if (f.role === 'boss') preloadBossSheet(f.visualUrl); });
             }
             const canvas = canvasRef.current;
@@ -385,7 +389,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                     at: (x, y) => ({ x: canvas.offsetLeft + (x - camera) * scale, y: canvas.offsetTop + y * scale }),
                     scale,
                     floorTop: FLOOR_TOP
-                });
+                }, vfx => showVfx(f.id, vfx));
             }
             if (time - shown > 90) {
                 shown = time;
@@ -393,21 +397,21 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 setHud({
                     me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
                     allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp })),
-                    wait: Object.fromEntries((['attack', 'dodge', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
+                    wait: Object.fromEntries((['attack', 'dodge', 'jump', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
                 });
             }
         };
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
-    }, [createRoom]);
+    }, [createRoom, showVfx]);
 
     const button = (id: SkillId, big = false) => {
         const cost = costOf(hud.me, id);
         if (!cost) return null;
         const slot = hud.me.kit?.[id];
-        const name = id === 'attack' ? '평타' : id === 'dodge' ? '회피' : slot!.name;
+        const name = id === 'attack' ? '평타' : id === 'dodge' ? '회피' : id === 'jump' ? '점프' : slot!.name;
         const index = SLOTS.indexOf(id);
-        const key = id === 'attack' ? 'J' : id === 'dodge' ? 'Space' : formatKeyDisplay(binds.current[index]);
+        const key = id === 'attack' ? 'J' : id === 'dodge' ? 'Space' : id === 'jump' ? 'K' : formatKeyDisplay(binds.current[index]);
         const wait = hud.wait[id] || 0;
         const poor = hud.mp < cost.mp || !!slot?.locked || slot?.count === 0;
         const skill = slot?.source?.skill;
@@ -449,7 +453,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     return (
         <div ref={boxRef} className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center select-none">
             <canvas ref={canvasRef} />
-            <div className="absolute inset-0 pointer-events-none overflow-hidden"><CombatVFXOverlay /></div>
+            {vfxList.map(v => <div key={v.vfx.id} className="absolute inset-0 pointer-events-none overflow-hidden"><CombatVFXOverlay vfx={v.vfx} /></div>)}
             <div className="absolute top-2 left-2 w-52 max-w-[45%] space-y-1 pointer-events-none">
                 <div className="h-4 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-rose-500" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} /></div>
                 <div className="h-2.5 rounded bg-black/70 border border-white/20 overflow-hidden"><div className="h-full bg-sky-400" style={{ width: `${hud.mp / hud.me.maxMp * 100}%` }} /></div>
@@ -476,7 +480,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             <UnifiedCanvasDpad dpadVectorRef={pad} onInteract={() => pressed.current.add('attack')} />
             <div className="absolute bottom-4 right-3 flex flex-col items-end gap-2">
                 <div className="flex flex-wrap-reverse justify-end gap-1.5 w-[19.5rem] max-w-[60vw]">{SLOTS.map(id => button(id))}</div>
-                <div className="flex gap-2 items-end">{button('dodge')}{button('attack', true)}</div>
+                <div className="flex gap-2 items-end">{button('dodge')}{button('jump')}{button('attack', true)}</div>
             </div>
             {hud.result && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 z-50">

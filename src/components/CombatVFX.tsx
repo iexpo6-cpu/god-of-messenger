@@ -38,6 +38,10 @@ export interface CombatVFXData {
     frameDelayMs?: number;
     /** 시전자의 화면 좌표(px, 손·가슴 높이). 프레임 이펙트를 시전자 기준으로 놓을 때 쓴다 */
     casterScreenPos?: { x: number; y: number };
+    /** 시전자가 왼쪽을 볼 때 그림을 좌우로 뒤집는다 */
+    mirror?: boolean;
+    /** 스킬명 배너와 배경 번짐 없이 효과만 (동료처럼 곁에서 함께 터지는 것) */
+    quiet?: boolean;
 }
 
 // ============================================================================
@@ -1767,21 +1771,22 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
     return (
         <div ref={overlayRef} className="absolute inset-0 z-50 pointer-events-none overflow-hidden flex items-center justify-center">
             {/* 1. 가벼운 배경 타격 스포트라이트 */}
-            <div
+            {!vfx.quiet && <div
                 className="absolute inset-0 transition-opacity duration-300"
                 style={{
                     background: targetPos
                         ? `radial-gradient(circle at ${targetPos.x}px ${targetPos.y}px, ${theme.bgGlow} 0%, transparent ${isAoe ? '75%' : '50%'})`
                         : `radial-gradient(circle at center, ${theme.bgGlow} 0%, transparent 65%)`
                 }}
-            />
+            />}
 
             {/* 2. 플레이어 커스텀 프레임 애니메이션 (8x8 등 초고속 60FPS 보간 렌더러) */}
             {vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0 && vfx.frameAnimation.renderMode !== 'vfx_only' && framePhase !== 'wait' && (
                 <FrameEffectLayer
                     key={vfx.id}
                     anim={vfx.frameAnimation}
-                    placement={fxPlacement}
+                    // 날아가거나 이미 방향을 맞춘 것은 그대로 둔다
+                    placement={vfx.mirror && fxPlacement && !fxPlacement.from && !fxPlacement.rotateDeg && !fxPlacement.flipX ? { ...fxPlacement, flipX: true } : fxPlacement}
                     fallback={targetPos}
                     boxSize={fxBoxSize}
                     done={framePhase === 'done'}
@@ -1790,7 +1795,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             )}
 
             {/* 3. 상단 스킬명 타이포그래피 배너 */}
-            {vfx.skillName && (
+            {vfx.skillName && !vfx.quiet && (
                 <motion.div
                     initial={{ y: -24, opacity: 0, scale: 0.9 }}
                     animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -1834,13 +1839,13 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                                   left: `${targetPos.x}px`,
                                   top: `${targetPos.y}px`,
                                   ...(vfx.vfxPixelSize ? { width: `${vfx.vfxPixelSize}px`, height: `${vfx.vfxPixelSize}px` } : {}),
-                                  transform: `translate(-50%, -50%) scale(${vfx.vfxPixelSize ? 1 : (vfx.vfxScale || 1)})`,
+                                  transform: `translate(-50%, -50%) scale(${vfx.vfxPixelSize ? 1 : (vfx.vfxScale || 1)})${vfx.mirror ? ' scaleX(-1)' : ''}`,
                                   zIndex: 30
                               }
                             : {
                                   position: 'relative',
                                   ...(vfx.vfxPixelSize ? { width: `${vfx.vfxPixelSize}px`, height: `${vfx.vfxPixelSize}px` } : {}),
-                                  transform: `scale(${vfx.vfxPixelSize ? 1 : (vfx.vfxScale || 1)})`,
+                                  transform: `scale(${vfx.vfxPixelSize ? 1 : (vfx.vfxScale || 1)})${vfx.mirror ? ' scaleX(-1)' : ''}`,
                                   zIndex: 30
                               }
                     }

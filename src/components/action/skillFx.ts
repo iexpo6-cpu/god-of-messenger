@@ -2,7 +2,7 @@
  * 실시간 전투의 스킬 연출: 게임 전투(BG3)에서 쓰는 이펙트를 그대로 부른다.
  * 스킬연구소에서 정한 모양·색·프레임 이펙트, 신력 속성 효과, 직접 올린 속성 효과가 여기로 나간다.
  */
-import { combatVfxBus, getFrameAnimDurationMs, preloadSkillFrameAnimations } from '../CombatVFX';
+import { getFrameAnimDurationMs, preloadSkillFrameAnimations, type CombatVFXData } from '../CombatVFX';
 import { drawElementFx, elementFxKindOf, makeElementFx, type ElementFx } from '../bg3/bg3HitFx';
 import { drawTierFx, tierFxOf, type TierFx } from '../../services/tierFxService';
 import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
@@ -24,7 +24,8 @@ export const preloadFighterFx = (fighters: Fighter[]) => fighters.forEach(f => {
  */
 export const castSkillFx = (
     state: SkillFxState, w: World, f: Fighter, now: number,
-    screen: { at: (x: number, y: number) => { x: number; y: number }; scale: number; floorTop: number }
+    screen: { at: (x: number, y: number) => { x: number; y: number }; scale: number; floorTop: number },
+    show: (vfx: CombatVFXData) => void
 ) => {
     const slot = f.act?.skill ? f.kit?.[f.act.skill] : undefined;
     const skill = slot?.source?.skill;
@@ -56,12 +57,14 @@ export const castSkillFx = (
     const tierRatio: Partial<Record<ClassTier, number>> = { [ClassTier.FIRST]: 0.6, [ClassTier.SECOND]: 0.73, [ClassTier.LAST]: 0.86, [ClassTier.FINAL]: 1 };
     let size = Math.round((slot.form === 'blast' ? 460 : slot.form === 'spin' ? 380 : 260) * screen.scale * (tierRatio[skill.tier] ?? 1));
     if (frameAnimation && frameAnimation.playMode !== 'fullscreen') size = Math.max(size, area ? 260 : 360);
-    combatVfxBus.emit({
+    show({
         id: `action_vfx_${f.id}_${now}`,
         shinryokuType: element,
         tier: support ? 'BUFF' : skill.type === SkillType.DEBUFF ? 'DEBUFF' : skill.tier || ClassTier.FIRST,
         isAoe: area,
         attackerName: f.name,
+        mirror: f.face < 0,
+        quiet: f.role !== 'player',
         skillName: skill.name,
         // 실시간이라 게임 전투보다 짧게 보여 준다. 컷인은 흐름을 끊어 띄우지 않는다
         duration: frameAnimation ? getFrameAnimDurationMs(frameAnimation) + 100 : 650,

@@ -132,7 +132,8 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
             name: skill.name, form,
             mp: Math.min(skill.mpCost || 0, Math.floor(maxMp * 0.5)),
             cooldown: form === 'rush' ? 4000 : form === 'spin' ? 6000 : form === 'blast' ? 9000 : 14000,
-            heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined
+            heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined,
+            source: { skill }
         };
     });
     return makeFighter({
