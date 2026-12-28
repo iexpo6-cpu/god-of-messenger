@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { phaseTitle, surfaceColor } from '../../services/actionRules';
+import { effectsOf, phaseTitle, surfaceColor, type Effect } from '../../services/actionRules';
 import { cleared, costOf, GROUND, PLATFORMS, ROOM_WIDTH, step, surfaceBelow, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
@@ -41,6 +41,7 @@ const slotOfKey = (e: KeyboardEvent, binds: string[]) => {
 };
 const MOVES: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 
+const statusAtlas = `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/status_icons.webp`;
 const stageFile = (name: string) => `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/action/${name}`;
 
 /**
@@ -387,8 +388,8 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.fillStyle = '#fbbf24';
         ctx.strokeStyle = '#000';
         ctx.lineWidth = 4;
-        ctx.strokeText(`${w.hits} HIT`, width - 24, 150);
-        ctx.fillText(`${w.hits} HIT`, width - 24, 150);
+        ctx.strokeText(`${w.hits} HIT`, width - 24, 330);
+        ctx.fillText(`${w.hits} HIT`, width - 24, 330);
     }
 };
 
@@ -419,7 +420,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const skillFx = useRef(newSkillFx());
     const cast = useRef(new WeakSet<object>());
     const tap = useRef({ code: '', at: 0, running: false });
-    const [hud, setHud] = useState(() => ({ me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number; sprite?: string }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
+    const [hud, setHud] = useState(() => ({ effects: { buffs: [] as Effect[], ailments: [] as Effect[] }, me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number; sprite?: string }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
@@ -553,6 +554,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 shown = time;
                 const me = w.fighters.find(f => f.role === 'player')!;
                 setHud({
+                    effects: effectsOf(w, me),
                     me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
                     allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp, sprite: f.spriteUrl })),
                     wait: Object.fromEntries((['attack', 'dodge', 'jump', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
@@ -608,6 +610,40 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
         );
     };
 
+    // 아이콘만 두고, 마우스를 올리거나 누르면 설명을 보여 준다
+    const [tip, setTip] = useState('');
+    const chip = (e: Effect, side: 'left' | 'right') => {
+        const art = e.skill ? e.skill.imageUrl || getRegisteredSkillImage(e.skill.id) || getRegisteredSkillImage(e.skill.name) : undefined;
+        const Icon = e.skill && !art ? getSkillIconComponent(e.skill) : undefined;
+        const key = side + e.name;
+        return (
+            <button
+                key={key}
+                type="button"
+                aria-label={`${e.name} ${e.detail}`}
+                onPointerEnter={ev => { if (ev.pointerType === 'mouse') setTip(key); }}
+                onPointerLeave={ev => { if (ev.pointerType === 'mouse') setTip(''); }}
+                onPointerDown={ev => { if (ev.pointerType !== 'mouse') { ev.preventDefault(); setTip(t => t === key ? '' : key); } }}
+                className="pointer-events-auto relative w-8 h-8 shrink-0 rounded-md border bg-black/70 select-none touch-none"
+                style={{ borderColor: e.color }}
+            >
+                <span className="absolute inset-0 overflow-hidden rounded-[5px] flex items-center justify-center">
+                    {art ? <img src={art} alt="" draggable={false} className="w-full h-full object-cover" />
+                        : Icon ? <Icon size={20} className="text-amber-200" />
+                            : <span className="w-full h-full" style={{ backgroundImage: `url(${statusAtlas})`, backgroundSize: '500% 400%', backgroundPosition: `${(e.icon % 5) * 25}% ${Math.floor(e.icon / 5) * 100 / 3}%` }} />}
+                </span>
+                {e.left !== undefined && <span className="absolute right-0.5 bottom-0 text-[10px] leading-none font-black text-white [text-shadow:0_0_3px_#000,0_0_3px_#000]">{e.left}</span>}
+                {tip === key && (
+                    <span role="tooltip" className={`absolute top-9 z-30 w-max max-w-[14rem] rounded-lg border bg-slate-950/95 px-2.5 py-1.5 text-left text-[11px] leading-snug ${side === 'right' ? 'right-0' : 'left-0'}`} style={{ borderColor: e.color }}>
+                        <span className="block font-black" style={{ color: e.color }}>{e.name}</span>
+                        <span className="block text-slate-200 whitespace-pre-line">{e.detail}</span>
+                        {e.left !== undefined && <span className="block text-slate-400">남은 시간 {e.left}초</span>}
+                    </span>
+                )}
+            </button>
+        );
+    };
+
     return (
         <div ref={boxRef} className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center select-none">
             <canvas ref={canvasRef} />
@@ -616,7 +652,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                     <div className="absolute inset-0" ref={el => { const at = anchors.current.get(v.vfx.id); if (at) at.el = el; }}><CombatVFXOverlay vfx={v.vfx} /></div>
                 </div>
             ))}
-            <div className="absolute top-2 left-2 w-52 max-w-[45%] space-y-1 pointer-events-none">
+            <div className="absolute top-2 left-2 z-20 w-52 max-w-[45%] space-y-1 pointer-events-none">
                 <div className="relative h-4 rounded bg-black/70 border border-white/20 overflow-hidden">
                     <div className="h-full bg-rose-600" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} />
                     <span className="absolute inset-0 flex items-center justify-center text-[10px] leading-none font-black text-white [text-shadow:0_0_3px_#000]">HP {formatCompactKorean(Math.ceil(hud.hp))} / {formatCompactKorean(hud.me.maxHp)} ({Math.ceil(hud.hp / hud.me.maxHp * 100)}%)</span>
@@ -639,6 +675,10 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                         <span className="text-sky-300 font-black">{i === 0 ? 'Tab' : '태그'}</span>
                     </button>
                 ))}
+                <div className="flex flex-wrap gap-1" aria-label="상태이상">{hud.effects.ailments.map(e => chip(e, 'left'))}</div>
+            </div>
+            <div className="absolute top-12 right-2 z-20 flex flex-wrap justify-end gap-1 max-w-[45%] pointer-events-none" aria-label="버프">
+                {hud.effects.buffs.map(e => chip(e, 'right'))}
             </div>
             <div className="absolute top-2 right-2 flex gap-2">
                 <button

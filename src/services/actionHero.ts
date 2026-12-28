@@ -106,14 +106,17 @@ const quickSlots = (character: Character, maxMp: number) => {
     return { kit, skillOf };
 };
 
-const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | 'companion'): Fighter => {
-    const stats = calculateFinalStats(entity).finalStats;
+const fighterOf = (source: any, owner: Character, id: string, role: 'player' | 'companion'): Fighter => {
+    // 버프가 상태로 쌓이므로 저장 데이터가 아닌 복사본으로 싸운다
+    const entity: any = structuredClone(source);
+    let stats = calculateFinalStats(entity).finalStats;
     const weapon = weaponFxKind(entity) || 'knuckle';
     const ranged = isRangedWeaponFx(weapon);
     const loc = owner.currentLocation;
     const maxMp = Math.max(1, stats.maxMp || 1);
     const { kit, skillOf } = quickSlots(entity, maxMp);
-    return makeFighter({
+    const fighter = makeFighter({
+        entity,
         id, role, name: entity.name, team: 'ally',
         hp: stats.maxHp, maxMp, power: stats.str || 10, ranged, weapon,
         weaponGrade: weaponGradeOf(entity), weaponArt: (entity as any).customWeaponArt?.[weapon],
@@ -134,6 +137,8 @@ const fighterOf = (entity: any, owner: Character, id: string, role: 'player' | '
             return { damage: Math.max(r.damage, basic.damage * 1.7), crit: r.crit };
         }
     });
+    fighter.refresh = () => { stats = calculateFinalStats(entity).finalStats; };
+    return fighter;
 };
 
 /** 알아서 싸우는 동료가 혼자 다 쓸어버리지 않게 약하게 친다. 태그로 직접 조종하면 제 힘을 낸다 */
@@ -167,7 +172,7 @@ export const heroParty = (character: Character): Fighter[] => {
                 tacticsHpThreshold: entity.tacticsHpThreshold, tacticsMpThreshold: entity.tacticsMpThreshold,
                 tacticsMovement: entity.tacticsMovement, tacticsTarget: entity.tacticsTarget, tacticsAvoidDanger: entity.tacticsAvoidDanger
             },
-            lifeEntity: structuredClone(entity)
+            lifeEntity: f.entity
         });
         if (u) Object.assign(f, {
             element: u.element, shield: u.shieldHp, manaShield: u.manaShieldRatio, dmgReduce: u.passiveDmgRedPct,
@@ -215,4 +220,4 @@ export const enemyFighter = (party: Fighter[], data: Enemy, f: Partial<Fighter> 
 const heroEntity = new WeakMap<Fighter, { entity: any; owner: Character }>();
 
 export const rememberHeroes = (party: Fighter[], character: Character) =>
-    party.forEach((f, i) => heroEntity.set(f, { entity: i ? character.companions![i - 1] : character, owner: character }));
+    party.forEach((f, i) => heroEntity.set(f, { entity: f.entity || (i ? character.companions![i - 1] : character), owner: character }));

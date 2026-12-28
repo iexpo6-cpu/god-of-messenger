@@ -12,6 +12,9 @@ import { bossKindOf, bossPhaseInfo, clampBossHp, PATTERNS, SKILL_NAMES } from '.
 import { applyBg3SurfaceOps, BG3_SURFACE_INFO, findBg3Combo, getBg3ComboSurfaceOp, getBg3SurfaceTurnEffect, resolveBg3AttackShinryoku } from './bg3ElementCombos';
 import { getBg3TargetBias, planBg3Tactic } from './bg3Tactics';
 import { CombatShieldService } from './combatShieldService';
+import { applyBg3SkillBuffs } from './bg3CombatSyncBridge';
+import { calculateFinalStats } from '../utils/statCalculation';
+import { POWER_UP_ICON, statusIconIndex } from './statusIconService';
 import { isShinryokuWeaknessHit } from './shinryokuBreakService';
 import { formatCompactKorean as unit } from '../utils/dateFormat';
 import { GROUND, type Fighter, type SkillId, type Telegraph, type World } from './actionCombat';
@@ -46,6 +49,92 @@ const asUnit = (f: Fighter): Bg3Unit => ({
 
 export const has = (f: Fighter, name: string) => !!f.statuses?.some(s => s.name === name);
 export const rooted = (f: Fighter) => has(f, '속박');
+
+export interface Buff {
+    name: string;
+    /** 오른 수치. 줄마다 하나 */
+    lines: string;
+    until: number;
+    skill?: Skill;
+}
+
+const STAT_KEYS = ['str', 'int', 'wis', 'agi', 'def', 'ctrl'];
+
+/**
+ * 회복·강화 기술의 능력치 버프를 BG3 전투와 같은 함수로 건다.
+ * 인물의 복사본에 상태가 쌓여 피해 계산에 그대로 반영되고, 화면에는 실제로 오른 수치를 보여 준다.
+ */
+export const castBuff = (w: World, caster: Fighter, id: SkillId) => {
+    const skill = caster.kit?.[id]?.source?.skill;
+    for (const f of w.fighters.filter(o => o.team === caster.team && o.hp > 0)) {
+        if (!skill || !caster.entity || !f.entity) {
+            // 능력치가 없는 시험 캐릭터는 피해만 올린다
+            if (caster.kit?.[id]?.form === 'buff') setBuff(f, { name: caster.kit[id]!.name, lines: '주는 피해 +30%', until: (f.buffUntil = w.now + 10000) });
+            continue;
+        }
+        const before = calculateFinalStats(f.entity).finalStats as unknown as Record<string, number>;
+        const had = new Map<string, string>((f.entity.statusEffects || []).map((e: any) => [e.name, `${e.effect}/${e.duration}`]));
+        const res = applyBg3SkillBuffs(
+            { ...asUnit(caster), sourceEntity: caster.entity } as Bg3Unit,
+            { ...asUnit(f), sourceEntity: f.entity } as Bg3Unit,
+            skill, true
+        );
+        if (res.shieldGain > 0) {
+            f.shield = Math.max(f.shield || 0, res.shieldGain);
+            say(w, f, `🛡️ +${unit(res.shieldGain)}`, '#38bdf8', 0.9);
+        }
+        const added = (f.entity.statusEffects || []).filter((e: any) => e.name !== '마나 쉴드' && had.get(e.name) !== `${e.effect}/${e.duration}`);
+        if (!added.length) continue;
+        const after = calculateFinalStats(f.entity).finalStats as unknown as Record<string, number>;
+        for (const status of added) {
+            const lines = String(status.effect || '').split(',').map(part => {
+                const text = part.trim();
+                const key = text.split(' ')[0].toLowerCase();
+                const gain = STAT_KEYS.includes(key) ? Math.round((after[key] || 0) - (before[key] || 0)) : 0;
+                const percent = text.match(/[+-]\s*\d+(\.\d+)?%/)?.[0];
+                return gain ? `${key.toUpperCase()} ${gain > 0 ? '+' : ''}${unit(gain)}${percent ? ` (${percent})` : ''}` : text;
+            }).filter(Boolean).join('\n');
+            setBuff(f, { name: status.name, lines, until: w.now + (status.duration || 3) * TURN, skill });
+        }
+        f.refresh?.();
+        say(w, f, skill.name, '#fde047', 0.9);
+    }
+};
+
+const setBuff = (f: Fighter, buff: Buff) => { f.buffs = [...(f.buffs || []).filter(b => b.name !== buff.name), buff]; };
+
+/** 끝난 버프를 인물에게서도 걷어 낸다 */
+const dropBuffs = (f: Fighter, gone: Buff[]) => {
+    if (!gone.length) return;
+    f.buffs = (f.buffs || []).filter(b => !gone.includes(b));
+    if (f.entity) {
+        f.entity.statusEffects = (f.entity.statusEffects || []).filter((e: any) => !gone.some(b => b.name === e.name));
+        f.refresh?.();
+    }
+};
+
+/** 방을 옮길 때 전투 중 상태를 비운다 (시간이 0부터 다시 흐른다) */
+export const clearBuffs = (f: Fighter) => {
+    dropBuffs(f, f.buffs || []);
+    Object.assign(f, { statuses: [], buffUntil: 0, brokenUntil: 0, affinityAt: 0 });
+};
+
+export interface Effect { name: string; detail: string; color: string; left?: number; icon: number; skill?: Skill }
+
+/** 화면에 띄울 버프와 상태이상 */
+export const effectsOf = (w: World, f: Fighter): { buffs: Effect[]; ailments: Effect[] } => {
+    const sec = (until: number) => Math.ceil((until - w.now) / 1000);
+    const buffs: Effect[] = [];
+    for (const b of f.buffs || []) if (b.until > w.now) buffs.push({ name: b.name, detail: b.lines, color: '#fde047', left: sec(b.until), icon: POWER_UP_ICON, skill: b.skill });
+    if ((f.shield || 0) > 0) buffs.push({ name: '보호막', detail: `피해를 ${unit(Math.ceil(f.shield!))} 막음`, color: '#38bdf8', icon: statusIconIndex('보호') });
+    const ailments: Effect[] = (f.statuses || []).filter(s => s.until > w.now).map(s => ({
+        name: s.name, color: s.color, left: sec(s.until), icon: statusIconIndex(s.name),
+        detail: s.kind === 'dot' ? '지속 피해' : s.kind === 'debuff' ? '공방 약화' : s.name === '속박' ? '이동 불가' : '행동 불가'
+    }));
+    if ((f.brokenUntil || 0) > w.now) ailments.push({ name: '신력 브레이크', detail: '받는 피해 1.5배', color: '#fbbf24', left: sec(f.brokenUntil!), icon: statusIconIndex('파열') });
+    if ((f.slow ?? 1) < 1) ailments.push({ name: '둔화', detail: '지면 때문에 느려짐', color: '#ca8a04', icon: statusIconIndex('냉기') });
+    return { buffs, ailments };
+};
 
 export const addStatus = (w: World, to: Fighter, s: Bg3StatusEffect) => {
     if (to.hp <= 0) return;
@@ -178,7 +267,8 @@ export const applySupport = (w: World, caster: Fighter, id: SkillId) => {
     }
     for (const f of friends.filter(o => o.hp > 0)) {
         if (s.cleanse && f.statuses?.length) { f.statuses = []; f.stunUntil = 0; say(w, f, '정화', '#a7f3d0', 0.9); }
-        if (s.shield) {
+        // 능력치가 있는 인물은 castBuff 가 게임 계산식대로 보호막을 두른다
+        if (s.shield && !(caster.entity && s.source?.skill)) {
             const add = Math.round(f.maxHp * s.shield);
             f.shield = Math.max(f.shield || 0, add);
             say(w, f, `🛡️ +${unit(add)}`, '#38bdf8', 0.9);
@@ -203,6 +293,7 @@ export const tickRules = (w: World) => {
     const second = w.now >= w.surfaceTick;
     if (second) w.surfaceTick = w.now + 1000;
     for (const f of w.fighters) {
+        dropBuffs(f, (f.buffs || []).filter(b => b.until <= w.now));
         if (f.hp <= 0) continue;
         if (f.statuses?.length) {
             f.statuses = f.statuses.filter(s => s.until > w.now);

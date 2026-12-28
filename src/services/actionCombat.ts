@@ -31,7 +31,7 @@ import type { ClassTier, Item, Skill } from '../types';
 import type { Bg3StatusEffect } from './bg3ArenaEngine';
 import type { Bg3TacticSettings } from './bg3Tactics';
 import { bossMaxPhase } from './bg3BossPhase';
-import { absorb, addStatus, afterHit, applySupport, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Pool, type Status } from './actionRules';
+import { absorb, addStatus, afterHit, applySupport, castBuff, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Buff, type Pool, type Status } from './actionRules';
 
 export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
@@ -109,6 +109,10 @@ export interface Fighter {
     calc?: (target: Fighter, slot: SkillId) => { damage: number; crit?: boolean };
     /** 버프로 공격력이 오른 상태가 끝나는 때 */
     buffUntil?: number;
+    buffs?: Buff[];
+    /** 이 싸움에서 쓰는 원래 인물의 복사본과, 버프가 바뀐 뒤 능력치를 다시 읽는 함수 */
+    entity?: any;
+    refresh?: () => void;
     /** 바닥에서의 높이와 오르는 속도 */
     z: number;
     vz: number;
@@ -350,13 +354,13 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
         if (f.kit![act.skill!]!.strikes) foes.filter(t => Math.hypot(t.x - f.x, (t.z - f.z) * 1.4) < 150 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 240, play, 450));
     } else if (act.form === 'buff') {
         applySupport(w, f, act.skill!);
+        castBuff(w, f, act.skill!);
         for (const a of alive(w, f.team)) {
-            a.buffUntil = w.now + 10000;
             w.rings.push({ x: a.x, y: a.y - a.z, r: 70, born: w.now, color: '#fbbf24' });
         }
-        w.popups.push({ x: f.x, y: f.y - f.z - f.size * 0.8, text: '공격력 상승', color: '#fde047', born: w.now });
     } else if (act.form === 'heal') {
         applySupport(w, f, act.skill!);
+        castBuff(w, f, act.skill!);
         const rate = f.kit![act.skill!]!.heal || 0.25;
         for (const a of alive(w, f.team)) {
             const up = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * rate));
@@ -451,7 +455,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     // 지원 기술은 적과 떨어져 있어도 쓴다
     const form = orders?.skill && f.kit![orders.skill]!.form;
     if ((form === 'heal' || form === 'buff') && w.now >= f.nextThink) {
-        const needed = form === 'heal' ? alive(w, f.team).some(a => a.hp < a.maxHp) || w.fighters.some(a => a.team === f.team && a.hp <= 0) : (f.buffUntil || 0) < w.now;
+        const needed = form === 'heal' ? alive(w, f.team).some(a => a.hp < a.maxHp) || w.fighters.some(a => a.team === f.team && a.hp <= 0) : !f.buffs?.some(b => b.name === f.kit![orders!.skill!]!.name);
         if (needed && start(w, f, orders!.skill!, play)) { f.walking = false; f.nextThink = w.now + 420; return; }
     }
     // 주인공 곁: 4m(128) 밖으로 나가지 않는다

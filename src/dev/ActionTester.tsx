@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ActionArena from '../components/action/ActionArena';
 import { DEFAULT_KIT, GROUND, makeFighter, phasesOf, type Fighter, type World } from '../services/actionCombat';
+import { clearBuffs } from '../services/actionRules';
 import { enemyFighter, enemyPool, heroParty, listSaves, loadSave, readSaveFile, rememberHeroes, type SlotInfo } from '../services/actionHero';
 import { getRpgSpriteUrlByKey, RPG_SPRITE_CATALOG } from '../services/rpgSpriteManifest';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
@@ -40,6 +41,7 @@ const ActionTester: React.FC = () => {
     const createRoom = useCallback((room: number, allies?: Fighter[]): World => {
         const party = allies ?? (character ? heroParty(character) : testParty());
         if (!allies && character) rememberHeroes(party, character);
+        party.forEach(clearBuffs);
         party.forEach((f, i) => Object.assign(f, { x: 190 - i * 80, y: GROUND, z: 0, vz: 0, air: false, launched: false, face: 1, act: undefined, queued: undefined, push: 0, stunUntil: 0, invulnUntil: 0, ready: {}, comboUntil: 0, nextThink: 0, hurtAt: undefined, hp: Math.max(f.hp, f.maxHp * 0.3) }));
         const pool = enemyPool(character?.level || 8);
         const enemy = (i: number, role: 'monster' | 'boss', over: Omit<Partial<Fighter>, 'role'> = {}) => {
