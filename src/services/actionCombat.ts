@@ -31,7 +31,8 @@ import type { ClassTier, Item, Skill } from '../types';
 import type { Bg3StatusEffect } from './bg3ArenaEngine';
 import type { Bg3TacticSettings } from './bg3Tactics';
 import { bossMaxPhase } from './bg3BossPhase';
-import { absorb, addStatus, afterHit, applySupport, castBuff, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Buff, type Pool, type Status } from './actionRules';
+import { absorb, addStatus, afterHit, applySupport, castBuff, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Timer, type Pool, type Status } from './actionRules';
+import { isAttackSkillWithBuff } from '../utils/finalClassSkillHelper';
 
 export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
@@ -109,10 +110,9 @@ export interface Fighter {
     calc?: (target: Fighter, slot: SkillId) => { damage: number; crit?: boolean };
     /** 버프로 공격력이 오른 상태가 끝나는 때 */
     buffUntil?: number;
-    buffs?: Buff[];
+    timers?: Record<string, Timer>;
     /** 이 싸움에서 쓰는 원래 인물의 복사본과, 버프가 바뀐 뒤 능력치를 다시 읽는 함수 */
     entity?: any;
-    refresh?: () => void;
     /** 바닥에서의 높이와 오르는 속도 */
     z: number;
     vz: number;
@@ -455,7 +455,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     // 지원 기술은 적과 떨어져 있어도 쓴다
     const form = orders?.skill && f.kit![orders.skill]!.form;
     if ((form === 'heal' || form === 'buff') && w.now >= f.nextThink) {
-        const needed = form === 'heal' ? alive(w, f.team).some(a => a.hp < a.maxHp) || w.fighters.some(a => a.team === f.team && a.hp <= 0) : !f.buffs?.some(b => b.name === f.kit![orders!.skill!]!.name);
+        const needed = form === 'heal' ? alive(w, f.team).some(a => a.hp < a.maxHp) || w.fighters.some(a => a.team === f.team && a.hp <= 0) : !f.timers?.[f.kit![orders!.skill!]!.name];
         if (needed && start(w, f, orders!.skill!, play)) { f.walking = false; f.nextThink = w.now + 420; return; }
     }
     // 주인공 곁: 4m(128) 밖으로 나가지 않는다
@@ -595,7 +595,12 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
                 act.done = true;
                 if (act.kind === 'windup') {
                     alive(w, 'ally').filter(t => inFront(f, t, f.reach, LEVEL)).forEach(t => hurt(w, f, t, 'attack', 1, 110, play));
-                } else strike(w, f, play);
+                } else {
+                    strike(w, f, play);
+                    // 공격 기술에 붙은 버프는 쓴 사람에게 건다 (BG3 전투의 복합 스킬)
+                    const skill = act.kind === 'skill' && act.skill ? f.kit?.[act.skill]?.source?.skill : undefined;
+                    if (skill && act.form !== 'buff' && act.form !== 'heal' && isAttackSkillWithBuff(skill)) castBuff(w, f, act.skill!, true);
+                }
             }
             if (act.skill === 'dodge' && !rooted(f)) f.x = clamp(f.x + f.face * 620 * dt / 1000, 40, ROOM_WIDTH - 40);
             if (act.form === 'rush' && w.now - act.start < 260) {

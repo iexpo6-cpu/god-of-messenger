@@ -12,8 +12,8 @@ import { bossKindOf, bossPhaseInfo, clampBossHp, PATTERNS, SKILL_NAMES } from '.
 import { applyBg3SurfaceOps, BG3_SURFACE_INFO, findBg3Combo, getBg3ComboSurfaceOp, getBg3SurfaceTurnEffect, resolveBg3AttackShinryoku } from './bg3ElementCombos';
 import { getBg3TargetBias, planBg3Tactic } from './bg3Tactics';
 import { CombatShieldService } from './combatShieldService';
-import { applyBg3SkillBuffs } from './bg3CombatSyncBridge';
-import { calculateFinalStats } from '../utils/statCalculation';
+import { applyBg3SkillBuffs, applyBg3SkillDebuffs } from './bg3CombatSyncBridge';
+import { refreshBuffDiminishingStatus } from './buffDiminishingManager';
 import { POWER_UP_ICON, statusIconIndex } from './statusIconService';
 import { isShinryokuWeaknessHit } from './shinryokuBreakService';
 import { formatCompactKorean as unit } from '../utils/dateFormat';
@@ -50,88 +50,110 @@ const asUnit = (f: Fighter): Bg3Unit => ({
 export const has = (f: Fighter, name: string) => !!f.statuses?.some(s => s.name === name);
 export const rooted = (f: Fighter) => has(f, '속박');
 
-export interface Buff {
-    name: string;
-    /** 오른 수치. 줄마다 하나 */
-    lines: string;
-    until: number;
-    skill?: Skill;
-}
+/** 전투 중에 건 버프·디버프가 끝나는 시각. 키는 상태 이름(기술 이름) */
+export interface Timer { until: number; skill?: Skill }
 
-const STAT_KEYS = ['str', 'int', 'wis', 'agi', 'def', 'ctrl'];
+/** 인물의 상태 목록에서 능력치를 바꾸는 것만. 화상·기절 같은 상태이상은 f.statuses 가 따로 맡는다 */
+const statEffects = (f: Fighter): any[] => (f.entity?.statusEffects || []).filter((e: any) => String(e.effect || '').includes('%') && !/마나 쉴드|결계/.test(e.name));
+
+const isDown = (e: any) => /-\s*\d/.test(e.originalEffect || e.effect || '');
+
+/** "STR +20.4%" 같은 퍼센트 줄과 [양의 기운 조화 …] 꼬리표를 나눈다 */
+const percentLines = (e: any) => {
+    const tags = [...String(e.effect || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+    const lines = String(e.effect || '').replace(/\[[^\]]*\]/g, '').split(',').map(t => t.trim()).filter(Boolean);
+    return [...lines, ...tags.map(t => `[${t}]`)];
+};
+
+const asSource = (f: Fighter) => ({ ...asUnit(f), sourceEntity: f.entity } as Bg3Unit);
+
+/** 건 효과의 남은 시간을 적고, 머리 위에 퍼센트를 띄운다 */
+const stamp = (w: World, to: Fighter, skill: Skill, had: Map<string, string>, color: string) => {
+    for (const e of statEffects(to)) {
+        if (had.get(e.name) === `${e.originalEffect}/${e.duration}`) continue;
+        to.timers = { ...to.timers, [e.name]: { until: w.now + (e.duration || 3) * TURN, skill } };
+        say(w, to, `${e.name} ${percentLines(e).filter(l => !l.startsWith('[')).join(' ')}`, color, 0.8);
+    }
+};
+
+const snapshot = (f: Fighter) => new Map<string, string>(statEffects(f).map(e => [e.name, `${e.originalEffect}/${e.duration}`]));
 
 /**
- * 회복·강화 기술의 능력치 버프를 BG3 전투와 같은 함수로 건다.
- * 인물의 복사본에 상태가 쌓여 피해 계산에 그대로 반영되고, 화면에는 실제로 오른 수치를 보여 준다.
+ * 버프를 BG3 전투와 같은 함수로 건다. 양·음의 기운 조화와 상충, 중첩 감소까지 그 함수가 계산한다.
+ * @param selfOnly 공격 기술에 붙은 버프는 쓴 사람에게만
  */
-export const castBuff = (w: World, caster: Fighter, id: SkillId) => {
-    const skill = caster.kit?.[id]?.source?.skill;
-    for (const f of w.fighters.filter(o => o.team === caster.team && o.hp > 0)) {
+export const castBuff = (w: World, caster: Fighter, id: SkillId, selfOnly = false) => {
+    const slot = caster.kit?.[id];
+    const skill = slot?.source?.skill;
+    for (const f of selfOnly ? [caster] : w.fighters.filter(o => o.team === caster.team && o.hp > 0)) {
         if (!skill || !caster.entity || !f.entity) {
             // 능력치가 없는 시험 캐릭터는 피해만 올린다
-            if (caster.kit?.[id]?.form === 'buff') setBuff(f, { name: caster.kit[id]!.name, lines: '주는 피해 +30%', until: (f.buffUntil = w.now + 10000) });
+            if (slot?.form === 'buff') {
+                f.buffUntil = w.now + 10000;
+                f.timers = { ...f.timers, [slot.name]: { until: f.buffUntil } };
+            }
             continue;
         }
-        const before = calculateFinalStats(f.entity).finalStats as unknown as Record<string, number>;
-        const had = new Map<string, string>((f.entity.statusEffects || []).map((e: any) => [e.name, `${e.effect}/${e.duration}`]));
-        const res = applyBg3SkillBuffs(
-            { ...asUnit(caster), sourceEntity: caster.entity } as Bg3Unit,
-            { ...asUnit(f), sourceEntity: f.entity } as Bg3Unit,
-            skill, true
-        );
+        const had = snapshot(f);
+        const res = applyBg3SkillBuffs(asSource(caster), asSource(f), skill, !selfOnly);
         if (res.shieldGain > 0) {
             f.shield = Math.max(f.shield || 0, res.shieldGain);
             say(w, f, `🛡️ +${unit(res.shieldGain)}`, '#38bdf8', 0.9);
         }
-        const added = (f.entity.statusEffects || []).filter((e: any) => e.name !== '마나 쉴드' && had.get(e.name) !== `${e.effect}/${e.duration}`);
-        if (!added.length) continue;
-        const after = calculateFinalStats(f.entity).finalStats as unknown as Record<string, number>;
-        for (const status of added) {
-            const lines = String(status.effect || '').split(',').map(part => {
-                const text = part.trim();
-                const key = text.split(' ')[0].toLowerCase();
-                const gain = STAT_KEYS.includes(key) ? Math.round((after[key] || 0) - (before[key] || 0)) : 0;
-                const percent = text.match(/[+-]\s*\d+(\.\d+)?%/)?.[0];
-                return gain ? `${key.toUpperCase()} ${gain > 0 ? '+' : ''}${unit(gain)}${percent ? ` (${percent})` : ''}` : text;
-            }).filter(Boolean).join('\n');
-            setBuff(f, { name: status.name, lines, until: w.now + (status.duration || 3) * TURN, skill });
-        }
-        f.refresh?.();
-        say(w, f, skill.name, '#fde047', 0.9);
+        stamp(w, f, skill, had, '#fde047');
     }
 };
 
-const setBuff = (f: Fighter, buff: Buff) => { f.buffs = [...(f.buffs || []).filter(b => b.name !== buff.name), buff]; };
+/** 기술의 디버프를 BG3 전투와 같은 함수로 건다. 저항하면 false (딸린 상태이상도 걸리지 않는다) */
+const castDebuff = (w: World, from: Fighter, to: Fighter, skill: Skill) => {
+    if (!from.entity || !to.entity || to.hp <= 0) return true;
+    const had = snapshot(to);
+    const res = applyBg3SkillDebuffs(asSource(from), asSource(to), skill);
+    if (res.resisted) {
+        say(w, to, '저항!', '#94a3b8', 0.9);
+        return false;
+    }
+    stamp(w, to, skill, had, '#f43f5e');
+    return true;
+};
 
-/** 끝난 버프를 인물에게서도 걷어 낸다 */
-const dropBuffs = (f: Fighter, gone: Buff[]) => {
+/** 끝난 효과를 걷어 내고, 남은 것들의 기운 중첩 순위를 다시 매긴다 */
+const dropTimers = (f: Fighter, gone: string[]) => {
     if (!gone.length) return;
-    f.buffs = (f.buffs || []).filter(b => !gone.includes(b));
-    if (f.entity) {
-        f.entity.statusEffects = (f.entity.statusEffects || []).filter((e: any) => !gone.some(b => b.name === e.name));
-        f.refresh?.();
+    f.timers = Object.fromEntries(Object.entries(f.timers || {}).filter(([name]) => !gone.includes(name)));
+    if (f.entity?.statusEffects) {
+        f.entity.statusEffects = f.entity.statusEffects.filter((e: any) => !gone.includes(e.name));
+        refreshBuffDiminishingStatus(f.entity.statusEffects, f.entity.shinryokuType);
     }
 };
 
 /** 방을 옮길 때 전투 중 상태를 비운다 (시간이 0부터 다시 흐른다) */
 export const clearBuffs = (f: Fighter) => {
-    dropBuffs(f, f.buffs || []);
+    dropTimers(f, Object.keys(f.timers || {}));
     Object.assign(f, { statuses: [], buffUntil: 0, brokenUntil: 0, affinityAt: 0 });
 };
 
 export interface Effect { name: string; detail: string; color: string; left?: number; icon: number; skill?: Skill }
 
-/** 화면에 띄울 버프와 상태이상 */
+/** 화면에 띄울 버프와 상태이상·디버프 */
 export const effectsOf = (w: World, f: Fighter): { buffs: Effect[]; ailments: Effect[] } => {
     const sec = (until: number) => Math.ceil((until - w.now) / 1000);
     const buffs: Effect[] = [];
-    for (const b of f.buffs || []) if (b.until > w.now) buffs.push({ name: b.name, detail: b.lines, color: '#fde047', left: sec(b.until), icon: POWER_UP_ICON, skill: b.skill });
-    if ((f.shield || 0) > 0) buffs.push({ name: '보호막', detail: `피해를 ${unit(Math.ceil(f.shield!))} 막음`, color: '#38bdf8', icon: statusIconIndex('보호') });
     const ailments: Effect[] = (f.statuses || []).filter(s => s.until > w.now).map(s => ({
         name: s.name, color: s.color, left: sec(s.until), icon: statusIconIndex(s.name),
         detail: s.kind === 'dot' ? '지속 피해' : s.kind === 'debuff' ? '공방 약화' : s.name === '속박' ? '이동 불가' : '행동 불가'
     }));
-    if ((f.brokenUntil || 0) > w.now) ailments.push({ name: '신력 브레이크', detail: '받는 피해 1.5배', color: '#fbbf24', left: sec(f.brokenUntil!), icon: statusIconIndex('파열') });
+    for (const e of statEffects(f)) {
+        const timer = f.timers?.[e.name];
+        const down = isDown(e);
+        (down ? ailments : buffs).push({
+            name: e.name, detail: percentLines(e).join('\n'), color: down ? '#f43f5e' : '#fde047',
+            left: timer && sec(timer.until), icon: down ? statusIconIndex(e.name) : POWER_UP_ICON, skill: timer?.skill
+        });
+    }
+    if (!f.entity && (f.buffUntil || 0) > w.now) buffs.push({ name: '강화', detail: '주는 피해 +30%', color: '#fde047', left: sec(f.buffUntil!), icon: POWER_UP_ICON });
+    if ((f.shield || 0) > 0) buffs.push({ name: '보호막', detail: '받는 피해를 대신 막음', color: '#38bdf8', icon: statusIconIndex('보호') });
+    if ((f.brokenUntil || 0) > w.now) ailments.push({ name: '신력 브레이크', detail: '받는 피해 +50%', color: '#fbbf24', left: sec(f.brokenUntil!), icon: statusIconIndex('파열') });
     if ((f.slow ?? 1) < 1) ailments.push({ name: '둔화', detail: '지면 때문에 느려짐', color: '#ca8a04', icon: statusIconIndex('냉기') });
     return { buffs, ailments };
 };
@@ -240,7 +262,8 @@ export const afterHit = (w: World, from: Fighter, to: Fighter, slot: SkillId, de
         if (back > 0) { from.hp -= back; say(w, from, `⚡ 반사 -${unit(back)}`, '#f43f5e', 0.7); }
     }
     if (hit.stun && to.role !== 'boss') to.stunUntil = Math.max(to.stunUntil, w.now + 1500);
-    s?.statuses?.forEach(st => addStatus(w, to, st));
+    const skill = s?.source?.skill;
+    if (!skill || castDebuff(w, from, to, skill)) s?.statuses?.forEach(st => addStatus(w, to, st));
     // 계통이 있는 기술은 맞은 자리에 지면을 남긴다. 콤보로 터진 자리는 남기지 않는다
     if (s?.element && !hit.combo) lay(w, to.x, to.z, s.element);
 };
@@ -293,7 +316,7 @@ export const tickRules = (w: World) => {
     const second = w.now >= w.surfaceTick;
     if (second) w.surfaceTick = w.now + 1000;
     for (const f of w.fighters) {
-        dropBuffs(f, (f.buffs || []).filter(b => b.until <= w.now));
+        dropTimers(f, Object.entries(f.timers || {}).filter(([, t]) => t.until <= w.now).map(([name]) => name));
         if (f.hp <= 0) continue;
         if (f.statuses?.length) {
             f.statuses = f.statuses.filter(s => s.until > w.now);

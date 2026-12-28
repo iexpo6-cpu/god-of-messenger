@@ -17,7 +17,7 @@ import { resolveEntityRpgSprite } from './rpgSpriteManifest';
 import { isRangedWeaponFx, weaponFxKind, weaponGradeOf } from './weaponFxService';
 import { monsterSheetUrl } from './monsterSheets';
 import { buildBg3AllyUnits, buildBg3EnemyUnits, extractStatusEffectsFromSkill } from './bg3ArenaEngine';
-import { getBg3ResurrectionPercent, isBg3ResurrectionSkill } from './bg3CombatSyncBridge';
+import { applyBg3CombatStartPassives, getBg3ResurrectionPercent, isBg3ResurrectionSkill } from './bg3CombatSyncBridge';
 import { resolveBg3AttackShinryoku } from './bg3ElementCombos';
 import { makeFighter, type Fighter, type SkillId, type Slot } from './actionCombat';
 
@@ -44,6 +44,32 @@ export const readSaveFile = async (text: string): Promise<Character | null> => (
 const dealt = (attacker: any, target: any, skill: Skill | undefined, owner: Character) => {
     const r = calculateDamage(attacker, target, skill, owner, { skipHitRoll: true });
     return { damage: r.isNullified ? 1 : r.damage + (r.additionalDamage || []).reduce((s, a) => s + a.damage, 0), crit: r.isCrit };
+};
+
+/** 전투 중에 건 버프·디버프를 뺀 인물 */
+const clean = (f: Fighter) => ({ ...f.entity, statusEffects: (f.entity.statusEffects || []).filter((e: any) => !f.timers?.[e.name]) });
+
+/** 걸려 있는 버프·디버프에서 이름이 맞는 능력치의 퍼센트를 더한다. 기운 조화·상충으로 줄어든 값이다 */
+const percentOf = (f: Fighter, wanted: (stat: string) => boolean) => (f.entity?.statusEffects || [])
+    .filter((e: any) => f.timers?.[e.name])
+    .flatMap((e: any) => String(e.effect || '').replace(/\[[^\]]*\]/g, '').split(','))
+    .reduce((sum: number, clause: string) => {
+        const m = clause.trim().match(/^(.+?)\s*([+-]\d+(?:\.\d+)?)%/);
+        return m && wanted(m[1].trim()) ? sum + Number(m[2]) : sum;
+    }, 0);
+
+/**
+ * 버프·디버프가 피해를 몇 배로 바꾸는지. 화면에 보이는 퍼센트 그대로 곱한다:
+ * 때리는 쪽의 공격 능력치(물리 STR, 마법 INT)만큼 늘고, 맞는 쪽의 DEF 만큼 준다.
+ * 실시간에서는 피해를 일정 범위로 맞추기 때문에, 범위를 맞춘 뒤에 이 배율을 곱해야 효과가 남는다.
+ */
+const effectRatio = (from: Fighter, to: Fighter, skill: Skill | undefined, element?: string) => {
+    const magic = skill?.type === SkillType.MAGIC || skill?.type === SkillType.DEBUFF;
+    const attack = magic ? ['INT', 'M.Atk'] : ['STR', 'P.Atk'];
+    const guard = ['DEF', magic ? 'M.Def' : 'P.Def'];
+    const up = percentOf(from, stat => attack.includes(stat) || (!!element && stat === `${element} 피해`));
+    const def = percentOf(to, stat => guard.includes(stat) || (!!element && stat === `${element} 저항`));
+    return Math.max(0.3, Math.min(3, (1 + up / 100) / Math.max(0.4, 1 + def / 100)));
 };
 
 const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000 })[form];
@@ -109,7 +135,7 @@ const quickSlots = (character: Character, maxMp: number) => {
 const fighterOf = (source: any, owner: Character, id: string, role: 'player' | 'companion'): Fighter => {
     // 버프가 상태로 쌓이므로 저장 데이터가 아닌 복사본으로 싸운다
     const entity: any = structuredClone(source);
-    let stats = calculateFinalStats(entity).finalStats;
+    const stats = calculateFinalStats(entity).finalStats;
     const weapon = weaponFxKind(entity) || 'knuckle';
     const ranged = isRangedWeaponFx(weapon);
     const loc = owner.currentLocation;
@@ -125,19 +151,21 @@ const fighterOf = (source: any, owner: Character, id: string, role: 'player' | '
         kit,
         fxOwner: { shinryokuType: entity.shinryokuType, classTier: entity.classTier, weaponFxColor: entity.weaponFxColor, customElementFx: entity.customElementFx },
         calc: (target, slot) => {
-            const enemy = (target as Fighter & { data?: Enemy }).data;
-            if (!enemy) return { damage: stats.str };
-            const hit = dealt(entity, enemy, undefined, owner);
+            const foe = target as Fighter & { data?: Enemy };
+            if (!foe.data) return { damage: stats.str };
+            // 버프 없는 상태로 범위를 맞추고, 버프·디버프 배율은 뒤에 곱한다
+            const me = clean(fighter), enemy = (foe.entity ? clean(foe) : foe.data) as Enemy;
+            const ratio = effectRatio(fighter, foe, skillOf[slot], kit[slot]?.element);
+            const hit = dealt(me, enemy, undefined, owner);
             // 턴제 계산식은 방어력이 높으면 1까지 떨어진다. 실시간에서는 때리는 만큼 줄어야 해서 최소 피해를 둔다
             const basic = { damage: Math.max(hit.damage, Math.round(Math.max(stats.str || 0, stats.int || 0) * 0.35)), crit: hit.crit };
             const skill = skillOf[slot];
-            if (!skill) return basic;
-            const r = dealt(entity, enemy, skill, owner);
+            if (!skill) return { damage: basic.damage * ratio, crit: basic.crit };
+            const r = dealt(me, enemy, skill, owner);
             // 대기 시간이 있는 기술이 평타보다 약하면 재미가 없다
-            return { damage: Math.max(r.damage, basic.damage * 1.7), crit: r.crit };
+            return { damage: Math.max(r.damage, basic.damage * 1.7) * ratio, crit: r.crit };
         }
     });
-    fighter.refresh = () => { stats = calculateFinalStats(entity).finalStats; };
     return fighter;
 };
 
@@ -162,6 +190,8 @@ export const heroParty = (character: Character): Fighter[] => {
         byRole(fighterOf(character, character, 'me', 'player')),
         ...companions.map((c, i) => byRole(fighterOf(c, character, `ally_${i}`, 'companion')))
     ];
+    // 전투를 시작할 때 걸리는 패시브 효과도 BG3 전투와 같이 건다
+    applyBg3CombatStartPassives(party.map((f, i) => ({ ...units[i], sourceEntity: f.entity })));
     party.forEach((f, i) => {
         const u = units[i];
         const entity: any = i ? companions[i - 1] : character;
@@ -196,22 +226,26 @@ export const enemyPool = (level: number): Enemy[] => {
 export const enemyFighter = (party: Fighter[], data: Enemy, f: Partial<Fighter> & { id: string; role: 'monster' | 'boss' }): Fighter => {
     const me = party[0];
     const boss = f.role === 'boss';
-    const enemy = { ...data, stats: { ...data.stats } } as Enemy;
+    const enemy = { ...data, stats: { ...data.stats }, statusEffects: [...((data as any).statusEffects || [])] } as any as Enemy;
     const probe = me.calc!({ data: enemy } as any, 'attack').damage / (me.role === 'companion' ? COMPANION_POWER : 1);
     const own = enemy.maxHp || enemy.stats.maxHp || enemy.stats.hp || probe * 8;
     const hp = Math.round(boss ? probe * 170 : Math.max(probe * 6, Math.min(probe * 13, own)));
     const fighter = makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp, power: 1, ...f }) as Fighter & { data?: Enemy };
     fighter.data = enemy;
+    fighter.entity = enemy;
     const bg3 = buildBg3EnemyUnits([structuredClone(data)])[0];
     if (bg3) Object.assign(fighter, { element: bg3.element, maxBreak: bg3.maxBreakGauge, breakGauge: bg3.maxBreakGauge });
+    // 기운 조화·상충을 따지려면 계통이 있어야 한다
+    (enemy as any).shinryokuType ||= bg3?.element;
     if (boss) fighter.patternStatuses = (data.skills || []).flatMap(s => extractStatusEffectsFromSkill(s)).slice(0, 1);
     fighter.calc = target => {
         const ally = party.find(p => p.id === target.id);
         // 몬스터의 공격력은 게임 계산식을 따르되, 한 대가 최대 HP 의 일정 범위를 벗어나지 않게 한다
         const entity = ally && heroEntity.get(ally);
-        const raw = entity ? dealt(enemy, entity.entity, undefined, entity.owner).damage : target.maxHp * 0.03;
+        const raw = entity ? dealt(clean(fighter), clean(target), undefined, entity.owner).damage : target.maxHp * 0.03;
+        const ratio = entity ? effectRatio(fighter, target, undefined) : 1;
         const [lo, hi] = boss ? [0.045, 0.09] : [0.035, 0.07];
-        return { damage: Math.max(target.maxHp * lo, Math.min(target.maxHp * hi, raw)) };
+        return { damage: Math.max(target.maxHp * lo, Math.min(target.maxHp * hi, raw)) * ratio };
     };
     return fighter;
 };
