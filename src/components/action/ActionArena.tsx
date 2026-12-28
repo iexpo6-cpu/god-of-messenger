@@ -453,9 +453,11 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
 
     // 지금 재생 중인 스킬 애니메이션. 인물마다 하나씩 겹쳐 보여 준다
     const [vfxList, setVfxList] = useState<{ owner: string; vfx: CombatVFXData }[]>([]);
+    /** 애니메이션이 붙은 전장 위의 자리. 카메라가 움직이면 그만큼 밀어 제자리에 남긴다 */
+    const anchors = useRef(new Map<string, { camera: number; scale: number; follow?: { f: Fighter; x: number; z: number }; el?: HTMLDivElement | null }>());
     const showVfx = useCallback((owner: string, vfx: CombatVFXData) => {
         setVfxList(list => [...list.filter(v => v.owner !== owner), { owner, vfx }]);
-        window.setTimeout(() => setVfxList(list => list.filter(v => v.vfx.id !== vfx.id)), vfx.duration || 650);
+        window.setTimeout(() => { anchors.current.delete(vfx.id); setVfxList(list => list.filter(v => v.vfx.id !== vfx.id)); }, vfx.duration || 650);
     }, []);
 
     useEffect(() => {
@@ -531,8 +533,22 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                     at: (x, y) => ({ x: canvas.offsetLeft + (x - camera) * scale, y: canvas.offsetTop + y * scale }),
                     scale,
                     floorTop: FLOOR_TOP
-                }, vfx => showVfx(f.id, vfx));
+                }, vfx => {
+                    // 화면 전체를 덮는 연출은 화면에 그대로 둔다. 회복·강화는 시전자를 따라간다
+                    if ((vfx as any).frameAnimation?.playMode !== 'fullscreen') {
+                        const form = a.skill ? f.kit?.[a.skill]?.form : undefined;
+                        anchors.current.set(vfx.id, { camera, scale, follow: form === 'heal' || form === 'buff' ? { f, x: f.x, z: f.z } : undefined });
+                    }
+                    showVfx(f.id, vfx);
+                });
             }
+            const view = cameraOf(w, width);
+            anchors.current.forEach(at => {
+                if (!at.el) return;
+                const dx = (at.camera - view + (at.follow ? at.follow.f.x - at.follow.x : 0)) * at.scale;
+                const dy = at.follow ? (at.follow.z - at.follow.f.z) * at.scale : 0;
+                at.el.style.transform = `translate(${dx}px, ${dy}px)`;
+            });
             if (time - shown > 90) {
                 shown = time;
                 const me = w.fighters.find(f => f.role === 'player')!;
@@ -595,7 +611,11 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     return (
         <div ref={boxRef} className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center select-none">
             <canvas ref={canvasRef} />
-            {vfxList.map(v => <div key={v.vfx.id} className="absolute inset-0 pointer-events-none overflow-hidden"><CombatVFXOverlay vfx={v.vfx} /></div>)}
+            {vfxList.map(v => (
+                <div key={v.vfx.id} className="absolute inset-0 pointer-events-none overflow-hidden">
+                    <div className="absolute inset-0" ref={el => { const at = anchors.current.get(v.vfx.id); if (at) at.el = el; }}><CombatVFXOverlay vfx={v.vfx} /></div>
+                </div>
+            ))}
             <div className="absolute top-2 left-2 w-52 max-w-[45%] space-y-1 pointer-events-none">
                 <div className="relative h-4 rounded bg-black/70 border border-white/20 overflow-hidden">
                     <div className="h-full bg-rose-600" style={{ width: `${hud.hp / hud.me.maxHp * 100}%` }} />
