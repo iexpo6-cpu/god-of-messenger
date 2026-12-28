@@ -7,7 +7,7 @@ import type { WeaponArt } from './weaponArtImport';
 
 export const ROOM_WIDTH = 2600;
 /** 맨 아래 바닥선. 화면에서의 세로 자리를 정한다 */
-export const GROUND = 190;
+export const GROUND = 146;
 /** 같은 층에 있다고 보는 높이 차 */
 const LEVEL = 62;
 /** 밟고 설 수 있는 발판. 점프 한 번에 한 층(95)씩 오른다 */

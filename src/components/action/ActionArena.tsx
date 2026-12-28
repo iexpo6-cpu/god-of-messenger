@@ -40,7 +40,7 @@ const slotOfKey = (e: KeyboardEvent, binds: string[]) => {
 };
 const MOVES: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 
-const background = () => `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/action/stage_ruins.webp`;
+const stageFile = (name: string) => `${((import.meta as any).env?.BASE_URL || '/').replace(/\/?$/, '/')}assets/visuals/action/${name}`;
 
 /**
  * 판정은 짧게 두고 보이는 동작만 길게 끈다. 동작이 0.2초에 끝나면 무기가 번쩍했다 사라진다.
@@ -208,11 +208,11 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     ctx.clearRect(0, 0, width, VIEW_H);
     ctx.save();
     if (w.shake > 0.5) ctx.translate((Math.random() - 0.5) * w.shake, (Math.random() - 0.5) * w.shake);
-    const bg = getStageArt(background());
+    const bg = getStageArt(stageFile('stage_ruins_side.webp'));
     if (bg) {
-        // 배경은 천천히 흐르고, 좌우를 번갈아 뒤집어 이어 붙인다
+        // 지면이 그려져 있어 인물과 같이 움직인다. 좌우를 번갈아 뒤집어 이어 붙인다
         const bw = bg.width * VIEW_H / bg.height;
-        const offset = camera * 0.75;
+        const offset = camera;
         for (let i = Math.floor(offset / bw); i * bw - offset < width + 20; i++) {
             ctx.save();
             ctx.translate(i * bw - offset, 0);
@@ -228,15 +228,12 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     }
     ctx.translate(-camera, 0);
 
-    // 발판: 배경 그림의 돌바닥을 잘라 쓴다
+    // 발판
+    const ledge = getStageArt(stageFile('ledge_ruins.webp'));
     for (const p of PLATFORMS) {
         const top = FLOOR_TOP + GROUND - p.h;
-        if (bg) ctx.drawImage(bg, 0, bg.height * 0.86, Math.min(bg.width, p.w * bg.height / VIEW_H), bg.height * 0.06, p.x, top, p.w, 26);
+        if (ledge) ctx.drawImage(ledge, p.x, top - 4, p.w, ledge.height * Math.max(p.w, 360) / ledge.width);
         else { ctx.fillStyle = '#57506b'; ctx.fillRect(p.x, top, p.w, 26); }
-        ctx.fillStyle = 'rgba(255,244,214,0.75)';
-        ctx.fillRect(p.x, top, p.w, 3);
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(p.x, top + 26, p.w, 6);
     }
 
     // 위험 범위 예고: 점점 차오른다
