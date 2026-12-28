@@ -5,8 +5,9 @@ let made = 0;
 const say = async (m) => { const s = new Date().toTimeString().slice(0, 8) + " " + name + " " + m; console.log(s); await fs.appendFile(`${W}/paint.log`, s + "\n"); };
 const exists = (f) => fs.access(f).then(() => true, () => false);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const task = await createTaskSpace("city paint " + name + " " + Date.now());
-const p = task.page("p1");
+let task = null, p = null;
+const open = async () => { if (task) return; task = await createTaskSpace("city paint " + name + " " + Date.now()); p = task.page("p1"); };
+const close = async () => { if (task) await task.finish({ keep: [] }).catch(() => { }); task = null; };
 const rest = {}, tries = {}, stop = Date.now() + 11 * 3600e3;
 while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
     const jobs = JSON.parse(await fs.readFile(`${W}/jobs.json`, "utf8"));
@@ -20,8 +21,9 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
     }
     if (!job) { if (!pending) break; if (jobs.every(j => (tries[j.id] || 0) >= 3)) break; await say("waiting, pending " + pending); await sleep(120000); if (Object.values(tries).some(v => v >= 3)) break; continue; }
     const acct = accounts.find(a => !(rest[a] > Date.now()));
-    if (acct === undefined) { await fs.rm(job.out + ".lock", { force: true }); const wake = Math.min(...accounts.map(a => rest[a])); await say("all accounts resting " + Math.ceil((wake - Date.now()) / 60000) + "min"); await sleep(Math.min(600000, Math.max(30000, wake - Date.now()))); continue; }
+    if (acct === undefined) { await fs.rm(job.out + ".lock", { force: true }); await close(); const wake = Math.min(...accounts.map(a => rest[a])); await say("all accounts resting " + Math.ceil((wake - Date.now()) / 60000) + "min"); await sleep(Math.min(600000, Math.max(30000, wake - Date.now()))); continue; }
     try {
+        await open();
         await p.goto(`https://gemini.google.com/u/${acct}/app`);
         const at = await p.evaluate(() => location.href);
         if (/sorry/.test(at)) { await say("STOPPED: bot check on acct " + acct); await fs.writeFile(`${W}/STOP`, "bot check"); await task.handOff().catch(() => { }); break; }
@@ -52,11 +54,12 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
         }
     } catch (e) {
         if (/control|takeOver|hand/i.test(String(e.message))) { await say("STOPPED: user has control: " + String(e.message).slice(0, 120)); await fs.writeFile(`${W}/STOP`, "user control"); await fs.rm(job.out + ".lock", { force: true }); break; }
-        rest[acct] = Date.now() + 5 * 60e3; tries[job.id] = (tries[job.id] || 0) + 1; await say(`error ${job.id} acct ${acct}: ${String(e.message).slice(0, 160)}`);
+        if (/task space does not exist/i.test(String(e.message))) { task = null; await say("space gone, reopening"); }
+        else { rest[acct] = Date.now() + 5 * 60e3; tries[job.id] = (tries[job.id] || 0) + 1; await say(`error ${job.id} acct ${acct}: ${String(e.message).slice(0, 160)}`); }
     }
     await fs.rm(job.out + ".lock", { force: true });
     if (made >= max) break;
     await sleep(pause * 1000);
 }
-if (!(await exists(`${W}/STOP`))) await task.finish({ keep: [] }).catch(() => { });
+if (!(await exists(`${W}/STOP`))) await close();
 await say("END");
