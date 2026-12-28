@@ -37,7 +37,7 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
         await p.keyboard.insertText(job.prompt);
         await p.evaluate((w) => { window.__want = w; }, job.ratio);
         await p.keyboard.press("Enter");
-        await p.waitForFunction(() => [...document.querySelectorAll("model-response img")].some(i => i.naturalWidth >= 800 && Math.abs(i.naturalWidth / i.naturalHeight / window.__want - 1) < 0.08) || /생성할 수 없|한도에 도달|초기화됩니다|재설정되면/.test(document.body.innerText), undefined, { timeout: 180000 }).catch(() => { });
+        await p.waitForFunction(() => [...document.querySelectorAll("model-response img")].some(i => i.naturalWidth >= 800 && Math.abs(i.naturalWidth / i.naturalHeight / window.__want - 1) < 0.08) || /생성할 수 없|한도에 도달|초기화됩니다|재설정되면/.test([...document.querySelectorAll("model-response, snack-bar-container")].map(e => e.innerText).join("\n")), undefined, { timeout: 180000 }).catch(() => { });
         const url = await p.evaluate(() => {
             const i = [...document.querySelectorAll("model-response img")].find(i => i.naturalWidth >= 800 && Math.abs(i.naturalWidth / i.naturalHeight / window.__want - 1) < 0.08);
             if (!i) return null;
@@ -46,7 +46,7 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
         });
         if (url) { await fs.writeFile(job.out, Buffer.from(url.split(",")[1], "base64")); await say(`OK ${job.id} acct ${acct}`); made++; }
         else {
-            const why = String(await p.evaluate(() => (document.body.innerText.match(/[^\n]*(한도|초기화|재설정|생성할 수 없)[^\n]*/) || ["?"])[0])).slice(0, 100);
+            const why = String(await p.evaluate(() => ([...document.querySelectorAll("model-response, snack-bar-container")].map(e => e.innerText).join("\n").match(/[^\n]*(한도|초기화|재설정|생성할 수 없)[^\n]*/) || ["?"])[0])).slice(0, 100);
             if (/한도|초기화|재설정/.test(why)) rest[acct] = Date.now() + 45 * 60e3; else { rest[acct] = Date.now() + 4 * 60e3; tries[job.id] = (tries[job.id] || 0) + 1; }
             await say(`no image ${job.id} acct ${acct}: ${why}`);
         }
