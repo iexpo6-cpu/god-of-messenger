@@ -15,7 +15,7 @@ export const Bg3MetalStyle: React.FC = () => {
 .bg3m{border-style:solid!important;border-width:9px!important;border-image:${plate('dark')} 34 fill / 9px stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:2px 8px!important;transition:filter .15s,transform .1s;}
 .bg3m[data-on="true"]{border-image-source:${plate('gold')}!important;color:#1c1203!important;text-shadow:0 1px 0 rgba(255,240,190,.55)!important;}
 .bg3m[data-tone="red"]{border-image-source:${plate('red')}!important;color:#ffe4e6!important;}
-.bg3m.bg3m-sm{border-width:7px!important;border-image-width:7px!important;padding:0 5px!important;}
+.bg3m.bg3m-sm{border-width:7px!important;border-image-width:7px!important;padding:0 2px!important;}
 button.bg3m:hover:not(:disabled){filter:brightness(1.28);}
 button.bg3m:active:not(:disabled){transform:translateY(1px);}
 .bg3-turn-now{filter:drop-shadow(0 0 7px rgba(251,191,36,.75));}
@@ -79,7 +79,7 @@ export const Bg3BossBar: React.FC<BossBarProps> = ({ name, level, hp, maxHp, hpT
                 </div>
                 <img src={getArenaPropUrl('ui_bossbar')} alt="" aria-hidden className="absolute inset-0 w-full h-full drop-shadow-[0_3px_8px_rgba(0,0,0,.8)]" />
             </div>
-            <div className="-mt-1.5 md:-mt-3 flex items-center justify-center gap-2 px-4">
+            <div className="-mt-1.5 md:-mt-3 mx-auto w-fit max-w-full rounded-full bg-black/50 flex items-center justify-center gap-2 px-4 py-0.5">
                 <span className="text-[13px] md:text-lg font-black tracking-wide truncate max-w-[62%]" style={{ color, textShadow: '0 2px 4px #000, 0 0 10px #000' }}>
                     <span className="mr-1 text-[10px] md:text-xs text-amber-100/90">Lv.{level}</span>{name}
                 </span>

@@ -870,6 +870,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const lastKillRef = useRef<{ x: number; y: number } | null>(null);
     const cineOnRef = useRef(false);
     const bossBarIdRef = useRef<string | null>(null);
+    /** 지금 나오는 기술 이펙트와 피해 숫자를 다 볼 수 있는 시각 */
+    const effectEndRef = useRef(0);
+    const waitEffect = async (atLeast: number) => waitMs(Math.max(atLeast, Math.min(4000, effectEndRef.current - performance.now())));
     /** 이번 차례에 가졌던 가장 큰 이동력. 지금 이보다 적으면 한 번이라도 움직인 것이다 */
     const turnMetersRef = useRef({ key: '', max: 0 });
     cineOnRef.current = cineOn && tilted && !overviewMode;
@@ -1579,8 +1582,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             skill: Skill | null,
             targeting: Bg3SkillTargeting
         ) => {
-            const now = performance.now();
-            // 프레임 이펙트가 시작하는 시점(타격 칸 + 컷인 대기). 데미지 시점 계산에 쓴다
+            let now = performance.now();
+            // 프레임 이펙트가 시작하는 시점(타격 칸). 데미지 시점 계산에 쓴다
             let frameDelayMsPlanned: number | undefined;
             // 통합 프레임이면 무기 동작·돌진·둥근 탄 없이 프레임 그림만 재생한다
             const combinedFx = !!(skill?.frameAnimation?.enabled && skill.frameAnimation.frames?.length && isCombined(skill.frameAnimation) && targets[0]);
@@ -1611,9 +1614,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const vUrl = gender === 'female' ? videoMap.female : videoMap.male;
                         if (vUrl) {
                             setActiveVideo({ url: vUrl, duration: vDur });
-                            window.setTimeout(() => {
-                                if (mountedRef.current) setActiveVideo(null);
-                            }, vDur);
+                            // 동영상이 끝나거나 건너뛸 때까지 기술을 멈춰 둔다
+                            const endAt = performance.now() + vDur;
+                            await waitMs(200);
+                            while (mountedRef.current && videoOnRef.current && performance.now() < endAt) await waitMs(80);
+                            if (mountedRef.current) setActiveVideo(null);
+                            now = performance.now();
                         }
                     }
                 }
@@ -1650,9 +1656,29 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ? 'BOND'
                     : ((skill?.tier as ClassTier) || ClassTier.FIRST);
 
-                let vfxDuration = illustrationUrl
-                    ? 1650
-                    : resolvedTier === ClassTier.FINAL || resolvedTier === 'BOND'
+                // 컷인을 먼저 끝까지 보여 주고, 그다음에 이펙트와 피해가 전장에 나온다
+                if (illustrationUrl) {
+                    const cutinMs = fastMode ? 1100 : 1650;
+                    combatVfxBus.emit({
+                        id: `bg3_cutin_${Date.now()}`,
+                        shinryokuType: (skill as any)?.shinryokuType || targeting.shinryokuType,
+                        tier: resolvedTier,
+                        isAoe: false,
+                        attackerName: caster.name,
+                        targetName: targets[0]?.name || '전장',
+                        skillName: skill?.name || '전술 강타',
+                        duration: cutinMs,
+                        cutinMs,
+                        illustrationUrl,
+                        foe: caster.team === 'enemy',
+                        quiet: true,
+                        cutinOnly: true
+                    });
+                    await waitMs(cutinMs);
+                    now = performance.now();
+                }
+
+                let vfxDuration = resolvedTier === ClassTier.FINAL || resolvedTier === 'BOND'
                     ? 1300
                     : resolvedTier === ClassTier.LAST
                     ? 1000
@@ -1660,8 +1686,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ? 600
                     : 920;
 
-                // 컷인이 있으면 컷인이 끝나갈 때 프레임 이펙트가 시작되도록 시간을 짠다
-                let cutinMs: number | undefined;
                 let frameDelayMs: number | undefined;
                 let hitDelayMs = 0;
                 if (frameAnimation && frameAnimation.frames && frameAnimation.frames.length > 0) {
@@ -1672,9 +1696,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 통합 프레임은 그림 안에 시전 동작이 들어 있어 별도 동작을 기다리지 않는다
                     const poseFrames = isCombined(frameAnimation) ? 0 : ownPoseFrames || (weaponPose ? 4 : 0);
                     hitDelayMs = targets[0] ? planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS) : 0;
-                    const plan = planFrameEffectTiming(frameAnimation, !!illustrationUrl, vfxDuration, hitDelayMs);
+                    const plan = planFrameEffectTiming(frameAnimation, false, vfxDuration, hitDelayMs);
                     vfxDuration = plan.duration;
-                    cutinMs = plan.cutinMs;
                     frameDelayMs = plan.frameDelayMs;
                     frameDelayMsPlanned = plan.frameDelayMs;
                     // 통합 프레임: 재생하는 동안 시전자를 숨기고 대상 쪽을 보게 한다
@@ -1736,6 +1759,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     vfxPixelSize = Math.max(vfxPixelSize, targeting.shape === 'single' ? 360 : 260);
                 }
 
+                if (skill) effectEndRef.current = performance.now() + vfxDuration;
                 combatVfxBus.emit({
                     id: `bg3_vfx_${Date.now()}`,
                     shinryokuType: (skill as any)?.shinryokuType || targeting.shinryokuType,
@@ -1745,13 +1769,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     targetName: targets[0]?.name || '전장',
                     skillName: skill?.name || '전술 강타',
                     duration: vfxDuration,
-                    illustrationUrl,
                     vfxTheme: skill?.vfxTheme,
                     vfxColor: skill?.vfxColor || targeting.vfxColor,
                     vfxShape: skill?.vfxShape,
                     vfxScale: (skill as any)?.vfxScale,
                     frameAnimation,
-                    cutinMs,
                     foe: caster.team === 'enemy',
                     frameDelayMs,
                     targetScreenPos,
@@ -1925,6 +1947,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             });
             if (!targeting.isSupport) triggerShake(caster.isBoss ? 14 : 9, 240);
             hitStopUntilRef.current = impNow + (fastMode ? 35 : 95);
+            // 피해 숫자를 읽을 틈을 준 뒤에 다음 차례로 넘어간다
+            if (skill) effectEndRef.current = Math.max(effectEndRef.current, impNow + (fastMode ? 350 : 800));
         },
         [fastMode, spawnParticles, triggerShake, getTransform, viewportSize, playShot]
     );
@@ -3359,7 +3383,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             setBusySafe(true);
             try {
                 const cb = () => aiCallbacksRef.current;
-                await waitMs(quick ? 80 : cb().fastMode ? 180 : 380);
+                await waitEffect(quick ? 80 : cb().fastMode ? 180 : 380);
                 if (!mountedRef.current) return;
 
                 let cur = unitsRef.current.find(u => u.id === activeUnitId);
@@ -3649,6 +3673,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             } finally {
                 if (mountedRef.current) {
+                    if (!battleEndedRef.current) await waitEffect(0);
                     setBusySafe(false);
                     if (!battleEndedRef.current) {
                         await waitMs(quick ? 80 : aiCallbacksRef.current.fastMode ? 160 : 320);

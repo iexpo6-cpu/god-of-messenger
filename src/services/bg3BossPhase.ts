@@ -131,7 +131,17 @@ export const buildBossTelegraphs = (boss: Bg3Unit, target: Bg3Unit, allies: Bg3U
     const list = ARENA_PATTERNS[kind][phase - 1] || ARENA_PATTERNS[kind][0];
     // 같은 싸움에서 보스가 여럿이면 서로 다른 모양부터 시작한다
     const seed = [...boss.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-    const pattern = list[(turn + seed) % list.length];
+    // 노린 대상에게 닿지 않는 모양(너무 멀거나 안전지대 안)이면 다음 모양으로 넘기고, 다 빗나가면 대상 자리에 떨어지는 것을 쓴다
+    for (let i = 0; i < list.length; i++) {
+        const made = shapeTelegraphs(list[(turn + seed + i) % list.length], boss, target, allies, turn, seed);
+        if (made.some(tg => isInTelegraph(tg, target.x, target.y, target.radius))) return made;
+    }
+    return shapeTelegraphs('meteor', boss, target, allies, turn, seed);
+};
+
+const shapeTelegraphs = (pattern: ArenaPattern, boss: Bg3Unit, target: Bg3Unit, allies: Bg3Unit[], turn: number, seed: number): Bg3BossTelegraph[] => {
+    const kind = bossKindOf(boss);
+    const phase = boss.bossPhase || 1;
     const big = Boolean(boss.isMythicBoss);
     const base = {
         bossId: boss.id,
@@ -159,8 +169,9 @@ export const buildBossTelegraphs = (boss: Bg3Unit, target: Bg3Unit, allies: Bg3U
         return pattern === 'cone' ? [{ ...cone, angle: toTarget }] : [{ ...cone, angle: toTarget }, { ...cone, angle: toTarget + Math.PI }];
     }
     if (pattern === 'halo') {
-        // 가운데 원과 바깥 고리 사이의 띠만 안전하다. 노린 대상이 멀면 고리도 그만큼 넓어진다
-        const reach = Math.max(9, Math.min(big ? 20 : 15, Math.hypot(target.x - boss.x, target.y - boss.y) / M));
+        // 가운데 원과 바깥 고리 사이의 띠만 안전하다. 대상이 가까우면 가운데 원에, 멀면 고리에 들게 한다
+        const far = Math.hypot(target.x - boss.x, target.y - boss.y) / M;
+        const reach = far < 9 ? Math.max(9, far + 5) : Math.min(big ? 20 : 15, far);
         return [{ ...base, x: boss.x, y: boss.y, radiusPx: (reach - 4) * M }, { ...base, shape: 'ring', x: boss.x, y: boss.y, innerPx: (reach - 0.5) * M, radiusPx: (reach + 6) * M }];
     }
     if (pattern === 'star') {

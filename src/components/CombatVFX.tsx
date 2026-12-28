@@ -43,6 +43,8 @@ export interface CombatVFXData {
     mirror?: boolean;
     /** 스킬명 배너와 배경 번짐 없이 효과만 (동료처럼 곁에서 함께 터지는 것) */
     quiet?: boolean;
+    /** 컷인만 보여 준다. 타격 이펙트는 컷인이 끝난 뒤 따로 보낸다 */
+    cutinOnly?: boolean;
     /** 적이 쓴 기술. 컷신이 반대쪽에서 붉은 선으로 들어온다 */
     foe?: boolean;
 }
@@ -1803,7 +1805,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                     initial={{ y: -24, opacity: 0, scale: 0.9 }}
                     animate={{ y: 0, opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute top-6 z-50 flex flex-col items-center gap-0.5"
+                    className="absolute top-[calc(var(--hud-top,0px)+var(--boss-h,0px)+24px)] z-50 flex flex-col items-center gap-0.5"
                 >
                     <div
                         className="px-3.5 py-0.5 rounded-full text-[10px] md:text-xs font-black tracking-widest uppercase border flex items-center gap-1.5 bg-[#070b16]/90"
@@ -1832,7 +1834,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             )}
 
             {/* 4. 안티그래비티 60FPS 하이퍼 캔버스 시그니처 이펙트 (커스텀 프레임 애니메이션 재생 중엔 이중 캔버스 부하 방지를 위해 생략) */}
-            {vfx.frameAnimation?.renderMode !== 'frame_only' && !(vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0) && (
+            {!vfx.cutinOnly && vfx.frameAnimation?.renderMode !== 'frame_only' && !(vfx.frameAnimation?.enabled && vfx.frameAnimation.frames?.length > 0) && (
                 <div
                     className={`flex items-center justify-center ${vfx.vfxPixelSize ? '' : (isAoe ? 'w-96 h-96 sm:w-[440px] sm:h-[440px]' : 'w-80 h-80')}`}
                     style={
