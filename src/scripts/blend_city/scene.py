@@ -1,5 +1,6 @@
-import bpy, json, math, os, random, bmesh
-D = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(D + '/layout.json')); S = 100.0; random.seed(5)
+import bpy, json, math, os, random, bmesh, sys
+# blender -b --factory-startup -P scene.py -- <layout.json> <출력 폴더(ground.png 있음)> <hanok|gable|flat>
+LAYOUT, D, FAM = sys.argv[sys.argv.index('--') + 1:]; L = json.load(open(LAYOUT)); S = 100.0; random.seed(5)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 mats = {}
 def mat(name, rgb, emit=False):
@@ -31,6 +32,8 @@ def ball(x, y, z, r, m, base, flat=.8):
 wood, plaster, dark = mat('wood', srgb('6b4528')), mat('plaster', srgb('d9c49a')), mat('dark', srgb('3b2718'))
 redw, green = mat('redw', srgb('8e3b2c')), mat('green', srgb('3d6b58'))
 tile, thatch, stone = mat('tile', srgb('3f4654')), mat('thatch', srgb('c9a75a')), mat('stone', srgb('a39b88'))
+mat('gtile', srgb('8a4436'))
+if FAM == 'flat': mat('flatwall', srgb('d8bd8e'))
 leaf, leaf2, cloth = mat('leaf', srgb('4f7a35')), mat('leaf2', srgb('5f8a40')), mat('cloth', srgb('dcc8a0'))
 def house(h):
     x, f, w, d, wa, ro = h['x'], h['front'], h['w'], h['d'], h['wall'], h['roof']; b = f; k = f - d
@@ -45,7 +48,21 @@ def house(h):
         for i in range(9): px = x - w / 2 - 4 + (w + 8) * i / 8; box(px - 1.5, f + 6, px + 1.5, f + 9, 44, 61, wood, b)
         for s in (-1, 0, 1): box(x + s * w * .3 - 12, f - 1, x + s * w * .3 + 12, f + 2.5, 60, 82, dark, b)
     o = 20; z = 8 + wa - 4; X0, X1, Y0, Y1 = x - w / 2 - o, x + w / 2 + o, k - o, f + o; cy = (k + f) / 2
-    if h['kind'] == 'tile':
+    if FAM == 'gable':
+        # 박공지붕 + 굴뚝
+        rr = ro * 1.15
+        mesh([(X0, Y0, z), (X1, Y0, z), (X1, Y1, z), (X0, Y1, z), (X0 + 14, cy, z + rr), (X1 - 14, cy, z + rr)], [(0, 1, 5, 4), (3, 2, 5, 4), (0, 3, 4), (1, 2, 5), (0, 1, 2, 3)], mat('thatch' if h['kind'] == 'thatch' else 'gtile'), b)
+        box(x + w * .26, cy - 12, x + w * .26 + 15, cy + 2, z, z + rr + 14, stone, b)
+        if h.get('red') or h.get('tier') == 2:
+            box(x - 24, cy - 14, x + 24, cy + 26, z, z + rr + 34, mats['plaster'], b); cyl(x, cy + 6, 34, z + rr + 34, z + rr + 92, mat('gtile'), b, 1, 6)
+    elif FAM == 'flat':
+        # 평지붕 + 난간, 큰 집은 돔
+        box(X0 + 8, Y0 + 8, X1 - 8, Y1 - 8, z, z + 12, mats['plaster'], b)
+        for bx0, by0, bx1, by1 in ((X0 + 8, Y0 + 8, X1 - 8, Y0 + 16), (X0 + 8, Y1 - 16, X1 - 8, Y1 - 8), (X0 + 8, Y0 + 8, X0 + 16, Y1 - 8), (X1 - 16, Y0 + 8, X1 - 8, Y1 - 8)):
+            box(bx0, by0, bx1, by1, z + 12, z + 22, stone, b)
+        if h.get('red') or h.get('tier') == 2 or h['kind'] == 'thatch':
+            r = min(w, d) * (.34 if h.get('red') or h.get('tier') == 2 else .26); ball(x, cy, z + 14, r, mat('dome', srgb('3f8f8a')), b, .9); cyl(x, cy, 2.5, z + 14 + r * .8, z + 14 + r * 1.3, dark, b)
+    elif h['kind'] == 'tile':
         # 팔작지붕: 처마가 살짝 들린 두 단
         def roof(X0, X1, Y0, Y1, z, ro, w, d):
             mx, my = w * .22, d * .26; z1 = z + ro * .45
@@ -80,7 +97,7 @@ for x, y, w, d, h in L['corr']:
     box(x, y - d, x + w, y, 0, h, plaster, y)
     for i in range(9): px = x + w * i / 8; box(px - 2.5, y - 1, px + 2.5, y + 2, 0, h, mats['redw'], y)
     mesh([(x - 8, y - d - 10, h), (x + w + 8, y - d - 10, h), (x + w + 8, y + 10, h), (x - 8, y + 10, h), (x - 8, y - d / 2, h + 22), (x + w + 8, y - d / 2, h + 22)], [(0, 1, 5, 4), (3, 2, 5, 4), (0, 3, 4), (1, 2, 5), (0, 1, 2, 3)], tile, y)
-box(836, 262, 1256, 296, 0, 6, stone, 0); box(1000, 296, 1092, 308, 0, 3, stone, 0)
+for x0, y0, x1, y1, zz in L['steps']: box(x0, y0, x1, y1, 0, zz, stone, 0)
 gx, gy, gw = L['gate']; ry, rd, rh = L['rampart']
 for a, c in ((-20, gx - gw / 2), (gx + gw / 2, L['w'] + 20)):
     box(a, ry - rd, c, ry, 0, rh, stone, ry); n = int((c - a) / 26)
@@ -88,9 +105,10 @@ for a, c in ((-20, gx - gw / 2), (gx + gw / 2, L['w'] + 20)):
 for x in L['towers']: cyl(x, ry - 16, 30, 0, rh + 26, stone, ry, 28, 18); [cyl(x + math.cos(t * .785) * 25, ry - 16 + math.sin(t * .785) * 25, 5, rh + 26, rh + 36, stone, ry, n=6) for t in range(8)]
 for s_ in (-1, 1): box(gx + s_ * gw / 2 if s_ < 0 else gx + 36, ry - 44, gx - 36 if s_ < 0 else gx + gw / 2, ry + 4, 0, 70, stone, ry)
 box(gx - 36, ry - 44, gx + 36, ry + 4, 52, 70, stone, ry); box(gx - 36, ry - 20, gx + 36, ry - 16, 0, 52, mat('gdoor', srgb('7a2e24')), ry)
-n0 = len(objs); house(dict(x=gx, front=ry - 4, w=130, d=34, wall=30, roof=44, kind='tile', red=1))
-for o, _ in objs[n0:]: o.location.z = 70 / S
-for i in range(n0, len(objs)): objs[i] = (objs[i][0], ry)
+if L.get('gatehouse', True):
+    n0 = len(objs); house(dict(x=gx, front=ry - 4, w=130, d=34, wall=30, roof=44, kind='tile', red=1))
+    for o, _ in objs[n0:]: o.location.z = 70 / S
+    for i in range(n0, len(objs)): objs[i] = (objs[i][0], ry)
 for x, y, h, r in L['trees']: cyl(x, y, 7, 0, h * .6, wood, y + 6, 5); ball(x, y, h * .75, r, leaf, y + 6); ball(x - r * .45, y + 4, h * .58, r * .7, leaf2, y + 6); ball(x + r * .45, y + 4, h * .6, r * .7, leaf, y + 6)
 pink, pink2 = mat('pink', srgb('e9a9b8')), mat('pink2', srgb('f2c3cd'))
 for x, y, h, r in L['blossoms']: cyl(x, y, 7, 0, h * .6, wood, y + 6, 5); ball(x, y, h * .78, r, pink, y + 6); ball(x - r * .45, y + 4, h * .6, r * .7, pink2, y + 6); ball(x + r * .45, y + 4, h * .62, r * .7, pink, y + 6)
@@ -109,9 +127,9 @@ for x, y, w, d, h in L['fences']:
 for x, y in L['barrels']: cyl(x, y, 9, 0, 20, wood, y + 8)
 for x, y in L['benches']: box(x - 22, y - 6, x + 22, y + 6, 10, 14, wood, y + 6); [box(x + s - 2, y - 5, x + s + 2, y + 5, 0, 10, wood, y + 6) for s in (-16, 16)]
 # 뒤쪽 숲과 언덕
-for i in range(60): x = -120 + i * 42 + random.uniform(-10, 10); y = -60 - random.uniform(0, 70); r = random.uniform(30, 44); ball(x, y, r * .9, r, leaf if i % 2 else leaf2, y + 6, 1.1)
+for i in range(int((L['w'] + 240) / 42) + 2): x = -120 + i * 42 + random.uniform(-10, 10); y = -60 - random.uniform(0, 70); r = random.uniform(30, 44); ball(x, y, r * .9, r, leaf if i % 2 else leaf2, y + 6, 1.1)
 hill = mat('hill', srgb('7f9a86'))
-for x, r in ((60, 400), (620, 500), (1240, 480), (1860, 430)): ball(x, -560, -40, r, hill, 0, .55)
+for x, r in ((L['w'] * q, r) for q, r in ((.03, 400), (.3, 500), (.6, 480), (.89, 430))): ball(x, -560, -40, r, hill, 0, .55)
 # 바닥
 g = mesh([(-200, -600, 0), (L['w'] + 200, -600, 0), (L['w'] + 200, L['h'] + 120, 0), (-200, L['h'] + 120, 0)], [(0, 1, 2, 3)], mat('leaf'), 0)
 m = bpy.data.materials.new('ground'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfDiffuse'); tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(D + '/ground.png')
@@ -130,4 +148,3 @@ sc.view_settings.view_transform = 'Raw'; sc.cycles.samples = 1; sc.cycles.use_de
 for o, base in objs:
     v = max(0, round(base)) if o is not g else 0; mm = bpy.data.materials.new('id'); mm.use_nodes = True; n = mm.node_tree.nodes; n.clear(); ou = n.new('ShaderNodeOutputMaterial'); em = n.new('ShaderNodeEmission'); em.inputs[0].default_value = ((v >> 8) / 255, (v & 255) / 255, 1 if v else 0, 1); mm.node_tree.links.new(em.outputs[0], ou.inputs[0]); o.data.materials.clear(); o.data.materials.append(mm)
 r.filepath = D + '/base.png'; bpy.ops.render.render(write_still=True)
-bpy.ops.wm.save_as_mainfile(filepath=D + '/seoul.blend')
