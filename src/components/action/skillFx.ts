@@ -38,8 +38,9 @@ export const castSkillFx = (
     const reach = slot.form === 'blast' ? 230 : slot.form === 'spin' ? 0 : 110;
     const aim = hit.length ? { x: hit.reduce((s, t) => s + t.x, 0) / hit.length, y: hit.reduce((s, t) => s + t.y - t.z, 0) / hit.length }
         : { x: f.x + (support ? 0 : f.face * reach), y: f.y - f.z };
-    const targets = support ? w.fighters.filter(t => t.team === f.team && t.hp > 0) : hit;
-    const ground = (p: { x: number; y: number }, up: number) => ({ x: p.x, y: screen.floorTop + p.y - up });
+    // 맞은 적이 없어도 기술이 닿는 자리에는 이펙트가 나간다
+    const targets = support ? w.fighters.filter(t => t.team === f.team && t.hp > 0) : hit.length ? hit : [{ x: aim.x, y: aim.y, z: 0, size: 84 }];
+    const ground = (p: { x: number; y: number; z: number }, up: number) => ({ x: p.x, y: screen.floorTop + p.y - p.z - up });
 
     const element = (skill as any).shinryokuType || f.fxOwner?.shinryokuType;
     const custom = !support ? f.fxOwner?.customElementFx : undefined;

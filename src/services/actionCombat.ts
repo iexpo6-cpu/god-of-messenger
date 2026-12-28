@@ -603,7 +603,8 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
                 // 평타끼리는 간격을 둔다. 기술과 회피는 바로 끊고 나간다
                 const tooSoon = q === 'attack' && f.act?.kind === 'attack' && w.now - f.act.start < 180;
                 if (q && !tooSoon && usable(w, f, q)) {
-                    if (Math.abs(input.vx) <= 0.2) {
+                    // 기술은 보고 있는 방향 그대로 나간다. 평타만 돌아선다
+                    if (q === 'attack' && Math.abs(input.vx) <= 0.2) {
                         // 방향을 누르지 않고 치면 가까운 적 쪽으로 돌아선다
                         const near = nearest(f, alive(w, 'enemy').filter(t => Math.abs(t.x - f.x) < (f.ranged ? 460 : 220) && Math.abs(t.z - f.z) < 70));
                         if (near) f.face = near.x >= f.x ? 1 : -1;
