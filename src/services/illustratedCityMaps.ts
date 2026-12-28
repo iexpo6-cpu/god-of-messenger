@@ -12,6 +12,7 @@
 import { CityPortalNode, CityTilemapData, CITY_TILE_SIZE } from './cityTilemapEngine';
 import type { CityTier } from '../types';
 import { CityCultureKey, getParentCultureKey } from './cityAssetManifest';
+import { isBlendTest, type BlendCityArt } from './blendCity';
 
 export interface PixelRect {
     x: number;
@@ -50,6 +51,10 @@ export interface IllustratedLayout {
     gate: TileSpot;
     spawn: TileSpot;
     npcSpots: TileSpot[];
+    /** blocks 가 이미 밑동만 잰 것이면 true (지붕 몫을 덜어 내지 않는다) */
+    exactBlocks?: boolean;
+    /** 블렌더로 만든 벨트스크롤 그림 (blendCity.ts) */
+    blend?: BlendCityArt;
 }
 
 export interface IllustratedCityMapDef extends IllustratedLayout {
@@ -203,6 +208,26 @@ const SACRED_LAYOUT: IllustratedLayout = {
         { tx: 12, ty: 9 }, { tx: 21, ty: 9 }, { tx: 17, ty: 13 }, { tx: 16, ty: 12 }, { tx: 17, ty: 11 }, { tx: 14, ty: 9 }
     ]
 };
+/** 블렌더 시험: 수도 서울 (좌표는 게임 월드 px) */
+const BLEND_KOREA_CAPITAL: IllustratedLayout = {
+    cols: 40, rows: 22, srcW: 1600, srcH: 880,
+    blend: { image: 'maps/city/blend/korea_capital.webp', base: 'maps/city/blend/korea_capital_base.png', rise: 158 },
+    exactBlocks: true,
+    blocks: [
+        B(0, 0, 1600, 24), B(0, 786, 706, 94), B(894, 786, 706, 94), B(706, 812, 188, 68), B(659, 86, 282, 104), B(149, 282, 182, 84), B(399, 278, 162, 88), B(402, 362, 80, 34), B(1044, 270, 172, 84), B(1282, 272, 172, 82), B(1084, 510, 162, 78), B(1284, 510, 162, 78), B(1288, 584, 80, 34), B(24, 604, 152, 80), B(189, 522, 162, 78), B(192, 596, 80, 34), B(404, 670, 192, 82), B(415, 748, 80, 34), B(979, 670, 192, 82), B(1414, 604, 152, 80), B(166, 26, 147, 66), B(334, 6, 132, 60), B(1134, 6, 132, 60), B(1286, 26, 147, 66), B(1444, 136, 132, 68), B(14, 146, 132, 68), B(389, 512, 132, 66), B(-3, 404, 122, 70), B(1494, 408, 112, 66), B(470, 142, 190, 28), B(940, 142, 190, 28), B(346, 323, 18, 14), B(141, 113, 18, 14), B(1241, 323, 18, 14), B(1453, 323, 18, 14), B(1471, 93, 18, 14), B(21, 323, 18, 14), B(1576, 323, 18, 14), B(376, 593, 18, 14), B(641, 733, 18, 14), B(921, 733, 18, 14), B(171, 683, 18, 14), B(1391, 683, 18, 14), B(1576, 593, 18, 14), B(11, 583, 18, 14), B(321, 113, 18, 14), B(1271, 103, 18, 14), B(321, 763, 18, 14), B(1241, 763, 18, 14), B(586, 296, 8, 8), B(996, 296, 8, 8), B(556, 516, 8, 8), B(1026, 516, 8, 8), B(724, 686, 8, 8), B(862, 686, 8, 8), B(406, 766, 8, 8), B(1186, 766, 8, 8), B(311, 365, 18, 14), B(551, 723, 18, 14), B(1249, 585, 18, 14), B(353, 597, 18, 14), B(1445, 585, 18, 14), B(638, 434, 44, 12), B(913, 434, 44, 12), B(778, 554, 44, 12), B(778, 304, 44, 12), B(738, 414, 124, 52), B(754, 394, 92, 92), B(774, 380, 52, 120)
+    ],
+    doors: [
+        { tx: 20, ty: 5 },
+        { tx: 6, ty: 9 }, { tx: 12, ty: 9 }, { tx: 28, ty: 9 }, { tx: 34, ty: 9 }, { tx: 29, ty: 15 }, { tx: 34, ty: 15 },
+        { tx: 2, ty: 17 }, { tx: 7, ty: 15 }, { tx: 12, ty: 19 }, { tx: 26, ty: 19 }, { tx: 37, ty: 17 }, { tx: 6, ty: 2 }, { tx: 10, ty: 2 },
+        { tx: 17, ty: 13 }, { tx: 23, ty: 13 }, { tx: 20, ty: 14 }, { tx: 15, ty: 8 }, { tx: 25, ty: 8 }, { tx: 2, ty: 12 }, { tx: 38, ty: 12 }
+    ],
+    gate: { tx: 20, ty: 19 },
+    spawn: { tx: 20, ty: 13 },
+    npcSpots: [
+        { tx: 9, ty: 10 }, { tx: 15, ty: 9 }, { tx: 31, ty: 10 }, { tx: 36, ty: 10 }, { tx: 17, ty: 8 }, { tx: 23, ty: 8 }, { tx: 22, ty: 13 }, { tx: 16, ty: 12 }, { tx: 25, ty: 10 }, { tx: 5, ty: 10 }, { tx: 10, ty: 16 }, { tx: 30, ty: 16 }
+    ]
+};
 const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITAL_LAYOUT, city: CITY_LAYOUT, town: TOWN_LAYOUT };
 
 /** 그림이 만들어진 문화권 (public/maps/city/<문화권>_<등급>.webp 가 3장 모두 있는 것만) */
@@ -257,6 +282,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
     const id = `${culture}_${key}`;
+    if (id === 'korea_capital' && isBlendTest()) return { ...BLEND_KOREA_CAPITAL, id, image: BLEND_KOREA_CAPITAL.blend!.image };
     return { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
@@ -291,10 +317,10 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     const T = CITY_TILE_SIZE;
     const sx = (cols * T) / def.srcW;
     const sy = (rows * T) / def.srcH;
-    const blockRects = scaleRects(def.blocks.map(r => footprint(r, def.srcH)), sx, sy);
+    const blockRects = scaleRects(def.blocks.map(r => (def.exactBlocks ? r : footprint(r, def.srcH))), sx, sy);
     // 지붕(막힘에서 뺀 윗부분)과 나무 윗부분: 캐릭터를 가리도록 그림을 다시 덮어 그릴 영역
     const roofs: PixelRect[] = [];
-    for (const r of def.blocks) {
+    for (const r of def.exactBlocks ? [] : def.blocks) {
         const fp = footprint(r, def.srcH);
         if (fp.y > r.y) roofs.push({ x: r.x, y: r.y, w: r.w, h: fp.y - r.y });
     }
@@ -396,6 +422,8 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
         occluderMaskUrl: def.occluderMask ? getPublicUrl(def.occluderMask) : undefined,
+        blendBaseUrl: def.blend ? getPublicUrl(def.blend.base) : undefined,
+        blendRise: def.blend?.rise,
         blockRects,
         occluderRects,
         occluderPolys,
