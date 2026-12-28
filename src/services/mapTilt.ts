@@ -2,15 +2,18 @@
  * 맵 캔버스를 뒤로 살짝 눕혀 2.5D처럼 보이게 한다.
  *
  * 맵 그림에는 건물이 이미 비스듬히 그려져 있어 세로로 누르면 찌그러진다. 그래서 다 그린 화면을
- * 원근으로 눕힌다. 눕히면 아래쪽 양옆이 조금 잘리는데, 기준점이 주인공을 따라가므로
- * 주인공이 맵 끝에 붙어도 화면 밖으로 나가지 않는다.
+ * 원근으로 눕힌다. 기준점은 늘 화면 가운데라 걸어도 배경이 밀리지 않는다.
+ * 눕히면 아래쪽 양옆이 조금 잘리므로, 주인공이 그 가장자리에 들어갈 때만 카메라처럼 옆으로 따라간다.
  */
-const ANGLE = (17 * Math.PI) / 180;
+const DEGREES = 14;
+const ANGLE = (DEGREES * Math.PI) / 180;
 /** 보는 거리: 화면 높이의 몇 배에서 보는가. 작을수록 원근이 세다 */
 const DISTANCE = 2.6;
 const COS = Math.cos(ANGLE), SIN = Math.sin(ANGLE);
 /** 눕힌 윗변이 화면 위 끝에 딱 닿는 배율 */
 const SCALE = DISTANCE / (DISTANCE * COS - SIN);
+/** 주인공이 화면 옆 끝에서 떨어져 있어야 하는 거리(px) */
+const EDGE = 36;
 
 interface Tilt { ox: number; w: number; h: number }
 const tilts = new WeakMap<HTMLElement, Tilt>();
@@ -20,8 +23,14 @@ export const tiltMap = (canvas: HTMLCanvasElement | null, focusX?: number) => {
     if (!canvas) return;
     const w = canvas.offsetWidth, h = canvas.offsetHeight;
     if (!w || !h) return;
-    const raw = focusX === undefined || !Number.isFinite(focusX) ? w / 2 : (focusX * w) / Math.max(1, canvas.width);
-    const ox = Math.round(Math.max(0, Math.min(w, raw)));
+    let ox = w / 2;
+    if (focusX !== undefined && Number.isFinite(focusX)) {
+        // 가운데를 기준으로 눕혔을 때 주인공이 옆 끝을 넘으면, 넘는 만큼만 기준점을 옮긴다
+        const x = (focusX * w) / Math.max(1, canvas.width);
+        const most = (x * SCALE - EDGE) / (SCALE - 1), least = (x * SCALE - w + EDGE) / (SCALE - 1);
+        ox = Math.max(0, Math.min(w, Math.max(least, Math.min(most, ox))));
+    }
+    ox = Math.round(ox);
     const last = tilts.get(canvas);
     if (last && last.ox === ox && last.w === w && last.h === h) return;
     if (!last) {
@@ -31,7 +40,7 @@ export const tiltMap = (canvas: HTMLCanvasElement | null, focusX?: number) => {
     }
     tilts.set(canvas, { ox, w, h });
     canvas.style.transformOrigin = `${ox}px 100%`;
-    canvas.style.transform = `perspective(${Math.round(h * DISTANCE)}px) rotateX(17deg) scale(${SCALE.toFixed(4)})`;
+    canvas.style.transform = `perspective(${Math.round(h * DISTANCE)}px) rotateX(${DEGREES}deg) scale(${SCALE.toFixed(4)})`;
 };
 
 /**
