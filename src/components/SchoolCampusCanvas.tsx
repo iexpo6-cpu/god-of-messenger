@@ -1,4 +1,5 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltLiftY, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp, type BeltPlace } from '../services/beltView';
 import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -811,6 +812,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const PLAZA_ILLUS_SPAWN_Y = 15.0;
     /** 그림 맵이면 지도가 화면보다 작을 때 화면을 꽉 채우는 최소 배율 (게임 루프가 매 프레임 갱신) */
     const fitMinRef = useRef(0);
+    /** 벨트스크롤 시점으로 그리는 중이면 그 카메라 */
+    const camRef = useRef(flatCam());
     useEffect(() => {
         if (illusUrl) loadCityAssetImage(illusUrl);
     }, [illusUrl]);
@@ -2481,7 +2484,14 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
             const mapH = rows * ts;
             // 그림 맵은 화면보다 작게 보이지 않도록 꽉 채우는 배율 아래로는 줄이지 않는다
             fitMinRef.current = illusDef ? Math.max(viewport.w / mapW, viewport.h / mapH) : 0;
-            const zoom = Math.max(zoomRef.current, fitMinRef.current);
+            const illusImg = illusUrl ? getCachedCityAssetImage(illusUrl) : null;
+            const beltState = getBeltMap(illusImg, illusUrl ? illusDef?.occ : undefined);
+            const belt = typeof beltState === 'string' ? null : beltState;
+            const place: BeltPlace = activeRoom ? 'indoor' : cultureKey.startsWith('magye') || cultureKey === 'abyssalon' ? 'magye' : 'sky';
+            const beltCam = belt ? beltCamera(belt, p.x, p.y, viewport.w, viewport.h, mapW, mapH, place) : flatCam();
+            camRef.current = beltCam;
+            const flat = beltCam.flat;
+            const zoom = belt ? beltCam.fz : Math.max(zoomRef.current, fitMinRef.current);
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             cameraRef.current.x = scaledW < viewport.w
@@ -2491,14 +2501,21 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 ? -Math.floor((viewport.h - scaledH) / 2)
                 : Math.round(Math.max(0, Math.min(scaledH - viewport.h, p.y * zoom - viewport.h / 2)));
 
+            if (belt) {
+                cameraRef.current.x = beltCam.x * zoom;
+                cameraRef.current.y = beltCam.y * zoom * flat;
+            }
+
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
-            tiltMap(canvas, playerRef.current.x * Math.max(zoomRef.current, fitMinRef.current) - cameraRef.current.x);
+            if (belt) untiltMap(canvas);
+            else tiltMap(canvas, playerRef.current.x * zoom - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewport.w, viewport.h);
                 ctx.save();
                 ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
-                ctx.scale(zoom, zoom);
+                ctx.scale(zoom, zoom * flat);
+                const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
 
                 const groundImg =
                     getCachedCityAssetImage(getAcademyAssetUrl(`${academyTileCulture}/tile_ground.png`)) ||
@@ -2516,10 +2533,11 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 const exitMin = Math.floor(cols / 2) - 1;
                 const exitMax = Math.floor(cols / 2) + 1;
 
-                const illusImg = illusUrl ? getCachedCityAssetImage(illusUrl) : null;
-                if (illusDef) {
+                if (belt) {
+                    drawBeltGround(ctx, belt, mapW, parseInt((character.currentTime || '12').split(':')[0], 10) || 0, place);
+                } else if (illusDef) {
                     // 통짜 그림 맵: 그림이 아직 안 읽혔으면 어두운 바닥만 (타일 맵이 잠깐 비치지 않게)
-                    if (illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
+                    if (beltState !== 'wait' && illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
                         ctx.drawImage(illusImg, 0, 0, cols * ts, rows * ts);
                     } else {
                         ctx.fillStyle = '#14110d';
@@ -2792,30 +2810,35 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     const npcSprite = resolveEntityRpgSprite({ id: npc.id, name: npc.name, gender: npc.gender } as any, region, nation);
                     loadRpgSpriteImage(npcSprite.url);
                     const nImg = getCachedRpgSpriteImage(npcSprite.url);
-                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                    ctx.beginPath();
-                    ctx.ellipse(nx, ny + 8, 11, 5, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    const isMoving = Math.abs(off.vx) > 2 || Math.abs(off.vy) > 2;
-                    const frame = isMoving ? (Math.floor(Date.now() / 180) % 3) : 1;
-                    const row = DIRECTION_ROW_MAP[off.dir];
-                    if (nImg && nImg.complete && nImg.naturalWidth > 0) {
-                        const cw = nImg.naturalWidth / 3;
-                        const ch = nImg.naturalHeight / 4;
-                        ctx.imageSmoothingEnabled = false;
-                        ctx.drawImage(nImg, frame * cw, row * ch, cw, ch, Math.round(nx - 21), Math.round(ny - 34), 42, 42);
-                    } else {
-                        drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
-                    }
-                    ctx.font = 'bold 10px sans-serif';
-                    const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.beginPath();
-                    ctx.roundRect(nx - tw / 2, ny - 48, tw, 17, 4);
-                    ctx.fill();
-                    ctx.fillStyle = npc.opensZone ? '#fde047' : '#e0f2fe';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(npc.name, nx, ny - 36);
+                    stand(nx, ny + 8, () => {
+                        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                        ctx.beginPath();
+                        ctx.ellipse(nx, ny + 8, 11, 5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        const isMoving = Math.abs(off.vx) > 2 || Math.abs(off.vy) > 2;
+                        const frame = isMoving ? (Math.floor(Date.now() / 180) % 3) : 1;
+                        const row = DIRECTION_ROW_MAP[off.dir];
+                        if (nImg && nImg.complete && nImg.naturalWidth > 0) {
+                            const cw = nImg.naturalWidth / 3;
+                            const ch = nImg.naturalHeight / 4;
+                            ctx.imageSmoothingEnabled = false;
+                            ctx.drawImage(nImg, frame * cw, row * ch, cw, ch, Math.round(nx - 21), Math.round(ny - 34), 42, 42);
+                        } else {
+                            drawFallbackChibiSprite(ctx, nx, ny + 8, 44, off.dir, frame, region as RpgSpriteRegionKey, npc.gender);
+                        }
+                    });
+                    if (belt) drawBeltFront(ctx, belt, mapW, [{ x: nx, y: ny + 10 }]);
+                    stand(nx, ny + 8, () => {
+                        ctx.font = 'bold 10px sans-serif';
+                        const tw = Math.max(58, ctx.measureText(npc.name).width + 12);
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                        ctx.beginPath();
+                        ctx.roundRect(nx - tw / 2, ny - 48, tw, 17, 4);
+                        ctx.fill();
+                        ctx.fillStyle = npc.opensZone ? '#fde047' : '#e0f2fe';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(npc.name, nx, ny - 36);
+                    });
                 };
 
                 if (!activeSchoolTier) {
@@ -2829,7 +2852,8 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                         const isSpecialCulture = ['shingye', 'magye', 'sylvanar', 'feraldia'].includes(academyBuildingFolder);
                         const plazaLbl = illusDef?.labelAt?.[b.tier];
                         const lx = plazaLbl ? plazaLbl[0] * ts : bx + bw / 2;
-                        const ly = plazaLbl ? plazaLbl[1] * ts : by;
+                        const artY = plazaLbl ? plazaLbl[1] * ts : by;
+                        const ly = belt ? beltLiftY(belt, mapW, lx, artY) : artY;
                         const tierImg = getCachedCityAssetImage(getAcademyAssetUrl(`${academyBuildingFolder}/ext_${b.tier}.png`));
                         const img =
                             (tierImg && tierImg.complete && tierImg.naturalWidth > 0 ? tierImg : null) ||
@@ -2874,14 +2898,17 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                             const dtw = Math.max(66, ctx.measureText(b.label).width + 14);
                             ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                             ctx.beginPath();
-                            ctx.roundRect(doorX - dtw / 2, doorY + 20, dtw, 19, 5);
-                            ctx.fill();
-                            ctx.strokeStyle = b.accentColor;
-                            ctx.lineWidth = 1.2;
-                            ctx.stroke();
-                            ctx.fillStyle = '#f8fafc';
-                            ctx.textAlign = 'center';
-                            ctx.fillText(b.label, doorX, doorY + 33);
+                            stand(doorX, doorY + 20, () => {
+                                ctx.beginPath();
+                                ctx.roundRect(doorX - dtw / 2, doorY + 20, dtw, 19, 5);
+                                ctx.fill();
+                                ctx.strokeStyle = b.accentColor;
+                                ctx.lineWidth = 1.2;
+                                ctx.stroke();
+                                ctx.fillStyle = '#f8fafc';
+                                ctx.textAlign = 'center';
+                                ctx.fillText(b.label, doorX, doorY + 33);
+                            });
                         }
 
                         const isEnrolled = enrolledTier === b.tier;
@@ -2890,19 +2917,21 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                         const title = `${b.label}${badge}`;
                         ctx.font = 'bold 11px sans-serif';
                         const tw = Math.max(120, ctx.measureText(title).width + 18);
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-                        ctx.beginPath();
-                        ctx.roundRect(lx - tw / 2, ly - 30, tw, 28, 6);
-                        ctx.fill();
-                        ctx.strokeStyle = b.accentColor;
-                        ctx.lineWidth = 1.4;
-                        ctx.stroke();
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.textAlign = 'center';
-                        ctx.fillText(title, lx, ly - 16);
-                        ctx.font = '9px sans-serif';
-                        ctx.fillStyle = '#cbd5e1';
-                        ctx.fillText(b.ageLabel, lx, ly - 6);
+                        stand(lx, ly, () => {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                            ctx.beginPath();
+                            ctx.roundRect(lx - tw / 2, ly - 30, tw, 28, 6);
+                            ctx.fill();
+                            ctx.strokeStyle = b.accentColor;
+                            ctx.lineWidth = 1.4;
+                            ctx.stroke();
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(title, lx, ly - 16);
+                            ctx.font = '9px sans-serif';
+                            ctx.fillStyle = '#cbd5e1';
+                            ctx.fillText(b.ageLabel, lx, ly - 6);
+                        });
                     });
 
                     if (!illusDef) plazaStudents.forEach(drawNpcActor);
@@ -2916,7 +2945,8 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                         const isSpecialCulture = ['shingye', 'magye', 'sylvanar', 'feraldia'].includes(academyBuildingFolder);
                         const campusLbl = illusDef?.labelAt?.[b.zone];
                         const lx = campusLbl ? campusLbl[0] * ts : bx + bw / 2;
-                        const ly = campusLbl ? campusLbl[1] * ts : by;
+                        const artY = campusLbl ? campusLbl[1] * ts : by;
+                        const ly = belt ? beltLiftY(belt, mapW, lx, artY) : artY;
                         const bImg = isSpecialCulture
                             ? getCachedCityAssetImage(getAcademyAssetUrl(`${academyBuildingFolder}/ext_campus.png`))
                             : getCachedCityAssetImage(getAcademyAssetUrl(`${academyBuildingFolder}/ext_${b.zone}.png`));
@@ -2976,21 +3006,23 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                         const title = `${b.icon} ${b.label}`;
                         ctx.font = 'bold 11px sans-serif';
                         const tw = Math.max(100, ctx.measureText(title).width + 16);
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-                        ctx.beginPath();
-                        ctx.roundRect(lx - tw / 2, ly - 26, tw, 24, 5);
-                        ctx.fill();
-                        ctx.strokeStyle = b.accentColor;
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.textAlign = 'center';
-                        ctx.fillText(title, lx, ly - 10);
-                        if (isSchoolNight && b.zone !== 'Dormitory') {
-                            ctx.font = 'bold 9px sans-serif';
-                            ctx.fillStyle = '#fca5a5';
-                            ctx.fillText('🔒 야간 폐쇄 (기숙사만 이용 가능)', lx, ly - 26);
-                        }
+                        stand(lx, ly, () => {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                            ctx.beginPath();
+                            ctx.roundRect(lx - tw / 2, ly - 26, tw, 24, 5);
+                            ctx.fill();
+                            ctx.strokeStyle = b.accentColor;
+                            ctx.lineWidth = 1.2;
+                            ctx.stroke();
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(title, lx, ly - 10);
+                            if (isSchoolNight && b.zone !== 'Dormitory') {
+                                ctx.font = 'bold 9px sans-serif';
+                                ctx.fillStyle = '#fca5a5';
+                                ctx.fillText('🔒 야간 폐쇄 (기숙사만 이용 가능)', lx, ly - 26);
+                            }
+                        });
                     });
                     if (!illusDef && !isSchoolNight) {
                         campusStudents.forEach(drawNpcActor);
@@ -3029,15 +3061,17 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                             }
                         }
                         if (pr.label && pr.interactKind) {
-                            ctx.font = 'bold 9px sans-serif';
-                            const lw = Math.max(76, ctx.measureText(pr.label).width + 10);
-                            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                            ctx.beginPath();
-                            ctx.roundRect(px + pw / 2 - lw / 2, py + ph + 2, lw, 15, 4);
-                            ctx.fill();
-                            ctx.fillStyle = '#7dd3fc';
-                            ctx.textAlign = 'center';
-                            ctx.fillText(pr.label, px + pw / 2, py + ph + 12);
+                            stand(px + pw / 2, py + ph + 2, () => {
+                                ctx.font = 'bold 9px sans-serif';
+                                const lw = Math.max(76, ctx.measureText(pr.label).width + 10);
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                                ctx.beginPath();
+                                ctx.roundRect(px + pw / 2 - lw / 2, py + ph + 2, lw, 15, 4);
+                                ctx.fill();
+                                ctx.fillStyle = '#7dd3fc';
+                                ctx.textAlign = 'center';
+                                ctx.fillText(pr.label, px + pw / 2, py + ph + 12);
+                            });
                         }
                     });
                     roomContent.npcs.forEach(drawNpcActor);
@@ -3047,15 +3081,17 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 // 야외 출구는 3칸(가운데±1) 한가운데에 맞춤
                 const exitCx = (Math.floor(cols / 2) + (activeRoom ? 0 : 0.5)) * ts;
                 const exitText = activeRoom ? '🚪 학교 교정으로' : activeSchoolTier ? '🚪 학교 광장으로' : '🚪 도시로 복귀';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                const exitW = ctx.measureText(exitText).width + 16;
-                ctx.fillStyle = 'rgba(7, 11, 22, 0.85)';
-                ctx.beginPath();
-                ctx.roundRect(exitCx - exitW / 2, (rows - 1) * ts - 22, exitW, 18, 6);
-                ctx.fill();
-                ctx.fillStyle = '#fde68a';
-                ctx.fillText(exitText, exitCx, (rows - 1) * ts - 8);
+                stand(exitCx, (rows - 1) * ts, () => {
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    const exitW = ctx.measureText(exitText).width + 16;
+                    ctx.fillStyle = 'rgba(7, 11, 22, 0.85)';
+                    ctx.beginPath();
+                    ctx.roundRect(exitCx - exitW / 2, (rows - 1) * ts - 22, exitW, 18, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillText(exitText, exitCx, (rows - 1) * ts - 8);
+                });
 
                 // 사건 연출 등장인물
                 const sceneNow = sceneRef.current;
@@ -3064,58 +3100,64 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                         const spr = resolveEntityRpgSprite({ id: `scene_${a.key}_${a.name}`, name: a.name, gender: a.gender } as any, region, nation);
                         loadRpgSpriteImage(spr.url);
                         const aImg = getCachedRpgSpriteImage(spr.url);
-                        ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                        ctx.beginPath();
-                        ctx.ellipse(a.x, a.y - 2, 11, 5, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        const walking = sceneNow.phase === 'walk' && Math.hypot(a.tx - a.x, a.ty - a.y) > 3;
-                        const fr = walking ? Math.floor(Date.now() / 150) % 3 : 1;
-                        if (aImg && aImg.complete && aImg.naturalWidth > 0) {
-                            const cw = aImg.naturalWidth / 3;
-                            const ch = aImg.naturalHeight / 4;
-                            ctx.imageSmoothingEnabled = false;
-                            ctx.drawImage(aImg, fr * cw, DIRECTION_ROW_MAP[a.dir] * ch, cw, ch, Math.round(a.x - 23), Math.round(a.y - 42), 46, 46);
-                        } else {
-                            drawFallbackChibiSprite(ctx, a.x, a.y, 46, a.dir, fr, region as RpgSpriteRegionKey, a.gender);
-                        }
-                        ctx.font = 'bold 10px sans-serif';
-                        const nw = Math.max(58, ctx.measureText(a.name).width + 12);
-                        ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
-                        ctx.beginPath();
-                        ctx.roundRect(a.x - nw / 2, a.y + 4, nw, 16, 4);
-                        ctx.fill();
-                        ctx.fillStyle = '#fde68a';
-                        ctx.textAlign = 'center';
-                        ctx.fillText(a.name, a.x, a.y + 15);
+                        stand(a.x, a.y, () => {
+                            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                            ctx.beginPath();
+                            ctx.ellipse(a.x, a.y - 2, 11, 5, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            const walking = sceneNow.phase === 'walk' && Math.hypot(a.tx - a.x, a.ty - a.y) > 3;
+                            const fr = walking ? Math.floor(Date.now() / 150) % 3 : 1;
+                            if (aImg && aImg.complete && aImg.naturalWidth > 0) {
+                                const cw = aImg.naturalWidth / 3;
+                                const ch = aImg.naturalHeight / 4;
+                                ctx.imageSmoothingEnabled = false;
+                                ctx.drawImage(aImg, fr * cw, DIRECTION_ROW_MAP[a.dir] * ch, cw, ch, Math.round(a.x - 23), Math.round(a.y - 42), 46, 46);
+                            } else {
+                                drawFallbackChibiSprite(ctx, a.x, a.y, 46, a.dir, fr, region as RpgSpriteRegionKey, a.gender);
+                            }
+                            ctx.font = 'bold 10px sans-serif';
+                            const nw = Math.max(58, ctx.measureText(a.name).width + 12);
+                            ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
+                            ctx.beginPath();
+                            ctx.roundRect(a.x - nw / 2, a.y + 4, nw, 16, 4);
+                            ctx.fill();
+                            ctx.fillStyle = '#fde68a';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(a.name, a.x, a.y + 15);
+                        });
                     });
                 }
 
                 // 파티 동료 (플레이어 발자취를 따라 걷기)
                 partyTrailRef.current.update(p.x, p.y, p.dir);
-                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -23, dy: -42, w: 46, h: 46, shadowDy: -2, nameDy: 4, fallbackFootDy: 0 });
+                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -23, dy: -42, w: 46, h: 46, shadowDy: -2, nameDy: 4, fallbackFootDy: 0, stand });
 
                 // Player Sprite (3x4 slicing matching CityRpgCanvas)
                 const pImg = getCachedRpgSpriteImage(playerSpriteUrl);
                 const drawSize = 46;
-                ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                ctx.beginPath();
-                ctx.ellipse(p.x, p.y - 2, 12, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
-                if (pImg && pImg.complete && pImg.naturalWidth > 0) {
-                    const cellW = pImg.naturalWidth / 3;
-                    const cellH = pImg.naturalHeight / 4;
-                    const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
-                    const col = Math.max(0, Math.min(2, p.frame));
-                    ctx.imageSmoothingEnabled = false;
-                    drawWithDash(ctx, p.x, p.y, () => ctx.drawImage(pImg, col * cellW, row * cellH, cellW, cellH, Math.round(p.x - drawSize / 2), Math.round(p.y - drawSize + 4), drawSize, drawSize));
-                } else {
-                    drawWithDash(ctx, p.x, p.y, () => drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey));
-                }
+                stand(p.x, p.y, () => {
+                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                    ctx.beginPath();
+                    ctx.ellipse(p.x, p.y - 2, 12, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+                        const cellW = pImg.naturalWidth / 3;
+                        const cellH = pImg.naturalHeight / 4;
+                        const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
+                        const col = Math.max(0, Math.min(2, p.frame));
+                        ctx.imageSmoothingEnabled = false;
+                        drawWithDash(ctx, p.x, p.y, () => ctx.drawImage(pImg, col * cellW, row * cellH, cellW, cellH, Math.round(p.x - drawSize / 2), Math.round(p.y - drawSize + 4), drawSize, drawSize));
+                    } else {
+                        drawWithDash(ctx, p.x, p.y, () => drawFallbackChibiSprite(ctx, p.x, p.y, 46, p.dir, p.frame, spriteInfo.regionKey, spriteInfo.genderKey));
+                    }
+                });
                 // 나무 윗부분·가로등 머리 등은 캐릭터 위에
                 if (tiledBg) drawTiledLayers(ctx, tiledBg, true);
                 // 그림 맵: 지붕·나무 윗부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
                 let playerOccluded = false;
-                if (illusDef?.occ && illusUrl) {
+                if (belt) {
+                    drawBeltFront(ctx, belt, mapW, [{ x: p.x, y: p.y + 4, ghost: true }]);
+                } else if (illusDef?.occ && illusUrl) {
                     // 그림에서 따로 만든 마스크 + 밑단 깊이 지도: 발보다 앞에 있는 건물·나무 윗부분만 다시 덮는다
                     const occImg2 = getCachedCityAssetImage(illusUrl);
                     if (occImg2 && occImg2.complete && occImg2.naturalWidth > 0) {
@@ -3151,7 +3193,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     ctx.font = 'bold 10px sans-serif';
                     ctx.fillStyle = '#fde047';
                     ctx.textAlign = 'center';
-                    ctx.fillText(character.name, p.x, p.y + 14);
+                    stand(p.x, p.y, () => ctx.fillText(character.name, p.x, p.y + 14));
                 }
 
                 // 10월 학교 축제 기간 야외 캔버스 꽃가루 연출
@@ -3177,7 +3219,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     const off = matchedActor ? npcOffsetsRef.current[matchedActor.id] : null;
                     const csX = matchedActor ? (matchedActor.tx + 0.5) * ts + (off?.dx || 0) : p.x;
                     const csY = matchedActor ? (matchedActor.ty + 0.5) * ts + (off?.dy || 0) : p.y;
-                    drawSchoolCutsceneBubble(ctx, csX, csY, activeCs.emoji, activeCs.bubbleText, activeCs.tone);
+                    stand(csX, csY, () => drawSchoolCutsceneBubble(ctx, csX, csY, activeCs.emoji, activeCs.bubbleText as string, activeCs.tone));
                 }
 
                 // 사건 연출 말풍선: 걸어오는 중엔 "!", 대사 중엔 말하는 사람 머리 위에
@@ -3185,20 +3227,20 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     const sc = sceneNow.script;
                     if (sceneNow.phase === 'walk') {
                         const lead = sceneNow.actors[0];
-                        if (lead) drawSchoolCutsceneBubble(ctx, lead.x, lead.y + 8, sc.emoji, '!', sc.tone);
+                        if (lead) stand(lead.x, lead.y, () => drawSchoolCutsceneBubble(ctx, lead.x, lead.y + 8, sc.emoji, '!', sc.tone));
                     } else {
                         const line = sc.lines[sceneNow.lineIdx];
                         if (line && line.speaker !== 'narrator') {
                             const who = line.speaker === 'player' ? { x: p.x, y: p.y } : sceneNow.actors.find(a => a.key === line.speaker);
                             if (who) {
                                 const short = line.text.length > 22 ? `${line.text.slice(0, 21)}…` : line.text;
-                                drawSchoolCutsceneBubble(ctx, who.x, who.y + 8, line.speaker === 'player' ? '💭' : sc.emoji, short, line.speaker === 'player' ? 'neutral' : sc.tone);
+                                stand(who.x, who.y, () => drawSchoolCutsceneBubble(ctx, who.x, who.y + 8, line.speaker === 'player' ? '💭' : sc.emoji, short, line.speaker === 'player' ? 'neutral' : sc.tone));
                             }
                         }
                     }
                 }
 
-                drawCanvasNightOverlay(ctx, 0, 0, mapW, mapH, character.currentTime, {
+                drawCanvasNightOverlay(ctx, 0, Math.min(0, beltCam.y), mapW, mapH - Math.min(0, beltCam.y), character.currentTime, {
                     isIndoor: Boolean(activeRoom),
                     playerLight: { x: p.x, y: p.y - 6, radius: 110 }
                 });
@@ -3400,6 +3442,12 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     onClick={e => {
                         if (!isCanvasTouchMoveEnabled()) return;
                         const rect = mapRect(e.currentTarget, e);
+                        if (camRef.current.belt) {
+                            const { wx, gy } = beltPick(camRef.current, e.clientX - rect.left, e.clientY - rect.top, camRef.current.belt.w);
+                            playerRef.current.targetX = wx;
+                            playerRef.current.targetY = gy;
+                            return;
+                        }
                         const zoom = Math.max(zoomRef.current, fitMinRef.current);
                         playerRef.current.targetX = (e.clientX - rect.left + cameraRef.current.x) / zoom;
                         playerRef.current.targetY = (e.clientY - rect.top + cameraRef.current.y) / zoom;
