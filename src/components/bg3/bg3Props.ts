@@ -6,6 +6,8 @@ import type { Bg3Obstacle } from '../../services/bg3ArenaEngine';
 import { getArenaPropUrl, getCachedCityAssetImage } from '../../services/cityAssetManifest';
 import { BG3_SURFACE_INFO } from '../../services/bg3ElementCombos';
 import { getTimeOfDay } from '../../services/gameTimeService';
+import { drawLeaves } from './bg3Living';
+import { glowOf } from './bg3Mood';
 
 type Img = HTMLImageElement | HTMLCanvasElement;
 
@@ -48,14 +50,41 @@ const art = (name: string) => getCachedCityAssetImage(getArenaPropUrl(name));
 export const surfaceArt = (type: string) => SURFACES.includes(type) ? art(`surface_${type}`) : null;
 
 /** 소품을 발끝(baseY)에 세워 그린다. 그림이 아직 없으면 false */
-export const drawArenaProp = (ctx: CanvasRenderingContext2D, o: Bg3Obstacle, culture: string, baseY: number, light: Bg3Shadow) => {
+export const drawArenaProp = (ctx: CanvasRenderingContext2D, o: Bg3Obstacle, culture: string, baseY: number, light: Bg3Shadow, now: number, wind: number, lowSpec: boolean) => {
     const [name] = propOf(o, culture);
     const img = art(name);
     if (!img) return false;
     const h = propHeight(o, culture), w = h * (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
-    const put = (src: Img) => ctx.drawImage(src, o.x - w / 2, baseY - h, w, h);
+    // 나무는 밑동을 축으로 흔들리고, 오벨리스크는 떠서 오르내린다
+    const tree = name === 'forest' || name === 'dead_tree';
+    const sway = tree && !lowSpec ? (Math.sin(now / 1300 + o.x * 0.02) + 0.4 * Math.sin(now / 510 + o.y * 0.03)) * 0.014 * wind : 0;
+    const bob = name === 'mana_obelisk' ? Math.sin(now / 900 + o.x) * 4 - 4 : 0;
+    const put = (src: Img) => {
+        if (!sway) return void ctx.drawImage(src, o.x - w / 2, baseY - h + bob, w, h);
+        ctx.save();
+        ctx.transform(1, 0, -sway, 1, sway * baseY, 0);
+        ctx.drawImage(src, o.x - w / 2, baseY - h, w, h);
+        ctx.restore();
+    };
     castShadow(ctx, o.x, baseY - h * 0.04, light, () => put(silhouette(img)));
     put(img);
+    if (lowSpec) return true;
+    if (name === 'forest') drawLeaves(ctx, o.x, baseY, h, now, wind);
+    // 횃불·불꽃·수정의 빛이 일렁인다
+    const lit = (color: string, dx: number, dy: number, r: number, k: number) => {
+        ctx.globalAlpha = k;
+        ctx.drawImage(glowOf(color), o.x + dx * w - r * h, baseY - dy * h - r * h * 1.25, r * h * 2, r * h * 2.5);
+    };
+    const flick = (n: number) => 0.55 + 0.3 * Math.sin(now / 95 + n + o.x) * Math.sin(now / 41 + n * 2) + 0.1 * Math.sin(now / 230 + n);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (name === 'fort') { lit('#ff9a3c', -0.4, 0.36, 0.1, flick(0)); lit('#ff9a3c', 0.36, 0.36, 0.1, flick(3)); }
+    else if (name === 'fire_barrel') lit('#ff8a3c', 0, 0.86, 0.22, flick(1));
+    else if (name === 'magma_vent') lit('#ff6a2a', 0, 0.55, 0.3, flick(2));
+    else if (name === 'ally_camp') lit('#ffc46b', 0, 0.22, 0.16, flick(4) * 0.8);
+    else if (name === 'mana_obelisk') lit('#b98cff', 0, 0.5, 0.3, 0.3 + 0.18 * Math.sin(now / 600 + o.x));
+    else if (name === 'ice_crystal') [0, 1, 2].forEach(n => lit('#dff6ff', [-0.2, 0.12, 0.28][n], [0.45, 0.75, 0.35][n], 0.06, Math.max(0, Math.sin(now / 520 + n * 2.1 + o.x)) * 0.9));
+    ctx.restore();
     return true;
 };
 
@@ -95,10 +124,12 @@ export const shadowOf = (time?: string): Bg3Shadow => {
     }
 };
 
-const darks = new WeakMap<Img, HTMLCanvasElement>();
-/** 그림의 검은 실루엣. 그림마다 한 번만 만든다 */
-export const silhouette = (img: Img): Img => {
-    let d = darks.get(img);
+const darks = new Map<string, WeakMap<Img, HTMLCanvasElement>>();
+/** 그림을 한 색으로 칠한 실루엣 (기본은 그림자 색). 그림과 색마다 한 번만 만든다 */
+export const silhouette = (img: Img, color = '#050816'): Img => {
+    let made = darks.get(color);
+    if (!made) darks.set(color, made = new WeakMap());
+    let d = made.get(img);
     if (d) return d;
     const w = (img as HTMLImageElement).naturalWidth || img.width, h = (img as HTMLImageElement).naturalHeight || img.height;
     if (!w || !h) return img;
@@ -108,9 +139,9 @@ export const silhouette = (img: Img): Img => {
     const c = d.getContext('2d')!;
     c.drawImage(img, 0, 0);
     c.globalCompositeOperation = 'source-in';
-    c.fillStyle = '#050816';
+    c.fillStyle = color;
     c.fillRect(0, 0, w, h);
-    darks.set(img, d);
+    made.set(img, d);
     return d;
 };
 

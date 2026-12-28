@@ -194,7 +194,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         if (onHoverSkillChange) onHoverSkillChange(null);
                                     }, 2500)}
                                     disabled={skill ? !isUsable : !isItemUsable}
-                                    className={`${compact ? 'w-11 h-11 sm:w-[52px]' : 'w-full h-8 sm:h-10'} p-0.5 rounded border flex flex-col items-center justify-center gap-0 transition-colors relative overflow-hidden group ${
+                                    className={`${compact ? 'bg3m bg3m-sm w-12 h-12 sm:w-14 sm:h-[52px]' : 'w-full h-8 sm:h-10'} p-0.5 rounded border flex flex-col items-center justify-center gap-0 transition-colors relative overflow-hidden group ${
                                         skill
                                             ? isUsable
                                                 ? 'bg-gradient-to-b from-indigo-950/80 to-[#070b16] border-indigo-500/60 hover:border-amber-400 hover:from-indigo-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'

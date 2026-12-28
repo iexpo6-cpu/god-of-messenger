@@ -144,6 +144,7 @@ const Bg3Tester: React.FC = () => {
                     city={loc.city}
                     canFlee
                     arenaTier={(bossQuery.get('tier') as any) || (bossQuery.get('boss') ? 'boss' : 'skirmish')}
+                weather={(bossQuery.get('weather') as any) || undefined}
                     onUpdateCharacter={c => setCharacter(c)}
                     onComplete={r => setLog(l => [`전투 끝: ${r.isVictory ? '승리' : '패배'} · ${r.turns}턴`, ...l].slice(0, 5))}
                     onRetreat={() => setLog(l => ['후퇴', ...l].slice(0, 5))}

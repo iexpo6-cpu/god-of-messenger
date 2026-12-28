@@ -29,7 +29,7 @@ export const moodOf = (cultureKey: string, time?: string): Bg3Mood => {
 
 const glows = new Map<string, HTMLCanvasElement>();
 /** 가운데가 밝고 가장자리로 사라지는 빛 한 장 */
-const glowOf = (color: string) => {
+export const glowOf = (color: string) => {
     let g = glows.get(color);
     if (g) return g;
     if (glows.size > 60) glows.clear();
@@ -126,7 +126,7 @@ const frac = (v: number) => v - Math.floor(v);
 
 /** 떠다니는 것(빛 먼지·불티·눈·반딧불·모래). 카메라를 움직이면 가까운 것이 더 많이 흐른다 */
 export const drawMoodMotes = (ctx: CanvasRenderingContext2D, w: number, h: number, mood: Bg3Mood, now: number, camX: number, camY: number, lowSpec: boolean) => {
-    const n = lowSpec ? 12 : mood.mote === 'snow' ? 46 : 28;
+    const n = lowSpec ? 12 : mood.mote === 'snow' ? 80 : 28;
     const glow = glowOf(mood.moteColor);
     const t = now / 1000;
     ctx.save();

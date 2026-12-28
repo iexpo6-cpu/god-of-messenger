@@ -1,3 +1,5 @@
+import { Bg3BossBar, Bg3MetalStyle, Bg3PortraitRing } from './Bg3Hud';
+import { drawPoolLife, drawRain, drawRisers, riseColorOf, weatherOf, wetMood, type Bg3Weather } from './bg3Living';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bossKindOf, bossMaxPhase, bossPhaseInfo, buildBossTelegraphs, clampBossHp, drawTelegraph, isInTelegraph, raiseBossPhase, TELEGRAPH_COLOR, telegraphBlasts, telegraphLabelAt } from '../../services/bg3BossPhase';
 import { drawBossPhaseScars, makeBossPhaseScar, playBossPhaseSound, type Bg3PhaseScar } from '../../services/bg3PhaseFx';
@@ -455,6 +457,8 @@ export interface Bg3ArenaCanvasProps {
     city?: string;
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
+    /** 날씨를 정해 둘 때만 넘긴다. 없으면 전투마다 저절로 정해진다 */
+    weather?: Bg3Weather;
     arenaTheme?: Bg3ArenaTheme;
     /** 경기장 그림과 관중을 정하는 대회 (없으면 진행 중인 학교 토너먼트 기준) */
     crowdKey?: string;
@@ -576,6 +580,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     city,
     isLargeWar = false,
     arenaTier,
+    weather: fixedWeather,
     arenaTheme = 'default',
     crowdKey,
     isOneOnOne = false,
@@ -864,6 +869,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [viewMenuOpen, setViewMenuOpen] = useState(false);
     const lastKillRef = useRef<{ x: number; y: number } | null>(null);
     const cineOnRef = useRef(false);
+    const bossBarIdRef = useRef<string | null>(null);
     /** 이번 차례에 가졌던 가장 큰 이동력. 지금 이보다 적으면 한 번이라도 움직인 것이다 */
     const turnMetersRef = useRef({ key: '', max: 0 });
     cineOnRef.current = cineOn && tilted && !overviewMode;
@@ -1368,7 +1374,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const pickSelfRef = useRef(false);
     pickSelfRef.current = actionMode === 'skill' || actionMode === 'item';
 
-    const mood = useMemo(() => moodOf(arena.cultureKey, character.currentTime), [arena.cultureKey, character.currentTime]);
+    const weather = fixedWeather || (arenaTheme === 'tournament' ? 'clear' : weatherOf(arena.cultureKey, arenaSeed));
+    const mood = useMemo(() => wetMood(moodOf(arena.cultureKey, character.currentTime), weather), [arena.cultureKey, character.currentTime, weather]);
     const sunShadow = useMemo(() => shadowOf(character.currentTime), [character.currentTime]);
 
     /** 카메라가 전장 끝을 넘어 빈 곳을 비추지 않게 한다. 위쪽은 키 큰 보스가 보이게 조금 더 연다 */
@@ -4337,6 +4344,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
             });
 
+            if (tilted && !lowSpec) surfacesRef.current.forEach(pool => {
+                drawPoolLife(ctx, pool, now, weather === 'rain');
+                const rise = riseColorOf(pool.type);
+                if (rise) drawRisers(ctx, pool.x, pool.y, pool.radius, rise, pool.type === 'fire' ? 12 : 6, pool.type === 'fire' ? 120 : 80, now);
+            });
             drawGroundMarks(ctx, groundMarksRef.current, now);
 
             // 2. Boss Telegraph Danger Circles
@@ -4571,7 +4583,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.ellipse(obs.x, obs.y + obs.radius * 0.55, obs.radius * 0.95, obs.radius * 0.42, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                if (!drawTrainingGroundProp(ctx, obs) && !(tilted && drawArenaProp(ctx, obs, arena.cultureKey, obs.y + obs.radius * 0.72, sunShadow))) {
+                if (!drawTrainingGroundProp(ctx, obs) && !(tilted && drawArenaProp(ctx, obs, arena.cultureKey, obs.y + obs.radius * 0.72, sunShadow, now, weather === 'rain' ? 1.9 : 1, lowSpec))) {
                     const img = getCachedCityAssetImage(getPropAssetUrl('srpg', obs.part));
                     if (img) {
                         const drawSz = obs.radius * 2.15;
@@ -5010,11 +5022,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.stroke();
                     }
                 } else {
-                    ctx.strokeStyle = u.team === 'ally' ? (isShared ? '#34d399' : '#38bdf8') : u.isBoss ? '#f43f5e' : '#fb7185';
-                    ctx.globalAlpha = 0.85;
-                    ctx.lineWidth = 2;
+                    const side = u.team === 'ally' ? (isShared ? '#34d399' : '#38bdf8') : '#ff4058';
+                    const rx = (u.radius + 6) * Math.min(3.2, Math.max(1, shadowK * 0.8));
                     ctx.beginPath();
-                    ctx.ellipse(ux, uy + 12, u.radius + 5, (u.radius + 5) * 0.48, 0, 0, Math.PI * 2);
+                    ctx.ellipse(ux, uy + 12, rx, rx * 0.48, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = `${side}38`;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.7)';
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                    ctx.strokeStyle = side;
+                    ctx.lineWidth = 2.6;
                     ctx.stroke();
                 }
                 ctx.restore();
@@ -5127,10 +5145,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 };
 
                 // 해·달빛에 눕는 그림자
-                if (tilted && !isDissolving) {
-                    const cast = (draw: () => void) => castShadow(ctx, ux, drawY + 13, sunShadow, draw);
+                const paintBody = (cast: (draw: () => void) => void, color?: string) => {
                     const strip = (img: HTMLImageElement | HTMLCanvasElement, frame: number, frames: number, flip: boolean, size: number, top: number) => cast(() => {
-                        const dark = silhouette(img), fw = dark.width / frames;
+                        const dark = silhouette(img, color), fw = dark.width / frames;
                         ctx.translate(ux, 0);
                         if (flip) ctx.scale(-1, 1);
                         ctx.drawImage(dark, frame * fw, 0, fw, dark.height, -size / 2, top, size, size);
@@ -5143,12 +5160,25 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const sz = u.isPlayer ? 62 : 54;
                         const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                         const held = sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity)) : null;
-                        if (held) cast(() => drawArmed(ctx, silhouette(held as HTMLImageElement), pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack', progress: pose.progress }
+                        if (held) cast(() => drawArmed(ctx, silhouette(held as HTMLImageElement, color), pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack', progress: pose.progress }
                             : walkFrame !== 1 ? { kind: 'walk', step: Math.floor(now / 120) } : { kind: 'idle' }, ux, drawY - sz * 0.78, sz, pose ? pose.flip : face.left));
                         else if (sheet && !pose) cast(() => {
-                            const dark = silhouette(sheet), fw = dark.width / 3, fh = dark.height / 4;
+                            const dark = silhouette(sheet, color), fw = dark.width / 3, fh = dark.height / 4;
                             ctx.drawImage(dark, walkFrame * fw, (DIRECTION_ROW_MAP[u.dir] ?? 0) * fh, fw, fh, ux - sz / 2, drawY - sz * 0.78, sz, sz);
                         });
+                    }
+                };
+                if (tilted && !isDissolving) {
+                    paintBody(draw => castShadow(ctx, ux, drawY + 13, sunShadow, draw));
+                    // 아군은 푸른, 적은 붉은 테두리. 덩치 큰 보스는 두르지 않는다
+                    if (!lowSpec && !bossSize) {
+                        const edge = Math.max(1.1, 1.5 / (k * scale));
+                        [[-edge, 0], [edge, 0], [0, -edge], [0, edge]].forEach(([dx, dy]) => paintBody(draw => {
+                            ctx.save();
+                            ctx.translate(dx, dy);
+                            draw();
+                            ctx.restore();
+                        }, u.team === 'ally' ? '#4cc9ff' : '#ff4058'));
                     }
                 }
 
@@ -5402,8 +5432,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.translate(-ux, -(barY + 22));
 
                 // 기울인 시점: 가는 막대 하나. 이름과 수치는 지금 차례·가리킨 유닛·보스만
-                const detail = !tilted || isSelected || u.isBoss || (!!hover && distPx(hover.x, hover.y, u.x, u.y) <= u.radius + 12);
-                if (tilted) {
+                const onBossBar = tilted && u.id === bossBarIdRef.current;
+                const detail = !onBossBar && (!tilted || isSelected || u.isBoss || (!!hover && distPx(hover.x, hover.y, u.x, u.y) <= u.radius + 12));
+                if (onBossBar) {
+                    // 화면 위 큰 체력바가 대신한다
+                } else if (tilted) {
                     const slimY = barY + 7;
                     const seen = hpTrailRef.current[u.id] || (hpTrailRef.current[u.id] = { shown: hpPct, hp: hpPct, at: 0 });
                     if (hpPct !== seen.hp) { seen.at = hpPct < seen.hp ? now : 0; seen.hp = hpPct; }
@@ -5416,6 +5449,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         shield: (u.shieldHp || 0) / Math.max(1, u.maxShieldHp || u.maxHp), ally: u.team === 'ally', boss: !!u.isBoss,
                         pips: { left: u.breakGauge ?? (u.maxBreakGauge || 0), max: u.maxBreakGauge || 0, broken: isUnitShinryokuBroken((u.sourceEntity as any)?.statusEffects) }
                     });
+                    if (!detail && !(u.activeBuffs || []).length && !(u.activeStatuses || []).length) {
+                        // 멀리서도 편을 알아보는 세모
+                        ctx.beginPath();
+                        ctx.moveTo(ux - 6, slimY - 12);
+                        ctx.lineTo(ux + 6, slimY - 12);
+                        ctx.lineTo(ux, slimY - 4);
+                        ctx.closePath();
+                        ctx.fillStyle = u.team === 'ally' ? '#4cc9ff' : '#ff4058';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
                     if (detail) drawLabel(ctx, `${formatCompactKorean(u.hp)} (${hpPctInt}%)${(u.shieldHp || 0) > 0 ? ` +🛡️${formatCompactKorean(u.shieldHp)}` : ''}`, ux, slimY - 7, { font: 'bold 9px sans-serif', fill: '#ffffff', stroke: 'rgba(2, 6, 23, 0.9)', lineWidth: 2.4 });
                 } else {
                 // HP 바 배경 & 채움
@@ -5590,7 +5636,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.save();
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 drawMoodLight(ctx, viewportSize.w, viewportSize.h, mood, lights, now, dim.now, lowSpec);
-                drawMoodMotes(ctx, viewportSize.w, viewportSize.h, mood, now, offsetX, offsetY, lowSpec);
+                if (weather === 'rain') drawRain(ctx, viewportSize.w, viewportSize.h, now, offsetX, offsetY, lowSpec);
+                else drawMoodMotes(ctx, viewportSize.w, viewportSize.h, mood, now, offsetX, offsetY, lowSpec);
                 ctx.restore();
             }
             if (tilted) {
@@ -5998,8 +6045,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         return () => window.clearTimeout(t);
     }, [phaseCutIn]);
 
+    // 살아 있는 보스 가운데 체력이 가장 큰 하나를 화면 위 큰 체력바로 보여 준다
+    const barBoss = units.filter(u => u.team === 'enemy' && u.isBoss && !u.isSummon && u.hp > 0).sort((p, q) => q.maxHp - p.maxHp)[0];
+    bossBarIdRef.current = barBoss?.id || null;
+
     return (
-        <div ref={rootRef} className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
+        <div ref={rootRef} style={{ '--boss-h': barBoss ? '84px' : '0px' } as React.CSSProperties} className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
+            <Bg3MetalStyle />
             {tutorialOpen && !battleEnded && !activeVideo && <Bg3TutorialOverlay canFlee={canFlee} onClose={closeTutorial} />}
 
             {/* 보스 입장 / 파이널 클래스 사자 전용 동영상 컷신 오버레이 */}
@@ -6052,7 +6104,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 </div>
 
                 {/* BG3 Initiative Portrait Strip */}
-                <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[54%] [scrollbar-width:thin] [scrollbar-color:#fbbf2466_transparent] pt-2 pb-1 px-1.5 rounded-xl bg-black/30 border border-amber-200/10 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
+                <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[54%] [scrollbar-width:thin] [scrollbar-color:#fbbf2466_transparent] pt-2 pb-1 px-1.5">
                     {aliveInitiativeUnits.map((u, orderIdx) => {
                         const isCur = u.id === activeUnitId;
                         const canSwitch = sharedAllyGroup.includes(u.id) && isPlayerTurn && !isBusy;
@@ -6067,32 +6119,27 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                     }
                                 }}
                                 title={`${u.name} (이니셔티브 AGI+WIS: ${u.initiative})`}
-                                className={`relative px-2 py-1 rounded-lg border text-left transition-all shrink-0 ${
-                                    isCur
-                                        ? 'border-amber-300 bg-gradient-to-b from-amber-400/25 to-amber-700/10 -translate-y-0.5 shadow-[0_0_14px_rgba(251,191,36,.35)]'
-                                        : u.team === 'ally'
-                                        ? canSwitch
-                                            ? 'border-emerald-400/40 bg-[#0f1830] hover:border-emerald-300/80 cursor-pointer'
-                                            : 'border-sky-300/20 bg-[#0f1830]/90'
-                                        : 'border-rose-400/25 bg-[#1a0f1c]/90'
+                                className={`bg3m bg3m-sm relative text-left shrink-0 ${
+                                    isCur ? 'bg3-turn-now -translate-y-0.5' : canSwitch ? 'cursor-pointer' : 'opacity-95'
                                 }`}
                             >
                                 {/* 순서 번호 / 지금 차례 표시 */}
                                 {isCur ? (
-                                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 rounded-full bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 text-[8px] font-black leading-[13px] border border-amber-100 shadow-[0_0_8px_rgba(251,191,36,.6)] whitespace-nowrap">
+                                    <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-1.5 rounded-full bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 text-[8px] font-black leading-[13px] border border-amber-100 shadow-[0_0_8px_rgba(251,191,36,.6)] whitespace-nowrap">
                                         NOW
                                     </span>
                                 ) : (
-                                    <span className="absolute -top-1.5 -left-1 w-3.5 h-3.5 rounded-full bg-[#070b16] border border-amber-200/25 text-amber-200/80 text-[8px] font-black leading-[12px] text-center">
+                                    <span className="absolute -top-3 -left-2 w-3.5 h-3.5 rounded-full bg-[#070b16] border border-amber-200/25 text-amber-200/80 text-[8px] font-black leading-[12px] text-center">
                                         {orderIdx + 1}
                                     </span>
                                 )}
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-2.5 pl-1">
+                                    <div className="relative w-7 h-7 shrink-0">
                                     {u.visualUrl ? (
                                         <img
                                             src={u.visualUrl}
                                             alt={u.name}
-                                            className={`w-7 h-7 rounded-full object-cover object-top shrink-0 border-2 ${
+                                            className={`w-7 h-7 rounded-full object-cover object-top shrink-0 ${
                                                 isCur ? 'border-amber-300' : u.team === 'ally' ? 'border-sky-400/80' : u.isBoss ? 'border-amber-400' : 'border-rose-400/80'
                                             }`}
                                         />
@@ -6107,6 +6154,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                             {u.name.slice(0, 1)}
                                         </div>
                                     )}
+                                    <Bg3PortraitRing />
+                                    </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-1">
                                             <span className={`text-[11px] font-bold truncate max-w-[60px] ${u.team === 'ally' ? 'text-sky-200' : 'text-rose-200'}`}>
@@ -6114,7 +6163,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                             </span>
                                             <span className="text-[9px] font-mono text-amber-300/90">{u.initiative}</span>
                                         </div>
-                                        <div className="w-16 h-1 bg-[#16203a] rounded-full overflow-hidden mt-0.5">
+                                        <div className="w-16 h-[5px] bg-black/70 rounded-full overflow-hidden mt-0.5">
                                             <div
                                                 className={`h-full ${u.team === 'ally' ? 'bg-emerald-400' : 'bg-rose-500'}`}
                                                 style={{ width: `${Math.max(0, Math.min(100, (u.hp / Math.max(1, u.maxHp)) * 100))}%` }}
@@ -6132,7 +6181,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setShowLogDrawer(v => !v)}
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
+                        className={`bg3m bg3m-sm px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
                             showLogDrawer ? 'bg-indigo-600/35 border-indigo-400 text-indigo-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                         }`}
                         title="전투 상세 로그 패널 열기/닫기"
@@ -6142,7 +6191,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setFastMode(v => !v)}
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
+                        className={`bg3m bg3m-sm px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
                             fastMode ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                         }`}
                     >
@@ -6151,7 +6200,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setQteEnabled(v => !v)}
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
+                        className={`bg3m bg3m-sm px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
                             qteEnabled ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                         }`}
                         title="공격 스킬 시전 시 JUST IMPACT 타이밍 바 (1.25배 피해 + 브레이크 추가)"
@@ -6163,7 +6212,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         onClick={toggleCompanionAuto}
                         aria-pressed={companionAuto}
                         title="동료와 소환수만 전술 창 설정대로 자동 행동 (주인공은 직접)"
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 whitespace-nowrap ${
+                        className={`bg3m bg3m-sm px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 whitespace-nowrap ${
                             companionAuto ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                         }`}
                     >
@@ -6172,7 +6221,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setAutoBattle(v => !v)}
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
+                        className={`bg3m bg3m-sm px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
                             autoBattle ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
                         }`}
                     >
@@ -6187,6 +6236,24 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
                     <CombatVFXOverlay />
                 </div>
+
+                {barBoss && !battleEnded && (
+                    <Bg3BossBar
+                        key={barBoss.id}
+                        name={barBoss.name}
+                        level={barBoss.level}
+                        hp={barBoss.hp}
+                        maxHp={barBoss.maxHp}
+                        hpText={`${formatCompactKorean(barBoss.hp)} / ${formatCompactKorean(barBoss.maxHp)} (${Math.ceil((barBoss.hp / Math.max(1, barBoss.maxHp)) * 100)}%)`}
+                        shield={barBoss.shieldHp || 0}
+                        shieldText={(barBoss.shieldHp || 0) > 0 ? formatCompactKorean(barBoss.shieldHp) : undefined}
+                        phase={barBoss.bossPhase || 1}
+                        maxPhase={bossMaxPhase(barBoss)}
+                        breakLeft={barBoss.breakGauge ?? (barBoss.maxBreakGauge || 0)}
+                        breakMax={barBoss.maxBreakGauge || 0}
+                        color={TELEGRAPH_COLOR[bossKindOf(barBoss)]}
+                    />
+                )}
 
                 {/* 보스 해방 컷인 */}
                 {phaseCutIn && (
@@ -6206,7 +6273,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 {/* 💞 인연 합체기 듀얼 visualUrl 합체 컷인 배너 */}
                 {bondCutIn && (
-                    <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--hud-top,0px)+56px)] z-40 flex items-center justify-center px-4">
+                    <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--hud-top,0px)+var(--boss-h,0px)+56px)] z-40 flex items-center justify-center px-4">
                         <div className="relative flex items-center gap-0 rounded-2xl bg-gradient-to-r from-pink-950/95 via-[#070b16]/95 to-amber-950/95 border-2 border-pink-400/85 px-4 py-2.5 shadow-[0_0_40px_rgba(244,114,182,0.55)] backdrop-blur-md">
                             <div
                                 className="flex items-center gap-2 pr-2"
@@ -6362,15 +6429,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 })()}
 
                 {/* 태블릿/모바일 친화적 터치 확대·축소 컨트롤 플로팅 바 (좌측 상단) */}
-                <div className="absolute top-[calc(var(--hud-top,0px)+4px)] left-2.5 z-20 flex flex-col items-start gap-1">
-                <div className="flex items-center gap-0.5 rounded-lg bg-[#070b16]/85 border border-amber-200/15 p-0.5 shadow-xl backdrop-blur-sm">
+                <div className="absolute top-[calc(var(--hud-top,0px)+var(--boss-h,0px)+4px)] md:top-[calc(var(--hud-top,0px)+4px)] left-2.5 z-20 flex flex-col items-start gap-1">
+                <div className="flex items-center gap-0.5 backdrop-blur-sm">
                     <button
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
                             setZoom(z => Math.max(tilted ? 0.9 : 0.5, +(z - 0.35).toFixed(2)));
                         }}
-                        className="min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
+                        className="bg3m bg3m-sm min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
                         title="화면 축소 (-)"
                     >
                         −
@@ -6381,7 +6448,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             setOverviewMode(false);
                             setZoom(z => Math.min(7, +(z + 0.35).toFixed(2)));
                         }}
-                        className="min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
+                        className="bg3m bg3m-sm min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
                         title="화면 확대 (+)"
                     >
                         +
@@ -6389,7 +6456,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setOverviewMode(v => !v)}
-                        className={`min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${
+                        className={`bg3m bg3m-sm min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${
                             overviewMode
                                 ? 'bg-sky-600/30 border-sky-400 text-sky-200'
                                 : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
@@ -6402,21 +6469,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         aria-expanded={viewMenuOpen}
                         onClick={() => setViewMenuOpen(v => !v)}
-                        className="min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center bg-[#0c1324] border-amber-200/15 text-slate-300"
+                        className="bg3m bg3m-sm min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center bg-[#0c1324] border-amber-200/15 text-slate-300"
                         title="카메라 각도와 연출"
                     >
                         🎥 시점
                     </button>
                 </div>
                 {viewMenuOpen && (
-                <div className="flex items-center gap-0.5 rounded-lg bg-[#070b16]/85 border border-amber-200/15 p-0.5 shadow-xl">
+                <div className="flex items-center gap-0.5">
                     <button
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
                             setZoom(defaultZoomRef.current);
                         }}
-                        className="min-h-[28px] px-1.5 rounded-md bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-[11px] border border-amber-200/15 flex items-center justify-center"
+                        className="bg3m bg3m-sm min-h-[28px] px-1.5 rounded-md bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-[11px] border border-amber-200/15 flex items-center justify-center"
                         title="기본 배율로 초기화"
                     >
                         {overviewMode ? '전체' : `${Math.round(zoom * 100)}%`}
@@ -6426,7 +6493,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             type="button"
                             aria-pressed={cineOn}
                             onClick={() => { saveCinematic(!cineOn); setCineOn(!cineOn); }}
-                            className={`min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${cineOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
+                            className={`bg3m bg3m-sm min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${cineOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
                             title="카메라 연출 켜기 / 끄기 (기술·처치 때 다가가기)"
                         >
                             🎬 연출
@@ -7139,26 +7206,28 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:flex-wrap [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>button]:px-1 max-sm:[&>button]:text-[11px]">
                     <button
                         type="button"
+                        data-on={actionMode === 'move'}
                         disabled={!isPlayerTurn || isBusy}
                         onClick={() => {
                             setActionMode('move');
                             setSelectedSkill(null);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1 ${
+                        className={`bg3m px-3 py-1.5 rounded-xl text-[13px] font-bold border flex items-center gap-1 ${
                             actionMode === 'move' ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]' : 'bg-[#0f1830] border-amber-200/15 text-sky-200 hover:border-amber-300/50'
                         }`}
                     >
-                        <Footprints size={13} /> 이동
+                        <Footprints size={15} /> 이동
                     </button>
 
                     {/* CombatInterface와 동일한 전체 스킬창 열기! */}
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy || !activeUnit?.hasAction}
+                        data-on={actionMode === 'skill' || actionMode === 'attack'}
                         onClick={() => setShowSkillBook(true)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 border border-amber-200/40 text-white shadow-[0_0_12px_rgba(99,102,241,.35)] flex items-center gap-1 disabled:opacity-40"
+                        className="bg3m px-3 py-1.5 rounded-xl text-[13px] font-black bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 border border-amber-200/40 text-white shadow-[0_0_12px_rgba(99,102,241,.35)] flex items-center gap-1 disabled:opacity-40"
                     >
-                        <BookOpen size={13} /> 스킬
+                        <BookOpen size={15} /> 스킬
                     </button>
 
                     {/* 방어 / 아이템 */}
@@ -7166,15 +7235,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         disabled={!isPlayerTurn || isBusy || !activeUnit?.hasAction}
                         onClick={handleDefendStance}
-                        className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f1830] border border-amber-200/15 text-cyan-300 hover:border-cyan-300/60 flex items-center gap-1 disabled:opacity-40"
+                        className="bg3m px-2.5 py-1.5 rounded-xl text-[13px] font-bold bg-[#0f1830] border border-amber-200/15 text-cyan-300 hover:border-cyan-300/60 flex items-center gap-1 disabled:opacity-40"
                     >
-                        <Shield size={12} /> 방어
+                        <Shield size={15} /> 방어
                     </button>
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy || !activeUnit?.hasAction || !activeUnit?.hasBonusAction}
                         onClick={() => setShowItemModal(true)}
-                        className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f1830] border border-amber-200/15 text-amber-200 hover:border-amber-300/60 flex items-center gap-1 disabled:opacity-40"
+                        className="bg3m px-2.5 py-1.5 rounded-xl text-[13px] font-bold bg-[#0f1830] border border-amber-200/15 text-amber-200 hover:border-amber-300/60 flex items-center gap-1 disabled:opacity-40"
                     >
                         🎒 아이템
                     </button>
@@ -7213,7 +7282,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         ? `도망 구역에 도달했습니다! (AGI 기반 도주 성공률 ${fleeChance}%)`
                                         : '전장 하단의 초록색 [도망 구역] 안으로 이동하면 활성화됩니다.'
                                 }
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                                className={`bg3m px-2.5 py-1.5 rounded-lg text-[13px] font-black border flex items-center gap-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                                     inEscapeZone
                                         ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-300 text-white shadow-lg shadow-emerald-900/50 animate-pulse'
                                         : 'bg-[#0c1324] border-amber-200/15 text-slate-500 opacity-50 cursor-not-allowed'
@@ -7226,10 +7295,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy}
+                        data-tone="red"
                         onClick={advanceTurn}
-                        className="sm:hidden py-1.5 rounded-xl font-black bg-gradient-to-b from-rose-500 to-rose-700 text-white border border-rose-300/60 flex items-center gap-1 disabled:opacity-40"
+                        className="bg3m sm:hidden py-1.5 rounded-xl font-black bg-gradient-to-b from-rose-500 to-rose-700 text-white border border-rose-300/60 flex items-center gap-1 disabled:opacity-40"
                     >
-                        <RotateCcw size={12} /> 턴 종료
+                        <RotateCcw size={15} /> 턴 종료
                     </button>
                 </div>
 
@@ -7237,10 +7307,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 <button
                     type="button"
                     disabled={!isPlayerTurn || isBusy}
+                    data-tone="red"
                     onClick={advanceTurn}
-                    className="max-sm:hidden px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white border border-rose-300/60 shadow-[0_0_14px_rgba(225,29,72,.35)] flex items-center gap-1.5 disabled:opacity-40"
+                    className="bg3m max-sm:hidden px-4 py-1.5 rounded-xl text-[13px] font-black bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white border border-rose-300/60 shadow-[0_0_14px_rgba(225,29,72,.35)] flex items-center gap-1.5 disabled:opacity-40"
                 >
-                    <RotateCcw size={13} /> 턴 종료
+                    <RotateCcw size={15} /> 턴 종료
                 </button>
             </div>
 
