@@ -23,6 +23,8 @@ interface CombatQuickSlotsProps {
     onTriggerSlot: (slotIdx: number) => void;
     onOpenKeybindModal: () => void;
     onHoverSkillChange?: (skill: Skill | null) => void;
+    /** 전장 위에 뜨는 작은 모양: 채운 칸만, 그림·단축키·이름만 */
+    compact?: boolean;
 }
 
 export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
@@ -38,7 +40,8 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
     formatKeyDisplay,
     onTriggerSlot,
     onOpenKeybindModal,
-    onHoverSkillChange
+    onHoverSkillChange,
+    compact = false
 }) => {
     const [hoveredSlotIdx, setHoveredSlotIdx] = useState<number | null>(null);
 
@@ -69,9 +72,9 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
     const filledCount = useMemo(() => shortcuts.filter(Boolean).length, [shortcuts]);
 
     return (
-        <div className="max-w-4xl mx-auto mb-1 bg-[#070b16]/90 p-1 rounded-lg border border-amber-500/30 shadow-md relative">
-            <div className="flex items-center justify-between mb-0.5 px-0.5">
-                <div className="flex items-center gap-1 text-[8px] md:text-xs font-bold text-slate-300">
+        <div className={compact ? 'mx-auto w-fit max-w-full flex items-center gap-1 relative' : 'max-w-4xl mx-auto mb-1 bg-[#070b16]/90 p-1 rounded-lg border border-amber-500/30 shadow-md relative'}>
+            <div className={compact ? 'order-2 shrink-0' : 'flex items-center justify-between mb-0.5 px-0.5'}>
+                <div className={compact ? 'hidden' : 'flex items-center gap-1 text-[8px] md:text-xs font-bold text-slate-300'}>
                     <Zap size={10} className="text-amber-400 fill-amber-400 shrink-0" />
                     <span className="text-amber-300 truncate">[{currentUnit.name}] 퀵 슬롯</span>
                     <span className="text-[7.5px] text-slate-500 font-mono">({filledCount}/10)</span>
@@ -83,11 +86,11 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                     title="전투 단축키 설정"
                 >
                     <Keyboard size={11} className="text-amber-400 shrink-0" />
-                    <span>단축키 설정</span>
+                    {!compact && <span>단축키 설정</span>}
                 </button>
             </div>
 
-            <div className="grid grid-cols-10 gap-0.5 sm:gap-1">
+            <div className={compact ? 'flex flex-wrap justify-center gap-1' : 'grid grid-cols-10 gap-0.5 sm:gap-1'}>
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(slotIdx => {
                     const shortcutName = shortcuts[slotIdx];
                     const hasPrefixItem = Boolean(shortcutName && shortcutName.startsWith('[ITEM]'));
@@ -106,6 +109,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                     const isUsable = Boolean(skill && isPlayerOrManualCompanionTurn && !isLoading && isMpEnough && isWeaponAllowed && skill.type !== SkillType.PASSIVE);
                     const isItemUsable = Boolean(item && item.type === 'Consumable' && !item.name.includes('차원주문서') && !item.name.includes('차원 주문서') && isPlayerUnit && !isAutoBattle && !isLoading && itemQty > 0);
                     const isHovered = hoveredSlotIdx === slotIdx && Boolean(skill || item);
+                    if (compact && !skill && !item) return null;
 
                     return (
                         <div key={slotIdx} className="relative group">
@@ -190,7 +194,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         if (onHoverSkillChange) onHoverSkillChange(null);
                                     }, 2500)}
                                     disabled={skill ? !isUsable : !isItemUsable}
-                                    className={`w-full h-8 sm:h-10 p-0.5 rounded border flex flex-col items-center justify-center gap-0 transition-colors relative overflow-hidden group ${
+                                    className={`${compact ? 'w-11 h-11 sm:w-[52px]' : 'w-full h-8 sm:h-10'} p-0.5 rounded border flex flex-col items-center justify-center gap-0 transition-colors relative overflow-hidden group ${
                                         skill
                                             ? isUsable
                                                 ? 'bg-gradient-to-b from-indigo-950/80 to-[#070b16] border-indigo-500/60 hover:border-amber-400 hover:from-indigo-900/90 text-slate-100 shadow-sm active:scale-95 cursor-pointer'
@@ -201,11 +205,11 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                     }`}
                                 >
                                     <span className="absolute top-0.5 left-0.5 text-[5px] sm:text-[6.5px] font-mono font-bold text-amber-400/90 z-10 leading-none flex items-center gap-0.5 bg-[#070b16]/80 px-0.5 rounded border border-amber-500/20" title={`단축키: ${formatKeyDisplay(combatKeybinds[slotIdx])}`}>
-                                        <span>#{slotIdx + 1}</span>
-                                        <span className="text-amber-300 font-black">[{formatKeyDisplay(combatKeybinds[slotIdx])}]</span>
+                                        {!compact && <span>#{slotIdx + 1}</span>}
+                                        <span className="text-amber-300 font-black">{compact ? <span className="text-[9px]">{formatKeyDisplay(combatKeybinds[slotIdx])}</span> : `[${formatKeyDisplay(combatKeybinds[slotIdx])}]`}</span>
                                     </span>
 
-                                    {skill ? (
+                                    {compact ? null : skill ? (
                                         <span className={`absolute top-0.5 right-0.5 text-[5px] sm:text-[7px] font-mono font-bold px-0.5 rounded border z-10 leading-none ${
                                             isMpEnough ? 'bg-cyan-950/90 text-cyan-300 border-cyan-800/60' : 'bg-red-950/90 text-red-400 border-red-800/60'
                                         }`}>
@@ -217,7 +221,7 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         </span>
                                     )}
 
-                                    <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded border ${skill ? 'border-indigo-400/30' : 'border-emerald-400/30'} overflow-hidden bg-[#070b16] flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
+                                    <div className={`${compact ? 'w-6 h-6 [&>svg]:w-4 [&>svg]:h-4' : 'w-3 h-3 sm:w-4 sm:h-4'} rounded border ${skill ? 'border-indigo-400/30' : 'border-emerald-400/30'} overflow-hidden bg-[#070b16] flex items-center justify-center shrink-0 mt-0.5 shadow-inner`}>
                                         {skill ? (
                                             (skill.imageUrl || getRegisteredSkillImage(skill.id) || getRegisteredSkillImage(skill.name)) ? (
                                                 <FastImage src={skill.imageUrl || getRegisteredSkillImage(skill.id) || getRegisteredSkillImage(skill.name)} alt={skill.name} className="w-full h-full object-cover" />
@@ -236,10 +240,10 @@ export const CombatQuickSlots: React.FC<CombatQuickSlotsProps> = memo(({
                                         )}
                                     </div>
 
-                                    <span className="text-[5.5px] sm:text-[7.5px] font-bold truncate w-full text-center leading-none mt-0.5 px-0.5">
+                                    <span className={`${compact ? 'text-[9px]' : 'text-[5.5px] sm:text-[7.5px]'} font-bold truncate w-full text-center leading-none mt-0.5 px-0.5`}>
                                         {item ? item.name : skill?.name}
                                     </span>
-                                    {skill && skill.type !== SkillType.BUFF && skill.type !== SkillType.DEBUFF && skill.type !== SkillType.PASSIVE && (() => {
+                                    {!compact && skill && skill.type !== SkillType.BUFF && skill.type !== SkillType.DEBUFF && skill.type !== SkillType.PASSIVE && (() => {
                                         const sElem = skill.shinryokuType || (currentUnit as any)?.shinryokuType || '무속성';
                                         const sElemCfg = SHINRYOKU_UI_CONFIG[sElem] || SHINRYOKU_UI_CONFIG.default;
                                         return (

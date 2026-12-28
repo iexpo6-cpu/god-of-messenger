@@ -327,12 +327,12 @@ export const drawFloatText = (ctx: CanvasRenderingContext2D, f: FloatTextLike, n
 
     if (kind === 'dmg' || kind === 'crit') {
         // 크게 튀어나왔다 줄어들고, 위로 솟았다가 포물선으로 떨어진다
-        const pop = t < 0.14 ? 1.75 - 0.75 * easeOutBack(t / 0.14) : 1;
+        const pop = t < 0.12 ? 2.3 - 1.3 * easeOutBack(t / 0.12) : 1;
         const drift = f.drift ?? 0;
         const x = f.x + drift * t;
         const y = f.y - 46 * t + 70 * t * t;
         const isCrit = kind === 'crit';
-        const base = (isCrit ? 22 : 17) * f.scale * pop;
+        const base = (isCrit ? 31 : 22) * f.scale * pop;
         ctx.globalAlpha = fadeA;
         ctx.translate(x, y);
         if (isCrit) ctx.transform(1, 0, -0.18, 1, 0, 0);
@@ -348,7 +348,7 @@ export const drawFloatText = (ctx: CanvasRenderingContext2D, f: FloatTextLike, n
             g.addColorStop(0, '#fffbeb');
             g.addColorStop(0.55, '#fde047');
             g.addColorStop(1, '#f59e0b');
-            strokeFill(ctx, body, 0, 0, g, '#7c2d12', 5);
+            strokeFill(ctx, body, 0, 0, g, '#7c2d12', 7);
             ctx.shadowBlur = 0;
             ctx.font = `900 ${Math.round(base * 0.42)}px sans-serif`;
             strokeFill(ctx, 'CRITICAL', 0, -base * 0.95, '#fef3c7', 'rgba(124,45,18,.95)', 3);

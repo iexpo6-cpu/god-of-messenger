@@ -111,7 +111,7 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
     // 밀치기
     if (mode === 'shove') {
         const t = unitUnder(enemies, pt, 14, () => true);
-        if (!t) return none('밀칠 적에게 마우스를 올리세요', 'shove');
+        if (!t) return none('밀칠 적 선택', 'shove');
         const tm = pxToMeters(distPx(caster.x, caster.y, t.x, t.y));
         const ok = tm <= SHOVE_RANGE_METERS;
         return {
@@ -153,7 +153,7 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             ? unitUnder(enemies, pt, 18, () => true)
             : unitUnder(units, pt, 18, u => u.team === caster.team && (item.isRevive ? u.hp <= 0 : u.hp > 0));
         const tone: Bg3AimTone = item.isEnemyTarget ? 'attack' : 'support';
-        if (!t) return none(item.isEnemyTarget ? '대상 적에게 마우스를 올리세요' : item.isRevive ? '부활시킬 동료의 무덤을 고르세요' : '사용할 아군을 고르세요', tone);
+        if (!t) return none(item.isEnemyTarget ? '적 선택' : item.isRevive ? '무덤 선택' : '아군 선택', tone);
         const tm = pxToMeters(distPx(caster.x, caster.y, t.x, t.y));
         const ok = tm <= item.rangeMeters + 0.5;
         return {
@@ -217,7 +217,7 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
 
         if (targeting.shape === 'single') {
             const t = unitUnder(enemies, pt, 26, () => true);
-            if (!t) return none('공격할 적에게 마우스를 올리세요', 'attack');
+            if (!t) return none('적 선택', 'attack');
             const tm = pxToMeters(distPx(caster.x, caster.y, t.x, t.y));
             const inRange = tm <= targeting.rangeMeters + 0.6;
             const sight = hasBg3LineOfSight(caster.x, caster.y, t.x, t.y, obstacles);

@@ -39,7 +39,7 @@ const ANGLE_KEY = 'bg3_tilt_angle';
 export const loadTiltAngle = () => { try { const v = Number(localStorage.getItem(ANGLE_KEY)); return v >= TILT_MIN && v <= TILT_MAX ? v : TILT; } catch { return TILT; } };
 export const saveTiltAngle = (v: number) => { try { localStorage.setItem(ANGLE_KEY, v.toFixed(3)); } catch { /* 이번 전투에는 적용된다 */ } };
 
-interface SlimBar { x: number; y: number; w: number; hp: number; mp?: number; shield: number; ally: boolean; boss: boolean; pips?: { left: number; max: number; broken: boolean } }
+interface SlimBar { x: number; y: number; w: number; hp: number; /** 방금 깎이기 전 체력 */ trail?: number; mp?: number; shield: number; ally: boolean; boss: boolean; pips?: { left: number; max: number; broken: boolean } }
 
 /** HP·보호막·MP·신력 실드를 가는 막대 하나로 */
 export const drawSlimBar = (ctx: CanvasRenderingContext2D, b: SlimBar) => {
@@ -50,6 +50,10 @@ export const drawSlimBar = (ctx: CanvasRenderingContext2D, b: SlimBar) => {
     ctx.beginPath();
     ctx.roundRect(left - 1.5, b.y - 1.5, b.w + 3, total + 3, 3);
     ctx.fill();
+    if (b.trail && b.trail > b.hp) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(left, b.y, b.w * Math.min(1, b.trail), h);
+    }
     ctx.fillStyle = b.ally ? '#22c55e' : b.boss ? '#e11d48' : '#ef4444';
     ctx.fillRect(left, b.y, b.w * b.hp, h);
     ctx.fillStyle = 'rgba(255,255,255,0.28)';

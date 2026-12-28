@@ -403,6 +403,9 @@ export const getPropAssetUrl = (pack: PropPackKey, part: string): string => {
     return `${getBaseUrl()}assets/visuals/city_tiles/props/${pack}/${part}.png`;
 };
 
+/** BG3 전장 전용 소품 (정면에서 내려다본 그림) */
+export const getArenaPropUrl = (name: string): string => `${getBaseUrl()}assets/visuals/bg3_props/${name}.webp`;
+
 // 인메모리 이미지 캐시 (없는 PNG는 한 번만 404 후 'error' 캐싱해 네트워크 재요청 방지)
 const assetCache = new Map<string, HTMLImageElement | 'error'>();
 const pendingLoads = new Map<string, Promise<HTMLImageElement | null>>();

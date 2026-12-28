@@ -36,8 +36,10 @@ import {
 export type Bg3ArenaTier = 'skirmish' | 'boss' | 'mythic_boss' | 'war';
 export type Bg3ArenaTheme = 'default' | 'training_ground' | 'tournament';
 
-export const SKIRMISH_ARENA_W = 1536;   // 48m (일반 사냥 · 던전 · 1:1 대련/승급전 — 여유로운 전술 공간!)
-export const SKIRMISH_ARENA_H = 1056;   // 33m
+export const SKIRMISH_ARENA_W = 1344;   // 42m (일반 사냥 · 던전 · 1:1 대련/승급전)
+export const SKIRMISH_ARENA_H = 960;    // 30m
+/** 대회장은 관중석 그림에 맞춘 크기 */
+const TOURNAMENT_ARENA = { width: 1536, height: 1056 };
 export const BOSS_ARENA_W = 2880;       // 90m (일반 보스 결전)
 export const BOSS_ARENA_H = 1920;       // 60m
 export const ARENA_W = 4160;            // 130m (신화 보스 · 신계 보스 · 절대신 결전)
@@ -336,7 +338,7 @@ export const generateBg3Arena = (params: {
 }): Bg3ArenaData => {
     const tier: Bg3ArenaTier = params.arenaTier || (params.isLargeWar ? 'war' : 'boss');
     const arenaTheme: Bg3ArenaTheme = params.arenaTheme || 'default';
-    const { width: W, height: H } = getArenaDimensions(tier);
+    const { width: W, height: H } = arenaTheme === 'tournament' && tier === 'skirmish' ? TOURNAMENT_ARENA : getArenaDimensions(tier);
     const isWar = tier === 'war';
     const cultureKey = resolveCityCultureKey(params.region, params.nation, params.city);
     const isMagye = cultureKey.startsWith('magye') || cultureKey === 'abyssalon';
@@ -426,7 +428,10 @@ export const generateBg3Arena = (params: {
             : [])
     ];
 
-    return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles, initialSurfaces, title: params.title, subtitle: params.subtitle };
+    // 작은 전장은 겹쳐 보이지 않게 가장자리 숲과 기둥을 덜어 낸다
+    const placed = tier === 'skirmish' ? obstacles.filter(o => !/^obs_(forest_[56]|pil_[34])$/.test(o.id)) : obstacles;
+
+    return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles: placed, initialSurfaces, title: params.title, subtitle: params.subtitle };
 };
 
 /**
