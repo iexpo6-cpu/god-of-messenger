@@ -136,6 +136,7 @@ import {
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
+import { BODY_SCALE, drawSlimBar, enterStand, FOOT, FX_LIFT, loadTilt, MONSTER_SCALE, PROP_SCALE, saveTilt, standAt, TEXT_LIFT, TILT } from './bg3Tilt';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
 import { planBg3Tactic, getBg3TargetBias, type Bg3TacticPlan, type Bg3TacticSettings } from '../../services/bg3Tactics';
@@ -871,6 +872,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
     const defaultZoomRef = useRef(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
     const overviewModeRef = useRef(false);
+    // 비스듬히 내려다보는 시점. 대회장은 관중석까지 위에서 본 그림이라 제외한다
+    const [tiltOn, setTiltOn] = useState(loadTilt);
+    const tilted = tiltOn && arenaTheme !== 'tournament';
+    const tilt = tilted ? TILT : 1;
+    /** 화면에 그린 몸 크기. 몸을 눌러도 그 유닛을 고르게 한다 */
+    const drawnBodyRef = useRef<Record<string, number>>({});
     overviewModeRef.current = overviewMode;
     const [activeVideo, setActiveVideo] = useState<{ url: string; duration: number } | null>(null);
     const videoOnRef = useRef(false);
@@ -1250,7 +1257,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (width <= 100 || height <= 100) return;
         zoomFittedRef.current = true;
         const target = (width < 640 ? 0.4 : 0.55) * (isLargeWar ? 0.85 : 1);
-        const need = target / Math.min(width / arenaW, height / arenaH);
+        const need = target / Math.min(width / arenaW, height / (arenaH * tilt));
         const next = +Math.min(4.5, Math.max(zoom, need)).toFixed(2);
         defaultZoomRef.current = next;
         setZoom(next);
@@ -1318,11 +1325,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         return () => window.removeEventListener('keydown', onKey);
     }, [showSkillBook, reactionPrompt, showKeybindModal, activeVideo, arenaW, arenaH]);
 
+    /** 이동·도약 중에는 자기 몸 뒤의 땅을 가리킬 수 있어야 한다 */
+    const pickSelfRef = useRef(false);
+    pickSelfRef.current = actionMode === 'skill' || actionMode === 'item';
+
     // World <-> Screen transform with smooth camera pan & zoom
     const getTransform = useCallback(() => {
         // 토너먼트장 전체 보기는 첫 단 관중석까지 들어오게 물러난다 (큰 경기장을 다 담으면 싸우는 모습이 너무 작다)
         const fit = overviewMode && isTournamentArena ? getTournamentTopRect(arenaW, arenaH) : { w: arenaW, h: arenaH };
-        const fitScale = Math.min(viewportSize.w / fit.w, viewportSize.h / fit.h);
+        const fitScale = Math.min(viewportSize.w / fit.w, viewportSize.h / (fit.h * tilt));
         const effZoom = overviewMode ? 1.0 : zoom;
         let scale = Math.max(0.24, fitScale * effZoom);
         let camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
@@ -1341,9 +1352,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
         }
         const offsetX = viewportSize.w * 0.5 - camX * scale;
-        const offsetY = viewportSize.h * 0.5 - camY * scale;
+        const offsetY = viewportSize.h * 0.5 - camY * scale * tilt;
         return { scale, offsetX, offsetY };
-    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey]);
+    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey, tilt]);
 
     const screenToWorld = useCallback(
         (clientX: number, clientY: number) => {
@@ -1352,10 +1363,24 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const rect = canvas.getBoundingClientRect();
             const { scale, offsetX, offsetY } = getTransform();
             const wx = (clientX - rect.left - offsetX) / scale;
-            const wy = (clientY - rect.top - offsetY) / scale;
+            const wy = (clientY - rect.top - offsetY) / (scale * tilt);
+            if (tilted) {
+                // 세워 그린 몸은 바닥 좌표보다 위에 보인다. 몸을 가리키면 그 유닛의 자리로 본다 (앞에 선 유닛 먼저)
+                const px = clientX - rect.left, py = clientY - rect.top;
+                const body = [...unitsRef.current]
+                    .filter(u => (u.hp > 0 || (u.team === 'ally' && !u.isSummon)) && (u.id !== activeUnitIdRef.current || pickSelfRef.current))
+                    .sort((a, b) => b.y - a.y)
+                    .find(u => {
+                        const size = (drawnBodyRef.current[u.id] || 72) * scale;
+                        const dx = Math.abs(px - (offsetX + u.x * scale));
+                        const up = offsetY + (u.y + FOOT / 2) * scale * tilt - py;
+                        return dx <= Math.min(size * 0.24, 70) && up >= 0 && up <= Math.min(size * 0.72, 200);
+                    });
+                if (body) return { x: body.x, y: body.y };
+            }
             return { x: Math.max(10, Math.min(arenaW - 10, wx)), y: Math.max(10, Math.min(arenaH - 10, wy)) };
         },
-        [getTransform, arenaW, arenaH]
+        [getTransform, arenaW, arenaH, tilt, tilted]
     );
 
     // VFX helpers
@@ -1595,7 +1620,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const { scale, offsetX, offsetY } = getTransform();
                 const targetScreenPos = {
                     x: Math.max(48, Math.min(viewportSize.w - 48, offsetX + impactWorldX * scale)),
-                    y: Math.max(48, Math.min(viewportSize.h - 48, offsetY + impactWorldY * scale))
+                    y: Math.max(48, Math.min(viewportSize.h - 48, offsetY + impactWorldY * scale * tilt - (tilted ? FX_LIFT * scale : 0)))
                 };
 
                 // 단일 스킬: 적 토큰보다 넉넉한 일정한 크기(190px) / 광역 스킬: 실제 스킬 범위(m)의 화면 px 크기 그대로!
@@ -1645,7 +1670,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 시전자 손·가슴 높이 (시전자 위 / 날아감 / 뻗음 방식에서 쓴다)
                     casterScreenPos: {
                         x: Math.max(24, Math.min(viewportSize.w - 24, offsetX + caster.x * scale)),
-                        y: Math.max(24, Math.min(viewportSize.h - 24, offsetY + (caster.y - 18) * scale))
+                        y: Math.max(24, Math.min(viewportSize.h - 24, offsetY + caster.y * scale * tilt - 18 * scale * (tilted ? BODY_SCALE : 1)))
                     },
                     vfxPixelSize
                 });
@@ -3904,6 +3929,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         setBannerMsg(`💨 ${activeUnit.name} 질주! 이동 거리가 2배로 증가했습니다.`);
     };
 
+    /** 사람은 크게, 몬스터는 조금 크게. 보스 그림은 원래 크다 */
+    const drawnScaleOf = (u: Bg3Unit) => u.team === 'ally' || u.npcSprite ? BODY_SCALE : u.isBoss ? 1 : MONSTER_SCALE;
+
     // Main 60fps Canvas Renderer (ZERO square gridlines!)
     useEffect(() => {
         let rafId = 0;
@@ -3963,7 +3991,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 시간에 따라 움직이는 바닥(대회장·훈련장)과 화면이 흔들리는 동안은 제외
             const groundUrl = getTerrainTileUrl(arena.cultureKey, 'ground');
             const backdropKey = !isTournamentArena && arena.arenaTheme !== 'training_ground' && arena.arenaTheme !== 'tournament' && !shakeX && !shakeY
-                ? [canvas.width, canvas.height, offsetX, offsetY, scale, arenaW, arenaH, bgImgRef.current?.src, groundUrl, !!getCachedCityAssetImage(groundUrl)].join('|')
+                ? [canvas.width, canvas.height, offsetX, offsetY, scale, tilt, arenaW, arenaH, bgImgRef.current?.src, groundUrl, !!getCachedCityAssetImage(groundUrl)].join('|')
                 : '';
             const backdrop = backdropRef.current;
             const reuseBackdrop = !!backdropKey && backdrop.key === backdropKey && !!backdrop.canvas;
@@ -3992,7 +4020,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
-            ctx.scale(scale, scale);
+            ctx.scale(scale, scale * tilt);
+            /** 멀리 있는 것은 조금 작게, 가까운 것은 조금 크게 */
+            const depthOf = (y: number) => tilted ? 1 + Math.max(-0.5, Math.min(0.5, ((y * scale * tilt + offsetY) / viewportSize.h) - 0.5)) * 0.24 : 1;
+            const stand = (x: number, y: number, k: number, draw: () => void, foot = 0, lift = 0) => standAt(ctx, x, y, tilt, tilted ? k : 1, draw, foot, tilted ? lift : 0);
+            const kOf = (u: Bg3Unit) => tilted ? (drawnScaleOf(u)) * depthOf(u.y) : 1;
+            const textK = tilted ? Math.max(1, Math.min(1.5, 0.85 / scale)) : 1;
+            const pill = (x: number, y: number, text: string, color: string, font?: string) => stand(x, y, textK, () => drawAimPill(ctx, x, y, text, color, font));
 
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
             let hasTournamentArt = false;
@@ -4078,6 +4112,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             backdrop.lastKey = backdropKey;
             drawBossPhaseScars(ctx, phaseScarsRef.current, arenaW, arenaH, now);
+            if (tilted) {
+                ctx.save();
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const haze = ctx.createLinearGradient(0, 0, 0, viewportSize.h * 0.55);
+                haze.addColorStop(0, 'rgba(30, 41, 72, 0.62)');
+                haze.addColorStop(1, 'rgba(30, 41, 72, 0)');
+                ctx.fillStyle = haze;
+                ctx.fillRect(0, 0, viewportSize.w, viewportSize.h * 0.55);
+                ctx.restore();
+            }
 
             // 0. 일반 사냥 전용 '도망 구역 (Escape Zone)' 렌더링 (전장 하단 후방)
             if (canFlee) {
@@ -4103,6 +4147,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.font = 'bold 12px sans-serif';
                 const ftw = ctx.measureText(fleeText).width + 20;
                 const fty = escTop + 98;
+                stand(arenaW * 0.5, fty, textK, () => {
                 ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
                 ctx.beginPath();
                 ctx.roundRect(arenaW * 0.5 - ftw / 2, fty - 14, ftw, 20, 6);
@@ -4113,6 +4158,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#a7f3d0';
                 ctx.fillText(fleeText, arenaW * 0.5, fty);
+                });
                 ctx.restore();
             }
 
@@ -4143,6 +4189,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const sInfo = BG3_SURFACE_INFO[pool.type];
                 if (sInfo) {
                     ctx.save();
+                    enterStand(ctx, pool.x, pool.y, tilt, textK);
                     ctx.font = 'bold 9.5px sans-serif';
                     const tw = textWidth(ctx, sInfo.label) + 10;
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
@@ -4169,7 +4216,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.fillStyle = '#fef2f2';
                 ctx.font = 'bold 13px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(`⚠️ ${tg.skillName}`, tg.x, tg.y + (tg.shape === 'ring' ? (tg.innerPx || 0) + 40 : 4));
+                const tgY = tg.y + (tg.shape === 'ring' ? (tg.innerPx || 0) + 40 : 4);
+                stand(tg.x, tgY, textK, () => ctx.fillText(`⚠️ ${tg.skillName}`, tg.x, tgY));
                 ctx.restore();
             });
 
@@ -4190,18 +4238,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                     // 이동 가능 거리 필 라벨 (원 상단)
                     const moveLabel = `👣 이동 가능 ${curActive.remainingMeters.toFixed(1)}m / ${curActive.moveMeters.toFixed(1)}m`;
+                    // 기울인 시점은 인물이 커서 위쪽 라벨이 이름을 가린다: 원 아래에 둔다
+                    const labelY = tilted ? curActive.y + mrPx + 32 : curActive.y - mrPx;
+                    enterStand(ctx, curActive.x, tilted ? curActive.y + mrPx : labelY, tilt, textK);
                     ctx.font = 'bold 11.5px sans-serif';
                     const mTw = textWidth(ctx, moveLabel) + 14;
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
                     ctx.beginPath();
-                    ctx.roundRect(curActive.x - mTw / 2, curActive.y - mrPx - 23, mTw, 19, 6);
+                    ctx.roundRect(curActive.x - mTw / 2, labelY - 23, mTw, 19, 6);
                     ctx.fill();
                     ctx.strokeStyle = '#22d3ee';
                     ctx.lineWidth = 1.3;
                     ctx.stroke();
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#a5f3fc';
-                    ctx.fillText(moveLabel, curActive.x, curActive.y - mrPx - 9.5);
+                    ctx.fillText(moveLabel, curActive.x, labelY - 9.5);
                     ctx.restore();
                 }
 
@@ -4227,7 +4278,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.stroke();
                     }
                     ctx.restore();
-                    drawAimPill(ctx, curActive.x, curActive.y - rPx - 14, label, color, 'bold 11.5px sans-serif');
+                    pill(curActive.x, tilted ? curActive.y + rPx + 34 : curActive.y - rPx - 14, label, color, 'bold 11.5px sans-serif');
                 };
 
                 // 도약 사거리
@@ -4307,7 +4358,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
 
             // 4. Organic SRPG Obstacles & Tactical Zones
-            arena.obstacles.forEach(obs => {
+            const drawObstacle = (obs: (typeof arena.obstacles)[number]) => {
                 // Soft aura ring for tactical zones & destructible objects
                 if (obs.destructible) {
                     const dColor = obs.explosionEffect === 'fire' ? 'rgba(249, 115, 22, 0.7)' : obs.explosionEffect === 'ice' ? 'rgba(56, 189, 248, 0.7)' : 'rgba(192, 132, 252, 0.7)';
@@ -4329,6 +4380,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.restore();
                 }
 
+                ctx.save();
+                const obsK = tilted ? PROP_SCALE * depthOf(obs.y) : 1;
+                enterStand(ctx, obs.x, obs.y, tilt, obsK, tilted ? obs.radius * 0.6 : 0);
+                // 뒤에 선 유닛이 가려지면 비쳐 보이게 한다
+                const tall = obs.radius * 1.7 * obsK / tilt;
+                if (tilted && unitsRef.current.some(u => u.hp > 0 && u.y < obs.y && obs.y - u.y < tall && Math.abs(u.x - obs.x) < obs.radius * 1.1)) ctx.globalAlpha = 0.6;
                 // Ground shadow
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
                 ctx.beginPath();
@@ -4368,7 +4425,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.fillText(obsTip, obs.x, obs.y + obs.radius * 0.68 + 10.5);
                     ctx.restore();
                 }
-            });
+                ctx.restore();
+            };
+            if (tilted) {
+                // 세워 그린 그림이 전장 위쪽 끝에서 잘리지 않게 오려 내기를 끝낸다
+                ctx.restore();
+                ctx.save();
+            } else arena.obstacles.forEach(drawObstacle);
 
             // 5. 조준 미리보기 — 실제 실행 규칙과 같은 판정으로 "누르면 일어날 일"을 그린다
             //    시안=이동 · 주황=공격 · 초록=지원 · 보라=도약/순간이동 · 흰색=밀치기 · 빨강=불가
@@ -4412,10 +4475,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.strokeStyle = BG3_AIM_COLORS.move;
                         ctx.lineWidth = 2.5;
                         ctx.beginPath();
-                        ctx.ellipse(stop.x, stop.y + 14, curActive.radius + 4, (curActive.radius + 4) * 0.45, 0, 0, Math.PI * 2);
+                        ctx.ellipse(stop.x, stop.y + (tilted ? FOOT / 2 : 14), (curActive.radius + 4) * (tilted ? 1.3 : 1), (curActive.radius + 4) * (tilted ? 1 : 0.45), 0, 0, Math.PI * 2);
                         ctx.fill();
                         ctx.stroke();
-                        drawAimPill(ctx, stop.x, stop.y - curActive.radius - 30, pv.label, BG3_AIM_COLORS.move);
+                        pill(stop.x, stop.y - curActive.radius - 30, pv.label, BG3_AIM_COLORS.move);
                     } else {
                         // 설 수 없는 곳: 빨간 X
                         ctx.strokeStyle = BG3_AIM_COLORS.invalid;
@@ -4426,7 +4489,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.moveTo(hover.x + 9, hover.y - 9);
                         ctx.lineTo(hover.x - 9, hover.y + 9);
                         ctx.stroke();
-                        drawAimPill(ctx, hover.x, hover.y - 26, pv.label, BG3_AIM_COLORS.invalid);
+                        pill(hover.x, hover.y - 26, pv.label, BG3_AIM_COLORS.invalid);
                     }
                     ctx.restore();
                 } else if (pv.kind === 'jump' || pv.kind === 'teleport') {
@@ -4445,11 +4508,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.setLineDash([]);
                     ctx.fillStyle = `${color}40`;
                     ctx.beginPath();
-                    ctx.ellipse(hover.x, hover.y + 14, curActive.radius + 4, (curActive.radius + 4) * 0.45, 0, 0, Math.PI * 2);
+                    ctx.ellipse(hover.x, hover.y + (tilted ? FOOT / 2 : 14), (curActive.radius + 4) * (tilted ? 1.3 : 1), (curActive.radius + 4) * (tilted ? 1 : 0.45), 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
                     ctx.restore();
-                    drawAimPill(ctx, hover.x, hover.y - curActive.radius - 30, pv.label, color);
+                    pill(hover.x, hover.y - curActive.radius - 30, pv.label, color);
                 } else if (tg && (pv.kind === 'target' || pv.kind === 'none') && actionMode !== 'item' && actionMode !== 'shove') {
                     // 효과 범위(채워진 영역) — 사거리 원(점선)과 구별
                     const areaColor = pv.valid ? color : pv.targets.length === 0 && pv.tone !== 'invalid' ? color : BG3_AIM_COLORS.invalid;
@@ -4475,7 +4538,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.fill();
                         ctx.stroke();
                         ctx.restore();
-                        drawAimPill(ctx, hover.x, hover.y - rPx - 14, `${pv.label} · 범위 ${tg.aoeRadiusMeters.toFixed(1)}m`, areaColor);
+                        pill(hover.x, hover.y - rPx - 14, `${pv.label} · 범위 ${tg.aoeRadiusMeters.toFixed(1)}m`, areaColor);
                     } else if (tg.shape === 'cone') {
                         const ang = Math.atan2(hover.y - curActive.y, hover.x - curActive.x);
                         const rPx = metersToPx(tg.rangeMeters);
@@ -4490,7 +4553,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.fill();
                         ctx.stroke();
                         ctx.restore();
-                        drawAimPill(ctx, hover.x, hover.y - 30, pv.label, areaColor);
+                        pill(hover.x, hover.y - 30, pv.label, areaColor);
                     } else if (tg.shape === 'square') {
                         const ang = Math.atan2(hover.y - curActive.y, hover.x - curActive.x);
                         const wPx = metersToPx(tg.squareWidthMeters || 5);
@@ -4503,12 +4566,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.fillRect(0, -wPx / 2, lPx, wPx);
                         ctx.strokeRect(0, -wPx / 2, lPx, wPx);
                         ctx.restore();
-                        drawAimPill(ctx, hover.x, hover.y - 30, pv.label, areaColor);
+                        pill(hover.x, hover.y - 30, pv.label, areaColor);
                     } else {
                         ctx.restore();
                         // 단일 대상: 대상이 잡히면 대상 쪽에 라벨, 없으면 커서에 작은 과녁 + 안내
                         if (pv.focus) {
-                            drawAimPill(ctx, pv.focus.x, getBg3UnitHeadTopY(pv.focus) - 60, pv.label, areaColor);
+                            stand(pv.focus.x, pv.focus.y, kOf(pv.focus), () => drawAimPill(ctx, pv.focus!.x, getBg3UnitHeadTopY(pv.focus!) - (tilted ? 26 : 60), pv.label, areaColor), FOOT);
                         } else {
                             ctx.save();
                             ctx.strokeStyle = `${color}cc`;
@@ -4521,18 +4584,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             ctx.lineTo(hover.x, hover.y + 20);
                             ctx.stroke();
                             ctx.restore();
-                            drawAimPill(ctx, hover.x, hover.y - 32, pv.label, color);
+                            pill(hover.x, hover.y - 32, pv.label, color);
                         }
                     }
                 } else if (pv.focus) {
                     // 아이템·밀치기 단일 대상
-                    drawAimPill(ctx, pv.focus.x, getBg3UnitHeadTopY(pv.focus) - 60, pv.label, color);
+                    stand(pv.focus.x, pv.focus.y, kOf(pv.focus), () => drawAimPill(ctx, pv.focus!.x, getBg3UnitHeadTopY(pv.focus!) - (tilted ? 26 : 60), pv.label, color), FOOT);
                 } else if (pv.label) {
-                    drawAimPill(ctx, hover.x, hover.y - 26, pv.label, color);
+                    pill(hover.x, hover.y - 26, pv.label, color);
                 }
 
                 // 맞을 대상 발밑 링 (유닛보다 먼저 그려서 발밑에 깔리게)
-                pv.targets.forEach(t => drawAimTargetRing(ctx, t, BG3_AIM_COLORS[pv.valid ? pv.tone : 'invalid'], now, t === pv.focus));
+                pv.targets.forEach(t => stand(t.x, t.y, kOf(t), () => drawAimTargetRing(ctx, t, BG3_AIM_COLORS[pv.valid ? pv.tone : 'invalid'], now, t === pv.focus), FOOT));
             }
 
             // 6. Units (Sorted by Y for 2.5D depth — 전투불능 동료는 무덤/비석 오브젝트로 유지 표기!)
@@ -4541,7 +4604,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 .filter(u => u.hp > 0 || (u.team === 'ally' && !u.isSummon) || now - (deathAtRef.current[u.id] ?? -1e9) < DISSOLVE_MS)
                 .sort((a, b) => a.y - b.y);
             const heldDraws: Array<() => void> = [];
-            sortedUnits.forEach(u => {
+            const drawUnit = (u: Bg3Unit) => {
                 // 통합 프레임 재생 중인 시전자는 그림 안에 있으므로 스프라이트를 그리지 않는다
                 const hiddenWin = hiddenWindowRef.current[u.id];
                 if (hiddenWin && now >= hiddenWin.from && now < hiddenWin.until) return;
@@ -4550,6 +4613,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const gx = u.x;
                     const gy = u.y;
                     ctx.save();
+                    enterStand(ctx, gx, gy, tilt, kOf(u), FOOT);
 
                     // 부활 스킬 선택 중일 때 황금빛 부활 가능 펄스 링 표시
                     if (isResTargetMode) {
@@ -4677,6 +4741,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const bossSize = bossArt
                     ? (u.isMythicBoss ? Math.min(1000, 76 * 1.15 * 3 * Math.min(1.6, bossBody) * bossRank) : Math.min(520, 76 * 1.15 * 3 * bossBody))
                     : 0;
+                const k = tilted ? (bossArt ? 1 : drawnScaleOf(u)) * depthOf(uy) : 1;
+                ctx.save();
+                enterStand(ctx, ux, uy, tilt, k, FOOT);
+                const hold = (draw: () => void) => heldDraws.push(() => stand(ux, uy, k, draw, FOOT));
+                /** 세워 그린 자리의 점을 바닥 좌표로 (무기 끝에서 나가는 효과) */
+                const toGround = (q: { x: number; y: number }) => tilted
+                    ? { x: ux + (q.x - ux) * k, y: uy + FOOT / 2 + ((q.y - uy - FOOT) * k + FX_LIFT) / tilt } : q;
                 if (!isDissolving) {
                 // Ground shadow
                 // 몸집이 큰 몬스터는 그림자도 크게
@@ -4796,6 +4867,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.stroke();
                     ctx.restore();
                 }
+                drawnBodyRef.current[u.id] = bodySize * k;
                 const isFlashing = (hitFlashRef.current[u.id] || 0) > now;
                 ctx.save();
                 let tintFilter = '';
@@ -4997,7 +5069,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     if (restKind) {
                         const faceL = u.dir === 'left';
                         const entity = u.sourceEntity as any;
-                        heldDraws.push(() => drawRestWeapon(ctx, restKind, weaponGradeOf(entity), entity?.customWeaponArt?.[restKind], restHandOf(ux - sz / 2, drawY - sz * 0.78, sz, faceL), sz, faceL, now));
+                        hold(() => drawRestWeapon(ctx, restKind, weaponGradeOf(entity), entity?.customWeaponArt?.[restKind], restHandOf(ux - sz / 2, drawY - sz * 0.78, sz, faceL), sz, faceL, now));
                     }
                     // 동작 그림이 있으면 그 칸의 손에 쥐여 그리고, 없으면 몸 옆에서 휘두른다
                     const step = pose?.step;
@@ -5007,27 +5079,27 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const at = { x: ux + (pose!.flip ? -1 : 1) * (hand.x - 0.5) * sz * 2, y: drawY - sz * 0.78 + hand.y * sz };
                         const flip = pose!.flip;
                         const progress = pose!.progress!;
-                        heldDraws.push(() => {
+                        hold(() => {
                             const tip = drawHandWeapon(ctx, swing, at, flip, progress, now);
                             // 근접 효과는 손에 든 무기를 계속 따라간다
-                            if (tip) weaponFxRef.current.forEach(f => { if (f.owner === u.id && f.flight === 0) attachMeleeFx(f, at, tip, now); });
+                            if (tip) weaponFxRef.current.forEach(f => { if (f.owner === u.id && f.flight === 0) { attachMeleeFx(f, at, tip, now); f.frame = { x: ux, y: uy, k }; } });
                             // 쏘는 순간의 무기 끝에서 효과가 나가게 한 번만 맞춘다
                             const fx = tip && progress >= 0.3 ? weaponFxRef.current.find(f => f.owner === u.id && f.flight > 0 && !f.fromTip) : undefined;
-                            if (fx) { fx.from = tip!; fx.fromTip = true; }
+                            if (fx) { fx.from = toGround(tip!); fx.fromTip = true; }
                         });
                     } else if (swing?.inHand) {
                         // 동작이 끝났다. 맞아서 끊긴 동안은 잠시 감춘다
                         if (!pose) delete swingMapRef.current[u.id];
                     } else if (swing) {
-                        heldDraws.push(() => {
+                        hold(() => {
                             const ends = {} as { hand: { x: number; y: number }; tip: { x: number; y: number } };
                             if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now, ends)) { delete swingMapRef.current[u.id]; return; }
                             // 동작 그림이 없어도 효과가 몸 옆에서 휘두르는 무기를 따라간다
                             if (!ends.tip) return;
                             weaponFxRef.current.forEach(f => {
                                 if (f.owner !== u.id) return;
-                                if (f.flight === 0) attachMeleeFx(f, ends.hand, ends.tip, now);
-                                else if (!f.fromTip) { f.from = ends.tip; f.fromTip = true; }
+                                if (f.flight === 0) { attachMeleeFx(f, ends.hand, ends.tip, now); f.frame = { x: ux, y: uy, k }; }
+                                else if (!f.fromTip) { f.from = toGround(ends.tip); f.fromTip = true; }
                             });
                         });
                     }
@@ -5073,12 +5145,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }
                 }
                 ctx.restore();
-                if (isDissolving) return;
+                if (isDissolving) { ctx.restore(); return; }
                 if (!lowSpec && (monArt || bossSize)) drawAttackFx(ctx, ux, drawY + 18, bodySize, now, attackRef.current[u.id]);
                 drawHitFx(ctx, ux, drawY + 18, bodySize, now, hurtRef.current[u.id]);
 
                 // 화면에서 글자가 9px 안팎으로 보이도록 이름표를 통째로 키운다 (아래 ctx.restore까지)
-                const plateK = Math.max(1, Math.min(1.8, 1.05 / scale));
+                const plateK = Math.max(1, Math.min(1.8, 1.05 / scale)) / k;
                 // Name + HP Bar (12px, 내부에 HP 수치+% 정렬) + MP Bar (10px, 내부에 MP % 정렬) + Shield Bar
                 const barW = u.isBoss ? 116 : 86;
                 const hpBarH = 12;
@@ -5086,7 +5158,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 큰 몬스터는 이름·체력바를 머리 위로 올린다 (화면 밖으로는 나가지 않게)
                 const monTop = bossSize && !enemySheetUrl ? bossSize - 24
                     : monArt && u.team === 'enemy' ? Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) * 0.9 - 14 : 0;
-                const barY = Math.max(42, drawY - Math.max(u.isBoss ? 96 : 68, monTop));
+                // 화면보다 큰 보스도 체력바는 화면 위쪽 끝에 남긴다 (발이 화면 안에 있을 때)
+                const footPx = offsetY + (uy + FOOT / 2) * scale * tilt;
+                const barMin = bossSize && footPx > 60 ? uy + FOOT + (52 - footPx) / (k * scale) : -Infinity;
+                const barY = tilted ? Math.max(barMin, drawY - Math.max(u.isBoss ? 92 : 64, monTop)) : Math.max(42, drawY - Math.max(u.isBoss ? 96 : 68, monTop));
                 const hpPct = Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)));
                 const hpPctInt = Math.round(hpPct * 100);
 
@@ -5095,6 +5170,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.scale(plateK, plateK);
                 ctx.translate(-ux, -(barY + 22));
 
+                // 기울인 시점: 가는 막대 하나. 이름과 수치는 지금 차례·가리킨 유닛·보스만
+                const detail = !tilted || isSelected || u.isBoss || (!!hover && distPx(hover.x, hover.y, u.x, u.y) <= u.radius + 12);
+                if (tilted) {
+                    const slimY = barY + 7;
+                    drawSlimBar(ctx, {
+                        x: ux, y: slimY, w: u.isBoss ? 110 : 54, hp: hpPct, mp: u.team === 'ally' && u.maxMp > 0 ? Math.max(0, Math.min(1, u.mp / u.maxMp)) : undefined,
+                        shield: (u.shieldHp || 0) / Math.max(1, u.maxShieldHp || u.maxHp), ally: u.team === 'ally', boss: !!u.isBoss,
+                        pips: { left: u.breakGauge ?? (u.maxBreakGauge || 0), max: u.maxBreakGauge || 0, broken: isUnitShinryokuBroken((u.sourceEntity as any)?.statusEffects) }
+                    });
+                    if (detail) drawLabel(ctx, `${formatCompactKorean(u.hp)} (${hpPctInt}%)${(u.shieldHp || 0) > 0 ? ` +🛡️${formatCompactKorean(u.shieldHp)}` : ''}`, ux, slimY - 7, { font: 'bold 9px sans-serif', fill: '#ffffff', stroke: 'rgba(2, 6, 23, 0.9)', lineWidth: 2.4 });
+                } else {
                 // HP 바 배경 & 채움
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                 ctx.fillRect(ux - barW / 2, barY, barW, hpBarH);
@@ -5157,6 +5243,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.restore();
                 }
 
+                }
+
                 // 버프/상태이상 캔버스 미니 젬 인디케이터 (상세 아이콘·효과는 좌측 하단 패널 & 마우스 호버 툴팁에서 확인)
                 const buffCount = (u.activeBuffs || []).length;
                 const statusCount = (u.activeStatuses || []).length;
@@ -5168,7 +5256,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ])].slice(0, 5);
                     const startX = ux - ((icons.length - 1) * 17) / 2;
                     icons.forEach((icon, i) => {
-                        if (drawStatusIcon(ctx, icon, startX + i * 17, barY - 25, 16)) return;
+                        if (drawStatusIcon(ctx, icon, startX + i * 17, !tilted ? barY - 25 : detail ? barY - 33 : barY - 11, 16)) return;
                         ctx.fillStyle = '#f43f5e';
                         ctx.beginPath();
                         ctx.arc(startX + i * 17, barY - 22, 3.5, 0, Math.PI * 2);
@@ -5178,7 +5266,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 const displayUnitName = `Lv.${u.level} ${u.name}`;
                 // 글자 가운데를 기준선보다 조금 위에 둔다
-                drawLabel(ctx, displayUnitName, ux, barY - 10, {
+                if (detail) drawLabel(ctx, displayUnitName, ux, barY - (tilted ? 13 : 10), {
                     font: u.isBoss ? 'bold 13px sans-serif' : 'bold 11px sans-serif',
                     fill: u.team === 'ally' ? '#e0f2fe' : u.isBoss ? '#fde047' : '#fecdd3',
                     shadow: '#020617'
@@ -5212,7 +5300,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.fillText(tip, ux, barY - 23);
                 }
                 ctx.restore();
-            });
+                ctx.restore();
+            };
+            if (tilted) {
+                // 나무 뒤로 지나가면 가려지고 앞에 서면 가리게, 한 줄로 세워 뒤에서부터 그린다
+                [...sortedUnits.map(u => ({ y: u.y, draw: () => drawUnit(u) })), ...arena.obstacles.map(o => ({ y: o.y, draw: () => drawObstacle(o) }))]
+                    .sort((p, q) => p.y - q.y).forEach(d => d.draw());
+            } else sortedUnits.forEach(drawUnit);
             heldDraws.forEach(draw => draw());
 
             // 5-b. 맞을 대상 머리 위 화살표 (유닛 위에 그려 가려지지 않게 · 이미 명중률 툴팁이 뜬 유닛은 생략)
@@ -5221,7 +5315,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 aimPreview.targets.forEach(t => {
                     if (t === aimPreview!.focus) return;
                     if (hover && t.team === 'enemy' && distPx(hover.x, hover.y, t.x, t.y) <= t.radius + 30) return;
-                    drawAimTargetArrow(ctx, t, arrowColor, now);
+                    stand(t.x, t.y, kOf(t), () => drawAimTargetArrow(ctx, t, arrowColor, now), FOOT);
                 });
             }
 
@@ -5246,6 +5340,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const faceLeft = dxm < 0;
                 const alpha = p > 0.88 ? (1 - p) / 0.12 : 1;
 
+                ctx.save();
+                enterStand(ctx, cx, foot, tilt, tilted ? MONSTER_SCALE * depthOf(foot) : 1);
                 // 발밑 그림자
                 ctx.save();
                 ctx.globalAlpha = alpha * 0.4;
@@ -5276,8 +5372,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 ctx.restore();
 
-                // 때리는 순간 타격선
-                if (p >= 0.45 && p < 0.7) drawHitFx(ctx, anim.tx, anim.ty + 10, size, now, { start: anim.startTime + anim.duration * 0.45 });
 
                 ctx.save();
                 ctx.globalAlpha = alpha;
@@ -5286,6 +5380,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.fillStyle = '#6ee7b7';
                 ctx.fillText(`🐎 ${anim.mountName}`, cx, foot - size - 4);
                 ctx.restore();
+                ctx.restore();
+                // 때리는 순간 타격선
+                if (p >= 0.45 && p < 0.7) stand(anim.tx, anim.ty, MONSTER_SCALE, () => drawHitFx(ctx, anim.tx, anim.ty + 10, size, now, { start: anim.startTime + anim.duration * 0.45 }), FOOT);
             });
             projectilesRef.current = projectilesRef.current.filter(p => now - p.startTime < p.duration);
             projectilesRef.current.forEach(p => {
@@ -5293,6 +5390,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const cx = p.sx + (p.tx - p.sx) * t;
                 const cy = p.sy + (p.ty - p.sy) * t;
                 ctx.save();
+                if (tilted) ctx.translate(0, -FX_LIFT / tilt);
                 ctx.strokeStyle = p.color;
                 ctx.lineWidth = p.radius * 0.7;
                 ctx.globalAlpha = 0.65;
@@ -5301,6 +5399,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.lineTo(cx, cy);
                 ctx.stroke();
 
+                enterStand(ctx, cx, cy, tilt, 1);
                 const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, p.radius * 2.2);
                 g.addColorStop(0, '#ffffff');
                 g.addColorStop(0.4, p.color);
@@ -5314,11 +5413,36 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             });
 
             // 8. Layer B Live On-Field VFX: Wide Glowing Slash Arcs
+            /** 맞는 효과는 몸 높이에 세워서 */
+            const fxAt = <R,>(at: { x: number; y: number }, draw: () => R): R => {
+                ctx.save();
+                enterStand(ctx, at.x, at.y, tilt, tilted ? 1.35 : 1, 0, tilted ? FX_LIFT : 0);
+                const res = draw();
+                ctx.restore();
+                return res;
+            };
+            /** 무기 효과: 손에 든 것은 그 인물의 좌표로, 날아가는 것은 양 끝을 화면에 맞춰 옮긴다 */
+            const drawWeapon = (fx: WeaponFx): boolean => {
+                if (!tilted) return drawWeaponFx(ctx, fx, now);
+                ctx.save();
+                let res: boolean;
+                if (fx.at && fx.frame) {
+                    enterStand(ctx, fx.frame.x, fx.frame.y, tilt, fx.frame.k, FOOT);
+                    res = drawWeaponFx(ctx, fx, now);
+                } else {
+                    const fk = 1.35;
+                    const flat = (q: { x: number; y: number }) => ({ x: q.x / fk, y: (q.y * tilt - FX_LIFT) / fk });
+                    ctx.scale(fk, fk / tilt);
+                    res = drawWeaponFx(ctx, { ...fx, from: flat(fx.from), to: flat(fx.to), at: fx.at && { ...fx.at, ...flat(fx.at) } }, now);
+                }
+                ctx.restore();
+                return res;
+            };
             slashArcsRef.current = slashArcsRef.current.filter(s => now - s.startTime < s.duration);
-            slashArcsRef.current.forEach(s => drawHitSlash(ctx, s, now));
-            weaponFxRef.current = weaponFxRef.current.filter(fx => drawWeaponFx(ctx, fx, now));
-            tierFxRef.current = tierFxRef.current.filter(fx => drawTierFx(ctx, fx, now));
-            customHitFxRef.current = customHitFxRef.current.filter(fx => drawCustomHitFx(ctx, fx, getFxImage(fx.art.url), now));
+            slashArcsRef.current.forEach(s => fxAt(s, () => drawHitSlash(ctx, s, now)));
+            weaponFxRef.current = weaponFxRef.current.filter(drawWeapon);
+            tierFxRef.current = tierFxRef.current.filter(fx => fxAt(fx, () => drawTierFx(ctx, fx, now)));
+            customHitFxRef.current = customHitFxRef.current.filter(fx => fxAt(fx, () => drawCustomHitFx(ctx, fx, getFxImage(fx.art.url), now)));
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);
@@ -5326,20 +5450,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 9.5 타격 섬광
             impactFlashesRef.current = impactFlashesRef.current.filter(fl => now - fl.startTime < fl.duration);
-            impactFlashesRef.current.forEach(fl => drawImpactFlash(ctx, fl, now));
+            impactFlashesRef.current.forEach(fl => fxAt(fl, () => drawImpactFlash(ctx, fl, now)));
 
             // 9.6 속성별 타격 효과
             elementFxRef.current = elementFxRef.current.filter(e => now - e.startTime < e.duration);
-            elementFxRef.current.forEach(e => drawElementFx(ctx, e, now));
+            elementFxRef.current.forEach(e => fxAt(e, () => drawElementFx(ctx, e, now)));
 
             // 10. Particles
             particlesRef.current = particlesRef.current.filter(pt => pt.life < pt.maxLife);
             const hitFrozen = now < hitStopUntilRef.current;
             particlesRef.current.forEach((pt, i) => {
-                if (!lowSpec) return stepAndDrawParticle(ctx, pt, hitFrozen);
+                if (!lowSpec) return fxAt(pt, () => stepAndDrawParticle(ctx, pt, hitFrozen));
                 // 낮음: 절반만 그리고, 30fps라 수명을 두 배 빨리 보낸다
                 if (!hitFrozen) { pt.life += 1; pt.x += pt.vx; pt.y += pt.vy; }
-                if (i % 2 === 0) stepAndDrawParticle(ctx, pt, hitFrozen);
+                if (i % 2 === 0) fxAt(pt, () => stepAndDrawParticle(ctx, pt, hitFrozen));
                 else if (!hitFrozen) pt.life += 1;
             });
 
@@ -5363,6 +5487,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const lImg = getCachedLootImage(ld.imageUrl);
 
                 ctx.save();
+                enterStand(ctx, lx, ly, tilt, textK);
                 ctx.globalAlpha = alpha;
                 ctx.shadowColor = ld.rarityColor;
                 ctx.shadowBlur = lowSpec ? 0 : 12;
@@ -5401,7 +5526,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 11. Floating Damage / Combo / Kill Texts
             floatsRef.current = floatsRef.current.filter(f => now - f.startTime < f.duration);
-            floatsRef.current.forEach(f => drawFloatText(ctx, f, now));
+            floatsRef.current.forEach(f => stand(f.x, f.y, textK, () => drawFloatText(ctx, f, now), 0, TEXT_LIFT));
 
             ctx.restore(); // end clip
             // 화면 전체 효과는 카메라 이동·확대를 빼고 화면 좌표로 그린다
@@ -5437,7 +5562,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character]);
+    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character, tilt, tilted]);
 
     const aliveInitiativeUnits = useMemo(
         () =>
@@ -5974,6 +6099,17 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     >
                         +
                     </button>
+                    {arenaTheme !== 'tournament' && (
+                        <button
+                            type="button"
+                            aria-pressed={tiltOn}
+                            onClick={() => { saveTilt(!tiltOn); setTiltOn(!tiltOn); }}
+                            className={`min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center ${tiltOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
+                            title="비스듬히 내려다보는 시점 켜기 / 끄기"
+                        >
+                            2.5D
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => setOverviewMode(v => !v)}
@@ -6049,7 +6185,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             panDragRef.current.lastY = e.clientY;
                             const { scale } = getTransform();
                             cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
-                            cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / scale));
+                            cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                             cameraRef.current.x = cameraTargetRef.current.x;
                             cameraRef.current.y = cameraTargetRef.current.y;
                         }
@@ -6125,7 +6261,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             tg.lastY = midY;
                             const { scale } = getTransform();
                             cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
-                            cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / scale));
+                            cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                             cameraRef.current.x = cameraTargetRef.current.x;
                             cameraRef.current.y = cameraTargetRef.current.y;
                         } else if (e.touches.length === 1 && tg.mode === 'aim') {
@@ -6144,7 +6280,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 const dy = t.clientY - tg.lastY;
                                 const { scale } = getTransform();
                                 cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
-                                cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / scale));
+                                cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                                 cameraRef.current.x = cameraTargetRef.current.x;
                                 cameraRef.current.y = cameraTargetRef.current.y;
                             }

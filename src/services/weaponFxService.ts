@@ -85,6 +85,8 @@ export const isRangedWeaponFx = (kind: WeaponFxKind) => SPECS[kind].ranged;
 
 /** 날아가는 시간 뒤에 맞는 장면이 이어진다 (근접은 flight 0) */
 export interface WeaponFx {
+    /** at 이 이 인물 자리에 세운 좌표계의 값일 때 (기울인 시점) */
+    frame?: { x: number; y: number; k: number };
     kind: WeaponFxKind;
     start: number;
     flight: number;
