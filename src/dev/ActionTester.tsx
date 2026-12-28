@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import ActionArena from '../components/action/ActionArena';
-import { DEFAULT_KIT, GROUND, makeFighter, type Fighter, type World } from '../services/actionCombat';
+import { DEFAULT_KIT, GROUND, makeFighter, phasesOf, type Fighter, type World } from '../services/actionCombat';
 import { enemyFighter, enemyPool, heroParty, listSaves, loadSave, readSaveFile, rememberHeroes, type SlotInfo } from '../services/actionHero';
 import { getRpgSpriteUrlByKey, RPG_SPRITE_CATALOG } from '../services/rpgSpriteManifest';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
@@ -15,9 +15,18 @@ import type { Character } from '../types';
 const look = (new URLSearchParams(window.location.search).get('look') || '').split(',').filter(Boolean);
 const spriteOf = (i: number) => getRpgSpriteUrlByKey(look[i] || (RPG_SPRITE_CATALOG[i] as any)?.key || (RPG_SPRITE_CATALOG[i] as any)?.id);
 
+/** 시험 캐릭터의 기술: 상성·상태이상·지면·보호막·정화를 볼 수 있게 */
+const testKit: typeof DEFAULT_KIT = {
+    s1: { ...DEFAULT_KIT.s1!, element: '무기강화계', statuses: [{ name: '출혈', kind: 'dot', turns: 2, dotRatio: 0.06, color: '#f43f5e' }] },
+    s2: { ...DEFAULT_KIT.s2!, element: '해수계' },
+    s3: { ...DEFAULT_KIT.s3!, element: '전격계', statuses: [{ name: '화상', kind: 'dot', turns: 2, dotRatio: 0.06, color: '#f97316' }] },
+    s4: { name: '치유의 빛', form: 'heal', mp: 20, cooldown: 12000, heal: 0.25, shield: 0.2, cleanse: true }
+};
+const BOSS_WANTED = new URLSearchParams(window.location.search).get('boss');
+
 const testParty = (): Fighter[] => [
-    makeFighter({ id: 'me', name: '테스터', team: 'ally', role: 'player', hp: 600, power: 26, speed: 340, reach: 76, size: 86, spriteUrl: spriteOf(0), weapon: 'sword', kit: DEFAULT_KIT }),
-    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 300, size: 82, kit: DEFAULT_KIT, spriteUrl: spriteOf(1), weapon: 'spear' })
+    makeFighter({ id: 'me', name: '테스터', team: 'ally', role: 'player', hp: 600, power: 26, speed: 340, reach: 76, size: 86, spriteUrl: spriteOf(0), weapon: 'sword', kit: testKit, element: '전격계', maxBreak: 4 }),
+    makeFighter({ id: 'friend', name: '동료', team: 'ally', role: 'companion', hp: 500, power: 14, speed: 300, size: 82, kit: testKit, spriteUrl: spriteOf(1), weapon: 'spear', element: '해수계', maxBreak: 4, tactics: { currentTactics: '힐/지원 집중' } })
 ];
 
 const ActionTester: React.FC = () => {
@@ -37,7 +46,7 @@ const ActionTester: React.FC = () => {
             const data = pool[i % pool.length];
             const base = { id: `${role}${room}_${i}`, role, speed: 135 + (i % 3) * 25, reach: 60, size: 84, y: GROUND, nextThink: 700 + i * 240, ...over };
             if (character) return enemyFighter(party, data, base);
-            return makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp: role === 'boss' ? 6500 : 230 + room * 50, power: role === 'boss' ? 34 : 16 + room * 3, ...base });
+            return makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', element: i % 2 ? '해수계' : '화염계', maxBreak: role === 'boss' ? 5 : 3, hp: role === 'boss' ? 6500 : 230 + room * 50, power: role === 'boss' ? 34 : 16 + room * 3, ...base });
         };
         const enemies = room === 0
             ? [0, 1, 2, 3].map(i => enemy(i, 'monster', { x: 900 + i * 220 }))
@@ -45,12 +54,15 @@ const ActionTester: React.FC = () => {
                 ? [0, 1, 2, 3, 4, 5].map(i => enemy(i, 'monster', { x: 860 + i * 230 }))
                 : [enemy(2, 'monster', { x: 1050 }), enemy(3, 'monster', { x: 1300 })];
         if (room === 2) {
-            const data = Object.values(SEASONAL_BOSSES).find(b => bossSheetOf((b as any).visualUrl)) as any;
+            // &boss=이름 으로 고른다. 안 주면 해방 단계가 가장 많은 보스
+            const list = (Object.values(SEASONAL_BOSSES) as any[]).filter(b => bossSheetOf(b.visualUrl));
+            const data = (BOSS_WANTED && list.find(b => b.name.includes(BOSS_WANTED)))
+                || [...list].sort((a, b) => phasesOf(b.name, b.visualUrl, b) - phasesOf(a.name, a.visualUrl, a))[0];
             const boss = enemy(0, 'boss', { speed: 130, reach: 115, size: 220, x: 1800, y: GROUND, nextThink: 1800 });
             if (data) Object.assign(boss, { name: data.name, visualUrl: data.visualUrl });
             enemies.push(boss);
         }
-        return { fighters: [...party, ...enemies], popups: [], sparks: [], rings: [], room, rooms: 3, shake: 0, freeze: 0, slow: 0, flash: 0, now: 0, hits: 0, hitsUntil: 0 };
+        return { fighters: [...party, ...enemies], popups: [], sparks: [], rings: [], room, rooms: 3, shake: 0, freeze: 0, slow: 0, flash: 0, now: 0, hits: 0, hitsUntil: 0, surfaces: [], surfaceTick: 0, buffed: new Set<string>() };
     }, [character]);
 
     const begin = (who: Character | null) => { setNotice(''); setRun({ character: who, seq: Date.now() }); };

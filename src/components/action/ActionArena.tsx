@@ -4,6 +4,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
+import { phaseTitle, surfaceColor } from '../../services/actionRules';
 import { cleared, costOf, GROUND, PLATFORMS, ROOM_WIDTH, step, surfaceBelow, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
@@ -190,6 +191,20 @@ const drawPlate = (ctx: CanvasRenderingContext2D, f: Fighter, k: number, placed:
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     bar(-h, 11, f.hp / f.maxHp, ally ? '#16a34a' : '#dc2626', gauge(f.hp, f.maxHp), 9);
+    if (f.shield) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(-w / 2, -h - 1, w * Math.min(1, f.shield / f.maxHp * 3), 2.5); }
+    // 걸린 상태와 남은 신력 실드
+    const notes = [...(f.statuses || []).map(s => ({ text: s.name, color: s.color })), ...(f.element && f.element !== '무속성' && f.maxBreak && !ally ? [{ text: '◆'.repeat(Math.max(0, f.breakGauge ?? f.maxBreak)), color: '#7dd3fc' }] : [])];
+    if (notes.length) {
+        ctx.font = 'bold 7.5px sans-serif';
+        ctx.textAlign = 'left';
+        let at = -notes.reduce((sum, n) => sum + ctx.measureText(n.text).width + 3, -3) / 2;
+        for (const n of notes) {
+            ctx.fillStyle = n.color;
+            ctx.fillText(n.text, at, -h - 16);
+            at += ctx.measureText(n.text).width + 3;
+        }
+        ctx.textAlign = 'center';
+    }
     if (ally) bar(-h + 12, 8, f.mp / Math.max(1, f.maxMp), '#2563eb', `MP ${formatCompactKorean(Math.floor(f.mp))}`, 7.5);
     ctx.font = 'bold 9px sans-serif';
     ctx.lineWidth = 2.4;
@@ -236,10 +251,20 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         else { ctx.fillStyle = '#57506b'; ctx.fillRect(p.x, top, p.w, 26); }
     }
 
+    // 남은 지면 (BG3 지면과 같은 색)
+    for (const s of w.surfaces) {
+        const info = surfaceColor(s);
+        ctx.fillStyle = info.fill;
+        ctx.strokeStyle = info.edge;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(s.x, FLOOR_TOP + s.y, s.radius, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+
     // 위험 범위 예고: 점점 차오른다
-    for (const f of w.fighters) {
-        const t = f.telegraph;
-        if (!t) continue;
+    for (const t of w.fighters.flatMap(f => f.telegraphs || [])) {
         const p = Math.min(1, (w.now - t.start) / t.ms);
         ctx.fillStyle = 'rgba(239,68,68,0.22)';
         ctx.strokeStyle = 'rgba(248,113,113,0.95)';
@@ -247,6 +272,23 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         if (t.kind === 'circle') {
             ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y - t.z, t.size, t.size / 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y - t.z, t.size * p, t.size * p / 4, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (t.kind === 'ring') {
+            const y = FLOOR_TOP + t.y - t.z;
+            ctx.beginPath();
+            ctx.ellipse(t.x, y, t.size, t.size / 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(t.x, y, t.inner || 0, (t.inner || 0) / 4, 0, Math.PI * 2, 0, true);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(t.x, y, t.size * p, t.size * p / 4, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (t.kind === 'column') {
+            ctx.fillRect(t.x - t.size, 0, t.size * 2, FLOOR_TOP + t.y);
+            ctx.strokeRect(t.x - t.size, 0, t.size * 2, FLOOR_TOP + t.y);
+            ctx.fillRect(t.x - t.size, 0, t.size * 2, (FLOOR_TOP + t.y) * p);
+        } else if (t.kind === 'row') {
+            const top = FLOOR_TOP + t.y - t.z - 40;
+            ctx.fillRect(t.x - t.size, top, t.size * 2, 40);
+            ctx.strokeRect(t.x - t.size, top, t.size * 2, 40);
+            ctx.fillRect(t.x - t.size * p, top, t.size * p * 2, 40);
         } else {
             const left = t.face > 0 ? t.x : t.x - t.size;
             const top = FLOOR_TOP + t.y - t.z - 40;
@@ -326,6 +368,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.fillRect(x, 66, bw, 26);
         ctx.fillStyle = boss.phase > 1 ? '#c084fc' : '#ef4444';
         ctx.fillRect(x + 2, 68, (bw - 4) * boss.hp / boss.maxHp, 22);
+        if (boss.shield) { ctx.fillStyle = 'rgba(56,189,248,0.9)'; ctx.fillRect(x + 2, 68, (bw - 4) * Math.min(1, boss.shield / boss.maxHp), 6); }
         ctx.font = '800 18px sans-serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;
@@ -336,7 +379,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.font = '800 24px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
-        ctx.fillText(`${boss.name}${boss.phase > 1 ? ' (각성)' : ''}`, width / 2, 58);
+        ctx.fillText(`${boss.name}${boss.phase > 1 ? ` · ${phaseTitle(boss)}` : ''}`, width / 2, 58);
     }
     if (w.now < w.hitsUntil && w.hits > 1) {
         ctx.font = 'italic 900 56px sans-serif';

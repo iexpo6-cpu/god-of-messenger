@@ -16,6 +16,9 @@ import { GameStorage } from '../storage';
 import { resolveEntityRpgSprite } from './rpgSpriteManifest';
 import { isRangedWeaponFx, weaponFxKind, weaponGradeOf } from './weaponFxService';
 import { monsterSheetUrl } from './monsterSheets';
+import { buildBg3AllyUnits, buildBg3EnemyUnits, extractStatusEffectsFromSkill } from './bg3ArenaEngine';
+import { getBg3ResurrectionPercent, isBg3ResurrectionSkill } from './bg3CombatSyncBridge';
+import { resolveBg3AttackShinryoku } from './bg3ElementCombos';
 import { makeFighter, type Fighter, type SkillId, type Slot } from './actionCombat';
 
 export interface SlotInfo { num: number; name: string; level: number }
@@ -46,7 +49,11 @@ const dealt = (attacker: any, target: any, skill: Skill | undefined, owner: Char
 const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000 })[form];
 
 const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
-    const form: Slot['form'] | null = skill.type === SkillType.PHYSICAL ? (skill.targetType === 'aoe' ? 'spin' : 'rush')
+    const text = `${skill.name || ''} ${skill.description || ''} ${skill.effectFormula || ''}`;
+    const revives = isBg3ResurrectionSkill(skill);
+    const element = resolveBg3AttackShinryoku(entity.shinryokuType, skill);
+    const statuses = extractStatusEffectsFromSkill(skill);
+    const form: Slot['form'] | null = revives ? 'heal' : skill.type === SkillType.PHYSICAL ? (skill.targetType === 'aoe' ? 'spin' : 'rush')
         : skill.type === SkillType.MAGIC || skill.type === SkillType.DEBUFF ? 'blast'
             : skill.type === SkillType.HEAL ? 'heal'
                 : skill.type === SkillType.BUFF ? 'buff'
@@ -59,6 +66,11 @@ const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
         heal: form === 'heal' ? Math.min(0.5, (Number(skill.effectFormula?.match(/(\d+)\s*%/)?.[1]) || 25) / 100) : undefined,
         strikes: form === 'blink' && /STR|INT/i.test(skill.effectFormula || ''),
         locked: !checkSkillWeaponRequirement(entity, skill).isAllowed,
+        element: form === 'heal' || form === 'buff' || element === '무속성' ? undefined : element,
+        statuses: form !== 'heal' && form !== 'buff' && statuses.length ? statuses : undefined,
+        shield: (form === 'heal' || form === 'buff') && /MANA_SHIELD|보호막|쉴드|실드/i.test(text) ? 0.25 : undefined,
+        cleanse: (form === 'heal' || form === 'buff') && /정화|상태\s*이상\s*(해제|제거|회복)|CLEANSE|DISPEL/i.test(text),
+        revive: revives ? Math.max(0.1, Math.min(1, getBg3ResurrectionPercent(skill) > 1 ? getBg3ResurrectionPercent(skill) / 100 : getBg3ResurrectionPercent(skill))) : undefined,
         source: { skill }
     };
 };
@@ -136,10 +148,34 @@ const byRole = (f: Fighter): Fighter => {
     return f;
 };
 
-export const heroParty = (character: Character): Fighter[] => [
-    byRole(fighterOf(character, character, 'me', 'player')),
-    ...(character.companions || []).slice(0, 2).map((c, i) => byRole(fighterOf(c, character, `ally_${i}`, 'companion')))
-];
+export const heroParty = (character: Character): Fighter[] => {
+    const companions = (character.companions || []).slice(0, 2);
+    // 패시브·신력·실드는 BG3 전투의 유닛을 만드는 함수에서 그대로 가져온다
+    const copy = structuredClone(character);
+    const units = buildBg3AllyUnits(copy, (copy.companions || []).slice(0, 2), copy.currentLocation?.region, copy.currentLocation?.nation);
+    const party = [
+        byRole(fighterOf(character, character, 'me', 'player')),
+        ...companions.map((c, i) => byRole(fighterOf(c, character, `ally_${i}`, 'companion')))
+    ];
+    party.forEach((f, i) => {
+        const u = units[i];
+        const entity: any = i ? companions[i - 1] : character;
+        Object.assign(f, {
+            noRun: !entity.skills?.some((s: Skill) => s.type === SkillType.TELEPORT),
+            tactics: {
+                currentTactics: entity.currentTactics, tacticsSkillFocus: entity.tacticsSkillFocus, preferredSkillName: entity.preferredSkillName,
+                tacticsHpThreshold: entity.tacticsHpThreshold, tacticsMpThreshold: entity.tacticsMpThreshold,
+                tacticsMovement: entity.tacticsMovement, tacticsTarget: entity.tacticsTarget, tacticsAvoidDanger: entity.tacticsAvoidDanger
+            },
+            lifeEntity: structuredClone(entity)
+        });
+        if (u) Object.assign(f, {
+            element: u.element, shield: u.shieldHp, manaShield: u.manaShieldRatio, dmgReduce: u.passiveDmgRedPct,
+            lifesteal: u.passiveLifestealPct, reflect: u.passiveReflectPct, maxBreak: u.maxBreakGauge, breakGauge: u.maxBreakGauge
+        });
+    });
+    return party;
+};
 
 /** 동작 시트가 있는 몬스터를 내 레벨로 만든다 */
 export const enemyPool = (level: number): Enemy[] => {
@@ -161,6 +197,9 @@ export const enemyFighter = (party: Fighter[], data: Enemy, f: Partial<Fighter> 
     const hp = Math.round(boss ? probe * 170 : Math.max(probe * 6, Math.min(probe * 13, own)));
     const fighter = makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp, power: 1, ...f }) as Fighter & { data?: Enemy };
     fighter.data = enemy;
+    const bg3 = buildBg3EnemyUnits([structuredClone(data)])[0];
+    if (bg3) Object.assign(fighter, { element: bg3.element, maxBreak: bg3.maxBreakGauge, breakGauge: bg3.maxBreakGauge });
+    if (boss) fighter.patternStatuses = (data.skills || []).flatMap(s => extractStatusEffectsFromSkill(s)).slice(0, 1);
     fighter.calc = target => {
         const ally = party.find(p => p.id === target.id);
         // 몬스터의 공격력은 게임 계산식을 따르되, 한 대가 최대 HP 의 일정 범위를 벗어나지 않게 한다

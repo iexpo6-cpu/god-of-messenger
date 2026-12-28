@@ -28,6 +28,10 @@ export type Team = 'ally' | 'enemy';
 /** 누르는 칸. s1~s3 에 무엇이 들어가는지는 싸움꾼마다 다르다 */
 import { formatCompactKorean as unit } from '../utils/dateFormat';
 import type { ClassTier, Item, Skill } from '../types';
+import type { Bg3StatusEffect } from './bg3ArenaEngine';
+import type { Bg3TacticSettings } from './bg3Tactics';
+import { bossMaxPhase } from './bg3BossPhase';
+import { absorb, addStatus, afterHit, applySupport, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Pool, type Status } from './actionRules';
 
 export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
 export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
@@ -42,6 +46,14 @@ export interface Slot {
     strikes?: boolean;
     /** 지금 무기로는 쓸 수 없다 */
     locked?: boolean;
+    /** 신력 계통 (상성·지면) */
+    element?: string;
+    /** 맞은 상대에게 거는 상태이상 */
+    statuses?: Bg3StatusEffect[];
+    /** 아군에게 두르는 보호막 (최대 HP 비율), 상태이상 해제, 부활 (HP 비율) */
+    shield?: number;
+    cleanse?: boolean;
+    revive?: number;
     /** 버튼 그림을 고를 원래 스킬이나 아이템 */
     source?: { skill?: Skill; item?: Item };
 }
@@ -60,7 +72,9 @@ export const costOf = (f: Fighter, id: SkillId): { mp: number; cooldown: number 
 const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0, buff: 0, blink: 2, item: 0 };
 
 export interface Telegraph {
-    kind: 'circle' | 'line';
+    /** ring: 가운데가 안전 · row: 가로 띠 · column: 세로 기둥 */
+    kind: 'circle' | 'line' | 'ring' | 'row' | 'column';
+    inner?: number;
     x: number;
     y: number;
     z: number;
@@ -84,6 +98,8 @@ export interface Fighter {
     mp: number;
     maxMp: number;
     power: number;
+    /** 예고 공격에 묻어 오는 상태이상 */
+    patternStatuses?: Bg3StatusEffect[];
     /** 스킬 연출에 쓰는 원래 인물의 설정 */
     fxOwner?: { shinryokuType?: string; classTier?: ClassTier; weaponFxColor?: string; customElementFx?: any };
     /** 원거리 무기 (평타가 멀리 닿는다) */
@@ -130,8 +146,31 @@ export interface Fighter {
     comboUntil: number;
     /** 밀려나는 속도 */
     push: number;
-    telegraph?: Telegraph;
+    telegraphs?: Telegraph[];
     nextThink: number;
+    element?: string;
+    statuses?: Status[];
+    shield?: number;
+    /** 마나 쉴드 비율, 패시브 피해 감소·흡혈·반사 (%) */
+    manaShield?: number;
+    dmgReduce?: number;
+    lifesteal?: number;
+    reflect?: number;
+    breakGauge?: number;
+    maxBreak?: number;
+    brokenUntil?: number;
+    affinityAt?: number;
+    /** 지면에 의한 이동 배율 */
+    slow?: number;
+    /** 이동 스킬을 배워야 달릴 수 있다 */
+    noRun?: boolean;
+    tactics?: Bg3TacticSettings;
+    /** 불멸 환생을 확인할 원래 인물의 복사본 */
+    lifeEntity?: object;
+    boost?: number;
+    phasePending?: boolean;
+    patternTurn?: number;
+
     diedAt?: number;
     phase: number;
 }
@@ -159,6 +198,12 @@ export interface World {
     tagReady?: number;
     hitsUntil: number;
     result?: 'win' | 'lose';
+    surfaces: Pool[];
+    surfaceTick: number;
+    /** 이번 방에서 동료가 이미 건 강화 */
+    buffed: Set<string>;
+    /** 주인공이 마지막으로 때린 적 */
+    focus?: string;
 }
 
 export interface Input { vx: number; vy: number; run?: boolean; pressed: Set<SkillId> }
@@ -166,7 +211,7 @@ export interface Input { vx: number; vy: number; run?: boolean; pressed: Set<Ski
 export type Sound = 'slash' | 'hit' | 'crit' | 'blunt' | 'magic' | 'down' | 'miss';
 
 export const makeFighter = (f: Partial<Fighter> & Pick<Fighter, 'id' | 'name' | 'team' | 'role' | 'hp' | 'power'>): Fighter => ({
-    x: 200, y: GROUND, z: 0, vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 240, reach: 72, size: 84,
+    x: 200, y: GROUND, z: 0, telegraphs: [], vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 240, reach: 72, size: 84,
     walking: false, stunUntil: 0, invulnUntil: 0, ready: {}, combo: 0, comboUntil: 0, push: 0, nextThink: 0, phase: 1,
     ...f, maxHp: f.maxHp ?? f.hp
 });
@@ -174,6 +219,8 @@ export const makeFighter = (f: Partial<Fighter> & Pick<Fighter, 'id' | 'name' | 
 const alive = (w: World, team: Team) => w.fighters.filter(f => f.team === team && f.hp > 0);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const cleared = (w: World) => alive(w, 'enemy').length === 0;
+/** 보스 해방 단계 수: 일반 1, 신의 사자·제너럴 2, 마신·절대신 3 */
+export const phasesOf = (name: string, visualUrl?: string, data?: unknown) => bossMaxPhase({ team: 'enemy', isBoss: true, name, visualUrl, sourceEntity: data } as any);
 
 const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number, push: number, play: (s: Sound) => void, lift = 0) => {
     if (to.hp <= 0 || w.now < to.invulnUntil) return false;
@@ -182,9 +229,14 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     const crit = real ? !!real.crit : from.team === 'ally' && Math.random() < 0.18;
     const form = slot === 'attack' || slot === 'dodge' || slot === 'jump' ? undefined : from.kit?.[slot]?.form;
     const base = real ? real.damage * (form ? 1 : mult) : from.power * (form ? FORM_POWER[form] : mult) * (crit ? 1.7 : 1);
-    const damage = Math.max(1, Math.round(base * (0.9 + Math.random() * 0.2) * ((from.buffUntil || 0) > w.now ? 1.3 : 1)));
-    to.hp = Math.max(0, to.hp - damage);
+    const ruled = scaleDamage(w, from, to, slot, base * (0.9 + Math.random() * 0.2) * ((from.buffUntil || 0) > w.now ? 1.3 : 1));
+    const damage = absorb(w, to, ruled.damage);
+    const before = to.hp;
+    let next = Math.max(0, to.hp - damage);
+    if (to.role === 'boss') next = clampPhase(to, next);
+    to.hp = next;
     to.hurtAt = w.now;
+    if (from.role === 'player') w.focus = to.id;
     // 때리기 직전의 적은 경직되지 않는다 (피해야 한다)
     const armed = to.team === 'enemy' && to.act?.kind === 'windup' && !!to.act.hitAt && w.now > (to.act.start + to.act.hitAt) / 2;
     const boss = to.role === 'boss' || armed;
@@ -192,7 +244,7 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     if (!boss && (to.team === 'enemy' || push > 200)) {
         to.stunUntil = w.now + (to.team === 'enemy' ? 340 : 120);
         to.act = undefined;
-        to.telegraph = undefined;
+        to.telegraphs = [];
         to.push = push * from.face;
         // 띄우기: 공중의 적은 맞을 때마다 조금 다시 뜬다
         if (to.team === 'enemy' && (to.air || lift)) { to.vz = to.air ? Math.max(to.vz, 260) : lift; to.air = true; to.launched = true; }
@@ -208,8 +260,9 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     }
     if (crit || push > 200 || to.role === 'player') w.shake = Math.max(w.shake, crit ? 9 : 6);
     play(crit ? 'crit' : 'hit');
-    if (to.hp === 0) {
-        to.diedAt = w.now; to.act = undefined; to.telegraph = undefined;
+    afterHit(w, from, to, slot, before - to.hp, ruled);
+    if (to.hp === 0 && !revive(w, to)) {
+        to.diedAt = w.now; to.act = undefined; to.telegraphs = [];
         // 쓰러지며 뒤로 날아간다
         if (to.role !== 'boss') { to.push = 520 * from.face; to.vz = Math.max(to.vz, 420); to.air = true; to.launched = true; }
         else { w.slow = 900; w.flash = 0.7; w.shake = 22; }
@@ -235,6 +288,7 @@ const usable = (w: World, f: Fighter, id: SkillId) => {
 const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): boolean => {
     if (!usable(w, f, skill)) return false;
     const cost = costOf(f, skill)!;
+    if (rooted(f) && (skill === 'dodge' || f.kit?.[skill]?.form === 'rush' || f.kit?.[skill]?.form === 'blink')) return false;
     f.ready[skill] = w.now + cost.cooldown;
     f.mp -= cost.mp;
     if (skill === 'attack') {
@@ -295,12 +349,14 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
     } else if (act.form === 'blink') {
         if (f.kit![act.skill!]!.strikes) foes.filter(t => Math.hypot(t.x - f.x, (t.z - f.z) * 1.4) < 150 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 240, play, 450));
     } else if (act.form === 'buff') {
+        applySupport(w, f, act.skill!);
         for (const a of alive(w, f.team)) {
             a.buffUntil = w.now + 10000;
             w.rings.push({ x: a.x, y: a.y - a.z, r: 70, born: w.now, color: '#fbbf24' });
         }
         w.popups.push({ x: f.x, y: f.y - f.z - f.size * 0.8, text: '공격력 상승', color: '#fde047', born: w.now });
     } else if (act.form === 'heal') {
+        applySupport(w, f, act.skill!);
         const rate = f.kit![act.skill!]!.heal || 0.25;
         for (const a of alive(w, f.team)) {
             const up = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * rate));
@@ -312,23 +368,26 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
 };
 
 /** 적의 예고가 끝났을 때 */
-const land = (w: World, f: Fighter, play: (s: Sound) => void) => {
-    const t = f.telegraph!;
-    f.telegraph = undefined;
-    const power = t.kind === 'circle' ? 1.8 : 1.5;
-    alive(w, 'ally').filter(a => t.kind === 'circle'
-        ? Math.hypot(a.x - t.x, (a.z - t.z) * 1.4) < t.size
-        : (a.x - t.x) * t.face > -30 && (a.x - t.x) * t.face < t.size && Math.abs(a.z - t.z) < 38
-    ).forEach(a => hurt(w, f, a, 'attack', power, 300, play));
-    if (t.kind === 'circle') { w.rings.push({ x: t.x, y: t.y - t.z, r: t.size, born: w.now, color: '#f87171' }); w.shake = Math.max(w.shake, 10); }
-    else { f.x = clamp(t.x + t.face * t.size * 0.85, 40, ROOM_WIDTH - 40); f.air = true; }
+const land = (w: World, f: Fighter, t: Telegraph, play: (s: Sound) => void) => {
+    const power = t.kind === 'line' ? 1.5 : t.kind === 'circle' ? 1.8 : 1.6;
+    alive(w, 'ally').filter(a => inTelegraph(t, a)).forEach(a => {
+        if (hurt(w, f, a, 'attack', power, 300, play)) f.patternStatuses?.forEach(s => addStatus(w, a, s));
+    });
+    const y = t.y - t.z;
+    if (t.kind === 'line') { f.x = clamp(t.x + t.face * t.size * 0.85, 40, ROOM_WIDTH - 40); f.air = true; }
+    else {
+        w.rings.push({ x: t.x, y, r: t.kind === 'column' ? 110 : t.size, born: w.now, color: '#f87171' });
+        w.shake = Math.max(w.shake, 10);
+        if (f.element && t.kind === 'circle') lay(w, t.x, t.z, f.element);
+    }
     play('blunt');
 };
 
 const move = (f: Fighter, vx: number, dt: number, boost = 1) => {
     f.walking = Math.abs(vx) > 0.15;
     if (!f.walking) return;
-    f.x = clamp(f.x + clamp(vx, -1, 1) * f.speed * boost * dt / 1000, 40, ROOM_WIDTH - 40);
+    if (rooted(f)) { f.walking = false; return; }
+    f.x = clamp(f.x + clamp(vx, -1, 1) * f.speed * (f.slow ?? 1) * boost * dt / 1000, 40, ROOM_WIDTH - 40);
     f.face = vx > 0 ? 1 : -1;
 };
 
@@ -362,22 +421,33 @@ const nearest = (from: Fighter, list: Fighter[]) =>
 
 const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     const foes = alive(w, f.team === 'ally' ? 'enemy' : 'ally');
+    const lead = w.fighters.find(o => o.role === 'player');
+    const orders = f.role === 'companion' ? companionOrders(w, f, id => usable(w, f, id)) : undefined;
     // 동료는 예고 범위에서 먼저 빠져나온다
-    if (f.role === 'companion') {
-        const danger = alive(w, 'enemy').map(e => e.telegraph).find(t => t && (t.kind === 'circle'
-            ? Math.hypot(f.x - t.x, (f.z - t.z) * 1.4) < t.size + 20
-            : (f.x - t.x) * t.face > -30 && (f.x - t.x) * t.face < t.size && Math.abs(f.z - t.z) < 48));
-        // 원은 옆으로 빠지고, 직선 돌진은 뛰어넘는다
+    if (orders?.avoid) {
+        const danger = alive(w, 'enemy').flatMap(e => e.telegraphs || []).find(t => inTelegraph(t, f, 20));
+        // 원과 기둥은 옆으로 빠지고(고리는 안쪽으로), 가로로 쓸고 가는 것은 뛰어넘는다
         if (danger) {
-            if (danger.kind === 'circle') return move(f, Math.sign(f.x - danger.x) || 1, dt);
-            if (!f.air && w.now - danger.start > danger.ms - 260) jump(f);
+            if (danger.kind === 'circle' || danger.kind === 'column') return move(f, Math.sign(f.x - danger.x) || 1, dt);
+            if (danger.kind === 'ring') return move(f, Math.sign(danger.x - f.x) || 1, dt);
+            if (!f.air && !rooted(f) && w.now - danger.start > danger.ms - 260) jump(f);
             f.walking = false;
             return;
         }
     }
-    const target = nearest(f, foes);
+    // 지원 기술은 적과 떨어져 있어도 쓴다
+    const form = orders?.skill && f.kit![orders.skill]!.form;
+    if ((form === 'heal' || form === 'buff') && w.now >= f.nextThink) {
+        const needed = form === 'heal' ? alive(w, f.team).some(a => a.hp < a.maxHp) || w.fighters.some(a => a.team === f.team && a.hp <= 0) : (f.buffUntil || 0) < w.now;
+        if (needed && start(w, f, orders!.skill!, play)) { f.walking = false; f.nextThink = w.now + 420; return; }
+    }
+    // 주인공 곁: 4m(128) 밖으로 나가지 않는다
+    if (orders?.move === 'guard' && lead) {
+        if (climb(w, f, lead, dt)) return;
+        if (Math.abs(lead.x - f.x) > 128) return move(f, Math.sign(lead.x - f.x), dt);
+    }
+    const target = orders?.target || nearest(f, foes);
     if (!target) {
-        const lead = w.fighters.find(o => o.role === 'player');
         if (f.role === 'companion' && lead && climb(w, f, lead, dt)) return;
         if (f.role === 'companion' && lead && Math.abs(lead.x - f.x) > 110) return move(f, Math.sign(lead.x - f.x), dt);
         f.walking = false;
@@ -386,34 +456,31 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     const dx = target.x - f.x;
     const dz = target.z - f.z;
     if (w.now >= f.nextThink && f.role === 'boss') {
-        const angry = f.phase > 1;
-        if (Math.random() < 0.5) {
-            f.telegraph = Math.random() < 0.5
-                ? { kind: 'circle', x: target.x, y: target.y, z: target.z, size: angry ? 190 : 140, face: f.face, start: w.now, ms: angry ? 800 : 1050 }
-                : { kind: 'line', x: f.x, y: target.y, z: target.z, size: 420, face: dx >= 0 ? 1 : -1, start: w.now, ms: angry ? 700 : 950 };
+        if (Math.random() < 0.55) {
             f.face = dx >= 0 ? 1 : -1;
-            if (f.telegraph.kind === 'line' && f.z !== target.z) { f.z = target.z; f.air = true; f.vz = 0; }
-            f.act = { kind: 'windup', start: w.now, until: w.now + f.telegraph.ms + 500 };
+            // 돌진과 단계별 예고 공격을 섞는다
+            f.telegraphs = Math.random() < 0.3
+                ? [{ kind: 'line', x: f.x, y: target.y, z: target.z, size: 420, face: f.face, start: w.now, ms: f.phase > 1 ? 750 : 950 }]
+                : bossPattern(w, f, target);
+            if (f.telegraphs[0].kind === 'line' && f.z !== target.z) { f.z = target.z; f.air = true; f.vz = 0; }
+            const longest = Math.max(...f.telegraphs.map(t => t.ms));
+            f.act = { kind: 'windup', start: w.now, until: w.now + longest + 500 };
             f.walking = false;
-            f.nextThink = w.now + (angry ? 2200 : 3200);
+            f.nextThink = w.now + longest + (f.phase > 1 ? 1500 : 2200);
             return;
         }
         f.nextThink = w.now + 900;
     }
-    const gap = f.reach * 0.75 + target.size * 0.2;
-    if (climb(w, f, target, dt)) return;
+    // 거리 유지: 원거리 동료는 닿는 한도에서 멀리 선다
+    const gap = orders?.move === 'keep' && f.ranged ? 360 : f.reach * 0.75 + target.size * 0.2;
+    if (orders?.move !== 'hold' && climb(w, f, target, dt)) return;
     if (Math.abs(dx) <= gap + 14 && Math.abs(dz) <= LEVEL) {
         f.face = dx >= 0 ? 1 : -1;
         f.walking = false;
         if (f.team === 'ally') {
             if (w.now >= f.nextThink) {
-                // 쓸 수 있는 기술을 먼저, 회복은 누가 절반 아래일 때만
-                const hurtAlly = alive(w, 'ally').some(a => a.hp < a.maxHp * 0.5);
-                const skill = (Object.keys(f.kit || {}) as SkillId[]).find(s => {
-                    const form = f.kit![s]!.form;
-                    return form !== 'item' && usable(w, f, s) && (form !== 'heal' || hurtAlly) && (form !== 'buff' || (f.buffUntil || 0) < w.now);
-                });
-                start(w, f, skill || 'attack', play);
+                const attackSkill = orders?.skill && !['heal', 'buff'].includes(f.kit![orders.skill]!.form) ? orders.skill : undefined;
+                start(w, f, attackSkill || 'attack', play);
                 f.nextThink = w.now + 420;
             }
         } else if (w.now >= f.nextThink) {
@@ -424,6 +491,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
         }
         return;
     }
+    if (orders?.move === 'hold') { f.walking = false; f.face = dx >= 0 ? 1 : -1; return; }
     // 옆에 서서 때리도록 상대의 좌우를 노린다
     const side = dx >= 0 ? -1 : 1;
     const gx = target.x + side * gap - f.x;
@@ -466,6 +534,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
     w.popups = w.popups.filter(p => w.now - p.born < 750);
     w.sparks = w.sparks.filter(p => w.now - p.born < 220);
     w.rings = w.rings.filter(p => w.now - p.born < 380);
+    tickRules(w);
     for (const f of w.fighters) {
         if (f.team === 'ally' && f.hp > 0) f.mp = Math.min(f.maxMp, f.mp + f.maxMp * dt * 0.00006);
         f.y = GROUND;
@@ -490,19 +559,14 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             f.push = Math.abs(f.push) < 8 ? 0 : f.push * Math.pow(0.001, dt / 1000 * 1.6);
         }
         if (f.hp <= 0) continue;
-        if (f.role === 'boss' && f.phase === 1 && f.hp < f.maxHp / 2) {
-            f.phase = 2;
-            f.speed *= 1.35;
-            f.invulnUntil = w.now + 1200;
-            f.telegraph = undefined;
-            f.act = { kind: 'windup', start: w.now, until: w.now + 1200 };
-            f.nextThink = w.now + 1200;
-            w.shake = 16;
-            w.rings.push({ x: f.x, y: f.y - f.z, r: 320, born: w.now, color: '#c084fc' });
-            w.popups.push({ x: f.x, y: f.y - f.z - f.size, text: '각성!', color: '#c084fc', born: w.now, big: true });
-            play('magic');
+        if (f.phasePending) { raisePhase(w, f); play('magic'); }
+        if (f.telegraphs?.length) {
+            const due = f.telegraphs.filter(t => w.now - t.start >= t.ms);
+            if (due.length) {
+                f.telegraphs = f.telegraphs.filter(t => w.now - t.start < t.ms);
+                due.forEach(t => land(w, f, t, play));
+            }
         }
-        if (f.telegraph && w.now - f.telegraph.start >= f.telegraph.ms) land(w, f, play);
         if (w.now < f.stunUntil || f.launched) { f.walking = false; f.running = false; continue; }
         const act = f.act;
         if (act) {
@@ -512,7 +576,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
                     alive(w, 'ally').filter(t => inFront(f, t, f.reach, LEVEL)).forEach(t => hurt(w, f, t, 'attack', 1, 110, play));
                 } else strike(w, f, play);
             }
-            if (act.skill === 'dodge') f.x = clamp(f.x + f.face * 620 * dt / 1000, 40, ROOM_WIDTH - 40);
+            if (act.skill === 'dodge' && !rooted(f)) f.x = clamp(f.x + f.face * 620 * dt / 1000, 40, ROOM_WIDTH - 40);
             if (act.form === 'rush' && w.now - act.start < 260) {
                 f.x = clamp(f.x + f.face * 900 * dt / 1000, 40, ROOM_WIDTH - 40);
                 for (const t of alive(w, 'enemy')) {
@@ -523,7 +587,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
         }
         if (f.role === 'player') {
             // 점프: 뛴 채로 움직이고 때릴 수 있고, 바닥을 치는 공격을 넘는다
-            if (input.pressed.has('jump') && !f.air && f.act?.skill !== 'dodge') {
+            if (input.pressed.has('jump') && !f.air && !rooted(f) && f.act?.skill !== 'dodge') {
                 // 아래를 누른 채 뛰면 발판에서 내려간다
                 if (input.vy > 0.5 && f.z > 0) drop(w, f);
                 else jump(f);
@@ -554,7 +618,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             if (!f.act) {
                 const dir = Math.abs(input.vx) > 0.5 ? Math.sign(input.vx) : 0;
                 if (dir !== f.runDir) { f.runDir = dir; f.runFrom = w.now; }
-                f.running = !!dir && !f.air && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
+                f.running = !f.noRun && !!dir && !f.air && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
                 move(f, input.vx, dt, f.running ? 1.65 : 1);
             } else f.running = false;
         } else if (!f.act) think(w, f, dt, play);

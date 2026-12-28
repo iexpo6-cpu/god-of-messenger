@@ -85,7 +85,7 @@ export const raiseBossPhase = (u: Bg3Unit): Bg3Unit => {
 type Pattern = 'single' | 'multi' | 'ring' | 'cross';
 
 /** 종류·단계별 예고 공격. 두 개를 적으면 번갈아 쓴다 */
-const PATTERNS: Record<BossKind, Pattern[][]> = {
+export const PATTERNS: Record<BossKind, Pattern[][]> = {
     normal: [['single']],
     messenger: [['single'], ['multi', 'ring']],
     magod: [['single'], ['cross'], ['ring', 'cross']],
@@ -93,7 +93,7 @@ const PATTERNS: Record<BossKind, Pattern[][]> = {
     ella: [['single'], ['multi', 'cross'], ['ring', 'cross', 'multi']],
 };
 
-const SKILL_NAMES: Record<BossKind, Record<Pattern, string>> = {
+export const SKILL_NAMES: Record<BossKind, Record<Pattern, string>> = {
     normal: { single: '파멸의 신격 강타', multi: '분노의 연속 강타', ring: '휩쓸기', cross: '대지 가르기' },
     messenger: { single: '신격 파멸의 천벌', multi: '심판의 낙뢰', ring: '천벌의 고리', cross: '성광 십자' },
     magod: { single: '신격 파멸의 천벌', multi: '심연의 손아귀', ring: '심연의 소용돌이', cross: '심연의 십자 균열' },
