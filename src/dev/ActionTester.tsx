@@ -51,7 +51,7 @@ const ActionTester: React.FC = () => {
     const [weapon, setWeapon] = useState(0);
     const [person, setPerson] = useState(0);
     const dress = (party: Fighter[], w: number, p: number) => party.forEach((f, i) => {
-        const kind = WEAPONS[(w + i) % WEAPONS.length][0];
+        const kind = WEAPONS[w][0];
         const url = getRpgSpriteUrlByKey(look[i] || ARMED_PEOPLE[(p + i) % ARMED_PEOPLE.length]);
         Object.assign(f, { weapon: kind, ranged: isRangedWeaponFx(kind), reach: kind === 'spear' ? 94 : 76, spriteUrl: url });
         loadWeaponFx(kind);
