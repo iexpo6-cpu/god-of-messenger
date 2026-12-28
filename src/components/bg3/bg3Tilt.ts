@@ -2,7 +2,7 @@
  * 전장을 비스듬히 내려다보는 시점. 전투 규칙의 좌표는 그대로 두고 그릴 때만
  * 바닥을 세로로 누르고, 인물·나무·효과는 그 자리에 똑바로 세운다.
  */
-/** 바닥의 세로 비율. 1 이면 위에서 똑바로 본 예전 시점 */
+/** 바닥의 세로 비율. 1 이면 위에서 똑바로 본 시점 (대회장) */
 export const TILT = 0.62;
 /** 카메라를 가장 눕혔을 때와 세웠을 때 */
 export const TILT_MIN = 0.4;
@@ -34,10 +34,6 @@ export const enterStand = (ctx: CanvasRenderingContext2D, x: number, y: number, 
     ctx.scale(k, k / tilt);
     ctx.translate(-x, -(y + foot));
 };
-
-const KEY = 'bg3_tilt_view';
-export const loadTilt = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
-export const saveTilt = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* 저장이 막혀도 이번 전투에는 적용된다 */ } };
 
 const ANGLE_KEY = 'bg3_tilt_angle';
 export const loadTiltAngle = () => { try { const v = Number(localStorage.getItem(ANGLE_KEY)); return v >= TILT_MIN && v <= TILT_MAX ? v : TILT; } catch { return TILT; } };

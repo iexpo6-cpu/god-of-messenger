@@ -136,7 +136,9 @@ import {
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
-import { BODY_SCALE, drawSlimBar, enterStand, FOOT, FX_LIFT, loadTilt, loadTiltAngle, MONSTER_SCALE, PROP_SCALE, saveTilt, saveTiltAngle, standAt, TEXT_LIFT, TILT, TILT_MAX, TILT_MIN } from './bg3Tilt';
+import { BODY_SCALE, drawSlimBar, enterStand, FOOT, FX_LIFT, loadTiltAngle, MONSTER_SCALE, PROP_SCALE, saveTiltAngle, standAt, TEXT_LIFT, TILT, TILT_MAX, TILT_MIN } from './bg3Tilt';
+import { applyCine, fitPairZoom, loadCinematic, newCine, saveCinematic, stepCine } from './bg3Camera';
+import { drawMoodLight, drawMoodMotes, moodOf, type MoodLight } from './bg3Mood';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
 import { planBg3Tactic, getBg3TargetBias, type Bg3TacticPlan, type Bg3TacticSettings } from '../../services/bg3Tactics';
@@ -871,8 +873,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const defaultZoomRef = useRef(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
     const overviewModeRef = useRef(false);
     // 비스듬히 내려다보는 시점. 대회장은 관중석까지 위에서 본 그림이라 제외한다
-    const [tiltOn, setTiltOn] = useState(loadTilt);
-    const tilted = tiltOn && arenaTheme !== 'tournament';
+    const tilted = arenaTheme !== 'tournament';
+    /** 카메라 연출(시전·처치·보스 단계에서 다가가기). 끄면 카메라가 차례인 유닛만 따라간다 */
+    const [cineOn, setCineOn] = useState(loadCinematic);
+    const cineRef = useRef(newCine());
+    /** 큰 기술을 쓰는 동안 주위를 어둡게 하는 정도 */
+    const dimRef = useRef({ now: 0, to: 0, until: 0 });
+    const lastKillRef = useRef<{ x: number; y: number } | null>(null);
+    const cineOnRef = useRef(false);
+    cineOnRef.current = cineOn && tilted && !overviewMode;
+    const playShot = useCallback((x: number, y: number, zoomBy: number, ms: number) => {
+        if (cineOnRef.current) cineRef.current.shot = { x, y, zoom: zoomBy, until: performance.now() + ms };
+    }, []);
     /** 카메라 각도: now 는 그리는 값, to 는 목표. 매 프레임 부드럽게 따라간다 (다시 렌더하지 않게 ref) */
     const tiltRef = useRef((() => { const a = loadTiltAngle(); return { now: a, to: a }; })());
     const tiltSliderRef = useRef<HTMLInputElement | null>(null);
@@ -1318,6 +1330,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const list = focus.length > 0 ? focus : foes;
             cameraTargetRef.current = { x: list.reduce((s, u) => s + u.x, 0) / list.length, // 보스는 발 위치가 기준이라 몸이 화면에 들어오게 위를 본다
                 y: list.reduce((s, u) => s + u.y, 0) / list.length - (focus.length > 0 ? 130 : 0) };
+            playShot(cameraTargetRef.current.x, cameraTargetRef.current.y, focus.length > 0 ? 1.22 : 1.08, 1500);
             setBannerMsg(`👁️ 적 ${foes.length}명 확인! 바닥을 눌러 이동하거나 스킬을 선택하세요.`);
             back = window.setTimeout(() => {
                 const cur = unitsRef.current.find(u => u.id === activeUnitIdRef.current && u.hp > 0);
@@ -1364,8 +1377,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const pickSelfRef = useRef(false);
     pickSelfRef.current = actionMode === 'skill' || actionMode === 'item';
 
+    const mood = useMemo(() => moodOf(arena.cultureKey, character.currentTime), [arena.cultureKey, character.currentTime]);
+
     // World <-> Screen transform with smooth camera pan & zoom
-    const getTransform = useCallback(() => {
+    const getTransform = useCallback((settled = false) => {
         // 토너먼트장 전체 보기는 첫 단 관중석까지 들어오게 물러난다 (큰 경기장을 다 담으면 싸우는 모습이 너무 작다)
         const fit = overviewMode && isTournamentArena ? getTournamentTopRect(arenaW, arenaH) : { w: arenaW, h: arenaH };
         const hud = hudRef.current;
@@ -1389,6 +1404,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 camX = arenaW * 0.5 + (camX - arenaW * 0.5) * ease;
                 camY = arenaH * 0.5 + (camY - arenaH * 0.5) * ease;
             }
+        }
+        if (tilted && !overviewMode) {
+            const c = applyCine(cineRef.current, camX, camY, scale, settled);
+            camX = c.x; camY = c.y; scale = c.scale;
+            // 치명타 순간 화면이 짧게 다가온다
+            const sinceCrit = performance.now() - critAtRef.current;
+            if (!settled && cineOnRef.current && sinceCrit < 260) scale *= 1 + 0.05 * (1 - sinceCrit / 260);
         }
         const offsetX = viewportSize.w * 0.5 - camX * scale;
         const offsetY = hud.top + visibleH * 0.5 - camY * scale * tilt;
@@ -1472,6 +1494,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const spawnKillBurst = useCallback(
         (target: Bg3Unit) => {
             const nowTs = performance.now();
+            lastKillRef.current = { x: target.x, y: target.y };
             explosionsRef.current.push({
                 id: `kill_${Date.now()}_${Math.random()}`,
                 x: target.x,
@@ -1656,7 +1679,19 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 피격 대상(또는 AoE 중심)의 정확한 캔버스 화면 좌표(px) + 스킬 범위에 정확히 비례하는 VFX 크기 계산!
                 const impactWorldX = targets.length === 1 ? targets[0].x : centerX;
                 const impactWorldY = targets.length === 1 ? targets[0].y : centerY;
-                const { scale, offsetX, offsetY, tilt } = getTransform();
+                const base = getTransform(true).scale / (cineRef.current.shot?.zoom || 1);
+                const bigCast = resolvedTier === ClassTier.LAST || resolvedTier === ClassTier.FINAL || resolvedTier === 'BOND';
+                const want = bigCast ? 1.3 : caster.isBoss ? 1.05 : fastMode ? 1.04 : skill ? 1.18 : 1.1;
+                const lookUp = caster.isBoss || targets.some(x => x.isBoss) ? 60 : 20;
+                playShot(
+                    (caster.x + impactWorldX) / 2,
+                    (caster.y + impactWorldY) / 2 - lookUp,
+                    fitPairZoom((caster.x - impactWorldX) * base, (caster.y - impactWorldY) * base * tiltRef.current.now, viewportSize.w, viewportSize.h - hudRef.current.toTop - hudRef.current.toBottom, want),
+                    Math.max(skill ? vfxDuration : 0, fastMode ? 420 : 760)
+                );
+                if (bigCast) dimRef.current = { ...dimRef.current, to: 0.26, until: performance.now() + vfxDuration };
+                // 화면 효과는 카메라가 다가가 멈춘 자리에 맞춘다
+                const { scale, offsetX, offsetY, tilt } = getTransform(true);
                 const targetScreenPos = {
                     x: Math.max(48, Math.min(viewportSize.w - 48, offsetX + impactWorldX * scale)),
                     y: Math.max(48, Math.min(viewportSize.h - 48, offsetY + impactWorldY * scale * tilt - (tilted ? FX_LIFT * scale : 0)))
@@ -1875,7 +1910,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             triggerShake(8, 220);
             hitStopUntilRef.current = impNow + (fastMode ? 35 : 65);
         },
-        [fastMode, spawnParticles, triggerShake, getTransform, viewportSize]
+        [fastMode, spawnParticles, triggerShake, getTransform, viewportSize, playShot]
     );
 
     // Check victory / defeat
@@ -1892,7 +1927,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 마지막 한 대: 잠깐 멈췄다가 VICTORY 띠
                 const endNow = performance.now();
                 hitStopUntilRef.current = endNow + 320;
-                battleEndFxRef.current = { kind: 'victory', at: endNow + 180 };
+                const showLast = cineOnRef.current && !fastMode && !!lastKillRef.current;
+                if (lastKillRef.current) playShot(lastKillRef.current.x, lastKillRef.current.y - 30, 1.45, 4000);
+                battleEndFxRef.current = { kind: 'victory', at: endNow + (showLast ? 700 : 180) };
                 setBannerMsg('🏆 모든 적을 격파하고 전장을 완전히 제압했습니다!');
                 const playerUnit = nextUnits.find(u => u.isPlayer);
                 const compHps: Record<string, number> = {};
@@ -1925,13 +1962,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         companionFinalStatusEffects: compStatuses,
                         preRolledLoot: [...preRolledLootRef.current]
                     });
-                }, 900);
+                }, showLast ? 1600 : 900);
                 return true;
             }
             if (aliveAllies.length === 0 || isPlayerKo) {
                 battleEndedRef.current = 'defeat';
                 setBattleEnded('defeat');
                 battleEndFxRef.current = { kind: 'defeat', at: performance.now() + 120 };
+                if (playerUnitCheck) playShot(playerUnitCheck.x, playerUnitCheck.y - 20, 1.3, 4000);
                 setBannerMsg(isPlayerKo ? '💀 플레이어가 전투불능이 되어 패배했습니다...' : '💀 아군 부대가 전멸했습니다...');
                 const playerUnit = nextUnits.find(u => u.isPlayer);
                 const compHps: Record<string, number> = {};
@@ -4028,6 +4066,9 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 눈에 안 띄는 거리까지 오면 붙여서 완전히 멈춘다
             if (Math.abs(camTo.x - cam.x) < 0.3 && Math.abs(camTo.y - cam.y) < 0.3) { cam.x = camTo.x; cam.y = camTo.y; }
 
+            stepCine(cineRef.current, now);
+            const dim = dimRef.current;
+            dim.now = ease(dim.now, now < dim.until ? dim.to : 0, 0.004);
             const { scale, offsetX, offsetY, tilt } = getTransform();
 
             // 배경·바닥이 지난 프레임과 같으면 떠 둔 한 장을 찍고 다시 칠하지 않는다.
@@ -4647,6 +4688,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 .filter(u => u.hp > 0 || (u.team === 'ally' && !u.isSummon) || now - (deathAtRef.current[u.id] ?? -1e9) < DISSOLVE_MS)
                 .sort((a, b) => a.y - b.y);
             const heldDraws: Array<() => void> = [];
+            // 이름표와 체력바는 어둠 위에 그려 언제나 또렷하게 한다
+            const plates: Array<() => void> = [];
+            /** 걷거나 밀려나는 중에도 빛이 몸을 따라가게, 이번 프레임에 그린 자리 */
+            const drawnAt: Record<string, { x: number; y: number }> = {};
             const drawUnit = (u: Bg3Unit) => {
                 // 통합 프레임 재생 중인 시전자는 그림 안에 있으므로 스프라이트를 그리지 않는다
                 const hiddenWin = hiddenWindowRef.current[u.id];
@@ -5223,6 +5268,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const hpPct = Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)));
                 const hpPctInt = Math.round(hpPct * 100);
 
+                drawnAt[u.id] = { x: ux, y: uy };
+                const plateAt = ctx.getTransform();
+                plates.push(() => {
+                ctx.save();
+                ctx.setTransform(plateAt);
                 ctx.save();
                 ctx.translate(ux, barY + 22);
                 ctx.scale(plateK, plateK);
@@ -5359,6 +5409,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 }
                 ctx.restore();
                 ctx.restore();
+                });
+                ctx.restore();
             };
             if (tilted) {
                 // 나무 뒤로 지나가면 가려지고 앞에 서면 가리게, 한 줄로 세워 뒤에서부터 그린다
@@ -5366,6 +5418,49 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     .sort((p, q) => p.y - q.y).forEach(d => d.draw());
             } else sortedUnits.forEach(drawUnit);
             heldDraws.forEach(draw => draw());
+
+            // 5-a. 조명: 어둠을 덮고 인물·불·기술이 있는 자리를 밝힌다
+            if (tilted) {
+                const lights: MoodLight[] = [];
+                const light = (x: number, y: number, r: number, color?: string, power?: number, lift = 0, tint?: number) =>
+                    lights.push({ x: offsetX + shakeX + x * scale, y: offsetY + shakeY + y * scale * tilt - lift * scale, r: r * scale, color, power, tint });
+                const flicker = 0.9 + 0.1 * Math.sin(now / 90) * Math.sin(now / 37);
+                sortedUnits.forEach(u => {
+                    const at = drawnAt[u.id];
+                    if (u.hp <= 0 || !at) return;
+                    const mine = u.id === activeUnitId;
+                    light(at.x, at.y, u.isBoss ? 330 : mine ? 230 : 165, u.isBoss ? '#ff8a5c' : mine ? '#ffdf9e' : undefined, u.isBoss || mine ? 0.95 : 0.75, u.isBoss ? 90 : 24, 0.4);
+                });
+                arena.obstacles.forEach(o => {
+                    if (o.kind === 'fire_barrel' || o.part === 'magma_vent') light(o.x, o.y, 170 * flicker, '#ff8a3c', 0.9, 10);
+                    else if (o.kind === 'mana_obelisk') light(o.x, o.y, 170, '#b98cff', 0.85, 14);
+                    else if (o.part === 'holy_pillar') light(o.x, o.y, 160, '#ffe39a', 0.85, 14);
+                    else if (o.kind === 'ice_crystal' || o.part === 'ice_pillar') light(o.x, o.y, 140, '#8fdcff', 0.8, 10);
+                    else if (o.kind === 'ally_camp') light(o.x, o.y, 170 * flicker, '#ffc46b', 0.8, 16);
+                });
+                surfacesRef.current.forEach(p => {
+                    const color = ({ fire: '#ff7a2e', holy: '#ffe9a3', electrified: '#8fb8ff', moon: '#c7d2fe', poison: '#86efac' } as Record<string, string>)[p.type];
+                    if (color) light(p.x, p.y, p.radius * 1.9 * (p.type === 'fire' ? flicker : 1), color, 0.75);
+                });
+                projectilesRef.current.forEach(p => {
+                    const q = Math.max(0, Math.min(1, (now - p.startTime) / p.duration));
+                    light(p.sx + (p.tx - p.sx) * q, p.sy + (p.ty - p.sy) * q, 150, p.color, 1, FX_LIFT);
+                });
+                explosionsRef.current.forEach(x => {
+                    const left = 1 - (now - x.startTime) / x.duration;
+                    if (left > 0 && left <= 1) light(x.x, x.y, x.maxRadius * 2.2, x.color, left);
+                });
+                impactFlashesRef.current.forEach(x => {
+                    const left = 1 - (now - x.startTime) / x.duration;
+                    if (left > 0 && left <= 1) light(x.x, x.y, x.size * 5, x.color, left, FX_LIFT);
+                });
+                ctx.save();
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawMoodLight(ctx, viewportSize.w, viewportSize.h, mood, lights, now, dim.now, lowSpec);
+                drawMoodMotes(ctx, viewportSize.w, viewportSize.h, mood, now, offsetX, offsetY, lowSpec);
+                ctx.restore();
+            }
+            plates.forEach(draw => draw());
 
             // 5-b. 맞을 대상 머리 위 화살표 (유닛 위에 그려 가려지지 않게 · 이미 명중률 툴팁이 뜬 유닛은 생략)
             if (aimPreview && aimPreview.targets.length > 0) {
@@ -5620,7 +5715,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character, tilted]);
+    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character, tilted, mood]);
 
     const aliveInitiativeUnits = useMemo(
         () =>
@@ -5742,6 +5837,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         phaseScarsRef.current.push(makeBossPhaseScar(boss.x, boss.y + 18, info.color, next.bossPhase!));
         playBossPhaseSound(next.bossPhase!);
         triggerShake(16, 600);
+        playShot(boss.x, boss.y - 90, 1.25, 2300);
+        dimRef.current = { ...dimRef.current, to: 0.24, until: performance.now() + 2300 };
     }, [units]);
     useEffect(() => {
         if (!phaseCutIn) return;
@@ -6151,12 +6248,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     {arenaTheme !== 'tournament' && (
                         <button
                             type="button"
-                            aria-pressed={tiltOn}
-                            onClick={() => { saveTilt(!tiltOn); setTiltOn(!tiltOn); }}
-                            className={`min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center ${tiltOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
-                            title="비스듬히 내려다보는 시점 켜기 / 끄기"
+                            aria-pressed={cineOn}
+                            onClick={() => { saveCinematic(!cineOn); setCineOn(!cineOn); }}
+                            className={`min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center ${cineOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
+                            title="카메라 연출 켜기 / 끄기 (기술·처치 때 다가가기)"
                         >
-                            2.5D
+                            🎬 연출
                         </button>
                     )}
                     <button

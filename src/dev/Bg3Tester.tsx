@@ -35,7 +35,7 @@ const makeCharacter = (): Character => {
     const stats: any = new URLSearchParams(window.location.search).get('boss')
         ? { ...base.stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 }
         : base.stats;
-    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills, stats } as Character;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: bossQuery.get('time') || '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills, stats } as Character;
 };
 
 // ?tester=bg3&look=npc_soldier_asia,npc_civil_smith → 첫 번째는 주인공, 나머지는 동료 외형
@@ -110,7 +110,7 @@ const Bg3Tester: React.FC = () => {
     const btn = (active: boolean) =>
         `px-2 py-1 rounded-lg text-xs font-bold border ${active ? 'bg-amber-300 border-amber-100 text-slate-950' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'}`;
 
-    const loc = character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
+    const loc = query.get('region') ? { region: query.get('region')!, nation: query.get('nation') || '', city: '' } : character.currentLocation || { region: '아시아', nation: '대한민국', city: '서울' };
 
     return (
         <div className="w-screen h-screen flex flex-col bg-[#070b16] text-slate-200">
