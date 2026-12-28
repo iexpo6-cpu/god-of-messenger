@@ -412,14 +412,12 @@ import {
     BookOpen,
     Bot,
     FastForward,
-    Flame,
     Footprints,
     Heart,
     RotateCcw,
     Shield,
     Sparkles,
     Sword,
-    Wind,
     X,
     Zap
 } from 'lucide-react';
@@ -866,6 +864,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const [viewMenuOpen, setViewMenuOpen] = useState(false);
     const lastKillRef = useRef<{ x: number; y: number } | null>(null);
     const cineOnRef = useRef(false);
+    /** 이번 차례에 가졌던 가장 큰 이동력. 지금 이보다 적으면 한 번이라도 움직인 것이다 */
+    const turnMetersRef = useRef({ key: '', max: 0 });
     cineOnRef.current = cineOn && tilted && !overviewMode;
     const playShot = useCallback((x: number, y: number, zoomBy: number, ms: number) => {
         if (cineOnRef.current) cineRef.current.shot = { x, y, zoom: zoomBy, until: performance.now() + ms };
@@ -4349,21 +4349,33 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.restore();
             });
 
+            /** 소품과 어둠 위에 다시 그리는 사거리 선과 글자 */
+            const reachTop: Array<() => void> = [];
             // 3. Active Unit Move Range Circle & Enemy Melee Threat Circles
             const curActive = unitsRef.current.find(u => u.id === activeUnitId && u.hp > 0);
             if (curActive && curActive.team === 'ally' && !battleEnded) {
+                const turnKey = `${curActive.id}|${roundNum}`;
+                if (turnMetersRef.current.key !== turnKey) turnMetersRef.current = { key: turnKey, max: curActive.remainingMeters };
+                turnMetersRef.current.max = Math.max(turnMetersRef.current.max, curActive.remainingMeters);
+                const showReach = actionMode === 'move' && curActive.hasAction && !walkAnimRef.current
+                    && (curActive.remainingMeters <= 0.35 || curActive.remainingMeters < turnMetersRef.current.max - 0.05);
+                /** 멀리서 봐도 선이 가늘어지지 않게 화면 기준 굵기로 바꾼다 */
+                const line = (px: number) => px * Math.max(1, 0.9 / scale);
                 // Remaining movement circle (선명한 시안 실선 + 상단 이동거리 라벨 필!)
                 if (actionMode === 'move' && curActive.remainingMeters > 0.2) {
                     const mrPx = metersToPx(curActive.remainingMeters);
                     ctx.save();
                     ctx.strokeStyle = '#22d3ee';
-                    ctx.fillStyle = 'rgba(34, 211, 238, 0.10)';
-                    ctx.lineWidth = 2.8;
+                    // 공격 사거리가 함께 보일 때는 이동 원을 옅은 선으로만 남긴다
+                    ctx.fillStyle = showReach ? 'rgba(34, 211, 238, 0)' : 'rgba(34, 211, 238, 0.10)';
+                    ctx.globalAlpha = showReach ? 0.45 : 1;
+                    ctx.lineWidth = line(showReach ? 1.6 : 2.8);
                     ctx.beginPath();
                     ctx.arc(curActive.x, curActive.y, mrPx, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
 
+                    ctx.globalAlpha = 1;
                     // 이동 가능 거리 필 라벨 (원 상단)
                     const moveLabel = `${curActive.remainingMeters.toFixed(1)}m`;
                     // 기울인 시점은 인물이 커서 위쪽 라벨이 이름을 가린다: 원 아래에 둔다
@@ -4387,26 +4399,50 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 사거리(닿는 거리) 원 공통 — 이동 원(시안 실선·채움)과 구별되게 행동 색 + 선명한 이중 링
                 const drawReachRing = (radiusM: number, color: string, label: string, strong = false) => {
                     const rPx = metersToPx(radiusM);
+                    const ring = () => { ctx.beginPath(); ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2); };
                     ctx.save();
-                    ctx.fillStyle = `${color}${strong ? '24' : '14'}`;
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = strong ? 3.2 : 2.6;
-                    ctx.setLineDash([10, 6]);
-                    ctx.lineDashOffset = -now * 0.02;
-                    ctx.beginPath();
-                    ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2);
+                    // 안쪽은 옅게, 끝으로 갈수록 진하게 칠해 어디까지 닿는지 한눈에 보인다
+                    const fill = ctx.createRadialGradient(curActive.x, curActive.y, rPx * 0.45, curActive.x, curActive.y, rPx);
+                    fill.addColorStop(0, `${color}${strong ? '12' : '0c'}`);
+                    fill.addColorStop(1, `${color}${strong ? '52' : '38'}`);
+                    ctx.fillStyle = fill;
+                    ring();
                     ctx.fill();
+                    // 어두운 테 위에 밝은 실선: 밝은 바닥에서도 어두운 바닥에서도 보인다
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.75)';
+                    ctx.lineWidth = line(strong ? 8 : 6.5);
+                    ring();
                     ctx.stroke();
-                    if (strong) {
-                        ctx.setLineDash([]);
-                        ctx.strokeStyle = `${color}55`;
-                        ctx.lineWidth = 6;
-                        ctx.beginPath();
-                        ctx.arc(curActive.x, curActive.y, rPx, 0, Math.PI * 2);
-                        ctx.stroke();
-                    }
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = line(strong ? 4.2 : 3.2);
+                    ring();
+                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.lineWidth = line(1.4);
+                    ctx.setLineDash([16, 22]);
+                    ctx.lineDashOffset = -now * 0.02;
+                    ring();
+                    ctx.stroke();
                     ctx.restore();
-                    pill(curActive.x, tilted ? curActive.y + rPx + 34 : curActive.y - rPx - 14, label, color, 'bold 11.5px sans-serif');
+                    reachTop.push(() => {
+                        if (tilted) {
+                            // 앞쪽 반원은 또렷하게, 인물 뒤로 지나가는 반원은 옅게
+                            [[0, Math.PI, 1], [Math.PI, Math.PI * 2, 0.4]].forEach(([from, to, alpha]) => {
+                                ctx.save();
+                                ctx.globalAlpha = alpha;
+                                ctx.strokeStyle = 'rgba(2, 6, 23, 0.7)';
+                                ctx.lineWidth = line(strong ? 7 : 5.5);
+                                ctx.beginPath();
+                                ctx.arc(curActive.x, curActive.y, rPx, from, to);
+                                ctx.stroke();
+                                ctx.strokeStyle = color;
+                                ctx.lineWidth = line(strong ? 4 : 3);
+                                ctx.stroke();
+                                ctx.restore();
+                            });
+                        }
+                        pill(curActive.x, tilted ? curActive.y + rPx + 34 : curActive.y - rPx - 14, label, color, 'bold 11.5px sans-serif');
+                    });
                 };
 
                 // 도약 사거리
@@ -4432,7 +4468,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 공격·스킬 시전 사거리 (이동 완료 후 주행동이 남아있으면 기본 공격 사거리도 자동 표시)
                 const effectiveTargeting =
                     currentTargeting ||
-                    (actionMode === 'move' && curActive.hasAction && curActive.remainingMeters <= 0.35
+                    (showReach
                         ? getBg3SkillTargeting(curActive, null)
                         : null);
                 if (effectiveTargeting) {
@@ -4445,7 +4481,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     drawReachRing(
                         effectiveTargeting.rangeMeters,
                         reachColor,
-                        `${effectiveTargeting.rangeMeters.toFixed(1)}m`,
+                        `${isBasicAttack ? '⚔️ 공격 ' : ''}${effectiveTargeting.rangeMeters.toFixed(1)}m`,
                         isBasicAttack
                     );
 
@@ -4458,10 +4494,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             if (distM > effectiveTargeting.rangeMeters + 0.6) return;
                             if (!hasBg3LineOfSight(curActive.x, curActive.y, e.x, e.y, arena.obstacles)) return;
                             ctx.save();
-                            ctx.strokeStyle = `rgba(251, 146, 60, ${pulse})`;
-                            ctx.lineWidth = 3;
                             ctx.beginPath();
-                            ctx.arc(e.x, e.y, e.radius + 9, 0, Math.PI * 2);
+                            ctx.arc(e.x, e.y + (tilted ? FOOT : 0), (e.radius + 12) * (tilted ? kOf(e) : 1), 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(239, 68, 68, ${0.22 + pulse * 0.2})`;
+                            ctx.fill();
+                            ctx.strokeStyle = `rgba(254, 202, 202, ${0.45 + pulse * 0.5})`;
+                            ctx.lineWidth = line(3.4);
                             ctx.stroke();
                             ctx.restore();
                         });
@@ -5568,6 +5606,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (!overviewMode) drawForeground(ctx, viewportSize.w, floor, arena.cultureKey, offsetX - viewportSize.w / 2 + arenaW * scale / 2, now, fade);
                 ctx.restore();
             }
+            reachTop.forEach(draw => draw());
             plates.forEach(draw => draw());
             if (tipObstacle) pill(tipObstacle.x, tipObstacle.y + tipObstacle.radius * 0.9 + 22, obstacleTip(tipObstacle), '#e2c27a');
             else if (tipSurface) pill(tipSurface.x, tipSurface.y + 10, surfaceTip(tipSurface.type), BG3_SURFACE_INFO[tipSurface.type].textColor);
@@ -7087,41 +7126,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             >
                                 🔵 {hudUnit.remainingMeters.toFixed(1)}m
                             </span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded border ${
-                                    hudUnit.hasAction
-                                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
-                                }`}
-                            >
-                                🟢 주행동
-                            </span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded border ${
-                                    hudUnit.hasBonusAction
-                                        ? 'bg-orange-500/20 border-orange-400 text-orange-300'
-                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
-                                }`}
-                            >
-                                🟠 보조
-                            </span>
-                            <span
-                                className={`px-1.5 py-0.5 rounded border ${
-                                    hudUnit.hasReaction
-                                        ? 'bg-purple-500/20 border-purple-400 text-purple-300'
-                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-500 line-through'
-                                }`}
-                            >
-                                🟣 리액션
-                            </span>
                         </div>
                     </div>
                 ) : (
                     <div className="text-xs text-slate-400">전투 진행 중...</div>
                 )}
 
-                {/* 중앙: BG3 핵심 전투 커맨드 (자유이동 · 전체 스킬창 · 밀치기 · 도약 · 방어 · 아이템) */}
-                <div className="grid grid-cols-4 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:flex-wrap [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>button]:px-1 max-sm:[&>button]:text-[11px]">
+                {/* 중앙: BG3 핵심 전투 커맨드 (이동 · 전체 스킬창 · 방어 · 아이템) */}
+                <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:flex-wrap [&>button]:justify-center [&>button]:whitespace-nowrap max-sm:[&>button]:px-1 max-sm:[&>button]:text-[11px]">
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy}
@@ -7146,27 +7158,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         <BookOpen size={13} /> 스킬
                     </button>
 
-                    {/* BG3 보조행동: 밀치기 / 도약 / 방어 / 아이템 */}
-                    <button
-                        type="button"
-                        disabled={!isPlayerTurn || isBusy || !activeUnit?.hasBonusAction}
-                        onClick={() => setActionMode('shove')}
-                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1 disabled:opacity-40 ${
-                            actionMode === 'shove' ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]' : 'bg-[#0f1830] border-amber-200/15 text-orange-300 hover:border-orange-300/60'
-                        }`}
-                    >
-                        <Flame size={12} /> 밀치기
-                    </button>
-                    <button
-                        type="button"
-                        disabled={!isPlayerTurn || isBusy || !activeUnit?.hasBonusAction}
-                        onClick={() => setActionMode('jump')}
-                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1 disabled:opacity-40 ${
-                            actionMode === 'jump' ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]' : 'bg-[#0f1830] border-amber-200/15 text-orange-300 hover:border-orange-300/60'
-                        }`}
-                    >
-                        <Wind size={12} /> 도약
-                    </button>
+                    {/* 방어 / 아이템 */}
                     <button
                         type="button"
                         disabled={!isPlayerTurn || isBusy || !activeUnit?.hasAction}

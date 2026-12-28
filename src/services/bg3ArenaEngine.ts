@@ -36,8 +36,8 @@ import {
 export type Bg3ArenaTier = 'skirmish' | 'boss' | 'mythic_boss' | 'war';
 export type Bg3ArenaTheme = 'default' | 'training_ground' | 'tournament';
 
-export const SKIRMISH_ARENA_W = 1344;   // 42m (일반 사냥 · 던전 · 1:1 대련/승급전)
-export const SKIRMISH_ARENA_H = 960;    // 30m
+export const SKIRMISH_ARENA_W = 1504;   // 47m (일반 사냥 · 던전 · 1:1 대련/승급전)
+export const SKIRMISH_ARENA_H = 1056;   // 33m
 /** 대회장은 관중석 그림에 맞춘 크기 */
 const TOURNAMENT_ARENA = { width: 1536, height: 1056 };
 export const BOSS_ARENA_W = 3520;       // 110m (일반 보스 결전)
