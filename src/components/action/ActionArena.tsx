@@ -10,6 +10,7 @@ import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } 
 import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
 import { poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getCachedRpgSpriteImage, loadRpgSpriteImage } from '../../services/rpgSpriteManifest';
+import { BOND_IDS, BOND_START } from '../../services/actionExtras';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { playBattleSfx } from '../../services/battleSfx';
 import { attachMeleeFx, drawHandWeapon, drawRestWeapon, restHandOf, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
@@ -403,7 +404,11 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const boxRef = useRef<HTMLDivElement>(null);
     // useRef(createRoom(0)) 로 쓰면 다시 그릴 때마다 전투판을 새로 계산한다. 처음 한 번만 만든다
-    const [firstWorld] = useState(() => createRoom(0));
+    const [firstWorld] = useState(() => {
+        const w = createRoom(0);
+        w.bond = Object.fromEntries(w.fighters.filter(f => f.role === 'companion').map(f => [f.id, BOND_START]));
+        return w;
+    });
     const worldRef = useRef<World>(firstWorld);
     const held = useRef(new Set<string>());
     const pressed = useRef(new Set<SkillId>());
@@ -420,7 +425,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const skillFx = useRef(newSkillFx());
     const cast = useRef(new WeakSet<object>());
     const tap = useRef({ code: '', at: 0, running: false });
-    const [hud, setHud] = useState(() => ({ effects: { buffs: [] as Effect[], ailments: [] as Effect[] }, me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number; sprite?: string }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'] }));
+    const [hud, setHud] = useState(() => ({ effects: { buffs: [] as Effect[], ailments: [] as Effect[] }, me: worldRef.current.fighters.find(f => f.role === 'player')!, hp: 1, mp: 1, room: 1, rooms: 3, allies: [] as { id: string; name: string; rate: number; sprite?: string }[], wait: {} as Partial<Record<SkillId, number>>, result: undefined as World['result'], bond: [] as number[] }));
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
@@ -500,7 +505,10 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             pressed.current.clear();
             const player = w.fighters.find(f => f.role === 'player')!;
             if (cleared(w) && !w.result && w.room < w.rooms - 1 && player.x > ROOM_WIDTH - 90) {
-                w = worldRef.current = createRoom(w.room + 1, w.fighters.filter(f => f.team === 'ally'));
+                const bond = w.bond;
+                w = worldRef.current = createRoom(w.room + 1, w.fighters.filter(f => f.team === 'ally' && !f.summonedBy));
+                // 인연 게이지는 방을 옮겨도 남는다
+                w.bond = bond || w.bond;
                 effects.current = [];
                 skillFx.current = newSkillFx();
                 setVfxList([]);
@@ -555,8 +563,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 const me = w.fighters.find(f => f.role === 'player')!;
                 setHud({
                     effects: effectsOf(w, me),
-                    me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
-                    allies: w.fighters.filter(f => f.role === 'companion').map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp, sprite: f.spriteUrl })),
+                    bond: Object.values(w.bond || {}), me, hp: me.hp, mp: me.mp, room: w.room + 1, rooms: w.rooms, result: w.result,
+                    allies: w.fighters.filter(f => f.role === 'companion' && !f.summonedBy).map(f => ({ id: f.id, name: f.name, rate: f.hp / f.maxHp, sprite: f.spriteUrl })),
                     wait: Object.fromEntries((['attack', 'dodge', 'jump', ...SLOTS] as SkillId[]).map(k => [k, Math.max(0, (me.ready[k] || 0) - w.now)]))
                 });
             }
@@ -695,6 +703,20 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             <UnifiedCanvasDpad dpadVectorRef={pad} onInteract={() => pressed.current.add('attack')} />
             <div className="absolute bottom-4 right-3 flex flex-col items-end gap-2">
                 <div className="flex flex-wrap-reverse justify-end gap-1.5 w-[19.5rem] max-w-[60vw]">{SLOTS.map(id => button(id))}</div>
+                {BOND_IDS.some(id => hud.me.kit?.[id]) && (
+                    <div className="flex gap-1.5">
+                        {BOND_IDS.map((id, i) => hud.me.kit?.[id] && (
+                            <button
+                                key={id}
+                                onPointerDown={e => { e.preventDefault(); pressed.current.add(id); }}
+                                className={`relative overflow-hidden rounded-lg border px-3 py-1 text-[11px] font-black text-white select-none touch-none ${(hud.bond[i] || 0) >= 100 ? 'border-pink-300 bg-pink-600/80 animate-pulse' : 'border-white/20 bg-black/70'}`}
+                            >
+                                <span className="absolute inset-y-0 left-0 bg-pink-500/40" style={{ width: `${hud.bond[i] || 0}%` }} />
+                                <span className="relative">인연 {Math.floor(hud.bond[i] || 0)}% · {hud.me.kit[id]!.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="flex gap-2 items-end">{button('dodge')}{button('jump')}{button('attack', true)}</div>
             </div>
             {hud.result && (

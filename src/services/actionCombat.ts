@@ -31,11 +31,12 @@ import type { ClassTier, Item, Skill } from '../types';
 import type { Bg3StatusEffect } from './bg3ArenaEngine';
 import type { Bg3TacticSettings } from './bg3Tactics';
 import { bossMaxPhase } from './bg3BossPhase';
-import { absorb, addStatus, afterHit, applySupport, castBuff, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Timer, type Pool, type Status } from './actionRules';
+import { absorb, addStatus, afterHit, applySupport, castBuff, bossPattern, clampPhase, companionOrders, inTelegraph, lay, raisePhase, revive, rooted, scaleDamage, tickRules, type Timer, type Pool, type Status , has } from './actionRules';
+import { BOND_IDS, chargeBond, guardStance, mountStrike, onHit, summon, turnTick, useItem } from './actionExtras';
 import { isAttackSkillWithBuff } from '../utils/finalClassSkillHelper';
 
 export type SkillId = 'attack' | 'dodge' | 'jump' | `s${number}`;
-export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item';
+export type SkillForm = 'rush' | 'spin' | 'blast' | 'heal' | 'buff' | 'blink' | 'item' | 'summon';
 export interface Slot {
     name: string; form: SkillForm; mp: number; cooldown: number;
     /** 회복: 최대 HP 의 비율 */
@@ -70,7 +71,7 @@ const JUMP_SPEED = 620;
 const CLEAR_HEIGHT = 40;
 export const costOf = (f: Fighter, id: SkillId): { mp: number; cooldown: number } | undefined => id === 'attack' || id === 'dodge' || id === 'jump' ? BASIC[id] : f.kit?.[id];
 /** 게임 계산식이 없을 때의 배수 */
-const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0, buff: 0, blink: 2, item: 0 };
+const FORM_POWER: Record<SkillForm, number> = { rush: 1.8, spin: 2.1, blast: 3.4, heal: 0, buff: 0, blink: 2, item: 0, summon: 0 };
 
 export interface Telegraph {
     /** ring: 가운데가 안전 · row: 가로 띠 · column: 세로 기둥 */
@@ -177,6 +178,22 @@ export interface Fighter {
 
     diedAt?: number;
     phase: number;
+    /** 탈것 몬스터와 다음 협공 시각 */
+    mount?: any;
+    mountUrl?: string;
+    mountAt?: number;
+    /** 소환수: 부른 사람과 사라지는 때 */
+    summonedBy?: string;
+    summonUntil?: number;
+    /** 방어 태세 */
+    guarding?: boolean;
+    guardAt?: number;
+    /** 불사 옵션을 이미 썼다 */
+    undied?: boolean;
+    /** 피해 계산에 쓰는 주인공 */
+    owner?: any;
+    /** 몬스터가 다음에 자기 기술을 쓸 수 있는 때 */
+    skillAt?: number;
 }
 
 export interface Popup { x: number; y: number; text: string; color: string; born: number; big?: boolean }
@@ -208,6 +225,13 @@ export interface World {
     buffed: Set<string>;
     /** 주인공이 마지막으로 때린 적 */
     focus?: string;
+    /** 턴 패시브가 다음에 도는 때, 타격 옵션의 간격 */
+    turnAt?: number;
+    hooked?: Record<string, number>;
+    /** 동료별 인연 게이지 */
+    bond?: Record<string, number>;
+    /** 탈것이 튀어 나가는 연출 */
+    dashes?: { url?: string; from: number; to: number; z: number; born: number }[];
 }
 
 export interface Input { vx: number; vy: number; run?: boolean; pressed: Set<SkillId> }
@@ -220,6 +244,8 @@ export const makeFighter = (f: Partial<Fighter> & Pick<Fighter, 'id' | 'name' | 
     ...f, maxHp: f.maxHp ?? f.hp
 });
 
+/** 인연 기술이면 상대 동료의 id */
+const bondPartner = (w: World, id: SkillId) => BOND_IDS.includes(id) ? Object.keys(w.bond || {})[BOND_IDS.indexOf(id)] ?? '' : undefined;
 const alive = (w: World, team: Team) => w.fighters.filter(f => f.team === team && f.hp > 0);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const cleared = (w: World) => alive(w, 'enemy').length === 0;
@@ -265,6 +291,17 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     if (crit || push > 200 || to.role === 'player') w.shake = Math.max(w.shake, crit ? 9 : 6);
     play(crit ? 'crit' : 'hit');
     afterHit(w, from, to, slot, before - to.hp, ruled);
+    onHit(w, from, to, before - to.hp, crit);
+    if (to.role === 'player') chargeBond(w, 3);
+    if (from.team === 'ally' && to.hp > 0) {
+        const extra = mountStrike(w, from, to);
+        if (extra) {
+            let left = Math.max(0, to.hp - absorb(w, to, extra));
+            if (to.role === 'boss') left = clampPhase(to, left);
+            w.popups.push({ x: to.x, y: to.y - to.z - to.size * 1.05, text: unit(to.hp - left), color: '#34d399', born: w.now, big: true });
+            to.hp = left;
+        }
+    }
     if (to.hp === 0 && !revive(w, to)) {
         to.diedAt = w.now; to.act = undefined; to.telegraphs = [];
         // 쓰러지며 뒤로 날아간다
@@ -285,7 +322,10 @@ const inFront = (a: Fighter, b: Fighter, reach: number, lane = LEVEL) => {
 const usable = (w: World, f: Fighter, id: SkillId) => {
     const cost = costOf(f, id);
     const slot = f.kit?.[id];
-    const wasted = slot?.form === 'item' && !(slot.restore?.hp && f.hp < f.maxHp) && !(slot.restore?.mp && f.mp < f.maxMp);
+    const wasted = slot?.form === 'item' && !!slot.restore && !(slot.restore.hp && f.hp < f.maxHp) && !(slot.restore.mp && f.mp < f.maxMp);
+    if (id !== 'attack' && id !== 'dodge' && id !== 'jump' && slot?.form !== 'item' && has(f, '침묵')) return false;
+    const partner = bondPartner(w, id);
+    if (partner !== undefined && (w.bond?.[partner] || 0) < 100) return false;
     return !!cost && !wasted && !slot?.locked && slot?.count !== 0 && (f.ready[id] || 0) <= w.now && f.mp >= cost.mp;
 };
 
@@ -311,13 +351,22 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
         const slow = form === 'blast' || form === 'heal' || form === 'buff';
         f.act = { kind: 'skill', skill, form, start: w.now, hitAt: w.now + (slow ? 180 : 80), until: w.now + (form === 'item' ? 160 : slow ? 400 : 300) };
         if (form === 'rush') f.invulnUntil = w.now + 300;
+        const partner = bondPartner(w, skill);
+        if (partner !== undefined) {
+            w.bond![partner] = 0;
+            w.flash = Math.max(w.flash, 0.4);
+            w.popups.push({ x: f.x, y: f.y - f.z - f.size * 1.3, text: `인연! ${slot.name}`, color: '#f9a8d4', born: w.now, big: true });
+        }
         if (form === 'item') {
             slot.count = (slot.count || 0) - 1;
+            w.rings.push({ x: f.x, y: f.y - f.z, r: 70, born: w.now, color: '#4ade80' });
+        }
+        if (form === 'item' && f.entity && slot.source?.item) useItem(w, f, slot.source.item);
+        else if (form === 'item') {
             f.hp = Math.min(f.maxHp, f.hp + (slot.restore?.hp || 0));
             f.mp = Math.min(f.maxMp, f.mp + (slot.restore?.mp || 0));
             const text = [slot.restore?.hp && `HP +${unit(slot.restore.hp)}`, slot.restore?.mp && `MP +${unit(slot.restore.mp)}`].filter(Boolean).join(' ');
             w.popups.push({ x: f.x, y: f.y - f.z - f.size * 0.8, text, color: '#86efac', born: w.now });
-            w.rings.push({ x: f.x, y: f.y - f.z, r: 70, born: w.now, color: '#4ade80' });
         }
         if (form === 'blink') {
             w.rings.push({ x: f.x, y: f.y - f.z, r: 80, born: w.now, color: '#a78bfa' });
@@ -327,6 +376,7 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
         }
         play(slow || form === 'blink' ? 'magic' : 'slash');
     }
+    if (f.team === 'ally' && skill !== 'dodge' && !f.summonedBy && bondPartner(w, skill) === undefined) chargeBond(w, skill === 'attack' ? 2 : 8);
     return true;
 };
 
@@ -358,6 +408,9 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
         for (const a of alive(w, f.team)) {
             w.rings.push({ x: a.x, y: a.y - a.z, r: 70, born: w.now, color: '#fbbf24' });
         }
+    } else if (act.form === 'summon') {
+        const skill = f.kit![act.skill!]!.source?.skill;
+        if (skill) summon(w, f, skill);
     } else if (act.form === 'heal') {
         applySupport(w, f, act.skill!);
         castBuff(w, f, act.skill!);
@@ -507,7 +560,15 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
         } else if (w.now >= f.nextThink) {
             // 때리기 전에 몸을 움츠려 알린다
             const wind = f.role === 'boss' ? 420 : 520;
-            f.act = { kind: 'windup', start: w.now, hitAt: w.now + wind, until: w.now + wind + 300 };
+            const ids = (Object.keys(f.kit || {}) as SkillId[]).filter(id => usable(w, f, id));
+            const own = ids.length && w.now >= (f.skillAt || 0) && Math.random() < 0.4 ? ids[Math.floor(Math.random() * ids.length)] : undefined;
+            if (own) {
+                f.skillAt = w.now + 6000;
+                f.mp -= f.kit![own]!.mp;
+                f.ready[own] = w.now + f.kit![own]!.cooldown;
+                w.popups.push({ x: f.x, y: f.y - f.z - f.size, text: f.kit![own]!.name, color: '#fca5a5', born: w.now, big: true });
+            }
+            f.act = { kind: 'windup', skill: own, start: w.now, hitAt: w.now + wind, until: w.now + wind + 300 };
             f.nextThink = w.now + 1500 + Math.random() * 900;
         }
         return;
@@ -525,7 +586,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
  * id 를 안 주면 다음 차례의 살아 있는 동료.
  */
 export const tag = (w: World, id: string | undefined, play: (s: Sound) => void): boolean => {
-    const allies = w.fighters.filter(f => f.team === 'ally');
+    const allies = w.fighters.filter(f => f.team === 'ally' && !f.summonedBy);
     const at = allies.findIndex(f => f.role === 'player');
     const cur = allies[at];
     const order = allies.map((_, i) => allies[(at + i + 1) % allies.length]).filter(f => f !== cur && f.hp > 0);
@@ -556,6 +617,8 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
     w.sparks = w.sparks.filter(p => w.now - p.born < 220);
     w.rings = w.rings.filter(p => w.now - p.born < 380);
     tickRules(w);
+    turnTick(w);
+    if (w.dashes) w.dashes = w.dashes.filter(d => w.now - d.born < 420);
     for (const f of w.fighters) {
         if (f.team === 'ally' && f.hp > 0) f.mp = Math.min(f.maxMp, f.mp + f.maxMp * dt * 0.00006);
         f.y = GROUND;
@@ -594,7 +657,13 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             if (act.hitAt && !act.done && w.now >= act.hitAt) {
                 act.done = true;
                 if (act.kind === 'windup') {
-                    alive(w, 'ally').filter(t => inFront(f, t, f.reach, LEVEL)).forEach(t => hurt(w, f, t, 'attack', 1, 110, play));
+                    const form = act.skill ? f.kit?.[act.skill]?.form : undefined;
+                    if (form === 'buff' || form === 'heal' || form === 'summon') strike(w, { ...f, act: { ...act, kind: 'skill', form } } as Fighter, play);
+                    else {
+                        // 원거리 기술은 멀리까지 닿는다
+                        const reach = form === 'blast' ? 420 : f.reach + (form ? 30 : 0);
+                        alive(w, 'ally').filter(t => inFront(f, t, reach, LEVEL)).forEach(t => hurt(w, f, t, act.skill || 'attack', 1, 110, play));
+                    }
                 } else {
                     strike(w, f, play);
                     // 공격 기술에 붙은 버프는 쓴 사람에게 건다 (BG3 전투의 복합 스킬)
@@ -642,6 +711,7 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             if (f.act?.done && f.act.kind !== 'dodge' && w.now - (f.act.hitAt || 0) > 50 && input.vx) f.act = undefined;
             // 휘두르는 중에도 천천히 움직인다
             if (f.act && f.act.kind !== 'dodge' && f.act.form !== 'rush') move(f, input.vx, dt, 0.45);
+            guardStance(w, f, !f.act && !f.air && input.vy > 0.5 && Math.abs(input.vx) < 0.3);
             if (!f.act) {
                 const dir = Math.abs(input.vx) > 0.5 ? Math.sign(input.vx) : 0;
                 if (dir !== f.runDir) { f.runDir = dir; f.runFrom = w.now; }

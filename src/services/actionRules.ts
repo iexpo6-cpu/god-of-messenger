@@ -17,6 +17,7 @@ import { refreshBuffDiminishingStatus } from './buffDiminishingManager';
 import { POWER_UP_ICON, statusIconIndex } from './statusIconService';
 import { isShinryokuWeaknessHit } from './shinryokuBreakService';
 import { formatCompactKorean as unit } from '../utils/dateFormat';
+import { undying } from './actionExtras';
 import { GROUND, type Fighter, type SkillId, type Telegraph, type World } from './actionCombat';
 
 export const TURN = 3000;
@@ -65,7 +66,7 @@ const percentLines = (e: any) => {
     return [...lines, ...tags.map(t => `[${t}]`)];
 };
 
-const asSource = (f: Fighter) => ({ ...asUnit(f), sourceEntity: f.entity } as Bg3Unit);
+export const asSource = (f: Fighter) => ({ ...asUnit(f), sourceEntity: f.entity } as Bg3Unit);
 
 /** 건 효과의 남은 시간을 적고, 머리 위에 퍼센트를 띄운다 */
 const stamp = (w: World, to: Fighter, skill: Skill, had: Map<string, string>, color: string) => {
@@ -235,7 +236,7 @@ export const scaleDamage = (w: World, from: Fighter, to: Fighter, slot: SkillId,
 
 /** 피해 감소 → 보호막 → 마나 쉴드 순으로 막고 남는 HP 피해 */
 export const absorb = (w: World, to: Fighter, damage: number) => {
-    let rest = Math.max(1, Math.round(damage * (1 - (to.dmgReduce || 0) / 100)));
+    let rest = Math.max(1, Math.round(damage * (1 - (to.dmgReduce || 0) / 100) * (to.guarding ? 0.55 : 1)));
     if ((to.shield || 0) > 0) {
         const used = Math.min(to.shield!, rest);
         to.shield! -= used;
@@ -303,7 +304,13 @@ export const applySupport = (w: World, caster: Fighter, id: SkillId) => {
 export const revive = (w: World, f: Fighter) => {
     if (!f.lifeEntity) return false;
     const res = CombatShieldService.processRevivalIfLethal(f.lifeEntity as any, 0);
-    if (!(res.revivedHp > 0)) return false;
+    if (!(res.revivedHp > 0)) {
+        if (!undying(f)) return false;
+        f.hp = f.maxHp;
+        f.invulnUntil = w.now + 1200;
+        say(w, f, '✨ 불사!', '#fde047');
+        return true;
+    }
     f.hp = Math.min(f.maxHp, res.revivedHp);
     f.invulnUntil = w.now + 1200;
     say(w, f, '✨ 불멸 환생!', '#fde047');

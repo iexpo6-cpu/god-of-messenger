@@ -19,6 +19,7 @@ import { monsterSheetUrl } from './monsterSheets';
 import { buildBg3AllyUnits, buildBg3EnemyUnits, extractStatusEffectsFromSkill } from './bg3ArenaEngine';
 import { applyBg3CombatStartPassives, getBg3ResurrectionPercent, isBg3ResurrectionSkill } from './bg3CombatSyncBridge';
 import { resolveBg3AttackShinryoku } from './bg3ElementCombos';
+import { BOND_IDS } from './actionExtras';
 import { makeFighter, type Fighter, type SkillId, type Slot } from './actionCombat';
 
 export interface SlotInfo { num: number; name: string; level: number }
@@ -72,14 +73,14 @@ const effectRatio = (from: Fighter, to: Fighter, skill: Skill | undefined, eleme
     return Math.max(0.3, Math.min(3, (1 + up / 100) / Math.max(0.4, 1 + def / 100)));
 };
 
-const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000 })[form];
+const cooldownOf = (form: Slot['form']) => ({ rush: 3500, spin: 5500, blast: 8000, heal: 12000, buff: 16000, blink: 4000, item: 3000, summon: 18000 })[form];
 
 const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
     const text = `${skill.name || ''} ${skill.description || ''} ${skill.effectFormula || ''}`;
     const revives = isBg3ResurrectionSkill(skill);
     const element = resolveBg3AttackShinryoku(entity.shinryokuType, skill);
     const statuses = extractStatusEffectsFromSkill(skill);
-    const form: Slot['form'] | null = revives ? 'heal' : skill.type === SkillType.PHYSICAL ? (skill.targetType === 'aoe' ? 'spin' : 'rush')
+    const form: Slot['form'] | null = skill.type === SkillType.SUMMON || skill.type === SkillType.CLONE ? 'summon' : revives ? 'heal' : skill.type === SkillType.PHYSICAL ? (skill.targetType === 'aoe' ? 'spin' : 'rush')
         : skill.type === SkillType.MAGIC || skill.type === SkillType.DEBUFF ? 'blast'
             : skill.type === SkillType.HEAL ? 'heal'
                 : skill.type === SkillType.BUFF ? 'buff'
@@ -102,19 +103,20 @@ const skillSlot = (entity: any, skill: Skill, maxMp: number): Slot | null => {
 };
 
 /** 게임의 전투 퀵슬롯(최대 10칸)을 그대로 옮긴다. 비워 둔 캐릭터는 가진 스킬과 회복약으로 채운다 */
-const quickSlots = (character: Character, maxMp: number) => {
+const quickSlots = (character: Character, maxMp: number, partners: { id: string }[] = []) => {
     const skills = getEntityAllCombatSkills(character).filter(s => s.type !== SkillType.PASSIVE);
     const potion = (name: string): Slot | null => {
         const same = (character.inventory || []).filter(i => i.name === name);
         if (!same.length || same[0].type !== 'Consumable') return null;
         const effect = applyConsumableEffect(structuredClone(character), structuredClone(same[0]));
         const restore = { hp: Math.max(0, Math.round(effect.hpGain || 0)), mp: Math.max(0, Math.round(effect.mpGain || 0)) };
-        return restore.hp || restore.mp ? { name, form: 'item', mp: 0, cooldown: cooldownOf('item'), restore, count: same.length, source: { item: same[0] } } : null;
+        // 회복약이 아닌 것(영약·주문서·그물)도 넣는다. 언제든 쓸 수 있다
+        return { name, form: 'item', mp: 0, cooldown: cooldownOf('item'), restore: restore.hp || restore.mp ? restore : undefined, count: same.length, source: { item: same[0] } };
     };
     let names = Array.from({ length: 10 }, (_, i) => character.skillShortcuts?.[i] || '');
     if (!names.some(Boolean)) {
         const best = [...skills].sort((a, b) => (b.powerRatio || 0) - (a.powerRatio || 0)).map(s => s.name);
-        const potions = [...new Set((character.inventory || []).filter(i => i.type === 'Consumable').map(i => i.name))].filter(n => potion(n)).slice(0, 2);
+        const potions = [...new Set((character.inventory || []).filter(i => i.type === 'Consumable').map(i => i.name))].filter(n => potion(n)?.restore).slice(0, 2);
         const list = [...best.slice(0, 10 - potions.length), ...potions.map(n => `[ITEM] ${n}`)];
         names = Array.from({ length: 10 }, (_, i) => list[i] || '');
     }
@@ -129,6 +131,16 @@ const quickSlots = (character: Character, maxMp: number) => {
         kit[id] = slot;
         if (skill) skillOf[id] = skill;
     });
+    // 인연 기술: 동료마다 하나씩, 게이지가 차면 쓴다
+    if (partners.length) {
+        partners.slice(0, 2).forEach((c, i) => {
+            const bond: any = (character.bondSkills || []).find((b: any) => b.companionId === c.id);
+            const slot = bond && skillSlot(character, bond, maxMp);
+            if (!slot) return;
+            kit[BOND_IDS[i]] = { ...slot, form: slot.form === 'rush' || slot.form === 'spin' ? 'blast' : slot.form, mp: Math.min(slot.mp, Math.floor(maxMp * 0.25)), cooldown: 1000, locked: false };
+            skillOf[BOND_IDS[i]] = bond;
+        });
+    }
     return { kit, skillOf };
 };
 
@@ -140,9 +152,9 @@ const fighterOf = (source: any, owner: Character, id: string, role: 'player' | '
     const ranged = isRangedWeaponFx(weapon);
     const loc = owner.currentLocation;
     const maxMp = Math.max(1, stats.maxMp || 1);
-    const { kit, skillOf } = quickSlots(entity, maxMp);
+    const { kit, skillOf } = quickSlots(entity, maxMp, role === 'player' ? owner.companions || [] : []);
     const fighter = makeFighter({
-        entity,
+        entity, owner,
         id, role, name: entity.name, team: 'ally',
         hp: stats.maxHp, maxMp, power: stats.str || 10, ranged, weapon,
         weaponGrade: weaponGradeOf(entity), weaponArt: (entity as any).customWeaponArt?.[weapon],
@@ -163,7 +175,7 @@ const fighterOf = (source: any, owner: Character, id: string, role: 'player' | '
             if (!skill) return { damage: basic.damage * ratio, crit: basic.crit };
             const r = dealt(me, enemy, skill, owner);
             // 대기 시간이 있는 기술이 평타보다 약하면 재미가 없다
-            return { damage: Math.max(r.damage, basic.damage * 1.7) * ratio, crit: r.crit };
+            return { damage: Math.max(r.damage, basic.damage * (BOND_IDS.includes(slot) ? 6 : 1.7)) * ratio, crit: r.crit };
         }
     });
     return fighter;
@@ -206,7 +218,8 @@ export const heroParty = (character: Character): Fighter[] => {
         });
         if (u) Object.assign(f, {
             element: u.element, shield: u.shieldHp, manaShield: u.manaShieldRatio, dmgReduce: u.passiveDmgRedPct,
-            lifesteal: u.passiveLifestealPct, reflect: u.passiveReflectPct, maxBreak: u.maxBreakGauge, breakGauge: u.maxBreakGauge
+            lifesteal: u.passiveLifestealPct, reflect: u.passiveReflectPct, maxBreak: u.maxBreakGauge, breakGauge: u.maxBreakGauge,
+            mount: (u as any).mountEntity, mountUrl: (u as any).mountVisualUrl || (u as any).mountEntity?.monsterData?.visualUrl || (u as any).mountEntity?.visualUrl
         });
     });
     return party;
@@ -238,14 +251,20 @@ export const enemyFighter = (party: Fighter[], data: Enemy, f: Partial<Fighter> 
     // 기운 조화·상충을 따지려면 계통이 있어야 한다
     (enemy as any).shinryokuType ||= bg3?.element;
     if (boss) fighter.patternStatuses = (data.skills || []).flatMap(s => extractStatusEffectsFromSkill(s)).slice(0, 1);
-    fighter.calc = target => {
+    const kit: Partial<Record<SkillId, Slot>> = {};
+    (data.skills || []).filter(s => s.type !== SkillType.PASSIVE && s.type !== SkillType.TELEPORT && s.type !== SkillType.SUMMON && s.type !== SkillType.CLONE).slice(0, 3).forEach((s, i) => {
+        const slot = skillSlot(enemy, s, 100);
+        if (slot) kit[`s${i + 1}` as SkillId] = { ...slot, mp: Math.min(slot.mp, 30), locked: false };
+    });
+    fighter.kit = kit;
+    fighter.calc = (target, slotId) => {
         const ally = party.find(p => p.id === target.id);
         // 몬스터의 공격력은 게임 계산식을 따르되, 한 대가 최대 HP 의 일정 범위를 벗어나지 않게 한다
         const entity = ally && heroEntity.get(ally);
         const raw = entity ? dealt(clean(fighter), clean(target), undefined, entity.owner).damage : target.maxHp * 0.03;
         const ratio = entity ? effectRatio(fighter, target, undefined) : 1;
         const [lo, hi] = boss ? [0.045, 0.09] : [0.035, 0.07];
-        return { damage: Math.max(target.maxHp * lo, Math.min(target.maxHp * hi, raw)) * ratio };
+        return { damage: Math.max(target.maxHp * lo, Math.min(target.maxHp * hi, raw)) * ratio * (slotId === 'attack' ? 1 : 1.4) };
     };
     return fighter;
 };
