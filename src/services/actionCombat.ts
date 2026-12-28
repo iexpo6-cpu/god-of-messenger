@@ -419,6 +419,19 @@ const climb = (w: World, f: Fighter, target: Fighter, dt: number) => {
 const nearest = (from: Fighter, list: Fighter[]) =>
     list.reduce<Fighter | undefined>((best, f) => !best || distance(f, from) < distance(best, from) ? f : best, undefined);
 
+/** 주인공에게서 이 거리 안의 적만 동료가 맡는다 */
+const ENGAGE = 420;
+
+/** 차례대로 간격을 두고 뒤따른다. 주인공이 걸으면 등 뒤로, 서 있으면 지금 있는 쪽에 선다 */
+const follow = (f: Fighter, lead: Fighter, rank: number, dt: number) => {
+    const space = 90 + rank * 85;
+    const side = lead.walking ? -lead.face : Math.sign(f.x - lead.x) || -lead.face;
+    const d = lead.x + side * space - f.x;
+    if (Math.abs(d) < (f.walking ? 8 : 40)) { f.walking = false; f.face = lead.face; return; }
+    // 뒤처지면 서둘러 따라붙는다
+    move(f, clamp(d / 50, -1, 1), dt, Math.abs(d) > 180 ? 1.9 : 1.15);
+};
+
 const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     const foes = alive(w, f.team === 'ally' ? 'enemy' : 'ally');
     const lead = w.fighters.find(o => o.role === 'player');
@@ -446,11 +459,14 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
         if (climb(w, f, lead, dt)) return;
         if (Math.abs(lead.x - f.x) > 128) return move(f, Math.sign(lead.x - f.x), dt);
     }
-    const target = orders?.target || nearest(f, foes);
+    let target = orders?.target || nearest(f, foes);
+    // 동료는 주인공 근처의 적만 상대한다. 멀리 있는 적에게 혼자 달려가지 않고 뒤따른다
+    const rank = f.role === 'companion' ? w.fighters.filter(o => o.role === 'companion' && o.hp > 0).indexOf(f) : 0;
+    if (f.role === 'companion' && lead && target && Math.abs(target.x - lead.x) > ENGAGE) target = undefined;
     if (!target) {
-        if (f.role === 'companion' && lead && climb(w, f, lead, dt)) return;
-        if (f.role === 'companion' && lead && Math.abs(lead.x - f.x) > 110) return move(f, Math.sign(lead.x - f.x), dt);
-        f.walking = false;
+        if (f.role !== 'companion' || !lead) { f.walking = false; return; }
+        if (climb(w, f, lead, dt)) return;
+        follow(f, lead, rank, dt);
         return;
     }
     const dx = target.x - f.x;
@@ -472,7 +488,8 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
         f.nextThink = w.now + 900;
     }
     // 거리 유지: 원거리 동료는 닿는 한도에서 멀리 선다
-    const gap = orders?.move === 'keep' && f.ranged ? 360 : f.reach * 0.75 + target.size * 0.2;
+    // 동료끼리 같은 자리에 서지 않게 차례대로 조금씩 물러선다
+    const gap = (orders?.move === 'keep' && f.ranged ? 360 : f.reach * 0.75 + target.size * 0.2) + rank * 46;
     if (orders?.move !== 'hold' && climb(w, f, target, dt)) return;
     if (Math.abs(dx) <= gap + 14 && Math.abs(dz) <= LEVEL) {
         f.face = dx >= 0 ? 1 : -1;
