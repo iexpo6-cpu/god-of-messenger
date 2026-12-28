@@ -607,6 +607,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
     const resolvedArenaTier: Bg3ArenaTier = arenaTier || (isLargeWar ? 'war' : 'boss');
 
+    const [arenaSeed] = useState(() => Math.floor(Math.random() * 1e9));
     const arena = useMemo(
         () =>
             generateBg3Arena({
@@ -617,9 +618,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 subtitle,
                 isLargeWar: resolvedArenaTier === 'war',
                 arenaTier: resolvedArenaTier,
-                arenaTheme
+                arenaTheme,
+                seed: arenaSeed
             }),
-        [region, nation, city, character.currentLocation, title, subtitle, resolvedArenaTier, arenaTheme]
+        [region, nation, city, character.currentLocation, title, subtitle, resolvedArenaTier, arenaTheme, arenaSeed]
     );
     const arenaW = arena.width;
     const arenaH = arena.height;
@@ -1369,6 +1371,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const mood = useMemo(() => moodOf(arena.cultureKey, character.currentTime), [arena.cultureKey, character.currentTime]);
     const sunShadow = useMemo(() => shadowOf(character.currentTime), [character.currentTime]);
 
+    /** 카메라가 전장 끝을 넘어 빈 곳을 비추지 않게 한다. 위쪽은 키 큰 보스가 보이게 조금 더 연다 */
+    const clampCam = useCallback((x: number, y: number, scale: number, tilt: number) => {
+        const hud = hudRef.current;
+        const halfW = viewportSize.w / scale / 2;
+        const halfH = Math.max(120, viewportSize.h - hud.top - hud.bottom) / (scale * tilt) / 2;
+        const fit = (v: number, half: number, size: number, before: number, after: number) => {
+            const lo = half - before, hi = size - half + after;
+            return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
+        };
+        return { x: fit(x, halfW, arenaW, 30, 30), y: fit(y, halfH, arenaH, Math.min(320, halfH * 0.6), 20) };
+    }, [viewportSize, arenaW, arenaH]);
+
     // World <-> Screen transform with smooth camera pan & zoom
     const getTransform = useCallback((settled = false) => {
         // 토너먼트장 전체 보기는 첫 단 관중석까지 들어오게 물러난다 (큰 경기장을 다 담으면 싸우는 모습이 너무 작다)
@@ -1401,11 +1415,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 치명타 순간 화면이 짧게 다가온다
             const sinceCrit = performance.now() - critAtRef.current;
             if (!settled && cineOnRef.current && sinceCrit < 260) scale *= 1 + 0.05 * (1 - sinceCrit / 260);
+            const kept = clampCam(camX, camY, scale, tilt);
+            camX = kept.x; camY = kept.y;
         }
         const offsetX = viewportSize.w * 0.5 - camX * scale;
         const offsetY = hud.top + visibleH * 0.5 - camY * scale * tilt;
         return { scale, offsetX, offsetY, tilt };
-    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey, tilted]);
+    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey, tilted, clampCam]);
 
     const screenToWorld = useCallback(
         (clientX: number, clientY: number) => {
@@ -4065,6 +4081,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const dim = dimRef.current;
             dim.now = ease(dim.now, now < dim.until ? dim.to : 0, 0.004);
             const { scale, offsetX, offsetY, tilt } = getTransform();
+            // 끌어서 끝을 넘긴 만큼은 버린다 (되돌아올 때 헛돌지 않게)
+            if (tilted && !overviewMode) cameraTargetRef.current = clampCam(cameraTargetRef.current.x, cameraTargetRef.current.y, scale, tilt);
 
             // 배경·바닥이 지난 프레임과 같으면 떠 둔 한 장을 찍고 다시 칠하지 않는다.
             // 시간에 따라 움직이는 바닥(대회장·훈련장)과 화면이 흔들리는 동안은 제외
@@ -4086,7 +4104,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 ctx.fillRect(0, 0, viewportSize.w, viewportSize.h);
 
                 // Background city illustration (subtle atmospheric bleed)
-                if (bgImgRef.current) {
+                if (bgImgRef.current && !tilted) {
                     ctx.save();
                     ctx.globalAlpha = 0.34;
                     const img = bgImgRef.current;
@@ -4124,6 +4142,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 });
             }
 
+            // 전장 바깥은 같은 그림을 다시 깔지 않고, 색만 남긴 흐린 어둠으로 이어 준다
+            if (tilted && !reuseBackdrop && bgImgRef.current) {
+                const img = bgImgRef.current;
+                const far = cachedLayer(`outside|${img.src}`, 28, 18, c => {
+                    c.imageSmoothingQuality = 'high';
+                    c.drawImage(img, 0, 0, 28, 18);
+                });
+                ctx.drawImage(far, -arenaW, -arenaH, arenaW * 3, arenaH * 3);
+                ctx.fillStyle = 'rgba(5, 8, 18, 0.8)';
+                ctx.fillRect(-arenaW, -arenaH, arenaW * 3, arenaH * 3);
+            }
+
             // Arena organic ground plate (2.5D battleground illustration scaled to cover arenaW x arenaH)
             ctx.save();
             ctx.beginPath();
@@ -4149,6 +4179,22 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     ctx.drawImage(img, (arenaW - dw) / 2, (arenaH - dh) / 2, dw, dh);
                     paintVignette(ctx);
                     vignetted = true;
+                    if (tilted) {
+                        // 가장자리는 바깥 어둠으로 서서히 잠긴다
+                        const edge = (x0: number, y0: number, x1: number, y1: number, x: number, y: number, w: number, h: number) => {
+                            const g = ctx.createLinearGradient(x0, y0, x1, y1);
+                            g.addColorStop(0, 'rgba(5, 8, 18, 0.86)');
+                            g.addColorStop(0.4, 'rgba(5, 8, 18, 0.42)');
+                            g.addColorStop(1, 'rgba(5, 8, 18, 0)');
+                            ctx.fillStyle = g;
+                            ctx.fillRect(x, y, w, h);
+                        };
+                        const d = Math.min(200, arenaH * 0.13);
+                        edge(0, 0, 0, d, 0, 0, arenaW, d);
+                        edge(0, arenaH, 0, arenaH - d, 0, arenaH - d, arenaW, d);
+                        edge(0, 0, d, 0, 0, 0, d, arenaH);
+                        edge(arenaW, 0, arenaW - d, 0, arenaW - d, 0, d, arenaH);
+                    }
                 } else if (hasTournamentArt) {
                     // 경기장 그림에 바닥이 이미 들어 있다
                 } else if (arena.arenaTheme === 'training_ground' || arena.arenaTheme === 'tournament') {
@@ -6280,7 +6326,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
-                            setZoom(z => Math.max(0.5, +(z - 0.35).toFixed(2)));
+                            setZoom(z => Math.max(tilted ? 0.9 : 0.5, +(z - 0.35).toFixed(2)));
                         }}
                         className="min-w-[36px] min-h-[36px] px-2 rounded-lg bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-base border border-amber-200/15 flex items-center justify-center"
                         title="화면 축소 (-)"
@@ -6500,7 +6546,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             const t1 = e.touches[1];
                             const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
                             const ratio = dist / Math.max(10, tg.pinchStartDist);
-                            const nextZoom = Math.max(0.5, Math.min(7, +(tg.pinchStartZoom * ratio).toFixed(2)));
+                            const nextZoom = Math.max(tilted ? 0.9 : 0.5, Math.min(7, +(tg.pinchStartZoom * ratio).toFixed(2)));
                             setZoom(nextZoom);
 
                             const midX = (t0.clientX + t1.clientX) / 2;
@@ -6564,7 +6610,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }}
                     onWheel={e => {
                         setOverviewMode(false);
-                        setZoom(z => Math.max(0.5, Math.min(7, +(z + (e.deltaY < 0 ? 0.22 : -0.22)).toFixed(2))));
+                        setZoom(z => Math.max(tilted ? 0.9 : 0.5, Math.min(7, +(z + (e.deltaY < 0 ? 0.22 : -0.22)).toFixed(2))));
                     }}
                     style={{
                         cursor: hoverInvalid

@@ -64,6 +64,105 @@ const spawnFrame = (arenaW: number, arenaH: number, isWar: boolean): { pad: numb
     return { pad, at: fx => arenaW * 0.5 + (fx - 0.5) * spread };
 };
 
+/** 동료가 서는 자리 (1~6번째) */
+const allySpawns = (arenaW: number, arenaH: number, isWar: boolean): Array<[number, number]> => {
+    const { pad, at } = spawnFrame(arenaW, arenaH, isWar);
+    const baseY = arenaH - pad;
+    return [
+        [at(0.38), baseY - 200],
+        [at(0.62), baseY - 200],
+        [at(0.28), baseY - 270],
+        [at(0.72), baseY - 270],
+        [at(0.44), baseY - 310],
+        [at(0.56), baseY - 310],
+    ];
+};
+
+/** 적이 서는 자리 (1~8번째) */
+const enemySpawns = (arenaW: number, arenaH: number, isWar: boolean): Array<[number, number]> => {
+    const { pad, at } = spawnFrame(arenaW, arenaH, isWar);
+    return [
+        [at(0.50), pad + 230],
+        [at(0.35), pad + 340],
+        [at(0.65), pad + 340],
+        [at(0.24), pad + 270],
+        [at(0.76), pad + 270],
+        [at(0.42), pad + Math.min(480, arenaH * 0.24)],
+        [at(0.58), pad + Math.min(480, arenaH * 0.24)],
+        [at(0.50), pad + Math.min(560, arenaH * 0.28)],
+    ];
+};
+
+/** 같은 씨앗이면 같은 배치가 나온다 (전투 도중 다시 계산돼도 자리가 바뀌지 않는다) */
+const seededRandom = (seed: number) => {
+    let s = seed >>> 0;
+    return () => {
+        s = (s + 0x6d2b79f5) >>> 0;
+        let r = Math.imul(s ^ (s >>> 15), 1 | s);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+};
+
+/**
+ * 장애물과 웅덩이를 전투마다 새 자리에 놓는다. 옥좌·천막은 진영 표시라 그대로 둔다.
+ * 시작 자리를 비우고, 서로 겹치지 않으며, 막는 장애물 사이로 언제나 지나갈 수 있게 띄운다
+ */
+const scatterArena = (obstacles: Bg3Obstacle[], surfaces: Bg3SurfacePool[], W: number, H: number, isWar: boolean, seed: number) => {
+    const rnd = seededRandom(seed);
+    const { pad, at } = spawnFrame(W, H, isWar);
+    const starts: Array<[number, number]> = [
+        [W * 0.5, H - pad - 220], ...allySpawns(W, H, isWar), ...enemySpawns(W, H, isWar),
+        ...(isWar ? [
+            ...Array.from({ length: 6 }, (_, k): [number, number] => [at(0.3 + k * 0.08), H - 390]),
+            ...Array.from({ length: 10 }, (_, k): [number, number] => [at(0.3 + (k % 5) * 0.1), 440 + Math.floor(k / 5) * 120])
+        ] : [])
+    ];
+    const fixed = obstacles.filter(o => o.kind === 'enemy_throne' || o.kind === 'ally_camp');
+    // 천막은 시작 자리 뒤쪽에 그려지므로 그 자리도 비운다
+    const placed: Array<{ x: number; y: number; radius: number }> = [...fixed, { x: W * 0.5, y: H - pad - 295, radius: 60 }];
+    const top = 150 + pad * 0.4, bottom = H - 170 - pad * 0.4;
+    /** [위쪽 한계, 아래쪽 한계]. 요새와 폭발물은 두 진영 사이, 숲은 위아래로 고르게 */
+    const bandOf = (o: Bg3Obstacle, idx: number): [number, number] => {
+        if (o.kind === 'fort' || o.kind === 'altar') return [0.34, 0.68];
+        if (o.destructible) return [0.3, 0.66];
+        if (o.kind === 'forest') return idx % 2 ? [0, 0.5] : [0.5, 1];
+        return [0.08, 0.92];
+    };
+    const count: Record<string, number> = {};
+    // 큰 것부터 놓아야 빈자리를 찾기 쉽다
+    const moved = obstacles.filter(o => !fixed.includes(o)).sort((a, b) => b.radius - a.radius).flatMap(o => {
+        const idx = count[o.kind] = (count[o.kind] || 0) + 1;
+        const [lo, hi] = bandOf(o, idx);
+        const flip = idx % 2 ? 0 : 0.5; // 같은 종류는 왼쪽·오른쪽 번갈아
+        for (let tries = 0; tries < 240; tries++) {
+            const wide = tries > 120; // 자리가 안 나면 구역 제한을 푼다
+            const fx = wide ? rnd() : flip + rnd() * 0.5;
+            const x = o.radius + 60 + fx * (W - (o.radius + 60) * 2);
+            const y = top + (wide ? rnd() : lo + rnd() * (hi - lo)) * (bottom - top);
+            const room = tries > 180 ? 40 : 66;
+            if (starts.some(([sx, sy]) => distPx(x, y, sx, sy) < o.radius + 60)) continue;
+            if (placed.some(p => distPx(x, y, p.x, p.y) < o.radius + p.radius + room)) continue;
+            const next = { ...o, x: Math.round(x), y: Math.round(y) };
+            placed.push(next);
+            return [next];
+        }
+        return []; // 끝내 자리가 없으면 이번 전투에서는 뺀다
+    });
+    const pools: Bg3SurfacePool[] = [];
+    surfaces.forEach(s => {
+        for (let tries = 0; tries < 160; tries++) {
+            const x = s.radius + 40 + rnd() * (W - (s.radius + 40) * 2);
+            const y = top + (0.15 + rnd() * 0.7) * (bottom - top);
+            if (starts.some(([sx, sy]) => distPx(x, y, sx, sy) < s.radius + 40)) continue;
+            if (pools.some(p => distPx(x, y, p.x, p.y) < s.radius + p.radius + 80)) continue;
+            pools.push({ ...s, x: Math.round(x), y: Math.round(y) });
+            return;
+        }
+    });
+    return { obstacles: [...fixed, ...moved], surfaces: pools };
+};
+
 export const isMythicBossEntity = (enemy?: Enemy | null): boolean => {
     if (!enemy) return false;
     const id = String(enemy.id || '').toLowerCase();
@@ -344,6 +443,8 @@ export const generateBg3Arena = (params: {
     isLargeWar?: boolean;
     arenaTier?: Bg3ArenaTier;
     arenaTheme?: Bg3ArenaTheme;
+    /** 장애물 배치 씨앗. 전투마다 다르게 준다 */
+    seed?: number;
 }): Bg3ArenaData => {
     const tier: Bg3ArenaTier = params.arenaTier || (params.isLargeWar ? 'war' : 'boss');
     const arenaTheme: Bg3ArenaTheme = params.arenaTheme || 'default';
@@ -458,8 +559,9 @@ export const generateBg3Arena = (params: {
 
     // 작은 전장은 겹쳐 보이지 않게 가장자리 숲과 기둥을 덜어 낸다
     const placed = tier === 'skirmish' ? obstacles.filter(o => !/^obs_(forest_[56]|pil_[34])$/.test(o.id)) : obstacles;
+    const spot = scatterArena(placed, initialSurfaces, W, H, isWar, params.seed ?? Math.floor(Math.random() * 1e9));
 
-    return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles: placed, initialSurfaces, title: params.title, subtitle: params.subtitle };
+    return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles: spot.obstacles, initialSurfaces: spot.surfaces, title: params.title, subtitle: params.subtitle };
 };
 
 /**
@@ -638,14 +740,7 @@ export const buildBg3AllyUnits = (
     }
 
     const result: Bg3Unit[] = [makeUnit(player, true, arenaW * 0.5, baseY - 220)];
-    const positions: Array<[number, number]> = [
-        [at(0.38), baseY - 200],
-        [at(0.62), baseY - 200],
-        [at(0.28), baseY - 270],
-        [at(0.72), baseY - 270],
-        [at(0.44), baseY - 310],
-        [at(0.56), baseY - 310],
-    ];
+    const positions = allySpawns(arenaW, arenaH, isWar);
     selectedCompanions.slice(0, isWar ? WAR_MAX_COMPANIONS : 6).forEach((c, idx) => {
         // 7번째부터는 뒷줄에 나란히 선다
         const [px, py] = positions[idx] || [at(0.3 + (idx - 6) * 0.08), baseY - 390];
@@ -672,16 +767,7 @@ export const buildBg3EnemyUnits = (
         ordered.unshift(b);
     }
 
-    const positions: Array<[number, number]> = [
-        [at(0.50), pad + 230],
-        [at(0.35), pad + 340],
-        [at(0.65), pad + 340],
-        [at(0.24), pad + 270],
-        [at(0.76), pad + 270],
-        [at(0.42), pad + Math.min(480, arenaH * 0.24)],
-        [at(0.58), pad + Math.min(480, arenaH * 0.24)],
-        [at(0.50), pad + Math.min(560, arenaH * 0.28)],
-    ];
+    const positions = enemySpawns(arenaW, arenaH, isWar);
 
     return ordered.slice(0, isWar ? WAR_MAX_ENEMIES : 8).map((enemy, idx) => {
         const isMythic = isMythicBossEntity(enemy);
