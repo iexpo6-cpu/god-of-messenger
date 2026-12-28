@@ -1,6 +1,7 @@
-// 사용: globalThis.PW = { work, name, accounts, only }; await import(이 파일)  (work: 작업 폴더, 슬래시 경로)
+// 사용: globalThis.PW = { work, name, accounts, only, pause, max }; await import(이 파일)  (work: 작업 폴더, 슬래시 경로)
 const fs = await import("node:fs/promises");
-const { work: W, name, accounts, only } = globalThis.PW;
+const { work: W, name, accounts, only, pause = 90, max = 30 } = globalThis.PW;
+let made = 0;
 const say = async (m) => { const s = new Date().toTimeString().slice(0, 8) + " " + name + " " + m; console.log(s); await fs.appendFile(`${W}/paint.log`, s + "\n"); };
 const exists = (f) => fs.access(f).then(() => true, () => false);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -43,7 +44,7 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
             const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight;
             c.getContext("2d").drawImage(i, 0, 0); return c.toDataURL("image/png");
         });
-        if (url) { await fs.writeFile(job.out, Buffer.from(url.split(",")[1], "base64")); await say(`OK ${job.id} acct ${acct}`); }
+        if (url) { await fs.writeFile(job.out, Buffer.from(url.split(",")[1], "base64")); await say(`OK ${job.id} acct ${acct}`); made++; }
         else {
             const why = String(await p.evaluate(() => (document.body.innerText.match(/[^\n]*(한도|초기화|재설정|생성할 수 없)[^\n]*/) || ["?"])[0])).slice(0, 100);
             if (/한도|초기화|재설정/.test(why)) rest[acct] = Date.now() + 45 * 60e3; else { rest[acct] = Date.now() + 4 * 60e3; tries[job.id] = (tries[job.id] || 0) + 1; }
@@ -54,6 +55,8 @@ while (Date.now() < stop && !(await exists(`${W}/STOP`))) {
         rest[acct] = Date.now() + 5 * 60e3; tries[job.id] = (tries[job.id] || 0) + 1; await say(`error ${job.id} acct ${acct}: ${String(e.message).slice(0, 160)}`);
     }
     await fs.rm(job.out + ".lock", { force: true });
+    if (made >= max) break;
+    await sleep(pause * 1000);
 }
 if (!(await exists(`${W}/STOP`))) await task.finish({ keep: [] }).catch(() => { });
 await say("END");
