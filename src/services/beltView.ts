@@ -238,15 +238,6 @@ export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: 
     return { belt, flat: BELT_FLAT, fz, x: Math.round(x * fz) / fz, y: Math.round(y * fz * BELT_FLAT) / (fz * BELT_FLAT), visW, visH };
 };
 
-/** 타일로 그리는 맵(낱개 건물 그림)의 카메라. 그림 지도 없이 바닥만 눕힌다. 가까이 붙여 인물이 크게 보인다 */
-export const beltTileCamera = (px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, sky: number): BeltCam => {
-    const fz = Math.max(coverZoom(viewW, viewH, worldW, worldH * BELT_FLAT + sky), viewW < 640 ? 1.15 : 1.5);
-    const visW = viewW / fz, visH = viewH / (fz * BELT_FLAT);
-    const x = Math.max(0, Math.min(worldW - visW, px - visW / 2));
-    const y = Math.max(-sky / BELT_FLAT, Math.min(worldH - visH, py - visH * 0.62));
-    return { belt: null, flat: BELT_FLAT, fz, x: Math.round(x * fz) / fz, y: Math.round(y * fz * BELT_FLAT) / (fz * BELT_FLAT), visW, visH };
-};
-
 /**
  * 화면 (sx, sy)를 월드로 바꾼다.
  * gy = 누른 바닥 자리, wy = 세운 건물이면 원래 그림에서의 y, base = 누른 건물의 밑단,
