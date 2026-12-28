@@ -12,6 +12,7 @@
 import { CityPortalNode, CityTilemapData, CITY_TILE_SIZE } from './cityTilemapEngine';
 import type { CityTier } from '../types';
 import { CityCultureKey, getParentCultureKey } from './cityAssetManifest';
+import { isBlendTest, type BlendCityArt } from './blendCity';
 
 export interface PixelRect {
     x: number;
@@ -50,6 +51,10 @@ export interface IllustratedLayout {
     gate: TileSpot;
     spawn: TileSpot;
     npcSpots: TileSpot[];
+    /** blocks 가 이미 밑동만 잰 것이면 true (지붕 몫을 덜어 내지 않는다) */
+    exactBlocks?: boolean;
+    /** 블렌더로 만든 벨트스크롤 그림 (blendCity.ts) */
+    blend?: BlendCityArt;
 }
 
 export interface IllustratedCityMapDef extends IllustratedLayout {
@@ -203,6 +208,23 @@ const SACRED_LAYOUT: IllustratedLayout = {
         { tx: 12, ty: 9 }, { tx: 21, ty: 9 }, { tx: 17, ty: 13 }, { tx: 16, ty: 12 }, { tx: 17, ty: 11 }, { tx: 14, ty: 9 }
     ]
 };
+/** 블렌더 시험: 수도 서울 (좌표는 배치 단위, 1 = 1.3px. scripts/blend_city) */
+const BLEND_KOREA_CAPITAL: IllustratedLayout = {
+    cols: 68, rows: 38, srcW: 2092, srcH: 1169,
+    blend: { image: 'maps/city/blend/korea_capital_w1b.webp', base: 'maps/city/blend/korea_capital_wide_base.png', rise: 195, zoom: 2.4 },
+    exactBlocks: true,
+    blocks: [
+        B(0, 0, 2092, 30), B(0, 1076, 951, 93), B(1141, 1076, 951, 93), B(951, 1104, 190, 65), B(880, 146, 332, 120), B(234, 352, 192, 82), B(245, 430, 80, 34), B(524, 338, 172, 84), B(1384, 334, 192, 88), B(1674, 352, 182, 84), B(1399, 628, 202, 88), B(1684, 626, 172, 78), B(39, 634, 162, 76), B(259, 640, 182, 80), B(268, 716, 80, 34), B(494, 926, 192, 82), B(1409, 930, 182, 80), B(1418, 1006, 80, 34), B(1894, 634, 162, 76), B(244, 82, 172, 74), B(1689, 82, 162, 72), B(39, 366, 152, 74), B(1889, 356, 152, 72), B(509, 630, 152, 74), B(54, 86, 152, 68), B(469, 78, 142, 66), B(1484, 78, 152, 68), B(1894, 92, 142, 68), B(29, 938, 162, 76), B(269, 924, 162, 76), B(729, 946, 142, 70), B(1219, 946, 142, 70), B(1654, 924, 172, 78), B(1879, 940, 162, 74), B(665, 386, 70, 70), B(1556, 976, 68, 68), B(1811, 670, 68, 68), B(1654, 968, 68, 66), B(27, 980, 66, 64), B(640, 208, 242, 30), B(1210, 208, 242, 30), B(10, 240, 210, 12), B(410, 240, 200, 12), B(1490, 240, 180, 12), B(1880, 240, 200, 12), B(20, 534, 90, 8), B(1920, 514, 90, 8), B(160, 834, 90, 8), B(1880, 834, 90, 8), B(461, 413, 18, 14), B(21, 293, 18, 14), B(216, 293, 18, 14), B(431, 163, 18, 14), B(216, 683, 18, 14), B(461, 693, 18, 14), B(691, 713, 18, 14), B(221, 993, 18, 14), B(461, 993, 18, 14), B(691, 999, 18, 14), B(881, 1013, 18, 14), B(1191, 1013, 18, 14), B(1381, 993, 18, 14), B(1616, 413, 18, 14), B(1861, 413, 18, 14), B(2061, 293, 18, 14), B(1651, 153, 18, 14), B(1861, 153, 18, 14), B(1631, 693, 18, 14), B(2061, 553, 18, 14), B(1386, 683, 18, 14), B(1841, 993, 18, 14), B(2061, 893, 18, 14), B(16, 553, 18, 14), B(16, 853, 18, 14), B(751, 323, 18, 14), B(1323, 323, 18, 14), B(761, 843, 18, 14), B(1313, 843, 18, 14), B(691, 553, 18, 14), B(1383, 553, 18, 14), B(421, 429, 18, 14), B(437, 435, 18, 14), B(171, 705, 18, 14), B(431, 719, 18, 14), B(681, 1005, 18, 14), B(1851, 703, 18, 14), B(1591, 713, 18, 14), B(51, 439, 18, 14), B(67, 443, 18, 14), B(1411, 417, 18, 14), B(786, 396, 8, 8), B(1298, 396, 8, 8), B(756, 696, 8, 8), B(1328, 696, 8, 8), B(956, 896, 8, 8), B(1128, 896, 8, 8), B(246, 516, 8, 8), B(496, 516, 8, 8), B(1596, 516, 8, 8), B(1856, 516, 8, 8), B(246, 796, 8, 8), B(1856, 796, 8, 8), B(858, 579, 44, 12), B(1190, 579, 44, 12), B(1024, 739, 44, 12), B(1024, 434, 44, 12), B(878, 694, 44, 12), B(1170, 694, 44, 12), B(385, 464, 80, 32), B(480, 466, 80, 32), B(1600, 460, 80, 32), B(390, 754, 80, 32), B(632, 750, 80, 32), B(1560, 754, 80, 32), B(1648, 750, 80, 32), B(1840, 456, 80, 32), B(984, 559, 124, 52), B(1000, 539, 92, 92), B(1020, 525, 52, 120), B(964, 555, 164, 134)
+    ],
+    doors: [
+        { tx: 33, ty: 9 }, { tx: 10, ty: 14 }, { tx: 19, ty: 14 }, { tx: 48, ty: 14 }, { tx: 57, ty: 14 }, { tx: 48, ty: 23 }, { tx: 57, ty: 23 }, { tx: 3, ty: 23 }, { tx: 11, ty: 24 }, { tx: 19, ty: 33 }, { tx: 48, ty: 33 }, { tx: 64, ty: 23 }, { tx: 10, ty: 5 }, { tx: 57, ty: 5 }, { tx: 3, ty: 14 }, { tx: 63, ty: 14 }, { tx: 19, ty: 23 }, { tx: 4, ty: 5 }, { tx: 17, ty: 5 }, { tx: 50, ty: 5 }, { tx: 63, ty: 5 }
+    ],
+    gate: { tx: 33, ty: 34 },
+    spawn: { tx: 34, ty: 23 },
+    npcSpots: [
+        { tx: 10, ty: 15 }, { tx: 24, ty: 15 }, { tx: 42, ty: 15 }, { tx: 57, ty: 15 }, { tx: 28, ty: 13 }, { tx: 39, ty: 13 }, { tx: 38, ty: 22 }, { tx: 29, ty: 20 }, { tx: 19, ty: 15 }, { tx: 3, ty: 15 }, { tx: 16, ty: 25 }, { tx: 48, ty: 25 }
+    ]
+};
 const LAYOUTS: Record<IllustratedTierKey, IllustratedLayout> = { capital: CAPITAL_LAYOUT, city: CITY_LAYOUT, town: TOWN_LAYOUT };
 
 /** 그림이 만들어진 문화권 (public/maps/city/<문화권>_<등급>.webp 가 3장 모두 있는 것만) */
@@ -257,6 +279,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
     const id = `${culture}_${key}`;
+    if (id === 'korea_capital' && isBlendTest()) return { ...BLEND_KOREA_CAPITAL, id, image: BLEND_KOREA_CAPITAL.blend!.image };
     return { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
@@ -291,10 +314,10 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
     const T = CITY_TILE_SIZE;
     const sx = (cols * T) / def.srcW;
     const sy = (rows * T) / def.srcH;
-    const blockRects = scaleRects(def.blocks.map(r => footprint(r, def.srcH)), sx, sy);
+    const blockRects = scaleRects(def.blocks.map(r => (def.exactBlocks ? r : footprint(r, def.srcH))), sx, sy);
     // 지붕(막힘에서 뺀 윗부분)과 나무 윗부분: 캐릭터를 가리도록 그림을 다시 덮어 그릴 영역
     const roofs: PixelRect[] = [];
-    for (const r of def.blocks) {
+    for (const r of def.exactBlocks ? [] : def.blocks) {
         const fp = footprint(r, def.srcH);
         if (fp.y > r.y) roofs.push({ x: r.x, y: r.y, w: r.w, h: fp.y - r.y });
     }
@@ -396,6 +419,9 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
         occluderMaskUrl: def.occluderMask ? getPublicUrl(def.occluderMask) : undefined,
+        blendBaseUrl: def.blend ? getPublicUrl(def.blend.base) : undefined,
+        blendRise: def.blend?.rise,
+        blendZoom: def.blend?.zoom,
         blockRects,
         occluderRects,
         occluderPolys,

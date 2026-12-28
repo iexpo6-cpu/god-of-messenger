@@ -147,6 +147,10 @@ export interface CityTilemapData {
     fountainCenter: { x: number; y: number };
     /** 통짜 일러스트 맵이면 그림 주소 (illustratedCityMaps.ts). 있으면 타일·건물·소품 대신 이 그림을 그린다 */
     illustratedUrl?: string;
+    /** 블렌더로 만든 벨트스크롤 그림이면 밑단 그림 주소와 솟은 높이 (blendCity.ts) */
+    blendBaseUrl?: string;
+    blendRise?: number;
+    blendZoom?: number;
     /** 통짜 일러스트 맵의 픽셀 단위 막힘 영역 (있으면 칸 단위 solid 대신 이것으로 이동을 막는다) */
     blockRects?: Array<{ x: number; y: number; w: number; h: number }>;
     /** 그림 위에 캐릭터보다 앞서 다시 덮어 그릴 영역 (지붕·나무 윗부분). 아래 변이 기준선(y-sort) */
