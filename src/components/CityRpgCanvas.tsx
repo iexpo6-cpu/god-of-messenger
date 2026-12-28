@@ -1,6 +1,6 @@
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
-import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, standUp } from '../services/beltView';
-import { getBlendBelt } from '../services/blendCity';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
+import type { SacredDepthOcc } from '../services/illustratedSacredMaps';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
@@ -285,8 +285,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
                 }),
             ...mapData.props.map(pr => getPropAssetUrl(pr.pack, pr.part)),
             ...(mapData.illustratedUrl ? [mapData.illustratedUrl] : []),
-            ...(mapData.occluderMaskUrl ? [mapData.occluderMaskUrl] : []),
-            ...(mapData.blendBaseUrl ? [mapData.blendBaseUrl] : [])
+            ...(mapData.occluderMaskUrl ? [mapData.occluderMaskUrl] : [])
         ]);
 
         let mounted = true;
@@ -306,7 +305,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
     }, [playerSpriteUrl, followers, mapData.npcs, mapData.cultureKey, mapData.portals, mapData.props, (character.base as any)?.customBuildingPack, character.base?.level]);
 
     const isMapImageReady = useMapAssetsReady(
-        mapData.illustratedUrl ? [mapData.illustratedUrl, mapData.blendBaseUrl || mapData.occluderMaskUrl] : []
+        mapData.illustratedUrl ? [mapData.illustratedUrl, mapData.occluderMaskUrl] : []
     );
 
     // 2. 런타임 게임 상태 Refs (60fps 루프용)
@@ -1156,9 +1155,10 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
             cameraRef.current.x += (desiredCamX - cameraRef.current.x) * Math.min(1, dt * 10);
             cameraRef.current.y += (desiredCamY - cameraRef.current.y) * Math.min(1, dt * 10);
 
-            const beltMap = mapData.blendBaseUrl
-                ? getBlendBelt(getCachedCityAssetImage(mapData.illustratedUrl as string), getCachedCityAssetImage(mapData.blendBaseUrl), mapData.blendRise || 0, worldW, worldH)
+            const made = mapData.beltDepth
+                ? getBeltMap(getCachedCityAssetImage(mapData.illustratedUrl as string), { depthMap: mapData.beltDepth } as SacredDepthOcc)
                 : null;
+            const beltMap = made && typeof made !== 'string' ? made : null;
             const beltCam = beltMap ? beltCamera(beltMap, p.x, p.y, viewW, viewH, worldW, worldH) : flatCam();
             beltCamRef.current = beltCam;
             const flat = beltCam.flat;
@@ -1803,7 +1803,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
 
                 // 통짜 그림 맵: 지붕·나무 윗부분을 캐릭터 위에 다시 덮어 그려, 건물 뒤로 걸으면 가려지게 한다
                 // (밑동 y 가 기준: 그보다 위(뒤)에 선 캐릭터는 가려지고, 아래(앞)에 선 캐릭터는 그 위에 그려진다)
-                const occluderImg = illustrated && mapData.occluderRects?.length
+                const occluderImg = !beltMap && illustrated && mapData.occluderRects?.length
                     ? getCachedCityAssetImage(mapData.illustratedUrl as string)
                     : null;
                 const occluderReady = Boolean(occluderImg && occluderImg.complete && occluderImg.naturalWidth > 0);
@@ -1846,7 +1846,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                 }
 
                 // 마스크에 없는 큰 지붕(성문 누각 등): 다각형으로 오려 캐릭터 위에 덮는다
-                const polyImg = illustrated && mapData.occluderPolys?.length
+                const polyImg = !beltMap && illustrated && mapData.occluderPolys?.length
                     ? getCachedCityAssetImage(mapData.illustratedUrl as string)
                     : null;
                 const polyReady = Boolean(polyImg && polyImg.complete && polyImg.naturalWidth > 0);
