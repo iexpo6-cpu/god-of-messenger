@@ -38,11 +38,16 @@ export const BLEND_TIERS: Record<BlendTier, BlendTierLayout> = {
 /** 키: <문화권>_<등급>, 신계·마계는 sacred_<문화권키> */
 export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; base: string }> = {
     'china_town': { tier: 'town', image: 'maps/city/blend/china_town_belt.webp', base: 'maps/city/blend/base_hanok_town.png' },
+    'eastern_europe_town': { tier: 'town', image: 'maps/city/blend/eastern_europe_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'europe_town': { tier: 'town', image: 'maps/city/blend/europe_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'japan_town': { tier: 'town', image: 'maps/city/blend/japan_town_belt.webp', base: 'maps/city/blend/base_hanok_town.png' },
     'korea_capital': { tier: 'capital', image: 'maps/city/blend/korea_capital_belt.webp', base: 'maps/city/blend/base_hanok_capital.png' },
     'korea_town': { tier: 'town', image: 'maps/city/blend/korea_town_belt.webp', base: 'maps/city/blend/base_hanok_town.png' },
     'middle_east_town': { tier: 'town', image: 'maps/city/blend/middle_east_town_belt.webp', base: 'maps/city/blend/base_flat_town.png' },
+    'north_america_town': { tier: 'town', image: 'maps/city/blend/north_america_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'northern_europe_town': { tier: 'town', image: 'maps/city/blend/northern_europe_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
+    'oceania_town': { tier: 'town', image: 'maps/city/blend/oceania_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
+    'south_america_town': { tier: 'town', image: 'maps/city/blend/south_america_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'southeast_asia_town': { tier: 'town', image: 'maps/city/blend/southeast_asia_town_belt.webp', base: 'maps/city/blend/base_hanok_town.png' },
+    'southern_europe_town': { tier: 'town', image: 'maps/city/blend/southern_europe_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
 };
