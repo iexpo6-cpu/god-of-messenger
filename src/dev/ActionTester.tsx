@@ -3,7 +3,7 @@
  * 저장 슬롯이나 내보낸 .sav 파일의 내 캐릭터로 방 3개를 돈다. 마지막 방은 보스. 저장 데이터는 바꾸지 않는다.
  * &look=주인공그림키,동료그림키 (시험 캐릭터에만 적용)
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ActionArena from '../components/action/ActionArena';
 import { DEFAULT_KIT, GROUND, makeFighter, phasesOf, type Fighter, type World } from '../services/actionCombat';
 import { clearBuffs } from '../services/actionRules';
@@ -11,10 +11,18 @@ import { enemyFighter, enemyPool, heroParty, listSaves, loadSave, readSaveFile, 
 import { getRpgSpriteUrlByKey, RPG_SPRITE_CATALOG } from '../services/rpgSpriteManifest';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import { bossSheetOf } from '../services/bossSheets';
+import { isRangedWeaponFx, loadWeaponFx, type WeaponFxKind } from '../services/weaponFxService';
+import { loadRpgSpriteImage } from '../services/rpgSpriteManifest';
 import type { Character } from '../types';
 
 const look = (new URLSearchParams(window.location.search).get('look') || '').split(',').filter(Boolean);
-const spriteOf = (i: number) => getRpgSpriteUrlByKey(look[i] || (RPG_SPRITE_CATALOG[i] as any)?.key || (RPG_SPRITE_CATALOG[i] as any)?.id);
+/** 무기 12종을 든 그림이 모두 있는 인물 */
+const ARMED_PEOPLE = ['pt_flg3zd95', 'pt_5xxtrqyp', 'pt_tbl55bbg', 'pt_nq7gh30f', 'pt_gqxwx1d3', 'pt_vwv5vzqy', 'pt_xf8ssbrg', 'pt_tx7mdtvr'];
+const spriteOf = (i: number) => getRpgSpriteUrlByKey(look[i] || ARMED_PEOPLE[i]);
+const WEAPONS: [WeaponFxKind, string][] = [
+    ['sword', '검'], ['spear', '창'], ['axe', '도끼'], ['blunt', '둔기'], ['staff', '지팡이'], ['grimoire', '마도서'],
+    ['bow', '활'], ['crossbow', '석궁'], ['thrown', '투척'], ['firearm', '총'], ['heavy', '화포'], ['energy', '에너지']
+];
 
 /** 시험 캐릭터의 기술: 상성·상태이상·지면·보호막·정화를 볼 수 있게 */
 const testKit: typeof DEFAULT_KIT = {
@@ -38,10 +46,22 @@ const ActionTester: React.FC = () => {
     useEffect(() => { listSaves().then(setSaves, () => setSaves([])); }, []);
 
     const character = run?.character || null;
+    // 시험 캐릭터는 싸우는 중에도 무기와 인물을 바꿔 볼 수 있다
+    const partyRef = useRef<Fighter[]>([]);
+    const [weapon, setWeapon] = useState(0);
+    const [person, setPerson] = useState(0);
+    const dress = (party: Fighter[], w: number, p: number) => party.forEach((f, i) => {
+        const kind = WEAPONS[(w + i) % WEAPONS.length][0];
+        const url = getRpgSpriteUrlByKey(look[i] || ARMED_PEOPLE[(p + i) % ARMED_PEOPLE.length]);
+        Object.assign(f, { weapon: kind, ranged: isRangedWeaponFx(kind), reach: kind === 'spear' ? 94 : 76, spriteUrl: url });
+        loadWeaponFx(kind);
+        if (url) loadRpgSpriteImage(url);
+    });
     const createRoom = useCallback((room: number, allies?: Fighter[]): World => {
         const party = allies ?? (character ? heroParty(character) : testParty());
         if (!allies && character) rememberHeroes(party, character);
         party.forEach(clearBuffs);
+        partyRef.current = party;
         party.forEach((f, i) => Object.assign(f, { x: 190 - i * 80, y: GROUND, z: 0, vz: 0, air: false, launched: false, face: 1, act: undefined, queued: undefined, push: 0, stunUntil: 0, invulnUntil: 0, ready: {}, comboUntil: 0, nextThink: 0, hurtAt: undefined, hp: Math.max(f.hp, f.maxHp * 0.3) }));
         const pool = enemyPool(character?.level || 8);
         const enemy = (i: number, role: 'monster' | 'boss', over: Omit<Partial<Fighter>, 'role'> = {}) => {
@@ -67,12 +87,26 @@ const ActionTester: React.FC = () => {
         return { fighters: [...party, ...enemies], popups: [], sparks: [], rings: [], room, rooms: 3, shake: 0, freeze: 0, slow: 0, flash: 0, now: 0, hits: 0, hitsUntil: 0, surfaces: [], surfaceTick: 0, buffed: new Set<string>() };
     }, [character]);
 
-    const begin = (who: Character | null) => { setNotice(''); setRun({ character: who, seq: Date.now() }); };
+    const begin = (who: Character | null) => { setNotice(''); setWeapon(0); setPerson(0); setRun({ character: who, seq: Date.now() }); };
 
     if (run) {
         return (
-            <div className="w-screen h-screen">
+            <div className="relative w-screen h-screen">
                 <ActionArena key={run.seq} createRoom={createRoom} onExit={() => setRun(null)} />
+                {!character && (
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex gap-1.5">
+                        <button
+                            tabIndex={-1}
+                            onPointerDown={e => { e.preventDefault(); const next = (weapon + 1) % WEAPONS.length; setWeapon(next); dress(partyRef.current, next, person); }}
+                            className="px-3 py-1.5 rounded-lg bg-black/70 border border-amber-400/60 text-xs font-bold text-amber-200 whitespace-nowrap select-none touch-none"
+                        >무기: {WEAPONS[weapon][1]} ▶</button>
+                        <button
+                            tabIndex={-1}
+                            onPointerDown={e => { e.preventDefault(); const next = (person + 1) % ARMED_PEOPLE.length; setPerson(next); dress(partyRef.current, weapon, next); }}
+                            className="px-3 py-1.5 rounded-lg bg-black/70 border border-sky-400/60 text-xs font-bold text-sky-200 whitespace-nowrap select-none touch-none"
+                        >인물 바꾸기</button>
+                    </div>
+                )}
             </div>
         );
     }
