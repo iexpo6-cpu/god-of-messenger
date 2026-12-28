@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../../services/mapTilt';
 import React, { useEffect, useRef, useState } from 'react';
 
 export interface AtlasNode {
@@ -199,6 +200,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
         const render = (now: number) => {
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas);
             if (canvas && ctx) {
                 const w = size.w;
                 const h = size.h;
@@ -399,7 +401,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
                 });
 
                 // 6. Compass Rose Overlay (Top-Right)
-                const cx = w - 42;
+                const cx = w - 70;
                 const cy = 42;
                 ctx.save();
                 ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
@@ -422,7 +424,7 @@ export const WorldAtlasCanvas: React.FC<WorldAtlasCanvasProps> = ({
     const findNodeAt = (clientX: number, clientY: number): AtlasNode | null => {
         const canvas = canvasRef.current;
         if (!canvas) return null;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, { clientX, clientY });
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         for (let i = nodes.length - 1; i >= 0; i--) {

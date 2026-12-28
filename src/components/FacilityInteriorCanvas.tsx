@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
@@ -887,7 +888,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
     const eventToTile = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return null;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
@@ -902,7 +903,7 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             if (t) handleDecorClick(t.x, t.y);
             return;
         }
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
@@ -1169,6 +1170,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, playerRef.current.x * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.fillStyle = '#090d16';
                 ctx.fillRect(0, 0, viewportSize.w, viewportSize.h);

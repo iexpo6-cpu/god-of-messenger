@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
@@ -774,7 +775,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         // 그림 허브는 화면을 꽉 채우도록 기본 배율을 더 키운다 (그리기와 같은 값)
         const clickFit = hubIllus && !activeZone ? Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)) : 1;
         const zoom = zoomRef.current * clickFit;
@@ -1069,6 +1070,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, playerRef.current.x * zoomRef.current * (hubIllus && !activeZone ? Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)) : 1) - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();

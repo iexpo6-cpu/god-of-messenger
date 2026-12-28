@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../../types';
@@ -466,6 +467,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 if (canvas && ctx) {
                     const fz = coverZoom(canvas.width, canvas.height, mapW, mapH);
                     const cam = followCamera(p.x, p.y, canvas.width, canvas.height, mapW, mapH, fz);
+                    tiltMap(canvas, (p.x - cam.x) * fz);
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
@@ -669,7 +671,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const sx = ((e.clientX - rect.left) / rect.width) * canvas.width;
         const sy = ((e.clientY - rect.top) / rect.height) * canvas.height;
         const mapW = COLS * TILE;

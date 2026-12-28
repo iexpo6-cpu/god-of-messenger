@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -491,6 +492,7 @@ blinkJump(p, vx, vy, (x, y) => illus ? isAreaPointBlocked(illus, CITY_TILE_SIZE,
                 // 화면 꽉 채우기: 방이 화면보다 작으면 키우고 플레이어를 따라간다
                 const fz = coverZoom(canvas.width, canvas.height, cols * ts, rows * ts);
                 const cam = followCamera(p.x, p.y, canvas.width, canvas.height, cols * ts, rows * ts, fz);
+                tiltMap(canvas, (p.x - cam.x) * fz);
                 camRef.current = { x: cam.x, y: cam.y, zoom: fz };
                 ctx.fillStyle = '#020617';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -676,7 +678,7 @@ blinkJump(p, vx, vy, (x, y) => illus ? isAreaPointBlocked(illus, CITY_TILE_SIZE,
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const cz = camRef.current;
         const wx = ((e.clientX - rect.left) / rect.width) * canvas.width / cz.zoom + cz.x;
         const wy = ((e.clientY - rect.top) / rect.height) * canvas.height / cz.zoom + cz.y;

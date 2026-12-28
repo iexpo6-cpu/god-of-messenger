@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
@@ -1269,7 +1270,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const zoom = zoomRef.current * fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
@@ -1534,6 +1535,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, playerRef.current.x * zoomRef.current * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();

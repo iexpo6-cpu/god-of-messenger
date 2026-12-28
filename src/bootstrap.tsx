@@ -59,6 +59,10 @@ root.render(<SlaveMarketTester />);
   import('./dev/RaceHallTester').then(({ default: RaceHallTester }) => {
     root.render(<RaceHallTester />);
   });
+} else if (devTester === 'map') {
+  import('./dev/MapTester').then(({ default: MapTester }) => {
+    root.render(<MapTester />);
+  });
 } else if (devTester === 'lab') {
   import('./dev/LabTester').then(({ default: LabTester }) => {
     root.render(<LabTester />);

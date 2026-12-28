@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../../services/mapTilt';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { WORLD_GEOGRAPHY } from '../../constants';
@@ -209,6 +210,7 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
         const render = (now: number) => {
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas);
             if (canvas && ctx) {
                 const { w, h } = size;
                 if (canvas.width !== w || canvas.height !== h) {
@@ -412,7 +414,7 @@ export const StrategicMapCanvas: React.FC<StrategicMapCanvasProps> = ({
     const pickNodeAt = (clientX: number, clientY: number): StrategicNode | null => {
         const canvas = canvasRef.current;
         if (!canvas) return null;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, { clientX, clientY });
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         let best: StrategicNode | null = null;

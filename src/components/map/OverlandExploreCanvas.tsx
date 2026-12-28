@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy, Location } from '../../types';
@@ -1246,6 +1247,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * (cameraRef.current.zoom || 1));
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewport.w, viewport.h);
                 ctx.save();
@@ -1929,7 +1931,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
                     className="w-full h-full block cursor-crosshair"
                     onClick={e => {
                         if (!isCanvasTouchMoveEnabled()) return;
-                        const rect = e.currentTarget.getBoundingClientRect();
+                        const rect = mapRect(e.currentTarget, e);
                         const fz = cameraRef.current.zoom || 1;
                         playerRef.current.targetX = (e.clientX - rect.left) / fz + cameraRef.current.x;
                         playerRef.current.targetY = (e.clientY - rect.top) / fz + cameraRef.current.y;

@@ -2,6 +2,7 @@
  * 신전 건물 안쪽: 통짜 그림 위를 걸어 다니며 작업대(station) 앞에서 그 건물의 일을 본다.
  * 작업대를 고르면 부모(TempleRpgCanvas)가 권한·잠금을 확인하고 기존 관리 창을 연다.
  */
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Lock, Sparkles } from 'lucide-react';
@@ -255,6 +256,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
 
             const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
             const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
+            tiltMap(canvas, (p.x - cam.x) * fz);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
             ctx.scale(fz, fz);
@@ -312,7 +314,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
         if (pausedRef.current) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const p = playerRef.current;
         const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
         const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);

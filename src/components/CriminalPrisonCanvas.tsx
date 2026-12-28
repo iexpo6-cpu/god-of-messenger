@@ -2,6 +2,7 @@
  * 인간 세계 관아 지하 감옥: 붙잡은 수배범이 감방에 묶여 있고, 걸어가 말을 걸면 처분(취조·인계·처단) 창이 열린다.
  * 노예 시장 감옥(SlaveMarketCanvas)과 같은 틀의 통짜 그림 맵이다. 그림 크기 1152x864, 1.25배로 놓는다.
  */
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gavel, Sparkles } from 'lucide-react';
@@ -211,6 +212,7 @@ const CriminalPrisonCanvas: React.FC<Props> = ({ character, criminal, onApproach
 
             const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
             const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
+            tiltMap(canvas, (p.x - cam.x) * fz);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
             ctx.scale(fz, fz);
@@ -244,7 +246,7 @@ const CriminalPrisonCanvas: React.FC<Props> = ({ character, criminal, onApproach
     const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const p = playerRef.current;
         const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
         const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);

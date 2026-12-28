@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
@@ -767,7 +768,7 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         }
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const zoom = cameraRef.current.zoom || 1;
         const worldX = (e.clientX - rect.left) / zoom + cameraRef.current.x;
         const worldY = (e.clientY - rect.top) / zoom + cameraRef.current.y;
@@ -1143,6 +1144,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
             // --- F. 캔버스 렌더링 ---
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * (cameraRef.current.zoom || 1));
             if (ctx) {
                 // 깔끔한 단색 다크 배경으로 초기화 (흐릿한 도시 일러스트 투과 제거)
                 ctx.fillStyle = '#090d16';

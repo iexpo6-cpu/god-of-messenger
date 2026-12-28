@@ -1,3 +1,4 @@
+import { Bg3MetalStyle } from '../bg3/Bg3Hud';
 import React, { useState, memo } from 'react';
 import { Skill, ClassTier, Character, Companion, SkillType } from '../../types';
 import { Zap, X, Sword, Shield, Skull, Sparkles, Star, User, Crosshair, Award, Users, Crown } from 'lucide-react';
@@ -241,15 +242,16 @@ export const SkillSelector = memo(({
             onClick={onClose}
         >
             <div 
-                className="w-full max-w-md bg-[#0c1324] border border-indigo-500 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 relative overflow-hidden"
+                className="bg3-panel w-full max-w-lg flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 relative"
                 onClick={(e) => e.stopPropagation()}
             >
                 
+                <Bg3MetalStyle />
                 {/* Header */}
-                <div className="flex justify-between items-center p-4 border-b border-white/10 bg-[#070b16]/50 rounded-t-xl shrink-0">
+                <div className="flex justify-between items-center px-2 pb-1 shrink-0">
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <h3 className="font-bold text-indigo-400 flex items-center text-sm md:text-base">
-                            <Zap size={18} className="mr-2 shrink-0 text-amber-400"/> 기술 일람
+                        <h3 className="font-black flex items-center text-lg md:text-xl">
+                            <Zap size={18} className="mr-2 shrink-0 text-amber-400"/> <span className="bg3-title">기술 일람</span>
                         </h3>
                         {player && (
                             <span className="text-[10px] text-slate-400 font-mono truncate">
@@ -265,15 +267,16 @@ export const SkillSelector = memo(({
                             onClose();
                         }} 
                         aria-label="닫기"
-                        className="text-slate-400 hover:text-white hover:bg-[#16203a] p-2 rounded-full transition-all cursor-pointer relative z-20 flex items-center justify-center shrink-0 active:scale-95"
+                        className="text-slate-400 hover:text-white p-2 transition-all cursor-pointer relative z-20 flex items-center justify-center shrink-0 active:scale-95"
                         style={{ minWidth: '44px', minHeight: '44px' }}
                     >
                         <X size={20}/>
                     </button>
                 </div>
 
+                <div className="bg3-rule shrink-0" />
                 {/* Tab selector */}
-                <div className="flex bg-[#070b16] border-b border-white/10 overflow-x-auto no-scrollbar shrink-0">
+                <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 py-2 shrink-0">
                     {tiers.map(tier => {
                         const Icon = TIER_ICONS[tier] || User;
                         const isActive = activeTier === tier;
@@ -281,10 +284,11 @@ export const SkillSelector = memo(({
                             <button 
                                 key={tier}
                                 onClick={() => setActiveTier(tier)}
-                                className={`flex-1 py-3 px-2 text-[10px] md:text-xs font-bold flex flex-col items-center justify-center transition-all border-b-2 min-w-[3.8rem] md:min-w-[4rem] shrink-0 ${isActive ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-[#0c1324]/50'}`}
-                                style={{ minHeight: '48px' }}
+                                data-on={isActive}
+                                className="bg3m bg3m-sm text-[11px] md:text-xs font-bold flex flex-col items-center justify-center whitespace-nowrap text-slate-300"
+                                style={{ minHeight: '46px' }}
                             >
-                                <Icon size={14} className={`mb-1 ${isActive ? 'text-amber-500' : 'opacity-50'}`}/>
+                                <Icon size={14} className={`mb-1 ${isActive ? '' : 'opacity-60'}`}/>
                                 {getTabLabel(tier)}
                             </button>
                         )
@@ -292,7 +296,7 @@ export const SkillSelector = memo(({
                 </div>
 
                 {/* List contents */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2 bg-[#0c1324]/50">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-1.5 space-y-2 min-h-[150px]">
                     {filteredSkills.length > 0 ? (
                         filteredSkills.map((skill, idx) => {
                             const isRes = CombatUtils.isResurrectionSkill(skill);
@@ -323,7 +327,7 @@ export const SkillSelector = memo(({
                                         }
                                         onSelect(skill);
                                     }} 
-                                    className={`w-full text-left border p-3 rounded-xl group transition-all shadow-sm ${
+                                    className={`bg3-cell w-full text-left p-3 group transition-all ${
                                         !isMpEnough
                                             ? 'bg-[#070b16]/60 border-white/10 text-slate-500 opacity-40 cursor-not-allowed'
                                             : !isWeaponAllowed 
@@ -493,7 +497,7 @@ export const SkillSelector = memo(({
                 </div>
 
                 {/* Footer close button for mobile optimization */}
-                <div className="p-3 border-t border-white/10 bg-[#070b16]/80 shrink-0">
+                <div className="pt-2 shrink-0">
                     <button
                         type="button"
                         onClick={(e) => {
@@ -501,7 +505,7 @@ export const SkillSelector = memo(({
                             e.stopPropagation();
                             onClose();
                         }}
-                        className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 active:bg-[#0c1324] text-slate-200 border border-amber-200/15 rounded-xl font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                        data-tone="red" className="bg3m w-full min-h-[44px] font-black text-sm flex items-center justify-center gap-1.5"
                     >
                         <X size={16} />
                         <span>닫기</span>

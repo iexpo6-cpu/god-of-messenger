@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character } from '../types';
@@ -402,6 +403,7 @@ blinkJump(p, vx, vy, isBlocked);
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
                     const fz = coverZoom(cw, ch, worldW, worldH);
                     const cam = followCamera(p.x, p.y, cw, ch, worldW, worldH, fz);
+                    tiltMap(canvas, (p.x - cam.x) * fz);
                     const camX = cam.x;
                     const camY = cam.y;
 
@@ -670,7 +672,7 @@ blinkJump(p, vx, vy, isBlocked);
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
 

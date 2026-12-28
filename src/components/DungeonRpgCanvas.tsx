@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
@@ -356,7 +357,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
     const screenToTile = useCallback((clientX: number, clientY: number) => {
         const canvas = canvasRef.current;
         if (!canvas) return null;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, { clientX, clientY });
         const sx = clientX - rect.left;
         const sy = clientY - rect.top;
         const cam = cameraRef.current;
@@ -470,6 +471,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
                 return;
             }
             const ctx = canvas.getContext('2d');
+            tiltMap(canvas);
             if (!ctx) return;
 
             const dpr = window.devicePixelRatio || 1;

@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Companion, JobType, MilitaryRank } from '../types';
@@ -1171,7 +1172,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const mapW = cols * CITY_TILE_SIZE;
         const mapH = rows * CITY_TILE_SIZE;
         const fit = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
@@ -1474,6 +1475,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)));
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();

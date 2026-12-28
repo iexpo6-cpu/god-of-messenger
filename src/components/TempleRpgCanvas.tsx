@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1163,6 +1164,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
                     const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
                     const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+                    tiltMap(canvas, (p.x - cam.x) * fz);
                     const camX = cam.x;
                     const camY = cam.y;
                     const visW = cam.visW;
@@ -1478,7 +1480,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         if (modalOpenRef.current) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const p = playerRef.current;
         const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
         const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);

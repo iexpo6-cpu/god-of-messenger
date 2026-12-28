@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Loader2, MapPinned } from 'lucide-react';
@@ -414,7 +415,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
         if (!runtime || busyRef.current) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const zoom = fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
@@ -646,6 +647,7 @@ const TiledMapCanvas: React.FC<TiledMapCanvasProps> = ({
             // ---- 그리기
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, playerRef.current.x * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.imageSmoothingEnabled = false;
                 ctx.fillStyle = '#020617';

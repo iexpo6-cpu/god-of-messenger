@@ -2,6 +2,7 @@
  * 종족 도시(엘프·수인·마계) 계약소 내부: 통짜 그림 위에 영입 후보를 세우고, 걸어가서 정보를 보고 영입한다.
  * 명단은 달이 바뀌어 처음 들어오면 자동으로 새로 채워진다. (노예 시장 감옥 SlaveMarketCanvas와 같은 틀)
  */
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -369,6 +370,7 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
 
             const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
             const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
+            tiltMap(canvas, (p.x - cam.x) * fz);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
             ctx.scale(fz, fz);
@@ -423,7 +425,7 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
         if (pausedRef.current) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
+        const rect = mapRect(canvas, e);
         const p = playerRef.current;
         const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
         const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);

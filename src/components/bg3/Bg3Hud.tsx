@@ -18,6 +18,13 @@ export const Bg3MetalStyle: React.FC = () => {
 .bg3m.bg3m-sm{border-width:7px!important;border-image-width:7px!important;padding:0 2px!important;}
 button.bg3m:hover:not(:disabled){filter:brightness(1.28);}
 button.bg3m:active:not(:disabled){transform:translateY(1px);}
+.bg3-panel{border-style:solid!important;border-width:16px!important;border-image:${plate('dark')} 34 fill / 16px stretch!important;border-radius:0!important;background:none!important;filter:drop-shadow(0 14px 30px rgba(0,0,0,.75));}
+.bg3-title{background:linear-gradient(180deg,#fff3c4 0%,#f3c969 48%,#b27a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 1px 1px #000);}
+.bg3-rule{height:2px;background:linear-gradient(90deg,transparent,#c9973f 18%,#ffe9a8 50%,#c9973f 82%,transparent);}
+.bg3-cell{background:linear-gradient(180deg,#050912,#0f1930)!important;border:1px solid #6b5229!important;border-radius:3px!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,226,150,.16)!important;}
+button.bg3-cell:hover:not(:disabled){border-color:#f3c969!important;filter:brightness(1.25);}
+.bg3-groove{height:11px;padding:2px;background:#04070e;border:1px solid #8a6a32;border-radius:2px;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,226,150,.2);}
+.bg3-groove>div{height:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.55);}
 .bg3-turn-now{filter:drop-shadow(0 0 7px rgba(251,191,36,.75));}
 `}</style>
     );

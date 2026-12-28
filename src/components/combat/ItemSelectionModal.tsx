@@ -1,5 +1,6 @@
+import { Bg3MetalStyle } from '../bg3/Bg3Hud';
 import React, { memo } from 'react';
-import { X, Package, Sparkles } from 'lucide-react';
+import { X, Package } from 'lucide-react';
 import { ItemTooltip } from '../CharacterSheet';
 
 interface ItemSelectionModalProps {
@@ -61,16 +62,17 @@ export const ItemSelectionModal = memo(({
 
     return (
         <div className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-            <div className="w-full max-w-lg bg-[#0c1324] border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[90vh] md:max-h-[85vh] animate-in fade-in zoom-in-95 relative overflow-hidden">
+            <div className="bg3-panel w-full max-w-lg flex flex-col max-h-[90vh] md:max-h-[85vh] animate-in fade-in zoom-in-95 relative">
                 
+                <Bg3MetalStyle />
                 {/* 상단 헤더 */}
-                <div className="flex justify-between items-center p-3.5 sm:p-4 border-b border-white/10 bg-[#070b16]/60 shrink-0">
+                <div className="flex justify-between items-center px-2 pb-1 shrink-0">
                     <div className="flex items-center space-x-2">
                         <Package size={20} className="text-amber-500 shrink-0" />
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="font-extrabold text-slate-100 text-sm sm:text-base">전투 가방</h3>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-700/50 text-indigo-300 font-bold">
+                                <h3 className="bg3-title font-black text-lg sm:text-xl">전투 가방</h3>
+                                <span className="bg3-cell text-[10px] px-2 py-0.5 text-amber-200 font-bold">
                                     전투 중 1개 사용
                                 </span>
                             </div>
@@ -78,7 +80,7 @@ export const ItemSelectionModal = memo(({
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white hover:bg-[#16203a] p-2 rounded-full transition-all touch-target-action"
+                        className="text-slate-400 hover:text-white p-2 transition-all touch-target-action"
                         style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                         aria-label="닫기"
                     >
@@ -86,33 +88,27 @@ export const ItemSelectionModal = memo(({
                     </button>
                 </div>
 
-                {/* 안내 문구 */}
-                <div className="px-3.5 py-2 border-b border-white/10 bg-[#070b16]/40 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1.5 text-slate-300 font-medium">
-                        <Sparkles size={13} className="text-amber-400 shrink-0" />
-                        아이템을 누르면 전투 화면에서 대상을 즉시 지정합니다.
-                    </span>
-                    <span className="text-indigo-400 font-bold shrink-0">1개 사용</span>
-                </div>
+                <div className="bg3-rule shrink-0" />
+                <p className="px-2 py-2 text-[11px] text-slate-300 shrink-0">아이템을 고른 뒤 전장에서 대상을 누르세요.</p>
 
                 {/* 아이템 목록 뷰 (모바일 최적화 원터치 선택) */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2 bg-gradient-to-b from-[#0c1324] to-[#070b16]/50">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-1.5 space-y-2 min-h-[150px]">
                     {groupedItems.length > 0 ? (
                         groupedItems.map((group, idx) => (
                             <button
                                 key={idx}
                                 onClick={() => handleSelectItem(group)}
-                                className="group relative w-full text-left bg-[#070b16]/70 border border-white/10 hover:border-amber-500/70 p-3 rounded-xl flex items-center justify-between gap-3 transition-all hover:bg-[#070b16] shadow-sm active:scale-[0.98]"
+                                className="bg3-cell group relative w-full text-left p-3 flex items-center justify-between gap-3 transition-all"
                                 style={{ minHeight: '60px' }}
                             >
                                 <ItemTooltip item={group.itemData} />
                                 <div className="flex items-center space-x-3 min-w-0 flex-1">
                                     {group.imageUrl ? (
-                                        <div className="w-12 h-12 rounded-lg border border-white/10 overflow-hidden shrink-0 bg-[#0c1324] relative">
+                                        <div className="bg3-cell w-12 h-12 overflow-hidden shrink-0 bg-[#0c1324] relative">
                                             <img src={group.imageUrl} alt={group.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                         </div>
                                     ) : (
-                                        <div className="w-12 h-12 rounded-lg border border-white/10 bg-[#0c1324] shrink-0 flex items-center justify-center text-slate-500">
+                                        <div className="bg3-cell w-12 h-12 bg-[#0c1324] shrink-0 flex items-center justify-center text-slate-500">
                                             <Package size={22} />
                                         </div>
                                     )}
@@ -132,7 +128,7 @@ export const ItemSelectionModal = memo(({
                                     <span className="text-[11px] font-mono text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
                                         보유 {group.count}개
                                     </span>
-                                    <span className="text-[11px] font-bold text-amber-300 bg-amber-950/60 border border-amber-800/50 px-2.5 py-1 rounded-lg group-hover:bg-amber-900/60 transition-all">
+                                    <span className="bg3m bg3m-sm text-[11px] font-bold text-amber-200">
                                         대상 지정
                                     </span>
                                 </div>
@@ -147,10 +143,10 @@ export const ItemSelectionModal = memo(({
                 </div>
 
                 {/* 하단 닫기 버튼 */}
-                <div className="p-3 border-t border-white/10 bg-[#070b16]/60 shrink-0">
+                <div className="pt-2 shrink-0">
                     <button
                         onClick={onClose}
-                        className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-[0.98]"
+                        data-tone="red" className="bg3m w-full min-h-[44px] font-black text-sm flex items-center justify-center gap-1.5"
                         style={{ minHeight: '44px' }}
                     >
                         닫기

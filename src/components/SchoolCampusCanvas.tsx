@@ -1,3 +1,4 @@
+import { mapRect, tiltMap } from '../services/mapTilt';
 import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -2492,6 +2493,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            tiltMap(canvas, playerRef.current.x * Math.max(zoomRef.current, fitMinRef.current) - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewport.w, viewport.h);
                 ctx.save();
@@ -3397,7 +3399,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                     className="w-full h-full block cursor-pointer"
                     onClick={e => {
                         if (!isCanvasTouchMoveEnabled()) return;
-                        const rect = e.currentTarget.getBoundingClientRect();
+                        const rect = mapRect(e.currentTarget, e);
                         const zoom = Math.max(zoomRef.current, fitMinRef.current);
                         playerRef.current.targetX = (e.clientX - rect.left + cameraRef.current.x) / zoom;
                         playerRef.current.targetY = (e.clientY - rect.top + cameraRef.current.y) / zoom;

@@ -6763,7 +6763,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setStatsPanelOpen(true)}
-                        className="absolute bottom-[calc(var(--hud-bottom,0px)+6px)] left-2.5 z-20 flex items-center gap-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 px-2.5 py-1.5 shadow-xl backdrop-blur-md text-[11px] font-bold text-slate-100 hover:border-amber-400/70"
+                        className="bg3m absolute bottom-[calc(var(--hud-bottom,0px)+6px)] left-2.5 z-20 flex items-center gap-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 px-2.5 py-1.5 shadow-xl backdrop-blur-md text-[11px] font-bold text-slate-100 hover:border-amber-400/70"
                     >
                         {activeUnit.visualUrl && (
                             <img
@@ -6785,23 +6785,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     </button>
                 )}
                 {activeUnit && statsPanelOpen && (
-                    <div className="absolute bottom-[calc(var(--hud-bottom,0px)+4px)] left-2 z-30 w-64 sm:w-72 max-w-[84vw] max-h-[calc(100%-var(--hud-top,0px)-var(--hud-bottom,0px)-112px)] overflow-y-auto rounded-xl bg-[#070b16]/95 border border-amber-500/45 p-2.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md space-y-2">
+                    <div data-stat-panel className="bg3-panel absolute bottom-[calc(var(--hud-bottom,0px)+4px)] left-2 z-30 w-[290px] sm:w-[320px] max-w-[88vw] max-h-[calc(100%-var(--hud-top,0px)-var(--hud-bottom,0px)-12px)] overflow-y-auto custom-scrollbar p-1 space-y-2.5 text-slate-100">
                         {/* 캐릭터 헤더 (상단 고정 + 명확한 접기 버튼!) */}
-                        <div className="sticky -top-2.5 -mx-2.5 -mt-2.5 px-2.5 pt-2 pb-1.5 bg-[#070b16]/98 backdrop-blur-md flex items-center justify-between gap-2 border-b border-white/10 z-10">
+                        <div className="sticky -top-1 pt-1.5 pb-1 bg-[#0a1120] flex items-start justify-between gap-2 z-10">
                             <div className="flex items-center gap-2 min-w-0">
-                                {activeUnit.visualUrl ? (
-                                    <img
-                                        src={activeUnit.visualUrl}
-                                        alt={activeUnit.name}
-                                        className="w-8 h-8 rounded-full object-cover object-top border border-amber-400/70 shrink-0"
-                                    />
-                                ) : (
-                                    <div className="w-8 h-8 rounded-full bg-[#16203a] border border-amber-400/60 flex items-center justify-center text-xs font-black text-amber-300 shrink-0">
-                                        {activeUnit.name.slice(0, 1)}
-                                    </div>
-                                )}
+                                <div className="relative w-7 h-7 shrink-0 m-2 scale-[1.35]">
+                                    {activeUnit.visualUrl ? (
+                                        <img src={activeUnit.visualUrl} alt={activeUnit.name} className="w-7 h-7 rounded-full object-cover object-top" />
+                                    ) : (
+                                        <div className="w-7 h-7 rounded-full bg-[#16203a] flex items-center justify-center text-xs font-black text-amber-300">{activeUnit.name.slice(0, 1)}</div>
+                                    )}
+                                    <Bg3PortraitRing />
+                                </div>
                                 <div className="min-w-0">
-                                    <div className="text-xs font-black text-white truncate">{activeUnit.name}</div>
+                                    <div className="bg3-title text-base font-black leading-tight truncate">{activeUnit.name}</div>
                                     <div className="text-[10px] text-slate-400 truncate">Lv.{activeUnit.level} · {activeUnit.jobLabel}</div>
                                     {(() => {
                                         const src = activeUnit.sourceEntity as any;
@@ -6832,13 +6829,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         const elementLabel = activeUnit.element || src?.shinryokuType || '무속성';
                                         return (
                                             <div className="flex flex-wrap items-center gap-1 mt-0.5">
-                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/50 text-indigo-200 whitespace-nowrap">
+                                                <span className="bg3-cell text-[10px] font-bold px-1.5 py-0.5 text-indigo-200 break-keep">
                                                     🔓 해방: {currentTier}{potentialTier && potentialTier !== currentTier ? ` (한계 ${potentialTier})` : ''}
                                                 </span>
-                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-400/40 text-amber-200">
+                                                <span className="bg3-cell text-[10px] font-bold px-1.5 py-0.5 text-amber-200">
                                                     👑 클래스명: {actualClassName || '미해방'}
                                                 </span>
-                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-400/50 text-cyan-200">
+                                                <span className="bg3-cell text-[10px] font-bold px-1.5 py-0.5 text-cyan-200">
                                                     ✨ 신력: {elementLabel}
                                                 </span>
                                             </div>
@@ -6862,37 +6859,39 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setStatsPanelOpen(false)}
-                                    className="text-[11px] font-black text-amber-200 hover:text-white px-2 py-0.5 rounded-lg bg-amber-950/90 hover:bg-amber-800 border border-amber-400/70 shadow"
+                                    className="bg3m bg3m-sm text-[11px] font-black text-amber-200 hover:text-white px-2 py-0.5 rounded-lg bg-amber-950/90 hover:bg-amber-800 border border-amber-400/70 shadow"
                                     title="스탯 패널 접기"
                                 >
                                     접기 ▼
                                 </button>
                                 {(activeUnit.maxBreakGauge || 0) > 0 && (
-                                    <span className="text-[10px] font-black text-amber-300 bg-amber-950/80 border border-amber-500/50 px-1.5 py-0.5 rounded">
+                                    <span className="bg3-cell text-[10px] font-black text-amber-300 px-1.5 py-0.5 whitespace-nowrap">
                                         ⚡ 쉴드 {activeUnit.breakGauge ?? activeUnit.maxBreakGauge}/{activeUnit.maxBreakGauge}
                                     </span>
                                 )}
                                 {(activeUnit.shieldHp || 0) > 0 && (
-                                    <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-500/50 px-1.5 py-0.5 rounded">
+                                    <span className="bg3-cell text-[10px] font-bold text-cyan-300 px-1.5 py-0.5 whitespace-nowrap">
                                         🛡️ +{formatCompactKorean(activeUnit.shieldHp)}
                                     </span>
                                 )}
                             </div>
                         </div>
 
+                        <div className="bg3-rule" />
+
                         {/* HP / MP 게이지 + 퍼센트(%) 명시적 표기 */}
                         {(() => {
                             const hpPct = Math.round((activeUnit.hp / Math.max(1, activeUnit.maxHp)) * 100);
                             const mpPct = Math.round((activeUnit.mp / Math.max(1, activeUnit.maxMp)) * 100);
                             return (
-                                <div className="space-y-1 text-[10px] font-mono">
+                                <div className="space-y-1.5 text-[11px] font-mono">
                                     <div>
                                         <div className="flex justify-between text-emerald-300 font-bold mb-0.5">
                                             <span>HP {formatCompactKorean(activeUnit.hp)} / {formatCompactKorean(activeUnit.maxHp)}</span>
                                             <span>{hpPct}%</span>
                                         </div>
-                                        <div className="h-1.5 rounded-full bg-[#16203a] overflow-hidden">
-                                            <div className="h-full bg-emerald-500 transition-all" style={{ width: `${Math.min(100, hpPct)}%` }} />
+                                        <div className="bg3-groove">
+                                            <div className="bg-gradient-to-b from-emerald-300 via-emerald-500 to-emerald-800 transition-all" style={{ width: `${Math.min(100, hpPct)}%` }} />
                                         </div>
                                     </div>
                                     {activeUnit.team === 'ally' && activeUnit.maxMp > 0 && (
@@ -6901,8 +6900,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                                 <span>MP {formatCompactKorean(activeUnit.mp)} / {formatCompactKorean(activeUnit.maxMp)}</span>
                                                 <span>{mpPct}%</span>
                                             </div>
-                                            <div className="h-1.5 rounded-full bg-[#16203a] overflow-hidden">
-                                                <div className="h-full bg-sky-500 transition-all" style={{ width: `${Math.min(100, mpPct)}%` }} />
+                                            <div className="bg3-groove">
+                                                <div className="bg-gradient-to-b from-sky-300 via-sky-500 to-blue-800 transition-all" style={{ width: `${Math.min(100, mpPct)}%` }} />
                                             </div>
                                         </div>
                                     )}
@@ -6926,10 +6925,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             ];
                             return (
                                 <div className="space-y-1.5">
-                                    <div className="grid grid-cols-3 gap-1 text-[10px] font-mono">
+                                    <div className="grid grid-cols-3 gap-1.5 text-sm font-mono">
                                         {rows.map(r => (
-                                            <div key={r.label} className="bg-[#0c1324]/85 border border-white/10 rounded-md px-1.5 py-1 flex flex-col">
-                                                <span className="text-[9px] text-slate-500 font-bold">{r.label}</span>
+                                            <div key={r.label} className="bg3-cell px-1.5 py-1 flex flex-col items-center">
+                                                <span className="text-[10px] tracking-widest text-[#c9a868] font-bold">{r.label}</span>
                                                 <span className={`font-black leading-tight ${r.diff > 0 ? 'text-amber-300' : r.diff < 0 ? 'text-rose-400' : r.color}`}>
                                                     {formatCompactKorean(Math.round(r.val))}
                                                     {r.diff !== 0 && (
@@ -6942,14 +6941,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         ))}
                                     </div>
                                     {derived && (
-                                        <div className="grid grid-cols-4 gap-1 text-[9px] font-mono bg-[#0c1324]/60 border border-white/10 rounded-md px-1.5 py-1">
-                                            <div><span className="text-slate-500">물공</span> <span className="text-rose-200 font-bold">{formatCompactKorean(Math.round((derived as any).pAtk ?? (derived as any).physAtk ?? 0))}</span></div>
-                                            <div><span className="text-slate-500">마공</span> <span className="text-sky-200 font-bold">{formatCompactKorean(Math.round((derived as any).mAtk ?? (derived as any).magAtk ?? 0))}</span></div>
-                                            <div><span className="text-slate-500">물방</span> <span className="text-amber-200 font-bold">{formatCompactKorean(Math.round((derived as any).pDef ?? (derived as any).physDef ?? 0))}</span></div>
-                                            <div><span className="text-slate-500">마방</span> <span className="text-indigo-200 font-bold">{formatCompactKorean(Math.round((derived as any).mDef ?? (derived as any).magDef ?? 0))}</span></div>
-                                            <div className="col-span-2"><span className="text-slate-500">치명</span> <span className="text-yellow-300 font-bold">{Math.round(derived.critChance || 0)}%</span></div>
-                                            <div><span className="text-slate-500">명중</span> <span className="text-emerald-300 font-bold">{Math.round(derived.accuracy || 0)}</span></div>
-                                            <div><span className="text-slate-500">회피</span> <span className="text-cyan-300 font-bold">{Math.round(derived.evasion || 0)}</span></div>
+                                        <div className="bg3-cell grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] tabular-nums px-2 py-1.5 [&>div]:flex [&>div]:justify-between">
+                                            <div><span className="text-[#b8a27a]">물공</span> <span className="text-rose-200 font-bold">{formatCompactKorean(Math.round((derived as any).pAtk ?? (derived as any).physAtk ?? 0))}</span></div>
+                                            <div><span className="text-[#b8a27a]">마공</span> <span className="text-sky-200 font-bold">{formatCompactKorean(Math.round((derived as any).mAtk ?? (derived as any).magAtk ?? 0))}</span></div>
+                                            <div><span className="text-[#b8a27a]">물방</span> <span className="text-amber-200 font-bold">{formatCompactKorean(Math.round((derived as any).pDef ?? (derived as any).physDef ?? 0))}</span></div>
+                                            <div><span className="text-[#b8a27a]">마방</span> <span className="text-indigo-200 font-bold">{formatCompactKorean(Math.round((derived as any).mDef ?? (derived as any).magDef ?? 0))}</span></div>
+                                            <div><span className="text-[#b8a27a]">치명</span> <span className="text-yellow-300 font-bold">{Math.round(derived.critChance || 0)}%</span></div>
+                                            <div><span className="text-[#b8a27a]">명중</span> <span className="text-emerald-300 font-bold">{Math.round(derived.accuracy || 0)}</span></div>
+                                            <div><span className="text-[#b8a27a]">회피</span> <span className="text-cyan-300 font-bold">{Math.round(derived.evasion || 0)}</span></div>
                                         </div>
                                     )}
                                 </div>
@@ -6957,15 +6956,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         })()}
 
                         {/* 별도 버프 & 상태이상 영역 (CombatInterface 스타일 스킬 아이콘 + 마우스 호버 툴팁!) */}
-                        <div className="border-t border-white/10 pt-1.5">
-                            <div className="text-[9px] font-bold text-slate-400 mb-1 flex items-center justify-between">
+                        <div className="pt-0.5">
+                            <div className="text-[11px] font-bold text-[#d8bd84] mb-1 flex items-center justify-between">
                                 <span>적용 중인 버프 / 상태이상</span>
                                 {activeUnit.buffAtkMult > 1 && (
                                     <span className="text-amber-300 font-mono">공격 배율 ×{activeUnit.buffAtkMult.toFixed(2)}</span>
                                 )}
                             </div>
                             {(activeUnit.activeBuffs || []).length === 0 && (activeUnit.activeStatuses || []).length === 0 ? (
-                                <div className="text-[10px] text-slate-500 italic">적용 중인 버프 없음</div>
+                                <div className="bg3-cell text-[11px] text-slate-400 text-center py-1.5">적용 중인 버프 없음</div>
                             ) : (
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                     {(activeUnit.activeBuffs || []).map(b => {
@@ -6974,7 +6973,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         return (
                                             <div key={b.name} className="relative group">
                                                 <div
-                                                    className="w-8 h-8 rounded-lg border-2 border-amber-400/80 bg-[#0c1324] overflow-hidden flex items-center justify-center shadow-md cursor-help"
+                                                    className="bg3-cell w-9 h-9 overflow-hidden flex items-center justify-center shadow-md cursor-help"
                                                     style={{ boxShadow: `0 0 8px ${b.color || '#fbbf24'}55` }}
                                                 >
                                                     {regImg ? (
@@ -7001,7 +7000,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                     })}
                                     {(activeUnit.activeStatuses || []).map(s => (
                                         <div key={s.name} className="relative group">
-                                            <div className="w-8 h-8 rounded-lg border-2 border-rose-500/80 bg-rose-950/70 flex items-center justify-center text-[10px] font-black text-rose-200 cursor-help">
+                                            <div className="bg3-cell w-9 h-9 flex items-center justify-center text-[10px] font-black text-rose-200 cursor-help">
                                                 {s.name.slice(0, 2)}
                                                 <span className="absolute -bottom-1 -right-1 px-1 rounded bg-[#070b16] border border-rose-400 text-[8px] font-black text-rose-300 leading-tight">
                                                     {s.turns}T
@@ -7021,7 +7020,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         <button
                             type="button"
                             onClick={() => setStatsPanelOpen(false)}
-                            className="w-full py-1 rounded-lg bg-[#0c1324] hover:bg-[#16203a] border border-amber-500/40 text-[10px] font-black text-amber-200 transition-colors"
+                            className="bg3m w-full text-xs font-black text-amber-200"
                         >
                             ▼ 스탯 창 접기
                         </button>
