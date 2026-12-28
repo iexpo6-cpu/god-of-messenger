@@ -712,14 +712,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             nation || character.currentLocation?.nation,
             arenaW,
             arenaH,
-            challengerCompanionId
+            challengerCompanionId,
+            resolvedArenaTier === 'war'
         );
         const foes = buildBg3EnemyUnits(
             resolvedArenaTier === 'war' ? reinforceWarEnemies(enemies, resolvedCompanions.length) : enemies,
             region || character.currentLocation?.region,
             nation || character.currentLocation?.nation,
             arenaW,
-            arenaH
+            arenaH,
+            resolvedArenaTier === 'war'
         );
         // sourceEntity의 statusEffects / stats를 전투 세션 전용으로 안전하게 복제 후 전투 시작 패시브 적용
         const cloned = [...allies, ...foes].map(u => {
@@ -1287,7 +1289,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         zoomFittedRef.current = true;
         const target = (width < 640 ? 0.4 : 0.55) * (isLargeWar ? 0.85 : 1);
         const need = target / Math.min(width / arenaW, (height - hudRef.current.toTop - hudRef.current.toBottom) / (arenaH * (tilted ? TILT : 1)));
-        const next = +Math.min(4.5, Math.max(zoom, need)).toFixed(2);
+        const next = +Math.min(7, Math.max(zoom, need)).toFixed(2);
         defaultZoomRef.current = next;
         setZoom(next);
     }, [viewportSize, isTournamentArena]);
@@ -6289,7 +6291,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
-                            setZoom(z => Math.min(4.5, +(z + 0.35).toFixed(2)));
+                            setZoom(z => Math.min(7, +(z + 0.35).toFixed(2)));
                         }}
                         className="min-w-[36px] min-h-[36px] px-2 rounded-lg bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-base border border-amber-200/15 flex items-center justify-center"
                         title="화면 확대 (+)"
@@ -6498,7 +6500,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             const t1 = e.touches[1];
                             const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
                             const ratio = dist / Math.max(10, tg.pinchStartDist);
-                            const nextZoom = Math.max(0.5, Math.min(4.5, +(tg.pinchStartZoom * ratio).toFixed(2)));
+                            const nextZoom = Math.max(0.5, Math.min(7, +(tg.pinchStartZoom * ratio).toFixed(2)));
                             setZoom(nextZoom);
 
                             const midX = (t0.clientX + t1.clientX) / 2;
@@ -6562,7 +6564,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }}
                     onWheel={e => {
                         setOverviewMode(false);
-                        setZoom(z => Math.max(0.5, Math.min(4.5, +(z + (e.deltaY < 0 ? 0.22 : -0.22)).toFixed(2))));
+                        setZoom(z => Math.max(0.5, Math.min(7, +(z + (e.deltaY < 0 ? 0.22 : -0.22)).toFixed(2))));
                     }}
                     style={{
                         cursor: hoverInvalid

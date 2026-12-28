@@ -40,12 +40,12 @@ export const SKIRMISH_ARENA_W = 1344;   // 42m (일반 사냥 · 던전 · 1:1 �
 export const SKIRMISH_ARENA_H = 960;    // 30m
 /** 대회장은 관중석 그림에 맞춘 크기 */
 const TOURNAMENT_ARENA = { width: 1536, height: 1056 };
-export const BOSS_ARENA_W = 2880;       // 90m (일반 보스 결전)
-export const BOSS_ARENA_H = 1920;       // 60m
-export const ARENA_W = 4160;            // 130m (신화 보스 · 신계 보스 · 절대신 결전)
-export const ARENA_H = 2880;            // 90m
-export const WAR_ARENA_W = 6080;        // 190m (국가/신계/마계 전면전 · 성전 공방전)
-export const WAR_ARENA_H = 4160;        // 130m
+export const BOSS_ARENA_W = 3520;       // 110m (일반 보스 결전)
+export const BOSS_ARENA_H = 2368;       // 74m
+export const ARENA_W = 5120;            // 160m (신화 보스 · 신계 보스 · 절대신 결전)
+export const ARENA_H = 3520;            // 110m
+export const WAR_ARENA_W = ARENA_W;     // 160m, 신화 보스와 같은 크기 (국가/신계/마계 전면전 · 성전 공방전)
+export const WAR_ARENA_H = ARENA_H;     // 110m
 export const PX_PER_METER = 32;         // 1m = 32px
 
 export const getArenaDimensions = (tier: Bg3ArenaTier): { width: number; height: number } => {
@@ -53,6 +53,15 @@ export const getArenaDimensions = (tier: Bg3ArenaTier): { width: number; height:
     if (tier === 'boss') return { width: BOSS_ARENA_W, height: BOSS_ARENA_H };
     if (tier === 'war') return { width: WAR_ARENA_W, height: WAR_ARENA_H };
     return { width: ARENA_W, height: ARENA_H }; // mythic_boss
+};
+
+/**
+ * 양 진영이 서는 자리. 보스 전장은 넓어도 첫 교전까지 오래 걷지 않게 안쪽으로 당겨 세우고,
+ * 뒤와 옆을 피하고 돌아 들어갈 공간으로 남긴다
+ */
+const spawnFrame = (arenaW: number, arenaH: number, isWar: boolean): { pad: number; at: (fx: number) => number } => {
+    const [pad, spread] = isWar ? [0, arenaW] : arenaH >= ARENA_H ? [320, 4160] : arenaH >= BOSS_ARENA_H ? [224, 2880] : [0, arenaW];
+    return { pad, at: fx => arenaW * 0.5 + (fx - 0.5) * spread };
 };
 
 export const isMythicBossEntity = (enemy?: Enemy | null): boolean => {
@@ -368,10 +377,11 @@ export const generateBg3Arena = (params: {
         return { width: W, height: H, arenaTier: tier, arenaTheme, cultureKey, obstacles, initialSurfaces: [], title: params.title, subtitle: params.subtitle };
     }
 
+    const { pad } = spawnFrame(W, H, isWar);
     const obstacles: Bg3Obstacle[] = [
         // 상단 적 본진 옥좌 & 하단 아군 지휘 천막
-        { id: 'obs_throne', x: W * 0.5, y: 120, radius: 60, kind: 'enemy_throne', part: 'enemy_throne', blocksMovement: false, label: '적 사령부 옥좌' },
-        { id: 'obs_camp', x: W * 0.5, y: H - 110, radius: 56, kind: 'ally_camp', part: 'ally_camp', blocksMovement: false, label: '아군 지휘 천막 (회복)', healPct: 10 },
+        { id: 'obs_throne', x: W * 0.5, y: 120 + pad, radius: 60, kind: 'enemy_throne', part: 'enemy_throne', blocksMovement: false, label: '적 사령부 옥좌' },
+        { id: 'obs_camp', x: W * 0.5, y: H - 110 - pad, radius: 56, kind: 'ally_camp', part: 'ally_camp', blocksMovement: false, label: '아군 지휘 천막 (회복)', healPct: 10 },
 
         // 좌우 + 중앙 전략 요새 / 신성 제단 (근처에서 방어·회복 오라!)
         { id: 'obs_fort_l', x: W * 0.24, y: H * 0.48, radius: 56, kind: isShingye ? 'altar' : 'fort', part: isShingye ? 'altar' : 'fort', blocksMovement: false, label: isShingye ? '신성 제단 (스킬↑)' : '전술 요새 (방어+20%)', defBonus: 20, healPct: 10 },
@@ -399,6 +409,24 @@ export const generateBg3Arena = (params: {
         { id: 'obs_ice_crystal_1', x: W * 0.70, y: H * 0.40, radius: 26, kind: 'ice_crystal', part: 'ice_pillar', blocksMovement: false, label: '빙결 수정', destructible: true, explosionRadiusMeters: 4.5, explosionEffect: 'ice' },
         { id: 'obs_mana_obelisk_1', x: W * 0.50, y: H * 0.34, radius: 26, kind: 'mana_obelisk', part: 'holy_pillar', blocksMovement: false, label: '마력 오벨리스크', destructible: true, explosionRadiusMeters: 5.0, explosionEffect: 'mana' },
     ];
+
+    if (tier === 'boss' || tier === 'mythic_boss') {
+        // 넓어진 바깥쪽이 비지 않게 엄폐물을 더 둔다
+        const cover = (id: string, fx: number, fy: number) => obstacles.push({ id: `obs_wide_forest_${id}`, x: W * fx, y: H * fy, radius: 56, kind: 'forest', part: 'forest', blocksMovement: false, label: '숲 엄폐 (회피+20%)', evaBonus: 20 });
+        const pillar = (id: string, fx: number, fy: number) => obstacles.push({ id: `obs_wide_pil_${id}`, x: W * fx, y: H * fy, radius: 36, kind: 'pillar', part: pillarPart, blocksMovement: true, label: '전장 기믹 기둥' });
+        cover('1', 0.07, 0.4);
+        cover('2', 0.93, 0.4);
+        cover('3', 0.24, 0.86);
+        cover('4', 0.76, 0.86);
+        pillar('1', 0.42, 0.6);
+        pillar('2', 0.58, 0.6);
+        if (tier === 'mythic_boss') {
+            pillar('3', 0.25, 0.33);
+            pillar('4', 0.75, 0.33);
+            pillar('5', 0.07, 0.6);
+            pillar('6', 0.93, 0.6);
+        }
+    }
 
     if (isWar) {
         // 대규모 전쟁 전용 추가 전선 거점 (상·하부 요새 & 추가 바리케이드 & 숲)
@@ -503,8 +531,11 @@ export const buildBg3AllyUnits = (
     nation?: string,
     arenaW = ARENA_W,
     arenaH = ARENA_H,
-    challengerCompanionId?: string
+    challengerCompanionId?: string,
+    isWar = false
 ): Bg3Unit[] => {
+    const { pad, at } = spawnFrame(arenaW, arenaH, isWar);
+    const baseY = arenaH - pad;
     const makeUnit = (entity: Character | Companion, isPlayer: boolean, x: number, y: number): Bg3Unit => {
         const calc = calculateFinalStats(entity as any);
         const finalStats = calc?.finalStats || entity.stats || ({} as any);
@@ -602,23 +633,22 @@ export const buildBg3AllyUnits = (
     if (challengerCompanionId) {
         const challenger = (player.companions || []).find(c => c.id === challengerCompanionId) || selectedCompanions.find(c => c.id === challengerCompanionId);
         if (challenger) {
-            return [makeUnit(challenger, false, arenaW * 0.5, arenaH - 220)];
+            return [makeUnit(challenger, false, arenaW * 0.5, baseY - 220)];
         }
     }
 
-    const result: Bg3Unit[] = [makeUnit(player, true, arenaW * 0.5, arenaH - 220)];
+    const result: Bg3Unit[] = [makeUnit(player, true, arenaW * 0.5, baseY - 220)];
     const positions: Array<[number, number]> = [
-        [arenaW * 0.38, arenaH - 200],
-        [arenaW * 0.62, arenaH - 200],
-        [arenaW * 0.28, arenaH - 270],
-        [arenaW * 0.72, arenaH - 270],
-        [arenaW * 0.44, arenaH - 310],
-        [arenaW * 0.56, arenaH - 310],
+        [at(0.38), baseY - 200],
+        [at(0.62), baseY - 200],
+        [at(0.28), baseY - 270],
+        [at(0.72), baseY - 270],
+        [at(0.44), baseY - 310],
+        [at(0.56), baseY - 310],
     ];
-    const isWarField = arenaW >= WAR_ARENA_W;
-    selectedCompanions.slice(0, isWarField ? WAR_MAX_COMPANIONS : 6).forEach((c, idx) => {
+    selectedCompanions.slice(0, isWar ? WAR_MAX_COMPANIONS : 6).forEach((c, idx) => {
         // 7번째부터는 뒷줄에 나란히 선다
-        const [px, py] = positions[idx] || [arenaW * (0.3 + (idx - 6) * 0.08), arenaH - 390];
+        const [px, py] = positions[idx] || [at(0.3 + (idx - 6) * 0.08), baseY - 390];
         result.push(makeUnit(c, false, px, py));
     });
     return result;
@@ -629,8 +659,10 @@ export const buildBg3EnemyUnits = (
     region?: string,
     nation?: string,
     arenaW = ARENA_W,
-    arenaH = ARENA_H
+    arenaH = ARENA_H,
+    isWar = false
 ): Bg3Unit[] => {
+    const { pad, at } = spawnFrame(arenaW, arenaH, isWar);
     const bossIdx = (enemies || []).findIndex(
         e => Boolean((e as any).isBoss) || Boolean(e.name && /\[보스\]|\[성전 사자\]|\[반역\]|\[국가 지도자\]|\[마신\]/.test(e.name))
     );
@@ -641,23 +673,23 @@ export const buildBg3EnemyUnits = (
     }
 
     const positions: Array<[number, number]> = [
-        [arenaW * 0.50, 230],
-        [arenaW * 0.35, 340],
-        [arenaW * 0.65, 340],
-        [arenaW * 0.24, 270],
-        [arenaW * 0.76, 270],
-        [arenaW * 0.42, Math.min(480, arenaH * 0.24)],
-        [arenaW * 0.58, Math.min(480, arenaH * 0.24)],
-        [arenaW * 0.50, Math.min(560, arenaH * 0.28)],
+        [at(0.50), pad + 230],
+        [at(0.35), pad + 340],
+        [at(0.65), pad + 340],
+        [at(0.24), pad + 270],
+        [at(0.76), pad + 270],
+        [at(0.42), pad + Math.min(480, arenaH * 0.24)],
+        [at(0.58), pad + Math.min(480, arenaH * 0.24)],
+        [at(0.50), pad + Math.min(560, arenaH * 0.28)],
     ];
 
-    return ordered.slice(0, arenaW >= WAR_ARENA_W ? WAR_MAX_ENEMIES : 8).map((enemy, idx) => {
+    return ordered.slice(0, isWar ? WAR_MAX_ENEMIES : 8).map((enemy, idx) => {
         const isMythic = isMythicBossEntity(enemy);
         const isNamedBoss = Boolean((enemy as any).isBoss) || Boolean(enemy.name && /\[보스\]|\[BOSS\]|\[성전 사자\]|\[반역\]|\[국가 지도자\]|\[마신\]/.test(enemy.name));
         const isBoss = isMythic || isNamedBoss;
         // 9번째부터는 앞 열 뒤에 두 줄로 선다
         const extra = idx - positions.length;
-        const [x, y] = positions[idx] || [arenaW * (0.3 + (extra % 5) * 0.1), 440 + Math.floor(extra / 5) * 120];
+        const [x, y] = positions[idx] || [at(0.3 + (extra % 5) * 0.1), pad + 440 + Math.floor(extra / 5) * 120];
         let calcFinal: any = null;
         try {
             calcFinal = calculateFinalStats(enemy as any)?.finalStats || null;
