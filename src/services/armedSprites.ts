@@ -14,8 +14,8 @@ export type ArmedPose = { kind: 'idle' } | { kind: 'walk'; step: number } | { ki
 
 const cellOf = (pose: ArmedPose) => {
     if (pose.kind === 'walk') return 5 + (((pose.step % 4) + 4) % 4);
-    // 서기 그림(0번)은 동작 시트라 걷기와 비율이 달라 튄다. 걷기 시트의 다리 모은 칸을 쓴다
-    if (pose.kind === 'idle') return 6;
+    // 서 있을 때는 살짝 앞을 보는 서기 칸, 걸을 때만 옆모습 걷기 칸
+    if (pose.kind === 'idle') return 0;
     const a = pose.progress;
     return a < 0.1 ? 1 : a < 0.33 ? 2 : a < 0.7 ? 3 : 4;
 };
