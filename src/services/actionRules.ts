@@ -301,7 +301,18 @@ export interface Orders {
 }
 
 /** 전술 창에서 정한 대로 동료가 무엇을 할지. 판단은 BG3 와 같은 함수를 쓴다 */
+const decided = new WeakMap<Fighter, { until: number; orders: Orders }>();
+
+/** 매 프레임 다시 따지지 않고 0.2초 동안 같은 지시를 따른다 */
 export const companionOrders = (w: World, f: Fighter, usable: (id: SkillId) => boolean): Orders => {
+    const last = decided.get(f);
+    if (last && w.now < last.until && (!last.orders.skill || usable(last.orders.skill)) && (!last.orders.target || last.orders.target.hp > 0)) return last.orders;
+    const orders = decide(w, f, usable);
+    decided.set(f, { until: w.now + 200, orders });
+    return orders;
+};
+
+const decide = (w: World, f: Fighter, usable: (id: SkillId) => boolean): Orders => {
     const settings = f.tactics || {};
     const units = w.fighters.map(asUnit);
     const me = units[w.fighters.indexOf(f)];

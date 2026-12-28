@@ -401,7 +401,9 @@ interface Props {
 const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const boxRef = useRef<HTMLDivElement>(null);
-    const worldRef = useRef<World>(createRoom(0));
+    // useRef(createRoom(0)) 로 쓰면 다시 그릴 때마다 전투판을 새로 계산한다. 처음 한 번만 만든다
+    const [firstWorld] = useState(() => createRoom(0));
+    const worldRef = useRef<World>(firstWorld);
     const held = useRef(new Set<string>());
     const pressed = useRef(new Set<SkillId>());
     const pad = useRef({ vx: 0, vy: 0 });
