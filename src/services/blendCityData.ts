@@ -50,4 +50,5 @@ export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; ba
     'south_america_town': { tier: 'town', image: 'maps/city/blend/south_america_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'southeast_asia_town': { tier: 'town', image: 'maps/city/blend/southeast_asia_town_belt.webp', base: 'maps/city/blend/base_hanok_town.png' },
     'southern_europe_town': { tier: 'town', image: 'maps/city/blend/southern_europe_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
+    'sylvanar_town': { tier: 'town', image: 'maps/city/blend/sylvanar_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
 };
