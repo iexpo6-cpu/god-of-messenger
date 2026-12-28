@@ -1,4 +1,3 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../types';
@@ -21,6 +20,7 @@ import {
 import { generateEnemyStats } from '../utils';
 import {
     getCachedCityAssetImage,
+    getArenaPropUrl,
     getInteriorPropSpriteUrl,
     getTerrainTileUrl,
     loadCityAssetImage,
@@ -36,9 +36,7 @@ import {
 } from '../services/rpgSpriteManifest';
 import { CITY_TILE_SIZE } from '../services/cityTilemapEngine';
 import { parseHour } from '../services/facilityOperatingService';
-import { drawStreetGate } from './district/districtStreetDecor';
-import { findIllustratedOutskirtsHub, getIllustratedAreaUrl, isAreaPointBlocked , findHuntFieldGroundUrl } from '../services/illustratedAreaMaps';
-import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
+import { findHuntFieldGroundUrl } from '../services/illustratedAreaMaps';
 import { drawFieldPortal } from './outskirts/fieldPortal';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
@@ -46,6 +44,14 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, DoorOpen, Footprint
 import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { useStandingEncounter } from './useRandomEncounter';
+import { HuntMinimap, type HuntMapMark } from './outskirts/HuntMinimap';
+
+/** 전장처럼 바닥만 이만큼 납작하게 눕히고, 나무·몬스터·인물은 그 위에 세워 그린다 */
+const GROUND_FLAT = 0.6;
+/** 숲 위로 보이는 하늘 높이 (확대 전 px) */
+const SKY_H = 70;
+/** 사냥터는 크게 보여 넓은 들판처럼 느끼게 한다 (휴대폰은 이미 크게 보여 조금만) */
+const huntZoomFor = (viewW: number) => (viewW < 640 ? 1.2 : 1.5);
 
 interface OutskirtsRpgCanvasProps {
     character: Character;
@@ -270,30 +276,18 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     );
     // 사냥터 바닥 그림 (없으면 기존 타일 바닥)
     const fieldGroundUrl = useMemo(
-        () => (activeZone ? findHuntFieldGroundUrl(huntStyle.tileKey, cultureKey) : undefined),
-        [activeZone, huntStyle.tileKey, cultureKey]
+        () => (findHuntFieldGroundUrl(huntStyle.tileKey, cultureKey)),
+        [huntStyle.tileKey, cultureKey]
     );
     useEffect(() => {
         if (fieldGroundUrl) void loadCityAssetImage(fieldGroundUrl);
     }, [fieldGroundUrl]);
 
-    // 허브는 문화권/영역별 그림 맵(일반·신계·마계 + 문화권). 사냥 필드는 문화권 바닥 그림/타일
-    const hubIllus = useMemo(() => {
-        const tk = getRegionalHuntStyle(region, nation).tileKey;
-        return findIllustratedOutskirtsHub(
-            tk === 'hunt_tile_magye' ? 'magye' : tk === 'hunt_tile_divine' ? 'divine' : 'general',
-            cultureKey
-        );
-    }, [region, nation, cultureKey]);
-    const hubIllusUrl = useMemo(() => (hubIllus ? getIllustratedAreaUrl(hubIllus) : null), [hubIllus]);
-    const activeOutskirtsIllusUrl = activeZone ? fieldGroundUrl : hubIllusUrl;
-    const isMapImageReady = useMapAssetsReady(activeOutskirtsIllusUrl ? [activeOutskirtsIllusUrl] : []);
+    const isMapImageReady = useMapAssetsReady(fieldGroundUrl ? [fieldGroundUrl] : []);
 
     const zones = useMemo<PlacedHuntZone[]>(() => {
         const bands = getHuntBandsForLocation(nation, region, city);
-        const slots: Array<{ tx: number; ty: number }> = hubIllus
-            ? hubIllus.zoneSlots.map(([x, y]) => ({ tx: x - 0.5, ty: y - 0.5 }))
-            : [
+        const slots: Array<{ tx: number; ty: number }> = [
             { tx: 4, ty: 3 },
             { tx: 9, ty: 3 },
             { tx: 14, ty: 3 },
@@ -311,7 +305,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             ty: slots[idx].ty,
             color: DIFFICULTY_COLORS[idx % DIFFICULTY_COLORS.length]
         }));
-    }, [nation, region, city, hubIllus]);
+    }, [nation, region, city]);
 
     const [showExploreEventDrawer, setShowExploreEventDrawer] = useState(false);
 
@@ -361,7 +355,6 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const spiritKey = tk === 'rift' ? 'hunt_prop_rift_stone' : 'hunt_prop_spirit_tree';
         const rockKey = rk === 'pillar' ? 'hunt_prop_ruin_pillar' : 'hunt_prop_rock';
         if (!activeZone) {
-            if (hubIllus) return [];
             return [
                 { key: spiritKey, tx: 11, ty: 1.0, w: 2, h: 2, kind: tk },
                 { key: treeKey, tx: 1.1, ty: 1.1, w: 2, h: 2, kind: tk },
@@ -372,7 +365,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 { key: treeKey, tx: 20.9, ty: 8.8, w: 2, h: 2, kind: tk },
                 { key: spiritKey, tx: 2.2, ty: 11.8, w: 2, h: 2, kind: tk },
                 { key: spiritKey, tx: 19.8, ty: 11.8, w: 2, h: 2, kind: tk },
-                { key: 'hunt_prop_camp', tx: 9.2, ty: 10.2, w: 2, h: 2, kind: 'camp' }
+                { key: 'hunt_prop_camp', tx: 9.2, ty: 10.2, w: 2, h: 2, kind: 'camp' },
+                { key: 'overland_obj_wagon', tx: 2.6, ty: 12.6, w: 2.4, h: 2.4, kind: 'rock' },
+                { key: 'overland_obj_bounty_board', tx: 14.6, ty: 11.6, w: 1.6, h: 1.6, kind: 'rock' }
             ];
         }
         const c = fieldDims.cols;
@@ -398,7 +393,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             );
         }
         return list;
-    }, [activeZone, huntStyle, fieldDims, hubIllus]);
+    }, [activeZone, huntStyle, fieldDims]);
 
     const monsterPool = useMemo(() => {
         if (!activeZone) return [];
@@ -496,8 +491,32 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         setAliveCount(monsterSpawnSlots.length);
     }, [activeZone, monsterSpawnSlots, createSpawnedMonster]);
 
+    const gatePostUrl = getArenaPropUrl(huntStyle.tileKey === 'hunt_tile_magye' ? 'mana_obelisk' : huntStyle.tileKey === 'hunt_tile_divine' ? 'holy_pillar' : 'stone_pillar');
     const cols = fieldDims.cols;
     const rows = fieldDims.rows;
+
+    /** 걷는 데 막히지 않는 꾸밈: 둘레 숲과 들판의 풀숲. 단위는 칸, y는 발 자리 */
+    const scenery = useMemo(() => {
+        let seed = cols * 31 + rows * 17 + (activeZone ? activeZoneIndex * 101 : 7);
+        const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+        const kind = huntStyle.treeKind;
+        const tree = getInteriorPropSpriteUrl(kind === 'rift' ? 'hunt_prop_obsidian' : kind === 'pillar' ? 'hunt_prop_ruin_pillar' : 'hunt_prop_tree');
+        const grass = getArenaPropUrl(huntStyle.tileKey === 'hunt_tile_magye' ? 'front_thorn' : 'front_grass');
+        const list: Array<{ url: string; x: number; y: number; h: number; flip: boolean }> = [];
+        const put = (url: string, x: number, y: number, h: number) => list.push({ url, x, y, h: h * (0.88 + rand() * 0.28), flip: rand() < 0.5 });
+        for (let x = 0; x <= cols; x += 1.5) { put(tree, x, 0.35, 3); put(tree, x + 0.8, 0.95, 2.6); }
+        for (let y = 2.4; y < rows - 0.5; y += 1.9) { put(tree, 0.25, y, 2.7); put(tree, cols - 0.25, y, 2.7); put(grass, 1.3, y + 0.5, 1); put(grass, cols - 1.3, y + 0.5, 1); }
+        const mid = cols / 2;
+        for (let x = 0.5; x < cols; x += 1.6) if (Math.abs(x - mid) > 3.2) put(grass, x, rows + 0.15, 1.5);
+        for (let k = Math.round((cols * rows) / 18); k > 0; k--) {
+            const x = 1.8 + rand() * (cols - 3.6), y = 2.4 + rand() * (rows - 4);
+            if (Math.abs(x - mid) < 2.2 || (activeZone && Math.abs(y - rows / 2) < 1.4)) continue;
+            if (!activeZone && zones.some(z => Math.hypot(z.tx + 0.5 - x, z.ty + 0.5 - y) < 1.8)) continue;
+            put(grass, x, y, 0.75);
+        }
+        return list;
+    }, [cols, rows, activeZone, activeZoneIndex, huntStyle, zones]);
+    useEffect(() => { new Set([...scenery.map(s => s.url), ...fieldProps.map(f => getInteriorPropSpriteUrl(f.key)), gatePostUrl]).forEach(url => { loadCityAssetImage(url); }); }, [scenery, fieldProps, gatePostUrl]);
 
     const solidSet = useMemo(() => {
         const set = new Set<string>();
@@ -526,7 +545,6 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     useEffect(() => {
         loadRpgSpriteImage(playerSpriteUrl);
-        if (hubIllusUrl) loadCityAssetImage(hubIllusUrl);
         (['ground', 'road', 'plaza', 'wall'] as TerrainTilePart[]).forEach(p => {
             loadCityAssetImage(getTerrainTileUrl(cultureKey, p));
         });
@@ -548,7 +566,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             'hunt_prop_ruin_pillar',
             'hunt_prop_rift_stone'
         ].forEach(k => loadCityAssetImage(getInteriorPropSpriteUrl(k)));
-    }, [playerSpriteUrl, cultureKey, hubIllusUrl]);
+    }, [playerSpriteUrl, cultureKey]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -567,7 +585,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
 
     const playerRef = useRef({
         x: (initialPlayerTile?.tx ?? 11.5) * CITY_TILE_SIZE,
-        y: (initialPlayerTile?.ty ?? (hubIllus ? 11.6 : 13.5)) * CITY_TILE_SIZE,
+        y: (initialPlayerTile?.ty ?? 13.5) * CITY_TILE_SIZE,
         dir: 'up' as SpriteDirection,
         moving: false,
         walkFrame: 1,
@@ -578,7 +596,9 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const { zoomRef } = useCanvasZoom();
+    const { zoom: baseZoom } = useCanvasZoom();
+    // 화면을 꽉 채우는 배율에 사냥터 확대를 곱한다. 그리기·클릭·작은 지도가 같은 값을 쓴다
+    const mapZoom = baseZoom * Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE * GROUND_FLAT + SKY_H)) * huntZoomFor(viewportSize.w);
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
     const battleGraceRef = useRef<number>(Date.now() + 1200);
@@ -608,7 +628,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         setSelectedZone(null);
         setActiveZone(null);
         playerRef.current.x = 11.5 * CITY_TILE_SIZE;
-        playerRef.current.y = (hubIllus ? 11.6 : 13.5) * CITY_TILE_SIZE;
+        playerRef.current.y = 13.5 * CITY_TILE_SIZE;
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
@@ -619,7 +639,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 JSON.stringify({ charId: character.id, city, zoneId: null })
             );
         } catch {}
-    }, [character.id, city, hubIllus]);
+    }, [character.id, city]);
 
     useEffect(() => {
         try {
@@ -674,18 +694,18 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     const encounterPos = useMemo(() => {
         if (activeZone) return null;
         const sx = initialPlayerTile?.tx ?? 11.5;
-        const sy = initialPlayerTile?.ty ?? (hubIllus ? 11.6 : 13.5);
+        const sy = initialPlayerTile?.ty ?? 13.5;
         const farFromZones = (tx: number, ty: number) => zones.every(z => Math.hypot(z.tx + 0.5 - tx, z.ty + 0.5 - ty) > 2.4);
         for (const [dx, dy] of [[3, 0], [-3, 0], [4, -2], [-4, -2], [2, -3], [-2, -3], [5, 1], [-5, 1]]) {
             const tx = sx + dx;
             const ty = sy + dy;
             const px = tx * CITY_TILE_SIZE;
             const py = ty * CITY_TILE_SIZE;
-            const blocked = hubIllus ? isAreaPointBlocked(hubIllus, CITY_TILE_SIZE, px, py) : tx < 1 || ty < 1 || tx > HUB_COLS - 1 || ty > HUB_ROWS - 2;
+            const blocked = tx < 1 || ty < 1 || tx > HUB_COLS - 1 || ty > HUB_ROWS - 2;
             if (!blocked && farFromZones(tx, ty)) return { x: px, y: py };
         }
         return null;
-    }, [activeZone, hubIllus, zones, initialPlayerTile?.tx, initialPlayerTile?.ty]);
+    }, [activeZone, zones, initialPlayerTile?.tx, initialPlayerTile?.ty]);
     const encounter = useStandingEncounter({
         character,
         place: activeZone ? null : 'outskirts',
@@ -772,19 +792,49 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         };
     }, [handleInteract, onExitToCity, exitFieldToHub, activeZone, selectedZone]);
 
+    const readMinimap = () => {
+        const ts = CITY_TILE_SIZE, worldW = cols * ts, worldH = rows * ts;
+        const img = fieldGroundUrl ? getCachedCityAssetImage(fieldGroundUrl) : null;
+        const marks: HuntMapMark[] = [];
+        if (activeZone) {
+            for (const m of monstersRef.current) if (m.respawnTimer <= 0) marks.push({ x: m.px, y: m.py, color: '#fb7185', kind: 'monster' });
+            if (nextZone) marks.push({ x: worldW / 2, y: 1.7 * ts, color: nextZone.color || '#22d3ee', kind: 'portal' });
+            marks.push({ x: worldW / 2, y: (rows - 1) * ts, color: '#fde047', kind: 'exit' });
+        } else {
+            for (const z of zones) marks.push({ x: (z.tx + 0.5) * ts, y: (z.ty + 0.5) * ts, color: z.color, kind: 'portal' });
+            for (const en of tiledEntrancesRef.current) marks.push({ x: en.tx * ts, y: en.ty * ts, color: '#7dd3fc', kind: 'portal' });
+            marks.push({ x: 12 * ts, y: (rows - 1) * ts, color: '#fde047', kind: 'exit' });
+        }
+        return {
+            worldW, worldH, marks,
+            ground: img && img.complete && img.naturalWidth > 0 ? img : null,
+            view: { x: cameraRef.current.x / mapZoom, y: cameraRef.current.y / (mapZoom * GROUND_FLAT), w: viewportSize.w / mapZoom, h: viewportSize.h / (mapZoom * GROUND_FLAT) },
+            player: { x: playerRef.current.x, y: playerRef.current.y }
+        };
+    };
+
+    /** 작은 지도에서 포탈을 누르면 입장 창을 연다 (큰 화면에서 포탈을 누른 것과 같다) */
+    const pickOnMinimap = (x: number, y: number) => {
+        if (activeZone) return;
+        const far = (z: PlacedHuntZone) => Math.hypot(x - (z.tx + 0.5) * CITY_TILE_SIZE, y - (z.ty + 0.5) * CITY_TILE_SIZE);
+        const near = zones.filter(z => far(z) <= 70).sort((a, b) => far(a) - far(b))[0];
+        if (near) setSelectedZone(near);
+    };
+
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = mapRect(canvas, e);
-        // 그림 허브는 화면을 꽉 채우도록 기본 배율을 더 키운다 (그리기와 같은 값)
-        const clickFit = hubIllus && !activeZone ? Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)) : 1;
-        const zoom = zoomRef.current * clickFit;
+        const rect = canvas.getBoundingClientRect();
+        const zoom = mapZoom;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
-        const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
+        const wy = (e.clientY - rect.top + cameraRef.current.y) / (zoom * GROUND_FLAT);
+        /** 서 있는 것의 몸(발에서 위로 tall)을 눌렀는가 */
+        const onBody = (x: number, footY: number, half: number, tall: number) =>
+            Math.abs(wx - x) <= half && (wy - footY) * GROUND_FLAT <= 14 && (footY - wy) * GROUND_FLAT <= tall;
 
         if (!activeZone) {
             const enc = encounterRef.current;
-            if (enc.present && enc.pos && Math.hypot(wx - enc.pos.x, wy - (enc.pos.y - 14)) <= 30 && enc.isNear(playerRef.current.x, playerRef.current.y)) {
+            if (enc.present && enc.pos && onBody(enc.pos.x, enc.pos.y + 12, 24, 50) && enc.isNear(playerRef.current.x, playerRef.current.y)) {
                 enc.open();
                 return;
             }
@@ -799,14 +849,12 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             for (const z of zones) {
                 const zx = (z.tx + 0.5) * CITY_TILE_SIZE;
                 const zy = (z.ty + 0.5) * CITY_TILE_SIZE;
-                if (Math.hypot(wx - zx, wy - zy) <= 36) {
+                if (onBody(zx, zy + 26, 36, 86)) {
                     setSelectedZone(z);
                     return;
                 }
             }
-            const clickExit = hubIllus
-                ? wx >= hubIllus.exit.x0 * CITY_TILE_SIZE && wx <= hubIllus.exit.x1 * CITY_TILE_SIZE && wy >= (hubIllus.exit.y - 0.6) * CITY_TILE_SIZE
-                : wx >= 10 * CITY_TILE_SIZE && wx <= 14 * CITY_TILE_SIZE && wy >= (rows - 1) * CITY_TILE_SIZE - 12;
+            const clickExit = wx >= 10 * CITY_TILE_SIZE && wx <= 14 * CITY_TILE_SIZE && wy >= (rows - 1) * CITY_TILE_SIZE - 12;
             if (clickExit) {
                 onExitToCity();
                 return;
@@ -815,13 +863,13 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             if (nextZone) {
                 const nx = (cols / 2) * CITY_TILE_SIZE;
                 const ny = 1.7 * CITY_TILE_SIZE;
-                if (Math.hypot(wx - nx, wy - ny) <= 38) {
+                if (onBody(nx, ny + 26, 38, 80)) {
                     enterHuntZone(nextZone);
                     return;
                 }
             }
             for (const m of monstersRef.current) {
-                if (m.respawnTimer <= 0 && Math.hypot(wx - m.px, wy - m.py) <= 30) {
+                if (m.respawnTimer <= 0 && onBody(m.px, m.py + 14, 28, 56)) {
                     if (Math.hypot(m.px - playerRef.current.x, m.py - playerRef.current.y) <= CITY_TILE_SIZE * 2.2) {
                         engageMonster(m);
                         return;
@@ -851,7 +899,6 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         let labelTick = 0;
 
         const isBlocked = (px: number, py: number) => {
-            if (hubIllus && !activeZone) return isAreaPointBlocked(hubIllus, CITY_TILE_SIZE, px, py);
             const tx = Math.floor(px / CITY_TILE_SIZE);
             const ty = Math.floor(py / CITY_TILE_SIZE);
             if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) return true;
@@ -936,10 +983,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
             const pty = Math.floor(p.y / CITY_TILE_SIZE);
             const exitMin = activeZone ? Math.floor(cols / 2) - 2 : 10;
             const exitMax = activeZone ? Math.floor(cols / 2) + 1 : 13;
-            // 그림 허브: 성문 윗면(출구 높이)에 닿으면 바로 나간다
-            const atExit = hubIllus && !activeZone
-                ? p.y >= hubIllus.exit.y * CITY_TILE_SIZE && p.x >= hubIllus.exit.x0 * CITY_TILE_SIZE && p.x <= hubIllus.exit.x1 * CITY_TILE_SIZE
-                : pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax;
+            const atExit = pty >= rows - 1 && ptx >= exitMin && ptx <= exitMax;
             if (Date.now() > exitCooldownRef.current && atExit) {
                 if (activeZone) exitFieldToHub();
                 else onExitToCity();
@@ -1057,25 +1101,66 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            const illusFit = hubIllus && !activeZone ? Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH) : 1;
-            const zoom = zoomRef.current * illusFit;
+            const zoom = mapZoom;
             const scaledW = mapW * zoom;
-            const scaledH = mapH * zoom;
+            const scaledH = mapH * zoom * GROUND_FLAT;
             cameraRef.current.x = scaledW < viewportSize.w
                 ? -Math.floor((viewportSize.w - scaledW) / 2)
                 : Math.round(Math.max(0, Math.min(scaledW - viewportSize.w, p.x * zoom - viewportSize.w / 2)));
-            cameraRef.current.y = scaledH < viewportSize.h
-                ? -Math.floor((viewportSize.h - scaledH) / 2)
-                : Math.round(Math.max(0, Math.min(scaledH - viewportSize.h, p.y * zoom - viewportSize.h / 2)));
+            cameraRef.current.y = Math.round(Math.max(-SKY_H * zoom, Math.min(scaledH - viewportSize.h, p.y * zoom * GROUND_FLAT - viewportSize.h * 0.58)));
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
-            tiltMap(canvas, playerRef.current.x * zoomRef.current * (hubIllus && !activeZone ? Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)) : 1) - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();
                 ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
-                ctx.scale(zoom, zoom);
+                ctx.scale(zoom, zoom * GROUND_FLAT);
+
+                // 바닥은 눕힌 채로 먼저 그리고, 서 있는 것은 모아 두었다가 뒤에서 앞으로 그린다
+                const stand = (x: number, y: number, draw: () => void) => {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.scale(1, 1 / GROUND_FLAT);
+                    ctx.translate(-x, -y);
+                    draw();
+                    ctx.restore();
+                };
+                const actors: Array<{ y: number; draw: () => void }> = [];
+                const raise = (x: number, y: number, draw: () => void) => { actors.push({ y, draw: () => stand(x, y, draw) }); };
+                /** 발 자리(x, y)에 높이 h로 세운다. 주인공을 가리면 비쳐 보인다 */
+                const raiseImage = (img: HTMLImageElement, x: number, y: number, h: number, flip = false) => raise(x, y, () => {
+                    const w = (h * img.naturalWidth) / img.naturalHeight;
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+                    ctx.beginPath();
+                    ctx.ellipse(x, y - 3, w * 0.36, w * 0.1, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    const behind = p.y + 14 < y && (y - p.y) * GROUND_FLAT < h && Math.abs(x - p.x) < w * 0.45;
+                    if (behind && h > 50) ctx.globalAlpha = 0.5;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.translate(x, y);
+                    if (flip) ctx.scale(-1, 1);
+                    ctx.drawImage(img, -w / 2, -h, w, h);
+                });
+                const skyTop = -SKY_H / GROUND_FLAT;
+                const skyHour = parseHour(character.currentTime);
+                const skyTone = huntStyle.tileKey === 'hunt_tile_magye' ? ['#1c0a18', '#7a2a35'] : skyHour >= 17 && skyHour < 20 ? ['#5b4a7a', '#f0a36b'] : ['#6fa8d6', '#dcebd8'];
+                const sky = ctx.createLinearGradient(0, skyTop, 0, 0);
+                sky.addColorStop(0, skyTone[0]);
+                sky.addColorStop(1, skyTone[1]);
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, skyTop, mapW, -skyTop + 1);
+
+                // 글자 판은 맵처럼 커지지 않게, (x, y)를 붙잡고 확대한 만큼 줄여 그린다
+                const plate = (x: number, y: number, draw: () => void) => {
+                    const k = 1 / huntZoomFor(viewportSize.w);
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.scale(k, k);
+                    ctx.translate(-x, -y);
+                    draw();
+                    ctx.restore();
+                };
 
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
                 const roadImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
@@ -1083,16 +1168,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 const customHuntGround = getCachedCityAssetImage(getInteriorPropSpriteUrl(huntStyle.tileKey));
                 const customHuntTrail = getCachedCityAssetImage(getInteriorPropSpriteUrl('hunt_tile_trail'));
 
-                // 그림 허브: 통짜 그림 한 장이 바닥·울타리·성문·소품을 모두 대신한다
-                const drawIllusHub = Boolean(hubIllus && hubIllusUrl && !activeZone);
-                if (drawIllusHub && hubIllusUrl) {
-                    ctx.fillStyle = '#0b1020';
-                    ctx.fillRect(0, 0, mapW, mapH);
-                    const hubImg = getCachedCityAssetImage(hubIllusUrl);
-                    if (hubImg && hubImg.complete && hubImg.naturalWidth > 0) ctx.drawImage(hubImg, 0, 0, mapW, mapH);
-                }
-
-                const fieldPic = activeZone && fieldGroundUrl ? getCachedCityAssetImage(fieldGroundUrl) : null;
+                const fieldPic = fieldGroundUrl ? getCachedCityAssetImage(fieldGroundUrl) : null;
                 const fieldPicReady = !!(fieldPic && fieldPic.complete && fieldPic.naturalWidth > 0);
                 if (fieldPicReady && fieldPic) {
                     ctx.imageSmoothingEnabled = true;
@@ -1100,7 +1176,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     ctx.imageSmoothingEnabled = false;
                 }
 
-                for (let r = 0; r < rows && !drawIllusHub; r++) {
+                for (let r = 0; r < rows && !fieldPicReady; r++) {
                     for (let c = 0; c < cols; c++) {
                         const x = c * CITY_TILE_SIZE;
                         const y = r * CITY_TILE_SIZE;
@@ -1114,7 +1190,6 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                             }
                             continue;
                         }
-                        if (fieldPicReady) continue; // 바닥은 그림이 이미 그렸다 (가장자리 벽만 타일로)
                         const isPortalPad = !activeZone && zones.some(z => Math.abs(c - z.tx) <= 1 && Math.abs(r - z.ty) <= 1 && (Math.abs(c - z.tx) + Math.abs(r - z.ty) <= 1));
                         const isHubCrossroad = !activeZone && c >= 10 && c <= 13 && r >= 10 && r <= 12;
                         const isTrail = activeZone
@@ -1139,10 +1214,10 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         }
                     }
                 }
-                // 출구: 노란 칸 대신 돌 문턱 + 등 달린 문기둥
-                if (!drawIllusHub) {
-                    const gh = parseHour(character.currentTime);
-                    drawStreetGate(ctx, CITY_TILE_SIZE, rows, exitMin, exitMax, null, gh >= 19 || gh < 5, now, false);
+                // 출구 양옆에 석등을 세운다
+                const lamp = getCachedCityAssetImage(gatePostUrl);
+                if (lamp && lamp.complete && lamp.naturalWidth > 0) for (const c of [exitMin - 0.3, exitMax + 1.3]) {
+                    raiseImage(lamp, c * CITY_TILE_SIZE, (rows - 0.35) * CITY_TILE_SIZE, 82);
                 }
 
                 const ts = CITY_TILE_SIZE;
@@ -1162,60 +1237,42 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         ctx.fill();
                     }
                     const img = getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
-                    if (img && img.complete && img.naturalWidth > 0) {
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'low';
-                        const scale = Math.min(pw / img.naturalWidth, ph / img.naturalHeight);
-                        const dw = img.naturalWidth * scale;
-                        const dh = img.naturalHeight * scale;
-                        ctx.drawImage(img, px + (pw - dw) / 2, py + ph - dh, dw, dh);
-                    } else {
-                        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-                        ctx.beginPath();
-                        ctx.ellipse(px + pw / 2, py + ph - 8, pw * 0.36, 9, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.font = '28px sans-serif';
-                        ctx.textAlign = 'center';
-                        const emoji =
-                            pr.kind === 'tree'
-                                ? '🌲'
-                                : pr.kind === 'rock'
-                                    ? '🪨'
-                                    : pr.kind === 'nest'
-                                        ? '🦴'
-                                        : pr.kind === 'camp'
-                                            ? '🔥'
-                                            : pr.kind === 'pillar'
-                                                ? '🏛️'
-                                                : '🌀';
-                        ctx.fillText(emoji, px + pw / 2, py + ph / 2 + 10);
-                    }
+                    const tall = ph * (pr.kind === 'nest' ? 0.75 : pr.kind === 'camp' ? 1 : pr.kind === 'rock' ? 1.15 : 1.7);
+                    if (img && img.complete && img.naturalWidth > 0) raiseImage(img, px + pw / 2, py + ph, tall);
                 });
+                for (const s of scenery) {
+                    const img = getCachedCityAssetImage(s.url);
+                    if (img && img.complete && img.naturalWidth > 0) raiseImage(img, s.x * ts, s.y * ts, s.h * ts, s.flip);
+                }
 
                 if (!activeZone) {
                     // Hub Zone Portals (Upgraded Arcane Shrines)
                     zones.forEach((z, idx) => {
                         const cx = (z.tx + 0.5) * ts;
                         const cy = (z.ty + 0.5) * ts;
-                        drawFieldPortal(ctx, cx, cy, z.color, now, { seed: idx });
-                        ctx.textAlign = 'center';
+                        raise(cx, cy + 26, () => {
+                            drawFieldPortal(ctx, cx, cy, z.color, now, { seed: idx });
+                            ctx.textAlign = 'center';
 
-                        // Crisp dark-glass nameplate
-                        const title = `${z.zone.name}`;
-                        const lvlText = `Lv.${z.zone.levelRange[0]}~${z.zone.levelRange[1]}`;
-                        ctx.font = 'bold 10px sans-serif';
-                        const tw = Math.max(76, ctx.measureText(title).width + 18);
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-                        ctx.beginPath();
-                        ctx.roundRect(cx - tw / 2, cy - 62, tw, 27, 6);
-                        ctx.fill();
-                        ctx.strokeStyle = z.color;
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.fillText(title, cx, cy - 48);
-                        ctx.fillStyle = '#fde047';
-                        ctx.fillText(lvlText, cx, cy - 38);
+                            // Crisp dark-glass nameplate
+                            plate(cx, cy - 35, () => {
+                                const title = `${z.zone.name}`;
+                                const lvlText = `Lv.${z.zone.levelRange[0]}~${z.zone.levelRange[1]}`;
+                                ctx.font = 'bold 10px sans-serif';
+                                const tw = Math.max(76, ctx.measureText(title).width + 18);
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                                ctx.beginPath();
+                                ctx.roundRect(cx - tw / 2, cy - 62, tw, 27, 6);
+                                ctx.fill();
+                                ctx.strokeStyle = z.color;
+                                ctx.lineWidth = 1.2;
+                                ctx.stroke();
+                                ctx.fillStyle = '#f8fafc';
+                                ctx.fillText(title, cx, cy - 48);
+                                ctx.fillStyle = '#fde047';
+                                ctx.fillText(lvlText, cx, cy - 38);
+                            });
+                        });
                     });
                 } else {
 
@@ -1237,45 +1294,49 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         const mx = Math.round(m.px);
                         const my = Math.round(m.py);
                         const bob = Math.sin(now * 0.006 + mx * 0.05) * 2;
-                        ctx.fillStyle = m.isElite ? 'rgba(239, 68, 68, 0.42)' : 'rgba(0, 0, 0, 0.34)';
-                        ctx.beginPath();
-                        ctx.ellipse(mx, my + 12, 14, 6, 0, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        const mSprite = getFieldMonsterSprite(m.visualUrl);
-                        const mImg = !mSprite && m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
-                        if (drawFieldMonsterSheet(ctx, m.visualUrl, m, mx, my, my + 14, m.isElite ? 62 : 54, m.dir === 'left')) {
-                            // 동작 띠가 있는 몬스터는 걷는 그림으로
-                        } else if (mSprite) {
-                            drawFieldMonsterSprite(ctx, mSprite, mx, my + 13 + bob, (m.isElite ? 50 : 44) * monsterScale(m), m.dir === 'left');
-                        } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
-                            ctx.save();
-                            ctx.translate(mx, my - 4 + bob);
-                            if (m.dir === 'left') ctx.scale(-1, 1);
-                            ctx.drawImage(mImg, -20, -22, 40, 40);
-                            ctx.restore();
-                        } else {
-                            ctx.fillStyle = m.isElite ? '#dc2626' : '#f97316';
+                        raise(mx, my + 14, () => {
+                            ctx.fillStyle = m.isElite ? 'rgba(239, 68, 68, 0.42)' : 'rgba(0, 0, 0, 0.34)';
                             ctx.beginPath();
-                            ctx.arc(mx, my - 6 + bob, 13, 0, Math.PI * 2);
+                            ctx.ellipse(mx, my + 12, 14, 6, 0, 0, Math.PI * 2);
                             ctx.fill();
-                            ctx.font = '16px sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('👾', mx, my - 1 + bob);
-                        }
 
-                        const mLabel = `${m.isElite ? '👑 ' : ''}${m.name} Lv.${m.level}`;
-                        ctx.font = 'bold 9px sans-serif';
-                        ctx.textAlign = 'center';
-                        const lw = Math.max(54, ctx.measureText(mLabel).width + 8);
-                        ctx.fillStyle = m.isElite ? 'rgba(127, 29, 29, 0.92)' : 'rgba(15, 23, 42, 0.88)';
-                        ctx.fillRect(mx - lw / 2, my + 14, lw, 12);
-                        ctx.fillStyle = m.isElite ? '#fde047' : '#fca5a5';
-                        ctx.fillText(mLabel, mx, my + 23);
+                            const mSprite = getFieldMonsterSprite(m.visualUrl);
+                            const mImg = !mSprite && m.visualUrl ? monsterImgCacheRef.current.get(m.visualUrl) : null;
+                            if (drawFieldMonsterSheet(ctx, m.visualUrl, m, mx, my, my + 14, m.isElite ? 62 : 54, m.dir === 'left')) {
+                                // 동작 띠가 있는 몬스터는 걷는 그림으로
+                            } else if (mSprite) {
+                                drawFieldMonsterSprite(ctx, mSprite, mx, my + 13 + bob, (m.isElite ? 50 : 44) * monsterScale(m), m.dir === 'left');
+                            } else if (mImg && mImg.complete && mImg.naturalWidth > 0) {
+                                ctx.save();
+                                ctx.translate(mx, my - 4 + bob);
+                                if (m.dir === 'left') ctx.scale(-1, 1);
+                                ctx.drawImage(mImg, -20, -22, 40, 40);
+                                ctx.restore();
+                            } else {
+                                ctx.fillStyle = m.isElite ? '#dc2626' : '#f97316';
+                                ctx.beginPath();
+                                ctx.arc(mx, my - 6 + bob, 13, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.font = '16px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillText('👾', mx, my - 1 + bob);
+                            }
 
-                        if (m.isAlerted) {
-                            drawMonsterAlertMark(ctx, mx, my - 30 + bob, now);
-                        }
+                            plate(mx, my + 14, () => {
+                                const mLabel = `${m.isElite ? '👑 ' : ''}${m.name} Lv.${m.level}`;
+                                ctx.font = 'bold 9px sans-serif';
+                                ctx.textAlign = 'center';
+                                const lw = Math.max(54, ctx.measureText(mLabel).width + 8);
+                                ctx.fillStyle = m.isElite ? 'rgba(127, 29, 29, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+                                ctx.fillRect(mx - lw / 2, my + 14, lw, 12);
+                                ctx.fillStyle = m.isElite ? '#fde047' : '#fca5a5';
+                                ctx.fillText(mLabel, mx, my + 23);
+                            });
+
+                            if (m.isAlerted) {
+                                drawMonsterAlertMark(ctx, mx, my - 30 + bob, now);
+                            }
+                        });
                     });
                 }
 
@@ -1283,95 +1344,106 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 if (activeZone && nextZone) {
                     const nx = (cols / 2) * ts;
                     const ny = 1.7 * ts;
-                    drawFieldPortal(ctx, nx, ny, nextZone.color || '#22d3ee', now, { seed: 11 });
-                    ctx.textAlign = 'center';
+                    raise(nx, ny + 26, () => {
+                        drawFieldPortal(ctx, nx, ny, nextZone.color || '#22d3ee', now, { seed: 11 });
+                        ctx.textAlign = 'center';
 
-                    const nextLabel = `다음 영역: ${nextZone.zone.name} (Lv.${nextZone.zone.levelRange[0]}~${nextZone.zone.levelRange[1]})`;
-                    ctx.font = 'bold 10px sans-serif';
-                    const ntw = Math.max(110, ctx.measureText(nextLabel).width + 14);
-                    ctx.fillStyle = 'rgba(8, 51, 68, 0.94)';
-                    ctx.fillRect(nx - ntw / 2, ny + 30, ntw, 15);
-                    ctx.strokeStyle = '#22d3ee';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(nx - ntw / 2, ny + 30, ntw, 15);
-                    ctx.fillStyle = '#a5f3fc';
-                    ctx.fillText(nextLabel, nx, ny + 41);
+                        plate(nx, ny + 30, () => {
+                            const nextLabel = `다음 영역: ${nextZone.zone.name} (Lv.${nextZone.zone.levelRange[0]}~${nextZone.zone.levelRange[1]})`;
+                            ctx.font = 'bold 10px sans-serif';
+                            const ntw = Math.max(110, ctx.measureText(nextLabel).width + 14);
+                            ctx.fillStyle = 'rgba(8, 51, 68, 0.94)';
+                            ctx.fillRect(nx - ntw / 2, ny + 30, ntw, 15);
+                            ctx.strokeStyle = '#22d3ee';
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(nx - ntw / 2, ny + 30, ntw, 15);
+                            ctx.fillStyle = '#a5f3fc';
+                            ctx.fillText(nextLabel, nx, ny + 41);
+                        });
+                    });
                 }
 
                 // Exit label
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                const labelAt = hubIllus && !activeZone ? hubIllus.exitLabelAt : null;
-                const exitCx = labelAt ? labelAt[0] * ts : (activeZone ? Math.floor(cols / 2) : 12) * ts;
-                const exitBottom = labelAt ? labelAt[1] * ts + 13 : (rows - 1) * ts;
-                ctx.fillRect(exitCx - 66, exitBottom - 20, 132, 18);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도시외곽으로' : '🚪 도시로 귀환'), exitCx, exitBottom - 7);
+                const exitCx = (activeZone ? Math.floor(cols / 2) : 12) * ts;
+                const exitBottom = (rows - 0.15) * ts;
+                actors.push({ y: rows * ts + 1, draw: () => stand(exitCx, exitBottom, () => {
+                    plate(exitCx, exitBottom - 2, () => {
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                        ctx.fillRect(exitCx - 66, exitBottom - 20, 132, 18);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(activeZone ? '🚪 사냥터 입구로' : (exitsToField ? '🚪 도시외곽으로' : '🚪 도시로 귀환'), exitCx, exitBottom - 7);
+                    });
+                }) });
 
                 // Tiled 맵 입구 (허브에서만)
                 if (!activeZone) {
                     for (const en of tiledEntrancesRef.current) {
                         const ex = en.tx * ts;
                         const ey = en.ty * ts;
-                        drawFieldPortal(ctx, ex, ey, '#7dd3fc', now, { seed: 7, scale: 0.85 });
-                        ctx.font = 'bold 10px sans-serif';
-                        ctx.textAlign = 'center';
-                        const lw = ctx.measureText(en.label).width + 12;
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                        ctx.fillRect(ex - lw / 2, ey - ts * 0.95, lw, 15);
-                        ctx.fillStyle = '#7dd3fc';
-                        ctx.fillText(en.label, ex, ey - ts * 0.95 + 11);
+                        raise(ex, ey + 22, () => {
+                            drawFieldPortal(ctx, ex, ey, '#7dd3fc', now, { seed: 7, scale: 0.85 });
+                            ctx.font = 'bold 10px sans-serif';
+                            ctx.textAlign = 'center';
+                            const lw = ctx.measureText(en.label).width + 12;
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                            ctx.fillRect(ex - lw / 2, ey - ts * 0.95, lw, 15);
+                            ctx.fillStyle = '#7dd3fc';
+                            ctx.fillText(en.label, ex, ey - ts * 0.95 + 11);
+                        });
                     }
                 }
 
-                if (!activeZone) encounterRef.current.draw(ctx);
+                const met = encounterRef.current;
+                if (!activeZone && met.present && met.pos) raise(met.pos.x, met.pos.y + 12, () => met.draw(ctx));
 
                 // 파티 동료 (플레이어 발자취를 따라 걷기)
                 partyTrailRef.current.update(p.x, p.y, p.dir);
-                drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 14 });
+                actors.push({ y: p.y + 13, draw: () => {
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 14, stand });
+                } });
 
                 // Draw Player
                 const ax = Math.round(p.x);
                 const ay = Math.round(p.y);
                 const sheet = getCachedRpgSpriteImage(playerSpriteUrl);
-                ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                ctx.beginPath();
-                ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
-                if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                    const fw = Math.floor(sheet.naturalWidth / 3);
-                    const fh = Math.floor(sheet.naturalHeight / 4);
-                    const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
-                    ctx.imageSmoothingEnabled = false;
-                    drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44));
-                } else {
-                    ctx.fillStyle = '#facc15';
+                raise(ax, ay + 14, () => {
+                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
                     ctx.beginPath();
-                    ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                    ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
                     ctx.fill();
-                }
-                ctx.font = 'bold 10px sans-serif';
-                ctx.textAlign = 'center';
-                const nw = Math.max(44, ctx.measureText(character.name).width + 10);
-                ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
-                ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
-                ctx.fillStyle = '#fef08a';
-                ctx.fillText(character.name, ax, ay + 24);
-
-                // 숲·성벽·성문 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
-                if (drawIllusHub && hubIllus?.occ && hubIllusUrl) {
-                    const hubOccImg = getCachedCityAssetImage(hubIllusUrl);
-                    if (hubOccImg && hubOccImg.complete && hubOccImg.naturalWidth > 0) {
-                        drawSacredDepthOcclusion(ctx, hubOccImg, hubIllus.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
+                    if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                        const fw = Math.floor(sheet.naturalWidth / 3);
+                        const fh = Math.floor(sheet.naturalHeight / 4);
+                        const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
+                        ctx.imageSmoothingEnabled = false;
+                        drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44));
+                    } else {
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath();
+                        ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                        ctx.fill();
                     }
-                }
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    plate(ax, ay + 14, () => {
+                        const nw = Math.max(44, ctx.measureText(character.name).width + 10);
+                        ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
+                        ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillText(character.name, ax, ay + 24);
+                    });
+                });
+
+                actors.sort((a, b) => a.y - b.y);
+                for (const a of actors) a.draw();
 
                 // Night Darkness Overlay
                 const h = parseHour(character.currentTime);
                 if (h >= 20 || h < 5) {
                     ctx.fillStyle = 'rgba(10, 14, 42, 0.48)';
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, skyTop, mapW, mapH - skyTop);
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
                     const grad = ctx.createRadialGradient(p.x, p.y - 6, 6, p.x, p.y - 6, 105);
@@ -1384,7 +1456,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     ctx.restore();
                 } else if (h >= 17 && h < 20) {
                     ctx.fillStyle = 'rgba(190, 60, 40, 0.16)';
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, skyTop, mapW, mapH - skyTop);
                 }
 
                 // 계절 파티클 25개 풀링 + 외곽 위협 말풍선
@@ -1419,14 +1491,16 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 const curExploreEvents = exploreEventsRef.current;
                 if ((exploreVisualUntilRef.current > Date.now() && curExploreEvents.length > 0) || hasPendingAmbushRef.current) {
                     const topEv = curExploreEvents[0];
-                    drawCanvasSpeechBubble(
-                        ctx,
-                        p.x,
-                        p.y,
-                        topEv?.emoji || '⚡',
-                        topEv?.bubbleText || '주변에 강적의 기척이!',
-                        topEv?.tone || 'warning'
-                    );
+                    stand(p.x, p.y, () => {
+                        drawCanvasSpeechBubble(
+                            ctx,
+                            p.x,
+                            p.y,
+                            topEv?.emoji || '⚡',
+                            topEv?.bubbleText || '주변에 강적의 기척이!',
+                            topEv?.tone || 'warning'
+                        );
+                    });
                 }
 
                 ctx.restore();
@@ -1442,6 +1516,8 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
         nextZone,
         zones,
         fieldProps,
+        scenery,
+        gatePostUrl,
         monsterSpawnSlots,
         createSpawnedMonster,
         enterHuntZone,
@@ -1451,9 +1527,8 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
         cols,
         rows,
         solidSet,
-        hubIllus,
-        hubIllusUrl,
         viewportSize,
+        mapZoom,
         playerSpriteUrl,
         character.name,
         character.currentTime,
@@ -1581,6 +1656,8 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     </div>
                 </div>
             )}
+
+            {!selectedZone && <HuntMinimap read={readMinimap} onPick={pickOnMinimap} />}
 
             {/* 통합 D-Pad + 카메라 줌 컨트롤 */}
             <UnifiedCanvasDpad

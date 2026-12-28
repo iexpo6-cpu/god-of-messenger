@@ -172,6 +172,8 @@ export class PartyTrail {
 }
 
 export interface FollowerDrawSpec {
+    /** 바닥만 눕힌 화면에서 (x, 발 y)를 붙잡고 인물을 세워 그린다 */
+    stand?: (x: number, y: number, draw: () => void) => void;
     /** 스프라이트 사각형: (x + dx, y + dy, w, h) — 플레이어와 같은 값 */
     dx: number;
     dy: number;
@@ -220,32 +222,36 @@ export const drawPartyFollowers = (
         if (f.canBlink && trail.shown[i]?.mode === 'beside' && trail.flashes.some(q => q.at > now)) continue;
         const x = Math.round(pt.x);
         const y = Math.round(pt.y);
-        ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.beginPath();
-        ctx.ellipse(x, y + (spec.shadowDy ?? 0), 11, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        const sheet = getCachedRpgSpriteImage(f.spriteUrl);
-        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-            const fw = sheet.naturalWidth / 3;
-            const fh = sheet.naturalHeight / 4;
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(sheet, frame * fw, (DIRECTION_ROW_MAP[pt.dir] ?? 0) * fh, fw, fh, x + spec.dx, y + spec.dy, spec.w, spec.h);
-        } else {
-            drawFallbackChibiSprite(ctx, x, y + (spec.fallbackFootDy ?? spec.dy + spec.h), spec.w, pt.dir, frame, f.regionKey, f.genderKey);
-        }
-        if (spec.nameDy !== undefined) {
-            ctx.font = 'bold 9px sans-serif';
-            ctx.textAlign = 'center';
-            const nw = Math.max(36, ctx.measureText(f.name).width + 10);
-            ctx.fillStyle = 'rgba(6, 46, 38, 0.82)';
+        const paint = () => {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.beginPath();
-            ctx.roundRect(x - nw / 2, y + spec.nameDy, nw, 13, 4);
+            ctx.ellipse(x, y + (spec.shadowDy ?? 0), 11, 4.5, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#a7f3d0';
-            ctx.fillText(f.name, x, y + spec.nameDy + 10);
-        }
-        ctx.restore();
+            const sheet = getCachedRpgSpriteImage(f.spriteUrl);
+            if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                const fw = sheet.naturalWidth / 3;
+                const fh = sheet.naturalHeight / 4;
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(sheet, frame * fw, (DIRECTION_ROW_MAP[pt.dir] ?? 0) * fh, fw, fh, x + spec.dx, y + spec.dy, spec.w, spec.h);
+            } else {
+                drawFallbackChibiSprite(ctx, x, y + (spec.fallbackFootDy ?? spec.dy + spec.h), spec.w, pt.dir, frame, f.regionKey, f.genderKey);
+            }
+            if (spec.nameDy !== undefined) {
+                ctx.font = 'bold 9px sans-serif';
+                ctx.textAlign = 'center';
+                const nw = Math.max(36, ctx.measureText(f.name).width + 10);
+                ctx.fillStyle = 'rgba(6, 46, 38, 0.82)';
+                ctx.beginPath();
+                ctx.roundRect(x - nw / 2, y + spec.nameDy, nw, 13, 4);
+                ctx.fill();
+                ctx.fillStyle = '#a7f3d0';
+                ctx.fillText(f.name, x, y + spec.nameDy + 10);
+            }
+            ctx.restore();
+        };
+        if (spec.stand) spec.stand(x, y + (spec.shadowDy ?? 0), paint);
+        else paint();
     }
     trail.flashes = trail.flashes.filter(q => drawBlinkFlash(ctx, q.x, q.y, q.kind, q.color, q.at));
 };
