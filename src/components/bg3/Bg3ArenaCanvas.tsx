@@ -1745,6 +1745,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     vfxScale: (skill as any)?.vfxScale,
                     frameAnimation,
                     cutinMs,
+                    foe: caster.team === 'enemy',
                     frameDelayMs,
                     targetScreenPos,
                     // 시전자 손·가슴 높이 (시전자 위 / 날아감 / 뻗음 방식에서 쓴다)
@@ -6360,14 +6361,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 {/* 태블릿/모바일 친화적 터치 확대·축소 컨트롤 플로팅 바 (좌측 상단) */}
                 <div className="absolute top-[calc(var(--hud-top,0px)+4px)] left-2.5 z-20 flex flex-col items-start gap-1">
-                <div className="flex items-center gap-1 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1 shadow-xl backdrop-blur-sm">
+                <div className="flex items-center gap-0.5 rounded-lg bg-[#070b16]/85 border border-amber-200/15 p-0.5 shadow-xl backdrop-blur-sm">
                     <button
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
                             setZoom(z => Math.max(tilted ? 0.9 : 0.5, +(z - 0.35).toFixed(2)));
                         }}
-                        className="min-w-[36px] min-h-[36px] px-2 rounded-lg bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-base border border-amber-200/15 flex items-center justify-center"
+                        className="min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
                         title="화면 축소 (-)"
                     >
                         −
@@ -6378,7 +6379,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             setOverviewMode(false);
                             setZoom(z => Math.min(7, +(z + 0.35).toFixed(2)));
                         }}
-                        className="min-w-[36px] min-h-[36px] px-2 rounded-lg bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-base border border-amber-200/15 flex items-center justify-center"
+                        className="min-w-[28px] min-h-[28px] px-1 rounded-md bg-[#0c1324] hover:bg-[#16203a] active:scale-95 text-slate-100 font-black text-sm border border-amber-200/15 flex items-center justify-center"
                         title="화면 확대 (+)"
                     >
                         +
@@ -6386,7 +6387,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setOverviewMode(v => !v)}
-                        className={`min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center ${
+                        className={`min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${
                             overviewMode
                                 ? 'bg-sky-600/30 border-sky-400 text-sky-200'
                                 : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
@@ -6399,21 +6400,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         type="button"
                         aria-expanded={viewMenuOpen}
                         onClick={() => setViewMenuOpen(v => !v)}
-                        className="min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center bg-[#0c1324] border-amber-200/15 text-slate-300"
+                        className="min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center bg-[#0c1324] border-amber-200/15 text-slate-300"
                         title="카메라 각도와 연출"
                     >
                         🎥 시점
                     </button>
                 </div>
                 {viewMenuOpen && (
-                <div className="flex items-center gap-1 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1 shadow-xl">
+                <div className="flex items-center gap-0.5 rounded-lg bg-[#070b16]/85 border border-amber-200/15 p-0.5 shadow-xl">
                     <button
                         type="button"
                         onClick={() => {
                             setOverviewMode(false);
                             setZoom(defaultZoomRef.current);
                         }}
-                        className="min-h-[36px] px-2 rounded-lg bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-xs border border-amber-200/15 flex items-center justify-center"
+                        className="min-h-[28px] px-1.5 rounded-md bg-[#0c1324]/90 hover:bg-[#16203a] text-amber-300 font-mono font-bold text-[11px] border border-amber-200/15 flex items-center justify-center"
                         title="기본 배율로 초기화"
                     >
                         {overviewMode ? '전체' : `${Math.round(zoom * 100)}%`}
@@ -6423,7 +6424,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             type="button"
                             aria-pressed={cineOn}
                             onClick={() => { saveCinematic(!cineOn); setCineOn(!cineOn); }}
-                            className={`min-h-[36px] px-2.5 rounded-lg text-xs font-bold border flex items-center justify-center ${cineOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
+                            className={`min-h-[28px] px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center ${cineOn ? 'bg-amber-500/25 border-amber-300 text-amber-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}
                             title="카메라 연출 켜기 / 끄기 (기술·처치 때 다가가기)"
                         >
                             🎬 연출
@@ -6433,7 +6434,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 )}
                 {tilted && viewMenuOpen && (
                     <label
-                        className="flex items-center gap-1.5 rounded-xl bg-[#070b16]/85 border border-amber-200/15 px-2.5 min-h-[36px] text-[11px] font-bold text-slate-300 shadow-xl"
+                        className="flex items-center gap-1.5 rounded-xl bg-[#070b16]/85 border border-amber-200/15 px-2 min-h-[28px] text-[11px] font-bold text-slate-300 shadow-xl"
                         title="카메라 각도 (휠 버튼을 누른 채 위아래로 끌기 · PageUp / PageDown)"
                     >
                         세움

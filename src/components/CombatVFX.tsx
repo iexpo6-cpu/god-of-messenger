@@ -1,3 +1,4 @@
+import SkillCutin from './combat/SkillCutin';
 import React, { useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClassTier, SkillFrameAnimation } from '../types';
@@ -42,6 +43,8 @@ export interface CombatVFXData {
     mirror?: boolean;
     /** 스킬명 배너와 배경 번짐 없이 효과만 (동료처럼 곁에서 함께 터지는 것) */
     quiet?: boolean;
+    /** 적이 쓴 기술. 컷신이 반대쪽에서 붉은 선으로 들어온다 */
+    foe?: boolean;
 }
 
 // ============================================================================
@@ -1795,7 +1798,7 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
             )}
 
             {/* 3. 상단 스킬명 타이포그래피 배너 */}
-            {vfx.skillName && !vfx.quiet && (
+            {vfx.skillName && !vfx.quiet && !vfx.illustrationUrl && (
                 <motion.div
                     initial={{ y: -24, opacity: 0, scale: 0.9 }}
                     animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -1862,143 +1865,21 @@ const CombatVFXContent: React.FC<{ vfx: CombatVFXData }> = ({ vfx }) => {
                 </div>
             )}
 
-            {/* 5. 다이나믹 대각선 슬래시 일러스트 컷인 (라스트/파이널/인연 및 커스텀 컷신) */}
+            {/* 5. 일러스트 컷신 (라스트/파이널/인연 및 직접 등록한 그림) */}
             {vfx.illustrationUrl && (() => {
-                const isFinalCutscene = vfx.tier === ClassTier.FINAL || vfx.tier === 'BOND';
-                const cutinDurationSec = vfx.cutinMs
-                    ? Math.min(vfx.cutinMs / 1000, 2.2)
-                    : vfx.duration ? Math.min(vfx.duration / 1000, 2.2) : (isFinalCutscene ? 1.8 : 1.35);
-
-                // 영화식 컷인: 위아래 검은 띠가 닫히고, 기울어진 띠 위로 일러스트(오른쪽)와 스킬명(가운데)이 엇갈려 들어온다
-                const lineColor = isFinalCutscene ? '#fcd34d' : theme.accent;
-                const times = [0, 0.13, 0.84, 1];
-                const tr = { duration: cutinDurationSec, times, ease: 'easeOut' as const };
-
+                const grand = tier === ClassTier.FINAL || tier === 'BOND' || tier === ClassTier.BOND;
                 return (
-                    <div className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
-                        {/* 화면 살짝 어둡게 */}
-                        <motion.div
-                            className="absolute inset-0 bg-black/45"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: [0, 1, 1, 0] }}
-                            transition={tr}
-                        />
-
-                        {/* 위아래 시네마 띠 */}
-                        {(['top', 'bottom'] as const).map(side => (
-                            <motion.div
-                                key={side}
-                                className={`absolute left-0 right-0 h-[12%] bg-black ${side === 'top' ? 'top-0 origin-top' : 'bottom-0 origin-bottom'}`}
-                                initial={{ scaleY: 0 }}
-                                animate={{ scaleY: [0, 1, 1, 0] }}
-                                transition={tr}
-                            >
-                                <div
-                                    className={`absolute left-0 right-0 h-px ${side === 'top' ? 'bottom-0' : 'top-0'}`}
-                                    style={{ background: `linear-gradient(90deg, transparent, ${lineColor}, transparent)` }}
-                                />
-                            </motion.div>
-                        ))}
-
-                        {/* 기울어진 중앙 띠 */}
-                        <motion.div
-                            className="absolute left-[-15%] right-[-15%] top-1/2 h-[34%] min-h-[150px] max-h-[260px] overflow-hidden"
-                            style={{ translateY: '-50%', rotate: -5 }}
-                            initial={{ scaleY: 0, opacity: 0 }}
-                            animate={{ scaleY: [0, 1, 1, 0.2], opacity: [0, 1, 1, 0] }}
-                            transition={tr}
-                        >
-                            <div
-                                className="absolute inset-0"
-                                style={{
-                                    background: `linear-gradient(90deg, rgba(3,6,16,.96) 0%, ${theme.primary}55 45%, rgba(3,6,16,.96) 100%)`,
-                                    boxShadow: `0 0 60px ${theme.glow}`
-                                }}
-                            />
-                            {/* 흐르는 속도선 */}
-                            <motion.div
-                                className="absolute inset-0 opacity-30"
-                                style={{
-                                    backgroundImage: `repeating-linear-gradient(90deg, transparent 0 38px, ${theme.accent}55 38px 40px, transparent 40px 90px)`
-                                }}
-                                animate={{ backgroundPositionX: ['0px', '-360px'] }}
-                                transition={{ duration: cutinDurationSec, ease: 'linear' }}
-                            />
-                            <div className="absolute left-0 right-0 top-0 h-[2px]" style={{ background: lineColor, boxShadow: `0 0 12px ${lineColor}` }} />
-                            <div className="absolute left-0 right-0 bottom-0 h-[2px]" style={{ background: lineColor, boxShadow: `0 0 12px ${lineColor}` }} />
-                        </motion.div>
-
-                        {/* 일러스트 (오른쪽에서 들어옴 — 왼쪽은 전투 정보 패널에 가려지기 쉬워서) */}
-                        <motion.div
-                            className="absolute top-1/2 right-2 sm:right-4 w-[50%] sm:w-[44%] h-[72%] min-h-[200px] max-h-[520px] flex items-center justify-end"
-                            style={{
-                                translateY: '-50%'
-                            }}
-                            initial={{ x: '40%', opacity: 0 }}
-                            animate={{ x: ['40%', '0%', '-3%', '12%'], opacity: [0, 1, 1, 0] }}
-                            transition={tr}
-                        >
-                            <img
-                                src={vfx.illustrationUrl}
-                                alt={vfx.skillName || 'Skill Cutin'}
-                                referrerPolicy="no-referrer"
-                                className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
-                                style={{
-                                    WebkitMaskImage: 'linear-gradient(270deg, #000 84%, transparent 100%)',
-                                    maskImage: 'linear-gradient(270deg, #000 84%, transparent 100%)',
-                                    filter: `drop-shadow(0 0 18px ${theme.glow})`
-                                }}
-                            />
-                        </motion.div>
-
-                        {/* 시전자·스킬명 (왼쪽에서 들어와 일러스트 옆에 붙음) */}
-                        <motion.div
-                            className="absolute top-1/2 right-[46%] w-[48%] sm:w-[44%] flex flex-col items-end text-right"
-                            style={{ translateY: '-50%' }}
-                            initial={{ x: '-40%', opacity: 0 }}
-                            animate={{ x: ['-40%', '0%', '2%', '-10%'], opacity: [0, 1, 1, 0] }}
-                            transition={tr}
-                        >
-                            <div className="flex items-center gap-2 mb-1">
-                                <span
-                                    className="text-[9px] sm:text-[10px] font-black tracking-[.25em] px-2 py-0.5 rounded-sm text-slate-950"
-                                    style={{ background: lineColor }}
-                                >
-                                    {isFinalCutscene ? 'FINAL' : 'CUT-IN'}
-                                </span>
-                                {vfx.attackerName && (
-                                    <span className="text-xs sm:text-sm font-black text-white/90 tracking-wider truncate max-w-[180px] drop-shadow">
-                                        {vfx.attackerName}
-                                    </span>
-                                )}
-                            </div>
-                            <h2
-                                className={`font-black italic tracking-tight leading-none text-transparent bg-clip-text break-keep py-1 ${
-                                    isFinalCutscene ? 'text-3xl sm:text-5xl md:text-6xl' : 'text-2xl sm:text-4xl md:text-5xl'
-                                }`}
-                                style={{
-                                    backgroundImage: `linear-gradient(180deg, #ffffff 30%, ${theme.accent} 100%)`,
-                                    filter: `drop-shadow(0 2px 0 rgba(0,0,0,.8)) drop-shadow(0 0 16px ${theme.glow})`
-                                }}
-                            >
-                                {vfx.skillName || '초월 비기'}
-                            </h2>
-                            <div className="mt-1.5 flex items-center gap-2">
-                                <div className="h-px w-10 sm:w-16" style={{ background: `linear-gradient(90deg, transparent, ${lineColor})` }} />
-                                <span className="text-[10px] sm:text-xs font-bold tracking-widest" style={{ color: lineColor }}>
-                                    {tierLabel}
-                                </span>
-                            </div>
-                        </motion.div>
-
-                        {/* 시작 순간 번쩍 */}
-                        <motion.div
-                            className="absolute inset-0 bg-white"
-                            initial={{ opacity: isFinalCutscene ? 0.55 : 0.35 }}
-                            animate={{ opacity: 0 }}
-                            transition={{ duration: 0.22, ease: 'easeOut' }}
-                        />
-                    </div>
+                    <SkillCutin
+                        key={vfx.id}
+                        url={vfx.illustrationUrl}
+                        skillName={vfx.skillName || '초월 비기'}
+                        attackerName={vfx.attackerName}
+                        rank={tierLabel.split(' · ').pop() || ''}
+                        grand={grand}
+                        foe={vfx.foe}
+                        seconds={Math.min((vfx.cutinMs || vfx.duration || (grand ? 1800 : 1350)) / 1000, 2.2)}
+                        theme={theme}
+                    />
                 );
             })()}
         </div>
