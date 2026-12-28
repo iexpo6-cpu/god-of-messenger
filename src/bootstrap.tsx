@@ -71,6 +71,10 @@ root.render(<SlaveMarketTester />);
   import('./dev/ActionTester').then(({ default: ActionTester }) => {
     root.render(<ActionTester />);
   });
+} else if (devTester === 'rig') {
+  import('./dev/RigTester').then(({ default: RigTester }) => {
+    root.render(<RigTester />);
+  });
 } else if (devTester === 'walkcheck') {
   import('./dev/WalkCheckTester').then(({ default: WalkCheckTester }) => {
     root.render(<WalkCheckTester />);
