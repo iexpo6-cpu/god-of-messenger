@@ -1,4 +1,5 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { BELT_FLAT, BELT_SKY, BeltMap, beltBaseY, beltDropY, beltLiftY, drawBeltFront, drawBeltGround, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
@@ -979,6 +980,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
     const { zoomRef } = useCanvasZoom();
     // 화면을 꽉 채우도록 맵을 키우는 배율 (맵이 화면보다 작으면 검은 여백이 생기지 않게 한다)
     const fitZoomRef = useRef(1);
+    /** 벨트스크롤 시점으로 그리는 중이면 그 그림 */
+    const beltRef = useRef<BeltMap | null>(null);
     const cameraRef = useRef({ x: 0, y: 0 });
     const exitCooldownRef = useRef<number>(Date.now() + 700);
 
@@ -1273,10 +1276,16 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const rect = mapRect(canvas, e);
         const zoom = zoomRef.current * fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
-        const wy = (e.clientY - rect.top + cameraRef.current.y) / zoom;
+        const belt = beltRef.current;
+        const groundY = (e.clientY - rect.top + cameraRef.current.y) / (zoom * (belt ? BELT_FLAT : 1));
+        // 세운 건물을 눌렀으면 원래 그림에서의 자리로 되돌려 판정한다
+        const wy = belt ? beltDropY(belt, STREET_COLS * CITY_TILE_SIZE, wx, groundY) : groundY;
 
         for (const n of npcsRef.current) {
-            if (Math.hypot(wx - n.px, wy - (n.py - 14)) <= 28) {
+            const onNpc = belt
+                ? Math.abs(wx - n.px) <= 24 && (n.py + 12 - groundY) * BELT_FLAT <= 48 && (groundY - n.py - 12) * BELT_FLAT <= 14
+                : Math.hypot(wx - n.px, wy - (n.py - 14)) <= 28;
+            if (onNpc) {
                 if (n.encounter) {
                     setSelectedNpc(null);
                     openEncounter();
@@ -1290,7 +1299,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 const fy = b.tileY * CITY_TILE_SIZE;
                 const fw = b.tileW * CITY_TILE_SIZE;
                 const fh = b.tileH * CITY_TILE_SIZE;
-                if (wx >= fx && wx <= fx + fw && wy >= fy - 16 && wy <= fy + fh) {
+                const base = belt ? beltBaseY(belt, STREET_COLS * CITY_TILE_SIZE, wx, groundY) : null;
+                const onBody = base !== null && base >= fy && base <= fy + fh + 24;
+                if (wx >= fx && wx <= fx + fw && (onBody || (wy >= fy - 16 && wy <= fy + fh))) {
                     enterBuilding(b.id);
                     return;
                 }
@@ -1522,25 +1533,34 @@ blinkJump(p, vx, vy, isBlocked);
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
+            const streetImg = illusDef && !activeBuildingId ? getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef)) : null;
+            const beltState = illusDef && !activeBuildingId ? getBeltMap(streetImg, illusDef.occ) : 'none';
+            const belt = typeof beltState === 'string' ? null : beltState;
+            beltRef.current = belt;
+            const flat = belt ? BELT_FLAT : 1;
+            const sky = belt ? BELT_SKY : 0;
+            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / (mapH * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1);
             const zoom = zoomRef.current * fitZoomRef.current;
             const scaledW = mapW * zoom;
-            const scaledH = mapH * zoom;
+            const scaledH = mapH * zoom * flat;
             cameraRef.current.x = scaledW < viewportSize.w
                 ? -Math.floor((viewportSize.w - scaledW) / 2)
                 : Math.round(Math.max(0, Math.min(scaledW - viewportSize.w, p.x * zoom - viewportSize.w / 2)));
-            cameraRef.current.y = scaledH < viewportSize.h
+            cameraRef.current.y = scaledH + sky * zoom < viewportSize.h
                 ? -Math.floor((viewportSize.h - scaledH) / 2)
-                : Math.round(Math.max(0, Math.min(scaledH - viewportSize.h, p.y * zoom - viewportSize.h / 2)));
+                : Math.round(Math.max(-sky * zoom, Math.min(scaledH - viewportSize.h, p.y * zoom * flat - viewportSize.h * (belt ? 0.6 : 0.5))));
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
-            tiltMap(canvas, playerRef.current.x * zoomRef.current * fitZoomRef.current - cameraRef.current.x);
+            if (belt) untiltMap(canvas);
+            else tiltMap(canvas, playerRef.current.x * zoomRef.current * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();
                 ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
-                ctx.scale(zoom, zoom);
+                ctx.scale(zoom, zoom * flat);
+                const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
+                const skyTop = -sky / flat;
 
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'ground'));
                 const roadImg = getCachedCityAssetImage(getTerrainTileUrl(cultureKey, 'road'));
@@ -1550,7 +1570,9 @@ blinkJump(p, vx, vy, isBlocked);
                 if (illusDef) {
                     // 통짜 그림: 거리·가게 안을 그림 한 장으로 그리고, 이름표와 출구 표시만 얹는다
                     const dImg = getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef));
-                    if (dImg && dImg.complete && dImg.naturalWidth > 0) {
+                    if (belt) {
+                        drawBeltGround(ctx, belt, mapW, parseHour(character.currentTime), cultureKey.startsWith('magye') || cultureKey === 'abyssalon' ? 'magye' : 'sky');
+                    } else if (dImg && dImg.complete && dImg.naturalWidth > 0 && beltState !== 'wait') {
                         ctx.imageSmoothingEnabled = true;
                         ctx.drawImage(dImg, 0, 0, mapW, mapH);
                         ctx.imageSmoothingEnabled = false;
@@ -1565,20 +1587,25 @@ blinkJump(p, vx, vy, isBlocked);
                         buildings.forEach(b => {
                             const shop = illusDef.shops?.[b.id];
                             if (!shop) return;
-                            const title = isClosed ? `🔒 ${b.label} (마감)` : `${b.icon} ${b.label}`;
-                            const tw = Math.max(82, ctx.measureText(title).width + 14);
-                            ctx.fillStyle = isClosed ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
-                            ctx.fillRect(shop.cx - tw / 2, shop.labelY - 18, tw, 18);
-                            ctx.strokeStyle = isClosed ? '#ef4444' : b.accentColor;
-                            ctx.lineWidth = 1.2;
-                            ctx.strokeRect(shop.cx - tw / 2, shop.labelY - 18, tw, 18);
-                            ctx.fillStyle = isClosed ? '#fecaca' : '#fef3c7';
-                            ctx.fillText(title, shop.cx, shop.labelY - 5);
+                            const signY = belt ? beltLiftY(belt, mapW, shop.cx, shop.labelY) : shop.labelY;
+                            stand(shop.cx, signY, () => {
+                                const title = isClosed ? `🔒 ${b.label} (마감)` : `${b.icon} ${b.label}`;
+                                const tw = Math.max(82, ctx.measureText(title).width + 14);
+                                ctx.fillStyle = isClosed ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+                                ctx.fillRect(shop.cx - tw / 2, signY - 18, tw, 18);
+                                ctx.strokeStyle = isClosed ? '#ef4444' : b.accentColor;
+                                ctx.lineWidth = 1.2;
+                                ctx.strokeRect(shop.cx - tw / 2, signY - 18, tw, 18);
+                                ctx.fillStyle = isClosed ? '#fecaca' : '#fef3c7';
+                                ctx.fillText(title, shop.cx, signY - 5);
+                            });
                         });
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                        ctx.fillRect(12 * CITY_TILE_SIZE - 56, (STREET_ROWS - 1) * CITY_TILE_SIZE - 20, 112, 18);
-                        ctx.fillStyle = '#fde047';
-                        ctx.fillText('🚪 도시 광장 출구', 12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE - 7);
+                        stand(12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE, () => {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                            ctx.fillRect(12 * CITY_TILE_SIZE - 56, (STREET_ROWS - 1) * CITY_TILE_SIZE - 20, 112, 18);
+                            ctx.fillStyle = '#fde047';
+                            ctx.fillText('🚪 도시 광장 출구', 12 * CITY_TILE_SIZE, (STREET_ROWS - 1) * CITY_TILE_SIZE - 7);
+                        });
                     } else {
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
                         const exitTx = illusDef.exitLabelTx ?? 9;
@@ -2067,7 +2094,7 @@ blinkJump(p, vx, vy, isBlocked);
                     flushDecorUntil(act.y + 12);
                     if (act.isPlayer) {
                         partyTrailRef.current.update(p.x, p.y, p.dir);
-                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16, stand });
                     }
                     const ax = Math.round(act.isPlayer ? p.x : act.n!.px);
                     const ay = Math.round(act.isPlayer ? p.y : act.n!.py);
@@ -2076,49 +2103,55 @@ blinkJump(p, vx, vy, isBlocked);
                     const url = act.isPlayer ? playerSpriteUrl : act.n!.spriteUrl;
                     const sheet = getCachedRpgSpriteImage(url);
 
-                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                    ctx.beginPath();
-                    ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                        const fw = Math.floor(sheet.naturalWidth / 3);
-                        const fh = Math.floor(sheet.naturalHeight / 4);
-                        const row = DIRECTION_ROW_MAP[dir] ?? 0;
-                        ctx.imageSmoothingEnabled = false;
-                        drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
-                    } else {
-                        ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
+                    stand(ax, ay + 12, () => {
+                        ctx.fillStyle = 'rgba(0,0,0,0.32)';
                         ctx.beginPath();
-                        ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                        ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
                         ctx.fill();
-                    }
 
-                    const npc = act.n;
-                    const label = act.isPlayer
-                        ? character.name
-                        : npc!.opensKingMeeting
-                            ? `👑 ${npc!.name}`
-                            : npc!.serviceBuildingId
-                                ? `★ ${npc!.name}`
-                                : npc!.name;
-                    ctx.font = 'bold 10px sans-serif';
-                    ctx.textAlign = 'center';
-                    const nw = Math.max(44, ctx.measureText(label).width + 10);
-                    ctx.fillStyle = act.isPlayer
-                        ? 'rgba(180, 83, 9, 0.92)'
-                        : npc?.serviceBuildingId || npc?.encounter
-                            ? 'rgba(88, 28, 135, 0.92)'
-                            : 'rgba(15, 23, 42, 0.85)';
-                    ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
-                    ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
-                    ctx.fillText(label, ax, ay + 24);
-                    if (npc?.encounter) drawEncounterBadge(ctx, ax, ay - 50);
+                        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                            const fw = Math.floor(sheet.naturalWidth / 3);
+                            const fh = Math.floor(sheet.naturalHeight / 4);
+                            const row = DIRECTION_ROW_MAP[dir] ?? 0;
+                            ctx.imageSmoothingEnabled = false;
+                            drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
+                        } else {
+                            ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
+                            ctx.beginPath();
+                            ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                    });
+                    if (belt) drawBeltFront(ctx, belt, mapW, [{ x: ax, y: ay + 14, ghost: act.isPlayer }]);
+                    // 이름표는 건물에 가리지 않게 맨 위에
+                    stand(ax, ay + 12, () => {
+                        const npc = act.n;
+                        const label = act.isPlayer
+                            ? character.name
+                            : npc!.opensKingMeeting
+                                ? `👑 ${npc!.name}`
+                                : npc!.serviceBuildingId
+                                    ? `★ ${npc!.name}`
+                                    : npc!.name;
+                        ctx.font = 'bold 10px sans-serif';
+                        ctx.textAlign = 'center';
+                        const nw = Math.max(44, ctx.measureText(label).width + 10);
+                        ctx.fillStyle = act.isPlayer
+                            ? 'rgba(180, 83, 9, 0.92)'
+                            : npc?.serviceBuildingId || npc?.encounter
+                                ? 'rgba(88, 28, 135, 0.92)'
+                                : 'rgba(15, 23, 42, 0.85)';
+                        ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
+                        ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
+                        ctx.fillText(label, ax, ay + 24);
+                        if (npc?.encounter) drawEncounterBadge(ctx, ax, ay - 50);
+                    });
                 });
                 flushDecorUntil(Infinity);
 
                 // 그림 맵: 건물·나무·문 앞쪽 부분은 뒤쪽을 걷는 캐릭터 위로 그림을 다시 덮는다
-                if (illusDef?.occ) {
+                if (illusDef?.occ && !belt) {
                     const occImgD = getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef));
                     if (occImgD && occImgD.complete && occImgD.naturalWidth > 0) {
                         drawSacredDepthOcclusion(ctx, occImgD, illusDef.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
@@ -2133,7 +2166,7 @@ blinkJump(p, vx, vy, isBlocked);
                 const nightInfo = getNightAlpha(character.currentTime);
                 if (nightInfo.isNight) {
                     ctx.fillStyle = `rgba(10, 14, 42, ${activeBuildingId ? Math.max(0.32, nightInfo.alpha - 0.14) : nightInfo.alpha})`;
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, skyTop, mapW, mapH - skyTop);
 
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
@@ -2155,7 +2188,7 @@ blinkJump(p, vx, vy, isBlocked);
                     ctx.restore();
                 } else if (nightInfo.isSunset) {
                     ctx.fillStyle = 'rgba(190, 60, 40, 0.16)';
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, skyTop, mapW, mapH - skyTop);
                 }
 
                 // 추모비 촛불/반딧불 파티클 & 구역 TimeEngine 소문·시세 말풍선
@@ -2181,14 +2214,16 @@ blinkJump(p, vx, vy, isBlocked);
                         npcsRef.current.find(n => topEv.actorName && n.name === topEv.actorName) ||
                         npcsRef.current[0];
                     if (targetNpc) {
-                        drawCanvasSpeechBubble(
-                            ctx,
-                            targetNpc.px,
-                            targetNpc.py,
-                            topEv.emoji,
-                            topEv.bubbleText || topEv.title,
-                            topEv.tone
-                        );
+                        stand(targetNpc.px, targetNpc.py, () => {
+                            drawCanvasSpeechBubble(
+                                ctx,
+                                targetNpc.px,
+                                targetNpc.py,
+                                topEv.emoji,
+                                topEv.bubbleText || topEv.title,
+                                topEv.tone
+                            );
+                        });
                     }
                 }
 

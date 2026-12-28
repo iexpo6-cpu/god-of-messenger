@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { Bg3MetalStyle } from '../bg3/Bg3Hud';
 import type { HuntZoneInfo } from '../../monsterfield';
+import { monsterSheetUrl } from '../../services/monsterSheets';
 
 export interface HuntBoardEntry {
     zone: HuntZoneInfo;
@@ -59,7 +60,9 @@ export const HuntBoard: React.FC<{
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                             {entry.monsters.map(m => (
                                 <div key={m.name} className="bg3-cell flex items-center gap-2 p-1.5 min-w-0">
-                                    {m.visualUrl && <img src={m.visualUrl} alt="" loading="lazy" className="w-10 h-10 object-cover rounded shrink-0" />}
+                                    {monsterSheetUrl(m.visualUrl) ? (
+                                        <span className="w-10 h-10 shrink-0 bg-no-repeat" style={{ backgroundImage: `url("${monsterSheetUrl(m.visualUrl)}")`, backgroundSize: '1200% 100%' }} />
+                                    ) : m.visualUrl && <img src={m.visualUrl} alt="" loading="lazy" className="w-10 h-10 object-cover rounded shrink-0" />}
                                     <span className="min-w-0 leading-tight">
                                         <span className="block text-xs text-white break-keep">{m.name}</span>
                                         <span className="block text-[11px] text-slate-400">{m.element}</span>

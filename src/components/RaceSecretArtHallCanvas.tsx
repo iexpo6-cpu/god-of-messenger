@@ -2,7 +2,8 @@
  * 엘프 세계수 비기 전당 · 수인 야성 비기 연무장 내부: 걸어 들어가 사부와 말하고, 비기 석판 앞에서 전수받을 일행을 고른다.
  * (종족 계약소 RaceContractHallCanvas와 같은 틀)
  */
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
@@ -36,7 +37,6 @@ import {
 import { buildRaceContractScene } from '../services/lifeMomentStageScenes';
 import { isCanvasCovered } from '../services/perfMode';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
-import { coverZoom, followCamera } from '../utils/canvasFit';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import ActionResultModal, { ResultData } from './ActionResultModal';
 
@@ -144,6 +144,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
     const nearbyKeyRef = useRef<string | null>(null);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const camRef = useRef(flatCam());
     const playerRef = useRef({ x: cfg.spawn[0] * SCALE, y: cfg.spawn[1] * SCALE, dir: 'up' as SpriteDirection, frame: 1, timer: 0, target: null as [number, number] | null });
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef({ vx: 0, vy: 0 });
@@ -283,17 +284,24 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 setNearby(near);
             }
 
-            const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
-            const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
-            tiltMap(canvas, (p.x - cam.x) * fz);
+            const bg = getCachedCityAssetImage(getPublicUrl(cfg.mapUrl));
+            const occDef = areaOccFor(cfg.mapUrl);
+            const beltState = getBeltMap(bg, occDef);
+            const belt = typeof beltState === 'string' ? null : beltState;
+            const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, 'indoor');
+            const { fz, flat } = cam;
+            camRef.current = cam;
+            const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
+            if (belt) untiltMap(canvas);
+            else tiltMap(canvas, (p.x - cam.x) * fz);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
-            ctx.scale(fz, fz);
+            ctx.scale(fz, fz * flat);
             ctx.translate(-cam.x, -cam.y);
             ctx.fillStyle = '#0b0a14';
             ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-            const bg = getCachedCityAssetImage(getPublicUrl(cfg.mapUrl));
-            if (bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, WORLD_W, WORLD_H);
+            if (belt) drawBeltGround(ctx, belt, WORLD_W, 12, 'indoor');
+            else if (beltState !== 'wait' && bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, WORLD_W, WORLD_H);
 
             // 석판 앞 안내 표시 (가까우면 더 밝게)
             cfg.tablets.forEach((t, i) => {
@@ -308,19 +316,19 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
 
             partyTrailRef.current.update(p.x, p.y, p.dir);
             const actors: Array<{ y: number; draw: () => void }> = [
-                { y: cfg.master.at[1] * SCALE, draw: () => drawActor(ctx, masterUrl, cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE, 'down', 1) },
+                { y: cfg.master.at[1] * SCALE, draw: () => stand(cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE, () => drawActor(ctx, masterUrl, cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE, 'down', 1)) },
                 {
                     y: p.y,
                     draw: () => {
-                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
-                        drawWithDash(ctx, p.x, p.y, () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame));
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0, stand });
+                        stand(p.x, p.y, () => drawWithDash(ctx, p.x, p.y, () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame)));
                     }
                 }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
+            if (belt) drawBeltFront(ctx, belt, WORLD_W, [{ x: p.x, y: p.y, ghost: true }, { x: cfg.master.at[0] * SCALE, y: cfg.master.at[1] * SCALE }], SPRITE);
 
-            const occDef = areaOccFor(cfg.mapUrl);
-            if (occDef && bg && bg.complete && bg.naturalWidth > 0) {
+            if (occDef && !belt && bg && bg.complete && bg.naturalWidth > 0) {
                 drawSacredDepthOcclusion(ctx, bg, occDef, 1, [{ x: p.x, y: p.y }, { x: cfg.master.at[0] * SCALE, y: cfg.master.at[1] * SCALE }], SPRITE, { x: 0, y: 0, w: WORLD_W, h: WORLD_H });
             }
 
@@ -334,12 +342,12 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 ctx.fillStyle = '#f8fafc';
                 ctx.fillText(text, x, y);
             };
-            label(cfg.master.name, cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE - SPRITE - 4, nearbyKeyRef.current === 'master');
+            stand(cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE, () => label(cfg.master.name, cfg.master.at[0] * SCALE, cfg.master.at[1] * SCALE - SPRITE - 4, nearbyKeyRef.current === 'master'));
             getSecretArts(kind).forEach((a, i) => {
                 const t = cfg.tablets[i];
-                if (t) label(`📜 ${a.name}`, t[0] * SCALE, t[1] * SCALE - 56, nearbyKeyRef.current === `tablet${i}`);
+                if (t) stand(t[0] * SCALE, t[1] * SCALE, () => label(`📜 ${a.name}`, t[0] * SCALE, t[1] * SCALE - 56, nearbyKeyRef.current === `tablet${i}`));
             });
-            drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
+            stand(p.x, p.y, () => drawPlayerNameTag(ctx, character.name, p.x, p.y + 6));
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
@@ -352,20 +360,17 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
         if (!canvas) return;
         const rect = mapRect(canvas, e);
         const p = playerRef.current;
-        const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
-        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
-        const wx = (e.clientX - rect.left) / fz + cam.x;
-        const wy = (e.clientY - rect.top) / fz + cam.y;
-        if (Math.abs(wx - cfg.master.at[0] * SCALE) < 32 && wy > cfg.master.at[1] * SCALE - SPRITE - 16 && wy < cfg.master.at[1] * SCALE + 8) {
+        const { wx, gy, up } = beltPick(camRef.current, e.clientX - rect.left, e.clientY - rect.top, WORLD_W);
+        if (Math.abs(wx - cfg.master.at[0] * SCALE) < 32 && up(cfg.master.at[1] * SCALE) > -SPRITE - 16 && up(cfg.master.at[1] * SCALE) < 8) {
             setPanel({ type: 'master' });
             return;
         }
-        const hit = cfg.tablets.findIndex(t => Math.abs(wx - t[0] * SCALE) < 50 && Math.abs(wy - (t[1] * SCALE - 30)) < 60);
+        const hit = cfg.tablets.findIndex(t => Math.abs(wx - t[0] * SCALE) < 50 && Math.abs(up(t[1] * SCALE) + 30) < 60);
         if (hit >= 0) {
             setPanel({ type: 'tablet', index: hit });
             return;
         }
-        if (isCanvasTouchMoveEnabled()) p.target = [wx, wy];
+        if (isCanvasTouchMoveEnabled()) p.target = [wx, gy];
     };
 
     const learn = (art: SecretArt, targetId: string) => {

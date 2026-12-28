@@ -2,7 +2,8 @@
  * 신전 건물 안쪽: 통짜 그림 위를 걸어 다니며 작업대(station) 앞에서 그 건물의 일을 본다.
  * 작업대를 고르면 부모(TempleRpgCanvas)가 권한·잠금을 확인하고 기존 관리 창을 연다.
  */
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Lock, Sparkles } from 'lucide-react';
@@ -22,7 +23,6 @@ import {
 } from '../services/rpgSpriteManifest';
 import { isCanvasCovered } from '../services/perfMode';
 import { isCanvasTouchMoveEnabled } from '../utils/canvasTouchMove';
-import { coverZoom, followCamera } from '../utils/canvasFit';
 import { drawPartyFollowers, drawPlayerNameTag, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { TempleAttendantRole, TempleInteriorDef, TempleStationAction, TempleStationDef } from '../data/templeInteriors';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -90,6 +90,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
     const pendingRef = useRef<string | null>(null);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const camRef = useRef(flatCam());
     const playerRef = useRef({ x: def.spawn[0] * SCALE, y: def.spawn[1] * SCALE, dir: 'up' as SpriteDirection, frame: 1, timer: 0, target: null as [number, number] | null });
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef({ vx: 0, vy: 0 });
@@ -254,17 +255,24 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
                 setNearbyId(nid);
             }
 
-            const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
-            const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
-            tiltMap(canvas, (p.x - cam.x) * fz);
+            const bg = getCachedCityAssetImage(getPublicUrl(def.mapUrl));
+            const occDef = areaOccFor(def.mapUrl);
+            const beltState = getBeltMap(bg, occDef);
+            const belt = typeof beltState === 'string' ? null : beltState;
+            const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, 'indoor');
+            const { fz, flat } = cam;
+            camRef.current = cam;
+            const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
+            if (belt) untiltMap(canvas);
+            else tiltMap(canvas, (p.x - cam.x) * fz);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
-            ctx.scale(fz, fz);
+            ctx.scale(fz, fz * flat);
             ctx.translate(-cam.x, -cam.y);
             ctx.fillStyle = '#0b0a14';
             ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-            const bg = getCachedCityAssetImage(getPublicUrl(def.mapUrl));
-            if (bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, WORLD_W, WORLD_H);
+            if (belt) drawBeltGround(ctx, belt, WORLD_W, 12, 'indoor');
+            else if (beltState !== 'wait' && bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, WORLD_W, WORLD_H);
 
             // 작업대 앞 안내 (가까우면 더 밝게)
             def.stations.forEach(s => {
@@ -278,32 +286,32 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
 
             partyTrailRef.current.update(p.x, p.y, p.dir);
             const actors: Array<{ y: number; draw: () => void }> = [
-                { y: att.at[1] * SCALE, draw: () => drawActor(ctx, attendantUrl, att.at[0] * SCALE, att.at[1] * SCALE, att.dir, 1, att.gender) },
+                { y: att.at[1] * SCALE, draw: () => stand(att.at[0] * SCALE, att.at[1] * SCALE, () => drawActor(ctx, attendantUrl, att.at[0] * SCALE, att.at[1] * SCALE, att.dir, 1, att.gender)) },
                 {
                     y: p.y,
                     draw: () => {
-                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0 });
-                        drawWithDash(ctx, p.x, p.y, () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame, character.gender === '여성' ? 'female' : 'male'));
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -SPRITE / 2, dy: -SPRITE + 4, w: SPRITE, h: SPRITE, shadowDy: -2, nameDy: 6, fallbackFootDy: 0, stand });
+                        stand(p.x, p.y, () => drawWithDash(ctx, p.x, p.y, () => drawActor(ctx, playerSprite.url, p.x, p.y, p.dir, p.frame, character.gender === '여성' ? 'female' : 'male')));
                     }
                 }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
+            if (belt) drawBeltFront(ctx, belt, WORLD_W, [{ x: p.x, y: p.y, ghost: true }, { x: att.at[0] * SCALE, y: att.at[1] * SCALE }], SPRITE);
 
             // 기둥·가구 뒤에 서면 몸이 가려지도록 마스크가 있으면 앞 물체를 다시 덮는다
-            const occDef = areaOccFor(def.mapUrl);
-            if (occDef && bg && bg.complete && bg.naturalWidth > 0) {
+            if (occDef && !belt && bg && bg.complete && bg.naturalWidth > 0) {
                 drawSacredDepthOcclusion(ctx, bg, occDef, 1, [{ x: p.x, y: p.y }, { x: att.at[0] * SCALE, y: att.at[1] * SCALE }], SPRITE, { x: 0, y: 0, w: WORLD_W, h: WORLD_H });
             }
 
             // 이름표
             ctx.textAlign = 'center';
             ctx.font = 'bold 11px sans-serif';
-            tag(ctx, attName, att.at[0] * SCALE, att.at[1] * SCALE - SPRITE - 4, false, false);
+            stand(att.at[0] * SCALE, att.at[1] * SCALE, () => tag(ctx, attName, att.at[0] * SCALE, att.at[1] * SCALE - SPRITE - 4, false, false));
             def.stations.forEach(s => {
                 const locked = !!getLockReason(s.action);
-                tag(ctx, `${locked ? '🔒' : s.icon} ${s.label}`, s.at[0] * SCALE, s.at[1] * SCALE - 38, nearbyIdRef.current === s.id, locked);
+                stand(s.at[0] * SCALE, s.at[1] * SCALE, () => tag(ctx, `${locked ? '🔒' : s.icon} ${s.label}`, s.at[0] * SCALE, s.at[1] * SCALE - 38, nearbyIdRef.current === s.id, locked));
             });
-            drawPlayerNameTag(ctx, character.name, p.x, p.y + 6);
+            stand(p.x, p.y, () => drawPlayerNameTag(ctx, character.name, p.x, p.y + 6));
             ctx.restore();
         };
         raf = requestAnimationFrame(loop);
@@ -316,12 +324,9 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
         if (!canvas) return;
         const rect = mapRect(canvas, e);
         const p = playerRef.current;
-        const fz = coverZoom(canvas.width, canvas.height, WORLD_W, WORLD_H);
-        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, WORLD_W, WORLD_H, fz);
-        const wx = (e.clientX - rect.left) / fz + cam.x;
-        const wy = (e.clientY - rect.top) / fz + cam.y;
+        const { wx, gy, up } = beltPick(camRef.current, e.clientX - rect.left, e.clientY - rect.top, WORLD_W);
         // 작업대(발 자리 근처 또는 이름표)를 누르면 걸어가서 연다
-        const hit = def.stations.find(s => Math.hypot(wx - s.at[0] * SCALE, wy - (s.at[1] * SCALE - 20)) < 56);
+        const hit = def.stations.find(s => Math.hypot(wx - s.at[0] * SCALE, up(s.at[1] * SCALE) + 20) < 56);
         if (hit) {
             if (Math.hypot(p.x - hit.at[0] * SCALE, p.y - hit.at[1] * SCALE) < REACH) {
                 onOpenRef.current(hit.action);
@@ -331,12 +336,12 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
             }
             return;
         }
-        if (Math.abs(wx - att.at[0] * SCALE) < 32 && wy > att.at[1] * SCALE - SPRITE - 16 && wy < att.at[1] * SCALE + 8) {
+        if (Math.abs(wx - att.at[0] * SCALE) < 32 && up(att.at[1] * SCALE) > -SPRITE - 16 && up(att.at[1] * SCALE) < 8) {
             talkToAttendant();
             return;
         }
         pendingRef.current = null;
-        if (isCanvasTouchMoveEnabled()) p.target = [wx, wy];
+        if (isCanvasTouchMoveEnabled()) p.target = [wx, gy];
     };
 
     const nearby = nearbyId ? def.stations.find(s => s.id === nearbyId) || null : null;

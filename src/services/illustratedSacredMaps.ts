@@ -372,9 +372,10 @@ export interface SacredDepthOcc {
 export interface SacredDepthDest { x: number; y: number; w: number; h: number }
 
 const depthCache = new Map<string, { data: Uint8ClampedArray; w: number; h: number } | 'loading' | 'fail'>();
-const getDepthData = (def: SacredDepthOcc) => {
+/** 준비되면 깊이 자료, 읽는 중이면 null, 파일이 없으면 'fail' */
+export const getDepthData = (def: SacredDepthOcc) => {
     const c = depthCache.get(def.depthMap);
-    if (c && c !== 'loading' && c !== 'fail') return c;
+    if (c && c !== 'loading') return c;
     if (c === undefined) {
         depthCache.set(def.depthMap, 'loading');
         const m = new Image();
@@ -411,7 +412,7 @@ export const drawSacredDepthOcclusion = (
 ): boolean => {
     const depth = getDepthData(def);
     const src = getMaskedSource(def, img);
-    if (!depth || src === img) return false;
+    if (!depth || depth === 'fail' || src === img) return false;
     const dx = dest ? dest.x : 0;
     const dy = dest ? dest.y : 0;
     const dw = dest ? dest.w : (def.cols ?? 1) * tileSize;

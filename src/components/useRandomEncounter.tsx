@@ -94,8 +94,11 @@ export const useStandingEncounter = (params: Params & { pos: { x: number; y: num
         [present, pos?.x, pos?.y, reach]
     );
     const draw = useCallback(
-        (ctx: CanvasRenderingContext2D) => {
-            if (present) drawEncounterNpc(ctx, enc.spriteUrl, name, pos!.x, pos!.y);
+        (ctx: CanvasRenderingContext2D, stand?: (x: number, footY: number, body: () => void) => void) => {
+            if (!present) return;
+            const body = () => drawEncounterNpc(ctx, enc.spriteUrl, name, pos!.x, pos!.y);
+            if (stand) stand(pos!.x, pos!.y + 12, body);
+            else body();
         },
         [present, enc.spriteUrl, name, pos?.x, pos?.y]
     );

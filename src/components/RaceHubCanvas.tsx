@@ -1,4 +1,5 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltLiftY, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +39,6 @@ import RaceContractHallCanvas from './RaceContractHallCanvas';
 import RaceSecretArtHallCanvas from './RaceSecretArtHallCanvas';
 import { DEMON_SLAVE_REQUIRED_REPUTATION } from '../services/demonSlaveMarket';
 import { DoorOpen, MessageSquare, Sparkles, X } from 'lucide-react';
-import { coverZoom, followCamera } from '../utils/canvasFit';
 import { findIllustratedRaceHub, getIllustratedAreaUrl, isAreaPointBlocked } from '../services/illustratedAreaMaps';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 
@@ -228,6 +228,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         npcRuntimeRef.current = npcs.map(n => ({ ...n }));
     }, [npcs]);
 
+    const camRef = useRef(flatCam());
     const playerRef = useRef({
         x: illus ? illus.spawn[0] * TILE : 17 * TILE + TILE / 2,
         y: illus ? illus.spawn[1] * TILE : 12 * TILE + TILE / 2,
@@ -478,9 +479,15 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     }
 
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
-                    const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-                    tiltMap(canvas, (p.x - cam.x) * fz);
+                    const worldW = COLS * TILE;
+                    const beltState = illusUrl ? getBeltMap(getCachedCityAssetImage(illusUrl), illus?.occ) : 'none';
+                    const belt = typeof beltState === 'string' ? null : beltState;
+                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, worldW, ROWS * TILE);
+                    const { fz, flat } = cam;
+                    camRef.current = cam;
+                    const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
+                    if (belt) untiltMap(canvas);
+                    else tiltMap(canvas, (p.x - cam.x) * fz);
                     const camX = cam.x;
                     const camY = cam.y;
                     const visW = cam.visW;
@@ -488,7 +495,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
-                    ctx.scale(fz, fz);
+                    ctx.scale(fz, fz * flat);
                     ctx.translate(-camX, -camY);
 
                     const groundImg = getCachedCityAssetImage(getTerrainTileUrl(theme.cultureKey, 'ground'));
@@ -501,7 +508,9 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         ctx.fillStyle = '#0b1020';
                         ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
                         const illusImg = getCachedCityAssetImage(illusUrl);
-                        if (illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
+                        if (belt) {
+                            drawBeltGround(ctx, belt, worldW, parseInt((character.currentTime || '12').split(':')[0], 10) || 12, theme.cultureKey.startsWith('magye') ? 'magye' : 'sky');
+                        } else if (beltState !== 'wait' && illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
                             ctx.drawImage(illusImg, 0, 0, COLS * TILE, ROWS * TILE);
                         }
                     }
@@ -573,65 +582,76 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         // 이름표: 그림 맵은 그림에 맞춘 자리(건물 윗부분), 타일 맵은 건물 위
                         const lc = illus?.labelAt[b.id];
                         const lcx = lc ? lc[0] * TILE : bx + bw / 2;
-                        const lcy = lc ? lc[1] * TILE + 15 : by;
+                        const artY = lc ? lc[1] * TILE + 15 : by;
+                        const lcy = belt ? beltLiftY(belt, worldW, lcx, artY - 15) + 15 : artY;
                         ctx.font = 'bold 12px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 18;
                         ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                        ctx.fillRect(lcx - tw / 2, lcy - 30, tw, 22);
-                        ctx.strokeStyle = b.accent;
-                        ctx.lineWidth = 1.5;
-                        ctx.strokeRect(lcx - tw / 2, lcy - 30, tw, 22);
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.textAlign = 'center';
-                        ctx.fillText(label, lcx, lcy - 15);
+                        stand(lcx, lcy, () => {
+                            ctx.fillRect(lcx - tw / 2, lcy - 30, tw, 22);
+                            ctx.strokeStyle = b.accent;
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeRect(lcx - tw / 2, lcy - 30, tw, 22);
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(label, lcx, lcy - 15);
+                        });
                     });
 
                     npcRuntimeRef.current.forEach(n => {
                         const nx = n.tx * TILE + TILE / 2;
                         const ny = n.ty * TILE + TILE / 2;
                         const spr = getCachedRpgSpriteImage(n.spriteUrl);
-                        if (spr && spr.complete && spr.naturalWidth > 0) {
-                            ctx.fillStyle = 'rgba(0,0,0,0.34)';
-                            ctx.beginPath();
-                            ctx.ellipse(nx, ny + 18, 12, 5, 0, 0, Math.PI * 2);
-                            ctx.fill();
-                            const cellW = spr.naturalWidth / 3;
-                            const cellH = spr.naturalHeight / 4;
-                            const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
-                            ctx.drawImage(spr, cellW, row * cellH, cellW, cellH, nx - 24, ny - 28, 48, 48);
-                        } else {
-                            drawFallbackChibiSprite(ctx, nx, ny + 18, 44, n.dir, 1, theme.spriteRegion, n.gender);
-                        }
+                        stand(nx, ny + 18, () => {
+                            if (spr && spr.complete && spr.naturalWidth > 0) {
+                                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                                ctx.beginPath();
+                                ctx.ellipse(nx, ny + 18, 12, 5, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                const cellW = spr.naturalWidth / 3;
+                                const cellH = spr.naturalHeight / 4;
+                                const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
+                                ctx.drawImage(spr, cellW, row * cellH, cellW, cellH, nx - 24, ny - 28, 48, 48);
+                            } else {
+                                drawFallbackChibiSprite(ctx, nx, ny + 18, 44, n.dir, 1, theme.spriteRegion, n.gender);
+                            }
+                        });
+                        if (belt) drawBeltFront(ctx, belt, worldW, [{ x: nx, y: ny + 18 }]);
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         const ntw = ctx.measureText(n.name).width + 10;
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
-                        ctx.fillRect(nx - ntw / 2, ny + 22, ntw, 16);
-                        ctx.fillStyle = theme.accent;
-                        ctx.fillText(n.name, nx, ny + 34);
+                        stand(nx, ny + 18, () => {
+                            ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+                            ctx.fillRect(nx - ntw / 2, ny + 22, ntw, 16);
+                            ctx.fillStyle = theme.accent;
+                            ctx.fillText(n.name, nx, ny + 34);
+                        });
                     });
 
                     partyTrailRef.current.update(p.x, p.y, p.dir);
-                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18 });
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18, stand });
                     const pspr = getCachedRpgSpriteImage(playerSprite.url);
-                    if (pspr && pspr.complete && pspr.naturalWidth > 0) {
-                        ctx.fillStyle = 'rgba(0,0,0,0.38)';
-                        ctx.beginPath();
-                        ctx.ellipse(p.x, p.y + 18, 13, 5, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        const cellW = pspr.naturalWidth / 3;
-                        const cellH = pspr.naturalHeight / 4;
-                        const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
-                        const col = Math.max(0, Math.min(2, p.walkFrame));
-                        drawWithDash(ctx, p.x, p.y + 18, () => ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48));
-                    } else {
-                        drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey));
-                    }
-                    drawPlayerNameTag(ctx, character.name, p.x, p.y + 22);
+                    stand(p.x, p.y + 18, () => {
+                        if (pspr && pspr.complete && pspr.naturalWidth > 0) {
+                            ctx.fillStyle = 'rgba(0,0,0,0.38)';
+                            ctx.beginPath();
+                            ctx.ellipse(p.x, p.y + 18, 13, 5, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            const cellW = pspr.naturalWidth / 3;
+                            const cellH = pspr.naturalHeight / 4;
+                            const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
+                            const col = Math.max(0, Math.min(2, p.walkFrame));
+                            drawWithDash(ctx, p.x, p.y + 18, () => ctx.drawImage(pspr, col * cellW, row * cellH, cellW, cellH, p.x - 24, p.y - 28, 48, 48));
+                        } else {
+                            drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey));
+                        }
+                    });
+                    if (belt) drawBeltFront(ctx, belt, worldW, [{ x: p.x, y: p.y + 18, ghost: true }]);
+                    stand(p.x, p.y + 18, () => drawPlayerNameTag(ctx, character.name, p.x, p.y + 22));
 
                     // 건물·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
-                    if (illus?.occ && illusUrl) {
+                    if (illus?.occ && illusUrl && !belt) {
                         const occImg = getCachedCityAssetImage(illusUrl);
                         if (occImg && occImg.complete && occImg.naturalWidth > 0) {
                             const occFeet = [{ x: p.x, y: p.y + 14 }, ...npcRuntimeRef.current.map(n => ({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 14 }))];
@@ -666,13 +686,16 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
         if (!canvas) return;
         const rect = mapRect(canvas, e);
         const p = playerRef.current;
-        const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-        const wx = (e.clientX - rect.left) / fz + cam.x;
-        const wy = (e.clientY - rect.top) / fz + cam.y;
+        const { wx, wy, gy, base, up } = beltPick(camRef.current, e.clientX - rect.left, e.clientY - rect.top, COLS * TILE);
 
+        for (const n of npcRuntimeRef.current) {
+            if (Math.hypot(wx - (n.tx * TILE + TILE / 2), up(n.ty * TILE + TILE / 2 + 18) + 18) < TILE * 0.9) {
+                setSelectedNpc(n);
+                return;
+            }
         for (const b of theme.buildings) {
-            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
+            const onBody = base !== null && base >= b.ty * TILE && base <= (b.ty + b.h) * TILE + 24;
+            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && (onBody || (wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE))) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                 if (d < TILE * 3.5) {
                     setActiveTab(b.tab);
@@ -684,15 +707,10 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                 return;
             }
         }
-        for (const n of npcRuntimeRef.current) {
-            if (Math.hypot(wx - (n.tx * TILE + TILE / 2), wy - (n.ty * TILE + TILE / 2)) < TILE * 0.9) {
-                setSelectedNpc(n);
-                return;
-            }
         }
         if (!isCanvasTouchMoveEnabled()) return;
         p.targetX = wx;
-        p.targetY = wy;
+        p.targetY = gy;
     };
 
     return (

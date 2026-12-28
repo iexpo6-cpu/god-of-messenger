@@ -1,11 +1,11 @@
-import { mapRect, tiltMap } from '../../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../../services/mapTilt';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Enemy } from '../../types';
 import { useStandingEncounter } from '../useRandomEncounter';
 import { isCanvasCovered } from '../../services/perfMode';
 import { drawSacredDepthOcclusion } from '../../services/illustratedSacredMaps';
-import { coverZoom, followCamera } from '../../utils/canvasFit';
 import { isCanvasTouchMoveEnabled } from '../../utils/canvasTouchMove';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../../utils/canvasPartyFollowers';
 import {
@@ -125,6 +125,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
         reach: TILE * 1.7
     });
     const encounterRef = useRef(encounter);
+    const camRef = useRef(flatCam());
     encounterRef.current = encounter;
     const [nearEncounter, setNearEncounter] = useState(false);
 
@@ -465,17 +466,25 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 const canvas = canvasRef.current;
                 const ctx = canvas?.getContext('2d');
                 if (canvas && ctx) {
-                    const fz = coverZoom(canvas.width, canvas.height, mapW, mapH);
-                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, mapW, mapH, fz);
-                    tiltMap(canvas, (p.x - cam.x) * fz);
+                    const bgImg = gateIllusUrl ? getCachedCityAssetImage(gateIllusUrl) : null;
+                    const chHour = parseInt((character.currentTime || '08:00').split(':')[0], 10) || 0;
+                    const beltState = getBeltMap(bgImg, gateIllus?.occ);
+                    const belt = typeof beltState === 'string' ? null : beltState;
+                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, mapW, mapH);
+                    const { fz, flat } = cam;
+                    camRef.current = cam;
+                    const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
+                    if (belt) untiltMap(canvas);
+                    else tiltMap(canvas, (p.x - cam.x) * fz);
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
-                    ctx.scale(fz, fz);
+                    ctx.scale(fz, fz * flat);
                     ctx.translate(-cam.x, -cam.y);
 
-                    const bgImg = gateIllusUrl ? getCachedCityAssetImage(gateIllusUrl) : null;
-                    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+                    if (belt) {
+                        drawBeltGround(ctx, belt, mapW, chHour, /magye|abyssalon/.test(gateIllusUrl || '') ? 'magye' : 'sky');
+                    } else if (beltState !== 'wait' && bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
                         ctx.drawImage(bgImg, 0, 0, mapW, mapH);
                     } else {
                         ctx.fillStyle = '#1e293b';
@@ -489,9 +498,11 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         const sy = s.ty * TILE;
                         const dngImg = s.id === 'dungeon' && dungeonSpriteUrl ? getCachedCityAssetImage(dungeonSpriteUrl) : null;
                         if (dngImg && dngImg.complete && dngImg.naturalWidth > 0) {
-                            const pw = 88;
-                            const ph = pw * (dngImg.naturalHeight / Math.max(1, dngImg.naturalWidth));
-                            ctx.drawImage(dngImg, sx - pw / 2, sy - ph * 0.72, pw, ph);
+                            stand(sx, sy, () => {
+                                const pw = 88;
+                                const ph = pw * (dngImg.naturalHeight / Math.max(1, dngImg.naturalWidth));
+                                ctx.drawImage(dngImg, sx - pw / 2, sy - ph * 0.72, pw, ph);
+                            });
                         } else {
                             ctx.save();
                             ctx.strokeStyle = s.color;
@@ -507,16 +518,18 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         ctx.textAlign = 'center';
                         const badge = `${s.icon} ${s.label}`;
                         const bw = Math.max(96, ctx.measureText(badge).width + 16);
-                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                        ctx.fillRect(sx - bw / 2, sy + 16, bw, 18);
-                        ctx.strokeStyle = s.color;
-                        ctx.lineWidth = 1;
-                        ctx.strokeRect(sx - bw / 2, sy + 16, bw, 18);
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.fillText(badge, sx, sy + 29);
+                        stand(sx, sy + 16, () => {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                            ctx.fillRect(sx - bw / 2, sy + 16, bw, 18);
+                            ctx.strokeStyle = s.color;
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(sx - bw / 2, sy + 16, bw, 18);
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.fillText(badge, sx, sy + 29);
+                        });
                     });
 
-                    encounterRef.current.draw(ctx);
+                    encounterRef.current.draw(ctx, stand);
 
                     // Sort & draw actors
                     type Actor =
@@ -537,64 +550,77 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                                 w: 40,
                                 h: 44,
                                 shadowDy: 12,
-                                nameDy: 16
+                                nameDy: 16,
+                                stand
                             });
                             const sheet = getCachedRpgSpriteImage(playerSpriteUrl);
-                            ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                            ctx.beginPath();
-                            ctx.ellipse(p.x, p.y + 12, 12, 5, 0, 0, Math.PI * 2);
-                            ctx.fill();
-                            if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                                const fw = Math.floor(sheet.naturalWidth / 3);
-                                const fh = Math.floor(sheet.naturalHeight / 4);
-                                const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
-                                ctx.imageSmoothingEnabled = false;
-                                drawWithDash(ctx, p.x, p.y + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, p.x - 20, p.y - 30, 40, 44));
-                            }
-                            ctx.font = 'bold 10px sans-serif';
-                            ctx.textAlign = 'center';
-                            const nw = Math.max(44, ctx.measureText(character.name).width + 10);
-                            ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
-                            ctx.fillRect(p.x - nw / 2, p.y + 14, nw, 13);
-                            ctx.fillStyle = '#fef08a';
-                            ctx.fillText(character.name, p.x, p.y + 24);
+                            stand(p.x, p.y + 12, () => {
+                                ctx.fillStyle = 'rgba(0,0,0,0.32)';
+                                ctx.beginPath();
+                                ctx.ellipse(p.x, p.y + 12, 12, 5, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                                    const fw = Math.floor(sheet.naturalWidth / 3);
+                                    const fh = Math.floor(sheet.naturalHeight / 4);
+                                    const row = DIRECTION_ROW_MAP[p.dir] ?? 0;
+                                    ctx.imageSmoothingEnabled = false;
+                                    drawWithDash(ctx, p.x, p.y + 12, () => ctx.drawImage(sheet, p.walkFrame * fw, row * fh, fw, fh, p.x - 20, p.y - 30, 40, 44));
+                                }
+                            });
+                            if (belt) drawBeltFront(ctx, belt, mapW, [{ x: p.x, y: p.y + 14, ghost: true }]);
+                            stand(p.x, p.y + 12, () => {
+                                ctx.font = 'bold 10px sans-serif';
+                                ctx.textAlign = 'center';
+                                const nw = Math.max(44, ctx.measureText(character.name).width + 10);
+                                ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
+                                ctx.fillRect(p.x - nw / 2, p.y + 14, nw, 13);
+                                ctx.fillStyle = '#fef08a';
+                                ctx.fillText(character.name, p.x, p.y + 24);
+                            });
                         } else {
                             const n = act.n;
                             const nx = n.tx * TILE;
                             const ny = n.ty * TILE;
                             const sheet = getCachedRpgSpriteImage(n.spriteUrl);
-                            ctx.fillStyle = 'rgba(0,0,0,0.28)';
-                            ctx.beginPath();
-                            ctx.ellipse(nx, ny + 12, 12, 5, 0, 0, Math.PI * 2);
-                            ctx.fill();
-                            if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                                const fw = Math.floor(sheet.naturalWidth / 3);
-                                const fh = Math.floor(sheet.naturalHeight / 4);
-                                const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
-                                ctx.imageSmoothingEnabled = false;
-                                ctx.drawImage(sheet, fw, row * fh, fw, fh, nx - 20, ny - 30, 40, 44);
-                            }
-                            ctx.font = 'bold 10px sans-serif';
-                            ctx.textAlign = 'center';
-                            const nw = Math.max(52, ctx.measureText(n.name).width + 10);
-                            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                            ctx.fillRect(nx - nw / 2, ny + 14, nw, 13);
-                            ctx.fillStyle = '#e2e8f0';
-                            ctx.fillText(n.name, nx, ny + 24);
+                            stand(nx, ny + 12, () => {
+                                ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                                ctx.beginPath();
+                                ctx.ellipse(nx, ny + 12, 12, 5, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                                    const fw = Math.floor(sheet.naturalWidth / 3);
+                                    const fh = Math.floor(sheet.naturalHeight / 4);
+                                    const row = DIRECTION_ROW_MAP[n.dir] ?? 0;
+                                    ctx.imageSmoothingEnabled = false;
+                                    ctx.drawImage(sheet, fw, row * fh, fw, fh, nx - 20, ny - 30, 40, 44);
+                                }
+                            });
+                            if (belt) drawBeltFront(ctx, belt, mapW, [{ x: nx, y: ny + 14 }]);
+                            stand(nx, ny + 12, () => {
+                                ctx.font = 'bold 10px sans-serif';
+                                ctx.textAlign = 'center';
+                                const nw = Math.max(52, ctx.measureText(n.name).width + 10);
+                                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                                ctx.fillRect(nx - nw / 2, ny + 14, nw, 13);
+                                ctx.fillStyle = '#e2e8f0';
+                                ctx.fillText(n.name, nx, ny + 24);
 
-                            if (Math.hypot(nx - p.x, ny - p.y) < TILE * 3.4) {
-                                ctx.font = '10px sans-serif';
-                                const bw = Math.min(280, ctx.measureText(n.line).width + 16);
-                                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                                ctx.fillRect(nx - bw / 2, ny - 50, bw, 17);
-                                ctx.fillStyle = '#bae6fd';
-                                ctx.fillText(n.line, nx, ny - 38);
-                            }
+                                if (Math.hypot(nx - p.x, ny - p.y) < TILE * 3.4) {
+                                    ctx.font = '10px sans-serif';
+                                    const bw = Math.min(280, ctx.measureText(n.line).width + 16);
+                                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                                    ctx.fillRect(nx - bw / 2, ny - 50, bw, 17);
+                                    ctx.fillStyle = '#bae6fd';
+                                    ctx.fillText(n.line, nx, ny - 38);
+                                }
+                            });
                         }
                     });
 
                     // 성문·하단 문 아치 겹침 처리: 아치 뒤를 지나는 캐릭터는 아치에 자연스럽게 가려지도록
-                    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occ) {
+                    if (belt) {
+                        // 세운 그림은 인물마다 바로 가림을 처리했다
+                    } else if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occ) {
                         // 그림에서 따로 만든 마스크 + 밑단 깊이 지도: 발보다 앞에 있는 성문·누각·나무 윗부분만 다시 덮는다
                         drawSacredDepthOcclusion(ctx, bgImg, gateIllus.occ, TILE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
                     } else if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && gateIllus?.occluders?.length) {
@@ -624,7 +650,6 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     ctx.restore();
 
                     // 시간대별 밤/노을/새벽 조명 오버레이 (화면 전체)
-                    const chHour = parseInt((character.currentTime || '08:00').split(':')[0], 10) || 8;
                     const isNight = chHour >= 20 || chHour < 5;
                     const isDusk = chHour >= 17 && chHour < 20;
                     const isDawn = chHour >= 5 && chHour < 7;
@@ -635,7 +660,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
                             // 야간에 성문·공항·항구·포탈 주변에 은은한 등불 빛 추가
                             ctx.save();
-                            ctx.scale(fz, fz);
+                            ctx.scale(fz, fz * flat);
                             ctx.translate(-cam.x, -cam.y);
                             spots.forEach(s => {
                                 const sx = s.tx * TILE;
@@ -674,16 +699,11 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
         const rect = mapRect(canvas, e);
         const sx = ((e.clientX - rect.left) / rect.width) * canvas.width;
         const sy = ((e.clientY - rect.top) / rect.height) * canvas.height;
-        const mapW = COLS * TILE;
-        const mapH = ROWS * TILE;
-        const fz = coverZoom(canvas.width, canvas.height, mapW, mapH);
-        const cam = followCamera(playerRef.current.x, playerRef.current.y, canvas.width, canvas.height, mapW, mapH, fz);
-        const wx = cam.x + sx / fz;
-        const wy = cam.y + sy / fz;
+        const { wx, wy, gy } = beltPick(camRef.current, sx, sy, COLS * TILE);
 
-        const clickedSpot = spots.find(s => Math.hypot(wx - s.tx * TILE, wy - s.ty * TILE) < TILE * 1.8) || null;
+        const clickedSpot = spots.find(s => Math.min(Math.hypot(wx - s.tx * TILE, wy - s.ty * TILE), Math.hypot(wx - s.tx * TILE, gy - s.ty * TILE)) < TILE * 1.8) || null;
         playerRef.current.targetX = clickedSpot ? clickedSpot.tx * TILE : wx;
-        playerRef.current.targetY = clickedSpot ? clickedSpot.ty * TILE : wy;
+        playerRef.current.targetY = clickedSpot ? clickedSpot.ty * TILE : gy;
         playerRef.current.pendingSpotId = clickedSpot ? clickedSpot.id : null;
     };
 

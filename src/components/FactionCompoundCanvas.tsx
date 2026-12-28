@@ -1,4 +1,5 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltLiftY, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, Companion, JobType, MilitaryRank } from '../types';
@@ -1009,7 +1010,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
     const keysRef = useRef<Set<string>>(new Set());
     const dpadRef = useRef<SpriteDirection | null>(null);
     const dpadVectorRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const cameraRef = useRef({ x: 0, y: 0 });
+    const camRef = useRef(flatCam());
     const exitCooldownRef = useRef<number>(Date.now() + 700);
 
     const enterSubRoom = useCallback((room: Exclude<SubRoomKind, null>, lockedMsg?: string) => {
@@ -1173,14 +1174,10 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         const canvas = canvasRef.current;
         if (!canvas) return;
         const rect = mapRect(canvas, e);
-        const mapW = cols * CITY_TILE_SIZE;
-        const mapH = rows * CITY_TILE_SIZE;
-        const fit = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
-        const wx = (e.clientX - rect.left) / fit + cameraRef.current.x;
-        const wy = (e.clientY - rect.top) / fit + cameraRef.current.y;
+        const { wx, wy, gy, up } = beltPick(camRef.current, e.clientX - rect.left, e.clientY - rect.top, cols * CITY_TILE_SIZE);
 
         for (const n of npcs) {
-            if (Math.hypot(wx - n.px, wy - (n.py - 14)) <= 30) {
+            if (Math.hypot(wx - n.px, up(n.py + 12) + 26) <= 30) {
                 if (n.encounter) {
                     setSelectedNpc(null);
                     openEncounter();
@@ -1189,12 +1186,12 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
             }
         }
         if (!subRoom) {
-            const hit = roamersRef.current.find(r => Math.hypot(wx - r.x, wy - (r.y - 14)) <= 26);
+            const hit = roamersRef.current.find(r => Math.hypot(wx - r.x, up(r.y + 12) + 26) <= 26);
             if (hit) {
                 openRoamerTalk(hit);
                 return;
             }
-            const soldier = lineRef.current.find(s => !s.leaving && s.path.length === 0 && Math.hypot(wx - s.x, wy - (s.y - 14)) <= 26);
+            const soldier = lineRef.current.find(s => !s.leaving && s.path.length === 0 && Math.hypot(wx - s.x, up(s.y + 12) + 26) <= 26);
             if (soldier) {
                 openRecruitInfo(soldier);
                 return;
@@ -1220,7 +1217,7 @@ const FactionCompoundCanvas: React.FC<FactionCompoundCanvasProps> = ({
         setSelectedNpc(null);
         if (!isCanvasTouchMoveEnabled() || (typeof window !== 'undefined' && window.innerWidth < 768)) return;
         playerRef.current.targetX = wx;
-        playerRef.current.targetY = wy;
+        playerRef.current.targetY = gy;
     };
 
     useEffect(() => {
@@ -1467,28 +1464,31 @@ blinkJump(p, vx, vy, isBlocked);
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
             // 맵이 화면보다 작으면 화면을 꽉 채우도록 키우고 카메라가 따라간다
-            const fit = Math.max(1, viewportSize.w / mapW, viewportSize.h / mapH);
-            const viewW = viewportSize.w / fit;
-            const viewH = viewportSize.h / fit;
-            cameraRef.current.x = Math.max(0, Math.min(Math.max(0, mapW - viewW), p.x - viewW / 2));
-            cameraRef.current.y = Math.max(0, Math.min(Math.max(0, mapH - viewH), p.y - viewH / 2));
+            const illusImg = illusUrl ? getCachedCityAssetImage(illusUrl) : null;
+            const beltState = getBeltMap(illusImg, illusUrl ? illusDef?.occ : undefined);
+            const belt = typeof beltState === 'string' ? null : beltState;
+            const cam = beltCamera(belt, p.x, p.y, viewportSize.w, viewportSize.h, mapW, mapH, 'indoor');
+            camRef.current = cam;
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
-            tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * Math.max(1, viewportSize.w / (cols * CITY_TILE_SIZE), viewportSize.h / (rows * CITY_TILE_SIZE)));
+            if (belt) untiltMap(canvas);
+            else tiltMap(canvas, (p.x - cam.x) * cam.fz);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, viewportSize.w, viewportSize.h);
                 ctx.save();
-                ctx.scale(fit, fit);
-                ctx.translate(-cameraRef.current.x, -cameraRef.current.y);
+                ctx.scale(cam.fz, cam.fz * cam.flat);
+                ctx.translate(-cam.x, -cam.y);
+                const stand = (x: number, y: number, draw: () => void) => standUp(ctx, cam.flat, x, y, draw);
 
                 const floorTile = getCachedCityAssetImage(
                     getInteriorPropSpriteUrl(kind === 'Mercenary' ? 'interior_tile_wood' : 'interior_tile_slate')
                 );
                 const wallTile = getCachedCityAssetImage(getInteriorPropSpriteUrl('interior_tile_stone_wall'));
-                const illusImg = illusUrl ? getCachedCityAssetImage(illusUrl) : null;
-                const useIllus = !!(illusImg && illusImg.complete && illusImg.naturalWidth > 0);
-                if (useIllus && illusImg) {
+                const useIllus = beltState === 'wait' || !!(illusImg && illusImg.complete && illusImg.naturalWidth > 0);
+                if (belt) {
+                    drawBeltGround(ctx, belt, mapW, 12, 'indoor');
+                } else if (useIllus && beltState !== 'wait' && illusImg) {
                     ctx.imageSmoothingEnabled = true;
                     ctx.drawImage(illusImg, 0, 0, mapW, mapH);
                     ctx.imageSmoothingEnabled = false;
@@ -1568,10 +1568,13 @@ blinkJump(p, vx, vy, isBlocked);
                         ctx.fillStyle = pr.lockedReason ? 'rgba(69, 10, 10, 0.92)' : 'rgba(15, 23, 42, 0.92)';
                         const la = useIllus ? illusDef?.labelAt[pr.key] : undefined;
                         const lcx = la ? la.x : px + pw / 2;
-                        const lby = la ? la.y : py;
-                        ctx.fillRect(lcx - lw / 2, lby - 14, lw, 14);
-                        ctx.fillStyle = pr.lockedReason ? '#fecaca' : '#fde68a';
-                        ctx.fillText(pr.label, lcx, lby - 3);
+                        const artY = la ? la.y : py;
+                        const lby = belt ? beltLiftY(belt, mapW, lcx, artY) : artY;
+                        stand(lcx, lby, () => {
+                            ctx.fillRect(lcx - lw / 2, lby - 14, lw, 14);
+                            ctx.fillStyle = pr.lockedReason ? '#fecaca' : '#fde68a';
+                            ctx.fillText(pr.label, lcx, lby - 3);
+                        });
                     }
                 });
 
@@ -1580,9 +1583,11 @@ blinkJump(p, vx, vy, isBlocked);
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                 const exitCx = (subRoom ? 9 : 12) * ts;
-                ctx.fillRect(exitCx - 56, (rows - 1) * ts - 20, 112, 18);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(subRoom ? '🚪 본부 홀로 나가기' : '🚪 도시 광장 출구', exitCx, (rows - 1) * ts - 7);
+                stand(exitCx, (rows - 1) * ts, () => {
+                    ctx.fillRect(exitCx - 56, (rows - 1) * ts - 20, 112, 18);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(subRoom ? '🚪 본부 홀로 나가기' : '🚪 도시 광장 출구', exitCx, (rows - 1) * ts - 7);
+                });
 
                 // Sort & Draw Actors
                 const roamers = subRoom ? [] : roamersRef.current;
@@ -1597,43 +1602,48 @@ blinkJump(p, vx, vy, isBlocked);
                 actors.forEach(act => {
                     if (act.isPlayer) {
                         partyTrailRef.current.update(p.x, p.y, p.dir);
-                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16 });
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16, stand });
                     }
                     const ax = Math.round(act.x);
                     const ay = Math.round(act.y);
                     const { dir, frame, label } = act;
                     const sheet = getCachedRpgSpriteImage(act.url);
 
-                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                    ctx.beginPath();
-                    ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-                        const fw = Math.floor(sheet.naturalWidth / 3);
-                        const fh = Math.floor(sheet.naturalHeight / 4);
-                        const row = DIRECTION_ROW_MAP[dir] ?? 0;
-                        ctx.imageSmoothingEnabled = false;
-                        drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
-                    } else {
-                        ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
+                    stand(ax, ay + 12, () => {
+                        ctx.fillStyle = 'rgba(0,0,0,0.32)';
                         ctx.beginPath();
-                        ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                        ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
                         ctx.fill();
-                    }
 
-                    ctx.font = 'bold 10px sans-serif';
-                    ctx.textAlign = 'center';
-                    const nw = Math.max(48, ctx.measureText(label).width + 10);
-                    ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : act.met ? 'rgba(88, 28, 135, 0.92)' : act.roamer ? 'rgba(49, 46, 129, 0.92)' : 'rgba(15, 23, 42, 0.9)';
-                    ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
-                    ctx.fillStyle = act.isPlayer ? '#fef08a' : '#e2e8f0';
-                    ctx.fillText(label, ax, ay + 24);
-                    if (act.met) drawEncounterBadge(ctx, ax, ay - 50);
+                        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+                            const fw = Math.floor(sheet.naturalWidth / 3);
+                            const fh = Math.floor(sheet.naturalHeight / 4);
+                            const row = DIRECTION_ROW_MAP[dir] ?? 0;
+                            ctx.imageSmoothingEnabled = false;
+                            drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
+                        } else {
+                            ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
+                            ctx.beginPath();
+                            ctx.arc(ax, ay - 6, 11, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+
+                    if (belt) drawBeltFront(ctx, belt, mapW, [{ x: ax, y: ay + 14, ghost: act.isPlayer }]);
+                    stand(ax, ay + 12, () => {
+                        ctx.font = 'bold 10px sans-serif';
+                        ctx.textAlign = 'center';
+                        const nw = Math.max(48, ctx.measureText(label).width + 10);
+                        ctx.fillStyle = act.isPlayer ? 'rgba(180, 83, 9, 0.92)' : act.met ? 'rgba(88, 28, 135, 0.92)' : act.roamer ? 'rgba(49, 46, 129, 0.92)' : 'rgba(15, 23, 42, 0.9)';
+                        ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
+                        ctx.fillStyle = act.isPlayer ? '#fef08a' : '#e2e8f0';
+                        ctx.fillText(label, ax, ay + 24);
+                        if (act.met) drawEncounterBadge(ctx, ax, ay - 50);
+                    });
                 });
 
                 // 그림 맵: 출입구 문·앞쪽 난간 뒤로 지나갈 땐 그림을 다시 덮는다
-                if (illusDef?.occ && illusUrl) {
+                if (illusDef?.occ && illusUrl && !belt) {
                     const occImgF = getCachedCityAssetImage(illusUrl);
                     if (occImgF && occImgF.complete && occImgF.naturalWidth > 0) {
                         drawSacredDepthOcclusion(ctx, occImgF, illusDef.occ, CITY_TILE_SIZE, [{ x: p.x, y: p.y + 14 }], 56, { x: 0, y: 0, w: mapW, h: mapH });
@@ -1648,24 +1658,26 @@ blinkJump(p, vx, vy, isBlocked);
                     const bw = ctx.measureText(r.bubble).width + 14;
                     const bx = Math.round(r.x);
                     const by = Math.round(r.y) - 54;
-                    ctx.globalAlpha = Math.min(1, r.bubbleTimer * 2);
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-                    ctx.beginPath();
-                    ctx.roundRect(bx - bw / 2, by, bw, 18, 6);
-                    ctx.moveTo(bx - 4, by + 18);
-                    ctx.lineTo(bx + 4, by + 18);
-                    ctx.lineTo(bx, by + 23);
-                    ctx.fill();
-                    ctx.fillStyle = '#1e293b';
-                    ctx.fillText(r.bubble, bx, by + 13);
-                    ctx.globalAlpha = 1;
+                    stand(r.x, r.y, () => {
+                        ctx.globalAlpha = Math.min(1, r.bubbleTimer * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                        ctx.beginPath();
+                        ctx.roundRect(bx - bw / 2, by, bw, 18, 6);
+                        ctx.moveTo(bx - 4, by + 18);
+                        ctx.lineTo(bx + 4, by + 18);
+                        ctx.lineTo(bx, by + 23);
+                        ctx.fill();
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillText(r.bubble, bx, by + 13);
+                        ctx.globalAlpha = 1;
+                    });
                 });
 
                 // Night / Sunset Darkness Overlay
                 const h = parseHour(character.currentTime);
                 if (h >= 20 || h < 5) {
                     ctx.fillStyle = 'rgba(10, 14, 42, 0.36)';
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, Math.min(0, cam.y), mapW, mapH - Math.min(0, cam.y));
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
                     const grad = ctx.createRadialGradient(p.x, p.y - 6, 6, p.x, p.y - 6, 100);
@@ -1678,7 +1690,7 @@ blinkJump(p, vx, vy, isBlocked);
                     ctx.restore();
                 } else if (h >= 17 && h < 20) {
                     ctx.fillStyle = 'rgba(190, 60, 40, 0.12)';
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, Math.min(0, cam.y), mapW, mapH - Math.min(0, cam.y));
                 }
 
                 ctx.restore();

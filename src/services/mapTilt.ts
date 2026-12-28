@@ -60,3 +60,11 @@ export const mapRect = (canvas: HTMLCanvasElement, at: { clientX: number; client
     const localX = ox + x / (SCALE * near), localY = h + deep / SCALE;
     return { left: at.clientX - localX, top: at.clientY - localY, width: w, height: h };
 };
+
+/** 눕힘을 푼다 (벨트스크롤 시점으로 그리는 화면에서) */
+export const untiltMap = (canvas: HTMLCanvasElement | null) => {
+    if (!canvas || !tilts.has(canvas)) return;
+    tilts.delete(canvas);
+    canvas.style.transform = '';
+    canvas.style.transformOrigin = '';
+};
