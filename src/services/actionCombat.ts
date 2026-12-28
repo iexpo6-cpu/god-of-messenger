@@ -1,14 +1,25 @@
 /**
- * 실시간 벨트스크롤 전투(시험판)의 규칙. 화면과 무관하게 상태만 바꾼다.
- * x 는 가로, y 는 바닥의 깊이(0 = 뒤, DEPTH = 앞).
+ * 실시간 횡스크롤 전투(시험판)의 규칙. 화면과 무관하게 상태만 바꾼다.
+ * x 는 가로, z 는 맨 아래 바닥에서의 높이. y 는 화면의 바닥선이고 모두 같다.
  */
 import type { WeaponFxKind } from './weaponFxService';
 import type { WeaponArt } from './weaponArtImport';
 
 export const ROOM_WIDTH = 2600;
-export const DEPTH = 280;
-/** 같은 줄에 있다고 보는 깊이 차 */
-const LANE = 40;
+/** 맨 아래 바닥선. 화면에서의 세로 자리를 정한다 */
+export const GROUND = 190;
+/** 같은 층에 있다고 보는 높이 차 */
+const LEVEL = 62;
+/** 밟고 설 수 있는 발판. 점프 한 번에 한 층(95)씩 오른다 */
+export const PLATFORMS = [
+    { x: 340, w: 420, h: 95 },
+    { x: 700, w: 340, h: 190 },
+    { x: 1180, w: 440, h: 95 },
+    { x: 1780, w: 500, h: 95 },
+    { x: 2040, w: 300, h: 190 }
+];
+/** 그 자리에서 발밑에 있는 가장 높은 디딜 곳 */
+export const surfaceBelow = (x: number, z: number) => PLATFORMS.reduce((top, p) => x >= p.x && x <= p.x + p.w && p.h <= z + 0.5 && p.h > top ? p.h : top, 0);
 const GRAVITY = 1700;
 /** 같은 방향을 이만큼 누르고 있으면 달린다 */
 const RUN_AFTER = 650;
@@ -52,6 +63,7 @@ export interface Telegraph {
     kind: 'circle' | 'line';
     x: number;
     y: number;
+    z: number;
     /** 원: 반지름. 줄: 길이(방향은 face) */
     size: number;
     face: 1 | -1;
@@ -81,9 +93,15 @@ export interface Fighter {
     calc?: (target: Fighter, slot: SkillId) => { damage: number; crit?: boolean };
     /** 버프로 공격력이 오른 상태가 끝나는 때 */
     buffUntil?: number;
-    /** 공중에 뜬 높이와 오르는 속도 */
+    /** 바닥에서의 높이와 오르는 속도 */
     z: number;
     vz: number;
+    /** 발이 떨어져 있다 */
+    air?: boolean;
+    /** 맞아서 떠오른 상태 (내려올 때까지 못 움직인다) */
+    launched?: boolean;
+    /** 발판을 통과해 내려가는 중 */
+    dropUntil?: number;
     /** 먼저 눌러 둔 입력 */
     queued?: { id: SkillId; until: number };
     /** 한 방향으로 달리기 시작한 때 */
@@ -148,7 +166,7 @@ export interface Input { vx: number; vy: number; run?: boolean; pressed: Set<Ski
 export type Sound = 'slash' | 'hit' | 'crit' | 'blunt' | 'magic' | 'down' | 'miss';
 
 export const makeFighter = (f: Partial<Fighter> & Pick<Fighter, 'id' | 'name' | 'team' | 'role' | 'hp' | 'power'>): Fighter => ({
-    x: 200, y: DEPTH / 2, z: 0, vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 240, reach: 72, size: 84,
+    x: 200, y: GROUND, z: 0, vz: 0, face: f.team === 'enemy' ? -1 : 1, mp: f.maxMp ?? 100, maxMp: 100, speed: 240, reach: 72, size: 84,
     walking: false, stunUntil: 0, invulnUntil: 0, ready: {}, combo: 0, comboUntil: 0, push: 0, nextThink: 0, phase: 1,
     ...f, maxHp: f.maxHp ?? f.hp
 });
@@ -159,7 +177,7 @@ export const cleared = (w: World) => alive(w, 'enemy').length === 0;
 
 const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number, push: number, play: (s: Sound) => void, lift = 0) => {
     if (to.hp <= 0 || w.now < to.invulnUntil) return false;
-    if (from.team === 'enemy' && to.z > CLEAR_HEIGHT) return false;
+    if (from.team === 'enemy' && to.z - from.z > CLEAR_HEIGHT) return false;
     const real = from.calc?.(to, slot);
     const crit = real ? !!real.crit : from.team === 'ally' && Math.random() < 0.18;
     const form = slot === 'attack' || slot === 'dodge' || slot === 'jump' ? undefined : from.kit?.[slot]?.form;
@@ -177,11 +195,11 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
         to.telegraph = undefined;
         to.push = push * from.face;
         // 띄우기: 공중의 적은 맞을 때마다 조금 다시 뜬다
-        if (to.team === 'enemy') to.vz = to.z > 0 ? Math.max(to.vz, 260) : lift || to.vz;
+        if (to.team === 'enemy' && (to.air || lift)) { to.vz = to.air ? Math.max(to.vz, 260) : lift; to.air = true; to.launched = true; }
     }
     if (to.team === 'ally') to.invulnUntil = w.now + 450;
-    w.popups.push({ x: to.x, y: to.y - to.size * 0.75, text: unit(damage), color: to.team === 'ally' ? '#fca5a5' : crit ? '#fde047' : '#ffffff', born: w.now, big: crit });
-    w.sparks.push({ x: to.x, y: to.y - to.size * 0.35, born: w.now, big: crit || push > 200 });
+    w.popups.push({ x: to.x, y: to.y - to.z - to.size * 0.75, text: unit(damage), color: to.team === 'ally' ? '#fca5a5' : crit ? '#fde047' : '#ffffff', born: w.now, big: crit });
+    w.sparks.push({ x: to.x, y: to.y - to.z - to.size * 0.35, born: w.now, big: crit || push > 200 });
     if (from.role === 'player') {
         if (crit || push > 200) w.flash = Math.max(w.flash, 0.18);
         w.hits = w.now < w.hitsUntil ? w.hits + 1 : 1;
@@ -193,7 +211,7 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
     if (to.hp === 0) {
         to.diedAt = w.now; to.act = undefined; to.telegraph = undefined;
         // 쓰러지며 뒤로 날아간다
-        if (to.role !== 'boss') { to.push = 520 * from.face; to.vz = Math.max(to.vz, 420); }
+        if (to.role !== 'boss') { to.push = 520 * from.face; to.vz = Math.max(to.vz, 420); to.air = true; to.launched = true; }
         else { w.slow = 900; w.flash = 0.7; w.shake = 22; }
         play('down');
     }
@@ -201,10 +219,10 @@ const hurt = (w: World, from: Fighter, to: Fighter, slot: SkillId, mult: number,
 };
 
 /** 앞쪽 직사각 범위의 상대 */
-const inFront = (a: Fighter, b: Fighter, reach: number, lane = LANE) => {
+const inFront = (a: Fighter, b: Fighter, reach: number, lane = LEVEL) => {
     const dx = (b.x - a.x) * a.face;
     const body = b.size * 0.22;
-    return dx > -24 - body && dx < reach + body && Math.abs(b.y - a.y) <= lane;
+    return dx > -24 - body && dx < reach + body && Math.abs(b.z - a.z) <= lane;
 };
 
 const usable = (w: World, f: Fighter, id: SkillId) => {
@@ -240,14 +258,14 @@ const start = (w: World, f: Fighter, skill: SkillId, play: (s: Sound) => void): 
             f.hp = Math.min(f.maxHp, f.hp + (slot.restore?.hp || 0));
             f.mp = Math.min(f.maxMp, f.mp + (slot.restore?.mp || 0));
             const text = [slot.restore?.hp && `HP +${unit(slot.restore.hp)}`, slot.restore?.mp && `MP +${unit(slot.restore.mp)}`].filter(Boolean).join(' ');
-            w.popups.push({ x: f.x, y: f.y - f.size * 0.8, text, color: '#86efac', born: w.now });
-            w.rings.push({ x: f.x, y: f.y, r: 70, born: w.now, color: '#4ade80' });
+            w.popups.push({ x: f.x, y: f.y - f.z - f.size * 0.8, text, color: '#86efac', born: w.now });
+            w.rings.push({ x: f.x, y: f.y - f.z, r: 70, born: w.now, color: '#4ade80' });
         }
         if (form === 'blink') {
-            w.rings.push({ x: f.x, y: f.y, r: 80, born: w.now, color: '#a78bfa' });
+            w.rings.push({ x: f.x, y: f.y - f.z, r: 80, born: w.now, color: '#a78bfa' });
             f.x = clamp(f.x + f.face * 300, 40, ROOM_WIDTH - 40);
             f.invulnUntil = w.now + 350;
-            w.rings.push({ x: f.x, y: f.y, r: 120, born: w.now, color: '#a78bfa' });
+            w.rings.push({ x: f.x, y: f.y - f.z, r: 120, born: w.now, color: '#a78bfa' });
         }
         play(slow || form === 'blink' ? 'magic' : 'slash');
     }
@@ -260,35 +278,35 @@ const strike = (w: World, f: Fighter, play: (s: Sound) => void) => {
     if (act.kind === 'attack') {
         const last = act.combo === 3;
         const hit = foes.filter(t => f.ranged
-            ? (t.x - f.x) * f.face > -20 && (t.x - f.x) * f.face < 460 && Math.abs(t.y - f.y) <= LANE
+            ? (t.x - f.x) * f.face > -20 && (t.x - f.x) * f.face < 460 && Math.abs(t.z - f.z) <= LEVEL
             : inFront(f, t, f.reach + (last ? 20 : 0)));
         // 원거리는 가장 가까운 하나만, 셋째 타는 꿰뚫는다
         (f.ranged && !last ? [nearest(f, hit)].filter(Boolean) as Fighter[] : hit)
             .forEach(t => hurt(w, f, t, 'attack', last ? 1.6 : 1, last ? 300 : 70, play, last ? 560 : 0));
     } else if (act.form === 'spin') {
-        w.rings.push({ x: f.x, y: f.y, r: 170, born: w.now, color: '#7dd3fc' });
-        foes.filter(t => Math.hypot(t.x - f.x, (t.y - f.y) * 1.8) < 170 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 260, play, 620));
+        w.rings.push({ x: f.x, y: f.y - f.z, r: 170, born: w.now, color: '#7dd3fc' });
+        foes.filter(t => Math.hypot(t.x - f.x, (t.z - f.z) * 1.4) < 170 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 260, play, 620));
     } else if (act.form === 'blast') {
         const x = clamp(f.x + f.face * 230, 0, ROOM_WIDTH);
-        w.rings.push({ x, y: f.y, r: 210, born: w.now, color: '#fbbf24' });
+        w.rings.push({ x, y: f.y - f.z, r: 210, born: w.now, color: '#fbbf24' });
         w.shake = Math.max(w.shake, 14);
         w.flash = Math.max(w.flash, 0.3);
-        foes.filter(t => Math.hypot(t.x - x, (t.y - f.y) * 1.6) < 210 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 420, play, 500));
+        foes.filter(t => Math.hypot(t.x - x, (t.z - f.z) * 1.4) < 210 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 420, play, 500));
     } else if (act.form === 'blink') {
-        if (f.kit![act.skill!]!.strikes) foes.filter(t => Math.hypot(t.x - f.x, (t.y - f.y) * 1.8) < 150 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 240, play, 450));
+        if (f.kit![act.skill!]!.strikes) foes.filter(t => Math.hypot(t.x - f.x, (t.z - f.z) * 1.4) < 150 + t.size * 0.2).forEach(t => hurt(w, f, t, act.skill!, 1, 240, play, 450));
     } else if (act.form === 'buff') {
         for (const a of alive(w, f.team)) {
             a.buffUntil = w.now + 10000;
-            w.rings.push({ x: a.x, y: a.y, r: 70, born: w.now, color: '#fbbf24' });
+            w.rings.push({ x: a.x, y: a.y - a.z, r: 70, born: w.now, color: '#fbbf24' });
         }
-        w.popups.push({ x: f.x, y: f.y - f.size * 0.8, text: '공격력 상승', color: '#fde047', born: w.now });
+        w.popups.push({ x: f.x, y: f.y - f.z - f.size * 0.8, text: '공격력 상승', color: '#fde047', born: w.now });
     } else if (act.form === 'heal') {
         const rate = f.kit![act.skill!]!.heal || 0.25;
         for (const a of alive(w, f.team)) {
             const up = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * rate));
             a.hp += up;
-            w.popups.push({ x: a.x, y: a.y - a.size * 0.8, text: `+${unit(up)}`, color: '#86efac', born: w.now });
-            w.rings.push({ x: a.x, y: a.y, r: 70, born: w.now, color: '#4ade80' });
+            w.popups.push({ x: a.x, y: a.y - a.z - a.size * 0.8, text: `+${unit(up)}`, color: '#86efac', born: w.now });
+            w.rings.push({ x: a.x, y: a.y - a.z, r: 70, born: w.now, color: '#4ade80' });
         }
     }
 };
@@ -299,53 +317,82 @@ const land = (w: World, f: Fighter, play: (s: Sound) => void) => {
     f.telegraph = undefined;
     const power = t.kind === 'circle' ? 1.8 : 1.5;
     alive(w, 'ally').filter(a => t.kind === 'circle'
-        ? Math.hypot(a.x - t.x, (a.y - t.y) * 1.6) < t.size
-        : (a.x - t.x) * t.face > -30 && (a.x - t.x) * t.face < t.size && Math.abs(a.y - t.y) < 38
+        ? Math.hypot(a.x - t.x, (a.z - t.z) * 1.4) < t.size
+        : (a.x - t.x) * t.face > -30 && (a.x - t.x) * t.face < t.size && Math.abs(a.z - t.z) < 38
     ).forEach(a => hurt(w, f, a, 'attack', power, 300, play));
-    if (t.kind === 'circle') { w.rings.push({ x: t.x, y: t.y, r: t.size, born: w.now, color: '#f87171' }); w.shake = Math.max(w.shake, 10); }
-    else f.x = clamp(t.x + t.face * t.size * 0.85, 40, ROOM_WIDTH - 40);
+    if (t.kind === 'circle') { w.rings.push({ x: t.x, y: t.y - t.z, r: t.size, born: w.now, color: '#f87171' }); w.shake = Math.max(w.shake, 10); }
+    else { f.x = clamp(t.x + t.face * t.size * 0.85, 40, ROOM_WIDTH - 40); f.air = true; }
     play('blunt');
 };
 
-const move = (f: Fighter, vx: number, vy: number, dt: number, boost = 1) => {
-    const len = Math.hypot(vx, vy);
-    f.walking = len > 0.15;
+const move = (f: Fighter, vx: number, dt: number, boost = 1) => {
+    f.walking = Math.abs(vx) > 0.15;
     if (!f.walking) return;
-    const k = f.speed * boost * dt / 1000 / Math.max(1, len);
-    f.x = clamp(f.x + vx * k, 40, ROOM_WIDTH - 40);
-    f.y = clamp(f.y + vy * k * 0.7, 0, DEPTH);
-    if (Math.abs(vx) > 0.1) f.face = vx > 0 ? 1 : -1;
+    f.x = clamp(f.x + clamp(vx, -1, 1) * f.speed * boost * dt / 1000, 40, ROOM_WIDTH - 40);
+    f.face = vx > 0 ? 1 : -1;
+};
+
+const jump = (f: Fighter) => { f.vz = JUMP_SPEED; f.air = true; };
+/** 발판 위에서 아래층으로 뛰어내린다 */
+const drop = (w: World, f: Fighter) => { f.dropUntil = w.now + 220; f.z -= 2; f.vz = -60; f.air = true; };
+const distance = (a: Fighter, b: Fighter) => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** 상대가 다른 층에 있으면 그쪽으로 오르내린다. 오르내릴 일이 있으면 true */
+const climb = (w: World, f: Fighter, target: Fighter, dt: number) => {
+    if (f.air || target.air) return false;
+    if (target.z < f.z - LEVEL) {
+        drop(w, f);
+        return true;
+    }
+    if (target.z <= f.z + LEVEL) return false;
+    // 뛰어서 닿는 발판 가운데 상대 쪽에 가장 가까운 것
+    const reach = f.z + JUMP_SPEED * JUMP_SPEED / (2 * GRAVITY) - 4;
+    const steps = PLATFORMS.filter(p => p.h > f.z + 1 && p.h <= reach);
+    const off = (p: typeof PLATFORMS[number]) => Math.abs(clamp(target.x, p.x + 30, p.x + p.w - 30) - f.x);
+    const next = steps.sort((a, b) => off(a) - off(b))[0];
+    if (!next) return false;
+    const goal = clamp(f.x, next.x + 30, next.x + next.w - 30);
+    if (Math.abs(goal - f.x) < 8) { jump(f); f.walking = false; }
+    else move(f, clamp((goal - f.x) / 40, -1, 1), dt);
+    return true;
 };
 
 const nearest = (from: Fighter, list: Fighter[]) =>
-    list.reduce<Fighter | undefined>((best, f) => !best || Math.hypot(f.x - from.x, f.y - from.y) < Math.hypot(best.x - from.x, best.y - from.y) ? f : best, undefined);
+    list.reduce<Fighter | undefined>((best, f) => !best || distance(f, from) < distance(best, from) ? f : best, undefined);
 
 const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     const foes = alive(w, f.team === 'ally' ? 'enemy' : 'ally');
     // 동료는 예고 범위에서 먼저 빠져나온다
     if (f.role === 'companion') {
         const danger = alive(w, 'enemy').map(e => e.telegraph).find(t => t && (t.kind === 'circle'
-            ? Math.hypot(f.x - t.x, (f.y - t.y) * 1.6) < t.size + 20
-            : (f.x - t.x) * t.face > -30 && (f.x - t.x) * t.face < t.size && Math.abs(f.y - t.y) < 48));
-        if (danger) return move(f, danger.kind === 'circle' ? Math.sign(f.x - danger.x) || 1 : 0, f.y >= danger.y && f.y < DEPTH - 20 || f.y < 40 ? 1 : -1, dt);
+            ? Math.hypot(f.x - t.x, (f.z - t.z) * 1.4) < t.size + 20
+            : (f.x - t.x) * t.face > -30 && (f.x - t.x) * t.face < t.size && Math.abs(f.z - t.z) < 48));
+        // 원은 옆으로 빠지고, 직선 돌진은 뛰어넘는다
+        if (danger) {
+            if (danger.kind === 'circle') return move(f, Math.sign(f.x - danger.x) || 1, dt);
+            if (!f.air && w.now - danger.start > danger.ms - 260) jump(f);
+            f.walking = false;
+            return;
+        }
     }
     const target = nearest(f, foes);
     if (!target) {
         const lead = w.fighters.find(o => o.role === 'player');
-        if (f.role === 'companion' && lead && Math.abs(lead.x - f.x) > 110) return move(f, Math.sign(lead.x - f.x), Math.sign(lead.y - f.y) * 0.5, dt);
+        if (f.role === 'companion' && lead && climb(w, f, lead, dt)) return;
+        if (f.role === 'companion' && lead && Math.abs(lead.x - f.x) > 110) return move(f, Math.sign(lead.x - f.x), dt);
         f.walking = false;
         return;
     }
     const dx = target.x - f.x;
-    const dy = target.y - f.y;
+    const dz = target.z - f.z;
     if (w.now >= f.nextThink && f.role === 'boss') {
         const angry = f.phase > 1;
         if (Math.random() < 0.5) {
             f.telegraph = Math.random() < 0.5
-                ? { kind: 'circle', x: target.x, y: target.y, size: angry ? 190 : 140, face: f.face, start: w.now, ms: angry ? 800 : 1050 }
-                : { kind: 'line', x: f.x, y: target.y, size: 420, face: dx >= 0 ? 1 : -1, start: w.now, ms: angry ? 700 : 950 };
+                ? { kind: 'circle', x: target.x, y: target.y, z: target.z, size: angry ? 190 : 140, face: f.face, start: w.now, ms: angry ? 800 : 1050 }
+                : { kind: 'line', x: f.x, y: target.y, z: target.z, size: 420, face: dx >= 0 ? 1 : -1, start: w.now, ms: angry ? 700 : 950 };
             f.face = dx >= 0 ? 1 : -1;
-            if (f.telegraph.kind === 'line') f.y = target.y;
+            if (f.telegraph.kind === 'line' && f.z !== target.z) { f.z = target.z; f.air = true; f.vz = 0; }
             f.act = { kind: 'windup', start: w.now, until: w.now + f.telegraph.ms + 500 };
             f.walking = false;
             f.nextThink = w.now + (angry ? 2200 : 3200);
@@ -354,7 +401,8 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
         f.nextThink = w.now + 900;
     }
     const gap = f.reach * 0.75 + target.size * 0.2;
-    if (Math.abs(dx) <= gap + 14 && Math.abs(dy) <= LANE * 0.6) {
+    if (climb(w, f, target, dt)) return;
+    if (Math.abs(dx) <= gap + 14 && Math.abs(dz) <= LEVEL) {
         f.face = dx >= 0 ? 1 : -1;
         f.walking = false;
         if (f.team === 'ally') {
@@ -379,7 +427,7 @@ const think = (w: World, f: Fighter, dt: number, play: (s: Sound) => void) => {
     // 옆에 서서 때리도록 상대의 좌우를 노린다
     const side = dx >= 0 ? -1 : 1;
     const gx = target.x + side * gap - f.x;
-    move(f, Math.abs(gx) < 6 ? 0 : clamp(gx / 40, -1, 1), Math.abs(dy) < 6 ? 0 : clamp(dy / 30, -1, 1), dt);
+    move(f, Math.abs(gx) < 6 ? 0 : clamp(gx / 40, -1, 1), dt);
     f.face = dx >= 0 ? 1 : -1;
 };
 
@@ -400,8 +448,8 @@ export const tag = (w: World, id: string | undefined, play: (s: Sound) => void):
     for (const f of [cur, next]) Object.assign(f, { queued: undefined, running: false, runDir: 0, nextThink: w.now + 300 });
     next.invulnUntil = Math.max(next.invulnUntil, w.now + 500);
     w.tagReady = w.now + 1200;
-    w.rings.push({ x: next.x, y: next.y, r: 90, born: w.now, color: '#38bdf8' });
-    w.popups.push({ x: next.x, y: next.y - next.size, text: '태그!', color: '#7dd3fc', born: w.now });
+    w.rings.push({ x: next.x, y: next.y - next.z, r: 90, born: w.now, color: '#38bdf8' });
+    w.popups.push({ x: next.x, y: next.y - next.z - next.size, text: '태그!', color: '#7dd3fc', born: w.now });
     play('magic');
     return true;
 };
@@ -420,11 +468,22 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
     w.rings = w.rings.filter(p => w.now - p.born < 380);
     for (const f of w.fighters) {
         if (f.team === 'ally' && f.hp > 0) f.mp = Math.min(f.maxMp, f.mp + f.maxMp * dt * 0.00006);
-        if (f.vz || f.z > 0) {
+        f.y = GROUND;
+        // 발판 끝을 벗어나면 떨어진다
+        if (!f.air && surfaceBelow(f.x, f.z) < f.z - 0.5) f.air = true;
+        if (f.air) {
             f.vz -= GRAVITY * dt / 1000;
-            f.z = Math.max(0, f.z + f.vz * dt / 1000);
-            // 띄워진 적만 착지 뒤에 잠깐 굳는다
-            if (f.z === 0 && f.vz < 0) { f.vz = 0; if (f.hp > 0 && f.team === 'enemy') f.stunUntil = w.now + 320; }
+            const next = f.z + f.vz * dt / 1000;
+            // 내려올 때만 발판에 걸린다. 올라갈 때와 뛰어내릴 때는 통과한다
+            const floor = f.vz <= 0 && !((f.dropUntil || 0) > w.now) ? surfaceBelow(f.x, f.z) : 0;
+            if (f.vz <= 0 && next <= floor) {
+                f.z = floor;
+                f.vz = 0;
+                f.air = false;
+                // 띄워진 적만 착지 뒤에 잠깐 굳는다
+                if (f.launched && f.hp > 0 && f.team === 'enemy') f.stunUntil = w.now + 320;
+                f.launched = false;
+            } else f.z = next;
         }
         if (f.push) {
             f.x = clamp(f.x + f.push * dt / 1000, 40, ROOM_WIDTH - 40);
@@ -439,32 +498,37 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
             f.act = { kind: 'windup', start: w.now, until: w.now + 1200 };
             f.nextThink = w.now + 1200;
             w.shake = 16;
-            w.rings.push({ x: f.x, y: f.y, r: 320, born: w.now, color: '#c084fc' });
-            w.popups.push({ x: f.x, y: f.y - f.size, text: '각성!', color: '#c084fc', born: w.now, big: true });
+            w.rings.push({ x: f.x, y: f.y - f.z, r: 320, born: w.now, color: '#c084fc' });
+            w.popups.push({ x: f.x, y: f.y - f.z - f.size, text: '각성!', color: '#c084fc', born: w.now, big: true });
             play('magic');
         }
         if (f.telegraph && w.now - f.telegraph.start >= f.telegraph.ms) land(w, f, play);
-        if (w.now < f.stunUntil || (f.z > 0 && f.team === 'enemy')) { f.walking = false; f.running = false; continue; }
+        if (w.now < f.stunUntil || f.launched) { f.walking = false; f.running = false; continue; }
         const act = f.act;
         if (act) {
             if (act.hitAt && !act.done && w.now >= act.hitAt) {
                 act.done = true;
                 if (act.kind === 'windup') {
-                    alive(w, 'ally').filter(t => inFront(f, t, f.reach, LANE)).forEach(t => hurt(w, f, t, 'attack', 1, 110, play));
+                    alive(w, 'ally').filter(t => inFront(f, t, f.reach, LEVEL)).forEach(t => hurt(w, f, t, 'attack', 1, 110, play));
                 } else strike(w, f, play);
             }
             if (act.skill === 'dodge') f.x = clamp(f.x + f.face * 620 * dt / 1000, 40, ROOM_WIDTH - 40);
             if (act.form === 'rush' && w.now - act.start < 260) {
                 f.x = clamp(f.x + f.face * 900 * dt / 1000, 40, ROOM_WIDTH - 40);
                 for (const t of alive(w, 'enemy')) {
-                    if (inFront(f, t, 40, LANE + 8) && (t.hurtAt === undefined || t.hurtAt < act.start)) hurt(w, f, t, act.skill!, 1, 220, play, 380);
+                    if (inFront(f, t, 40, LEVEL + 8) && (t.hurtAt === undefined || t.hurtAt < act.start)) hurt(w, f, t, act.skill!, 1, 220, play, 380);
                 }
             }
             if (w.now >= act.until) f.act = undefined;
         }
         if (f.role === 'player') {
             // 점프: 뛴 채로 움직이고 때릴 수 있고, 바닥을 치는 공격을 넘는다
-            if (input.pressed.has('jump') && f.z === 0 && f.act?.skill !== 'dodge') { f.vz = JUMP_SPEED; f.z = 1; play('miss'); }
+            if (input.pressed.has('jump') && !f.air && f.act?.skill !== 'dodge') {
+                // 아래를 누른 채 뛰면 발판에서 내려간다
+                if (input.vy > 0.5 && f.z > 0) drop(w, f);
+                else jump(f);
+                play('miss');
+            }
             // 회피는 다른 동작을 끊을 수 있고, 평타는 앞 타격 뒤에 이어 칠 수 있다
             if (input.pressed.has('dodge') && f.act?.skill !== 'dodge') { if (start(w, f, 'dodge', play)) continue; }
             // 타격이 나간 뒤에는 다음 동작이나 이동으로 바로 끊을 수 있다
@@ -477,21 +541,21 @@ export const step = (w: World, input: Input, realDt: number, play: (s: Sound) =>
                 if (q && !tooSoon && usable(w, f, q)) {
                     if (Math.abs(input.vx) <= 0.2) {
                         // 방향을 누르지 않고 치면 가까운 적 쪽으로 돌아선다
-                        const near = nearest(f, alive(w, 'enemy').filter(t => Math.abs(t.x - f.x) < (f.ranged ? 460 : 220) && Math.abs(t.y - f.y) < 70));
+                        const near = nearest(f, alive(w, 'enemy').filter(t => Math.abs(t.x - f.x) < (f.ranged ? 460 : 220) && Math.abs(t.z - f.z) < 70));
                         if (near) f.face = near.x >= f.x ? 1 : -1;
                     }
                     f.queued = undefined;
                     if (start(w, f, q, play)) { f.walking = false; f.running = false; continue; }
                 }
             }
-            if (f.act?.done && f.act.kind !== 'dodge' && w.now - (f.act.hitAt || 0) > 50 && (input.vx || input.vy)) f.act = undefined;
+            if (f.act?.done && f.act.kind !== 'dodge' && w.now - (f.act.hitAt || 0) > 50 && input.vx) f.act = undefined;
             // 휘두르는 중에도 천천히 움직인다
-            if (f.act && f.act.kind !== 'dodge' && f.act.form !== 'rush') move(f, input.vx, input.vy, dt, 0.45);
+            if (f.act && f.act.kind !== 'dodge' && f.act.form !== 'rush') move(f, input.vx, dt, 0.45);
             if (!f.act) {
                 const dir = Math.abs(input.vx) > 0.5 ? Math.sign(input.vx) : 0;
                 if (dir !== f.runDir) { f.runDir = dir; f.runFrom = w.now; }
-                f.running = !!dir && f.z === 0 && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
-                move(f, input.vx, input.vy, dt, f.running ? 1.65 : 1);
+                f.running = !!dir && !f.air && (!!input.run || w.now - (f.runFrom || 0) > RUN_AFTER);
+                move(f, input.vx, dt, f.running ? 1.65 : 1);
             } else f.running = false;
         } else if (!f.act) think(w, f, dt, play);
     }

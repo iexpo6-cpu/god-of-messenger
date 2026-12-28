@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import ActionArena from '../components/action/ActionArena';
-import { DEFAULT_KIT, DEPTH, makeFighter, type Fighter, type World } from '../services/actionCombat';
+import { DEFAULT_KIT, GROUND, makeFighter, type Fighter, type World } from '../services/actionCombat';
 import { enemyFighter, enemyPool, heroParty, listSaves, loadSave, readSaveFile, rememberHeroes, type SlotInfo } from '../services/actionHero';
 import { getRpgSpriteUrlByKey, RPG_SPRITE_CATALOG } from '../services/rpgSpriteManifest';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
@@ -31,11 +31,11 @@ const ActionTester: React.FC = () => {
     const createRoom = useCallback((room: number, allies?: Fighter[]): World => {
         const party = allies ?? (character ? heroParty(character) : testParty());
         if (!allies && character) rememberHeroes(party, character);
-        party.forEach((f, i) => Object.assign(f, { x: 190 - i * 80, y: DEPTH * [0.45, 0.78, 0.15][i], z: 0, vz: 0, face: 1, act: undefined, queued: undefined, push: 0, stunUntil: 0, invulnUntil: 0, ready: {}, comboUntil: 0, nextThink: 0, hurtAt: undefined, hp: Math.max(f.hp, f.maxHp * 0.3) }));
+        party.forEach((f, i) => Object.assign(f, { x: 190 - i * 80, y: GROUND, z: 0, vz: 0, air: false, launched: false, face: 1, act: undefined, queued: undefined, push: 0, stunUntil: 0, invulnUntil: 0, ready: {}, comboUntil: 0, nextThink: 0, hurtAt: undefined, hp: Math.max(f.hp, f.maxHp * 0.3) }));
         const pool = enemyPool(character?.level || 8);
         const enemy = (i: number, role: 'monster' | 'boss', over: Omit<Partial<Fighter>, 'role'> = {}) => {
             const data = pool[i % pool.length];
-            const base = { id: `${role}${room}_${i}`, role, speed: 135 + (i % 3) * 25, reach: 60, size: 84, y: DEPTH * ((i * 0.37 + 0.15) % 1), nextThink: 700 + i * 240, ...over };
+            const base = { id: `${role}${room}_${i}`, role, speed: 135 + (i % 3) * 25, reach: 60, size: 84, y: GROUND, nextThink: 700 + i * 240, ...over };
             if (character) return enemyFighter(party, data, base);
             return makeFighter({ name: data.name, visualUrl: (data as any).visualUrl, team: 'enemy', hp: role === 'boss' ? 6500 : 230 + room * 50, power: role === 'boss' ? 34 : 16 + room * 3, ...base });
         };
@@ -46,7 +46,7 @@ const ActionTester: React.FC = () => {
                 : [enemy(2, 'monster', { x: 1050 }), enemy(3, 'monster', { x: 1300 })];
         if (room === 2) {
             const data = Object.values(SEASONAL_BOSSES).find(b => bossSheetOf((b as any).visualUrl)) as any;
-            const boss = enemy(0, 'boss', { speed: 130, reach: 115, size: 220, x: 1800, y: DEPTH / 2, nextThink: 1800 });
+            const boss = enemy(0, 'boss', { speed: 130, reach: 115, size: 220, x: 1800, y: GROUND, nextThink: 1800 });
             if (data) Object.assign(boss, { name: data.name, visualUrl: data.visualUrl });
             enemies.push(boss);
         }

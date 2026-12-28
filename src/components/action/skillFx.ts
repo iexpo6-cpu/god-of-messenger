@@ -36,8 +36,8 @@ export const castSkillFx = (
     // 방금 맞은 적, 없으면 기술이 향한 자리
     const hit = foes.filter(t => t.hurtAt !== undefined && w.now - t.hurtAt < 120);
     const reach = slot.form === 'blast' ? 230 : slot.form === 'spin' ? 0 : 110;
-    const aim = hit.length ? { x: hit.reduce((s, t) => s + t.x, 0) / hit.length, y: hit.reduce((s, t) => s + t.y, 0) / hit.length }
-        : { x: f.x + (support ? 0 : f.face * reach), y: f.y };
+    const aim = hit.length ? { x: hit.reduce((s, t) => s + t.x, 0) / hit.length, y: hit.reduce((s, t) => s + t.y - t.z, 0) / hit.length }
+        : { x: f.x + (support ? 0 : f.face * reach), y: f.y - f.z };
     const targets = support ? w.fighters.filter(t => t.team === f.team && t.hp > 0) : hit;
     const ground = (p: { x: number; y: number }, up: number) => ({ x: p.x, y: screen.floorTop + p.y - up });
 
@@ -74,7 +74,7 @@ export const castSkillFx = (
         vfxScale: (skill as any).vfxScale,
         frameAnimation,
         targetScreenPos: screen.at(aim.x, screen.floorTop + aim.y - 40),
-        casterScreenPos: screen.at(f.x, screen.floorTop + f.y - f.size * 0.45),
+        casterScreenPos: screen.at(f.x, screen.floorTop + f.y - f.z - f.size * 0.45),
         vfxPixelSize: size
     });
 };

@@ -1,10 +1,10 @@
 /**
- * 실시간 벨트스크롤 전투(시험판) 화면과 조작.
- * 이동: 방향키/WASD, D패드 · 평타 J(Z) · 스킬 K, L, I · 회피 Space · 점프 K(Shift)
+ * 실시간 횡스크롤 전투(시험판) 화면과 조작.
+ * 이동: 좌우 방향키/AD, D패드 · 점프 위/W/K/Shift (아래+점프: 발판 내려가기) · 평타 J(Z) · 회피 Space
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
-import { cleared, costOf, ROOM_WIDTH, step, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
+import { cleared, costOf, GROUND, PLATFORMS, ROOM_WIDTH, step, surfaceBelow, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
 import { poseFrameOf, type AttackMotion } from '../../services/unitMotion';
@@ -23,7 +23,7 @@ import { handOf } from '../../services/handAnchor';
 import { armedArtOf, drawArmed } from '../../services/armedSprites';
 
 const VIEW_H = 900;
-/** 바닥의 가장 뒤쪽 줄이 화면에서 놓이는 높이 */
+/** 세로 좌표의 기준선. 바닥은 여기서 GROUND 만큼 아래 */
 const FLOOR_TOP = 576;
 const KEYS: Record<string, SkillId> = { KeyJ: 'attack', KeyZ: 'attack', Space: 'dodge', KeyK: 'jump', ShiftLeft: 'jump', ShiftRight: 'jump' };
 /** 평타 키를 이만큼 누르고 있으면 그때부터 연타 */
@@ -59,7 +59,7 @@ const motionOf = (f: Fighter, now: number): AttackMotion | undefined => {
         if (hit === undefined) return undefined;
         const start = Math.min(now, hit - SWING_MS * STRIKE_AT);
         // 걷거나 뛰어오르면 남은 동작은 접는다
-        if (now - start >= SWING_MS || (!a && (f.walking || f.z > 0))) { if (!a) swings.delete(f); return undefined; }
+        if (now - start >= SWING_MS || (!a && (f.walking || f.air))) { if (!a) swings.delete(f); return undefined; }
         return { start, angle: f.face > 0 ? 0 : Math.PI, ranged: false, ms: SWING_MS };
     }
     if (!a) return undefined;
@@ -81,13 +81,14 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
     ctx.globalAlpha = fade;
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath();
-    const shade = 1 / (1 + f.z / 140);
-    ctx.ellipse(x, foot, f.size * 0.24 * shade, f.size * 0.07 * shade, 0, 0, Math.PI * 2);
+    const under = surfaceBelow(x, f.z);
+    const shade = 1 / (1 + (f.z - under) / 140);
+    ctx.ellipse(x, foot - under, f.size * 0.24 * shade, f.size * 0.07 * shade, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.translate(x, foot - f.z);
     // 달릴 때는 앞으로 기운다. 떠오른 적은 뒤로 젖혀진다
     if (f.running) ctx.rotate(0.1 * f.face);
-    if (f.z > 8 && f.team === 'enemy') { ctx.translate(0, -f.size * 0.4); ctx.rotate(-f.face * Math.min(1.2, f.z / 110)); ctx.translate(0, f.size * 0.4); }
+    if (f.launched) { ctx.translate(0, -f.size * 0.4); ctx.rotate(-f.face * Math.min(1.2, (f.z - under) / 110)); ctx.translate(0, f.size * 0.4); }
     if (f.act?.kind === 'windup' && f.act.hitAt && now < f.act.hitAt) ctx.translate(Math.sin(now / 22) * 3, 0);
     if (f.act?.skill === 'dodge') ctx.globalAlpha = 0.55;
     else if (f.team === 'ally' && now < f.invulnUntil && f.hurtAt && now - f.hurtAt < 450) ctx.globalAlpha = Math.floor(now / 70) % 2 ? 0.45 : 1;
@@ -227,6 +228,17 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     }
     ctx.translate(-camera, 0);
 
+    // 발판: 배경 그림의 돌바닥을 잘라 쓴다
+    for (const p of PLATFORMS) {
+        const top = FLOOR_TOP + GROUND - p.h;
+        if (bg) ctx.drawImage(bg, 0, bg.height * 0.86, Math.min(bg.width, p.w * bg.height / VIEW_H), bg.height * 0.06, p.x, top, p.w, 26);
+        else { ctx.fillStyle = '#57506b'; ctx.fillRect(p.x, top, p.w, 26); }
+        ctx.fillStyle = 'rgba(255,244,214,0.75)';
+        ctx.fillRect(p.x, top, p.w, 3);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(p.x, top + 26, p.w, 6);
+    }
+
     // 위험 범위 예고: 점점 차오른다
     for (const f of w.fighters) {
         const t = f.telegraph;
@@ -236,13 +248,14 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.strokeStyle = 'rgba(248,113,113,0.95)';
         ctx.lineWidth = 2;
         if (t.kind === 'circle') {
-            ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y, t.size, t.size / 1.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y, t.size * p, t.size * p / 1.6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y - t.z, t.size, t.size / 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(t.x, FLOOR_TOP + t.y - t.z, t.size * p, t.size * p / 4, 0, 0, Math.PI * 2); ctx.fill();
         } else {
             const left = t.face > 0 ? t.x : t.x - t.size;
-            ctx.fillRect(left, FLOOR_TOP + t.y - 38, t.size, 76);
-            ctx.strokeRect(left, FLOOR_TOP + t.y - 38, t.size, 76);
-            ctx.fillRect(t.face > 0 ? left : left + t.size * (1 - p), FLOOR_TOP + t.y - 38, t.size * p, 76);
+            const top = FLOOR_TOP + t.y - t.z - 40;
+            ctx.fillRect(left, top, t.size, 40);
+            ctx.strokeRect(left, top, t.size, 40);
+            ctx.fillRect(t.face > 0 ? left : left + t.size * (1 - p), top, t.size * p, 40);
         }
     }
     for (const r of w.rings) {
@@ -253,7 +266,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
         ctx.beginPath(); ctx.ellipse(r.x, FLOOR_TOP + r.y, r.r * (0.3 + p * 0.7), r.r * (0.3 + p * 0.7) / 1.7, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
     }
-    [...w.fighters].sort((a, b) => a.y - b.y).forEach(f => drawFighter(ctx, f, w.now, effects));
+    [...w.fighters].sort((a, b) => Number(a.role === 'player') - Number(b.role === 'player')).forEach(f => drawFighter(ctx, f, w.now, effects));
     drawSkillFx(ctx, skillFx, performance.now());
     // 게임의 무기 효과 그림 (베기·찌르기·발사)
     // 근접 효과는 동작이 짧아진 만큼 두 배로 빨리 보여 준다
@@ -282,7 +295,7 @@ const drawWorld = (ctx: CanvasRenderingContext2D, w: World, width: number, effec
     ctx.globalCompositeOperation = 'source-over';
     const plates: { x: number; top: number; bottom: number }[] = [];
     // 조종 중인 인물의 이름표를 먼저 제자리에 둔다
-    for (const f of [...w.fighters].sort((a, b) => Number(b.role === 'player') - Number(a.role === 'player') || b.y - a.y)) if (f.hp > 0 && f.role !== 'boss') drawPlate(ctx, f, plateK, plates);
+    for (const f of [...w.fighters].sort((a, b) => Number(b.role === 'player') - Number(a.role === 'player') || b.z - a.z)) if (f.hp > 0 && f.role !== 'boss') drawPlate(ctx, f, plateK, plates);
     ctx.textAlign = 'center';
     for (const p of w.popups) {
         const t = (w.now - p.born) / 750;
@@ -352,6 +365,7 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
     const held = useRef(new Set<string>());
     const pressed = useRef(new Set<SkillId>());
     const pad = useRef({ vx: 0, vy: 0 });
+    const padUp = useRef(false);
     /** 평타 버튼(화면)과 키를 누르기 시작한 때. 0 이면 안 누름 */
     const holdingAttack = useRef(0);
     const holdingKey = useRef(0);
@@ -371,6 +385,8 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             if (e.code === 'Tab') { e.preventDefault(); if (!e.repeat) tagTo.current = 'next'; return; }
             // 이동 키가 먼저, 그다음 게임에서 정한 퀵슬롯 키
             const slot = MOVES[e.code] ? undefined : slotOfKey(e, binds.current);
+            // 위 방향은 점프
+            if (!slot && (e.code === 'ArrowUp' || e.code === 'KeyW')) { if (!e.repeat) pressed.current.add('jump'); e.preventDefault(); return; }
             if (slot) { if (!e.repeat) pressed.current.add(slot); e.preventDefault(); }
             else if (KEYS[e.code]) {
                 if (!e.repeat) { pressed.current.add(KEYS[e.code]); if (KEYS[e.code] === 'attack') holdingKey.current = performance.now(); }
@@ -414,6 +430,9 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
             let w = worldRef.current;
             let vx = pad.current.vx;
             let vy = pad.current.vy;
+            // D패드를 위로 밀면 점프 (밀 때 한 번)
+            if (vy < -0.6 && !padUp.current) pressed.current.add('jump');
+            padUp.current = vy < -0.6;
             held.current.forEach(code => { const m = MOVES[code]; if (m) { vx += m[0]; vy += m[1]; } });
             // 한 번 누르면 한 번만. 계속 누르고 있을 때만 이어서 나간다
             const since = holdingAttack.current || holdingKey.current;
@@ -428,9 +447,9 @@ const ActionArena: React.FC<Props> = ({ createRoom, onExit }) => {
                 // 근접 효과는 타격이 나가는 순간에 손 앞에서 한 번만. 미리 띄우면 두 번 친 것처럼 보인다
                 if (!f.ranged && !a.done) continue;
                 seen.current.add(a);
-                const from = { x: f.x + f.face * 20, y: FLOOR_TOP + f.y - f.size * 0.42 };
+                const from = { x: f.x + f.face * 20, y: FLOOR_TOP + f.y - f.z - f.size * 0.42 };
                 const to = { x: f.x + f.face * (f.ranged ? 440 : f.reach), y: from.y };
-                const at = f.ranged ? undefined : { x: f.x + f.face * f.size * 0.4, y: FLOOR_TOP + f.y - f.size * 0.36, angle: f.face > 0 ? 0 : Math.PI };
+                const at = f.ranged ? undefined : { x: f.x + f.face * f.size * 0.4, y: FLOOR_TOP + f.y - f.z - f.size * 0.36, angle: f.face > 0 ? 0 : Math.PI };
                 effects.current.push({ kind: f.weapon, owner: f.id, start: w.now, flight: f.ranged ? 150 : 0, from, to, at });
             }
             pressed.current.clear();
