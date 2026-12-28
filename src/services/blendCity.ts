@@ -15,8 +15,12 @@ export interface BlendCityArt {
     zoom: number;
 }
 
-export const isBlendTest = (): boolean =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('blend') === '1';
+const blendParam = (): string | null =>
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('blend') : null;
+
+/** 1 = 한 장으로 그린 그림, 6 = 여섯 조각으로 그려 이어 붙인 그림 */
+export const isBlendTest = (): boolean => blendParam() === '1' || blendParam() === '6';
+export const isBlendSix = (): boolean => blendParam() === '6';
 
 let cached: { key: string; map: BeltMap } | null = null;
 

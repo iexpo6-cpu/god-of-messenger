@@ -12,7 +12,7 @@
 import { CityPortalNode, CityTilemapData, CITY_TILE_SIZE } from './cityTilemapEngine';
 import type { CityTier } from '../types';
 import { CityCultureKey, getParentCultureKey } from './cityAssetManifest';
-import { isBlendTest, type BlendCityArt } from './blendCity';
+import { isBlendSix, isBlendTest, type BlendCityArt } from './blendCity';
 
 export interface PixelRect {
     x: number;
@@ -279,7 +279,13 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
     const id = `${culture}_${key}`;
-    if (id === 'korea_capital' && isBlendTest()) return { ...BLEND_KOREA_CAPITAL, id, image: BLEND_KOREA_CAPITAL.blend!.image };
+    if (id === 'korea_capital' && isBlendTest()) {
+        const one = BLEND_KOREA_CAPITAL;
+        if (!isBlendSix()) return { ...one, id, image: one.blend!.image };
+        // 6조각은 분수가 배치대로라, 1조각용으로 넓힌 막힘(맨 끝 칸)과 내린 시작 자리를 되돌린다
+        const image = 'maps/city/blend/korea_capital_w6b.webp';
+        return { ...one, id, image, blend: { ...one.blend!, image }, blocks: one.blocks.slice(0, -1), spawn: { tx: 34, ty: 22 } };
+    }
     return { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
