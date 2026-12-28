@@ -2,7 +2,7 @@
 export const ARMED_SPRITES: Record<string, string[]> = {
     'pt_2yyhbthp': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_35zm6pdr': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
-    'pt_67tf4d1f': ['axe', 'blunt', 'grimoire', 'spear', 'staff', 'sword'],
+    'pt_67tf4d1f': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_6r7mkh30': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_afri_f34': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_afri_f35': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
