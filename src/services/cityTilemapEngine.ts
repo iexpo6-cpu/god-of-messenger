@@ -147,8 +147,8 @@ export interface CityTilemapData {
     fountainCenter: { x: number; y: number };
     /** 통짜 일러스트 맵이면 그림 주소 (illustratedCityMaps.ts). 있으면 타일·건물·소품 대신 이 그림을 그린다 */
     illustratedUrl?: string;
-    /** 있으면 그림을 벨트스크롤 시점으로 세워 그린다 (beltView.ts 의 밑단 지도 경로) */
-    beltDepth?: string;
+    /** 타일 바닥을 눕히고 낱개 건물 그림을 세워 그린다 (벨트스크롤 시점) */
+    beltTiles?: boolean;
     /** 통짜 일러스트 맵의 픽셀 단위 막힘 영역 (있으면 칸 단위 solid 대신 이것으로 이동을 막는다) */
     blockRects?: Array<{ x: number; y: number; w: number; h: number }>;
     /** 그림 위에 캐릭터보다 앞서 다시 덮어 그릴 영역 (지붕·나무 윗부분). 아래 변이 기준선(y-sort) */

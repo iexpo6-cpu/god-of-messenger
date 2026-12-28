@@ -50,8 +50,6 @@ export interface IllustratedLayout {
     gate: TileSpot;
     spawn: TileSpot;
     npcSpots: TileSpot[];
-    /** 벨트스크롤 시점용 밑단 지도 (public/ 기준) */
-    beltDepth?: string;
 }
 
 export interface IllustratedCityMapDef extends IllustratedLayout {
@@ -259,10 +257,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
     const id = `${culture}_${key}`;
-    // 시험: 주소에 belt=1 을 붙이면 수도 서울을 벨트스크롤 시점으로 본다
-    const beltDepth = id === 'korea_capital' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('belt') === '1'
-        ? 'maps/city/occ/korea_capital_belt_depth.png' : undefined;
-    return { ...LAYOUTS[key], beltDepth, id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
+    return { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
 export const getPublicUrl = (path: string): string => {
@@ -401,7 +396,6 @@ export const applyIllustratedCityMap = (base: CityTilemapData, def: IllustratedC
         spawnPos: { x: spawn.tx, y: spawn.ty },
         illustratedUrl: getIllustratedMapUrl(def),
         occluderMaskUrl: def.occluderMask ? getPublicUrl(def.occluderMask) : undefined,
-        beltDepth: def.beltDepth,
         blockRects,
         occluderRects,
         occluderPolys,

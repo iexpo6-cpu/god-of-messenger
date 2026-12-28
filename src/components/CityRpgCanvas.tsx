@@ -1,6 +1,5 @@
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
-import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
-import type { SacredDepthOcc } from '../services/illustratedSacredMaps';
+import { BELT_FLAT, beltPick, beltTileCamera, flatCam, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character, CityTier, Companion, DistrictType, SocialAppointment } from '../types';
@@ -233,6 +232,10 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
 
     // 통짜 일러스트 맵이 정해진 도시면 그 그림 위에 같은 시설·NPC를 올린다 (illustratedCityMaps.ts)
     const mapData = useMemo(() => {
+        // 시험: 주소에 belt=1 을 붙이면 수도 서울을 낱개 건물이 서는 벨트스크롤 시점으로 본다
+        if (baseMapData.cultureKey === 'korea' && tier === 'Capital' && new URLSearchParams(window.location.search).get('belt') === '1') {
+            return { ...baseMapData, beltTiles: true };
+        }
         const def = findIllustratedCityMap(baseMapData.cultureKey, tier);
         return def ? applyIllustratedCityMap(baseMapData, def) : baseMapData;
     }, [baseMapData, tier]);
@@ -776,15 +779,20 @@ const CityRpgCanvas: React.FC<CityRpgCanvasProps> = ({
         let worldX = (e.clientX - rect.left) / zoom + cameraRef.current.x;
         let worldY = (e.clientY - rect.top) / zoom + cameraRef.current.y;
         const beltCam = beltCamRef.current;
-        if (beltCam.belt) {
+        if (beltCam.flat !== 1) {
             // 서 있는 인물의 몸이나 건물 벽·지붕을 눌러도 그 인물·건물이 잡히게 한다
             const pick = beltPick(beltCam, e.clientX - rect.left, e.clientY - rect.top, mapData.cols * CITY_TILE_SIZE);
             const people = [...npcsRef.current.map(n => ({ x: n.px, y: n.py })), ...followers.map((_, i) => trailRef.current[Math.min(trailRef.current.length - 1, (i + 1) * 10)]).filter(Boolean)];
             const hit = people.filter(o => Math.abs(o.x - pick.wx) <= 18 && pick.up(o.y + 12) <= 4 && pick.up(o.y + 12) >= -52).sort((a, b) => b.y - a.y)[0];
-            const base = pick.base;
-            const door = !hit && base ? mapData.portals.filter(pt => Math.abs((pt.doorX + 0.5) * CITY_TILE_SIZE - pick.wx) < 90 && Math.abs((pt.doorY + 0.5) * CITY_TILE_SIZE - base) < 70).sort((a, b) => Math.abs((a.doorX + 0.5) * CITY_TILE_SIZE - pick.wx) - Math.abs((b.doorX + 0.5) * CITY_TILE_SIZE - pick.wx))[0] : undefined;
+            const door = hit ? null : mapData.portals.filter(pt => {
+                if (pt.actionType === 'world_map') return false;
+                const foot = (pt.buildingY + pt.buildingH) * CITY_TILE_SIZE;
+                const half = pt.buildingW * CITY_TILE_SIZE * 0.6;
+                const up = pick.up(foot);
+                return Math.abs((pt.buildingX + pt.buildingW / 2) * CITY_TILE_SIZE - pick.wx) <= half && up <= 8 && up >= -half * 1.5;
+            }).sort((a, b) => b.buildingY - a.buildingY)[0];
             worldX = hit ? hit.x : door ? (door.doorX + 0.5) * CITY_TILE_SIZE : pick.wx;
-            worldY = hit ? hit.y : door ? (door.doorY + 0.5) * CITY_TILE_SIZE : base ?? pick.gy;
+            worldY = hit ? hit.y : door ? (door.doorY + 0.5) * CITY_TILE_SIZE : pick.gy;
         }
         const tx = Math.floor(worldX / CITY_TILE_SIZE);
         const ty = Math.floor(worldY / CITY_TILE_SIZE);
@@ -1155,18 +1163,16 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
             cameraRef.current.x += (desiredCamX - cameraRef.current.x) * Math.min(1, dt * 10);
             cameraRef.current.y += (desiredCamY - cameraRef.current.y) * Math.min(1, dt * 10);
 
-            const made = mapData.beltDepth
-                ? getBeltMap(getCachedCityAssetImage(mapData.illustratedUrl as string), { depthMap: mapData.beltDepth } as SacredDepthOcc)
-                : null;
-            const beltMap = made && typeof made !== 'string' ? made : null;
-            const beltCam = beltMap ? beltCamera(beltMap, p.x, p.y, viewW, viewH, worldW, worldH) : flatCam();
+            const beltOn = Boolean(mapData.beltTiles);
+            const sky = 150;
+            const beltCam = beltOn ? beltTileCamera(p.x, p.y, viewW, viewH, worldW, worldH, sky) : flatCam();
             beltCamRef.current = beltCam;
             const flat = beltCam.flat;
 
             // --- F. 캔버스 렌더링 ---
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
-            if (beltMap) untiltMap(canvas);
+            if (beltOn) untiltMap(canvas);
             else tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * (cameraRef.current.zoom || 1));
             if (ctx) {
                 // 깔끔한 단색 다크 배경으로 초기화 (흐릿한 도시 일러스트 투과 제거)
@@ -1174,15 +1180,15 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                 ctx.fillRect(0, 0, viewW, viewH);
 
                 // 정수 픽셀로 맞춰야 타일 사이에 가는 틈(격자선)이 생기지 않는다
-                const camX = beltMap ? beltCam.x : Math.round(cameraRef.current.x);
-                const camY = beltMap ? beltCam.y : Math.round(cameraRef.current.y);
+                const camX = beltOn ? beltCam.x : Math.round(cameraRef.current.x);
+                const camY = beltOn ? beltCam.y : Math.round(cameraRef.current.y);
                 const pal = mapData.palette;
                 const ts = CITY_TILE_SIZE;
                 const groundTex = getGroundTileTextures(mapData.cultureKey, pal);
                 const waterFrameIdx = Math.floor(now / 360) % groundTex.waterFrames.length;
 
                 ctx.save();
-                if (beltMap) ctx.scale(beltCam.fz, beltCam.fz * flat);
+                if (beltOn) ctx.scale(beltCam.fz, beltCam.fz * flat);
                 else ctx.scale(zoom, zoom);
                 ctx.translate(-camX, -camY);
                 ctx.imageSmoothingEnabled = false;
@@ -1200,8 +1206,14 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                     Boolean(img && img.complete && img.naturalWidth > 0);
 
                 // 통짜 일러스트 맵: 타일 대신 그림 한 장을 깐다 (아래 타일 반복문은 0번 돈다)
-                if (beltMap) {
-                    drawBeltGround(ctx, beltMap, worldW, parseInt((currentTime || '08:00').split(':')[0], 10) || 8);
+                if (beltOn) {
+                    const hour = parseInt((currentTime || '08:00').split(':')[0], 10) || 8;
+                    const tone = hour >= 20 || hour < 5 ? ['#0b1230', '#2a3a66'] : hour >= 17 ? ['#5b4a7a', '#f0a36b'] : ['#6fa8d6', '#dcebd8'];
+                    const grad = ctx.createLinearGradient(0, -sky / BELT_FLAT, 0, 0);
+                    grad.addColorStop(0, tone[0]);
+                    grad.addColorStop(1, tone[1]);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, -sky / BELT_FLAT - 2, worldW, sky / BELT_FLAT + 3);
                 } else if (illustrated) {
                     const illusImg = getCachedCityAssetImage(mapData.illustratedUrl as string);
                     if (isImgReady(illusImg)) {
@@ -1345,7 +1357,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
 
                 // 고품질 중앙 분수대 PNG가 있으면 중앙 광장에 통합 렌더링
                 const customFountainImg = getCachedCityAssetImage(getCultureAssetUrl(mapData.cultureKey, 'fountain'));
-                if (!illustrated && customFountainImg && customFountainImg.complete && customFountainImg.naturalWidth > 0) {
+                if (!illustrated && !beltOn && customFountainImg && customFountainImg.complete && customFountainImg.naturalWidth > 0) {
                     const fx = mapData.fountainCenter.x * ts;
                     const fy = mapData.fountainCenter.y * ts + ts / 2;
                     ctx.imageSmoothingEnabled = false;
@@ -1369,8 +1381,32 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
 
                 // Layer 2: 건물 본체 + 지붕 + 간판 + 문/포탈
                 const isNightLike = timePeriod === 'night' || timePeriod === 'dawn' || timePeriod === 'sunset';
+                const standing: { y: number; draw: () => void }[] = [];
+                const covers: { x0: number; x1: number; top: number; foot: number }[] = [];
                 mapData.portals.forEach(pt => {
-                    if (illustrated) {
+                    if (beltOn && pt.actionType !== 'world_map') {
+                        const img = getCachedCityAssetImage(getBuildingSpriteUrl(mapData.cultureKey, pt.spriteKind));
+                        const cx = (pt.buildingX + pt.buildingW / 2) * ts;
+                        const foot = (pt.buildingY + pt.buildingH) * ts;
+                        const dw = pt.buildingW * ts * 1.2;
+                        const dh = img && img.naturalWidth > 0 ? dw * img.naturalHeight / img.naturalWidth : dw * 0.7;
+                        covers.push({ x0: cx - dw / 2, x1: cx + dw / 2, top: foot - dh * 0.85 / BELT_FLAT, foot });
+                        standing.push({
+                            y: foot - 6,
+                            draw: () => {
+                                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                                ctx.beginPath();
+                                ctx.ellipse(cx, foot - 8, dw * 0.46, 16, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                if (!img || !img.complete || img.naturalWidth <= 0) return;
+                                standUp(ctx, flat, cx, foot, () => {
+                                    ctx.imageSmoothingEnabled = true;
+                                    ctx.drawImage(img, cx - dw / 2, foot - dh + 6, dw, dh);
+                                });
+                            }
+                        });
+                    }
+                    if (illustrated || beltOn) {
                         // 통짜 그림 맵: 건물은 그림에 이미 있으므로 문 앞 표시와 이름표만 얹는다
                         const isGate = pt.actionType === 'world_map';
                         const ix = pt.doorX * ts + ts / 2;
@@ -1617,7 +1653,12 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
 
                 // 나무 & 가로등 & 마을 오브젝트 + 캐릭터/NPC Y-Sort 엔티티 수집
                 type RenderItem = { y: number; draw: () => void };
-                const ySortItems: RenderItem[] = [];
+                const ySortItems: RenderItem[] = [...standing];
+                if (beltOn && customFountainImg && customFountainImg.complete && customFountainImg.naturalWidth > 0) {
+                    const fx = mapData.fountainCenter.x * ts;
+                    const fy = mapData.fountainCenter.y * ts + ts * 1.4;
+                    ySortItems.push({ y: fy - 12, draw: () => standUp(ctx, flat, fx, fy, () => ctx.drawImage(customFountainImg, fx - ts * 1.3, fy - ts * 2.6, ts * 2.6, ts * 2.6)) });
+                }
 
                 // 입체 마을 오브젝트 소품 Y-Sort 추가
                 mapData.props.forEach(pr => {
@@ -1628,14 +1669,14 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                     const by = (pr.y + 1) * ts;
                     ySortItems.push({
                         y: by,
-                        draw: () => {
+                        draw: () => standUp(ctx, flat, cx, by, () => {
                             ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
                             ctx.beginPath();
                             ctx.ellipse(cx, by - 3, Math.min(24, pr.drawW * 0.34), 6, 0, 0, Math.PI * 2);
                             ctx.fill();
                             ctx.imageSmoothingEnabled = false;
                             ctx.drawImage(propImg, cx - pr.drawW / 2, by - pr.drawH, pr.drawW, pr.drawH);
-                        }
+                        })
                     });
                 });
 
@@ -1650,7 +1691,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                         if (t === 'tree') {
                             ySortItems.push({
                                 y: by,
-                                draw: () => {
+                                draw: () => standUp(ctx, flat, cx, by, () => {
                                     ctx.fillStyle = 'rgba(0,0,0,0.28)';
                                     ctx.beginPath();
                                     ctx.ellipse(cx, by - 4, 14, 6, 0, 0, Math.PI * 2);
@@ -1670,12 +1711,12 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                                         ctx.arc(cx - 5, by - 34, 9, 0, Math.PI * 2);
                                         ctx.fill();
                                     }
-                                }
+                                })
                             });
                         } else if (t === 'lamp') {
                             ySortItems.push({
                                 y: by,
-                                draw: () => {
+                                draw: () => standUp(ctx, flat, cx, by, () => {
                                     if (lampImg && lampImg.complete && lampImg.naturalWidth > 0) {
                                         ctx.imageSmoothingEnabled = false;
                                         ctx.drawImage(lampImg, cx - 16, by - 44, 32, 44);
@@ -1700,7 +1741,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                                             ctx.fill();
                                         }
                                     }
-                                }
+                                })
                             });
                         }
                     }
@@ -1803,7 +1844,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
 
                 // 통짜 그림 맵: 지붕·나무 윗부분을 캐릭터 위에 다시 덮어 그려, 건물 뒤로 걸으면 가려지게 한다
                 // (밑동 y 가 기준: 그보다 위(뒤)에 선 캐릭터는 가려지고, 아래(앞)에 선 캐릭터는 그 위에 그려진다)
-                const occluderImg = !beltMap && illustrated && mapData.occluderRects?.length
+                const occluderImg = !beltOn && illustrated && mapData.occluderRects?.length
                     ? getCachedCityAssetImage(mapData.illustratedUrl as string)
                     : null;
                 const occluderReady = Boolean(occluderImg && occluderImg.complete && occluderImg.naturalWidth > 0);
@@ -1846,7 +1887,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                 }
 
                 // 마스크에 없는 큰 지붕(성문 누각 등): 다각형으로 오려 캐릭터 위에 덮는다
-                const polyImg = !beltMap && illustrated && mapData.occluderPolys?.length
+                const polyImg = !beltOn && illustrated && mapData.occluderPolys?.length
                     ? getCachedCityAssetImage(mapData.illustratedUrl as string)
                     : null;
                 const polyReady = Boolean(polyImg && polyImg.complete && polyImg.naturalWidth > 0);
@@ -1906,13 +1947,6 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                 // Y-Sort 실행
                 ySortItems.sort((a, b) => a.y - b.y);
                 ySortItems.forEach(item => item.draw());
-                if (beltMap) {
-                    drawBeltFront(ctx, beltMap, worldW, [
-                        ...npcsRef.current.map(n => ({ x: n.px, y: n.py + 12 })),
-                        ...followers.map((_, i) => trailRef.current[Math.min(trailRef.current.length - 1, (i + 1) * 10)]).filter(Boolean).map(t => ({ x: t.x, y: t.y + 12 })),
-                        { x: p.x, y: p.y + 12, ghost: true }
-                    ]);
-                }
 
                 // 건물·나무 뒤에 가려진 플레이어는 어디 있는지 알 수 있게 흐릿한 윤곽으로 다시 그린다
                 {
@@ -1925,7 +1959,8 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
                         const ys = poly.pts.map(pt => pt[1]);
                         return feetY < poly.baseY && p.x >= Math.min(...xs) - 8 && p.x <= Math.max(...xs) + 8 && p.y + 12 >= Math.min(...ys) - 4;
                     }));
-                    if (behindRect || behindPoly) {
+                    const behindStand = beltOn && covers.some(o => p.y < o.foot - 8 && p.y > o.top && p.x > o.x0 && p.x < o.x1);
+                    if (behindRect || behindPoly || behindStand) {
                         ctx.save();
                         ctx.globalAlpha = 0.45;
                         playerDraw(false);

@@ -23,7 +23,7 @@ import BaseRpgCanvas from '../components/BaseRpgCanvas';
 import CriminalResolutionFlow from '../components/CriminalResolutionFlow';
 import TempleRpgCanvas from '../components/TempleRpgCanvas';
 import MagyeDominionCanvas from '../components/MagyeDominionCanvas';
-import { INITIAL_CHARACTER, INITIAL_BASE } from '../constants';
+import { INITIAL_CHARACTER, INITIAL_BASE, TIER_DISTRICTS } from '../constants';
 import type { Character, CityTier, DistrictType } from '../types';
 import { getRandomEncounterAt, EncounterPlace } from '../services/randomEncounterService';
 import { getPersonLocation } from '../utils/personLocation';
@@ -102,7 +102,7 @@ const CityTester: React.FC = () => {
     const view = q.get('view');
     const districtKind = (q.get('district') as 'Commercial' | 'Residential' | 'RoyalCourt') || 'Commercial';
 
-    const districts: DistrictType[] = ['Commercial', 'Residential', 'Guild', 'Academic', 'Military'] as DistrictType[];
+    const districts = TIER_DISTRICTS[(q.get('tier') || 'Town') as keyof typeof TIER_DISTRICTS] as DistrictType[];
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
