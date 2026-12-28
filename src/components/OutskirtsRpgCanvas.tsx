@@ -45,6 +45,7 @@ import { TiledMapEntrance } from '../data/tiledMaps';
 import { drawPartyFollowers, PartyTrail, usePartyFollowers } from '../utils/canvasPartyFollowers';
 import { useStandingEncounter } from './useRandomEncounter';
 import { HuntMinimap, type HuntMapMark } from './outskirts/HuntMinimap';
+import { HuntBoard, type HuntBoardEntry } from './outskirts/HuntBoard';
 
 /** 전장처럼 바닥만 이만큼 납작하게 눕히고, 나무·몬스터·인물은 그 위에 세워 그린다 */
 const GROUND_FLAT = 0.6;
@@ -105,7 +106,7 @@ interface FieldPropNode {
     ty: number;
     w: number;
     h: number;
-    kind: 'tree' | 'rock' | 'nest' | 'camp' | 'pillar' | 'rift';
+    kind: 'tree' | 'rock' | 'nest' | 'camp' | 'pillar' | 'rift' | 'board';
 }
 
 const HUB_COLS = 24;
@@ -308,6 +309,19 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
     }, [nation, region, city]);
 
     const [showExploreEventDrawer, setShowExploreEventDrawer] = useState(false);
+    const [boardOpen, setBoardOpen] = useState(false);
+    const boardEntries = useMemo<HuntBoardEntry[]>(() => {
+        if (!boardOpen) return [];
+        const theme = NATION_THEMES[city] || NATION_THEMES[nation] || NATION_THEMES[region] || NATION_THEMES['default'];
+        return zones.map(z => {
+            const names = [...new Set(getMonsterPoolForBand(theme, z.zone.id).map(e => (typeof e === 'string' ? e : e.name)))];
+            return {
+                zone: z.zone,
+                color: z.color,
+                monsters: names.map(name => { const info = getMonsterInfo(name); return { name, visualUrl: info.visualUrl, element: info.shinryokuType || '무속성' }; })
+            };
+        });
+    }, [boardOpen, zones, city, nation, region]);
 
     const exploreEvents = useMemo<CanvasVisualEvent[]>(
         () => ((character.recentCanvasEvents || []) as CanvasVisualEvent[]).filter(e => e?.domain === 'explore'),
@@ -367,7 +381,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 { key: spiritKey, tx: 19.8, ty: 11.8, w: 2, h: 2, kind: tk },
                 { key: 'hunt_prop_camp', tx: 9.2, ty: 10.2, w: 2, h: 2, kind: 'camp' },
                 { key: 'overland_obj_wagon', tx: 2.6, ty: 12.6, w: 2.4, h: 2.4, kind: 'rock' },
-                { key: 'overland_obj_bounty_board', tx: 14.6, ty: 11.6, w: 1.6, h: 1.6, kind: 'rock' }
+                { key: 'overland_obj_bounty_board', tx: 14.6, ty: 11.6, w: 1.6, h: 1.6, kind: 'board' }
             ];
         }
         const c = fieldDims.cols;
@@ -382,7 +396,8 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             { key: 'hunt_prop_nest', tx: Math.floor(c * 0.48), ty: Math.floor(r * 0.42), w: 2, h: 1.8, kind: 'nest' },
             { key: 'hunt_prop_nest', tx: 5.0, ty: r - 5, w: 2, h: 1.8, kind: 'nest' },
             { key: 'hunt_prop_nest', tx: c - 7.5, ty: r - 5, w: 2, h: 1.8, kind: 'nest' },
-            { key: 'hunt_prop_camp', tx: Math.floor(c / 2) - 2, ty: r - 3.6, w: 2, h: 1.6, kind: 'camp' }
+            { key: 'hunt_prop_camp', tx: Math.floor(c / 2) - 2, ty: r - 3.6, w: 2, h: 1.6, kind: 'camp' },
+            { key: 'overland_obj_bounty_board', tx: Math.floor(c / 2) + 2.4, ty: r - 3.6, w: 1.6, h: 1.6, kind: 'board' }
         ];
         if (c >= 34) {
             list.push(
@@ -532,7 +547,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         }
         if (activeZone) {
             fieldProps.forEach(pr => {
-                if (pr.kind === 'nest' || pr.kind === 'camp') return;
+                if (pr.kind === 'nest' || pr.kind === 'camp' || pr.kind === 'board') return;
                 for (let y = Math.floor(pr.ty); y < Math.ceil(pr.ty + pr.h - 0.3); y++) {
                     for (let x = Math.floor(pr.tx); x < Math.ceil(pr.tx + pr.w - 0.3); x++) {
                         set.add(`${x},${y}`);
@@ -733,6 +748,11 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         return null;
     }, [zones, activeZone]);
 
+    const isNearBoard = () => {
+        const b = boardAtRef.current, p = playerRef.current;
+        return !!b && Math.hypot(b.x - p.x, b.y - p.y) <= CITY_TILE_SIZE * 1.5;
+    };
+
     const handleInteract = useCallback(() => {
         const enc = encounterRef.current;
         if (enc.openRef.current) return;
@@ -748,6 +768,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             }
             const z = findNearestZone();
             if (z) setSelectedZone(z);
+            else if (isNearBoard()) setBoardOpen(true);
             return;
         }
         const p = playerRef.current;
@@ -765,6 +786,7 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
                 return;
             }
         }
+        if (isNearBoard()) setBoardOpen(true);
     }, [activeZone, nextZone, cols, findNearestZone, enterHuntZone, engageMonster]);
 
     useEffect(() => {
@@ -791,6 +813,12 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
             window.removeEventListener('keyup', onKeyUp);
         };
     }, [handleInteract, onExitToCity, exitFieldToHub, activeZone, selectedZone]);
+
+    // 게시판: 발 자리
+    const board = fieldProps.find(f => f.kind === 'board');
+    const boardAt = board ? { x: (board.tx + board.w / 2) * CITY_TILE_SIZE, y: (board.ty + board.h) * CITY_TILE_SIZE } : null;
+    const boardAtRef = useRef(boardAt);
+    boardAtRef.current = boardAt;
 
     const readMinimap = () => {
         const ts = CITY_TILE_SIZE, worldW = cols * ts, worldH = rows * ts;
@@ -832,6 +860,10 @@ const OutskirtsRpgCanvas: React.FC<OutskirtsRpgCanvasProps> = ({
         const onBody = (x: number, footY: number, half: number, tall: number) =>
             Math.abs(wx - x) <= half && (wy - footY) * GROUND_FLAT <= 14 && (footY - wy) * GROUND_FLAT <= tall;
 
+        if (boardAt && onBody(boardAt.x, boardAt.y, 36, 66)) {
+            setBoardOpen(true);
+            return;
+        }
         if (!activeZone) {
             const enc = encounterRef.current;
             if (enc.present && enc.pos && onBody(enc.pos.x, enc.pos.y + 12, 24, 50) && enc.isNear(playerRef.current.x, playerRef.current.y)) {
@@ -1068,7 +1100,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 if (labelTick >= 0.25) {
                     labelTick = 0;
                     setAliveCount(activeMonsters);
-                    setNearbyLabel(null);
+                    setNearbyLabel(isNearBoard() ? '사냥터 게시판 보기' : null);
                 }
             } else {
                 // Tiled 맵 입구: 밟으면 들어간다 (입구에서 시작했으면 한 번 벗어난 뒤부터)
@@ -1094,7 +1126,9 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                             ? `${nearEntrance.label} 들어가기`
                             : near
                                 ? `${near.zone.name} 입장 (Lv.${near.zone.levelRange[0]}~${near.zone.levelRange[1]})`
-                                : null
+                                : isNearBoard()
+                                    ? '사냥터 게시판 보기'
+                                    : null
                     );
                 }
             }
@@ -1237,7 +1271,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         ctx.fill();
                     }
                     const img = getCachedCityAssetImage(getInteriorPropSpriteUrl(pr.key));
-                    const tall = ph * (pr.kind === 'nest' ? 0.75 : pr.kind === 'camp' ? 1 : pr.kind === 'rock' ? 1.15 : 1.7);
+                    const tall = ph * (pr.kind === 'nest' ? 0.75 : pr.kind === 'camp' ? 1 : pr.kind === 'rock' || pr.kind === 'board' ? 1.15 : 1.7);
                     if (img && img.complete && img.naturalWidth > 0) raiseImage(img, px + pw / 2, py + ph, tall);
                 });
                 for (const s of scenery) {
@@ -1606,7 +1640,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                 </div>
             </div>
 
-            {nearbyLabel && !selectedZone && !activeZone && (
+            {nearbyLabel && !selectedZone && !boardOpen && (!activeZone || nearbyLabel === '사냥터 게시판 보기') && (
                 <div className="absolute bottom-[196px] sm:bottom-20 left-1/2 -translate-x-1/2 z-20">
                     <button
                         type="button"
@@ -1703,6 +1737,20 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         </button>
                     </div>
                 </div>
+            )}
+
+            {boardOpen && (
+                <HuntBoard
+                    entries={boardEntries}
+                    level={character.level || 1}
+                    currentId={activeZone?.zone.id}
+                    onEnter={activeZone ? undefined : id => {
+                        const z = zones.find(q => q.zone.id === id);
+                        setBoardOpen(false);
+                        if (z) enterHuntZone(z);
+                    }}
+                    onClose={() => setBoardOpen(false)}
+                />
             )}
 
             {encounter.modal}
