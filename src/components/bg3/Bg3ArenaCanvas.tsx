@@ -136,7 +136,7 @@ import {
 import { BG3_SURFACE_INFO, Bg3SurfaceOp, applyBg3SurfaceOps, getBg3SurfaceTurnEffect } from '../../services/bg3ElementCombos';
 import { drawWithDash, playDashFx } from '../../services/canvasDash';
 import { canTeleportAttack } from '../../services/skillZoneService';
-import { BODY_SCALE, drawSlimBar, enterStand, FOOT, FX_LIFT, loadTilt, MONSTER_SCALE, PROP_SCALE, saveTilt, standAt, TEXT_LIFT, TILT } from './bg3Tilt';
+import { BODY_SCALE, drawSlimBar, enterStand, FOOT, FX_LIFT, loadTilt, loadTiltAngle, MONSTER_SCALE, PROP_SCALE, saveTilt, saveTiltAngle, standAt, TEXT_LIFT, TILT, TILT_MAX, TILT_MIN } from './bg3Tilt';
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
 import { planBg3Tactic, getBg3TargetBias, type Bg3TacticPlan, type Bg3TacticSettings } from '../../services/bg3Tactics';
@@ -852,10 +852,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         { id: 'init_0', round: 1, text: `⚔️ [${title}] 전투 개시! (${Math.round(arenaW / PX_PER_METER)}m × ${Math.round(arenaH / PX_PER_METER)}m 전장)`, tone: 'info' }
     ]);
     const [showLogDrawer, setShowLogDrawer] = useState<boolean>(false);
-    // 모바일(< 768px)에서는 좌측 하단 스탯 패널 및 우측 상단 인연 패널을 기본 접힘 상태로 시작해 전장 시야 확보!
-    const [statsPanelOpen, setStatsPanelOpen] = useState<boolean>(() =>
-        typeof window !== 'undefined' ? window.innerWidth >= 768 : true
-    );
+    // 모바일(< 768px)에서는 인연 패널을, 스탯 패널은 어디서나 접은 채로 시작해 전장을 넓게 보인다
+    const [statsPanelOpen, setStatsPanelOpen] = useState<boolean>(false);
     const [bondPanelOpen, setBondPanelOpen] = useState<boolean>(() =>
         typeof window !== 'undefined' ? window.innerWidth >= 768 : false
     );
@@ -875,7 +873,39 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // 비스듬히 내려다보는 시점. 대회장은 관중석까지 위에서 본 그림이라 제외한다
     const [tiltOn, setTiltOn] = useState(loadTilt);
     const tilted = tiltOn && arenaTheme !== 'tournament';
-    const tilt = tilted ? TILT : 1;
+    /** 카메라 각도: now 는 그리는 값, to 는 목표. 매 프레임 부드럽게 따라간다 (다시 렌더하지 않게 ref) */
+    const tiltRef = useRef((() => { const a = loadTiltAngle(); return { now: a, to: a }; })());
+    const tiltSliderRef = useRef<HTMLInputElement | null>(null);
+    const setTiltAngle = (angle: number) => {
+        const to = Math.max(TILT_MIN, Math.min(TILT_MAX, angle));
+        tiltRef.current.to = to;
+        if (tiltSliderRef.current) tiltSliderRef.current.value = String(TILT_MIN + TILT_MAX - to);
+        saveTiltAngle(to);
+    };
+    const tiltAngleRef = useRef(setTiltAngle);
+    tiltAngleRef.current = setTiltAngle;
+    /** 전장 위에 뜬 위·아래 메뉴의 높이. 인물이 메뉴에 가리지 않게 카메라 가운데를 옮긴다 */
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const topHudRef = useRef<HTMLDivElement | null>(null);
+    const bottomHudRef = useRef<HTMLDivElement | null>(null);
+    const hudRef = useRef({ top: 0, bottom: 0, toTop: 0, toBottom: 0 });
+    useEffect(() => {
+        const measure = () => {
+            const top = topHudRef.current?.offsetHeight || 0;
+            const bottom = bottomHudRef.current?.offsetHeight || 0;
+            const first = hudRef.current.toBottom === 0;
+            hudRef.current = { ...hudRef.current, toTop: top, toBottom: bottom, ...(first ? { top, bottom } : {}) };
+            rootRef.current?.style.setProperty('--hud-top', `${top}px`);
+            rootRef.current?.style.setProperty('--hud-bottom', `${bottom}px`);
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        if (topHudRef.current) ro.observe(topHudRef.current);
+        if (bottomHudRef.current) ro.observe(bottomHudRef.current);
+        return () => ro.disconnect();
+    }, []);
+    /** 옆모습 인물이 왼쪽을 보는지. 걷거나 공격한 쪽을 멈춘 뒤에도 계속 본다 */
+    const faceRef = useRef<Record<string, { left: boolean; dir: string }>>({});
     /** 화면에 그린 몸 크기. 몸을 눌러도 그 유닛을 고르게 한다 */
     const drawnBodyRef = useRef<Record<string, number>>({});
     overviewModeRef.current = overviewMode;
@@ -998,7 +1028,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     }, [qtePrompt, resolveQteNow]);
     const cameraRef = useRef<{ x: number; y: number }>({ x: arenaW * 0.5, y: arenaH - 280 });
     const cameraTargetRef = useRef<{ x: number; y: number }>({ x: arenaW * 0.5, y: arenaH - 280 });
-    const panDragRef = useRef<{ dragging: boolean; lastX: number; lastY: number }>({ dragging: false, lastX: 0, lastY: 0 });
+    const panDragRef = useRef<{ dragging: boolean; lastX: number; lastY: number; tilt?: boolean }>({ dragging: false, lastX: 0, lastY: 0 });
     // 태블릿/모바일 터치 핀치 줌 & 1손가락/2손가락 드래그 카메라 패닝 · 스킬 범위 조준 상태
     const touchGestureRef = useRef<{
         mode: 'none' | 'pan' | 'pinch' | 'aim';
@@ -1257,7 +1287,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         if (width <= 100 || height <= 100) return;
         zoomFittedRef.current = true;
         const target = (width < 640 ? 0.4 : 0.55) * (isLargeWar ? 0.85 : 1);
-        const need = target / Math.min(width / arenaW, height / (arenaH * tilt));
+        const need = target / Math.min(width / arenaW, (height - hudRef.current.toTop - hudRef.current.toBottom) / (arenaH * (tilted ? TILT : 1)));
         const next = +Math.min(4.5, Math.max(zoom, need)).toFixed(2);
         defaultZoomRef.current = next;
         setZoom(next);
@@ -1306,6 +1336,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (showSkillBook || reactionPrompt || showKeybindModal || activeVideo) return;
+            if (e.key === 'PageUp' || e.key === 'PageDown') {
+                e.preventDefault();
+                tiltAngleRef.current(tiltRef.current.to + (e.key === 'PageUp' ? -0.08 : 0.08));
+                return;
+            }
             const step = 140;
             if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
                 setOverviewMode(false);
@@ -1333,7 +1368,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const getTransform = useCallback(() => {
         // 토너먼트장 전체 보기는 첫 단 관중석까지 들어오게 물러난다 (큰 경기장을 다 담으면 싸우는 모습이 너무 작다)
         const fit = overviewMode && isTournamentArena ? getTournamentTopRect(arenaW, arenaH) : { w: arenaW, h: arenaH };
-        const fitScale = Math.min(viewportSize.w / fit.w, viewportSize.h / (fit.h * tilt));
+        const hud = hudRef.current;
+        const tilt = tilted ? tiltRef.current.now : 1;
+        const visibleH = Math.max(120, viewportSize.h - hud.top - hud.bottom);
+        // 각도를 바꿔도 배율은 그대로 둔다. 전체 보기만 실제 각도에 맞춘다
+        const fitScale = Math.min(viewportSize.w / fit.w, visibleH / (fit.h * (tilted && !overviewMode ? TILT : tilt)));
         const effZoom = overviewMode ? 1.0 : zoom;
         let scale = Math.max(0.24, fitScale * effZoom);
         let camX = overviewMode ? arenaW * 0.5 : cameraRef.current.x;
@@ -1343,7 +1382,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const t = performance.now() - introStartRef.current;
             if (t < ARENA_INTRO_HOLD_MS + ARENA_INTRO_ZOOM_MS) {
                 const whole = getTournamentTopRect(arenaW, arenaH, tournamentArtKey);
-                const far = Math.min(scale, Math.min(viewportSize.w / whole.w, viewportSize.h / whole.h));
+                const far = Math.min(scale, Math.min(viewportSize.w / whole.w, visibleH / whole.h));
                 const p = Math.max(0, (t - ARENA_INTRO_HOLD_MS) / ARENA_INTRO_ZOOM_MS);
                 const ease = p * p * (3 - 2 * p);
                 scale = far * Math.pow(scale / far, ease);
@@ -1352,16 +1391,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
         }
         const offsetX = viewportSize.w * 0.5 - camX * scale;
-        const offsetY = viewportSize.h * 0.5 - camY * scale * tilt;
-        return { scale, offsetX, offsetY };
-    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey, tilt]);
+        const offsetY = hud.top + visibleH * 0.5 - camY * scale * tilt;
+        return { scale, offsetX, offsetY, tilt };
+    }, [viewportSize, zoom, overviewMode, arenaW, arenaH, isTournamentArena, tournamentArtKey, tilted]);
 
     const screenToWorld = useCallback(
         (clientX: number, clientY: number) => {
             const canvas = canvasRef.current;
             if (!canvas) return null;
             const rect = canvas.getBoundingClientRect();
-            const { scale, offsetX, offsetY } = getTransform();
+            const { scale, offsetX, offsetY, tilt } = getTransform();
             const wx = (clientX - rect.left - offsetX) / scale;
             const wy = (clientY - rect.top - offsetY) / (scale * tilt);
             if (tilted) {
@@ -1380,7 +1419,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             }
             return { x: Math.max(10, Math.min(arenaW - 10, wx)), y: Math.max(10, Math.min(arenaH - 10, wy)) };
         },
-        [getTransform, arenaW, arenaH, tilt, tilted]
+        [getTransform, arenaW, arenaH, tilted]
     );
 
     // VFX helpers
@@ -1617,7 +1656,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 // 피격 대상(또는 AoE 중심)의 정확한 캔버스 화면 좌표(px) + 스킬 범위에 정확히 비례하는 VFX 크기 계산!
                 const impactWorldX = targets.length === 1 ? targets[0].x : centerX;
                 const impactWorldY = targets.length === 1 ? targets[0].y : centerY;
-                const { scale, offsetX, offsetY } = getTransform();
+                const { scale, offsetX, offsetY, tilt } = getTransform();
                 const targetScreenPos = {
                     x: Math.max(48, Math.min(viewportSize.w - 48, offsetX + impactWorldX * scale)),
                     y: Math.max(48, Math.min(viewportSize.h - 48, offsetY + impactWorldY * scale * tilt - (tilted ? FX_LIFT * scale : 0)))
@@ -3982,10 +4021,14 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const camTo = cameraTargetRef.current;
             cam.x += (camTo.x - cam.x) * follow;
             cam.y += (camTo.y - cam.y) * follow;
+            const ease = (from: number, to: number, snap: number) => Math.abs(to - from) < snap ? to : from + (to - from) * 0.16;
+            tiltRef.current.now = ease(tiltRef.current.now, tiltRef.current.to, 0.002);
+            hudRef.current.top = ease(hudRef.current.top, hudRef.current.toTop, 0.5);
+            hudRef.current.bottom = ease(hudRef.current.bottom, hudRef.current.toBottom, 0.5);
             // 눈에 안 띄는 거리까지 오면 붙여서 완전히 멈춘다
             if (Math.abs(camTo.x - cam.x) < 0.3 && Math.abs(camTo.y - cam.y) < 0.3) { cam.x = camTo.x; cam.y = camTo.y; }
 
-            const { scale, offsetX, offsetY } = getTransform();
+            const { scale, offsetX, offsetY, tilt } = getTransform();
 
             // 배경·바닥이 지난 프레임과 같으면 떠 둔 한 장을 찍고 다시 칠하지 않는다.
             // 시간에 따라 움직이는 바닥(대회장·훈련장)과 화면이 흔들리는 동안은 제외
@@ -4705,6 +4748,21 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     walkFrame = Math.floor(now / 110) % 3;
                 }
 
+                let face = faceRef.current[u.id];
+                if (!face) {
+                    // 처음에는 가장 가까운 상대를 본다
+                    let near: Bg3Unit | undefined;
+                    for (const o of sortedUnits) if (o.team !== u.team && o.hp > 0 && (!near || distPx(o.x, o.y, u.x, u.y) < distPx(near.x, near.y, u.x, u.y))) near = o;
+                    face = faceRef.current[u.id] = { left: near ? near.x < u.x - 4 : u.dir === 'left', dir: u.dir };
+                }
+                if (u.dir !== face.dir) {
+                    face.dir = u.dir;
+                    if (u.dir === 'left' || u.dir === 'right') face.left = u.dir === 'left';
+                }
+                const swingNow = attackRef.current[u.id];
+                if (wa && Math.abs(wa.tx - wa.sx) > 2) face.left = wa.tx < wa.sx;
+                else if (swingNow && now - swingNow.start < (swingNow.ms || 400) && Math.abs(Math.cos(swingNow.angle)) > 0.05) face.left = Math.cos(swingNow.angle) < 0;
+
                 // Melee lunge offset
                 const lunge = lungeMapRef.current[u.id];
                 if (lunge && now < lunge.until) {
@@ -5044,7 +5102,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         delete swingMapRef.current[u.id]; // 몬스터 그림은 제 무기를 들고 있다
                     } else if (armed) {
                         // 무기까지 그려 둔 인물. 옆모습만 있어 위아래로는 마지막으로 본 좌우를 따른다
-                        const faceL = pose ? pose.flip : faceLeft;
+                        const faceL = pose ? pose.flip : face.left;
                         const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
                             : walkFrame !== 1 ? { kind: 'walk' as const, step: Math.floor(now / 120) }
                                 : { kind: 'idle' as const };
@@ -5562,7 +5620,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character, tilt, tilted]);
+    }, [viewportSize, getTransform, arena, activeUnitId, actionMode, currentTargeting, selectedSkill, pendingItemUse, sharedAllyGroup, isBusy, battleEnded, character, tilted]);
 
     const aliveInitiativeUnits = useMemo(
         () =>
@@ -5692,7 +5750,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     }, [phaseCutIn]);
 
     return (
-        <div className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
+        <div ref={rootRef} className="relative flex flex-col w-full h-full bg-[#070b16] text-slate-100 overflow-hidden select-none rounded-xl border border-white/10">
             {tutorialOpen && !battleEnded && !activeVideo && <Bg3TutorialOverlay canFlee={canFlee} onClose={closeTutorial} />}
 
             {/* 보스 입장 / 파이널 클래스 사자 전용 동영상 컷신 오버레이 */}
@@ -5732,7 +5790,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             )}
 
             {/* 상단 헤더 + BG3 이니셔티브 포트레이트 바 (AGI + WIS 순) */}
-            <div className="shrink-0 z-20 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] backdrop-blur-md border-b border-white/10 px-3 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+            <div ref={topHudRef} className="absolute top-0 inset-x-0 z-20 pointer-events-none [&>*]:pointer-events-auto bg-gradient-to-b from-[#070b16]/90 via-[#070b16]/60 to-transparent [text-shadow:0_1px_3px_#000] px-3 pt-1.5 pb-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
                 {/* 모바일: 제목은 한 줄을 다 쓰고 컨트롤 버튼은 아랫줄로 (한 줄이면 제목이 버튼에 가려짐) */}
                 <div className="min-w-0 w-full sm:w-auto">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -5745,7 +5803,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 </div>
 
                 {/* BG3 Initiative Portrait Strip */}
-                <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[54%] pt-2 pb-1 px-1.5 rounded-xl bg-black/30 border border-amber-200/10 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
+                <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[54%] [scrollbar-width:thin] [scrollbar-color:#fbbf2466_transparent] pt-2 pb-1 px-1.5 rounded-xl bg-black/30 border border-amber-200/10 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
                     {aliveInitiativeUnits.map((u, orderIdx) => {
                         const isCur = u.id === activeUnitId;
                         const canSwitch = sharedAllyGroup.includes(u.id) && isPlayerTurn && !isBusy;
@@ -5834,16 +5892,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     </button>
                     <button
                         type="button"
-                        onClick={() => setOverviewMode(v => !v)}
-                        className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
-                            overviewMode ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
-                        }`}
-                        title="전체 광활한 전장 한눈에 보기 / 유닛 추적 전환 (WASD·우클릭 드래그 이동)"
-                    >
-                        {overviewMode ? '🗺️ 전체 보는 중' : '🎯 추적 중'}
-                    </button>
-                    <button
-                        type="button"
                         onClick={() => setFastMode(v => !v)}
                         className={`px-2 py-1 rounded-lg text-xs font-bold border flex items-center gap-1 ${
                             fastMode ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'
@@ -5885,7 +5933,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             </div>
 
             {/* 100% 풀-뷰포트 무격자 캔버스 영역 */}
-            <div ref={containerRef} className="relative flex-1 w-full h-full overflow-hidden">
+            <div ref={containerRef} className="absolute inset-0 overflow-hidden">
                 {/* Layer A: 캔버스 좌표계와 1:1 일치시켜 적의 정확한 위치에서 VFX/프레임 애니메이션이 터지도록 배치 */}
                 <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
                     <CombatVFXOverlay />
@@ -5909,7 +5957,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 {/* 💞 인연 합체기 듀얼 visualUrl 합체 컷인 배너 */}
                 {bondCutIn && (
-                    <div className="pointer-events-none absolute inset-x-0 top-14 z-40 flex items-center justify-center px-4">
+                    <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--hud-top,0px)+56px)] z-40 flex items-center justify-center px-4">
                         <div className="relative flex items-center gap-0 rounded-2xl bg-gradient-to-r from-pink-950/95 via-[#070b16]/95 to-amber-950/95 border-2 border-pink-400/85 px-4 py-2.5 shadow-[0_0_40px_rgba(244,114,182,0.55)] backdrop-blur-md">
                             <div
                                 className="flex items-center gap-2 pr-2"
@@ -5964,7 +6012,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 {qtePrompt && (
                     <div
                         onClick={() => resolveQteNow()}
-                        className="absolute inset-x-0 bottom-24 z-40 flex flex-col items-center justify-center px-4 cursor-pointer select-none"
+                        className="absolute inset-x-0 bottom-[calc(var(--hud-bottom,0px)+40px)] z-40 flex flex-col items-center justify-center px-4 cursor-pointer select-none"
                     >
                         <div className="w-full max-w-md rounded-2xl bg-[#070b16]/95 border-2 border-amber-400/80 p-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md">
                             <div className="flex items-center justify-between text-xs font-black mb-1.5">
@@ -6017,7 +6065,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     }
 
                     return (
-                        <div className="absolute top-2.5 right-2.5 z-20 flex flex-col gap-1 w-[178px] sm:w-[205px] rounded-xl bg-[#070b16]/90 border border-pink-500/45 p-2 shadow-xl backdrop-blur-sm">
+                        <div className="absolute top-[calc(var(--hud-top,0px)+4px)] right-2.5 z-20 flex flex-col gap-1 w-[178px] sm:w-[205px] rounded-xl bg-[#070b16]/90 border border-pink-500/45 p-2 shadow-xl backdrop-blur-sm">
                             <div className="text-[10px] font-black text-pink-300 flex items-center justify-between gap-1 border-b border-pink-500/20 pb-1">
                                 <span>💞 인연 게이지</span>
                                 <button
@@ -6065,7 +6113,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 })()}
 
                 {/* 태블릿/모바일 친화적 터치 확대·축소 컨트롤 플로팅 바 (좌측 상단) */}
-                <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1 shadow-xl backdrop-blur-sm">
+                <div className="absolute top-[calc(var(--hud-top,0px)+4px)] left-2.5 z-20 flex flex-col items-start gap-1">
+                <div className="flex items-center gap-1 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1 shadow-xl backdrop-blur-sm">
                     <button
                         type="button"
                         onClick={() => {
@@ -6123,6 +6172,28 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         {overviewMode ? '🗺️ 전체 보는 중' : '🎯 추적 중'}
                     </button>
                 </div>
+                {tilted && (
+                    <label
+                        className="flex items-center gap-1.5 rounded-xl bg-[#070b16]/85 border border-amber-200/15 px-2.5 min-h-[36px] text-[11px] font-bold text-slate-300 shadow-xl"
+                        title="카메라 각도 (휠 버튼을 누른 채 위아래로 끌기 · PageUp / PageDown)"
+                    >
+                        세움
+                        <input
+                            ref={tiltSliderRef}
+                            type="range"
+                            aria-label="카메라 눕히기"
+                            min={TILT_MIN}
+                            max={TILT_MAX}
+                            step={0.01}
+                            defaultValue={TILT_MIN + TILT_MAX - tiltRef.current.to}
+                            onChange={e => setTiltAngle(TILT_MIN + TILT_MAX - Number(e.target.value))}
+                            onPointerUp={e => e.currentTarget.blur()}
+                            className="w-28 sm:w-32 accent-amber-400 touch-none"
+                        />
+                        눕힘
+                    </label>
+                )}
+                </div>
 
                 {/* 조준 중 안내 칩: 지금 무엇을 조준 중인지 + 취소 버튼 (모바일은 ESC가 없으니 버튼으로) */}
                 {isPlayerTurn && !isBusy && actionMode !== 'move' && (() => {
@@ -6138,7 +6209,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                         : { icon: '⚔️', name: '기본 공격', color: BG3_AIM_COLORS.attack };
                     return (
                         <div
-                            className="absolute bottom-2.5 right-2.5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-2 rounded-xl bg-[#070b16]/92 border-2 pl-2.5 pr-1 py-1 shadow-xl backdrop-blur-md max-w-[62vw] sm:max-w-none"
+                            className="absolute bottom-[calc(var(--hud-bottom,0px)+6px)] right-2.5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-2 rounded-xl bg-[#070b16]/92 border-2 pl-2.5 pr-1 py-1 shadow-xl backdrop-blur-md max-w-[62vw] sm:max-w-none"
                             style={{ borderColor: aim.color }}
                         >
                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: aim.color }} />
@@ -6163,8 +6234,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     onContextMenu={e => e.preventDefault()}
                     onMouseDown={e => {
                         if (e.button === 2 || e.button === 1) {
-                            setOverviewMode(false);
-                            panDragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY };
+                            const turning = e.button === 1 && tilted;
+                            if (turning) e.preventDefault();
+                            else setOverviewMode(false);
+                            panDragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY, tilt: turning };
                             rightClickStartRef.current = e.button === 2 ? { x: e.clientX, y: e.clientY } : null;
                         }
                     }}
@@ -6178,12 +6251,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         }
                     }}
                     onMouseMove={e => {
-                        if (panDragRef.current.dragging) {
+                        if (panDragRef.current.dragging && panDragRef.current.tilt) {
+                            // 휠 버튼을 누르고 위로 끌면 눕고 아래로 끌면 선다
+                            setTiltAngle(tiltRef.current.to + (e.clientY - panDragRef.current.lastY) * 0.003);
+                            panDragRef.current.lastY = e.clientY;
+                        } else if (panDragRef.current.dragging) {
                             const dx = e.clientX - panDragRef.current.lastX;
                             const dy = e.clientY - panDragRef.current.lastY;
                             panDragRef.current.lastX = e.clientX;
                             panDragRef.current.lastY = e.clientY;
-                            const { scale } = getTransform();
+                            const { scale, tilt } = getTransform();
                             cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
                             cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                             cameraRef.current.x = cameraTargetRef.current.x;
@@ -6259,7 +6336,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                             const dy = midY - tg.lastY;
                             tg.lastX = midX;
                             tg.lastY = midY;
-                            const { scale } = getTransform();
+                            const { scale, tilt } = getTransform();
                             cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
                             cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                             cameraRef.current.x = cameraTargetRef.current.x;
@@ -6278,7 +6355,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 setOverviewMode(false);
                                 const dx = t.clientX - tg.lastX;
                                 const dy = t.clientY - tg.lastY;
-                                const { scale } = getTransform();
+                                const { scale, tilt } = getTransform();
                                 cameraTargetRef.current.x = Math.max(120, Math.min(arenaW - 120, cameraTargetRef.current.x - dx / scale));
                                 cameraTargetRef.current.y = Math.max(120, Math.min(arenaH - 120, cameraTargetRef.current.y - dy / (scale * tilt)));
                                 cameraRef.current.x = cameraTargetRef.current.x;
@@ -6333,7 +6410,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     <button
                         type="button"
                         onClick={() => setStatsPanelOpen(true)}
-                        className="absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 px-2.5 py-1.5 shadow-xl backdrop-blur-md text-[11px] font-bold text-slate-100 hover:border-amber-400/70"
+                        className="absolute bottom-[calc(var(--hud-bottom,0px)+6px)] left-2.5 z-20 flex items-center gap-1.5 rounded-xl bg-[#070b16]/90 border border-amber-200/15 px-2.5 py-1.5 shadow-xl backdrop-blur-md text-[11px] font-bold text-slate-100 hover:border-amber-400/70"
                     >
                         {activeUnit.visualUrl && (
                             <img
@@ -6358,7 +6435,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     </button>
                 )}
                 {activeUnit && statsPanelOpen && (
-                    <div className="absolute bottom-2 left-2 z-30 w-64 sm:w-72 max-w-[84vw] max-h-[calc(100%-68px)] overflow-y-auto rounded-xl bg-[#070b16]/95 border border-amber-500/45 p-2.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md space-y-2">
+                    <div className="absolute bottom-[calc(var(--hud-bottom,0px)+4px)] left-2 z-30 w-64 sm:w-72 max-w-[84vw] max-h-[calc(100%-var(--hud-top,0px)-var(--hud-bottom,0px)-112px)] overflow-y-auto rounded-xl bg-[#070b16]/95 border border-amber-500/45 p-2.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] backdrop-blur-md space-y-2">
                         {/* 캐릭터 헤더 (상단 고정 + 명확한 접기 버튼!) */}
                         <div className="sticky -top-2.5 -mx-2.5 -mt-2.5 px-2.5 pt-2 pb-1.5 bg-[#070b16]/98 backdrop-blur-md flex items-center justify-between gap-2 border-b border-white/10 z-10">
                             <div className="flex items-center gap-2 min-w-0">
@@ -6603,7 +6680,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 {/* 접이식 상세 전투 로그 드로어 (우측 슬라이드 / 모바일 하단 시트) */}
                 {showLogDrawer && (
-                    <div className="absolute top-2 right-2 bottom-2 w-72 sm:w-80 max-w-[90vw] z-30 rounded-2xl bg-[#070b16]/92 border border-indigo-500/50 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden">
+                    <div className="absolute top-[calc(var(--hud-top,0px)+4px)] right-2 bottom-[calc(var(--hud-bottom,0px)+4px)] w-72 sm:w-80 max-w-[90vw] z-30 rounded-2xl bg-[#070b16]/92 border border-indigo-500/50 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden">
                         <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between">
                             <span className="text-xs font-black text-indigo-300">📜 전술 전투 상세 로그</span>
                             <button
@@ -6638,7 +6715,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 {/* 광활한 전장 클릭 이동 미니맵 (우측 하단) */}
                 <div
-                    className="hidden sm:block absolute bottom-3 right-3 z-20 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1.5 shadow-xl backdrop-blur-sm"
+                    className="hidden sm:block absolute bottom-[calc(var(--hud-bottom,0px)+6px)] right-3 z-20 rounded-xl bg-[#070b16]/85 border border-amber-200/15 p-1.5 shadow-xl backdrop-blur-sm"
                     title="미니맵 클릭으로 카메라 즉시 이동"
                 >
                     <div className="flex items-center justify-between text-[9px] text-slate-400 px-1 mb-0.5 font-mono">
@@ -6705,9 +6782,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 </div>
             </div>
 
+            <div ref={bottomHudRef} className="absolute bottom-0 inset-x-0 z-20 pointer-events-none bg-gradient-to-t from-[#070b16]/95 via-[#070b16]/65 to-transparent pt-2">
             {/* SRPG 숏컷 바 (CombatInterface.tsx와 100% 동일한 CombatQuickSlots + 키보드 단축키!) */}
             {hudUnit && (
-                <div className={`shrink-0 z-20 bg-[#070b16]/95 border-t border-white/10 px-2 py-1 ${isPlayerTurn ? '' : 'opacity-50 pointer-events-none'}`}>
+                <div className={`px-2 py-0.5 ${isPlayerTurn ? '[&>*]:pointer-events-auto' : 'opacity-50'}`}>
                     <CombatQuickSlots
                         currentUnit={(hudUnit.sourceEntity as Character | Companion) || character}
                         player={character}
@@ -6726,12 +6804,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             )}
 
             {/* 하단 BG3 액션 핫바 */}
-            <div className="relative shrink-0 z-20 bg-gradient-to-t from-[#070b16] via-[#0c1324] to-[#0f1830] backdrop-blur-md border-t border-amber-200/15 shadow-[0_-12px_30px_rgba(0,0,0,.55)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
+            <div className="relative [&>*]:pointer-events-auto [text-shadow:0_1px_3px_#000] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                 {/* 좌측: 활성 유닛 & BG3 행동 경제 리소스 */}
                 {hudUnit ? (
-                    <div className="flex items-center gap-2.5 max-sm:flex-col max-sm:items-start max-sm:gap-1">
-                        <div className="min-h-[56px]">
+                    <div className="flex items-center gap-2.5 max-sm:flex-wrap max-sm:gap-1">
+                        <div className="sm:min-h-[56px]">
                             <div className="flex items-center gap-1.5">
                                 <span className="text-xs font-black text-white">{hudUnit.name}</span>
                                 <span className="text-[10px] text-slate-400">{hudUnit.jobLabel}</span>
@@ -6953,6 +7030,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 >
                     <RotateCcw size={13} /> 턴 종료
                 </button>
+            </div>
+
             </div>
 
             {/* 전체 스킬창 모달 (CombatInterface.tsx의 SkillSelector 100% 연동) */}

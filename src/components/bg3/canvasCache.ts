@@ -17,7 +17,7 @@ const widthCache = new Map<string, number>();
 
 /** 같은 글씨체·같은 글자의 폭은 한 번만 잰다 (매 프레임 같은 글자를 다시 재던 비용을 없앤다) */
 export const textWidth = (ctx: CanvasRenderingContext2D, text: string): number => {
-    const key = `|`;
+    const key = `${ctx.font}|${text}`;
     let w = widthCache.get(key);
     if (w === undefined) {
         w = ctx.measureText(text).width;

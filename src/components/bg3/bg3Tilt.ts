@@ -4,6 +4,9 @@
  */
 /** 바닥의 세로 비율. 1 이면 위에서 똑바로 본 예전 시점 */
 export const TILT = 0.62;
+/** 카메라를 가장 눕혔을 때와 세웠을 때 */
+export const TILT_MIN = 0.4;
+export const TILT_MAX = 0.95;
 /** 인물·일반 몬스터·장애물을 키우는 배율 (보스는 원래 크다) */
 export const BODY_SCALE = 1.7;
 export const MONSTER_SCALE = 1.35;
@@ -35,6 +38,10 @@ export const enterStand = (ctx: CanvasRenderingContext2D, x: number, y: number, 
 const KEY = 'bg3_tilt_view';
 export const loadTilt = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
 export const saveTilt = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* 저장이 막혀도 이번 전투에는 적용된다 */ } };
+
+const ANGLE_KEY = 'bg3_tilt_angle';
+export const loadTiltAngle = () => { try { const v = Number(localStorage.getItem(ANGLE_KEY)); return v >= TILT_MIN && v <= TILT_MAX ? v : TILT; } catch { return TILT; } };
+export const saveTiltAngle = (v: number) => { try { localStorage.setItem(ANGLE_KEY, v.toFixed(3)); } catch { /* 이번 전투에는 적용된다 */ } };
 
 interface SlimBar { x: number; y: number; w: number; hp: number; mp?: number; shield: number; ally: boolean; boss: boolean; pips?: { left: number; max: number; broken: boolean } }
 
