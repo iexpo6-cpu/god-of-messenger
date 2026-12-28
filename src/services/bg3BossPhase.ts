@@ -82,7 +82,9 @@ export const raiseBossPhase = (u: Bg3Unit): Bg3Unit => {
     };
 };
 
+/** 두 전투가 함께 쓰는 기본 모양과, BG3 전장에만 있는 모양 */
 type Pattern = 'single' | 'multi' | 'ring' | 'cross';
+type ArenaPattern = Pattern | 'cone' | 'wings' | 'halo' | 'star' | 'lanes' | 'meteor';
 
 /** 종류·단계별 예고 공격. 두 개를 적으면 번갈아 쓴다 */
 export const PATTERNS: Record<BossKind, Pattern[][]> = {
@@ -93,24 +95,49 @@ export const PATTERNS: Record<BossKind, Pattern[][]> = {
     ella: [['single'], ['multi', 'cross'], ['ring', 'cross', 'multi']],
 };
 
-export const SKILL_NAMES: Record<BossKind, Record<Pattern, string>> = {
-    normal: { single: '파멸의 신격 강타', multi: '분노의 연속 강타', ring: '휩쓸기', cross: '대지 가르기' },
-    messenger: { single: '신격 파멸의 천벌', multi: '심판의 낙뢰', ring: '천벌의 고리', cross: '성광 십자' },
-    magod: { single: '신격 파멸의 천벌', multi: '심연의 손아귀', ring: '심연의 소용돌이', cross: '심연의 십자 균열' },
-    general: { single: '신격 파멸의 천벌', multi: '일제 포격', ring: '전장 휩쓸기', cross: '십자 돌격' },
-    ella: { single: '창조의 심판', multi: '별의 낙하', ring: '종말의 고리', cross: '천지 분단' },
+/** BG3 전장의 예고 공격. 적힌 차례대로 돌려 쓰고, 단계가 오를수록 피하기 어려운 모양이 섞인다 */
+const ARENA_PATTERNS: Record<BossKind, ArenaPattern[][]> = {
+    normal: [['cone', 'single', 'ring', 'meteor']],
+    messenger: [['cone', 'cross', 'single', 'lanes'], ['star', 'multi', 'halo', 'wings', 'ring']],
+    magod: [['cone', 'meteor', 'ring', 'cross'], ['wings', 'star', 'halo', 'multi'], ['halo', 'star', 'lanes', 'ring', 'meteor']],
+    general: [['lanes', 'cone', 'single', 'cross'], ['multi', 'wings', 'lanes', 'star', 'halo']],
+    ella: [['star', 'cone', 'ring', 'multi'], ['halo', 'lanes', 'cross', 'meteor'], ['star', 'halo', 'wings', 'multi', 'lanes']],
 };
+
+export const SKILL_NAMES: Record<BossKind, Record<ArenaPattern, string>> = {
+    normal: { single: '파멸의 신격 강타', multi: '분노의 연속 강타', ring: '휩쓸기', cross: '대지 가르기', cone: '포효', wings: '앞뒤 휩쓸기', halo: '진동파', star: '여섯 갈래 균열', lanes: '갈퀴 자국', meteor: '낙석' },
+    messenger: { single: '신격 파멸의 천벌', multi: '심판의 낙뢰', ring: '천벌의 고리', cross: '성광 십자', cone: '심판의 숨결', wings: '빛의 양 날개', halo: '이중 광륜', star: '육망의 성광', lanes: '빛의 창살', meteor: '빛의 비' },
+    magod: { single: '신격 파멸의 천벌', multi: '심연의 손아귀', ring: '심연의 소용돌이', cross: '심연의 십자 균열', cone: '나락의 숨결', wings: '칠흑의 양 날개', halo: '삼키는 이중 고리', star: '여섯 갈래 심연', lanes: '어둠의 발톱', meteor: '검은 유성우' },
+    general: { single: '신격 파멸의 천벌', multi: '일제 포격', ring: '전장 휩쓸기', cross: '십자 돌격', cone: '정면 돌파', wings: '앞뒤 협공', halo: '포위 섬멸', star: '육로 진격', lanes: '삼열 돌격', meteor: '융단 포격' },
+    ella: { single: '창조의 심판', multi: '별의 낙하', ring: '종말의 고리', cross: '천지 분단', cone: '태초의 숨결', wings: '창세의 양 날개', halo: '성좌의 이중 고리', star: '육망성의 계시', lanes: '운명의 세 갈래', meteor: '별비' },
+};
+
+const HINTS: Partial<Record<ArenaPattern, string>> = {
+    ring: '보스 곁으로 파고드세요!',
+    cone: '보스의 옆이나 뒤로 돌아가세요!',
+    wings: '보스의 옆으로 비켜서세요!',
+    halo: '두 고리 사이 빈 띠로 가세요!',
+    star: '빛줄기 사이로 피하세요!',
+    lanes: '줄과 줄 사이로 피하세요!',
+    multi: '서로 흩어지세요!',
+};
+
+/** 예고 구역 테두리 색. 채움은 늘 붉어서 위험하다는 뜻은 같다 */
+export const TELEGRAPH_COLOR: Record<BossKind, string> = { normal: '#ff6b5e', messenger: '#ffc53d', magod: '#d07bff', general: '#ff9340', ella: '#fff0b8' };
 
 export const buildBossTelegraphs = (boss: Bg3Unit, target: Bg3Unit, allies: Bg3Unit[], turn: number): Bg3BossTelegraph[] => {
     const kind = bossKindOf(boss);
     const phase = boss.bossPhase || 1;
-    const list = PATTERNS[kind][phase - 1] || PATTERNS[kind][0];
-    const pattern = list[turn % list.length];
+    const list = ARENA_PATTERNS[kind][phase - 1] || ARENA_PATTERNS[kind][0];
+    // 같은 싸움에서 보스가 여럿이면 서로 다른 모양부터 시작한다
+    const seed = [...boss.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    const pattern = list[(turn + seed) % list.length];
     const big = Boolean(boss.isMythicBoss);
     const base = {
         bossId: boss.id,
         bossName: boss.name,
         skillName: SKILL_NAMES[kind][pattern],
+        hint: HINTS[pattern],
         damageMultiplier: (big ? 1.65 : 1.45) + (phase - 1) * 0.1,
     };
     if (pattern === 'multi') {
@@ -126,6 +153,34 @@ export const buildBossTelegraphs = (boss: Bg3Unit, target: Bg3Unit, allies: Bg3U
         const beam = { ...base, shape: 'beam' as const, x: boss.x, y: boss.y, radiusPx: 30 * M, halfWidthPx: (big ? 2.6 : 2) * M };
         return [{ ...beam, angle }, { ...beam, angle: angle + Math.PI / 2 }];
     }
+    const toTarget = Math.atan2(target.y - boss.y, target.x - boss.x);
+    if (pattern === 'cone' || pattern === 'wings') {
+        const cone = { ...base, shape: 'cone' as const, x: boss.x, y: boss.y, radiusPx: (big ? 20 : 15) * M, spread: pattern === 'cone' ? 0.62 : 0.5 };
+        return pattern === 'cone' ? [{ ...cone, angle: toTarget }] : [{ ...cone, angle: toTarget }, { ...cone, angle: toTarget + Math.PI }];
+    }
+    if (pattern === 'halo') {
+        // 가운데 원과 바깥 고리 사이의 띠만 안전하다. 노린 대상이 멀면 고리도 그만큼 넓어진다
+        const reach = Math.max(9, Math.min(big ? 20 : 15, Math.hypot(target.x - boss.x, target.y - boss.y) / M));
+        return [{ ...base, x: boss.x, y: boss.y, radiusPx: (reach - 4) * M }, { ...base, shape: 'ring', x: boss.x, y: boss.y, innerPx: (reach - 0.5) * M, radiusPx: (reach + 6) * M }];
+    }
+    if (pattern === 'star') {
+        const beam = { ...base, shape: 'beam' as const, x: boss.x, y: boss.y, radiusPx: (big ? 26 : 20) * M, halfWidthPx: (big ? 1.7 : 1.4) * M };
+        return [0, 1, 2].map(i => ({ ...beam, angle: toTarget + (i * Math.PI) / 3 }));
+    }
+    if (pattern === 'lanes') {
+        // 보스에서 대상 쪽으로 뻗는 나란한 세 줄. 줄 사이 5m 안팎이 비어 있다
+        const gap = (big ? 8.5 : 7) * M;
+        const beam = { ...base, shape: 'beam' as const, radiusPx: (big ? 24 : 18) * M, halfWidthPx: (big ? 1.8 : 1.5) * M, angle: toTarget };
+        return [0, -1, 1].map(i => ({ ...beam, x: target.x - Math.sin(toTarget) * gap * i, y: target.y + Math.cos(toTarget) * gap * i }));
+    }
+    if (pattern === 'meteor') {
+        // 대상 자리에 하나, 그 둘레에 크기가 다른 것들이 흩어진다
+        const start = seed + turn * 1.7;
+        return [{ ...base, x: target.x, y: target.y, radiusPx: (big ? 4 : 3.2) * M }, ...Array.from({ length: big ? 7 : 5 }, (_, i) => {
+            const a = start + i * 2.4, d = (6.5 + (i % 3) * 2.6) * M;
+            return { ...base, x: target.x + Math.cos(a) * d, y: target.y + Math.sin(a) * d, radiusPx: (2 + ((i + turn) % 3) * 0.7) * M };
+        })];
+    }
     return [{ ...base, x: target.x, y: target.y, radiusPx: (big ? 8.5 : 5.5) * M }];
 };
 
@@ -137,12 +192,17 @@ export const isInTelegraph = (tg: Bg3BossTelegraph, x: number, y: number, radius
         return Math.abs(dx * cos + dy * sin) <= tg.radiusPx && Math.abs(dy * cos - dx * sin) <= (tg.halfWidthPx || 0) + radius;
     }
     const d = Math.hypot(dx, dy);
+    if (tg.shape === 'cone') {
+        if (d > tg.radiusPx + radius) return false;
+        if (d <= radius) return true;
+        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - (tg.angle || 0)), Math.cos(Math.atan2(dy, dx) - (tg.angle || 0))));
+        return off <= (tg.spread || 0) + Math.asin(Math.min(1, radius / d));
+    }
     if (tg.shape === 'ring') return d >= (tg.innerPx || 0) && d <= tg.radiusPx + radius;
     return d <= tg.radiusPx + radius;
 };
 
-/** 예고 구역 그리기 (채움·테두리 색은 미리 정해 둔다) */
-export const drawTelegraphShape = (ctx: CanvasRenderingContext2D, tg: Bg3BossTelegraph) => {
+const tracePath = (ctx: CanvasRenderingContext2D, tg: Bg3BossTelegraph) => {
     ctx.beginPath();
     if (tg.shape === 'beam') {
         ctx.save();
@@ -150,6 +210,10 @@ export const drawTelegraphShape = (ctx: CanvasRenderingContext2D, tg: Bg3BossTel
         ctx.rotate(tg.angle || 0);
         ctx.rect(-tg.radiusPx, -(tg.halfWidthPx || 0), tg.radiusPx * 2, (tg.halfWidthPx || 0) * 2);
         ctx.restore();
+    } else if (tg.shape === 'cone') {
+        ctx.moveTo(tg.x, tg.y);
+        ctx.arc(tg.x, tg.y, tg.radiusPx, (tg.angle || 0) - (tg.spread || 0), (tg.angle || 0) + (tg.spread || 0));
+        ctx.closePath();
     } else {
         ctx.arc(tg.x, tg.y, tg.radiusPx, 0, Math.PI * 2);
         if (tg.shape === 'ring') {
@@ -157,6 +221,100 @@ export const drawTelegraphShape = (ctx: CanvasRenderingContext2D, tg: Bg3BossTel
             ctx.arc(tg.x, tg.y, tg.innerPx || 0, 0, Math.PI * 2, true);
         }
     }
+};
+
+/**
+ * 예고 구역 하나. 붉게 채운 바닥 위로 힘이 퍼져 나가는 물결(띠는 화살무늬)이 흐르고,
+ * 어두운 테 위에 밝은 선을 그어 어떤 바닥에서도 경계가 보인다. px는 화면에서 최소 굵기를 지키는 배율
+ */
+export const drawTelegraph = (ctx: CanvasRenderingContext2D, tg: Bg3BossTelegraph, color: string, now: number, px: number) => {
+    const beat = 0.5 + 0.5 * Math.sin(now * 0.006);
+    ctx.save();
+    ctx.setLineDash([]);
+    tracePath(ctx, tg);
+    ctx.fillStyle = `rgba(220, 38, 38, ${0.24 + beat * 0.12})`;
     ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = color;
+    if (tg.shape === 'beam') {
+        const half = tg.halfWidthPx || 0;
+        ctx.translate(tg.x, tg.y);
+        ctx.rotate(tg.angle || 0);
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        // 가운데에서 양 끝으로 밀려 나가는 화살무늬
+        for (let d = (now * 0.12) % 64; d < tg.radiusPx + half; d += 64) {
+            for (const s of [-1, 1]) {
+                ctx.moveTo(s * (d - half * 0.7), -half);
+                ctx.lineTo(s * d, 0);
+                ctx.lineTo(s * (d - half * 0.7), half);
+            }
+        }
+        ctx.stroke();
+    } else {
+        const from = tg.innerPx || 0, span = tg.radiusPx - from;
+        for (let i = 0; i < 3; i++) {
+            const p = (now / 1700 + i / 3) % 1;
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.6;
+            ctx.lineWidth = 5 + p * 9;
+            ctx.beginPath();
+            ctx.arc(tg.x, tg.y, from + span * p, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        // 바퀴살 무늬가 천천히 돈다
+        ctx.globalAlpha = 0.2;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const spokes = tg.shape === 'cone' ? 40 : 16;
+        for (let i = 0; i < spokes; i++) {
+            const a = (i / spokes) * Math.PI * 2 + (tg.shape === 'cone' ? 0 : now * 0.00025);
+            const r0 = Math.max(from, tg.radiusPx * 0.3);
+            ctx.moveTo(tg.x + Math.cos(a) * r0, tg.y + Math.sin(a) * r0);
+            ctx.lineTo(tg.x + Math.cos(a) * tg.radiusPx, tg.y + Math.sin(a) * tg.radiusPx);
+        }
+        ctx.stroke();
+    }
+    ctx.restore();
+    // 안쪽으로 번지는 가장자리 빛
+    tracePath(ctx, tg);
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.25 + beat * 0.2;
+    ctx.lineWidth = 34;
     ctx.stroke();
+    ctx.restore();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(20, 2, 8, 0.8)';
+    ctx.lineWidth = 7 * px;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.4 * px;
+    ctx.stroke();
+    ctx.restore();
+};
+
+/** 이름을 적을 자리 (보스 몸에 가리지 않게 대상 쪽으로 조금 나간 곳) */
+export const telegraphLabelAt = (tg: Bg3BossTelegraph) => {
+    if (tg.shape === 'ring') return { x: tg.x, y: tg.y + (tg.innerPx || 0) + 40 };
+    if (tg.shape === 'cone') return { x: tg.x + Math.cos(tg.angle || 0) * tg.radiusPx * 0.6, y: tg.y + Math.sin(tg.angle || 0) * tg.radiusPx * 0.6 };
+    if (tg.shape === 'beam') return { x: tg.x + Math.cos(tg.angle || 0) * 200, y: tg.y + Math.sin(tg.angle || 0) * 200 };
+    return { x: tg.x, y: tg.y + 4 };
+};
+
+/** 터질 때 폭발을 놓을 자리들. at은 시작한 뒤 지연(ms) */
+export const telegraphBlasts = (tg: Bg3BossTelegraph): Array<{ x: number; y: number; r: number; at: number }> => {
+    const polar = (a: number, d: number, r: number, at: number) => ({ x: tg.x + Math.cos(a) * d, y: tg.y + Math.sin(a) * d, r, at });
+    if (tg.shape === 'beam') {
+        const step = tg.radiusPx / 4, r = (tg.halfWidthPx || 60) * 2.1;
+        return [0, 1, 2, 3].flatMap(i => i ? [polar(tg.angle || 0, step * i, r, i * 60), polar((tg.angle || 0) + Math.PI, step * i, r, i * 60)] : [polar(0, 0, r, 0)]);
+    }
+    if (tg.shape === 'cone') return [[0.3, 0], [0.62, -0.5], [0.62, 0.5], [0.88, 0], [0.88, -0.7], [0.88, 0.7]].map(([d, s], i) => polar((tg.angle || 0) + s * (tg.spread || 0), tg.radiusPx * d, tg.radiusPx * 0.24, i * 55));
+    if (tg.shape === 'ring') {
+        const mid = ((tg.innerPx || 0) + tg.radiusPx) / 2, r = Math.max(110, (tg.radiusPx - (tg.innerPx || 0)) * 0.6);
+        return Array.from({ length: 8 }, (_, i) => polar((i / 8) * Math.PI * 2, mid, r, i * 35));
+    }
+    return [{ x: tg.x, y: tg.y, r: tg.radiusPx, at: 0 }];
 };

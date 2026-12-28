@@ -385,8 +385,12 @@ export interface Bg3BossTelegraph {
     y: number;
     radiusPx: number;
     damageMultiplier: number;
-    /** 없으면 원. ring은 innerPx 안쪽이 안전, beam은 angle 방향으로 양쪽 radiusPx 길이의 띠 */
-    shape?: 'ring' | 'beam';
+    /** 없으면 원. ring은 innerPx 안쪽이 안전, beam은 angle 방향으로 양쪽 radiusPx 길이의 띠, cone은 angle 쪽 부채꼴 */
+    shape?: 'ring' | 'beam' | 'cone';
+    /** 부채꼴이 한쪽으로 벌어진 각도(라디안) */
+    spread?: number;
+    /** 피하는 요령 한마디. 한 번에 예고한 것 중 첫 구역에만 적는다 */
+    hint?: string;
     innerPx?: number;
     angle?: number;
     halfWidthPx?: number;

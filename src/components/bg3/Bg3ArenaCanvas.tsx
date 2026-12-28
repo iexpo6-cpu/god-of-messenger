@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { bossPhaseInfo, buildBossTelegraphs, clampBossHp, drawTelegraphShape, isInTelegraph, raiseBossPhase } from '../../services/bg3BossPhase';
+import { bossKindOf, bossMaxPhase, bossPhaseInfo, buildBossTelegraphs, clampBossHp, drawTelegraph, isInTelegraph, raiseBossPhase, TELEGRAPH_COLOR, telegraphBlasts, telegraphLabelAt } from '../../services/bg3BossPhase';
 import { drawBossPhaseScars, makeBossPhaseScar, playBossPhaseSound, type Bg3PhaseScar } from '../../services/bg3PhaseFx';
 import { bossFormsSeen } from '../../services/bossFormSeen';
 import CutsceneYouTube from '../CutsceneYouTube';
@@ -3368,20 +3368,27 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 if (cur.isBoss && telegraphsRef.current.some(t => t.bossId === cur.id)) {
                     const myTele = telegraphsRef.current.filter(t => t.bossId === cur.id);
                     setTelegraphs(prev => prev.filter(t => t.bossId !== cur.id));
-                    for (const tg of myTele) {
+                    const blastColor = TELEGRAPH_COLOR[bossKindOf(cur)];
+                    /** 여러 갈래가 겹친 곳에 있어도 한 번만 맞는다 */
+                    const struck = new Set<string>();
+                    for (const [order, tg] of myTele.entries()) {
                         const hitAllies = unitsRef.current.filter(
-                            u => u.team === 'ally' && u.hp > 0 && isInTelegraph(tg, u.x, u.y, u.radius)
+                            u => u.team === 'ally' && u.hp > 0 && !struck.has(u.id) && isInTelegraph(tg, u.x, u.y, u.radius)
                         );
-                        explosionsRef.current.push({
-                            id: `tg_${Date.now()}`,
-                            x: tg.x,
-                            y: tg.y,
-                            maxRadius: tg.shape ? 260 : tg.radiusPx,
-                            color: '#ef4444',
-                            startTime: performance.now(),
-                            duration: 520
+                        hitAllies.forEach(a => struck.add(a.id));
+                        telegraphBlasts(tg).forEach((b, i) => {
+                            explosionsRef.current.push({
+                                id: `tg_${Date.now()}_${order}_${i}`,
+                                x: b.x,
+                                y: b.y,
+                                maxRadius: b.r,
+                                color: i % 2 ? blastColor : '#ef4444',
+                                startTime: performance.now() + b.at + order * 70,
+                                duration: 520
+                            });
+                            if (i < 4) cb().spawnParticles(b.x, b.y, blastColor, i ? 8 : 20, 4.6);
                         });
-                        cb().spawnParticles(tg.x, tg.y, '#ef4444', 36, 4.6);
+                        addGroundMark(groundMarksRef.current, 'scorch', tg.x, tg.y, Math.min(150, tg.halfWidthPx ? tg.halfWidthPx * 1.6 : tg.radiusPx * 0.6));
                         cb().triggerShake(13, 350);
                         if (hitAllies.length > 0) {
                             let nextU = [...unitsRef.current];
@@ -3630,7 +3637,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     if (refreshedCur.isBoss && telegraphTarget && Math.random() < ((refreshedCur.bossPhase || 1) > 1 ? 0.9 : 0.65)) {
                         const planned = buildBossTelegraphs(refreshedCur, telegraphTarget, unitsRef.current.filter(u => u.team === 'ally' && u.hp > 0), roundNum);
                         setTelegraphs(prev => [...prev.filter(t => t.bossId !== refreshedCur.id), ...planned]);
-                        setBannerMsg(`⚠️ ${refreshedCur.name}이(가) [${planned[0].skillName}] 공격을 예고했습니다! ${planned[0].shape === 'ring' ? '보스 곁으로 파고드세요!' : '붉은 구역 밖으로 피하세요!'}`);
+                        setBannerMsg(`⚠️ ${refreshedCur.name}이(가) [${planned[0].skillName}] 공격을 예고했습니다! ${planned[0].hint || '붉은 구역 밖으로 피하세요!'}`);
                     }
                 }
             } finally {
@@ -4333,25 +4340,20 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             drawGroundMarks(ctx, groundMarksRef.current, now);
 
             // 2. Boss Telegraph Danger Circles
-            telegraphsRef.current.forEach(tg => {
-                const pulse = 0.22 + Math.abs(Math.sin(now * 0.007)) * 0.24;
-                ctx.save();
-                ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
-                ctx.strokeStyle = 'rgba(254, 202, 202, 0.92)';
-                ctx.lineWidth = 3;
-                ctx.setLineDash([10, 6]);
-                drawTelegraphShape(ctx, tg);
-                ctx.setLineDash([]);
-                ctx.fillStyle = '#fef2f2';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.textAlign = 'center';
-                const tgY = tg.y + (tg.shape === 'ring' ? (tg.innerPx || 0) + 40 : 4);
-                stand(tg.x, tgY, textK, () => ctx.fillText(`⚠️ ${tg.skillName}`, tg.x, tgY));
-                ctx.restore();
-            });
-
             /** 소품과 어둠 위에 다시 그리는 사거리 선과 글자 */
             const reachTop: Array<() => void> = [];
+            const named = new Set<string>();
+            telegraphsRef.current.forEach(tg => {
+                const owner = unitsRef.current.find(u => u.id === tg.bossId);
+                const color = TELEGRAPH_COLOR[owner ? bossKindOf(owner) : 'normal'];
+                drawTelegraph(ctx, tg, color, now, Math.max(1, 0.9 / scale));
+                // 여러 갈래여도 이름은 한 번만
+                if (named.has(tg.bossId)) return;
+                named.add(tg.bossId);
+                const at = telegraphLabelAt(tg);
+                reachTop.push(() => pill(at.x, at.y, `⚠️ ${tg.skillName}`, color));
+            });
+
             // 3. Active Unit Move Range Circle & Enemy Melee Threat Circles
             const curActive = unitsRef.current.find(u => u.id === activeUnitId && u.hp > 0);
             if (curActive && curActive.team === 'ally' && !battleEnded) {
@@ -5749,7 +5751,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             // 9. Layer B Live On-Field VFX: Expanding AoE & Kill Shockwave Rings
             explosionsRef.current = explosionsRef.current.filter(ex => now - ex.startTime < ex.duration);
-            explosionsRef.current.forEach(ex => drawHitShockwave(ctx, ex, now));
+            explosionsRef.current.forEach(ex => { if (now >= ex.startTime) drawHitShockwave(ctx, ex, now); });
 
             // 9.5 타격 섬광
             impactFlashesRef.current = impactFlashesRef.current.filter(fl => now - fl.startTime < fl.duration);
