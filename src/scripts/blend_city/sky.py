@@ -16,6 +16,19 @@ PAL = {
     'abyss':   ('4a4258', '8a6ab8', '1c1428', '0e0a16', '9a30ff', 'ff3040', '5a4a70'),
     'void':    ('e8e8ea', '8a8a94', '26262c', '101014', 'b8c8ff', 'ffffff', 'a8a8b0'),
     'abode':   ('e8e2d0', 'e6c45c', '7aa6d8', '4a72a8', 'ffe488', 'ffffff', 'ffffff'),
+    # 마계 영지 안 (magye_in.py)
+    'mg_magye': ('5c5660', '8a3a34', '6a1418', '3a0a10', 'ff3a1a', 'ff9a40', '6a2a2a'),
+    'mg_bloodmoon': ('524a56', '9a2a34', '701020', '400812', 'ff2a30', 'ff8a80', '7a2a30'),
+    'mg_carnage': ('6a5c58', '8a5040', '6a2a22', '3a1612', 'd8402a', 'e8a070', '7a5248'),
+    'mg_chronopol': ('5a6468', 'c89a44', '1c5a66', '10343c', '40e0e0', 'ffe49a', '3a6a72'),
+    'mg_delirium': ('5a5064', '9a50a8', '4a1a6a', '2a0c42', 'd040ff', 'ff9ae8', '6a4a80'),
+    'mg_endrasil': ('504a5c', '6a4a8a', '34184e', '1e0c30', 'a050ff', 'c8a0ff', '4a3a60'),
+    'mg_infernos': ('5a4640', 'd0701c', '8a1c08', '4a0e04', 'ff5a06', 'ffc030', '9a3a1a'),
+    'mg_necropolis': ('74807c', '5a9a90', '1e4a48', '102c2a', '50e8d0', 'd0fff4', '6a9a94'),
+    'mg_noctia': ('4a5070', '7080c0', '1c2460', '0e1238', '5a80ff', 'e0ecff', '3a4a80'),
+    'mg_nulbarion': ('6a6a70', '9a9aa0', '2a2a30', '141418', 'c8c8d4', 'ffffff', '9a9aa4'),
+    'mg_seraphiel': ('8a8688', 'b8a468', '3a363e', '1e1c22', 'e8c860', 'fff4c0', 'a8a4a8'),
+    'mg_venomgarden': ('565c4a', '7aa030', '2a4a12', '16280a', '8aff20', 'e8ff80', '6a8a3a'),
 }[THEME]
 marble, gold = mat('marble', srgb(PAL[0])), mat('gold', srgb(PAL[1]))
 red, red2 = mat('sred', srgb(PAL[2])), mat('sred2', srgb(PAL[3]))
@@ -610,6 +623,8 @@ def dragon(x, y, z, b, cols=('c9481c', 'a92416', 'b8321f', 'e0ae3c'), breath=Non
         for j in range(3): tri((hx + s * 24, hy, hz + 8 - j * 13), (hx + s * (58 - j * 5), hy - 6, hz + 16 - j * 16), (hx + s * 22, hy, hz - 4 - j * 13), gold, b)
     for i in range(7):  # 왼쪽 아래로 뿜는 불길
         t = i / 6; ball(hx - 70 - 95 * t, hy + 20 + 8 * t, hz - 24 - 44 * t, 7 + 17 * t, fire or (yellow if i < 3 else orange), b, .75)
+
+if THEME.startswith('mg_'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'magye_in.py'), encoding='utf-8').read())
 
 # 가로수·꽃나무·덤불·가로등 자리에는 태양 장식을 세운다
 for x_, y_, h_, r_ in L['trees']: obelisk(x_, y_, 56, 10, y_ + 6)

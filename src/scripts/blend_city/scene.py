@@ -92,9 +92,11 @@ _mat = mat
 def mat(name, rgb=None, emit=False): return mats[name] if name in mats else _mat(name, rgb, emit)
 SKY = FAM.startswith('sky_'); THEME = FAM[4:]
 if SKY: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky.py'), encoding='utf-8').read())
-for h in L['houses']: (temple if SKY else house)(h)
+if L.get('precinct'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'temple_in.py'), encoding='utf-8').read())
+for h in () if L.get('precinct') else L['houses']: (temple if SKY else house)(h)
 x, y = L['fountain']; water = mat('water', srgb('7fc4d8'))
-if SKY: centerpiece(x, y)
+if L.get('precinct'): precinct()
+elif SKY: centerpiece(x, y)
 else:
     cyl(x, y, 62, 0, 18, stone, y + 60, n=28); cyl(x, y, 54, 18, 19, water, y + 60, n=28); cyl(x, y, 9, 18, 60, stone, y + 60); cyl(x, y, 12, 44, 50, stone, y + 60, 32); cyl(x, y, 29, 50, 51, water, y + 60); cyl(x, y, 5, 50, 80, stone, y + 60); cyl(x, y, 6, 74, 79, stone, y + 60, 17); cyl(x, y, 4, 80, 96, water, y + 60, 1)
 for x, y, w, d, h in L['corr']:

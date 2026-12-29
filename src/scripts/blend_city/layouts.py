@@ -72,7 +72,26 @@ def skyc():
     L['houses'][0].update(w=560, d=140)
     return dict(L, corr=[], walls=[], gatehouse=False, rise=303, out=[3264, 1568], tiles={'xs': [0, 1044, 2088], 'ys': [0, 686], 'tw': 1176, 'th': 882})
 
-for name, fn in (('capital', capital), ('city', city), ('town', town), ('sky', sky), ('skyc', skyc)):
+def tin():
+    # 신전 안: 건물 7채(이름은 게임의 신전 건물 id), 빛의 못, 수도 크기 6조각
+    L = skyc()
+    hs = [H(x, f, w, d, id=i) for i, x, f, w, d in (
+        ('grand_altar', 1046, 318, 500, 150), ('guardian_sanctum', 430, 384, 270, 120), ('knight_barracks', 1610, 372, 300, 120),
+        ('reception_hall', 318, 650, 380, 110), ('foreign_pavilion', 1832, 728, 232, 140), ('divine_forge', 420, 1030, 260, 110),
+        ('elemental_shrine', 1642, 996, 290, 190))]
+    c = [1046, 690]
+    mirror = lambda p: [2092 - p[0], p[1]]
+    pool = [[[612, 462], [800, 462], [848, 510], [848, 560], [736, 590], [612, 540]], [[612, 800], [736, 764], [848, 804], [848, 866], [790, 916], [612, 916]]]
+    pools = pool + [[mirror(q) for q in p][::-1] for p in pool]
+    roads = [[[c, [1046, 1500]], 120], [[c, [1046, 330]], 130], [[c, [430, 430]], 56], [[c, [1662, 430]], 56], [[[320, 726], [1772, 732]], 64],
+             [[c, [470, 1028]], 56], [[c, [1622, 1028]], 56]]
+    lamps = [[x, y] for x in (960, 1132) for y in (470, 900, 1010)]
+    trees = [[x, y, 0, 0] for x in (70, 2022) for y in (270, 520, 820, 1060)]
+    return dict(L, precinct=True, houses=hs, doors=7, center=c, fountain=c, plaza=218, roads=roads, pools=pools, lamps=lamps, trees=trees,
+                blossoms=[[x, y, 0, 0] for x, y in ((206, 500), (1886, 500), (206, 840), (1886, 840), (730, 1050), (1362, 1050))], bushes=[],
+                stalls=[], barrels=[], benches=[], fences=[], fields=[], towers=[], steps=[])
+
+for name, fn in (('capital', capital), ('city', city), ('town', town), ('sky', sky), ('skyc', skyc), ('tin', tin)):
     with open(f'{D}/layout_{name}.json', 'w', encoding='utf-8') as f:
         json.dump(fn(), f)
     print(name, 'ok')

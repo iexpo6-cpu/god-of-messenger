@@ -25,6 +25,9 @@ for r in range(70, R, 20):
     for i in range(n):
         t = 2 * math.pi * i / n + r; d.line((a[0] + math.cos(t) * r, a[1] + math.sin(t) * r, a[0] + math.cos(t) * (r + 20), a[1] + math.sin(t) * (r + 20)), fill=(132, 126, 112), width=2)
 import itertools
+POOL = {k: tuple(bytes.fromhex(v)) for k, v in dict(light='fff2b0', flora='7ad8b0', flame='ff5a10', ocean='38c0f0', thunder='f8e860', moon='8a6cf0',
+    wind='a8d0ff', ice='b0ecff', steel='50b0ff', earth='78d868', abyss='a040ff', void='d8e0ff', abode='bfe8ff',
+    mg_magye='ff5a1a', mg_bloodmoon='c8101c', mg_carnage='98201a', mg_chronopol='30d0d0', mg_delirium='b030e8', mg_endrasil='8a30d8', mg_infernos='ff6a08', mg_necropolis='30c8c0', mg_noctia='2a60d8', mg_nulbarion='08080c', mg_seraphiel='141418', mg_venomgarden='6ae010').items()}
 def sky_ground():
     SKYC, ROCK, FLOOR, LINE, ROAD, TRIM = {
         'sky_sun': ((232, 120, 60), (120, 52, 36), (240, 214, 160), (212, 176, 122), (250, 232, 184), (190, 84, 40)),
@@ -41,6 +44,18 @@ def sky_ground():
         'sky_abyss': ((18, 10, 30), (22, 14, 30), (78, 68, 96), (58, 50, 74), (112, 96, 138), (140, 40, 220)),
         'sky_void': ((112, 112, 122), (40, 40, 46), (222, 222, 224), (186, 186, 192), (244, 244, 246), (44, 44, 52)),
         'sky_abode': ((104, 162, 234), (150, 132, 104), (220, 216, 202), (192, 186, 168), (244, 228, 180), (214, 178, 84)),
+        'sky_mg_magye': ((92, 24, 24), (30, 20, 22), (92, 82, 84), (68, 60, 64), (122, 108, 108), (140, 36, 32)),
+        'sky_mg_bloodmoon': ((104, 16, 22), (28, 14, 18), (84, 72, 80), (62, 52, 60), (112, 94, 100), (150, 24, 36)),
+        'sky_mg_carnage': ((126, 76, 66), (44, 28, 24), (112, 92, 84), (84, 68, 62), (140, 116, 104), (128, 48, 36)),
+        'sky_mg_chronopol': ((28, 60, 76), (24, 34, 40), (96, 112, 112), (70, 86, 88), (140, 150, 134), (184, 146, 60)),
+        'sky_mg_delirium': ((64, 28, 92), (30, 18, 40), (90, 78, 104), (68, 56, 82), (122, 100, 138), (148, 56, 176)),
+        'sky_mg_endrasil': ((34, 22, 52), (24, 18, 30), (80, 76, 90), (58, 54, 68), (108, 96, 122), (96, 58, 140)),
+        'sky_mg_infernos': ((168, 56, 16), (44, 20, 12), (100, 76, 66), (72, 52, 44), (142, 100, 76), (220, 90, 20)),
+        'sky_mg_necropolis': ((60, 98, 100), (32, 44, 44), (132, 138, 128), (102, 108, 100), (160, 164, 150), (56, 130, 124)),
+        'sky_mg_noctia': ((16, 24, 66), (18, 20, 40), (76, 84, 118), (56, 62, 94), (108, 116, 154), (78, 96, 190)),
+        'sky_mg_nulbarion': ((182, 186, 190), (40, 40, 44), (104, 104, 110), (80, 80, 86), (134, 134, 140), (52, 52, 58)),
+        'sky_mg_seraphiel': ((112, 112, 120), (50, 48, 52), (146, 142, 136), (116, 112, 108), (178, 170, 150), (150, 130, 80)),
+        'sky_mg_venomgarden': ((86, 108, 36), (30, 36, 18), (92, 98, 76), (68, 74, 56), (124, 132, 96), (108, 148, 36)),
     }[FAM]
     g = Image.new('RGB', (W, H), SKYC); e = ImageDraw.Draw(g)
     w, h = L['w'], L['h']; ry = L['rampart'][0]
@@ -60,6 +75,8 @@ def sky_ground():
         k.ellipse((a[0] - r, a[1] - r, a[0] + r, a[1] + r), fill=c)
     for i in range(16):
         an = 2 * math.pi * i / 16; k.line((a[0], a[1], a[0] + math.cos(an) * (R - 30), a[1] + math.sin(an) * (R - 30)), fill=TRIM, width=3)
+    for pts in L.get('pools', []):  # 신전 안의 빛의 못
+        q = [P(*p) for p in pts]; k.polygon(q, fill=POOL.get(FAM[4:], (255, 176, 66))); k.line(q + q[:1], fill=TRIM, width=16, joint='curve')
     g.paste(t, (0, 0), m)
     return g
 if FAM.startswith('sky_'):
