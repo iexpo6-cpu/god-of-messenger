@@ -8,7 +8,7 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import { CITY_GATE_FLOOR_BLOCKS } from './cityGateFloorBlocks';
-import { CITY_GATE_BLENDER_BLOCKS } from './cityGateBlenderBlocks';
+import { CITY_GATE_BLENDER_BLOCKS, CITY_GATE_BLENDER_DUNGEON } from './cityGateBlenderBlocks';
 
 export interface AreaRect {
     x0: number;
@@ -358,7 +358,7 @@ const baseCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
     // 블렌더 뼈대로 다시 칠한 성문은 11곳의 자리가 같고, 막힘도 뼈대 좌표에서 뽑았다
     const drawn = CITY_GATE_BLENDER_BLOCKS[group];
     const ov: (typeof CITY_GATE_OVERRIDES)[string] = drawn
-        ? { spots: { ...CITY_GATE_BASE_SPOTS, ship: [18.2, 11.0], dungeon: [10.0, 8.2] }, blocks: drawn, occluders: [] }
+        ? { spots: { ...CITY_GATE_BASE_SPOTS, city_gate: [14.35, 4.4], ship: [18.2, 11.0], dungeon: CITY_GATE_BLENDER_DUNGEON[group] }, blocks: drawn, occluders: [] }
         : CITY_GATE_OVERRIDES[group];
     // 다시 그린 성문은 주소에 번호를 붙인다. 게임이 그림을 주소별로 저장해 두어, 같은 이름이면 옛 그림이 남는다
     const v = drawn ? '?v=2' : '';

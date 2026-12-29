@@ -75,6 +75,26 @@ DOCK_STAIRS = [(1076, 692), (1176, 624), (1246, 694), (1122, 760)]
 OPEN = [STAIRS]
 
 
+def dungeon_spot(blk, road, alpha):
+    """던전 입구 건물(그림 좌표로 너비 132, 자리 위 110)이 길·물체·막힘을 덮지 않는 자리"""
+    img = Image.new('L', (W, H), 0)
+    g = ImageDraw.Draw(img)
+    for pts, _ in road:
+        g.polygon([(u, gy - z) for u, gy, z in pts], fill=255)
+    for poly in OPEN:
+        g.polygon(poly, fill=255)
+    used = blk | (np.asarray(img) > 0) | (alpha > 0)
+    best = None
+    for x in np.arange(7.0, 12.01, .2):
+        for y in np.arange(4.8, 9.61, .2):
+            px, py = int(x * 60), int(y * 60)
+            bad = used[py - 110:py + 16, px - 66:px + 67].mean()
+            score = (round(float(bad), 2), (x - DUNGEON_WANT[0]) ** 2 + (y - DUNGEON_WANT[1]) ** 2)
+            if best is None or score < best[0]:
+                best = (score, [round(float(x), 2), round(float(y), 2)])
+    return best[1], best[0][0]
+
+
 def unstar(path):
     """제미나이 웹 그림 오른쪽 아래의 별 표시를 걷어낸다 (원본은 .star 로 남긴다)"""
     if os.path.exists(path + '.star'):
@@ -190,12 +210,14 @@ def reach(grid, start, goal, radius):
 
 # 24x16 기준 자리 (illustratedAreaMaps.ts 와 같다)
 SPAWN = [12.0, 5.4]
-SPOTS = dict(city_gate=[12.4, 4.2], airship=[5.2, 5.2], ship=[18.2, 11.0], portal=[3.4, 13.4], overland=[11.8, 14.3], hunting=[20.2, 7.2])
-DUNGEON = {name: [10.0, 8.2] for name in ns['STYLES']}  # 뼈대가 같아 11곳 모두 같은 자리
+SPOTS = dict(city_gate=[14.35, 4.4], airship=[5.2, 5.2], ship=[18.2, 11.0], portal=[3.4, 13.4], overland=[11.8, 14.3], hunting=[20.2, 7.2])
+DUNGEON_WANT = (10.0, 5.6)  # 성문 왼쪽 성벽 앞 흙바닥. 그림마다 아무것도 안 가리는 가장 가까운 자리를 고른다
 
 ts_path = 'services/cityGateBlenderBlocks.ts'
 json_path = os.path.join(HERE, 'gate_bl_blocks.json')
 done = json.load(open(json_path, encoding='utf-8')) if os.path.exists(json_path) else {}
+spot_path = os.path.join(HERE, 'gate_bl_dungeon.json')
+DUNGEON = json.load(open(spot_path, encoding='utf-8')) if os.path.exists(spot_path) else {}
 
 for name in ONLY or list(ns['STYLES']):
     ns['FACES'], SOLIDS[:] = [], []
@@ -213,8 +235,12 @@ for name in ONLY or list(ns['STYLES']):
             faces['rail'].append((pts, 'rail'))
     blk = blocked_image(faces)
     grid = blk.reshape(H // CELL, CELL, W // CELL, CELL).mean(axis=(1, 3)) > .45
+    depth = occlusion()
+    spot, bad = dungeon_spot(blk, faces['road'], np.asarray(depth)[..., 3])
+    DUNGEON[name] = spot
+    print(name, 'dungeon', spot, 'covered', bad)
     # 시작 자리와 발밑 자리는 비워 둔다
-    for x, y in [SPAWN] + list(SPOTS.values()) + [DUNGEON[name]]:
+    for x, y in [SPAWN] + list(SPOTS.values()) + [spot]:
         grid[max(0, int((y - .25) * 4)):int((y + .25) * 4) + 1, max(0, int((x - .25) * 4)):int((x + .25) * 4) + 1] = False
     done[name] = rects(grid)
     far = []
@@ -222,7 +248,6 @@ for name in ONLY or list(ns['STYLES']):
         ok, d = reach(grid, SPAWN, p, 1.5)
         if not ok:
             far.append(f'{spot}({d})')
-    depth = occlusion()
     depth.save(f'{OUT}/occ/gate_{name}_depth.png', optimize=True)
     a = np.asarray(depth)[..., 3]
     Image.fromarray(np.dstack([np.full((H, W, 3), 255, 'uint8'), a]), 'RGBA').save(f'{OUT}/occ/gate_{name}.png', optimize=True)
@@ -240,6 +265,7 @@ for name in ONLY or list(ns['STYLES']):
     print(name, 'rects', len(done[name]), 'art', os.path.exists(raw), 'far', ' '.join(far) or '-')
 
 json.dump(done, open(json_path, 'w', encoding='utf-8'), separators=(',', ':'))
+json.dump(DUNGEON, open(spot_path, 'w', encoding='utf-8'), separators=(',', ':'))
 with open(ts_path, 'w', encoding='utf-8', newline='\n') as f:
     f.write("// 자동 생성: scripts/blend_city/gate_bl.py — 블렌더 뼈대 좌표에서 뽑은 성문 외곽 막힘 (24x16 타일, 1/4칸 단위)\n")
     f.write("import { AreaRect } from './illustratedAreaMaps';\n\n")
@@ -247,4 +273,9 @@ with open(ts_path, 'w', encoding='utf-8', newline='\n') as f:
     f.write('export const CITY_GATE_BLENDER_BLOCKS: Readonly<Record<string, AreaRect[]>> = {\n')
     for name, rs in done.items():
         f.write(f"    {name}: [{', '.join('R(%g, %g, %g, %g)' % tuple(r) for r in rs)}],\n")
+    f.write('};\n')
+    f.write('\n/** 던전 입구 자리: 그림마다 길과 물체를 덮지 않는 곳 */\n')
+    f.write('export const CITY_GATE_BLENDER_DUNGEON: Readonly<Record<string, [number, number]>> = {\n')
+    for name, (x, y) in DUNGEON.items():
+        f.write(f'    {name}: [{x:g}, {y:g}],\n')
     f.write('};\n')
