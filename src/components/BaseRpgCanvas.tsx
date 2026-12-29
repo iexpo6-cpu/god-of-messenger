@@ -4,7 +4,7 @@ import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canva
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
 import { isCanvasCovered } from '../services/perfMode';
-import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
+import { BASE_FRAME_MARGIN, drawBaseFrame } from '../services/baseFrame';
 import { CanvasCharacterHud } from './CanvasCharacterHud';
 import { MapLoadingOverlay, useMapAssetsReady } from './MapLoadingOverlay';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -1792,12 +1792,14 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
             fitZoomRef.current = zoom;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
-            const desiredCamX = scaledW <= curViewport.w
+            // 맵 바깥 테두리의 성벽까지 보이게 카메라 한계를 넓힌다
+            const fm = BASE_FRAME_MARGIN;
+            const desiredCamX = scaledW + (fm.left + fm.right) * zoom <= curViewport.w
                 ? -(curViewport.w - scaledW) / 2
-                : Math.max(0, Math.min(scaledW - curViewport.w, p.x * zoom - curViewport.w / 2));
-            const desiredCamY = scaledH <= curViewport.h
+                : Math.max(-fm.left * zoom, Math.min(scaledW + fm.right * zoom - curViewport.w, p.x * zoom - curViewport.w / 2));
+            const desiredCamY = scaledH + (fm.top + fm.bottom) * zoom <= curViewport.h
                 ? -(curViewport.h - scaledH) / 2
-                : Math.max(0, Math.min(scaledH - curViewport.h, p.y * zoom - curViewport.h / 2));
+                : Math.max(-fm.top * zoom, Math.min(scaledH + fm.bottom * zoom - curViewport.h, p.y * zoom - curViewport.h / 2));
             cameraRef.current.x += (desiredCamX - cameraRef.current.x) * Math.min(1, dt * 14);
             cameraRef.current.y += (desiredCamY - cameraRef.current.y) * Math.min(1, dt * 14);
             const camX = Math.round(cameraRef.current.x);
@@ -1959,15 +1961,8 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
                 if (hasBaseIllus && baseIllusImg) {
                     const mapW = m.cols * BASE_TILE_SIZE;
                     const mapH = m.rows * BASE_TILE_SIZE;
-                    // 일러스트의 중앙 평지(~68% x 58%)가 기지 전체(mapW x mapH)를 덮고,
-                    // 성벽과 망루는 기지 외곽(시설 뒤쪽)에 자리잡도록 넉넉히 확대 배치한다.
-                    const cover = Math.max(
-                        mapW / (baseIllusImg.naturalWidth * 0.68),
-                        mapH / (baseIllusImg.naturalHeight * 0.74)
-                    );
-                    const dw = baseIllusImg.naturalWidth * cover;
-                    const dh = baseIllusImg.naturalHeight * cover;
-                    ctx.drawImage(baseIllusImg, (mapW - dw) / 2, (mapH - dh) / 2 + dh * 0.065, dw, dh);
+                    // 그림을 늘리지 않고 조각을 이어 붙인다 (성벽은 맵 바깥 테두리)
+                    drawBaseFrame(ctx, baseIllusImg, mapW, mapH, { x0: camX / zoom, y0: camY / zoom, x1: (camX + curViewport.w) / zoom, y1: (camY + curViewport.h) / zoom });
                 }
 
                 const groundImg = getCachedCityAssetImage(getTerrainTileUrl(m.cultureKey, 'ground'));
@@ -2875,23 +2870,6 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
                         drawScaledImg(ctx, t.img, t.url, t.dx, t.dy, t.dw, t.dh);
                         ctx.restore();
                     }
-                }
-
-                // 기지 그림의 성벽·망루·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
-                if (baseIllusImg && baseIllusDef.occ && baseIllusImg === primaryIllusImg) {
-                    const bmW = m.cols * BASE_TILE_SIZE;
-                    const bmH = m.rows * BASE_TILE_SIZE;
-                    const bCover = Math.max(bmW / (baseIllusImg.naturalWidth * 0.68), bmH / (baseIllusImg.naturalHeight * 0.74));
-                    const bdw = baseIllusImg.naturalWidth * bCover;
-                    const bdh = baseIllusImg.naturalHeight * bCover;
-                    const bdx = (bmW - bdw) / 2;
-                    const bdy = (bmH - bdh) / 2 + bdh * 0.065;
-                    const allFeet: { x: number; y: number }[] = [
-                        { x: p.x, y: p.y + 4 },
-                        ...residentsRef.current.map(r => ({ x: r.px, y: r.py + 4 })),
-                        ...monstersRef.current.map(mon => ({ x: mon.px, y: mon.py + 4 }))
-                    ];
-                    drawSacredDepthOcclusion(ctx, baseIllusImg, baseIllusDef.occ, BASE_TILE_SIZE, allFeet, 56, { x: bdx, y: bdy, w: bdw, h: bdh });
                 }
 
                 ctx.restore();

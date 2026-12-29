@@ -1,6 +1,7 @@
 import { BaseDecorationItem, Character, Companion, CapturedMonster, FacilityInstance } from '../types';
 import { BASE_GRID_EXPANSION_COSTS, BASE_UPGRADE_COSTS, FACILITIES_INFO } from '../constants';
 import { hasDimensionalLeapEligible, hasDimensionalLeapSkill } from './travelCalculationService';
+import { baseFrameSolidTiles } from './baseFrame';
 import {
     CityCultureKey,
     CultureAssetPart,
@@ -504,6 +505,7 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         markSolid(0, y);
         markSolid(cols - 1, y);
     }
+    for (const [x, y] of baseFrameSolidTiles(cols, rows)) markSolid(x, y);
     // 물 타일 충돌 및 시설 배치 금지
     Object.entries(floorOverrides).forEach(([k, v]) => {
         const isWater = v === 'water';
