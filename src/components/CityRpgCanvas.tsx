@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, standUp } from '../services/beltView';
 import { getBlendBelt } from '../services/blendCity';
@@ -1166,6 +1167,7 @@ if (vx === 0 && vy === 0 && p.path.length > 0) {
             // --- F. 캔버스 렌더링 ---
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (beltMap) untiltMap(canvas);
             else tiltMap(canvas, (playerRef.current.x - cameraRef.current.x) * (cameraRef.current.zoom || 1));
             if (ctx) {

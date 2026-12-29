@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
@@ -487,6 +488,7 @@ blinkJump(p, vx, vy, (x, y) => illus ? isAreaPointBlocked(illus, CITY_TILE_SIZE,
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (ctx && canvas) {
                 const ts = CITY_TILE_SIZE;
                 // 화면 꽉 채우기: 방이 화면보다 작으면 키우고 플레이어를 따라간다

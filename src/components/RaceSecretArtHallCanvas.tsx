@@ -2,6 +2,7 @@
  * 엘프 세계수 비기 전당 · 수인 야성 비기 연무장 내부: 걸어 들어가 사부와 말하고, 비기 석판 앞에서 전수받을 일행을 고른다.
  * (종족 계약소 RaceContractHallCanvas와 같은 틀)
  */
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -232,6 +233,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 canvas.height = canvas.clientHeight;
             }
             const ctx = canvas.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (!ctx) return;
 
             const p = playerRef.current;

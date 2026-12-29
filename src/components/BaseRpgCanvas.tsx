@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
@@ -1904,6 +1905,7 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
             // 5. Render main viewport (chunked terrain + spatial-indexed facilities/decorations + zero-closure actor sort)
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             tiltMap(canvas, playerRef.current.x * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, curViewport.w, curViewport.h);

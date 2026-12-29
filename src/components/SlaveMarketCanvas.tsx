@@ -1,6 +1,7 @@
 /**
  * 마인 제국 노예 시장 감옥: 통짜 그림 위에 감방 속 노예를 세우고, 앞으로 걸어가 정보를 확인해 산다.
  */
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -215,6 +216,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
                 canvas.height = canvas.clientHeight;
             }
             const ctx = canvas.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (!ctx) return;
 
             const p = playerRef.current;

@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { BELT_FLAT, BELT_SKY, BeltMap, beltBaseY, beltDropY, beltLiftY, drawBeltFront, drawBeltGround, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -680,7 +681,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         stationary: true
                     }),
                     makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 3.8, 7.0, 'male'),
-                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 12.4, 5.3, 'female', { stationary: true })
+                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 11.5, 5.1, 'female', { stationary: true })
                 ];
                 // 골목 칸(큰 골목·좌우 샛길) 안에만 세운다
                 const contactSlots = [
@@ -1541,7 +1542,10 @@ blinkJump(p, vx, vy, isBlocked);
             beltRef.current = belt;
             const flat = belt ? BELT_FLAT : 1;
             const sky = belt ? BELT_SKY : 0;
-            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / (mapH * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1);
+            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / (mapH * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1)
+                * (activeBuildingId === 'back_alley' ? 1.2 : 1);
+            // 뒷골목은 인물을 작게, 화면은 조금 크게: 골목이 더 넓어 보인다
+            const actorK = activeBuildingId === 'back_alley' ? 0.62 : 1;
             const zoom = zoomRef.current * fitZoomRef.current;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom * flat;
@@ -1554,6 +1558,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (belt) untiltMap(canvas);
             else tiltMap(canvas, playerRef.current.x * zoomRef.current * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
@@ -2096,7 +2101,7 @@ blinkJump(p, vx, vy, isBlocked);
                     flushDecorUntil(act.y + 12);
                     if (act.isPlayer) {
                         partyTrailRef.current.update(p.x, p.y, p.dir);
-                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20, dy: -30, w: 40, h: 44, shadowDy: 12, nameDy: 16, stand });
+                        drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -20 * actorK, dy: 12 - 42 * actorK, w: 40 * actorK, h: 44 * actorK, shadowDy: 12, nameDy: 16, stand });
                     }
                     const ax = Math.round(act.isPlayer ? p.x : act.n!.px);
                     const ay = Math.round(act.isPlayer ? p.y : act.n!.py);
@@ -2108,7 +2113,7 @@ blinkJump(p, vx, vy, isBlocked);
                     stand(ax, ay + 12, () => {
                         ctx.fillStyle = 'rgba(0,0,0,0.32)';
                         ctx.beginPath();
-                        ctx.ellipse(ax, ay + 12, 12, 5, 0, 0, Math.PI * 2);
+                        ctx.ellipse(ax, ay + 12, 12 * actorK, 5 * actorK, 0, 0, Math.PI * 2);
                         ctx.fill();
 
                         if (sheet && sheet.complete && sheet.naturalWidth > 0) {
@@ -2116,7 +2121,7 @@ blinkJump(p, vx, vy, isBlocked);
                             const fh = Math.floor(sheet.naturalHeight / 4);
                             const row = DIRECTION_ROW_MAP[dir] ?? 0;
                             ctx.imageSmoothingEnabled = false;
-                            drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20, ay - 30, 40, 44), act.isPlayer);
+                            drawWithDash(ctx, ax, ay + 12, () => ctx.drawImage(sheet, frame * fw, row * fh, fw, fh, ax - 20 * actorK, ay + 12 - 42 * actorK, 40 * actorK, 44 * actorK), act.isPlayer);
                         } else {
                             ctx.fillStyle = act.isPlayer ? '#facc15' : '#38bdf8';
                             ctx.beginPath();
@@ -2138,6 +2143,12 @@ blinkJump(p, vx, vy, isBlocked);
                                     : npc!.name;
                         ctx.font = 'bold 10px sans-serif';
                         ctx.textAlign = 'center';
+                        // 인물을 줄인 곳은 이름표도 같이 줄인다
+                        if (actorK < 1) {
+                            ctx.translate(ax, ay + 14);
+                            ctx.scale(0.78, 0.78);
+                            ctx.translate(-ax, -(ay + 14));
+                        }
                         const nw = Math.max(44, ctx.measureText(label).width + 10);
                         ctx.fillStyle = act.isPlayer
                             ? 'rgba(180, 83, 9, 0.92)'
@@ -2147,7 +2158,7 @@ blinkJump(p, vx, vy, isBlocked);
                         ctx.fillRect(ax - nw / 2, ay + 14, nw, 13);
                         ctx.fillStyle = act.isPlayer ? '#fef08a' : npc?.serviceBuildingId ? '#fde68a' : '#e2e8f0';
                         ctx.fillText(label, ax, ay + 24);
-                        if (npc?.encounter) drawEncounterBadge(ctx, ax, ay - 50);
+                        if (npc?.encounter) drawEncounterBadge(ctx, ax, ay + 12 - 62 * actorK);
                     });
                 });
                 flushDecorUntil(Infinity);
@@ -2161,7 +2172,7 @@ blinkJump(p, vx, vy, isBlocked);
                 }
 
                 if (activeBuildingId === 'back_alley') {
-                    drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y);
+                    drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y, flat);
                 }
 
                 // Night / Sunset Darkness Overlay + Warm Lantern Glow

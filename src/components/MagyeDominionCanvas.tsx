@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, standUp } from '../services/beltView';
 import { getBlendBelt } from '../services/blendCity';
@@ -801,6 +802,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     canvas.height = canvas.clientHeight;
                 }
                 const ctx = canvas.getContext('2d');
+                if (ctx) installMarkIcons(ctx);
                 if (ctx) {
                     const p = playerRef.current;
                     const speed = (illus?.belt ? 210 : 340) * dashBoost();

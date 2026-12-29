@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import { gameConfirm } from '../services/gameDialog';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -1170,6 +1171,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             tiltMap(canvas, playerRef.current.x * fitZoomRef.current - cameraRef.current.x);
             if (canvas && ctx) {
                 ctx.fillStyle = '#090d16';

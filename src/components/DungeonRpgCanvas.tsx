@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Character } from '../types';
@@ -471,6 +472,7 @@ const DungeonRpgCanvas: React.FC<DungeonRpgCanvasProps> = ({
                 return;
             }
             const ctx = canvas.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             tiltMap(canvas);
             if (!ctx) return;
 

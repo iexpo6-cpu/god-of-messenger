@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -390,6 +391,7 @@ blinkJump(p, vx, vy, isBlocked);
             const canvas = canvasRef.current;
             if (canvas) {
                 const ctx = canvas.getContext('2d');
+                if (ctx) installMarkIcons(ctx);
                 if (ctx) {
                     const cw = viewport.w;
                     const ch = viewport.h;

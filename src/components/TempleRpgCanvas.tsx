@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, standUp } from '../services/beltView';
 import { getBlendBelt } from '../services/blendCity';
@@ -1083,6 +1084,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     canvas.height = canvas.clientHeight;
                 }
                 const ctx = canvas.getContext('2d');
+                if (ctx) installMarkIcons(ctx);
                 if (ctx) {
                     const p = playerRef.current;
                     const isNearEnc = encounterRef.current.isNear(p.x, p.y);

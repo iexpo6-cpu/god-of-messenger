@@ -2,6 +2,7 @@
  * 신전 건물 안쪽: 통짜 그림 위를 걸어 다니며 작업대(station) 앞에서 그 건물의 일을 본다.
  * 작업대를 고르면 부모(TempleRpgCanvas)가 권한·잠금을 확인하고 기존 관리 창을 연다.
  */
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -196,6 +197,7 @@ const TempleInteriorCanvas: React.FC<Props> = ({ def, character, region, nation,
                 canvas.height = canvas.clientHeight;
             }
             const ctx = canvas.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (!ctx) return;
 
             const p = playerRef.current;

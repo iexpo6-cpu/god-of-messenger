@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltLiftY, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -391,6 +392,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     canvas.height = canvas.clientHeight;
                 }
                 const ctx = canvas.getContext('2d');
+                if (ctx) installMarkIcons(ctx);
                 if (ctx) {
                     const p = playerRef.current;
                     const speed = 280 * dashBoost();

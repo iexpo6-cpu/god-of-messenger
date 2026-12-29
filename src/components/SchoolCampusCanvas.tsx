@@ -1,3 +1,4 @@
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltLiftY, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp, type BeltPlace } from '../services/beltView';
 import { gameConfirm } from '../services/gameDialog';
@@ -2508,6 +2509,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
 
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (belt) untiltMap(canvas);
             else tiltMap(canvas, playerRef.current.x * zoom - cameraRef.current.x);
             if (canvas && ctx) {

@@ -372,48 +372,57 @@ export function drawBackAlleyProps(
     drawCrate(ctx, 6.1 * ts, 8.35 * ts, 16);
 }
 
-function drawLantern(ctx: CanvasRenderingContext2D, x: number, y: number, now: number, seed: number) {
-    const sway = Math.sin(now * 0.0016 + seed) * 2;
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y - 10);
-    ctx.lineTo(x + sway, y);
-    ctx.stroke();
-    ctx.fillStyle = '#b91c1c';
-    ctx.beginPath();
-    ctx.ellipse(x + sway, y + 7, 6, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(254, 202, 202, 0.6)';
-    ctx.fillRect(x + sway - 1, y + 2, 2, 10);
-    ctx.fillStyle = '#1f1f1f';
-    ctx.fillRect(x + sway - 3, y - 1, 6, 2);
-    ctx.fillRect(x + sway - 3, y + 14, 6, 2);
+/** 등·빨래 그림 (scripts/blend_city/cut_alley.py 가 시트에서 잘라 만든다) */
+const props = new Map<string, HTMLImageElement>();
+const prop = (name: string): HTMLImageElement | null => {
+    let img = props.get(name);
+    if (!img) {
+        img = new Image();
+        img.src = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/alley/${name}.webp`;
+        props.set(name, img);
+    }
+    return img.complete && img.naturalWidth > 0 ? img : null;
+};
+
+/** 벨트 시점은 바닥이 눌려 있으므로, (x, y) 를 기준으로 세워서 그린다 */
+const upright = (ctx: CanvasRenderingContext2D, x: number, y: number, flat: number, draw: () => void) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 1 / flat);
+    ctx.imageSmoothingEnabled = true;
+    draw();
+    ctx.restore();
+};
+
+function drawLantern(ctx: CanvasRenderingContext2D, x: number, y: number, now: number, seed: number, flat = 1) {
+    const img = prop('lantern');
+    if (!img) return;
+    const h = 30;
+    const w = (h * img.naturalWidth) / img.naturalHeight;
+    upright(ctx, x, y - 8, flat, () => {
+        ctx.rotate(Math.sin(now * 0.0016 + seed) * 0.07);
+        ctx.drawImage(img, -w / 2, -4, w, h);
+    });
 }
 
-function drawLaundryLine(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, now: number, seed: number) {
+function drawLaundryLine(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, now: number, seed: number, flat = 1) {
     const sag = 10;
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+    ctx.strokeStyle = 'rgba(148, 130, 110, 0.7)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x1, y);
     ctx.quadraticCurveTo((x1 + x2) / 2, y + sag * 2, x2, y);
     ctx.stroke();
-    const colors = ['#7c2d12', '#334155', '#a8a29e', '#1e3a8a', '#57534e'];
-    const n = Math.floor((x2 - x1) / 24);
+    const n = Math.floor((x2 - x1) / 28);
     for (let i = 1; i < n; i++) {
         const t = i / n;
-        const px = x1 + (x2 - x1) * t;
-        const py = y + sag * 4 * t * (1 - t);
-        const sw = Math.sin(now * 0.002 + i + seed) * 1.6;
-        ctx.fillStyle = colors[(i + seed) % colors.length];
-        if ((i + seed) % 2 === 0) {
-            ctx.fillRect(px - 6 + sw, py, 12, 13);
-            ctx.fillRect(px - 9 + sw, py, 3, 6);
-            ctx.fillRect(px + 6 + sw, py, 3, 6);
-        } else {
-            ctx.fillRect(px - 5 + sw, py, 10, 10);
-        }
+        const img = prop(`cloth${(i + seed) % 6}`);
+        if (!img) continue;
+        const s = Math.min(22 / img.naturalWidth, 22 / img.naturalHeight);
+        upright(ctx, x1 + (x2 - x1) * t, y + sag * 4 * t * (1 - t), flat, () => {
+            ctx.rotate(Math.sin(now * 0.002 + i + seed) * 0.05);
+            ctx.drawImage(img, (-img.naturalWidth * s) / 2, -2, img.naturalWidth * s, img.naturalHeight * s);
+        });
     }
 }
 
@@ -425,11 +434,12 @@ export function drawBackAlleyOverhead(
     mapH: number,
     now: number,
     playerX: number,
-    playerY: number
+    playerY: number,
+    flat = 1
 ) {
-    drawLaundryLine(ctx, 7 * ts, 11 * ts, 5.1 * ts, now, 0);
-    drawLaundryLine(ctx, 7 * ts, 11 * ts, 8.4 * ts, now, 3);
-    drawLaundryLine(ctx, 2 * ts, 6 * ts, 6.0 * ts, now, 1);
+    drawLaundryLine(ctx, 7 * ts, 11 * ts, 4.3 * ts, now, 0, flat);
+    drawLaundryLine(ctx, 7 * ts, 11 * ts, 7.3 * ts, now, 3, flat);
+    drawLaundryLine(ctx, 2 * ts, 6 * ts, 5.2 * ts, now, 1, flat);
 
     const lanterns: Array<[number, number]> = [
         [7.2 * ts, 3.6 * ts],
@@ -437,7 +447,7 @@ export function drawBackAlleyOverhead(
         [3.0 * ts, 6.2 * ts],
         [13.4 * ts, 3.2 * ts]
     ];
-    lanterns.forEach(([lx, ly], i) => drawLantern(ctx, lx, ly, now, i));
+    lanterns.forEach(([lx, ly], i) => drawLantern(ctx, lx, ly - 14, now, i, flat));
 
     // 골목 전체를 어둡게, 플레이어 주변만 조금 밝게
     const g = ctx.createRadialGradient(playerX, playerY - 6, 40, playerX, playerY - 6, 300);

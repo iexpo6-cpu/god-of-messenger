@@ -2,6 +2,7 @@
  * 종족 도시(엘프·수인·마계) 계약소 내부: 통짜 그림 위에 영입 후보를 세우고, 걸어가서 정보를 보고 영입한다.
  * 명단은 달이 바뀌어 처음 들어오면 자동으로 새로 채워진다. (노예 시장 감옥 SlaveMarketCanvas와 같은 틀)
  */
+import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
@@ -317,6 +318,7 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
                 canvas.height = canvas.clientHeight;
             }
             const ctx = canvas.getContext('2d');
+            if (ctx) installMarkIcons(ctx);
             if (!ctx) return;
 
             const p = playerRef.current;
