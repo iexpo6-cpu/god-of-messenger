@@ -11,7 +11,7 @@ if os.path.exists(W + '/jobs_gpt.json'):
     jobs += [dict(j, gpt=True) for j in json.load(open(W + '/jobs_gpt.json', encoding='utf-8'))]
 if os.path.exists(W + '/jobs_api.json'):
     jobs += [dict(j, api=True) for j in json.load(open(W + '/jobs_api.json', encoding='utf-8'))]
-LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital', 'sky')}
+LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital', 'sky', 'skyc')}
 
 def edges(a):
     a = np.asarray(Image.fromarray(a.astype('uint8')).convert('L').filter(ImageFilter.GaussianBlur(2)), float)
@@ -21,7 +21,7 @@ WM = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/wm.json'))
 
 def clean(im):
     """제미나이 별 표시 되돌리기 (wm.py 에서 맞춘 모양·진하기, 1248x832 기준)"""
-    cx, cy, R, p, al = WM; k = im.width / 1248; R *= k; N = int(R) + 6
+    cx, cy, R, p, al = WM; k = 1 if im.size == (1152, 864) else im.width / 1248; R *= k; N = int(R) + 6  # 4:3 웹 그림(1152x864)은 별의 자리·크기가 3:2와 같다
     X, Y = im.width - round(120 * k), im.height - round(120 * k)
     a = np.asarray(im, float).copy(); y, x = np.mgrid[0:2 * N, 0:2 * N] + .5
     m = sum(((np.abs(x + dx - N - cx * k) / R) ** p + (np.abs(y + dy - N - cy * k) / R) ** p <= 1) for dx in (-.25, .25) for dy in (-.25, .25)) / 4
@@ -99,22 +99,34 @@ for key, items in sorted(sets.items()):
         if im is None: continue
         im.save(dst, quality=84, method=6)
     have[name] = (tier, fam)
-# 신계 신전 (paint_sky.py): 신전마다 뼈대·가림 정보가 따로인 한 장짜리. 옛 신계 그림을 덮어쓴다
+# 신계 신전: 신전마다 뼈대·가림 정보가 따로. 옛 신계 그림을 덮어쓴다
 SKY = {t: 'sacred_shingye_' + t for t in ('sun', 'light', 'flora', 'flame', 'ocean', 'thunder', 'moon', 'wind', 'ice', 'steel', 'earth', 'abyss', 'void')}
 SKY['abode'] = 'sacred_shingye'
+ALIGN = json.load(open(W + '/align.json')) if os.path.exists(W + '/align.json') else {}
+BIG = json.load(open(W + '/jobs_big.json', encoding='utf-8')) if os.path.exists(W + '/jobs_big.json') else []
+
+
+def scaled(im, f):
+    """칠한 그림이 뼈대보다 작게 나온 만큼 가운데 기준으로 키우고 밀림을 되돌린다 (align.json)."""
+    w, h = round(im.width * f['sx']), round(im.height * f['sy'])
+    out = im.copy(); out.paste(im.resize((w, h), Image.LANCZOS), ((im.width - w) // 2, (im.height - h) // 2))
+    a = np.asarray(out); x, y = f['x'] * 2, f['y'] * 2  # align.py 는 절반 크기에서 잰다
+    return Image.fromarray(a[np.clip(np.arange(im.height) + y, 0, im.height - 1)][:, np.clip(np.arange(im.width) + x, 0, im.width - 1)])
+
+
 for t, name in SKY.items():
-    src, d = f'{W}/paint/sky_{t}.png', f'{W}/sky_{t}_sky'
+    big = [j for j in BIG if j['theme'] == t]
+    if big:  # 수도 크기 6조각
+        if all(os.path.exists(j['out']) for j in big):
+            items = [dict(j, id=f"{name}_skyc_{j['id'].rsplit('_', 1)[1]}", api=Image.open(j['out']).size != (1152, 864)) for j in big]  # 웹에서 그린 조각은 별 표시를 지운다
+            join(name + '_skyc', items).save(f'{OUT}/{name}_belt.webp', quality=84, method=6)
+            base_png('sky_' + t, 'skyc')
+            have[name] = ('skyc', 'sky_' + t)
+        continue
+    src = f'{W}/paint/sky_{t}.png'
     if os.path.exists(src):
-        cl = np.asarray(Image.open(d + '/clay.png').convert('RGB'), float)
-        a = np.asarray(Image.open(src).convert('RGB'), float)
-        sc, x, y = shift(edges(cl), edges(a))
-        if sc < MIN: x, y = 0, 0
-        print('  sky', t, 'score', round(float(sc), 2), 'shift', (x, y))
-        H_, W_ = a.shape[:2]
-        Image.fromarray(a[np.clip(np.arange(H_) + y, 0, H_ - 1)][:, np.clip(np.arange(W_) + x, 0, W_ - 1)].astype('uint8')).save(f'{OUT}/{name}_belt.webp', quality=84, method=6)
+        scaled(Image.open(src).convert('RGB'), ALIGN.get(t, dict(sx=1, sy=1, x=0, y=0))).save(f'{OUT}/{name}_belt.webp', quality=84, method=6)
         base_png('sky_' + t, 'sky')
-        have[name] = ('sky', 'sky_' + t)
-    elif os.path.exists(f'{OUT}/base_sky_{t}_sky.png'):
         have[name] = ('sky', 'sky_' + t)
 
 for tier, fam in {v for v in have.values()}:
@@ -122,7 +134,7 @@ for tier, fam in {v for v in have.values()}:
 
 def layout_ts(tier):
     L = LAY[tier]; K = L['scale']; hs = L['houses']
-    B = [(0, 0, L['w'], 112 if tier == 'sky' else 30)]  # sky: 섬 뒤쪽은 구름
+    B = [(0, 0, L['w'], 112 if tier in ('sky', 'skyc') else 30)]  # sky: 섬 뒤쪽은 구름
     gx, _, gw = L['gate']; ry = L['rampart'][0]
     B += [(0, ry - 46, gx - gw // 2, 93), (gx + gw // 2, ry - 46, L['w'] - gx - gw // 2, 93), (gx - gw // 2, ry - 18, gw, 65)]
     for h in hs:
@@ -135,7 +147,7 @@ def layout_ts(tier):
     for x, y, _ in L['stalls']: B.append((x - 40, y - 26, 80, 32))
     x, y = L['fountain']; B += [(x - 62, y - 26, 124, 52), (x - 46, y - 46, 92, 92), (x - 26, y - 60, 52, 120)]
     tile = lambda x, y: '{ tx: %d, ty: %d }' % (x * K // 40, y * K // 40)
-    if tier == 'capital':
+    if tier in ('capital', 'skyc'):
         doors = [tile(h['x'], h['front'] + (40 if h['front'] == 262 else 24)) for h in hs[:L['doors']] + hs[14:21]]
         gate, spawn = tile(1046, 1066), '{ tx: 34, ty: 22 }'
     else:
@@ -155,7 +167,7 @@ for name, (tier, fam) in sorted(have.items()):
     rows.append(f"    '{name}': {{ tier: '{tier}', image: 'maps/city/blend/{name}_belt.webp', base: 'maps/city/blend/base_{fam}_{tier}.png' }},")
 ts = """// 자동 생성 파일 (scripts/blend_city). 블렌더 배치에 제미나이로 색을 입힌 도시 그림 목록과 등급별 배치.
 // 좌표는 배치 단위(1 = 1.3px). 같은 등급은 문화권이 달라도 배치가 같다.
-export type BlendTier = 'capital' | 'city' | 'town' | 'sky';
+export type BlendTier = 'capital' | 'city' | 'town' | 'sky' | 'skyc';
 
 interface Spot { tx: number; ty: number }
 
@@ -174,6 +186,6 @@ export const BLEND_TIERS: Record<BlendTier, BlendTierLayout> = {
 export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; base: string }> = {
 %s
 };
-""" % (',\n'.join(layout_ts(t) for t in ('capital', 'city', 'town', 'sky')), '\n'.join(rows))
+""" % (',\n'.join(layout_ts(t) for t in ('capital', 'city', 'town', 'sky', 'skyc')), '\n'.join(rows))
 open(R + '/services/blendCityData.ts', 'w', encoding='utf-8', newline='\n').write(ts)
 print('installed', len(have), 'of', len(sets))

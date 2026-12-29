@@ -45,7 +45,7 @@ def sky_ground():
     g = Image.new('RGB', (W, H), SKYC); e = ImageDraw.Draw(g)
     w, h = L['w'], L['h']; ry = L['rampart'][0]
     edge = [(-30, 150), (120, 112), (430, 130), (640, 96), (w - 640, 96), (w - 430, 130), (w - 120, 112), (w + 30, 150), (w + 30, ry - 20), (w - 90, ry + 22), (-90 + 180, ry + 22), (-30, ry - 20)]
-    if FAM == 'sky_abode': edge = [(x, 24 if y in (96, 112, 130) else y) for x, y in edge]  # 대회랑이 설 뒤쪽 땅
+    if FAM == 'sky_abode' or w > 2000: edge = [(x, 24 if y in (96, 112, 130) else y) for x, y in edge]  # 대회랑이 설 뒤쪽 땅
     e.polygon([P(x, y + 26) for x, y in edge], fill=ROCK)
     e.polygon([P(*q) for q in edge], fill=FLOOR)
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon([P(*q) for q in edge], fill=255)

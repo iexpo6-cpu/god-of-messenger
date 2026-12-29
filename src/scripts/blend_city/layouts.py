@@ -66,7 +66,13 @@ def sky():
     L['houses'][0].update(w=520, d=140)
     return dict(L, rise=323, out=[2220, 952], tiles={'xs': [0], 'ys': [0], 'tw': 2220, 'th': 952})
 
-for name, fn in (('capital', capital), ('city', city), ('town', town), ('sky', sky)):
+def skyc():
+    # 신계 큰 신전(태양·월광·거처): 수도 배치에서 복도·담장을 걷고 대신전을 넓힘. 6조각
+    L = capital()
+    L['houses'][0].update(w=560, d=140)
+    return dict(L, corr=[], walls=[], gatehouse=False, rise=303, out=[3264, 1568], tiles={'xs': [0, 1044, 2088], 'ys': [0, 686], 'tw': 1176, 'th': 882})
+
+for name, fn in (('capital', capital), ('city', city), ('town', town), ('sky', sky), ('skyc', skyc)):
     with open(f'{D}/layout_{name}.json', 'w', encoding='utf-8') as f:
         json.dump(fn(), f)
     print(name, 'ok')

@@ -24,6 +24,14 @@ skin, hair = mat('skin', srgb('e8b98e')), mat('hair', srgb('3a2016'))
 def col(h, emit=False): return mat(('e' if emit else 'c') + h, srgb(h), emit)
 mat('striped', srgb(PAL[2]))  # 노점 천막도 신전 색
 
+BIG = L['w'] > 2000  # 수도 크기
+
+def grow(n0, x, y, a, b, c):
+    """n0 이후에 만든 물체를 (x, y, 바닥) 중심으로 키운다."""
+    for ob, _ in objs[n0:]:
+        sx, sy, sz = ob.scale; lx, ly, lz = ob.location
+        ob.scale = (sx * a, sy * b, sz * c); ob.location = (lx * a + x / S * (1 - a), ly * b - y / S * (1 - b), lz * c)
+
 def tube(pts, r0, r1, m, base, step=.35):
     """pts=[(x,y,z)...] 를 따라 굵기가 r0→r1로 변하는 몸통."""
     n = len(pts) - 1
@@ -196,15 +204,16 @@ def ella(x, y, z, b, q=1.6):
 
 def cloister():
     """신의 거처: 섬 전체 폭으로 뻗은 대회랑과 탑 (가장 광활한 신전)."""
-    w_, f, k = L['w'], 104, 56
-    for x0, x1 in ((24, w_ / 2 - 250), (w_ / 2 + 250, w_ - 24)):
+    w_, f, k = L['w'], 70 if BIG else 104, 30 if BIG else 56
+    g = 330 if BIG else 250
+    for x0, x1 in ((24, w_ / 2 - g), (w_ / 2 + g, w_ - 24)):
         box(x0, k - 8, x1, f + 8, 0, 12, marble, f); box(x0 + 10, k, x1 - 10, f - 26, 12, 152, red, f)
         n = int((x1 - x0) / 34)
         for i in range(n + 1): px = x0 + 6 + (x1 - x0 - 12) * i / n; cyl(px, f - 8, 6.5, 12, 152, marble, f, 5.5); box(px - 8, f - 15, px + 8, f - 1, 145, 154, gold, f)
         box(x0 - 4, k - 4, x1 + 4, f + 2, 154, 170, marble, f); box(x0 - 5, f + 1, x1 + 5, f + 4, 158, 165, gold, f)
         for i in range(4):
             px = x0 + (x1 - x0) * (i + .5) / 4; cyl(px, k + 20, 30, 170, 196, marble, f, n=18); ball(px, k + 20, 196, 34, red, f, 1.0); arc(px, k + 22, 254, 17, 3.5, yellow, f); cyl(px, k + 20, 3, 228, 244, gold, f)
-    for px in (28, w_ / 2 - 250, w_ / 2 + 250, w_ - 28):
+    for px in (28, w_ / 2 - g, w_ / 2 + g, w_ - 28):
         cyl(px, k + 24, 26, 0, 240, marble, f, 22, 16); cyl(px, k + 24, 30, 232, 244, gold, f, n=16); cyl(px, k + 24, 26, 244, 318, red, f, .5, 16); ball(px, k + 24, 322, 7, yellow, f, 1.0)
         for s_ in (-1, 1): wing(px + s_ * 20, k + 24, 222, s_, 62, marble, f, 8)
 
@@ -524,7 +533,10 @@ def grand(h):
         ornament(x + s_ * 176, f - 44, z, 20, b)
 
 def temple(h):
-    if h.get('red'): return grand(h)
+    if h is L['houses'][0]:
+        n0 = len(objs); grand(h)
+        if BIG: grow(n0, h['x'], h['front'], 1.15, 1, .86)
+        return
     x, f, w, d = h['x'], h['front'], h['w'], h['d']; b = f; k = f - d; wa = h['wall'] + 6; ro = h['roof']; cy = (k + f) / 2
     steps_base(x, w, f, k, b, 2); z = 18
     box(x - 15, f - 21, x + 15, f - 18, z, z + wa - 10, dark, b); colonnade(x, w, f, k, z, wa, 6, b); z += wa + 11
@@ -538,6 +550,10 @@ def temple(h):
     else: roof(x, w, f, k, z, ro, b)
 
 def centerpiece(x, y):
+    n0 = len(objs); statue(x, y)
+    if BIG: grow(n0, x, y, 1.45, 1.45, 1.45)
+
+def statue(x, y):
     """분수 자리: 단 위의 신의 사자 동상."""
     b = y + 60
     if THEME == 'abode':
