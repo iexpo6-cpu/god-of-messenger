@@ -209,8 +209,11 @@ const SACRED_LAYOUT: IllustratedLayout = {
         { tx: 12, ty: 9 }, { tx: 21, ty: 9 }, { tx: 17, ty: 13 }, { tx: 16, ty: 12 }, { tx: 17, ty: 11 }, { tx: 14, ty: 9 }
     ]
 };
+/** 건축 양식이 같아 블렌더 그림을 함께 쓰는 문화권 (왼쪽이 오른쪽 그림을 씀) */
+const BLEND_SHARED: Record<string, string> = { southern_europe: 'europe', south_america: 'europe', japan: 'korea', north_africa: 'middle_east' };
+
 /** 블렌더 벨트스크롤 그림이 있으면 그 배치를, 없으면 undefined (키: <문화권>_<등급> 또는 sacred_<키>) */
-const blendDef = (key: string): IllustratedCityMapDef | undefined => {
+const blendDef = (key: string, id: string = key): IllustratedCityMapDef | undefined => {
     const art = BLEND_CITY_ART[key];
     if (!art) return undefined;
     const { rise, blocks, ...layout } = BLEND_TIERS[art.tier];
@@ -218,7 +221,7 @@ const blendDef = (key: string): IllustratedCityMapDef | undefined => {
         ...layout,
         blocks: blocks.map(([x, y, w, h]) => B(x, y, w, h)),
         blend: { image: art.image, base: art.base, rise, zoom: 2.4 },
-        id: key,
+        id,
         image: art.image
     };
 };
@@ -277,7 +280,7 @@ export const findIllustratedCityMap = (cultureKey: CityCultureKey, tier: CityTie
         : cultureKey;
     if (!ILLUSTRATED_CULTURES.has(culture)) return undefined;
     const id = `${culture}_${key}`;
-    return blendDef(id) || { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
+    return blendDef(`${BLEND_SHARED[culture] || culture}_${key}`, id) || { ...LAYOUTS[key], id, image: `maps/city/${id}.webp`, occluderMask: CULTURE_OCC_MASKS.has(id) ? `maps/city/occ/${id}.png` : `maps/city/occ_${key}.png` };
 };
 
 export const getPublicUrl = (path: string): string => {

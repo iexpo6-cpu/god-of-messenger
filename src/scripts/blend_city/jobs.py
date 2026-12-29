@@ -29,7 +29,6 @@ C = {
 }
 SHINGYE = ('flat', '신계(천상의 도시)', '흰 대리석과 금장식, 빛나는 돔, 구름과 맑은 물, 흰 꽃나무')
 MAGYE = ('gable', '마계(악마의 도시)', '검은 석재와 뾰족지붕, 용암·피처럼 붉은 빛, 가시와 마른 나무, 보랏빛 수정')
-SACRED = {'shingye': '', 'abyss': '심연', 'earth': '대지', 'flame': '불꽃', 'flora': '꽃', 'ice': '얼음', 'light': '빛', 'moon': '달', 'ocean': '바다', 'steel': '강철', 'sun': '태양', 'thunder': '번개', 'void': '공허', 'wind': '바람'}
 
 def prompt(name, style, piece, ratio, extra=''):
     return f"""첨부 그림 두 장을 사용해 게임 배경 그림 한 장을 만들어 주세요.
@@ -43,6 +42,8 @@ def prompt(name, style, piece, ratio, extra=''):
 - 부드러운 그림자. 밝기는 두 번째 그림과 같게 합니다. 사람·동물·글자·테두리·워터마크는 넣지 않습니다.
 첫 번째 그림과 같은 {ratio} 비율 이미지 한 장으로 만들어 주세요."""
 
+# 건축 양식이 같은 문화권은 그리지 않고 남의 그림을 쓴다 (services/illustratedCityMaps.ts 의 BLEND_SHARED 와 같아야 함)
+SHARE = {'southern_europe': 'europe', 'south_america': 'europe', 'japan': 'korea', 'north_africa': 'middle_east'}
 jobs = []
 def add(key, tier, fam, ref, name, style, extra=''):
     lay = json.load(open(f'{W}/layout_{tier}.json'))['tiles']
@@ -58,18 +59,10 @@ def add(key, tier, fam, ref, name, style, extra=''):
 
 for tier in ('town', 'city', 'capital'):
     for c, (fam, name, style) in C.items():
+        if c in SHARE: continue
         add(c, tier, fam, f'{R}/{c}_{tier}.webp', name, style)
-for k, label in SACRED.items():
-    for base, (fam, name, style) in (('shingye', SHINGYE), ('magye', MAGYE)):
-        key = base if k == 'shingye' else f'{base}_{k}'
-        ref = f'{R}/sacred/{key}.webp'
-        if os.path.exists(ref):
-            add('sacred_' + key, 'city', fam, ref, name, style, ' 두 번째 그림의 주제 색과 상징을 뚜렷하게 살립니다.')
-# 신계·마계의 '마계 전용' 도시 (bloodmoon 등)
-for f in sorted(os.listdir(R + '/sacred')):
-    key = f[:-5]
-    if f.endswith('.webp') and not any(j['id'].startswith(f'sacred_{key}_city') for j in jobs):
-        fam, name, style = MAGYE if key.startswith('magye') else SHINGYE
-        add('sacred_' + key, 'city', fam, f'{R}/sacred/{f}', name, style, ' 두 번째 그림의 주제 색과 상징을 뚜렷하게 살립니다.')
+# 신계·마계는 도시마다 배치와 양식이 같고 색만 달라 바탕 2벌만 그린다 (도시별 색은 install.py 가 만든다)
+for key, (fam, name, style) in (('shingye', SHINGYE), ('magye', MAGYE)):
+    add('sacred_' + key, 'city', fam, f'{R}/sacred/{key}.webp', name, style, ' 두 번째 그림의 주제 색과 상징을 뚜렷하게 살립니다.')
 json.dump(jobs, open(W + '/jobs.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print('paintings', len(jobs), 'sets', len({j['id'].rsplit('_', 1)[0] for j in jobs}))
