@@ -6,8 +6,8 @@
 // 외곽선 두께(원본 px)마다 사본을 따로 둔다
 const harmonized = new WeakMap<HTMLImageElement | HTMLCanvasElement, Map<number, HTMLCanvasElement>>();
 
-/** 화면에 보이는 외곽선 두께. 보통 몸집은 0.85px이고 크게 그릴수록 가늘어진다 */
-const outlineOnScreen = (drawn: number) => 0.85 * Math.pow(Math.min(1, 90 / drawn), 0.3);
+/** 화면에 보이는 외곽선 두께. 보통 몸집은 0.5px이고 크게 그릴수록 가늘어진다 (맵을 확대하면 함께 굵어져 얇게 둔다) */
+const outlineOnScreen = (drawn: number) => 0.5 * Math.pow(Math.min(1, 90 / drawn), 0.3);
 
 export const harmonizeMonsterStrip = (img: HTMLImageElement | HTMLCanvasElement, frames = 12, drawn = 90): HTMLImageElement | HTMLCanvasElement => {
     // 원본 칸(높이 h)을 drawn 크기로 그릴 때 화면에서 원하는 두께가 되는 값. 0.25px 단위로 묶어 사본 수를 줄인다
