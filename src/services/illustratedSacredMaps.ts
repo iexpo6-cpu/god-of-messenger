@@ -8,6 +8,7 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import type { AreaRect, IllustratedAreaBase } from './illustratedAreaMaps';
+import { BLEND_SACRED, BLEND_SACRED_TEMPLES } from './blendSacredData';
 
 export type SacredKind = 'temple' | 'domain';
 
@@ -43,6 +44,8 @@ export interface IllustratedSacred extends IllustratedAreaBase {
     occluders: [number, number][][];
     /** 물체 실루엣 마스크 그림(흰색=서 있는 물체). 있으면 다각형 안쪽에서 마스크가 흰 곳만 다시 덮는다 */
     occluderMask?: string;
+    /** 벨트스크롤 그림: 깊이 지도·솟은 높이(월드 px)·확대 배율 */
+    belt?: { base: string; rise: number; zoom: number };
 }
 
 /** 신전 건물 id → 자리 번호 (마계 영지는 같은 순서로 대응) */
@@ -212,6 +215,23 @@ export const SACRED_INTERIOR_MASKS: ReadonlySet<string> = new Set<string>(['temp
 const build = (kind: SacredKind, key: string): IllustratedSacred => {
     const ids = kind === 'temple' ? TEMPLE_IDS : DOMAIN_IDS;
     const buildings: Record<string, SacredBuildingSpot> = {};
+    if (kind === 'temple' && BLEND_SACRED_TEMPLES.has(key)) {
+        const b = BLEND_SACRED;
+        ids.forEach((id, i) => { buildings[id] = b.spots[i]; });
+        return {
+            image: `maps/sacred/belt/temple_${key}.webp`,
+            cols: b.cols,
+            rows: b.rows,
+            blocks: b.blocks.map(([x0, y0, x1, y1]) => R(x0, y0, x1, y1)),
+            floor: b.floor,
+            walkExtra: [],
+            buildings,
+            spawn: b.spawn,
+            fountain: b.fountain,
+            occluders: [],
+            belt: { base: `maps/sacred/belt/base_${key.replace('shingye_', '')}.png`, rise: b.rise, zoom: b.zoom }
+        };
+    }
     ids.forEach((id, i) => { buildings[id] = SPOTS[i]; });
     return {
         image: `maps/sacred/${kind}_${key}.webp`,
@@ -287,7 +307,7 @@ export const snapSacredFree = (def: IllustratedSacred, tileSize: number, x: numb
 
 /** 예전 140x110 좌표의 NPC를 새 맵 좌표로 옮긴다. 막힌 자리면 가까운 빈 자리로 민다. */
 export const placeSacredNpc = (def: IllustratedSacred, tileSize: number, oldTx: number, oldTy: number): [number, number] =>
-    snapSacredFree(def, tileSize, oldTx * SACRED_SX, oldTy * SACRED_SY);
+    snapSacredFree(def, tileSize, (oldTx * def.cols) / 140, (oldTy * def.rows) / 110);
 /**
  * 캐릭터를 다 그린 뒤 호출: 발이 물체의 밑단보다 위(뒤)에 있고 몸이 물체 그림과 겹치면 그 부분만 그림으로 다시 덮는다.
  * feet = 캐릭터 발 위치(px), 첫 번째가 플레이어. 플레이어가 가려졌는지 돌려준다.

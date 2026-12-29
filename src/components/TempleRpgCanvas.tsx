@@ -1,4 +1,6 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, standUp } from '../services/beltView';
+import { getBlendBelt } from '../services/blendCity';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -447,7 +449,23 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             mounted = false;
         };
     }, [illusUrl]);
-    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
+    const beltBaseUrl = useMemo(() => {
+        if (!illus?.belt) return null;
+        const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+        return `${base}${illus.belt.base}`;
+    }, [illus]);
+    useEffect(() => { if (beltBaseUrl) loadCityAssetImage(beltBaseUrl); }, [beltBaseUrl]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? (beltBaseUrl ? [illusUrl, beltBaseUrl] : [illusUrl]) : []);
+    /** 벨트 그림이 준비되면 그 정보와 카메라 (없으면 null → 평면 그림) */
+    const beltViewOf = (canvas: HTMLCanvasElement) => {
+        const belt = illus?.belt;
+        if (!belt || !beltBaseUrl) return null;
+        const map = getBlendBelt(illusImgRef.current, getCachedCityAssetImage(beltBaseUrl), belt.rise, COLS * TILE, ROWS * TILE);
+        if (!map) return null;
+        const p = playerRef.current;
+        const zoom = belt.zoom * (canvas.width < 640 ? 0.62 : 1);
+        return { map, cam: beltCamera(map, p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, 'sky', zoom) };
+    };
     const activeBuildings = useMemo(() => {
         if (isEllaSanctum) return ELLA_SANCTUM_BUILDINGS;
         if (!illus) return TEMPLE_BUILDINGS;
@@ -1067,7 +1085,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     const p = playerRef.current;
                     const isNearEnc = encounterRef.current.isNear(p.x, p.y);
                     setNearEncounter(prev => (prev === isNearEnc ? prev : isNearEnc));
-                    const speed = 340 * dashBoost();
+                    const speed = (illus?.belt ? 210 : 340) * dashBoost();
                     let dx = 0;
                     let dy = 0;
                     if (!modalOpenRef.current) {
@@ -1162,9 +1180,22 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
-                    const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-                    tiltMap(canvas, (p.x - cam.x) * fz);
+                    const view = beltViewOf(canvas);
+                    const flat = view ? view.cam.flat : 1;
+                    const fz = view ? view.cam.fz : coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+                    const cam = view ? view.cam : followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+                    if (view) untiltMap(canvas);
+                    else tiltMap(canvas, (p.x - cam.x) * fz);
+                    // 눕힌 바닥에서는 인물을 세워 그리고, 그림에 맞춰 조금 줄인다
+                    const charScale = view ? 0.52 : 1;
+                    const standChar = (x: number, footY: number, draw: () => void) => standUp(ctx, flat, x, footY, () => {
+                        ctx.save();
+                        ctx.translate(x, footY);
+                        ctx.scale(charScale, charScale);
+                        ctx.translate(-x, -footY);
+                        draw();
+                        ctx.restore();
+                    });
                     const camX = cam.x;
                     const camY = cam.y;
                     const visW = cam.visW;
@@ -1172,12 +1203,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
-                    ctx.scale(fz, fz);
+                    ctx.scale(fz, fz * flat);
                     ctx.translate(-camX, -camY);
 
                     // 0. 그림 맵: 통짜 일러스트 한 장 (불러오는 동안은 어두운 바탕)
                     const illusImgNow = (illus || isEllaSanctum) ? illusImgRef.current : null;
-                    if (illus || isEllaSanctum) {
+                    if (view) {
+                        drawBeltGround(ctx, view.map, COLS * TILE, parseInt((character.currentTime || '08:00').split(':')[0], 10) || 8);
+                    } else if (illus || isEllaSanctum) {
                         ctx.fillStyle = '#070b16';
                         ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
                         if (illusImgNow) ctx.drawImage(illusImgNow, 0, 0, COLS * TILE, ROWS * TILE);
@@ -1275,6 +1308,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         }
                         }
 
+                        if (view) return;
                         ctx.font = 'bold 13px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 22;
@@ -1290,6 +1324,9 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         ctx.fillText(label, bx + bw / 2, labY + 17);
                     });
 
+                    // 벨트 그림에서는 이름표·말풍선이 앞 기둥에 잘리지 않게 가림을 그린 뒤에 그린다
+                    const tagQueue: (() => void)[] = [];
+
                     // 4. NPC 및 경외 말풍선 (CityRpgCanvas 방식의 정확한 naturalWidth 체크)
                     npcRuntimeRef.current.forEach(n => {
                         const nx = n.tx * TILE + TILE / 2;
@@ -1300,6 +1337,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         // 수호수는 사람보다 훨씬 커야 하므로 기본 크기를 키우고 몸집(체급)을 곱한다
                         const growth = n.growthScale || 1;
                         const guardSize = Math.min(520, 150 * growth * monsterScale({ name: n.name, level: 100 }));
+                        standChar(nx, ny + 18, () => {
                         if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 150 * growth, !!n.faceLeft)) {
                             // 그림자는 띠 그림에 가려지지 않게 발밑에만 옅게
                             ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
@@ -1330,6 +1368,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             }
                         }
 
+                        const tags = () => {
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         const ntw = ctx.measureText(n.name).width + 12;
@@ -1353,14 +1392,20 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             ctx.fillStyle = n.bubbleTone === 'hostile' ? '#fee2e2' : '#fef3c7';
                             ctx.fillText(bubble, nx, bubbleTop + 15);
                         }
+                        };
+                        if (view) tagQueue.push(() => standChar(nx, ny + 18, tags));
+                        else tags();
+                        });
                     });
 
-                    encounterRef.current.draw(ctx);
+                    if (view && encounterPos) standChar(encounterPos.x, encounterPos.y + 18, () => encounterRef.current.draw(ctx));
+                    else encounterRef.current.draw(ctx);
 
                     // 5. 플레이어 렌더링 (동료는 뒤따라 걷는다)
                     partyTrailRef.current.update(p.x, p.y, p.dir);
-                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18 });
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18, stand: standChar });
                     const pspr = getCachedRpgSpriteImage(playerSprite.url);
+                    standChar(p.x, p.y + 18, () => {
                     if (pspr && pspr.complete && pspr.naturalWidth > 0) {
                         ctx.fillStyle = 'rgba(0,0,0,0.36)';
                         ctx.beginPath();
@@ -1374,9 +1419,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     } else {
                         drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'shingye', playerSprite.genderKey));
                     }
+                    });
 
                     // 5-1. 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
-                    if (illus && illusImgNow) {
+                    if (view) {
+                        const feet: { x: number; y: number; ghost?: boolean }[] = npcRuntimeRef.current.map(n => ({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
+                        feet.push({ x: p.x, y: p.y + 18, ghost: true });
+                        drawBeltFront(ctx, view.map, COLS * TILE, feet);
+                    } else if (illus && illusImgNow) {
                         const feetList = [{ x: p.x, y: p.y + 18 }];
                         npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
                         const hiddenNow = drawSacredOcclusion(ctx, illusImgNow, illus, TILE, feetList);
@@ -1402,13 +1452,37 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                         }
                     }
 
-                    ctx.font = 'bold 12px sans-serif';
-                    ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(character.name).width + 14;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
-                    ctx.fillStyle = '#fde047';
-                    ctx.fillText(character.name, p.x, p.y + 35);
+                    standChar(p.x, p.y + 18, () => {
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.textAlign = 'center';
+                        const ptw = ctx.measureText(character.name).width + 14;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                        ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(character.name, p.x, p.y + 35);
+                    });
+                    tagQueue.forEach(draw => draw());
+                    if (view) activeBuildings.forEach(b => {
+                        const cx = (b.tx + b.w / 2) * TILE, foot = (b.ty + b.h) * TILE;
+                        const ls = Math.min(1, 1.5 / fz), up = b.id === 'grand_altar' ? 64 : 44;
+                        standUp(ctx, flat, cx, foot, () => {
+                            ctx.save();
+                            ctx.translate(cx, foot - up);
+                            ctx.scale(ls, ls);
+                            ctx.font = 'bold 13px sans-serif';
+                            ctx.textAlign = 'center';
+                            const label = `${b.iconLabel} ${b.name}`;
+                            const tw = ctx.measureText(label).width + 22;
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                            ctx.fillRect(-tw / 2, 0, tw, 24);
+                            ctx.strokeStyle = b.accent;
+                            ctx.lineWidth = 1.6;
+                            ctx.strokeRect(-tw / 2, 0, tw, 24);
+                            ctx.fillStyle = '#fef3c7';
+                            ctx.fillText(label, 0, 17);
+                            ctx.restore();
+                        });
+                    });
 
                     // 6. 상승하는 금빛 성광 파티클
                     particles.forEach(pt => {
@@ -1464,7 +1538,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                             const sy = mm.height / ROWS;
                             mctx.fillStyle = '#ffffff';
                             mctx.beginPath();
-                            mctx.arc((p.x / TILE) * sx, (p.y / TILE) * sy, 3.5, 0, Math.PI * 2);
+                            const dotY = view ? ((p.y * view.cam.flat) / (COLS * TILE / view.map.w) + view.map.rise) / view.map.outH * mm.height : (p.y / TILE) * sy;
+                            mctx.arc((p.x / TILE) * sx, dotY, 3.5, 0, Math.PI * 2);
                             mctx.fill();
                         }
                     }
@@ -1482,13 +1557,17 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         if (!canvas) return;
         const rect = mapRect(canvas, e);
         const p = playerRef.current;
-        const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-        const wx = (e.clientX - rect.left) / fz + cam.x;
-        const wy = (e.clientY - rect.top) / fz + cam.y;
+        const view = beltViewOf(canvas);
+        const fz = view ? view.cam.fz : coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+        const cam = view ? view.cam : followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+        const pick = view ? beltPick(view.cam, e.clientX - rect.left, e.clientY - rect.top, COLS * TILE) : null;
+        const wx = pick ? pick.wx : (e.clientX - rect.left) / fz + cam.x;
+        const wy = pick ? pick.gy : (e.clientY - rect.top) / fz + cam.y;
+        // 벨트 그림에서는 서 있는 건물의 벽·지붕을 눌러도 밑단으로 그 건물을 찾는다
+        const hy = pick?.base != null ? pick.base - 4 : wy;
 
         for (const b of activeBuildings) {
-            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
+            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && hy >= b.ty * TILE && hy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                 if (d < TILE * 4.5) {
                     enterBuilding(b);
@@ -1580,7 +1659,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
             {/* 우상단 미니맵 */}
             <div className="absolute bottom-16 right-3 z-20 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-amber-300 mb-1 flex items-center justify-between">
-                    <span>성역 미니맵 ({COLS}×{ROWS})</span>
+                    <span>성역 미니맵 ({Math.round(COLS)}×{Math.round(ROWS)})</span>
                     <Compass size={11} />
                 </div>
                 <canvas ref={minimapRef} width={168} height={132} className="w-24 h-[75px] sm:w-[168px] sm:h-[132px] rounded border border-white/10 block" />
