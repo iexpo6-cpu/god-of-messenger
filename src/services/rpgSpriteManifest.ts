@@ -73,6 +73,8 @@ export const mapRegionToSpriteKey = (region?: string, nation?: string): RpgSprit
     const n = (nation || '').trim();
     const r = (region || (n ? findRegionByNation(n) : '') || '').trim();
 
+    // 종족 거점처럼 외형 묶음 이름을 그대로 넘기는 곳이 있다
+    if (['shingye', 'magye', 'sylvanar', 'feraldia', 'abyssalon'].includes(r)) return r as RpgSpriteRegionKey;
     if (r === '신계') return 'shingye';
     if (r === '마계' || n === '임페리얼 제국') return 'magye';
     if (r === '실바나르' || n === '미르탈 숲연합') return 'sylvanar';
