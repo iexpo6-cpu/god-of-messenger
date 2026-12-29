@@ -37,6 +37,7 @@ export const BLEND_TIERS: Record<BlendTier, BlendTierLayout> = {
 
 /** 키: <문화권>_<등급>, 신계·마계는 sacred_<문화권키> */
 export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; base: string }> = {
+    'abyssalon_capital': { tier: 'capital', image: 'maps/city/blend/abyssalon_capital_belt.webp', base: 'maps/city/blend/base_gable_capital.png' },
     'abyssalon_city': { tier: 'city', image: 'maps/city/blend/abyssalon_city_belt.webp', base: 'maps/city/blend/base_gable_city.png' },
     'abyssalon_town': { tier: 'town', image: 'maps/city/blend/abyssalon_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
     'central_asia_city': { tier: 'city', image: 'maps/city/blend/central_asia_city_belt.webp', base: 'maps/city/blend/base_flat_city.png' },
@@ -72,6 +73,7 @@ export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; ba
     'oceania_capital': { tier: 'capital', image: 'maps/city/blend/oceania_capital_belt.webp', base: 'maps/city/blend/base_gable_capital.png' },
     'oceania_city': { tier: 'city', image: 'maps/city/blend/oceania_city_belt.webp', base: 'maps/city/blend/base_gable_city.png' },
     'oceania_town': { tier: 'town', image: 'maps/city/blend/oceania_town_belt.webp', base: 'maps/city/blend/base_gable_town.png' },
+    'sacred_magye': { tier: 'city', image: 'maps/city/blend/sacred_magye_belt.webp', base: 'maps/city/blend/base_gable_city.png' },
     'south_africa_city': { tier: 'city', image: 'maps/city/blend/south_africa_city_belt.webp', base: 'maps/city/blend/base_flat_city.png' },
     'south_africa_town': { tier: 'town', image: 'maps/city/blend/south_africa_town_belt.webp', base: 'maps/city/blend/base_flat_town.png' },
     'south_asia_city': { tier: 'city', image: 'maps/city/blend/south_asia_city_belt.webp', base: 'maps/city/blend/base_flat_city.png' },

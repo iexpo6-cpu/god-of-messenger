@@ -53,7 +53,9 @@ def join(key, items):
         a = np.asarray(im.resize((TW, TH), Image.LANCZOS), float)
         s, x, y = shift(edges(cl), edges(a))
         mark = f"{W}/rejected/{j['id']}.png"
-        if s < MIN and not os.path.exists(mark):
+        if j.get('gpt') and s < MIN:
+            x, y = 0, 0  # 촘촘한 그림은 계산이 안 먹힌다. 자리는 뼈대 그대로 두고 눈으로 확인한다
+        elif s < MIN and not os.path.exists(mark):
             shutil.move(j['out'], mark); print('reject', j['id'], round(float(s), 3)); return None
         tiles[i, k] = np.roll(a, (-y, -x), (0, 1))
         print('  ', j['id'], 'score', round(float(s), 2), 'shift', (x, y))
