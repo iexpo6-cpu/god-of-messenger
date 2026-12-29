@@ -288,7 +288,6 @@ const CITY_GATE_OVERRIDES: Partial<Record<string, Partial<Pick<IllustratedCityGa
  * 신계 성문 3종 (scripts/blend_city/sky_gate.py 뼈대): 성문, 던전 입구(왼쪽), 성스러운 사냥터(오른쪽)만 있다.
  * 비행선·선착장·차원문·도보 탐험 자리는 쓰지 않는다.
  */
-const SKY_GATE_YIN: ReadonlySet<string> = new Set(['shingye_moon', 'shingye_wind', 'shingye_ice', 'shingye_steel', 'shingye_earth', 'shingye_abyss', 'shingye_void']);
 const SKY_GATE_BLOCKS: AreaRect[] = [
     // 섬 바깥과 성벽 뒤
     R(0, 0, 24, 6.5), R(0, 0, 1.3, 11), R(22.7, 0, 24, 11), R(0, 11, 2, 14), R(22, 11, 24, 14), R(0, 14, 24, 16),
@@ -302,7 +301,8 @@ const SKY_GATE_BLOCKS: AreaRect[] = [
 ];
 
 const skyGate = (cultureKey: string): IllustratedCityGate => {
-    const kind = cultureKey === 'shingye' ? 'abode' : SKY_GATE_YIN.has(cultureKey) ? 'yin' : 'yang';
+    // 성전 13곳은 성전마다 다른 그림, 신의 거처는 전용 그림. 자리와 막힘은 14곳이 같다
+    const kind = cultureKey === 'shingye' ? 'abode' : cultureKey.replace('shingye_', '');
     const image = `maps/city_gate/gate_shingye_${kind}.webp`;
     return {
         image,
