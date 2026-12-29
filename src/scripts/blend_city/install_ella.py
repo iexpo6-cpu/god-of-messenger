@@ -155,7 +155,7 @@ ts = """// 자동 생성 파일 (scripts/blend_city/install_ella.py). 신의 거
 export const BLEND_ELLA = {
     cols: %s, rows: %s,
     rise: %d,
-    zoom: 1.1,
+    zoom: 1.8,
     floor: %s as [number, number][],
     /** [x0, y0, x1, y1] */
     blocks: %s,
