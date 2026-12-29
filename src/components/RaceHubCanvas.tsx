@@ -484,14 +484,13 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
 
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
                     const worldW = COLS * TILE;
-                    const beltState = illusUrl ? getBeltMap(getCachedCityAssetImage(illusUrl), illus?.occ) : 'none';
-                    const belt = typeof beltState === 'string' ? null : beltState;
+                    // 종족 거점은 눕히지 않고 그림 그대로 보여 준다
+                    const belt = null;
                     const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, worldW, ROWS * TILE, 'sky', 0, HUB_K);
                     const { fz, flat } = cam;
                     camRef.current = cam;
                     const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
-                    if (belt) untiltMap(canvas);
-                    else tiltMap(canvas, (p.x - cam.x) * fz);
+                    untiltMap(canvas);
                     const camX = cam.x;
                     const camY = cam.y;
                     const visW = cam.visW;
@@ -512,9 +511,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                         ctx.fillStyle = '#0b1020';
                         ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
                         const illusImg = getCachedCityAssetImage(illusUrl);
-                        if (belt) {
-                            drawBeltGround(ctx, belt, worldW, parseInt((character.currentTime || '12').split(':')[0], 10) || 12, theme.cultureKey.startsWith('magye') ? 'magye' : 'sky');
-                        } else if (beltState !== 'wait' && illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
+                        if (illusImg && illusImg.complete && illusImg.naturalWidth > 0) {
                             ctx.drawImage(illusImg, 0, 0, COLS * TILE, ROWS * TILE);
                         }
                     }
@@ -621,7 +618,6 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                                 drawFallbackChibiSprite(ctx, nx, ny + 18, 44, n.dir, 1, theme.spriteRegion, n.gender);
                             }
                         });
-                        if (belt) drawBeltFront(ctx, belt, worldW, [{ x: nx, y: ny + 18 }]);
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         const ntw = ctx.measureText(n.name).width + 10;
@@ -651,11 +647,10 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                             drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, playerSprite.regionKey, playerSprite.genderKey));
                         }
                     });
-                    if (belt) drawBeltFront(ctx, belt, worldW, [{ x: p.x, y: p.y + 18, ghost: true }]);
                     stand(p.x, p.y + 18, () => drawPlayerNameTag(ctx, character.name, p.x, p.y + 22));
 
                     // 건물·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다
-                    if (illus?.occ && illusUrl && !belt) {
+                    if (illus?.occ && illusUrl) {
                         const occImg = getCachedCityAssetImage(illusUrl);
                         if (occImg && occImg.complete && occImg.naturalWidth > 0) {
                             const occFeet = [{ x: p.x, y: p.y + 14 }, ...npcRuntimeRef.current.map(n => ({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 14 }))];

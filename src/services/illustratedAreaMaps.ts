@@ -326,7 +326,7 @@ const RACE_EDGE: AreaRect[] = [R(0, 0, 0.8, 24), R(33.2, 0, 34, 24), R(0, 23.4, 
 const RACE_ELF: Omit<IllustratedRaceHub, 'image'> = {
     cols: 34,
     rows: 24,
-    spawn: [17.0, 11.8],
+    spawn: [17.0, 13.0],
     anchors: { elf_audience: [17.3, 10.8], elf_recruits: [8.6, 12.0], elf_shop: [26.5, 12.4], elf_skills: [17.1, 14.8] },
     labelAt: { elf_audience: [17.3, 2.4], elf_recruits: [7.0, 4.0], elf_shop: [28.6, 4.3], elf_skills: [17.1, 17.0] },
     npcSpots: { elf_elder: [17.3, 11.0], elf_captain: [9.6, 12.2], elf_merchant: [26.9, 12.8] },
@@ -354,7 +354,7 @@ const RACE_ELF: Omit<IllustratedRaceHub, 'image'> = {
 const RACE_BEAST: Omit<IllustratedRaceHub, 'image'> = {
     cols: 34,
     rows: 24,
-    spawn: [17.0, 11.8],
+    spawn: [17.0, 13.0],
     anchors: { beast_audience: [17.4, 10.2], beast_recruits: [8.6, 12.2], beast_shop: [25.0, 13.2], beast_skills: [17.0, 14.5] },
     labelAt: { beast_audience: [17.4, 1.4], beast_recruits: [7.0, 5.0], beast_shop: [28.0, 5.0], beast_skills: [17.0, 17.0] },
     npcSpots: { beast_chief: [17.4, 10.8], beast_trainer: [8.8, 12.2], beast_smith: [24.8, 13.4] },
@@ -378,7 +378,7 @@ const RACE_BEAST: Omit<IllustratedRaceHub, 'image'> = {
 const RACE_DEMON: Omit<IllustratedRaceHub, 'image'> = {
     cols: 34,
     rows: 24,
-    spawn: [17.0, 11.8],
+    spawn: [17.0, 13.0],
     anchors: { demon_audience: [17.3, 10.4], demon_recruits: [9.4, 12.2], demon_shop: [26.8, 12.8], demon_slaves: [17.2, 15.0] },
     labelAt: { demon_audience: [17.3, 1.4], demon_recruits: [6.5, 3.6], demon_shop: [28.0, 3.0], demon_slaves: [17.2, 17.0] },
     npcSpots: { demon_lord: [17.3, 10.8], demon_broker: [9.4, 12.4], demon_merchant: [26.8, 12.9] },

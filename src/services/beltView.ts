@@ -240,7 +240,8 @@ export const flatCam = (): BeltCam => ({ belt: null, flat: 1, fz: 1, x: 0, y: 0,
 export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, place: BeltPlace = 'sky', minZoom = 0, grown = 1): BeltCam => {
     // grown: 맵을 그만큼 키워 깐 경우. 확대는 키우기 전 크기로 정해 카메라는 그대로 둔다
     if (!belt) {
-        const fz = coverZoom(viewW, viewH, worldW / grown, worldH / grown);
+        // 맵을 키워 깐 곳은 눕혀 보이던 때와 같은 확대를 유지한다
+        const fz = grown === 1 ? coverZoom(viewW, viewH, worldW, worldH) : coverZoom(viewW, viewH, worldW / grown, (worldH / grown) * BELT_FLAT + BELT_SKY) * 1.12;
         return { belt, flat: 1, fz, ...followCamera(px, py, viewW, viewH, worldW, worldH, fz) };
     }
     // 실내는 벽 윗부분이 잘리지 않을 만큼만 위로 볼 수 있다
