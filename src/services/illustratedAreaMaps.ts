@@ -313,7 +313,41 @@ const skyGate = (cultureKey: string): IllustratedCityGate => {
     };
 };
 
+/** 성문 외곽은 그림을 이만큼 키워 깐다. 카메라와 인물 크기는 그대로라 걸어 다니는 땅이 넓어진다 */
+export const CITY_GATE_SCALE = 1.5;
+
+const enlargeGate = (g: IllustratedCityGate): IllustratedCityGate => {
+    const k = CITY_GATE_SCALE;
+    const at = ([x, y]: [number, number]): [number, number] => [x * k, y * k];
+    const area = (r: AreaRect): AreaRect => ({ x0: r.x0 * k, y0: r.y0 * k, x1: r.x1 * k, y1: r.y1 * k });
+    return {
+        ...g,
+        cols: g.cols * k,
+        rows: g.rows * k,
+        spawn: at(g.spawn),
+        spots: Object.fromEntries(Object.entries(g.spots).map(([id, p]) => [id, at(p)])) as IllustratedCityGate['spots'],
+        blocks: g.blocks.map(area),
+        occluders: g.occluders.map(area)
+    };
+};
+
 export const findIllustratedCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
+    const gate = baseCityGate(cultureKey);
+    if (!gate) return gate;
+    const big = enlargeGate(gate);
+    if (cultureKey?.startsWith('shingye')) return big;
+    // 던전 입구는 그림 위에 얹는 건물이라 그 몸통만큼 막는다. 문 앞(자리)은 비워 둔다
+    const [x, y] = big.spots.dungeon;
+    return { ...big, blocks: [...big.blocks, R(x - 1.1, y - 1.5, x + 1.1, y - 0.3)] };
+};
+
+/** 던전 입구를 둘 빈 땅 (24x16 기준). 공용 자리는 그림의 성벽 안이라 걸어서 닿지 않았다 */
+const CITY_GATE_DUNGEON: Partial<Record<string, [number, number]>> = {
+    europe: [10.0, 8.2], southern_europe: [8.4, 9.6], northern_europe: [8.4, 6.4], east_asia: [11.2, 6.6], arid: [9.4, 7.4],
+    south_asia: [8.4, 6.0], africa: [9.4, 7.4], americas: [9.4, 7.4], sylvanar: [8.4, 7.4], feraldia: [10.4, 6.8]
+};
+
+const baseCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
     if (readIllusFlag() === 'off') return undefined;
     if (cultureKey?.startsWith('shingye')) return skyGate(cultureKey);
     const rawGroup = cultureKey ? OVERLAND_GROUND_GROUP[cultureKey] : undefined;
@@ -327,7 +361,7 @@ export const findIllustratedCityGate = (cultureKey?: string): IllustratedCityGat
         cols: 24,
         rows: 16,
         spawn: ov?.spawn ?? [12.0, 5.4],
-        spots: ov?.spots ?? CITY_GATE_BASE_SPOTS,
+        spots: { ...(ov?.spots ?? CITY_GATE_BASE_SPOTS), ...(CITY_GATE_DUNGEON[group] ? { dungeon: CITY_GATE_DUNGEON[group]! } : {}) },
         // 그림마다 따로 만든 "걸을 수 있는 바닥" 마스크로 계산한 막힘 (물·절벽·성벽·울타리). 없으면 공용 한 벌
         blocks: ov?.blocks ?? CITY_GATE_FLOOR_BLOCKS[group] ?? CITY_GATE_BASE_BLOCKS,
         occluders: ov?.occluders ?? [

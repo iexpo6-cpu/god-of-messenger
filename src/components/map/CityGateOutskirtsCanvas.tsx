@@ -28,6 +28,7 @@ import {
 } from '../../services/rpgSpriteManifest';
 import {
     findIllustratedCityGate,
+    CITY_GATE_SCALE,
     getIllustratedAreaUrl,
     isAreaPointBlocked
 } from '../../services/illustratedAreaMaps';
@@ -65,8 +66,6 @@ interface GateHubSpot {
 }
 
 const TILE = CITY_TILE_SIZE; // 40px
-const COLS = 24;
-const ROWS = 16;
 
 export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = ({
     character,
@@ -91,6 +90,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
 
     const cultureKey = useMemo(() => resolveCityCultureKey(region, nation, city), [region, nation, city]);
     const gateIllus = useMemo(() => findIllustratedCityGate(cultureKey), [cultureKey]);
+    const COLS = gateIllus?.cols ?? 24;
+    const ROWS = gateIllus?.rows ?? 16;
     const gateIllusUrl = useMemo(() => (gateIllus ? getIllustratedAreaUrl(gateIllus) : null), [gateIllus]);
     const isMapReady = useMapAssetsReady(gateIllusUrl ? [gateIllusUrl] : []);
 
@@ -232,8 +233,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
             {
                 id: 'gate_captain',
                 name: '성문 경비대장',
-                tx: (sp?.city_gate[0] ?? 12.4) - 2.2,
-                ty: (sp?.city_gate[1] ?? 4.2) + 0.5,
+                tx: (sp?.city_gate[0] ?? 12.4) - 2.2 * CITY_GATE_SCALE,
+                ty: (sp?.city_gate[1] ?? 4.2) + 0.5 * CITY_GATE_SCALE,
                 dir: 'down' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'gate_captain', name: '성문 경비대장', role: '경비대장', gender: 'male' }, region, nation).url,
                 line: isDivine ? `${city} 성문 밖입니다. 성스러운 사냥터와 던전으로 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
@@ -241,8 +242,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
             {
                 id: 'harbor_guide',
                 name: '항구 안내원',
-                tx: (sp?.ship[0] ?? 19.0) - 1.6,
-                ty: (sp?.ship[1] ?? 12.2) - 1.2,
+                tx: (sp?.ship[0] ?? 19.0) - 1.6 * CITY_GATE_SCALE,
+                ty: (sp?.ship[1] ?? 12.2) - 1.2 * CITY_GATE_SCALE,
                 dir: 'left' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'harbor_guide', name: '항구 안내원', role: '항구 안내원', gender: 'female' }, region, nation).url,
                 line: '바다 건너 국가는 항구에서 대형 범선으로 출항하세요! (1회 탑승 가능)'
@@ -250,8 +251,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
             {
                 id: 'airship_crew',
                 name: '비행선 정비사',
-                tx: (sp?.airship[0] ?? 5.2) + 1.8,
-                ty: (sp?.airship[1] ?? 5.2) + 0.3,
+                tx: (sp?.airship[0] ?? 5.2) + 1.8 * CITY_GATE_SCALE,
+                ty: (sp?.airship[1] ?? 5.2) + 0.3 * CITY_GATE_SCALE,
                 dir: 'right' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'airship_crew', name: '비행선 정비사', role: '비행선 정비사', gender: 'male' }, region, nation).url,
                 line: '장거리·해외 이동은 고속 비행선 공항을 이용하면 빠릅니다!'
@@ -477,7 +478,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     const chHour = parseInt((character.currentTime || '08:00').split(':')[0], 10) || 0;
                     const beltState = getBeltMap(bgImg, gateIllus?.occ);
                     const belt = typeof beltState === 'string' ? null : beltState;
-                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, mapW, mapH);
+                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, mapW, mapH, 'sky', 0, gateIllus ? CITY_GATE_SCALE : 1);
                     const { fz, flat } = cam;
                     camRef.current = cam;
                     const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);
@@ -504,13 +505,8 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         const sx = s.tx * TILE;
                         const sy = s.ty * TILE;
                         const dngImg = s.id === 'dungeon' && dungeonSpriteUrl ? getCachedCityAssetImage(dungeonSpriteUrl) : null;
-                        if (dngImg && dngImg.complete && dngImg.naturalWidth > 0) {
-                            stand(sx, sy, () => {
-                                const pw = 88;
-                                const ph = pw * (dngImg.naturalHeight / Math.max(1, dngImg.naturalWidth));
-                                ctx.drawImage(dngImg, sx - pw / 2, sy - ph * 0.72, pw, ph);
-                            });
-                        } else {
+                        // 던전 건물은 인물과 함께 앞뒤를 가려 그린다 (아래 actors)
+                        if (!(dngImg && dngImg.complete && dngImg.naturalWidth > 0)) {
                             ctx.save();
                             ctx.strokeStyle = s.color;
                             ctx.lineWidth = 2.5;
@@ -541,15 +537,28 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     // Sort & draw actors
                     type Actor =
                         | { kind: 'player'; y: number }
-                        | { kind: 'npc'; y: number; n: (typeof ambientNpcs)[number] };
+                        | { kind: 'npc'; y: number; n: (typeof ambientNpcs)[number] }
+                        | { kind: 'prop'; y: number; x: number; base: number; img: HTMLImageElement };
                     const actors: Actor[] = [
                         { kind: 'player', y: p.y },
-                        ...ambientNpcs.map(n => ({ kind: 'npc' as const, y: n.ty * TILE, n }))
+                        ...ambientNpcs.map(n => ({ kind: 'npc' as const, y: n.ty * TILE, n })),
+                        ...spots.flatMap(s => {
+                            const img = s.id === 'dungeon' && dungeonSpriteUrl ? getCachedCityAssetImage(dungeonSpriteUrl) : null;
+                            return img && img.complete && img.naturalWidth > 0
+                                ? [{ kind: 'prop' as const, y: s.ty * TILE - 6, x: s.tx * TILE, base: s.ty * TILE, img }]
+                                : [];
+                        })
                     ];
                     actors.sort((a, b) => a.y - b.y);
 
                     actors.forEach(act => {
-                        if (act.kind === 'player') {
+                        if (act.kind === 'prop') {
+                            stand(act.x, act.base, () => {
+                                const pw = 72 * CITY_GATE_SCALE;
+                                const ph = pw * (act.img.naturalHeight / Math.max(1, act.img.naturalWidth));
+                                ctx.drawImage(act.img, act.x - pw / 2, act.base - ph * 0.82, pw, ph);
+                            });
+                        } else if (act.kind === 'player') {
                             partyTrailRef.current.update(p.x, p.y, p.dir);
                             drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, {
                                 dx: -20,
@@ -613,12 +622,20 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                                 ctx.fillText(n.name, nx, ny + 24);
 
                                 if (Math.hypot(nx - p.x, ny - p.y) < TILE * 3.4) {
-                                    ctx.font = '10px sans-serif';
-                                    const bw = Math.min(280, ctx.measureText(n.line).width + 16);
-                                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                                    ctx.fillRect(nx - bw / 2, ny - 50, bw, 17);
+                                    // 카메라가 확대하므로 글씨는 작게, 긴 말은 줄을 바꿔 상자 안에 담는다
+                                    ctx.font = '7px sans-serif';
+                                    const lines: string[] = [];
+                                    n.line.split(' ').forEach(word => {
+                                        const last = lines[lines.length - 1];
+                                        if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= 130) lines[lines.length - 1] = `${last} ${word}`;
+                                        else lines.push(word);
+                                    });
+                                    const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 8;
+                                    const bh = lines.length * 9 + 4;
+                                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                                    ctx.fillRect(nx - bw / 2, ny - 34 - bh, bw, bh);
                                     ctx.fillStyle = '#bae6fd';
-                                    ctx.fillText(n.line, nx, ny - 38);
+                                    lines.forEach((l, i) => ctx.fillText(l, nx, ny - 34 - bh + 9 + i * 9));
                                 }
                             });
                         }
