@@ -130,6 +130,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     encounterRef.current = encounter;
     const [nearEncounter, setNearEncounter] = useState(false);
 
+    // 신계 성문 앞에는 도시로 돌아가는 성문, 성스러운 사냥터, 던전만 둔다
+    const isDivine = region === '신계';
+
     const spots = useMemo<GateHubSpot[]>(
         () => {
             const sp = gateIllus?.spots ?? {
@@ -141,7 +144,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 hunting: [20.2, 7.2] as [number, number],
                 dungeon: [8.4, 2.8] as [number, number]
             };
-            return [
+            const all: GateHubSpot[] = [
             {
                 id: 'city_gate',
                 tx: sp.city_gate[0],
@@ -194,7 +197,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                           tx: sp.hunting[0],
                           ty: sp.hunting[1],
                           icon: '🏕️',
-                          label: '야외 사냥터',
+                          label: isDivine ? '성스러운 사냥터' : '야외 사냥터',
                           sublabel: `${city} 외곽 사냥터`,
                           color: '#fdba74'
                       }
@@ -213,9 +216,10 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                       }
                   ]
                 : [])
-        ];
+            ];
+            return isDivine ? all.filter(s => s.id === 'city_gate' || s.id === 'hunting' || s.id === 'dungeon') : all;
         },
-        [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon]
+        [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon, isDivine]
     );
 
     const dungeonSpriteUrl = useMemo(() => getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey]);
@@ -231,7 +235,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 ty: (sp?.city_gate[1] ?? 4.2) + 0.5,
                 dir: 'down' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'gate_captain', name: '성문 경비대장', role: '경비대장', gender: 'male' }, region, nation).url,
-                line: `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
+                line: isDivine ? `${city} 성문 밖입니다. 성스러운 사냥터와 던전으로 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
             },
             {
                 id: 'harbor_guide',
@@ -251,9 +255,9 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 spriteUrl: resolveNpcRpgSprite({ id: 'airship_crew', name: '비행선 정비사', role: '비행선 정비사', gender: 'male' }, region, nation).url,
                 line: '장거리·해외 이동은 고속 비행선 공항을 이용하면 빠릅니다!'
             }
-        ];
+        ].filter(n => !isDivine || n.id === 'gate_captain');
         },
-        [gateIllus, city, region, nation]
+        [gateIllus, city, region, nation, isDivine]
     );
 
     useEffect(() => {
@@ -718,10 +722,11 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
             <div className="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                 <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1324]/92 border border-amber-500/40 shadow-xl backdrop-blur-md">
                     <span className="text-xs font-black text-amber-300">🏰 {city} 성문 외곽</span>
-                    <span className="hidden sm:inline text-[11px] text-slate-300">· 도보 탐험, 항구, 비행선 공항을 선택하세요</span>
+                    <span className="hidden sm:inline text-[11px] text-slate-300">· {isDivine ? '성스러운 사냥터와 던전' : '도보 탐험, 항구, 비행선 공항을 선택하세요'}</span>
                 </div>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+                    {!isDivine && (<>
                     <button
                         type="button"
                         onClick={onEnterOverland}
@@ -760,6 +765,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         <Sparkles size={13} />
                         <span>신계 포탈</span>
                     </button>
+                    </>)}
                     {onOpenHuntingGround && (
                         <button
                             type="button"
@@ -767,7 +773,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                             className="px-2.5 py-1.5 rounded-xl bg-orange-800/90 hover:bg-orange-700 text-white text-xs font-bold flex items-center gap-1 border border-orange-400/40 shadow-lg cursor-pointer"
                         >
                             <Tent size={13} />
-                            <span>야외 사냥터</span>
+                            <span>{isDivine ? '성스러운 사냥터' : '야외 사냥터'}</span>
                         </button>
                     )}
                     {onOpenDungeon && (
