@@ -74,6 +74,19 @@ const dropSpikes = (base: Float32Array, w: number, h: number, near: number) => {
     }
 };
 
+/** 블렌더가 벨트 시점으로 렌더해 둔 그림: 세우지 않고 그대로 쓰고, 깊이 지도는 결과 픽셀의 밑단이다 */
+const buildReady = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: number; h: number }): BeltMap | null => {
+    const w = depth.w, outH = depth.h, h = Math.round(w * 2 / 3);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = outH;
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.drawImage(img, 0, 0, w, outH);
+    const outBase = new Float32Array(w * outH);
+    for (let i = 0; i < outBase.length; i++) outBase[i] = (depth.data[i * 4] << 8) | depth.data[i * 4 + 1];
+    return { canvas, pixels: g.getImageData(0, 0, w, outH).data, outBase, srcBase: new Float32Array(w * h), w, h, outH, rise: outH - Math.round(h * BELT_FLAT) };
+};
+
 const build = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: number; h: number }): BeltMap | null => {
     const w = depth.w, h = depth.h;
     let base: Float32Array = new Float32Array(w * h);
@@ -128,7 +141,7 @@ export const getBeltMap = (img: HTMLImageElement | null | undefined, occ: Sacred
     const depth = getDepthData(occ);
     if (depth === 'fail') return 'none';
     if (!depth || !img || !img.complete || img.naturalWidth === 0) return 'wait';
-    const made = build(img, depth);
+    const made = occ.pre ? buildReady(img, depth) : build(img, depth);
     if (!made) return 'none';
     if (cache.size >= KEEP) cache.delete(cache.keys().next().value as string);
     cache.set(occ.depthMap, made);

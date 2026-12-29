@@ -404,6 +404,8 @@ export interface SacredDepthOcc {
     occluderMask: string;
     /** 알파=물체 여부, R·G=그 물체의 밑단 세로 위치(그림 픽셀, 16비트) */
     depthMap: string;
+    /** image 가 이미 벨트 시점으로 렌더한 그림이면 true (블렌더, 밑단은 1080x720 기준) */
+    pre?: boolean;
     cols?: number;
     rows?: number;
 }

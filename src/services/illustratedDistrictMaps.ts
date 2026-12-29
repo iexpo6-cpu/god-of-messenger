@@ -42,6 +42,14 @@ export const DISTRICT_OCC_KEYS: ReadonlySet<string> = new Set<string>([
     'abyssalon_street', 'central_asia_street', 'china_street', 'eastern_europe_street', 'europe_street', 'feraldia_street', 'japan_street', 'korea_street', 'middle_east_street', 'northern_europe_street', 'north_africa_street', 'north_america_street', 'oceania_street', 'res_abyssalon_street', 'res_africa_street', 'res_americas_street', 'res_arid_street', 'res_back_alley', 'res_east_asia_street', 'res_europe_street', 'res_feraldia_street', 'res_inn', 'res_memorial', 'res_northern_europe_street', 'res_prophet_savas', 'res_southern_europe_street', 'res_south_asia_street', 'res_sylvanar_street', 'southeast_asia_street', 'southern_europe_street', 'south_africa_street', 'south_america_street', 'south_asia_street', 'sylvanar_street', 'west_africa_street'
 ]);
 
+/** 뒷골목: 그림에 맞춘 블렌더 뼈대에 그 그림을 입혀 벨트 시점으로 렌더한 것 (scripts/blend_city/alley3d.py) */
+const ALLEY_BELT: IllustratedDistrictDef['occ'] = {
+    image: 'maps/district/belt/res_back_alley.webp',
+    occluderMask: 'maps/district/occ/res_back_alley.png',
+    depthMap: 'maps/district/belt/res_back_alley_base.png',
+    pre: true
+};
+
 const districtOcc = (image: string): IllustratedDistrictDef['occ'] => {
     const stem = image.replace(/^maps\/district\//, '').replace(/\.webp$/, '');
     return DISTRICT_OCC_KEYS.has(stem)
@@ -52,7 +60,7 @@ const districtOcc = (image: string): IllustratedDistrictDef['occ'] => {
 export interface IllustratedDistrictDef {
     image: string;
     /** 그림에서 따로 만든 가림(물체 모양 마스크 + 밑단 깊이 지도) */
-    occ?: { image: string; occluderMask: string; depthMap: string };
+    occ?: { image: string; occluderMask: string; depthMap: string; pre?: boolean };
     cols: number;
     rows: number;
     blocks: DistrictIllusRect[];
@@ -241,7 +249,7 @@ export const findIllustratedDistrictMap = (
         const image = RES_ROOM_IMAGE[spot];
         if (!image) return undefined;
         const rOcc = districtOcc(image);
-        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc };
+        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc && ALLEY_BELT };
         if (spot === 'inn') {
             return {
                 image, cols: 27, rows: 18, blocks: INN_WIDE_BLOCKS, npcSpots: INN_WIDE_NPC_SPOTS, exitLabelTx: 13.5, occ: rOcc,

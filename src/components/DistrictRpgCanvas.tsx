@@ -680,8 +680,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                         serviceBuildingId: 'back_alley',
                         stationary: true
                     }),
-                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 3.8, 7.0, 'male'),
-                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 11.5, 5.1, 'female', { stationary: true })
+                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 7.7, 6.6, 'male', { stationary: true }),
+                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 10.2, 4.3, 'female', { stationary: true })
                 ];
                 // 골목 칸(큰 골목·좌우 샛길) 안에만 세운다
                 const contactSlots = [
@@ -1116,6 +1116,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         loadCityAssetImage(getCultureAssetUrl(cultureKey, 'lamp'));
         buildings.forEach(b => loadCityAssetImage(getInteriorPropSpriteUrl(`district_${b.id}`)));
         if (illusDef) loadCityAssetImage(getIllustratedDistrictUrl(illusDef));
+        if (illusDef?.occ?.pre) loadCityAssetImage(getIllustratedDistrictUrl({ ...illusDef, image: illusDef.occ.image }));
         [
             'interior_tavern_bar',
             'interior_tavern_table',
@@ -1536,7 +1537,7 @@ blinkJump(p, vx, vy, isBlocked);
             const mapH = rows * CITY_TILE_SIZE;
             // 거리와 뒷골목(바깥)은 벨트스크롤 시점, 실내 방은 그대로
             const beltOn = !activeBuildingId || activeBuildingId === 'back_alley';
-            const streetImg = illusDef && beltOn ? getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef)) : null;
+            const streetImg = illusDef && beltOn ? getCachedCityAssetImage(getIllustratedDistrictUrl({ ...illusDef, image: illusDef.occ?.image ?? illusDef.image })) : null;
             const beltState = illusDef && beltOn ? getBeltMap(streetImg, illusDef.occ) : 'none';
             const belt = typeof beltState === 'string' ? null : beltState;
             beltRef.current = belt;
