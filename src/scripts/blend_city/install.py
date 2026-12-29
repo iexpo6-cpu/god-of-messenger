@@ -7,6 +7,8 @@ R, W = sys.argv[1], sys.argv[2]
 OUT = R + '/public/maps/city/blend'; MIN = float(os.environ.get('MIN_SCORE', '0.12'))
 os.makedirs(W + '/rejected', exist_ok=True)
 jobs = json.load(open(W + '/jobs.json', encoding='utf-8'))
+if os.path.exists(W + '/jobs_gpt.json'):
+    jobs += [dict(j, gpt=True) for j in json.load(open(W + '/jobs_gpt.json', encoding='utf-8'))]
 LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital')}
 
 def edges(a):
@@ -46,7 +48,9 @@ def join(key, items):
     for j in items:
         tag = j['id'].rsplit('_', 1)[1]; i, k = int(tag[0]), int(tag[1])
         cl = np.asarray(Image.open(j['clay']).convert('RGB'), float)
-        a = np.asarray(clean(Image.open(j['out']).convert('RGB')).resize((TW, TH), Image.LANCZOS), float)
+        im = Image.open(j['out']).convert('RGB')
+        if not j.get('gpt'): im = clean(im)  # ChatGPT 그림에는 별 표시가 없다
+        a = np.asarray(im.resize((TW, TH), Image.LANCZOS), float)
         s, x, y = shift(edges(cl), edges(a))
         mark = f"{W}/rejected/{j['id']}.png"
         if s < MIN and not os.path.exists(mark):
