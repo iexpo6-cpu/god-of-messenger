@@ -349,7 +349,13 @@ const widen = (def: IllustratedSchoolDef, blockKey: string): IllustratedSchoolDe
         blocks: rects.map(([x, y, w, h]) => ({ x, y, w, h })),
         doorAnchors,
         labelAt,
-        npcSpots: def.npcSpots.map(scale),
+        // 벤치 같은 막힘 위에 걸친 자리는 바로 아래 빈 곳으로 내린다
+        npcSpots: def.npcSpots.map(p => {
+            const [x, y] = scale(p);
+            let fy = y;
+            while (fy < y + 3 && rects.some(([bx, by, bw, bh]) => x * 40 > bx && x * 40 < bx + bw && fy * 40 > by && fy * 40 < by + bh)) fy += 0.25;
+            return [x, fy] as [number, number];
+        }),
         propCenters: def.propCenters?.map(p => (p ? scale(p) : null)),
         exitX: def.exitX === undefined ? undefined : def.exitX * k,
         occluders: undefined
