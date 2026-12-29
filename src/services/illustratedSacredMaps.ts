@@ -222,7 +222,7 @@ const build = (kind: SacredKind, key: string): IllustratedSacred => {
             image: `maps/sacred/belt/${kind}_${key}.webp`,
             cols: b.cols,
             rows: b.rows,
-            blocks: b.blocks.map(([x0, y0, x1, y1]) => R(x0, y0, x1, y1)),
+            blocks: (kind === 'temple' ? b.blocks : b.domainBlocks).map(([x0, y0, x1, y1]) => R(x0, y0, x1, y1)),
             floor: b.floor,
             walkExtra: [],
             buildings,

@@ -738,8 +738,8 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         });
 
         const defaultGuards: Array<[string, string, number, number, RpgSpriteGenderKey]> = [
-            ['guard_1', '성전 근위기사', 66, 95, 'male'],
-            ['guard_2', '성전 근위기사', 74, 95, 'male'],
+            ['guard_1', '성전 근위기사', illus?.belt ? 66.6 : 66, 95, 'male'],
+            ['guard_2', '성전 근위기사', illus?.belt ? 70.8 : 74, 95, 'male'],
             ['guard_3', '성전 수호병', 66, 44, 'male'],
             ['guard_4', '성전 수호병', 74, 44, 'male'],
             ['acolyte_1', elemNames.acolytes[0], 58, 56, 'female'],

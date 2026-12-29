@@ -124,21 +124,16 @@ DOMAIN = t.startswith('mg_')
 desc, beast, hero = (MG[t[3:]], None, None) if DOMAIN else T[t]
 
 
-def unstar(im, cx, cy, r):
-    """제미나이 별 표시 자리를 둘레 무늬가 가장 비슷한 옆 조각으로 덮는다."""
-    a = np.asarray(im.convert('L'), float)
-    n = r + 12
-    y, x = np.mgrid[-n:n, -n:n]
-    ring = (np.maximum(abs(x), abs(y)) >= r) & (x < n - 20) & (y < n - 20)
-    cx, cy = min(cx, im.width - n), min(cy, im.height - n)
-    ref = a[cy - n:cy + n, cx - n:cx + n][ring]
-    _, dx, dy = min((np.abs(a[cy - n + dy:cy + n + dy, cx - n + dx:cx + n + dx][ring] - ref).mean(), dx, dy)
-                    for dx in range(-6 * r, -2 * r, 2) for dy in range(-2 * r, 1, 2))
-    src = im.crop((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r))
-    m = Image.new('L', (2 * r, 2 * r), 0)
-    m.paste(255, (6, 6, 2 * r - 6, 2 * r - 6))
+def unstar(im):
+    """제미나이 웹 조각(1344x756)의 별은 늘 같은 자리의 반투명 흰색이라, 겹친 만큼을 계산으로 되돌린다."""
+    if im.size != (1344, 756):
+        return im
+    k = np.asarray(Image.open(HERE + '/gemini_star.png'), float)[..., None] / 255
+    n = k.shape[0] // 2
+    box = (1224 - n, 636 - n, 1224 + n, 636 + n)
+    p = np.asarray(im.crop(box), float)
     out = im.copy()
-    out.paste(src, (cx - r, cy - r), m.filter(ImageFilter.GaussianBlur(3)))
+    out.paste(Image.fromarray(np.clip((p - 255 * k) / (1 - k), 0, 255).round().astype('uint8')), box)
     return out
 
 
@@ -177,8 +172,6 @@ def master():
     if im is None:
         stop()
     im = fit(clay, im.resize((PW, OH), Image.LANCZOS).crop((PX, 0, PX + OW, OH)), 'master')
-    if WEB:
-        im = unstar(im, OW - 97, OH - 294, 70)
     im.save(out)
     return im
 
@@ -205,6 +198,7 @@ def tile(ij):
     if im is None:
         say(f'wait tin {t} {i}{j}')
         return
+    im = unstar(im)
     fit(m.crop(box), im.resize((TW, TH), Image.LANCZOS), f'tile {i}{j}').save(out)
 
 
@@ -250,7 +244,5 @@ for n, (i, j) in enumerate(N):
     acc[YS[j]:YS[j] + TH, XS[i]:XS[i] + TW] += tiles[i, j] * g[n] * w
     wt[YS[j]:YS[j] + TH, XS[i]:XS[i] + TW] += w
 joined = Image.fromarray(np.clip(acc / wt, 0, 255).astype('uint8'))
-if WEB:
-    joined = unstar(joined, OW - 158, OH - 158, 40)
 joined.save(f'{W}/paint/tin_{t}.png')
 say(f'OK tin {t} joined')

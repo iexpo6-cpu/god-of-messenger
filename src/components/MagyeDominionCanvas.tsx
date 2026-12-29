@@ -579,8 +579,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         });
 
         const defaultGuards: Array<[string, string, number, number, RpgSpriteGenderKey]> = [
-            ['mguard_1', '흑요석 근위기사', 66, 95, 'male'],
-            ['mguard_2', '흑요석 근위기사', 74, 95, 'male'],
+            ['mguard_1', '흑요석 근위기사', illus?.belt ? 66.6 : 66, 95, 'male'],
+            ['mguard_2', '흑요석 근위기사', illus?.belt ? 70.8 : 74, 95, 'male'],
             ['mguard_3', '혈석 친위병', 66, 44, 'male'],
             ['mguard_4', '혈석 친위병', 74, 44, 'male'],
             ['mmaid_1', '심연 시종', 58, 56, 'female'],
