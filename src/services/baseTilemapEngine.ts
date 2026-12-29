@@ -682,8 +682,8 @@ export const generateBaseTilemap = (character: Character): BaseTilemapData => {
         const isFarm = inst.type === 'farm';
 
         if (!isMonsterPen && !isFarm) {
-            // 맨 윗줄은 비워 둔다: 건물 뒤로 걸어 들어가 지붕에 가려지게
-            for (let ty = tileY + (foot.h >= 3 ? 1 : 0); ty < tileY + foot.h; ty++) {
+            // 위쪽 절반은 비워 둔다: 건물 뒤로 걸어 들어가 지붕에 가려지게
+            for (let ty = tileY + (foot.h >= 3 ? Math.floor(foot.h / 2) : 0); ty < tileY + foot.h; ty++) {
                 for (let tx = tileX; tx < tileX + foot.w; tx++) {
                     markSolid(tx, ty);
                 }
