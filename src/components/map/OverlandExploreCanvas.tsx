@@ -1241,7 +1241,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
             const mapH = ROWS * CITY_TILE_SIZE;
             // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
             // 도보 탐험은 인물과 몬스터가 작게 보여 한 번 더 키운다 (좁은 화면은 덜)
-            const fz = coverZoom(viewport.w, viewport.h, mapW, mapH, viewport.w < 700 ? 1.3 : 1.6);
+            const fz = coverZoom(viewport.w, viewport.h, mapW, mapH, viewport.w < 700 ? 1.7 : 2.2);
             const cam = followCamera(p.x, p.y, viewport.w, viewport.h, mapW, mapH, fz);
             cameraRef.current.x = cam.x;
             cameraRef.current.y = cam.y;
