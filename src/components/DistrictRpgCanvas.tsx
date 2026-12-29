@@ -1543,9 +1543,9 @@ blinkJump(p, vx, vy, isBlocked);
             const flat = belt ? BELT_FLAT : 1;
             const sky = belt ? BELT_SKY : 0;
             fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / (mapH * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1)
-                * (activeBuildingId === 'back_alley' ? 1.2 : 1);
-            // 뒷골목은 인물을 작게, 화면은 조금 크게: 골목이 더 넓어 보인다
-            const actorK = activeBuildingId === 'back_alley' ? 0.62 : 1;
+                * (activeBuildingId === 'back_alley' && belt ? 1 / 1.12 : 1);
+            // 뒷골목은 확대를 덜고 인물도 작게: 골목이 넓게 보인다
+            const actorK = activeBuildingId === 'back_alley' ? 0.6 : 1;
             const zoom = zoomRef.current * fitZoomRef.current;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom * flat;
@@ -1618,9 +1618,13 @@ blinkJump(p, vx, vy, isBlocked);
                         const exitTx = illusDef.exitLabelTx ?? 9;
                         const exitText = activeBuildingId === 'royal_court' ? '🚪 왕궁 밖으로' : '🚪 거리로 나가기';
                         const exitDy = activeBuildingId === 'royal_court' ? -28 : 8;
-                        ctx.fillRect(exitTx * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + exitDy, 112, 18);
-                        ctx.fillStyle = '#fde047';
-                        ctx.fillText(exitText, exitTx * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + exitDy + 13);
+                        // 벨트 시점에서도 눌려 늘어나 보이지 않게 세워 그린다
+                        stand(exitTx * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + exitDy + 9, () => {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                            ctx.fillRect(exitTx * CITY_TILE_SIZE - 56, (rows - 1) * CITY_TILE_SIZE + exitDy, 112, 18);
+                            ctx.fillStyle = '#fde047';
+                            ctx.fillText(exitText, exitTx * CITY_TILE_SIZE, (rows - 1) * CITY_TILE_SIZE + exitDy + 13);
+                        });
                         const tsz = CITY_TILE_SIZE;
                         if (activeBuildingId === 'memorial') {
                             // 비워 둔 대리석 바닥에 묘비를 얹는다 (상호작용 위치는 그대로)
