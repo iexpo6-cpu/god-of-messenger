@@ -9,6 +9,7 @@
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import type { AreaRect, IllustratedAreaBase } from './illustratedAreaMaps';
 import { BLEND_SACRED, BLEND_SACRED_DOMAINS, BLEND_SACRED_TEMPLES } from './blendSacredData';
+import { BLEND_ELLA } from './blendEllaData';
 
 export type SacredKind = 'temple' | 'domain';
 
@@ -211,6 +212,25 @@ export const SACRED_DOMAIN_KEYS: ReadonlySet<string> = new Set<string>(['magye',
 
 /** 그림에서 따로 만든 물체 마스크가 있는 신전·영역 (public/maps/sacred/occ/<temple|domain>_<키>.png) */
 export const SACRED_INTERIOR_MASKS: ReadonlySet<string> = new Set<string>(['temple_shingye', 'temple_shingye_abyss', 'temple_shingye_earth', 'temple_shingye_flame', 'temple_shingye_flora', 'temple_shingye_ice', 'temple_shingye_light', 'temple_shingye_moon', 'temple_shingye_ocean', 'temple_shingye_steel', 'temple_shingye_sun', 'temple_shingye_thunder', 'temple_shingye_void', 'temple_shingye_wind', 'domain_magye', 'domain_magye_bloodmoon', 'domain_magye_carnage', 'domain_magye_chronopol', 'domain_magye_delirium', 'domain_magye_endrasil', 'domain_magye_infernos', 'domain_magye_necropolis', 'domain_magye_noctia', 'domain_magye_nulbarion', 'domain_magye_seraphiel', 'domain_magye_venomgarden']);
+
+/** 신의 거처(엘라 성소): 건물은 각성의 제단 하나 */
+export const findEllaSanctumMap = (): IllustratedSacred | undefined => {
+    if (readIllusFlag() === 'off') return undefined;
+    const b = BLEND_ELLA;
+    return {
+        image: 'maps/sacred/belt/ella_sanctum.webp',
+        cols: b.cols,
+        rows: b.rows,
+        blocks: b.blocks.map(([x0, y0, x1, y1]) => R(x0, y0, x1, y1)),
+        floor: b.floor,
+        walkExtra: [],
+        buildings: { ella_awakening_altar: b.altar },
+        spawn: b.spawn,
+        fountain: b.fountain,
+        occluders: [],
+        belt: { base: 'maps/sacred/belt/base_ella.png', rise: b.rise, zoom: b.zoom }
+    };
+};
 
 const build = (kind: SacredKind, key: string): IllustratedSacred => {
     const ids = kind === 'temple' ? TEMPLE_IDS : DOMAIN_IDS;

@@ -5,7 +5,8 @@ import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canva
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coverZoom, followCamera } from '../utils/canvasFit';
-import { findIllustratedSacred, drawSacredOcclusion, drawSacredDepthOcclusion, type SacredDepthOcc, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
+import { BLEND_ELLA } from '../services/blendEllaData';
+import { findIllustratedSacred, findEllaSanctumMap, drawSacredOcclusion, drawSacredDepthOcclusion, type SacredDepthOcc, getIllustratedSacredUrl, isSacredPointBlocked, placeSacredNpc, snapSacredFree } from '../services/illustratedSacredMaps';
 import { stepStroll, haltStroll, faceToward } from '../services/npcStroll';
 import { drawFieldMonsterSheet, monsterScale } from '../services/monsterSheets';
 import { guardianScaleOf, guardianStageOf } from '../services/guardianGrowth';
@@ -429,7 +430,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
     const isEllaSanctum = city === '신의 거처';
     const templeNpcNames = ELEMENTAL_TEMPLE_NPC_NAMES[cultureKey] || ELEMENTAL_TEMPLE_NPC_NAMES.default;
     // 그림 맵(신계 도시별 신전 일러스트): 없으면 예전 타일 맵 그대로
-    const illus = useMemo(() => (isEllaSanctum ? undefined : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
+    const illus = useMemo(() => (isEllaSanctum ? findEllaSanctumMap() : findIllustratedSacred('temple', cultureKey)), [isEllaSanctum, cultureKey]);
     const COLS = illus ? illus.cols : isEllaSanctum ? ELLA_COLS : LEGACY_COLS;
     const ROWS = illus ? illus.rows : isEllaSanctum ? ELLA_ROWS : LEGACY_ROWS;
     const illusUrl = useMemo(() => {
@@ -464,12 +465,14 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         if (!map) return null;
         const p = playerRef.current;
         const zoom = belt.zoom * (canvas.width < 640 ? 0.62 : 1);
-        return { map, cam: beltCamera(map, p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, 'sky', zoom) };
+        // 성소는 거대한 동상이 보이도록 캐릭터를 화면 아래쪽에 두고 위를 더 본다
+        const lift = isEllaSanctum ? (canvas.height / (zoom * 0.6)) * 0.2 : 0;
+        return { map, cam: beltCamera(map, p.x, p.y - lift, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, 'sky', zoom) };
     };
     const activeBuildings = useMemo(() => {
-        if (isEllaSanctum) return ELLA_SANCTUM_BUILDINGS;
-        if (!illus) return TEMPLE_BUILDINGS;
-        return TEMPLE_BUILDINGS.map(b => {
+        const list = isEllaSanctum ? ELLA_SANCTUM_BUILDINGS : TEMPLE_BUILDINGS;
+        if (!illus) return list;
+        return list.map(b => {
             const sp = illus.buildings[b.id];
             return sp ? { ...b, tx: sp.tx, ty: sp.ty, w: sp.w, h: sp.h, doorTx: sp.doorTx, doorTy: sp.doorTy } : b;
         });
@@ -542,8 +545,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     '태초의 창조주 엘라님의 영원한 빛을 찬양합니다!',
                     '이 성스러운 땅은 오직 절대 신 엘라님의 성역입니다.'
                 ];
-                const etx = tx;
-                const ety = ty;
+                const [etx, ety] = illus ? BLEND_ELLA.npc[id] : [tx, ty];
                 list.push({
                     id,
                     name,
@@ -1044,7 +1046,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
         const tx = Math.floor(wx / TILE);
         const ty = Math.floor(wy / TILE);
         if (tx < 3 || tx >= COLS - 3 || ty < 4 || ty >= ROWS - 3) return true;
-        if (isEllaSanctum) {
+        if (isEllaSanctum && !illus) {
             return ellaPointBlocked((wx / (COLS * TILE)) * ELLA_IMG_W, (wy / (ROWS * TILE)) * ELLA_IMG_H);
         }
         if (Math.hypot(tx - 70, ty - 60) < 2.2) return true;
@@ -1440,7 +1442,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
                     }
 
                     // 5-2. 신의 거처: 물체마다 밑단 높이(깊이 지도)를 보고, 발보다 앞에 있는 난간·기둥·나무만 다시 덮는다
-                    if (isEllaSanctum && illusImgNow) {
+                    if (isEllaSanctum && !illus && illusImgNow) {
                         const feetList = [{ x: p.x, y: p.y + 18 }];
                         npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
                         const hiddenNow = drawSacredDepthOcclusion(ctx, illusImgNow, ELLA_DEPTH_OCC, TILE, feetList);
