@@ -11,12 +11,22 @@ os.makedirs(OUT, exist_ok=True)
 L = json.load(open(W + '/layout_tin.json', encoding='utf-8'))
 K, TILE = L['scale'], 48
 
+def art_name(t):
+    if not t.startswith('mg_'):
+        return 'temple_shingye' if t == 'abode' else 'temple_shingye_' + t
+    return 'domain_magye' if t == 'mg_magye' else 'domain_magye_' + t[3:]
+
+
+def base_name(t):
+    return 'shingye' if t == 'abode' else t
+
+
 for t in sys.argv[3:]:
-    Image.open(f'{W}/paint/tin_{t}.png').convert('RGB').save(f'{OUT}/temple_shingye_{t}.webp', quality=86, method=6)
+    Image.open(f'{W}/paint/tin_{t}.png').convert('RGB').save(f'{OUT}/{art_name(t)}.webp', quality=86, method=6)
     size = (L['out'][0] // 2, L['out'][1] // 2)
     a = np.asarray(Image.open(f'{W}/sky_{t}_tin/base.png').convert('RGB').resize(size, Image.NEAREST)).astype(int)
     v = np.where(a[..., 2] > 127, np.round(((a[..., 0] << 8) | a[..., 1]) * K).astype(int), 0)
-    Image.fromarray(np.dstack([v >> 8, v & 255, np.zeros_like(v)]).astype('uint8')).save(f'{OUT}/base_{t}.png', optimize=True)
+    Image.fromarray(np.dstack([v >> 8, v & 255, np.zeros_like(v)]).astype('uint8')).save(f'{OUT}/base_{base_name(t)}.png', optimize=True)
     print('art', t)
 
 cell = lambda v: round(v * K / TILE, 2)
@@ -89,7 +99,8 @@ for n, i in enumerate(ORDER):
                       # 수호의 성소 정문은 앞의 접견전 지붕에 가려서, 지붕 옆 보이는 자리에 선다
                       doorTx=round(cell(h['x'] + (185 if n == 1 else 0)) - .5, 2), doorTy=round(cell(door_y) - .5, 2)))
 
-themes = sorted(os.path.basename(p)[len('temple_shingye_'):-5] for p in glob.glob(OUT + '/temple_shingye_*.webp'))
+found = lambda kind: sorted(os.path.basename(p)[len(kind) + 1:-5] for p in glob.glob(f'{OUT}/{kind}_*.webp'))
+themes, domains = found('temple'), found('domain')
 arr = lambda v: json.dumps(v, separators=(', ', ': '))
 ts = """// 자동 생성 파일 (scripts/blend_city/install_tin.py). 블렌더 배치에 색을 입힌 신전 안뜰 (벨트스크롤 시점).
 // 좌표는 칸(48px). 그림은 눕힌 화면 그대로라서 깊이 지도(base)와 함께 쓴다.
@@ -110,8 +121,9 @@ export const BLEND_SACRED = {
 
 /** 그림이 있는 도시 문화권 키 */
 export const BLEND_SACRED_TEMPLES: ReadonlySet<string> = new Set<string>(%s);
+export const BLEND_SACRED_DOMAINS: ReadonlySet<string> = new Set<string>(%s);
 """ % (cell(L['w']), cell(L['h']), round(L['rise'] * K), arr([[cell(x), cell(y)] for x, y in FLOOR]), arr(BLOCKS), arr(spots),
        arr([round(cell(gx) - .5, 2), round(cell(ry - 80) - .5, 2)]), arr([cell(fx), cell(fy), cell(86)]),
-       arr(['shingye_' + t for t in themes]))
+       arr(themes), arr(domains))
 open(R + '/services/blendSacredData.ts', 'w', encoding='utf-8', newline='\n').write(ts)
-print('installed', themes, 'blocks', len(BLOCKS))
+print('installed', len(themes), 'temples', len(domains), 'domains, blocks', len(BLOCKS))

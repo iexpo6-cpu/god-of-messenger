@@ -8,7 +8,7 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import type { AreaRect, IllustratedAreaBase } from './illustratedAreaMaps';
-import { BLEND_SACRED, BLEND_SACRED_TEMPLES } from './blendSacredData';
+import { BLEND_SACRED, BLEND_SACRED_DOMAINS, BLEND_SACRED_TEMPLES } from './blendSacredData';
 
 export type SacredKind = 'temple' | 'domain';
 
@@ -215,11 +215,11 @@ export const SACRED_INTERIOR_MASKS: ReadonlySet<string> = new Set<string>(['temp
 const build = (kind: SacredKind, key: string): IllustratedSacred => {
     const ids = kind === 'temple' ? TEMPLE_IDS : DOMAIN_IDS;
     const buildings: Record<string, SacredBuildingSpot> = {};
-    if (kind === 'temple' && BLEND_SACRED_TEMPLES.has(key)) {
+    if ((kind === 'temple' ? BLEND_SACRED_TEMPLES : BLEND_SACRED_DOMAINS).has(key)) {
         const b = BLEND_SACRED;
         ids.forEach((id, i) => { buildings[id] = b.spots[i]; });
         return {
-            image: `maps/sacred/belt/temple_${key}.webp`,
+            image: `maps/sacred/belt/${kind}_${key}.webp`,
             cols: b.cols,
             rows: b.rows,
             blocks: b.blocks.map(([x0, y0, x1, y1]) => R(x0, y0, x1, y1)),
@@ -229,7 +229,7 @@ const build = (kind: SacredKind, key: string): IllustratedSacred => {
             spawn: b.spawn,
             fountain: b.fountain,
             occluders: [],
-            belt: { base: `maps/sacred/belt/base_${key.replace('shingye_', '')}.png`, rise: b.rise, zoom: b.zoom }
+            belt: { base: `maps/sacred/belt/base_${kind === 'temple' ? key.replace('shingye_', '') : key === 'magye' ? 'mg_magye' : key.replace('magye_', 'mg_')}.png`, rise: b.rise, zoom: b.zoom }
         };
     }
     ids.forEach((id, i) => { buildings[id] = SPOTS[i]; });

@@ -17,3 +17,4 @@ export const BLEND_SACRED = {
 
 /** 그림이 있는 도시 문화권 키 */
 export const BLEND_SACRED_TEMPLES: ReadonlySet<string> = new Set<string>(["shingye_sun"]);
+export const BLEND_SACRED_DOMAINS: ReadonlySet<string> = new Set<string>([]);

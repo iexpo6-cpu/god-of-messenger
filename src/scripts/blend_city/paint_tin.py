@@ -64,7 +64,7 @@ def ask(prompt, files, ratio, dst):
 
 def stop():
     if WEB and jobs:
-        json.dump(jobs, open(W + '/jobs_tin.json', 'w', encoding='utf-8'), ensure_ascii=False)
+        json.dump(jobs, open(f'{W}/jobs_tin_{t}.json', 'w', encoding='utf-8'), ensure_ascii=False)
         print('web jobs', [j['id'] for j in jobs])
         raise SystemExit(3)
     raise SystemExit('failed')
@@ -105,7 +105,63 @@ def fit(ref, im, name):
     return Image.fromarray(a[np.clip(np.arange(im.height) + y, 0, im.height - 1)][:, np.clip(np.arange(im.width) + x, 0, im.width - 1)])
 
 
-desc, beast, hero = T[t]
+# 마계 영지 안: 영지 이름(mg_<이름>) → 그림 주제
+MG = dict(
+    magye='마왕의 영지: 검은 돌 고딕 건축, 붉은 용암빛, 뿔 달린 눈 문장, 검붉은 하늘',
+    bloodmoon='블러드문 영지: 검은 돌 고딕 건축, 핏빛 거대한 달, 진홍 수정, 붉은 밤하늘',
+    carnage='카니지 영지: 녹슨 붉은 돌의 전쟁 요새, 교차한 검 문장, 마른 피 같은 탁한 붉은색, 먼지 낀 하늘',
+    chronopol='크로노폴 영지: 청록 지붕과 황동 톱니바퀴, 거대한 시계, 번개, 청록빛 하늘',
+    delirium='딜리리움 영지: 보라와 자홍의 환각 소용돌이, 눈 문양, 몽환적인 보랏빛 하늘',
+    endrasil='엔드라실 영지: 검보라 죽은 세계수와 뿌리, 보랏빛 열매 빛, 어두운 보라 하늘',
+    infernos='인페르노스 영지: 타오르는 주황 불꽃, 용암 폭포, 그을린 검은 돌, 불타는 하늘',
+    necropolis='네크로폴리스 영지: 청회색 묘지 석재, 해골 조각, 유령 같은 청록 불꽃, 안개 낀 하늘',
+    noctia='녹티아 영지: 짙은 남색 밤, 초승달과 별, 푸른 수정, 밤하늘',
+    nulbarion='눌바리온 영지: 무채색의 허무, 검은 구멍과 금 간 석재, 깨진 조각, 창백한 회색 하늘',
+    seraphiel='세라피엘 영지: 타락 천사, 검은 깃털 날개 조각, 바랜 금빛 후광, 잿빛 하늘',
+    venomgarden='베놈가든 영지: 맹독의 정원, 녹색 독 웅덩이, 덩굴과 독꽃, 탁한 녹색 하늘')
+
+DOMAIN = t.startswith('mg_')
+desc, beast, hero = (MG[t[3:]], None, None) if DOMAIN else T[t]
+
+
+def unstar(im, cx, cy, r):
+    """제미나이 별 표시 자리를 둘레 무늬가 가장 비슷한 옆 조각으로 덮는다."""
+    a = np.asarray(im.convert('L'), float)
+    n = r + 12
+    y, x = np.mgrid[-n:n, -n:n]
+    ring = (np.maximum(abs(x), abs(y)) >= r) & (x < n - 20) & (y < n - 20)
+    cx, cy = min(cx, im.width - n), min(cy, im.height - n)
+    ref = a[cy - n:cy + n, cx - n:cx + n][ring]
+    _, dx, dy = min((np.abs(a[cy - n + dy:cy + n + dy, cx - n + dx:cx + n + dx][ring] - ref).mean(), dx, dy)
+                    for dx in range(-6 * r, -2 * r, 2) for dy in range(-2 * r, 1, 2))
+    src = im.crop((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r))
+    m = Image.new('L', (2 * r, 2 * r), 0)
+    m.paste(255, (6, 6, 2 * r - 6, 2 * r - 6))
+    out = im.copy()
+    out.paste(src, (cx - r, cy - r), m.filter(ImageFilter.GaussianBlur(3)))
+    return out
+
+
+def master_prompt():
+    head = ('첨부한 첫 번째 그림은 게임 지도의 3D 배치 뼈대입니다. ')
+    tail = ('- 마지막 그림은 화풍 견본입니다. 채색 방식만 따르고 배치는 가져오지 않습니다. 살아 있는 사람·글자·워터마크는 넣지 않습니다.\n'
+            '첫 번째 그림과 같은 구도의 가로 21:9 이미지 한 장으로 만들어 주세요.')
+    keep = ('이 뼈대를 밑그림으로 삼아 고급스러운 게임 배경 그림으로 완성해 주세요. 주제: ' + desc + '.\n'
+            '- 모든 건물·길·광장·못·문·동상의 위치, 크기, 윤곽을 그대로 지키고 새 건물을 더하지 않습니다.\n')
+    if DOMAIN:
+        return (head + '판타지 게임의 마계 영주가 다스리는 영지 "안뜰"입니다.\n' + keep +
+                '- 건물 일곱 채는 저마다 다른 모양 그대로 정교하게 그립니다: 위 가운데 뾰족탑의 흑요석 왕좌 성전, 쇠창살의 마수 우리, 가시 흉벽의 전쟁사령부, '
+                '큰 수정을 쇠 발톱이 감싼 마력 추출탑, 꼭대기에 눈이 있는 3층 감시탑, 화덕과 굴뚝의 대장간, 소용돌이 고리의 심연의 문.\n'
+                '- 뿔과 날개가 있는 석상은 마수 석상입니다. 섬 바깥은 하늘과 구름, 떠 있는 바위섬만 그립니다. 잔혹하거나 피가 흐르는 표현은 넣지 않습니다.\n' + tail)
+    if t == 'abode':
+        return (head + '하늘에 떠 있는 절대신의 신전 "안뜰"입니다.\n' + keep +
+                '- 건물 일곱 채는 저마다 다른 모양 그대로 정교하게 그립니다. 뒤의 긴 대회랑과 날개 조각도 그대로 둡니다. 섬 바깥은 구름바다와 하늘만 그립니다.\n'
+                '- 위 가운데 대신전 위의 큰 동상 하나만 두 번째 그림의 절대신 모습으로 그립니다. 다른 사람 형상은 만들지 않습니다.\n' + tail)
+    return (head + '하늘에 떠 있는 신의 사자의 신전 "안뜰"입니다.\n' + keep +
+            '- 건물 일곱 채는 저마다 다른 모양 그대로 정교하게 그립니다: 위 가운데 대신전, 신수 석상이 있는 둥근 지붕 성소, 흉벽과 탑의 기사단 병영, '
+            '긴 열주의 접견전, 3층 팔각 누각, 굴뚝과 화덕의 대장간, 여덟 빛깔 수정의 원형 제단.\n'
+            '- 섬 바깥은 구름바다와 하늘만 그립니다.\n'
+            '- 짐승 조각상은 두 번째 그림의 수호 신수, 사람 모습의 동상 두 개는 세 번째 그림의 신의 사자 모습입니다.\n' + tail)
 
 
 def master():
@@ -115,20 +171,14 @@ def master():
     a = np.asarray(clay)
     buf = D + '/clay_pad.png'
     Image.fromarray(np.pad(a, ((0, 0), (PX, PW - OW - PX), (0, 0)), mode='reflect')).save(buf)
-    files = [(buf, 2400)] + ([(find('일반보스', beast), 768)] if beast else []) + [(find('신화보스', hero), 768), (STYLE_REF, 1600)]
-    im = ask((
-        '첨부한 첫 번째 그림은 게임 지도의 3D 배치 뼈대입니다. 하늘에 떠 있는 신의 사자의 신전 "안뜰"입니다.\n'
-        f'이 뼈대를 밑그림으로 삼아 고급스러운 게임 배경 그림으로 완성해 주세요. 주제: {desc}.\n'
-        '- 모든 건물·길·광장·못·문·동상의 위치, 크기, 윤곽을 그대로 지키고 새 건물을 더하지 않습니다.\n'
-        '- 건물 일곱 채는 저마다 다른 모양 그대로 정교하게 그립니다: 위 가운데 대신전, 용 석상이 있는 둥근 지붕 성소, 흉벽과 탑의 기사단 병영, '
-        '긴 열주의 접견전, 3층 팔각 누각, 굴뚝과 화덕의 대장간, 여덟 빛깔 수정의 원형 제단.\n'
-        '- 섬 바깥은 구름바다와 하늘만 그립니다.\n'
-        '- 용 조각상은 두 번째 그림의 수호 신수, 사람 모습의 동상 두 개는 세 번째 그림의 신의 사자 모습입니다.\n'
-        '- 마지막 그림은 화풍 견본입니다. 채색 방식만 따르고 배치는 가져오지 않습니다. 살아 있는 사람·글자·워터마크는 넣지 않습니다.\n'
-        '첫 번째 그림과 같은 구도의 가로 21:9 이미지 한 장으로 만들어 주세요.'), files, '21:9', f'{W}/paint/tin_master_{t}_raw.png')
+    files = ([(buf, 2400)] + ([(find('일반보스', beast), 768)] if beast else [])
+             + ([(find('신화보스', hero), 768)] if hero else []) + [(STYLE_REF, 1600)])
+    im = ask(master_prompt(), files, '21:9', f'{W}/paint/tin_master_{t}_raw.png')
     if im is None:
         stop()
     im = fit(clay, im.resize((PW, OH), Image.LANCZOS).crop((PX, 0, PX + OW, OH)), 'master')
+    if WEB:
+        im = unstar(im, OW - 97, OH - 294, 70)
     im.save(out)
     return im
 
@@ -199,5 +249,8 @@ for n, (i, j) in enumerate(N):
     w = np.maximum(w, 1e-6)[..., None]
     acc[YS[j]:YS[j] + TH, XS[i]:XS[i] + TW] += tiles[i, j] * g[n] * w
     wt[YS[j]:YS[j] + TH, XS[i]:XS[i] + TW] += w
-Image.fromarray(np.clip(acc / wt, 0, 255).astype('uint8')).save(f'{W}/paint/tin_{t}.png')
+joined = Image.fromarray(np.clip(acc / wt, 0, 255).astype('uint8'))
+if WEB:
+    joined = unstar(joined, OW - 158, OH - 158, 40)
+joined.save(f'{W}/paint/tin_{t}.png')
 say(f'OK tin {t} joined')

@@ -1,4 +1,6 @@
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
+import { beltCamera, beltPick, drawBeltFront, drawBeltGround, standUp } from '../services/beltView';
+import { getBlendBelt } from '../services/blendCity';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import { UnifiedCanvasDpad } from './UnifiedCanvasDpad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -337,7 +339,23 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             mounted = false;
         };
     }, [illusUrl]);
-    const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
+    const beltBaseUrl = useMemo(() => {
+        if (!illus?.belt) return null;
+        const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/');
+        return `${base}${illus.belt.base}`;
+    }, [illus]);
+    useEffect(() => { if (beltBaseUrl) loadCityAssetImage(beltBaseUrl); }, [beltBaseUrl]);
+    const isMapImageReady = useMapAssetsReady(illusUrl ? (beltBaseUrl ? [illusUrl, beltBaseUrl] : [illusUrl]) : []);
+    /** 벨트 그림이 준비되면 그 정보와 카메라 (없으면 null → 평면 그림) */
+    const beltViewOf = (canvas: HTMLCanvasElement) => {
+        const belt = illus?.belt;
+        if (!belt || !beltBaseUrl) return null;
+        const map = getBlendBelt(illusImgRef.current, getCachedCityAssetImage(beltBaseUrl), belt.rise, COLS * TILE, ROWS * TILE);
+        if (!map) return null;
+        const p = playerRef.current;
+        const zoom = belt.zoom * (canvas.width < 640 ? 0.62 : 1);
+        return { map, cam: beltCamera(map, p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, 'magye', zoom) };
+    };
     const buildings = useMemo(() => {
         if (!illus) return MAGYE_BUILDINGS;
         return MAGYE_BUILDINGS.map(b => {
@@ -785,7 +803,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
                     const p = playerRef.current;
-                    const speed = 340 * dashBoost();
+                    const speed = (illus?.belt ? 210 : 340) * dashBoost();
                     let dx = 0;
                     let dy = 0;
                     if (!modalOpenRef.current) {
@@ -872,9 +890,22 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     }
 
                     // 화면 꽉 채우기: 맵이 화면보다 작으면 키운다
-                    const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-                    const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-                    tiltMap(canvas, (p.x - cam.x) * fz);
+                    const view = beltViewOf(canvas);
+                    const flat = view ? view.cam.flat : 1;
+                    const fz = view ? view.cam.fz : coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+                    const cam = view ? view.cam : followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+                    if (view) untiltMap(canvas);
+                    else tiltMap(canvas, (p.x - cam.x) * fz);
+                    // 눕힌 바닥에서는 인물을 세워 그리고, 그림에 맞춰 조금 줄인다
+                    const charScale = view ? 0.52 : 1;
+                    const standChar = (x: number, footY: number, draw: () => void) => standUp(ctx, flat, x, footY, () => {
+                        ctx.save();
+                        ctx.translate(x, footY);
+                        ctx.scale(charScale, charScale);
+                        ctx.translate(-x, -footY);
+                        draw();
+                        ctx.restore();
+                    });
                     const camX = cam.x;
                     const camY = cam.y;
                     const visW = cam.visW;
@@ -882,11 +913,13 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     ctx.save();
-                    ctx.scale(fz, fz);
+                    ctx.scale(fz, fz * flat);
                     ctx.translate(-camX, -camY);
 
                     // 0. 그림 맵: 통짜 일러스트 한 장 (불러오는 동안은 어두운 바탕)
-                    if (illus) {
+                    if (view) {
+                        drawBeltGround(ctx, view.map, COLS * TILE, parseInt((character.currentTime || '08:00').split(':')[0], 10) || 8, 'magye');
+                    } else if (illus) {
                         ctx.fillStyle = '#09090b';
                         ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
                         if (illusImgRef.current) ctx.drawImage(illusImgRef.current, 0, 0, COLS * TILE, ROWS * TILE);
@@ -980,6 +1013,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         }
                         }
 
+                        if (view) return;
                         ctx.font = 'bold 13px sans-serif';
                         const label = `${b.iconLabel} ${b.name}`;
                         const tw = ctx.measureText(label).width + 22;
@@ -995,6 +1029,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         ctx.fillText(label, bx + bw / 2, labY + 17);
                     });
 
+                    // 벨트 그림에서는 이름표·말풍선이 앞 기둥에 잘리지 않게 가림을 그린 뒤에 그린다
+                    const tagQueue: (() => void)[] = [];
                     npcRuntimeRef.current.forEach(n => {
                         const nx = n.tx * TILE + TILE / 2;
                         const ny = n.ty * TILE + TILE / 2;
@@ -1002,6 +1038,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
                         const spr = getCachedRpgSpriteImage(n.spriteUrl);
                         const drawSize = n.isBeast ? 62 : 48;
+                        standChar(nx, ny + 18, () => {
                         if (n.monsterVisualUrl && drawFieldMonsterSheet(ctx, n.monsterVisualUrl, { name: n.name, level: 100 }, nx, ny, ny + 24, 90, !!n.faceLeft)) {
                             // 수호 마수는 제 몬스터 동작 그림으로
                         } else if (spr && spr.complete && spr.naturalWidth > 0) {
@@ -1017,6 +1054,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             drawFallbackChibiSprite(ctx, nx, ny + 18, drawSize, n.dir, 1, 'magye', n.gender);
                         }
 
+                        const tags = () => {
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         const ntw = ctx.measureText(n.name).width + 12;
@@ -1039,11 +1077,16 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             ctx.fillStyle = '#fee2e2';
                             ctx.fillText(bubble, nx, ny - 39);
                         }
+                        };
+                        if (view) tagQueue.push(() => standChar(nx, ny + 18, tags));
+                        else tags();
+                        });
                     });
 
                     partyTrailRef.current.update(p.x, p.y, p.dir);
-                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18 });
+                    drawPartyFollowers(ctx, partyFollowersRef.current, partyTrailRef.current, { dx: -24, dy: -28, w: 48, h: 48, shadowDy: 18, nameDy: 22, fallbackFootDy: 18, stand: standChar });
                     const pspr = getCachedRpgSpriteImage(playerSprite.url);
+                    standChar(p.x, p.y + 18, () => {
                     if (pspr && pspr.complete && pspr.naturalWidth > 0) {
                         ctx.fillStyle = 'rgba(0,0,0,0.38)';
                         ctx.beginPath();
@@ -1057,9 +1100,14 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                     } else {
                         drawWithDash(ctx, p.x, p.y + 18, () => drawFallbackChibiSprite(ctx, p.x, p.y + 18, 46, p.dir, p.walkFrame, 'magye', playerSprite.genderKey));
                     }
+                    });
 
                     // 건물·석상·기둥·나무 뒤로 지나가는 캐릭터는 그 부분을 그림으로 다시 덮어 가린다
-                    if (illus && illusImgRef.current) {
+                    if (view) {
+                        const feet: { x: number; y: number; ghost?: boolean }[] = npcRuntimeRef.current.map(n => ({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
+                        feet.push({ x: p.x, y: p.y + 18, ghost: true });
+                        drawBeltFront(ctx, view.map, COLS * TILE, feet);
+                    } else if (illus && illusImgRef.current) {
                         const feetList = [{ x: p.x, y: p.y + 18 }];
                         npcRuntimeRef.current.forEach(n => feetList.push({ x: n.tx * TILE + TILE / 2, y: n.ty * TILE + TILE / 2 + 18 }));
                         const hiddenNow = drawSacredOcclusion(ctx, illusImgRef.current, illus, TILE, feetList);
@@ -1072,13 +1120,37 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                         }
                     }
 
-                    ctx.font = 'bold 12px sans-serif';
-                    ctx.textAlign = 'center';
-                    const ptw = ctx.measureText(character.name).width + 14;
-                    ctx.fillStyle = 'rgba(9, 9, 11, 0.9)';
-                    ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
-                    ctx.fillStyle = '#fca5a5';
-                    ctx.fillText(character.name, p.x, p.y + 35);
+                    standChar(p.x, p.y + 18, () => {
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.textAlign = 'center';
+                        const ptw = ctx.measureText(character.name).width + 14;
+                        ctx.fillStyle = 'rgba(9, 9, 11, 0.9)';
+                        ctx.fillRect(p.x - ptw / 2, p.y + 22, ptw, 17);
+                        ctx.fillStyle = '#fca5a5';
+                        ctx.fillText(character.name, p.x, p.y + 35);
+                    });
+                    tagQueue.forEach(draw => draw());
+                    if (view) buildings.forEach(b => {
+                        const cx = (b.tx + b.w / 2) * TILE, foot = (b.ty + b.h) * TILE;
+                        const ls = Math.min(1, 1.5 / fz), up = b.id === 'obsidian_throne' ? 64 : 44;
+                        standUp(ctx, flat, cx, foot, () => {
+                            ctx.save();
+                            ctx.translate(cx, foot - up);
+                            ctx.scale(ls, ls);
+                            ctx.font = 'bold 13px sans-serif';
+                            ctx.textAlign = 'center';
+                            const label = `${b.iconLabel} ${b.name}`;
+                            const tw = ctx.measureText(label).width + 22;
+                            ctx.fillStyle = 'rgba(9, 9, 11, 0.92)';
+                            ctx.fillRect(-tw / 2, 0, tw, 24);
+                            ctx.strokeStyle = b.accent;
+                            ctx.lineWidth = 1.6;
+                            ctx.strokeRect(-tw / 2, 0, tw, 24);
+                            ctx.fillStyle = '#fecaca';
+                            ctx.fillText(label, 0, 17);
+                            ctx.restore();
+                        });
+                    });
 
                     embers.forEach(pt => {
                         pt.y -= pt.speed * dt;
@@ -1132,7 +1204,8 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
                             const sy = mm.height / ROWS;
                             mctx.fillStyle = '#ffffff';
                             mctx.beginPath();
-                            mctx.arc((p.x / TILE) * sx, (p.y / TILE) * sy, 3.5, 0, Math.PI * 2);
+                            const dotY = view ? ((p.y * view.cam.flat) / (COLS * TILE / view.map.w) + view.map.rise) / view.map.outH * mm.height : (p.y / TILE) * sy;
+                            mctx.arc((p.x / TILE) * sx, dotY, 3.5, 0, Math.PI * 2);
                             mctx.fill();
                         }
                     }
@@ -1150,13 +1223,17 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
         if (!canvas) return;
         const rect = mapRect(canvas, e);
         const p = playerRef.current;
-        const fz = coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
-        const cam = followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
-        const wx = (e.clientX - rect.left) / fz + cam.x;
-        const wy = (e.clientY - rect.top) / fz + cam.y;
+        const view = beltViewOf(canvas);
+        const fz = view ? view.cam.fz : coverZoom(canvas.width, canvas.height, COLS * TILE, ROWS * TILE);
+        const cam = view ? view.cam : followCamera(p.x, p.y, canvas.width, canvas.height, COLS * TILE, ROWS * TILE, fz);
+        const pick = view ? beltPick(view.cam, e.clientX - rect.left, e.clientY - rect.top, COLS * TILE) : null;
+        const wx = pick ? pick.wx : (e.clientX - rect.left) / fz + cam.x;
+        const wy = pick ? pick.gy : (e.clientY - rect.top) / fz + cam.y;
+        // 벨트 그림에서는 서 있는 건물의 벽·지붕을 눌러도 밑단으로 그 건물을 찾는다
+        const hy = pick?.base != null ? pick.base - 4 : wy;
 
         for (const b of buildings) {
-            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && wy >= b.ty * TILE && wy <= (b.ty + b.h) * TILE) {
+            if (wx >= b.tx * TILE && wx <= (b.tx + b.w) * TILE && hy >= b.ty * TILE && hy <= (b.ty + b.h) * TILE) {
                 const d = Math.hypot(p.x - (b.doorTx * TILE + TILE / 2), p.y - (b.doorTy * TILE + TILE / 2));
                 if (d < TILE * 4.5) {
                     if (b.extraActions && b.extraActions.length > 0) setSelectedBuildingMenu(b);
@@ -1233,7 +1310,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
             {/* 우상단 미니맵 */}
             <div className="absolute bottom-16 right-3 z-20 bg-zinc-950/90 border border-red-500/40 rounded-xl p-2 shadow-xl">
                 <div className="text-[10px] font-bold text-red-300 mb-1 flex items-center justify-between">
-                    <span>마계 지배지 미니맵 ({COLS}×{ROWS})</span>
+                    <span>마계 지배지 미니맵 ({Math.round(COLS)}×{Math.round(ROWS)})</span>
                     <Compass size={11} />
                 </div>
                 <canvas ref={minimapRef} width={168} height={132} className="w-24 h-[75px] sm:w-[168px] sm:h-[132px] rounded border border-zinc-800 block" />
