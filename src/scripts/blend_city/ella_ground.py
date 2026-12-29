@@ -31,10 +31,10 @@ def floor(base, line, road, trim):
     def path(pts, wd):
         k.line([P(*p) for p in pts], fill=trim, width=wd + 10, joint='curve'); k.line([P(*p) for p in pts], fill=road, width=wd - 6, joint='curve')
 
-    path([(1046, 450), (1046, 1500)], 140)
-    path([(-30, 790), (w + 30, 790)], 96)
-    path([(1046, 790), (470, 500), (230, 420)], 58)
-    path([(1046, 790), (1622, 500), (1862, 420)], 58)
+    path([(1046, 560), (1046, 1500)], 140)
+    path([(-30, 848), (w + 30, 848)], 96)
+    path([(1046, 848), (470, 500), (230, 420)], 58)
+    path([(1046, 848), (1622, 500), (1862, 420)], 58)
     return t
 
 
@@ -45,7 +45,7 @@ def sector(cx, cy, r0, r1, a0, a1, n=24):
     return out
 
 
-PX, PY, PR = 1046, 790, 262
+PX, PY, PR = 1046, 848, 232
 POOLS = [sector(PX, PY, PR + 46, PR + 170, a, b) for a, b in ((128, 170), (190, 232), (-52, -10), (10, 52))]
 g = sky()
 edge = [(-30, 60), (120, 24), (430, 40), (640, 16), (w - 640, 16), (w - 430, 40), (w - 120, 24), (w + 30, 60), (w + 30, ry - 20), (w - 90, ry + 22), (90, ry + 22), (-30, ry - 20)]
