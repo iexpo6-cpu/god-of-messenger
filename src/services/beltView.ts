@@ -240,7 +240,7 @@ export interface BeltCam { belt: BeltMap | null; flat: number; fz: number; x: nu
 
 export const flatCam = (): BeltCam => ({ belt: null, flat: 1, fz: 1, x: 0, y: 0, visW: 0, visH: 0 });
 
-export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, place: BeltPlace = 'sky', minZoom = 0, grown = 1): BeltCam => {
+export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, place: BeltPlace = 'sky', minZoom = 0, grown = 1, boost = 1): BeltCam => {
     // grown: 맵을 그만큼 키워 깐 경우. 확대는 키우기 전 크기로 정해 카메라는 그대로 둔다
     if (!belt) {
         // 맵을 키워 깐 곳은 눕혀 보이던 때와 같은 확대를 유지한다
@@ -252,7 +252,7 @@ export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: 
     const fz = Math.max(minZoom, coverZoom(viewW, viewH, worldW / grown, (worldH / grown) * BELT_FLAT + sky) * 1.12);
     // 눕히지 않는 그림: 확대는 위에서 정한 그대로(인물 크기 유지), 하늘 없이 평평하게 따라간다
     if (belt.flat === 1) {
-        const z = Math.max(fz, coverZoom(viewW, viewH, worldW, worldH));
+        const z = Math.max(fz, coverZoom(viewW, viewH, worldW, worldH)) * boost; // boost: 그 화면만 더 확대
         return { belt, flat: 1, fz: z, ...followCamera(px, py, viewW, viewH, worldW, worldH, z) };
     }
     const visW = viewW / fz, visH = viewH / (fz * BELT_FLAT);

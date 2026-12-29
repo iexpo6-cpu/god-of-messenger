@@ -805,6 +805,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const illusDef = useMemo(() => findIllustratedSchoolMap(cultureKey, illusScene), [cultureKey, illusScene]);
     const illusUrl = illusDef ? getIllustratedSchoolUrl(illusDef) : null;
     const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
+    /** 광장·교정은 1.5배 확대해 캐릭터가 크게 보이게 한다 (건물 안은 그대로) */
+    const outdoorZoom = illusDef && !activeRoom ? 1.5 : 1;
     /** 이 문화권의 교정 그림이 있으면 교정 크기는 그림 정의를 따른다 (넓힌 그림은 45x30, 예전 그림은 30x20) */
     const campusIllus = useMemo(() => findIllustratedSchoolMap(cultureKey, 'campus_elementary'), [cultureKey]);
     const hasIllusCampus = !!campusIllus;
@@ -2501,10 +2503,10 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
             const beltState = getBeltMap(illusImg, illusUrl ? illusDef?.occ : undefined);
             const belt = typeof beltState === 'string' ? null : beltState;
             const place: BeltPlace = activeRoom ? 'indoor' : cultureKey.startsWith('magye') || cultureKey === 'abyssalon' ? 'magye' : 'sky';
-            const beltCam = belt ? beltCamera(belt, p.x, p.y, viewport.w, viewport.h, mapW, mapH, place) : flatCam();
+            const beltCam = belt ? beltCamera(belt, p.x, p.y, viewport.w, viewport.h, mapW, mapH, place, 0, 1, outdoorZoom) : flatCam();
             camRef.current = beltCam;
             const flat = beltCam.flat;
-            const zoom = belt ? beltCam.fz : Math.max(zoomRef.current, fitMinRef.current);
+            const zoom = belt ? beltCam.fz : Math.max(zoomRef.current, fitMinRef.current) * outdoorZoom;
             const scaledW = mapW * zoom;
             const scaledH = mapH * zoom;
             cameraRef.current.x = scaledW < viewport.w
@@ -3462,7 +3464,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                             playerRef.current.targetY = gy;
                             return;
                         }
-                        const zoom = Math.max(zoomRef.current, fitMinRef.current);
+                        const zoom = Math.max(zoomRef.current, fitMinRef.current) * outdoorZoom;
                         playerRef.current.targetX = (e.clientX - rect.left + cameraRef.current.x) / zoom;
                         playerRef.current.targetY = (e.clientY - rect.top + cameraRef.current.y) / zoom;
                     }}
