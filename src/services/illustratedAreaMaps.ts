@@ -314,7 +314,7 @@ const skyGate = (cultureKey: string): IllustratedCityGate => {
 };
 
 /** 성문 외곽은 그림을 이만큼 키워 깐다. 카메라와 인물 크기는 그대로라 걸어 다니는 땅이 넓어진다 */
-export const CITY_GATE_SCALE = 1.5;
+export const CITY_GATE_SCALE = 1.2;
 
 const enlargeGate = (g: IllustratedCityGate): IllustratedCityGate => {
     const k = CITY_GATE_SCALE;
