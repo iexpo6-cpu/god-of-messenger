@@ -9,7 +9,10 @@ import sys
 
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky_gate.py'), encoding='utf-8').read()
 exec(_src.split('def common():')[0])
-exec(_src[_src.index('def render(name, build):'):_src.index('for key, fn in')])
+# 맵은 지금보다 K배 크게 쓴다 (인물·카메라는 그대로). 그림 해상도를 K배로 뽑고, 게임에 넣을 때 칸 좌표도 K배 한다
+K = 1.3
+exec(_src[_src.index('def render(name, build):'):_src.index('for key, fn in')]
+     .replace('resolution_x, scene.render.resolution_y = W, H', 'resolution_x, scene.render.resolution_y = round(W * K), round(H * K)'))
 
 OUTDOOR = dict(ground=(.46, .57, .31), road=(.80, .74, .60), rock=(.42, .39, .34), wall=(.90, .85, .72), roof=(.72, .30, .18),
                glow=(.98, .80, .34), sky=(.46, .57, .31), water=(.22, .58, .74), leaf=(.20, .44, .19), wood=(.45, .29, .16), stone=(.66, .64, .60))
