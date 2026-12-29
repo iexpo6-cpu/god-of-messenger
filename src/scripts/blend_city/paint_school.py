@@ -77,6 +77,10 @@ def paint(name, clay_name, ref, theme, indoor):
             return
         fit(clay, unstar(im).resize((PW, OH), Image.LANCZOS).crop((PX, 0, PX + OW, OH)), name + ' master').save(master)
     m = Image.open(master).convert('RGB')
+    if indoor:  # 강의실은 나눠 다시 그리지 않고 한 장을 그대로 쓴다
+        m.save(out)
+        say(f'OK {name} single')
+        return
     TH = max(round(OH * .56), round(OW * .56 * 9 / 16)) // 9 * 9
     TW = TH * 16 // 9
     XS, YS = [0, OW - TW], [0, OH - TH]
