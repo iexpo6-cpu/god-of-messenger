@@ -140,7 +140,7 @@ def reachable(grid):
 
 
 # 그림이 뼈대보다 크게 그려진 곳을 그 그림에만 더 막는다 (게임 px [x, y, w, h])
-EXTRA = dict(europe_plaza=[[1130, 250, 120, 300]])  # 고급 학관 왼쪽에 덧붙여 그려진 별채
+EXTRA = dict(europe_plaza=[[1130, 250, 120, 300]], southern_europe_plaza=[[30, 420, 160, 120]], east_asia_plaza=[[50, 420, 140, 120]])  # 고급 학관 왼쪽에 덧붙여 그려진 별채
 
 
 def install(stem, clay_name, geo):
