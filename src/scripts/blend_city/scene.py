@@ -93,6 +93,7 @@ def mat(name, rgb=None, emit=False): return mats[name] if name in mats else _mat
 SKY = FAM.startswith('sky_'); THEME = FAM[4:]
 if SKY: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky.py'), encoding='utf-8').read())
 if L.get('precinct'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'temple_in.py'), encoding='utf-8').read())
+if L.get('ella'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ella_in.py'), encoding='utf-8').read())
 for h in () if L.get('precinct') else L['houses']: (temple if SKY else house)(h)
 x, y = L['fountain']; water = mat('water', srgb('7fc4d8'))
 if L.get('precinct'): precinct()
