@@ -444,7 +444,7 @@ export function drawBackAlleyOverhead(
     g.addColorStop(0, 'rgba(3, 5, 14, 0)');
     g.addColorStop(1, 'rgba(3, 5, 14, 0.5)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, mapW, mapH);
+    ctx.fillRect(0, -mapH, mapW, mapH * 2); // 벨트 시점은 지도 위 하늘까지 덮는다
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';

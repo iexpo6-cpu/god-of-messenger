@@ -1533,8 +1533,10 @@ blinkJump(p, vx, vy, isBlocked);
 
             const mapW = cols * CITY_TILE_SIZE;
             const mapH = rows * CITY_TILE_SIZE;
-            const streetImg = illusDef && !activeBuildingId ? getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef)) : null;
-            const beltState = illusDef && !activeBuildingId ? getBeltMap(streetImg, illusDef.occ) : 'none';
+            // 거리와 뒷골목(바깥)은 벨트스크롤 시점, 실내 방은 그대로
+            const beltOn = !activeBuildingId || activeBuildingId === 'back_alley';
+            const streetImg = illusDef && beltOn ? getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef)) : null;
+            const beltState = illusDef && beltOn ? getBeltMap(streetImg, illusDef.occ) : 'none';
             const belt = typeof beltState === 'string' ? null : beltState;
             beltRef.current = belt;
             const flat = belt ? BELT_FLAT : 1;
@@ -1571,7 +1573,7 @@ blinkJump(p, vx, vy, isBlocked);
                     // 통짜 그림: 거리·가게 안을 그림 한 장으로 그리고, 이름표와 출구 표시만 얹는다
                     const dImg = getCachedCityAssetImage(getIllustratedDistrictUrl(illusDef));
                     if (belt) {
-                        drawBeltGround(ctx, belt, mapW, parseHour(character.currentTime), cultureKey.startsWith('magye') || cultureKey === 'abyssalon' ? 'magye' : 'sky');
+                        drawBeltGround(ctx, belt, mapW, parseHour(character.currentTime), activeBuildingId === 'back_alley' ? 'indoor' : cultureKey.startsWith('magye') || cultureKey === 'abyssalon' ? 'magye' : 'sky');
                     } else if (dImg && dImg.complete && dImg.naturalWidth > 0 && beltState !== 'wait') {
                         ctx.imageSmoothingEnabled = true;
                         ctx.drawImage(dImg, 0, 0, mapW, mapH);
