@@ -42,10 +42,13 @@ export const DISTRICT_OCC_KEYS: ReadonlySet<string> = new Set<string>([
     'abyssalon_street', 'central_asia_street', 'china_street', 'eastern_europe_street', 'europe_street', 'feraldia_street', 'japan_street', 'korea_street', 'middle_east_street', 'northern_europe_street', 'north_africa_street', 'north_america_street', 'oceania_street', 'res_abyssalon_street', 'res_africa_street', 'res_americas_street', 'res_arid_street', 'res_back_alley', 'res_east_asia_street', 'res_europe_street', 'res_feraldia_street', 'res_inn', 'res_memorial', 'res_northern_europe_street', 'res_prophet_savas', 'res_southern_europe_street', 'res_south_asia_street', 'res_sylvanar_street', 'southeast_asia_street', 'southern_europe_street', 'south_africa_street', 'south_america_street', 'south_asia_street', 'sylvanar_street', 'west_africa_street'
 ]);
 
+/** 시험: ?flat=1 이면 유럽 거리만 물체마다 밑단 하나인 깊이 지도를 쓴다 */
+const flatTrial = (stem: string): boolean => stem === 'europe_street' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('flat') === '1';
+
 const districtOcc = (image: string): IllustratedDistrictDef['occ'] => {
     const stem = image.replace(/^maps\/district\//, '').replace(/\.webp$/, '');
     return DISTRICT_OCC_KEYS.has(stem)
-        ? { image, occluderMask: `maps/district/occ/${stem}.png`, depthMap: `maps/district/occ/${stem}_depth.png` }
+        ? { image, occluderMask: `maps/district/occ/${stem}.png`, depthMap: `maps/district/occ/${stem}_depth${flatTrial(stem) ? '_v2' : ''}.png` }
         : undefined;
 };
 
