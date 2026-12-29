@@ -210,7 +210,7 @@ const SACRED_LAYOUT: IllustratedLayout = {
     ]
 };
 /** 건축 양식이 같아 블렌더 그림을 함께 쓰는 문화권 (왼쪽이 오른쪽 그림을 씀) */
-const BLEND_SHARED: Record<string, string> = { southern_europe: 'europe', south_america: 'europe', japan: 'korea', north_africa: 'middle_east' };
+const BLEND_SHARED: Record<string, string> = { southern_europe: 'europe', south_america: 'europe' };
 
 /** 블렌더 벨트스크롤 그림이 있으면 그 배치를, 없으면 undefined (키: <문화권>_<등급> 또는 sacred_<키>) */
 const blendDef = (key: string, id: string = key): IllustratedCityMapDef | undefined => {

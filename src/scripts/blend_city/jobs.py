@@ -43,7 +43,34 @@ def prompt(name, style, piece, ratio, extra=''):
 첫 번째 그림과 같은 {ratio} 비율 이미지 한 장으로 만들어 주세요."""
 
 # 건축 양식이 같은 문화권은 그리지 않고 남의 그림을 쓴다 (services/illustratedCityMaps.ts 의 BLEND_SHARED 와 같아야 함)
-SHARE = {'southern_europe': 'europe', 'south_america': 'europe', 'japan': 'korea', 'north_africa': 'middle_east'}
+SHARE = {'southern_europe': 'europe', 'south_america': 'europe'}
+# 신계·마계는 도시마다 주제가 다르다. 키: sacred 그림 파일 이름
+THEME = {
+    'shingye_abyss': '심연의 신전: 검보라 대리석, 땅의 균열, 보랏빛 수정',
+    'shingye_earth': '대지의 신전: 황토색 암석 건물, 바위 기둥, 거대한 뿌리',
+    'shingye_flame': '불꽃의 신전: 붉은 벽돌과 청동, 타오르는 화로, 용암 수로',
+    'shingye_flora': '꽃의 신전: 덩굴 덮인 흰 건물, 분홍 꽃나무와 화단',
+    'shingye_ice': '얼음의 신전: 얼음 지붕, 눈 덮인 바닥, 푸른 얼음 수정',
+    'shingye_light': '빛의 신전: 순백 대리석, 빛기둥, 은빛 장식',
+    'shingye_moon': '달의 신전: 은청색 석재, 초승달 장식, 푸른 달빛 등불',
+    'shingye_ocean': '바다의 신전: 청록 지붕, 조개와 산호 장식, 물길과 분수',
+    'shingye_steel': '강철의 신전: 회색 철판 지붕, 톱니와 대장간, 금속 기둥',
+    'shingye_sun': '태양의 신전: 황금 돔, 태양 문양 바닥, 주황 깃발',
+    'shingye_thunder': '번개의 신전: 남색 첨탑, 피뢰침, 번개 문양과 푸른 전광',
+    'shingye_void': '공허의 신전: 색이 빠진 흰 회색 석재, 떠 있는 돌 조각, 검은 원형 문양',
+    'shingye_wind': '바람의 신전: 옥색 지붕, 펄럭이는 긴 깃발, 바람개비',
+    'magye_bloodmoon': '핏빛 달의 도시: 진홍 지붕, 붉은 단풍, 달 문양',
+    'magye_carnage': '살육의 도시: 낡은 철과 뼈 장식, 창 울타리, 잿빛 흙',
+    'magye_chronopol': '시간의 도시: 시계탑 문양, 황동 톱니, 해시계 바닥',
+    'magye_delirium': '광기의 도시: 기울어진 보라 지붕, 뒤틀린 버섯과 눈 문양',
+    'magye_endrasil': '고사한 세계수의 도시: 거대한 마른 뿌리, 붉은 잎, 나무로 지은 건물',
+    'magye_infernos': '용암의 도시: 검은 현무암, 흐르는 용암 틈, 불꽃 화로',
+    'magye_necropolis': '망자의 도시: 묘비와 납골당, 청록 혼불, 마른 풀',
+    'magye_noctia': '밤의 도시: 남청색 지붕, 푸른 마력 가로등, 별 문양',
+    'magye_nulbarion': '균열의 도시: 적갈색 바위, 갈라진 땅의 주황 빛, 쇠사슬',
+    'magye_seraphiel': '타락 천사의 폐허: 금 간 흰 석재, 부러진 날개 석상, 잿빛 재',
+    'magye_venomgarden': '맹독의 정원: 녹색 독초와 거대한 꽃, 보라 늪, 덩굴 지붕',
+}
 jobs = []
 def add(key, tier, fam, ref, name, style, extra=''):
     lay = json.load(open(f'{W}/layout_{tier}.json'))['tiles']
@@ -61,8 +88,11 @@ for tier in ('town', 'city', 'capital'):
     for c, (fam, name, style) in C.items():
         if c in SHARE: continue
         add(c, tier, fam, f'{R}/{c}_{tier}.webp', name, style)
-# 신계·마계는 도시마다 배치와 양식이 같고 색만 달라 바탕 2벌만 그린다 (도시별 색은 install.py 가 만든다)
-for key, (fam, name, style) in (('shingye', SHINGYE), ('magye', MAGYE)):
-    add('sacred_' + key, 'city', fam, f'{R}/sacred/{key}.webp', name, style, ' 두 번째 그림의 주제 색과 상징을 뚜렷하게 살립니다.')
+for f in sorted(os.listdir(R + '/sacred')):
+    if not f.endswith('.webp'): continue
+    key = f[:-5]
+    fam, name, style = MAGYE if key.startswith('magye') else SHINGYE
+    theme = f' 이 도시의 주제는 「{THEME[key]}」 입니다. 지붕·바닥·나무·장식에 주제가 한눈에 보이게 그립니다.' if key in THEME else ''
+    add('sacred_' + key, 'city', fam, f'{R}/sacred/{f}', name, style, ' 두 번째 그림의 주제 색과 상징을 뚜렷하게 살립니다.' + theme)
 json.dump(jobs, open(W + '/jobs.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print('paintings', len(jobs), 'sets', len({j['id'].rsplit('_', 1)[0] for j in jobs}))

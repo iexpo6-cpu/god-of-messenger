@@ -89,21 +89,6 @@ for key, items in sorted(sets.items()):
         if im is None: continue
         im.save(dst, quality=84, method=6)
     have[name] = (tier, fam)
-# 신계·마계 도시별 색: 바탕 그림에 예전 도시 그림의 색 차이를 입혀 만든다
-SAC = R + '/public/maps/city/sacred'
-def stats(f):
-    a = np.asarray(Image.open(f).convert('RGB'), float).reshape(-1, 3); return a.mean(0), a.std(0) + 1e-6
-
-for f in sorted(glob.glob(SAC + '/*.webp')):
-    key = os.path.basename(f)[:-5]; parent = key.split('_')[0]
-    if key == parent or f'sacred_{parent}' not in have: continue
-    name = f'sacred_{key}'; dst = f'{OUT}/{name}_belt.webp'
-    if not os.path.exists(dst):
-        (pm, ps), (vm, vs) = stats(f'{SAC}/{parent}.webp'), stats(f)
-        a = np.asarray(Image.open(f'{OUT}/sacred_{parent}_belt.webp').convert('RGB'), float); am = a.mean((0, 1))
-        a = (a - am) * np.clip(vs / ps, .5, 1.5) + am * vm / pm
-        Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(dst, quality=84, method=6)
-    have[name] = have[f'sacred_{parent}']
 for tier, fam in {v for v in have.values()}:
     if not os.path.exists(f'{OUT}/base_{fam}_{tier}.png'): base_png(fam, tier)
 
@@ -163,4 +148,4 @@ export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; ba
 };
 """ % (',\n'.join(layout_ts(t) for t in ('capital', 'city', 'town')), '\n'.join(rows))
 open(R + '/services/blendCityData.ts', 'w', encoding='utf-8', newline='\n').write(ts)
-print('installed', len(have), 'painted sets', len(sets))
+print('installed', len(have), 'of', len(sets))
