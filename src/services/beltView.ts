@@ -23,6 +23,8 @@ export interface BeltMap {
     w: number;
     h: number;
     outH: number;
+    /** 바닥을 눕힌 정도. 게임 중에 바꾸는 그림은 1(눕히지 않음), 블렌더가 그 시점으로 렌더한 그림은 BELT_FLAT */
+    flat: number;
     /** 바닥 윗변보다 위로 솟은 높이 */
     rise: number;
 }
@@ -84,7 +86,7 @@ const buildReady = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: 
     g.drawImage(img, 0, 0, w, outH);
     const outBase = new Float32Array(w * outH);
     for (let i = 0; i < outBase.length; i++) outBase[i] = (depth.data[i * 4] << 8) | depth.data[i * 4 + 1];
-    return { canvas, pixels: g.getImageData(0, 0, w, outH).data, outBase, srcBase: new Float32Array(w * h), w, h, outH, rise: outH - Math.round(h * BELT_FLAT) };
+    return { canvas, pixels: g.getImageData(0, 0, w, outH).data, outBase, srcBase: new Float32Array(w * h), w, h, outH, flat: BELT_FLAT, rise: outH - Math.round(h * BELT_FLAT) };
 };
 
 const build = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: number; h: number }): BeltMap | null => {
@@ -98,7 +100,8 @@ const build = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: numbe
     dropSpikes(base, w, h, h * 0.06);
     base = smoothBase(smoothBase(base, w, h, h * 0.06, 24, 3), w, h, h * 0.06, 48, 6);
 
-    const lean = 1 - BELT_FLAT;
+    // 눕히지 않는다: 그림은 그대로 두고, 가림에 쓸 밑단 정보만 만든다
+    const flat = 1, lean = 1 - flat;
     let rise = 0;
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (base[i]) rise = Math.max(rise, base[i] * lean - y);
     rise = Math.min(Math.ceil(rise), Math.round(h * 0.3));
@@ -107,7 +110,7 @@ const build = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: numbe
     src.width = w; src.height = h;
     const sg = src.getContext('2d', { willReadFrequently: true });
     const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = Math.round(h * BELT_FLAT) + rise;
+    canvas.width = w; canvas.height = Math.round(h * flat) + rise;
     const g = canvas.getContext('2d', { willReadFrequently: true });
     if (!sg || !g) return null;
     sg.drawImage(img, 0, 0, w, h);
@@ -130,7 +133,7 @@ const build = (img: HTMLImageElement, depth: { data: Uint8ClampedArray; w: numbe
         if (oy + 1 < outH && outBase[(oy + 1) * w + x] < b - 2) put((oy + 1) * w + x, i, b - 2);
     }
     g.putImageData(to, 0, 0);
-    return { canvas, pixels, outBase, srcBase: base, w, h, outH, rise };
+    return { canvas, pixels, outBase, srcBase: base, w, h, outH, flat, rise };
 };
 
 /** 'none' 세울 수 없는 그림(예전 방식으로 그린다) · 'wait' 준비 중 · 그 밖에는 바꾼 그림 */
@@ -164,7 +167,7 @@ export type BeltPlace = 'sky' | 'magye' | 'indoor';
 
 /** 하늘과 바꾼 그림을 그린다 (worldW = 맵 너비 px) */
 export const drawBeltGround = (ctx: CanvasRenderingContext2D, map: BeltMap, worldW: number, hour: number, place: BeltPlace = 'sky') => {
-    const top = -BELT_SKY / BELT_FLAT, k = worldW / map.w;
+    const top = -BELT_SKY / map.flat, k = worldW / map.w;
     const tone = place === 'indoor' ? ['#0b0a14', '#0b0a14'] : place === 'magye' ? ['#1c0a18', '#7a2a35'] : hour >= 20 || hour < 5 ? ['#0b1230', '#2a3a66'] : hour >= 17 && hour < 20 ? ['#5b4a7a', '#f0a36b'] : ['#6fa8d6', '#dcebd8'];
     const sky = ctx.createLinearGradient(0, top, 0, 0);
     sky.addColorStop(0, tone[0]);
@@ -172,7 +175,7 @@ export const drawBeltGround = (ctx: CanvasRenderingContext2D, map: BeltMap, worl
     ctx.fillStyle = sky;
     ctx.fillRect(0, top * 4, worldW, -top * 4 + 1);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(map.canvas, 0, (-map.rise * k) / BELT_FLAT, worldW, (map.outH * k) / BELT_FLAT);
+    ctx.drawImage(map.canvas, 0, (-map.rise * k) / map.flat, worldW, (map.outH * k) / map.flat);
     ctx.imageSmoothingEnabled = false;
 };
 
@@ -183,7 +186,7 @@ export const drawBeltFront = (ctx: CanvasRenderingContext2D, map: BeltMap, world
     if (!scratch) scratch = document.createElement('canvas');
     for (const f of feet) {
         const x0 = Math.max(0, Math.floor((f.x - 26) / k)), x1 = Math.min(map.w, Math.ceil((f.x + 26) / k));
-        const footY = (f.y * BELT_FLAT) / k + map.rise;
+        const footY = (f.y * map.flat) / k + map.rise;
         const y0 = Math.max(0, Math.floor(footY - bodyH / k)), y1 = Math.min(map.outH, Math.ceil(footY + 3 / k));
         const w = x1 - x0, h = y1 - y0;
         if (w <= 0 || h <= 0) continue;
@@ -204,7 +207,7 @@ export const drawBeltFront = (ctx: CanvasRenderingContext2D, map: BeltMap, world
         g.putImageData(out, 0, 0);
         // 주인공은 가려져도 어디 있는지 비쳐 보이게 한다
         ctx.globalAlpha = f.ghost ? 0.72 : 1;
-        ctx.drawImage(scratch, x0 * k, ((y0 - map.rise) * k) / BELT_FLAT, w * k, (h * k) / BELT_FLAT);
+        ctx.drawImage(scratch, x0 * k, ((y0 - map.rise) * k) / map.flat, w * k, (h * k) / map.flat);
         ctx.globalAlpha = 1;
     }
 };
@@ -214,20 +217,20 @@ export const beltLiftY = (map: BeltMap, worldW: number, x: number, y: number): n
     const k = worldW / map.w, ix = Math.round(x / k), iy = Math.round(y / k);
     if (ix < 0 || iy < 0 || ix >= map.w || iy >= map.h) return y;
     const b = map.srcBase[iy * map.w + ix] * k;
-    return b ? b - (b - y) / BELT_FLAT : y;
+    return b ? b - (b - y) / map.flat : y;
 };
 
 /** 화면에서 누른 월드 (x, y)가 세운 건물 위면, 원래 그림에서의 y로 되돌린다 */
 export const beltDropY = (map: BeltMap, worldW: number, x: number, y: number): number => {
-    const k = worldW / map.w, ix = Math.round(x / k), oy = Math.round((y * BELT_FLAT) / k + map.rise);
+    const k = worldW / map.w, ix = Math.round(x / k), oy = Math.round((y * map.flat) / k + map.rise);
     if (ix < 0 || oy < 0 || ix >= map.w || oy >= map.outH) return y;
     const b = map.outBase[oy * map.w + ix] * k;
-    return b ? b - (b - y) * BELT_FLAT : y;
+    return b ? b - (b - y) * map.flat : y;
 };
 
 /** 월드 (x, 바닥 y)에 보이는 건물의 밑단 y. 맨바닥이면 null */
 export const beltBaseY = (map: BeltMap, worldW: number, x: number, y: number): number | null => {
-    const k = worldW / map.w, ix = Math.round(x / k), oy = Math.round((y * BELT_FLAT) / k + map.rise);
+    const k = worldW / map.w, ix = Math.round(x / k), oy = Math.round((y * map.flat) / k + map.rise);
     if (ix < 0 || oy < 0 || ix >= map.w || oy >= map.outH) return null;
     return map.outBase[oy * map.w + ix] * k || null;
 };
@@ -247,6 +250,11 @@ export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: 
     // 실내는 벽 윗부분이 잘리지 않을 만큼만 위로 볼 수 있다
     const sky = place === 'indoor' ? Math.min(150, (belt.rise * worldW) / belt.w + 6) : BELT_SKY;
     const fz = Math.max(minZoom, coverZoom(viewW, viewH, worldW / grown, (worldH / grown) * BELT_FLAT + sky) * 1.12);
+    // 눕히지 않는 그림: 확대는 위에서 정한 그대로(인물 크기 유지), 하늘 없이 평평하게 따라간다
+    if (belt.flat === 1) {
+        const z = Math.max(fz, coverZoom(viewW, viewH, worldW, worldH));
+        return { belt, flat: 1, fz: z, ...followCamera(px, py, viewW, viewH, worldW, worldH, z) };
+    }
     const visW = viewW / fz, visH = viewH / (fz * BELT_FLAT);
     const x = Math.max(0, Math.min(worldW - visW, px - visW / 2));
     const y = Math.max(-sky / BELT_FLAT, Math.min(worldH - visH, py - visH * 0.6));

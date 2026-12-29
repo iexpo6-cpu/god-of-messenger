@@ -1,6 +1,6 @@
 import { installMarkIcons } from '../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../services/mapTilt';
-import { BELT_FLAT, BELT_SKY, BeltMap, beltBaseY, beltDropY, beltLiftY, drawBeltFront, drawBeltGround, getBeltMap, standUp } from '../services/beltView';
+import { BELT_SKY, BeltMap, beltBaseY, beltDropY, beltLiftY, drawBeltFront, drawBeltGround, getBeltMap, standUp } from '../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Character, CityTier, Item } from '../types';
@@ -1282,13 +1282,13 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         const zoom = zoomRef.current * fitZoomRef.current;
         const wx = (e.clientX - rect.left + cameraRef.current.x) / zoom;
         const belt = beltRef.current;
-        const groundY = (e.clientY - rect.top + cameraRef.current.y) / (zoom * (belt ? BELT_FLAT : 1));
+        const groundY = (e.clientY - rect.top + cameraRef.current.y) / (zoom * (belt ? belt.flat : 1));
         // 세운 건물을 눌렀으면 원래 그림에서의 자리로 되돌려 판정한다
         const wy = belt ? beltDropY(belt, STREET_COLS * CITY_TILE_SIZE, wx, groundY) : groundY;
 
         for (const n of npcsRef.current) {
             const onNpc = belt
-                ? Math.abs(wx - n.px) <= 24 && (n.py + 12 - groundY) * BELT_FLAT <= 48 && (groundY - n.py - 12) * BELT_FLAT <= 14
+                ? Math.abs(wx - n.px) <= 24 && (n.py + 12 - groundY) * (belt?.flat ?? 1) <= 48 && (groundY - n.py - 12) * (belt?.flat ?? 1) <= 14
                 : Math.hypot(wx - n.px, wy - (n.py - 14)) <= 28;
             if (onNpc) {
                 if (n.encounter) {
@@ -1544,8 +1544,8 @@ blinkJump(p, vx, vy, isBlocked);
             const beltState = illusDef && beltOn ? getBeltMap(streetImg, illusDef.occ) : 'none';
             const belt = typeof beltState === 'string' ? null : beltState;
             beltRef.current = belt;
-            const flat = belt ? BELT_FLAT : 1;
-            const sky = belt ? BELT_SKY : 0;
+            const flat = belt ? belt.flat : 1;
+            const sky = belt && belt.flat < 1 ? BELT_SKY : 0;
             const fitK = activeBuildingId === 'back_alley' ? ALLEY_K : 1;
             fitZoomRef.current = Math.max(1, viewportSize.w / (mapW / fitK), viewportSize.h / ((mapH / fitK) * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1)
                 * (activeBuildingId === 'back_alley' && belt ? 1 / 1.12 : 1);

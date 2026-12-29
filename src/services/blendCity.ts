@@ -3,7 +3,7 @@
  * 그림이 처음부터 벨트스크롤 시점(바닥 0.6배, 건물은 정면)이라 다시 세울 필요가 없고,
  * 블렌더가 함께 만든 밑단 그림(R<<8|G = 물체 밑단의 월드 y, 바닥은 0)으로 앞뒤를 가린다.
  */
-import type { BeltMap } from './beltView';
+import { BELT_FLAT, type BeltMap } from './beltView';
 
 export interface BlendCityArt {
     /** public/ 기준 경로 */
@@ -34,6 +34,6 @@ export const getBlendBelt = (img: HTMLImageElement | null, base: HTMLImageElemen
     if (!art || !depth) return null;
     const outBase = new Float32Array(w * outH);
     for (let i = 0; i < outBase.length; i++) outBase[i] = ((depth.data[i * 4] << 8) | depth.data[i * 4 + 1]) / k;
-    cached = { key: img.src, map: { canvas: art.canvas, pixels: art.data, outBase, srcBase: new Float32Array(w * h), w, h, outH, rise: rise / k } };
+    cached = { key: img.src, map: { canvas: art.canvas, pixels: art.data, outBase, srcBase: new Float32Array(w * h), w, h, outH, flat: BELT_FLAT, rise: rise / k } };
     return cached.map;
 };

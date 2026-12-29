@@ -5,6 +5,7 @@
  * 원근으로 눕힌다. 기준점은 늘 화면 가운데라 걸어도 배경이 밀리지 않는다.
  * 눕히면 아래쪽 양옆이 조금 잘리므로, 주인공이 그 가장자리에 들어갈 때만 카메라처럼 옆으로 따라간다.
  */
+const TILT_ON: boolean = false;
 const DEGREES = 14;
 const ANGLE = (DEGREES * Math.PI) / 180;
 /** 보는 거리: 화면 높이의 몇 배에서 보는가. 작을수록 원근이 세다 */
@@ -20,7 +21,8 @@ const tilts = new WeakMap<HTMLElement, Tilt>();
 
 /** 그릴 때마다 부른다. focusX는 주인공의 화면 가로 위치(캔버스 px), 없으면 가운데 */
 export const tiltMap = (canvas: HTMLCanvasElement | null, focusX?: number) => {
-    if (!canvas) return;
+    // 눕힘은 모든 맵에서 끈다 (그림이 이미 비스듬히 그려져 있어 눕히면 어색하다)
+    if (!canvas || !TILT_ON) return;
     const w = canvas.offsetWidth, h = canvas.offsetHeight;
     if (!w || !h) return;
     let ox = w / 2;
